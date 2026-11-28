@@ -229,8 +229,9 @@ self.addEventListener('push', (event) => {
     const data = event.data.json();
     const options = {
       body: data.message || 'لديك إشعار جديد',
-      icon: '/icon-192x192.png',
-      badge: '/icon-192x192.png',
+      // Institution logo (set in institution settings), same source as the app icon.
+      icon: '/api/icon/192',
+      badge: '/api/icon/192',
       dir: 'rtl',
       lang: 'ar',
       vibrate: [100, 50, 100],
