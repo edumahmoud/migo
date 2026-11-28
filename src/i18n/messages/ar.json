@@ -3118,8 +3118,8 @@
       "transactionCount": "عدد العمليات",
       "activeSubscriptions": "الاشتراكات النشطة",
       "uniqueStudents": "عدد الطلاب",
-      "avgStudentRevenue": "متوسط دخل الطالب",
-      "avgTransactionValue": "متوسط قيمة العملية"
+      "avgStudentRevenue": "متوسط حصة المنصة لكل طالب",
+      "avgTransactionValue": "متوسط حصة المنصة لكل عملية"
     },
     "statusBreakdown": {
       "title": "تفصيل الحالات"
@@ -3846,7 +3846,7 @@
     "subtitle": "ملخص تفصيلي لإيراداتك من المعاملات المُكتملة",
     "tabDashboard": "اللوحة المالية",
     "tabBreakdown": "التقسيم الزمني",
-    "tabPayouts": "المدفوعات",
+    "tabPayouts": "مدفوعات المعلمين",
     "tabTeachers": "حسابات المعلمين",
     "tabFees": "الرسوم",
     "tabGateways": "بوابات الدفع",
