@@ -3118,8 +3118,8 @@
       "transactionCount": "Transactions",
       "activeSubscriptions": "Active Subscriptions",
       "uniqueStudents": "Students",
-      "avgStudentRevenue": "Avg Student Revenue",
-      "avgTransactionValue": "Avg Transaction Value"
+      "avgStudentRevenue": "Avg platform share per student",
+      "avgTransactionValue": "Avg platform share per transaction"
     },
     "statusBreakdown": {
       "title": "Status Breakdown"
@@ -3846,7 +3846,7 @@
     "subtitle": "Detailed summary of your revenue from completed transactions",
     "tabDashboard": "Financial Dashboard",
     "tabBreakdown": "Time Breakdown",
-    "tabPayouts": "Payouts",
+    "tabPayouts": "Teacher payouts",
     "tabTeachers": "Teacher Accounts",
     "tabFees": "Fees",
     "tabGateways": "Payment Gateways",
