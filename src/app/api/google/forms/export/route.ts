@@ -33,6 +33,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse, requireTeacher } from '@/lib/auth-helpers';
 import { exportQuestionsToGoogleForm } from '@/lib/google/forms';
 import { checkAuthStatus, isGoogleOAuthConfigured } from '@/lib/google/oauth';
+import { gateSection } from '@/lib/section-gate';
 import type { ExportGoogleFormConfig, ExportGoogleFormResponse } from '@/types/googleForms';
 
 export async function POST(request: NextRequest) {
@@ -41,6 +42,10 @@ export async function POST(request: NextRequest) {
   if (!authResult.success) return authErrorResponse(authResult);
 
   const userId = authResult.user.id;
+
+  // Server-side lock check: a teacher whose Google Forms section is locked cannot export directly.
+  const gate = await gateSection(userId, 'googleForms');
+  if (gate.block) return gate.block;
 
   try {
     // ── Step 2: Check if Google OAuth is configured ──
