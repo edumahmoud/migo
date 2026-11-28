@@ -64,6 +64,9 @@ type TrialRow = {
   started_at: string; expires_at: string; is_active: boolean;
 };
 
+const sectionLabelOf = (configs: Array<{ section_key: string; section_label: string }>, key: string) =>
+  configs.find((c) => c.section_key === key)?.section_label || key;
+
 export default function AdminPaidServicesSection() {
   const { direction, t } = useTranslations();
   const { user } = useAuthStore();
@@ -363,7 +366,7 @@ export default function AdminPaidServicesSection() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-medium">{r.user_name || '—'}</span>
                             <Badge variant="secondary" className="text-[9px]">{r.user_role === 'student' ? t('paidServices.roleStudent') : t('paidServices.roleTeacher')}</Badge>
-                            <Badge variant="outline" className="text-[9px]">{r.request_type === 'storage_upgrade' ? `${t('paidServices.storageRequest')}${r.plan ? ': ' + r.plan.name : ''}` : r.section_key}</Badge>
+                            <Badge variant="outline" className="text-[9px]">{r.request_type === 'storage_upgrade' ? `${t('paidServices.storageRequest')}${r.plan ? ': ' + r.plan.name : ''}` : sectionLabelOf(configs, r.section_key)}</Badge>
                             <Badge variant="outline" className="text-[9px]">{r.plan_type === 'yearly' ? t('paidServices.planYearly') : t('paidServices.planMonthly')}</Badge>
                           </div>
                           <div className="text-[10px] text-muted-foreground mt-0.5 space-y-0.5">
@@ -430,8 +433,8 @@ export default function AdminPaidServicesSection() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-medium">{u.user?.name || '—'}</span>
-                          <Badge variant="secondary" className="text-[9px]">{u.user?.role}</Badge>
-                          <Badge variant="outline" className="text-[9px]">{u.section_key}</Badge>
+                          <Badge variant="secondary" className="text-[9px]">{u.user?.role === 'student' ? t('paidServices.roleStudent') : u.user?.role === 'teacher' ? t('paidServices.roleTeacher') : u.user?.role}</Badge>
+                          <Badge variant="outline" className="text-[9px]">{sectionLabelOf(configs, u.section_key)}</Badge>
                           <Badge variant="outline" className="text-[9px]">
                             {u.plan_type === 'yearly' ? t('paidServices.planYearly') : u.plan_type === 'monthly' ? t('paidServices.planMonthly') : t('paidServices.planTrial')}
                           </Badge>
@@ -644,7 +647,7 @@ function TrialManager({
                 <div key={tr.id} className="p-2.5 text-xs flex items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-medium">{tr.section_key}</span>
+                      <span className="font-medium">{sectionLabelOf(configs, tr.section_key)}</span>
                       <Badge variant="outline" className="text-[9px]">{tr.scope === 'all' ? t('paidServices.scopeAll') : t('paidServices.scopeNewShort')}</Badge>
                       {(!tr.is_active || new Date(tr.expires_at).getTime() < Date.now()) && <Badge variant="secondary" className="text-[9px]">{tr.is_active ? t('paidServices.expired') : t('paidServices.revoked')}</Badge>}
                     </div>
