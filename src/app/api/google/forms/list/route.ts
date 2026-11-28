@@ -19,6 +19,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import { listUserGoogleForms } from '@/lib/google/forms';
 import { checkAuthStatus, isGoogleOAuthConfigured } from '@/lib/google/oauth';
+import { gateSection } from '@/lib/section-gate';
 import type { ListGoogleFormsResponse } from '@/types/googleForms';
 
 export async function GET(request: NextRequest) {
@@ -27,6 +28,10 @@ export async function GET(request: NextRequest) {
   if (!authResult.success) return authErrorResponse(authResult);
 
   const userId = authResult.user.id;
+
+  // Server-side lock check (same rule as the export route).
+  const gate = await gateSection(userId, 'googleForms');
+  if (gate.block) return gate.block;
 
   try {
     // ── Check if Google OAuth is configured ──
