@@ -1242,6 +1242,9 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
+          // Attempt is saved: drop the in-progress draft so a retake does not resume the old answers and timer.
+          clearProgress(quizId);
+          try { sessionStorage.removeItem(`quiz-start-${quizId}`); } catch { /* ignore */ }
           if (Array.isArray(data.userAnswers)) setUserAnswers(data.userAnswers as UserAnswer[]);
           // Now that the score is saved, fetch the full quiz for the review screen (the server decides if it is allowed).
           try {
