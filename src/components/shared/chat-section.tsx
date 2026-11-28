@@ -1150,6 +1150,9 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
       if (partData.participants) {
         setParticipants(partData.participants);
       }
+
+      // Refresh the list so the preview shows the message just sent.
+      fetchConversations();
     } catch (err) {
       console.error('Send message error:', err);
       toast.error(t('chat.toastSendFailed'));
