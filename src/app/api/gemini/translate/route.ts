@@ -8,6 +8,7 @@ export const runtime = 'nodejs';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { checkRateLimit, getRateLimitHeaders, sanitizeString, safeErrorResponse } from '@/lib/api-security';
 import { supabaseServer } from '@/lib/supabase-server';
+import { gateSection } from '@/lib/section-gate';
 
 // Supported target languages for the multi-language submenu.
 // Keep codes aligned with LANG_NAMES in provider-manager.translateContent.
@@ -31,6 +32,10 @@ export async function PUT(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
     if (!authResult.success) return authErrorResponse(authResult);
+
+    // Translation uses the same AI quota as summaries: respect the section lock on the server.
+    const gate = await gateSection(authResult.user.id, 'summaries');
+    if (gate.block) return gate.block;
 
     // Fetch user name for personalized AI responses
     let translateStudentName: string | undefined;
