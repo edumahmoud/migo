@@ -292,6 +292,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
   // ─── My files state ───
   const [files, setFiles] = useState<UserFile[]>([]);
   const [loadingFiles, setLoadingFiles] = useState(true);
+  const [foldersLoaded, setFoldersLoaded] = useState(false);
+  const autoTabDoneRef = useRef(false);
 
   // ─── Shared files state ───
   const [sharedWithMe, setSharedWithMe] = useState<SharedFileWithInfo[]>([]);
@@ -465,8 +467,17 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       }
     } catch (err) {
       console.error('Fetch folders error:', err);
+    } finally {
+      setFoldersLoaded(true);
     }
   }, [profile.id]);
+
+  // Land on "All" when the user has files but no folders yet (the Folders tab would look empty).
+  useEffect(() => {
+    if (autoTabDoneRef.current || loadingFiles || !foldersLoaded) return;
+    autoTabDoneRef.current = true;
+    if (folders.length === 0 && files.length > 0) setCategoryFilter('all');
+  }, [loadingFiles, foldersLoaded, folders.length, files.length]);
 
   // -------------------------------------------------------
   // Auto-refresh files when background uploads complete
