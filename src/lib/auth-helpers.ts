@@ -42,6 +42,23 @@ function isBanExemptPath(request: NextRequest): boolean {
   }
 }
 
+// Blocked app devices (admin > app devices). Cached ~20 s like bans; one small query, fails open.
+let blockedCache: { devices: Set<string>; users: Set<string>; at: number } | null = null;
+async function getBlockedApp(): Promise<{ devices: Set<string>; users: Set<string> }> {
+  if (blockedCache && Date.now() - blockedCache.at < 20_000) return blockedCache;
+  const devices = new Set<string>();
+  const users = new Set<string>();
+  try {
+    const { data } = await supabaseServer.from('app_devices').select('device_id, user_id').eq('blocked', true).limit(5000);
+    for (const r of data ?? []) {
+      devices.add(r.device_id as string);
+      if (r.user_id) users.add(r.user_id as string);
+    }
+  } catch { /* fail open */ }
+  blockedCache = { devices, users, at: Date.now() };
+  return blockedCache;
+}
+
 // Short cache so a ban or unban takes effect within ~20 seconds without a query per request.
 const banCache = new Map<string, { banned: boolean; at: number }>();
 async function isEmailBanned(email: string): Promise<boolean> {
@@ -126,6 +143,16 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
         error: 'تم حظر حسابك من استخدام المنصة',
         status: 403,
       };
+    }
+  }
+
+  // A blocked app device, or an account linked to a blocked device, is refused on every API call made
+  // from the Android app. The plain website is not affected (use the ban feature for that).
+  if (!isBanExemptPath(request) && request.cookies.get('attendo_client')?.value === 'android') {
+    const blocked = await getBlockedApp();
+    const did = request.cookies.get('attendo_did')?.value || '';
+    if ((did && blocked.devices.has(did)) || blocked.users.has(authUser.id)) {
+      return { success: false, error: 'تم إيقاف التطبيق على هذا الجهاز', status: 403 };
     }
   }
 

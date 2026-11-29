@@ -27,9 +27,11 @@ const ago = (iso: string) => {
 export default function AdminAppDevices() {
   const [data, setData] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
   const [open, setOpen] = useState(false);
-  const [model, setModel] = useState('');
-  const [version, setVersion] = useState('');
-  const [region, setRegion] = useState('');
+  const [fModel, setFModel] = useState<string[]>([]);
+  const [fOs, setFOs] = useState<string[]>([]);
+  const [fVersion, setFVersion] = useState<string[]>([]);
+  const [fRegion, setFRegion] = useState<string[]>([]);
+  const [fStatus, setFStatus] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState('');
@@ -49,13 +51,12 @@ export default function AdminAppDevices() {
   useEffect(() => { load(); }, [load]);
 
   const devices = data?.devices ?? [];
-  const uniq = (f: (d: Device) => string | null) => [...new Set(devices.map(f).filter(Boolean) as string[])].sort();
-  const models = useMemo(() => uniq((d) => d.model), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
-  const versions = useMemo(() => uniq((d) => d.app_version), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
-  const regions = useMemo(() => uniq((d) => d.region || d.country), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const status = (d: Device) => [d.blocked ? 'محظور' : null, d.update_from_version ? 'تحديث مطلوب' : null, d.notice ? 'إشعار' : null].filter(Boolean) as string[];
+  const opts = (f: (d: Device) => string | null) => [...new Set(devices.map(f).filter(Boolean) as string[])].sort();
+  const ok = (sel: string[], v: string | null) => sel.length === 0 || (v !== null && sel.includes(v));
   const shown = devices.filter((d) =>
-    (!model || d.model === model) && (!version || d.app_version === version) &&
-    (!region || (d.region || d.country) === region) &&
+    ok(fModel, d.model) && ok(fOs, d.os_version) && ok(fVersion, d.app_version) && ok(fRegion, d.region || d.country) &&
+    (fStatus.length === 0 || (status(d).length ? status(d) : ['عادي']).some((x) => fStatus.includes(x))) &&
     (!q || `${d.device_id} ${d.ip} ${userName(d.user)} ${d.model}`.toLowerCase().includes(q.toLowerCase())));
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -88,15 +89,27 @@ export default function AdminAppDevices() {
             </DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground">
-            كل جهاز يُسجَّل مرة عند فتح التطبيق (بدون تسجيل دخول). الحظر يوقف التطبيق على هذا الجهاز فقط؛ مسح بيانات التطبيق أو إعادة التثبيت أو جهاز آخر يتخطاه. المنطقة تقريبية من الـ IP.
+            كل جهاز يُسجَّل مرة عند فتح التطبيق (بدون تسجيل دخول). الحظر يرفض كل طلبات التطبيق من هذا الجهاز ومن الحساب المرتبط به داخل التطبيق، ويتخطاه فقط من يستخدم موقع الويب في متصفح أو يغيّر الجهاز ويدخل بحساب آخر. المنطقة تقريبية من الـ IP.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[['الموديل', model, setModel, models], ['الإصدار', version, setVersion, versions], ['المنطقة', region, setRegion, regions]].map(([label, val, set, opts]) => (
-              <select key={label as string} className="h-9 rounded-md border bg-background px-2 text-sm" value={val as string}
-                onChange={(e) => { (set as (v: string) => void)(e.target.value); setPicked(new Set()); }}>
-                <option value="">{label as string}: الكل</option>
-                {(opts as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {([['الموديل', fModel, setFModel, opts((d) => d.model)], ['أندرويد', fOs, setFOs, opts((d) => d.os_version)],
+              ['الإصدار', fVersion, setFVersion, opts((d) => d.app_version)], ['المنطقة', fRegion, setFRegion, opts((d) => d.region || d.country)],
+              ['الحالة', fStatus, setFStatus, ['عادي', 'محظور', 'تحديث مطلوب', 'إشعار']]] as [string, string[], (v: string[]) => void, string[]][]).map(([label, sel, set, list]) => (
+              <details key={label} className="relative">
+                <summary className="flex h-9 cursor-pointer items-center justify-between rounded-md border bg-background px-2 text-sm">
+                  {label}{sel.length ? ` (${sel.length})` : ': الكل'}
+                </summary>
+                <div className="absolute z-10 mt-1 max-h-56 w-full min-w-40 overflow-y-auto rounded-md border bg-popover p-2 text-sm shadow-md">
+                  {list.length === 0 && <div className="text-muted-foreground">لا توجد قيم</div>}
+                  {list.map((o) => (
+                    <label key={o} className="flex items-center gap-2 py-0.5" dir="ltr">
+                      <input type="checkbox" checked={sel.includes(o)} onChange={() => { set(sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o]); setPicked(new Set()); }} />
+                      {o}
+                    </label>
+                  ))}
+                  {sel.length > 0 && <button className="mt-1 text-xs text-primary" onClick={() => { set([]); setPicked(new Set()); }}>مسح</button>}
+                </div>
+              </details>
             ))}
             <Input placeholder="بحث (IP، اسم، موديل)" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
@@ -133,7 +146,7 @@ export default function AdminAppDevices() {
                     <td className="p-2" dir="ltr">{d.ip || '—'}</td>
                     <td className="p-2">{userName(d.user) || '—'}</td>
                     <td className="p-2">{ago(d.last_seen)}</td>
-                    <td className="p-2">{[d.blocked && 'محظور', d.update_from_version && 'تحديث مطلوب', d.notice && 'إشعار'].filter(Boolean).join('، ') || 'عادي'}</td>
+                    <td className="p-2">{status(d).join('، ') || 'عادي'}</td>
                   </tr>
                 ))}
                 {shown.length === 0 && <tr><td colSpan={9} className="p-4 text-center text-muted-foreground">لا توجد أجهزة</td></tr>}
