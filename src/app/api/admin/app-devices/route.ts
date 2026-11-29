@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { pushFcmToToken } from '@/lib/fcm';
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
@@ -44,11 +45,19 @@ export async function POST(request: NextRequest) {
   switch (body.action) {
     case 'force_update': {
       // Each device is told to update from the version it runs now; it clears itself when the version changes.
-      const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version').in('device_id', ids);
+      const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version, fcm_token').in('device_id', ids);
+      let pushed = 0;
       for (const r of rows ?? []) {
-        if (r.app_version) await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
+        if (!r.app_version) continue;
+        await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
+        // Also a real system notification, so the person knows even with the app closed. Tapping it opens the app, which shows the update dialog.
+        if (r.fcm_token) {
+          const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'فيه تحديث جديد لازم تنزّله. افتح التطبيق وحدّث دلوقتي.', type: 'admin_update' });
+          if (res === 'ok') pushed++;
+          else if (res === 'invalid') await supabaseServer.from('app_devices').update({ fcm_token: null }).eq('device_id', r.device_id);
+        }
       }
-      break;
+      return NextResponse.json({ success: true, count: ids.length, pushed });
     }
     case 'clear_update':
       await supabaseServer.from('app_devices').update({ update_from_version: null }).in('device_id', ids);
@@ -56,8 +65,25 @@ export async function POST(request: NextRequest) {
     case 'notice': {
       const text = typeof body.notice === 'string' ? body.notice.trim().slice(0, 500) : '';
       if (!text) return NextResponse.json({ success: false, error: 'empty notice' }, { status: 400 });
-      await supabaseServer.from('app_devices').update({ notice: text }).in('device_id', ids);
-      break;
+      // Real Android system notification first (works with the app closed). A device whose push could not
+      // be sent (no token yet, old app, dead token) gets the in-app notice instead, shown when it opens.
+      const { data: rows } = await supabaseServer.from('app_devices').select('device_id, fcm_token').in('device_id', ids);
+      const pushed: string[] = [];
+      const fallback: string[] = [];
+      let noToken = 0;
+      for (const id of ids) {
+        const tok = (rows ?? []).find((r: { device_id: string; fcm_token: string | null }) => r.device_id === id)?.fcm_token;
+        if (!tok) { noToken++; fallback.push(id); continue; }
+        const r = await pushFcmToToken(tok, { title: 'AttenDo', body: text, type: 'admin_notice' });
+        if (r === 'ok') pushed.push(id);
+        else {
+          fallback.push(id);
+          if (r === 'invalid') await supabaseServer.from('app_devices').update({ fcm_token: null }).eq('device_id', id);
+        }
+      }
+      if (pushed.length) await supabaseServer.from('app_devices').update({ notice: null }).in('device_id', pushed);
+      if (fallback.length) await supabaseServer.from('app_devices').update({ notice: text }).in('device_id', fallback);
+      return NextResponse.json({ success: true, count: ids.length, pushed: pushed.length, inApp: fallback.length, noToken });
     }
     case 'clear_notice':
       await supabaseServer.from('app_devices').update({ notice: null }).in('device_id', ids);

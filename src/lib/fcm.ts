@@ -129,3 +129,9 @@ export async function pushFcmTopic(topic: string, p: FcmPayload): Promise<boolea
   const at = await getAccessToken();
   return (await sendOne(at, { topic }, p)) === 'ok';
 }
+
+/** Push to one specific device token. Returns 'invalid' when FCM says the token is dead. */
+export async function pushFcmToToken(token: string, p: FcmPayload): Promise<'ok' | 'invalid' | 'error' | 'off'> {
+  if (!isFcmConfigured()) return 'off';
+  try { return await sendOne(await getAccessToken(), { token }, p); } catch (e) { console.error('[fcm] token push', (e as Error).message); return 'error'; }
+}
