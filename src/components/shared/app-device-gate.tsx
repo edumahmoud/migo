@@ -13,12 +13,12 @@ const RELEASES_URL = 'https://github.com/edumahmoud/attendo-releases/releases/la
 
 /**
  * Inside the Android app only: report this device once per launch (anonymous device ID, no login needed),
- * then show what the admin set for it: a full-screen block, an update-required screen, or an in-app notice.
+ * then show what the admin set for it: an update-required screen or an in-app notice.
  * Fails open: any error leaves the app usable. Renders nothing in a normal browser.
  */
 export default function AppDeviceGate() {
   const userId = useAuthStore((s) => s.user?.id);
-  const [state, setState] = useState<'ok' | 'blocked' | 'update'>('ok');
+  const [state, setState] = useState<'ok' | 'update'>('ok');
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,8 +43,7 @@ export default function AppDeviceGate() {
         });
         const j = await res.json();
         if (cancelled) return;
-        if (j?.blocked) setState('blocked');
-        else if (j?.forceUpdate) setState('update');
+        if (j?.forceUpdate) setState('update');
         else setState('ok');
         let seen = '';
         try { seen = localStorage.getItem('attendo_notice_seen') || ''; } catch { /* ignore */ }
@@ -70,17 +69,13 @@ export default function AppDeviceGate() {
   }
   return (
     <div dir="rtl" className="fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4 bg-background p-8 text-center">
-      <h1 className="text-xl font-bold">{state === 'blocked' ? 'تم إيقاف هذا الجهاز' : 'يلزم تحديث التطبيق'}</h1>
+      <h1 className="text-xl font-bold">يلزم تحديث التطبيق</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
-        {state === 'blocked'
-          ? 'تم إيقاف استخدام التطبيق على هذا الجهاز من قبل إدارة المنصة. تواصل مع الإدارة إن كان ذلك خطأ.'
-          : 'هذا الإصدار من التطبيق قديم. حدّث التطبيق إلى أحدث إصدار للمتابعة.'}
+        هذا الإصدار من التطبيق قديم. حدّث التطبيق إلى أحدث إصدار للمتابعة.
       </p>
-      {state === 'update' && (
-        <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
-          تحديث التطبيق
-        </a>
-      )}
+      <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
+        تحديث التطبيق
+      </a>
     </div>
   );
 }
