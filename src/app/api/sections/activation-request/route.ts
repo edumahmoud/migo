@@ -23,7 +23,7 @@ import { notifyUsers } from '@/lib/notifications-service';
  *     are available even when the files section is not locked).
  *   - On insert, the request is flagged so the admin UI can render it
  *     in the storage tab.
- *   - Notifications are sent to ALL admins + the user's linked teachers.
+ *   - Notifications are sent to admins and superadmins only (never teachers).
  *
  * The user's name, email, and phone are snapshotted from their profile
  * so the admin sees them even if the user later changes their profile.
@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
   // 6. Notify all admins + the user's linked teachers (best-effort, non-blocking).
   //    For storage upgrades, the request must reach the admin AND the
   //    teacher who will approve/handle the payment.
-  notifyAdminsAndLinkedTeachers({
+  notifyAdmins({
     userId: auth.user.id,
     role,
     sectionKey,
@@ -231,13 +231,10 @@ export async function POST(request: NextRequest) {
 
 /**
  * Send notifications about a new activation/storage-upgrade request.
- * Recipients:
- *   - All admins + superadmins
- *   - If the requester is a student: all teachers linked to them via
- *     subject_students → subjects.teacher_id
- *   - If the requester is a teacher: skip (they ARE the teacher)
+ * Recipients: admins and superadmins only. Teachers never receive paid-service
+ * notifications.
  */
-async function notifyAdminsAndLinkedTeachers(args: {
+async function notifyAdmins(args: {
   userId: string;
   role: string;
   sectionKey: string;
@@ -246,7 +243,7 @@ async function notifyAdminsAndLinkedTeachers(args: {
   notes?: string;
   requestId: string;
 }): Promise<void> {
-  const { userId, role, sectionKey, isStorageUpgrade, requestId } = args;
+  const { sectionKey, isStorageUpgrade } = args;
 
   // Gather all admin/superadmin user IDs.
   const { data: admins } = await supabaseServer
@@ -255,26 +252,8 @@ async function notifyAdminsAndLinkedTeachers(args: {
     .in('role', ['admin', 'superadmin']);
   const adminIds = (admins ?? []).map((a: { id: string }) => a.id);
 
-  // Gather linked teachers (for students only).
-  let teacherIds: string[] = [];
-  if (role === 'student') {
-    const { data: links } = await supabaseServer
-      .from('subject_students')
-      .select('subjects!inner(teacher_id)')
-      .eq('student_id', userId)
-      .eq('status', 'approved');
-    teacherIds = (links ?? [])
-      .map((l: { subjects?: { teacher_id?: string } | { teacher_id?: string }[] }) => {
-        const s = l.subjects as unknown as { teacher_id?: string } | { teacher_id?: string }[];
-        if (Array.isArray(s)) return s[0]?.teacher_id;
-        return s?.teacher_id;
-      })
-      .filter((id: unknown): id is string => Boolean(id));
-    teacherIds = [...new Set(teacherIds)];
-  }
-
-  const recipientIds = [...new Set([...adminIds, ...teacherIds])];
-  if (recipientIds.length === 0) return;
+  // Paid-service requests go to admins and superadmins only, never teachers.
+  if (adminIds.length === 0) return;
 
   const title = isStorageUpgrade
     ? 'طلب شراء مساحة تخزين إضافية'
@@ -283,13 +262,7 @@ async function notifyAdminsAndLinkedTeachers(args: {
     ? `طلب جديد لشراء مساحة تخزين (${args.notes ?? 'بدون ملاحظات'}). يرجى المراجعة والتفعيل.`
     : `طلب جديد لتفعيل قسم "${sectionKey}". يرجى المراجعة.`;
 
-  await notifyUsers(
-    recipientIds,
-    'system',
-    title,
-    message,
-    '/admin?tab=requests',
-  );
+  await notifyUsers(adminIds, 'system', title, message, '/admin?tab=requests');
 }
 
 /**
