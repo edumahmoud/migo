@@ -96,6 +96,7 @@ import AdminSharedLabsSection from '@/components/admin/admin-shared-labs-section
 import ReportsSection from '@/components/reports/reports-section';
 import NotificationsSection from '@/components/shared/notifications-section';
 import StatCard from '@/components/shared/stat-card';
+import AdminAppDevices from '@/components/admin/admin-app-devices';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
 import { Badge } from '@/components/ui/badge';
@@ -1454,7 +1455,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       </motion.div>
 
       {/* Stats row */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label={t('admin.statTotalUsers')}
@@ -1491,6 +1492,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           value={totalScormPackages}
           color="sky"
         />
+        <AdminAppDevices />
         <div onClick={() => setActiveSection('banned')} className="cursor-pointer">
           <StatCard
             icon={<Ban className="h-5 w-5" />}
