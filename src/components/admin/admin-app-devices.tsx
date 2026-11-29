@@ -97,7 +97,7 @@ export default function AdminAppDevices() {
         <StatCard icon={<Smartphone className="h-5 w-5" />} label="تطبيق أندرويد (أجهزة)" value={data ? data.total : '—'} color="ocean" />
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto" dir="rtl">
+        <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto sm:max-w-5xl" dir="rtl">
           <DialogHeader>
             <DialogTitle>
               أجهزة التطبيق: {data?.total ?? 0} جهاز، نشط خلال 24 ساعة: {data?.active24h ?? 0}

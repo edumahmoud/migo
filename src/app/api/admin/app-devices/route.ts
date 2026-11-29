@@ -6,20 +6,27 @@ export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
 
-  const { data: devices, count } = await supabaseServer
+  const { data: rows, count, error: listErr } = await supabaseServer
     .from('app_devices')
     .select(
-      'device_id, first_seen, last_seen, app_version, model, os_version, ip, country, region, city, update_from_version, notice, user_id, user:users(full_name, email)',
+      'device_id, first_seen, last_seen, app_version, model, os_version, ip, country, region, city, update_from_version, notice, user_id',
       { count: 'exact' },
     )
     .order('last_seen', { ascending: false })
     .limit(500);
+  if (listErr) console.error('[app-devices]', listErr.message);
+  const userIds = [...new Set((rows ?? []).map((r: { user_id: string | null }) => r.user_id).filter(Boolean) as string[])];
+  const { data: us } = userIds.length
+    ? await supabaseServer.from('users').select('id, full_name, email').in('id', userIds)
+    : { data: [] as { id: string; full_name: string; email: string }[] };
+  const byId = new Map((us ?? []).map((u: { id: string; full_name: string; email: string }) => [u.id, u]));
+  const devices = (rows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
   const { count: active24h } = await supabaseServer
     .from('app_devices')
     .select('device_id', { count: 'exact', head: true })
     .gte('last_seen', new Date(Date.now() - 24 * 3600_000).toISOString());
 
-  return NextResponse.json({ success: true, total: count ?? 0, active24h: active24h ?? 0, devices: devices ?? [] });
+  return NextResponse.json({ success: true, total: count ?? 0, active24h: active24h ?? 0, devices });
 }
 
 /**
