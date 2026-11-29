@@ -1,10 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Smartphone, Search, Send, RefreshCw, Ban, X, ChevronDown } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import StatCard from '@/components/shared/stat-card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Search, Send, RefreshCw, Ban, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -15,13 +12,13 @@ export interface Device {
   user: { full_name?: string; email?: string } | { full_name?: string; email?: string }[] | null;
 }
 
-const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
+export const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
 const userName = (d: Device) => one(d.user)?.full_name || '';
 const userEmail = (d: Device) => one(d.user)?.email || '';
 const hwName = (d: Device) => [d.manufacturer, d.model].filter(Boolean).join(' ') || '';
 const osName = (d: Device) => (d.os_version ? `${d.os_version}${d.sdk_int ? ` (API ${d.sdk_int})` : ''}` : '');
-const place = (d: Device) => [d.city, d.region, d.country].filter(Boolean).join('، ');
-const regionKey = (d: Device) => d.region || d.country || null;
+export const place = (d: Device) => [d.city, d.region, d.country].filter(Boolean).join('، ');
+export const regionKey = (d: Device) => d.region || d.country || null;
 const needsUpdate = (d: Device) => !!d.update_from_version && d.update_from_version === d.app_version;
 const statusOf = (d: Device): string[] => {
   const s: string[] = [];
@@ -29,7 +26,7 @@ const statusOf = (d: Device): string[] => {
   if (d.notice) s.push('عليه إشعار');
   return s.length ? s : ['عادي'];
 };
-const ago = (iso: string) => {
+export const ago = (iso: string) => {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if (m < 1) return 'الآن';
   if (m < 60) return `منذ ${m} دقيقة`;
@@ -54,7 +51,7 @@ function StatusBadges({ d }: { d: Device }) {
 }
 
 /** Excel-style multi-select filter: a button that opens a checklist. */
-function MultiFilter({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+export function MultiFilter({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
     <details className="group relative">
       <summary className="flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg border bg-background px-3 text-sm hover:bg-muted/50">
@@ -261,90 +258,5 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
         {shown.length === 0 && <div className="rounded-xl border p-8 text-center text-sm text-muted-foreground">لا توجد أجهزة مطابقة</div>}
       </section>
     </div>
-  );
-}
-
-/** Dashboard card: number of installed apps (anonymous devices). Click: device list with filters and actions. */
-/** Modal shell: sticky header with a large, high-contrast close button that never scrolls away. */
-export function AppDevicesDialog({ open, onOpenChange, children }: { open: boolean; onOpenChange: (o: boolean) => void; children: React.ReactNode }) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-h-[92vh] w-[96vw] overflow-y-auto p-0 sm:max-w-5xl" dir="rtl">
-        <div className="sticky top-0 z-20 flex items-start justify-between gap-3 border-b bg-background px-4 py-3 sm:px-6">
-          <DialogHeader className="min-w-0 flex-1 text-start">
-            <DialogTitle>أجهزة التطبيق</DialogTitle>
-            <DialogDescription>كل هاتف فتح تطبيق أندرويد يظهر هنا مرة واحدة، حتى بدون تسجيل دخول.</DialogDescription>
-          </DialogHeader>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label="إغلاق"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-muted text-foreground shadow-sm transition-colors hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="p-4 sm:p-6">{children}</div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-export default function AdminAppDevices() {
-  const [data, setData] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-
-  const token = useCallback(async () => (await supabase.auth.getSession()).data.session?.access_token || '', []);
-  const load = useCallback(async () => {
-    try {
-      const t = await token();
-      if (!t) return;
-      const r = await fetch('/api/admin/app-devices', { headers: { Authorization: `Bearer ${t}` } });
-      const j = await r.json();
-      if (j?.success) setData({ total: j.total, active24h: j.active24h, devices: j.devices });
-    } catch { /* card shows a dash */ }
-  }, [token]);
-  useEffect(() => { load(); }, [load]);
-
-  const onAction = async (action: string, ids: string[], extra?: Record<string, unknown>) => {
-    if (ids.length === 0) return;
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('/api/admin/app-devices', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
-        body: JSON.stringify({ deviceIds: ids, action, ...extra }),
-      });
-      const j = await r.json();
-      setMsg(j?.success ? `تم التنفيذ على ${ids.length} جهاز` : 'فشل التنفيذ');
-      await load();
-    } finally { setBusy(false); }
-  };
-  const onBan = async (d: Device) => {
-    if (!d.user_id) return;
-    const who = one(d.user)?.full_name || one(d.user)?.email || 'هذا المستخدم';
-    if (!window.confirm(`حظر المستخدم ${who} نهائياً من المنصة؟`)) return;
-    const reason = window.prompt('سبب الحظر (اختياري)') || undefined;
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('/api/admin/ban-user', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
-        body: JSON.stringify({ userId: d.user_id, reason }),
-      });
-      const j = await r.json();
-      setMsg(j?.success ? 'تم حظر المستخدم' : 'فشل حظر المستخدم');
-    } finally { setBusy(false); }
-  };
-
-  return (
-    <>
-      <div className="cursor-pointer" onClick={() => setOpen(true)}>
-        <StatCard icon={<Smartphone className="h-5 w-5" />} label="التطبيق (أندرويد)" value={data ? data.total : '—'} color="ocean" />
-      </div>
-      <AppDevicesDialog open={open} onOpenChange={setOpen}>
-        <AppDevicesView data={data} busy={busy} msg={msg} onAction={onAction} onBan={onBan} />
-      </AppDevicesDialog>
-    </>
   );
 }

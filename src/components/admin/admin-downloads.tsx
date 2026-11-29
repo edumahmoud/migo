@@ -1,0 +1,226 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download as DownloadIcon, Search } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import StatCard from '@/components/shared/stat-card';
+import { Input } from '@/components/ui/input';
+import { AppDevicesView, MultiFilter, one, ago, type Device } from '@/components/admin/admin-app-devices';
+
+interface Counters {
+  apk: { clicks: number; clicks24: number; installs: number; installs24: number };
+  pwa: { total: number; active24: number; ios: number };
+}
+interface PwaRow {
+  install_id: string; first_seen: string; last_seen: string; launches: number; os: string | null; browser: string | null;
+  ip: string | null; country: string | null; region: string | null; city: string | null; user_id: string | null;
+  user: { full_name?: string; email?: string } | { full_name?: string; email?: string }[] | null;
+}
+type Tab = 'all' | 'apk' | 'ios' | 'pwa';
+
+const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
+const place = (r: { city?: string | null; region?: string | null; country?: string | null }) => [r.city, r.region, r.country].filter(Boolean).join('، ');
+
+/** Dashboard card: total installs (Android apps + web apps). Click opens the downloads section. */
+export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
+  const [c, setC] = useState<Counters | null>(null);
+  useEffect(() => {
+    (async () => {
+      try {
+        const t = await token();
+        if (!t) return;
+        const r = await fetch('/api/admin/downloads?summary=1', { headers: { Authorization: `Bearer ${t}` } });
+        const j = await r.json();
+        if (j?.success) setC(j);
+      } catch { /* card shows a dash */ }
+    })();
+  }, []);
+  return (
+    <div className="cursor-pointer" onClick={onOpen}>
+      <StatCard icon={<DownloadIcon className="h-5 w-5" />} label="التنزيلات (تطبيق + PWA)" value={c ? c.apk.installs + c.pwa.total : '—'} color="ocean" />
+    </div>
+  );
+}
+
+function Counter({ title, value, sub }: { title: string; value: number; sub: string }) {
+  return (
+    <div className="rounded-xl border bg-muted/30 p-3">
+      <div className="text-xs text-muted-foreground">{title}</div>
+      <div className="text-2xl font-bold">{value}</div>
+      <div className="text-[11px] text-muted-foreground">{sub}</div>
+    </div>
+  );
+}
+
+export default function AdminDownloads() {
+  const [tab, setTab] = useState<Tab>('all');
+  const [apk, setApk] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
+  const [counters, setCounters] = useState<Counters | null>(null);
+  const [pwa, setPwa] = useState<PwaRow[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [fKind, setFKind] = useState<string[]>([]);
+  const [fOs, setFOs] = useState<string[]>([]);
+  const [fRegion, setFRegion] = useState<string[]>([]);
+  const [q, setQ] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const t = await token();
+      if (!t) return;
+      const h = { Authorization: `Bearer ${t}` };
+      const [a, d] = await Promise.all([
+        fetch('/api/admin/app-devices', { headers: h }).then((r) => r.json()),
+        fetch('/api/admin/downloads', { headers: h }).then((r) => r.json()),
+      ]);
+      if (a?.success) setApk({ total: a.total, active24h: a.active24h, devices: a.devices });
+      if (d?.success) { setCounters({ apk: d.apk, pwa: d.pwa }); setPwa(d.pwaRows ?? []); }
+    } catch { /* keep what we have */ }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const onAction = async (action: string, ids: string[], extra?: Record<string, unknown>) => {
+    if (ids.length === 0) return;
+    setBusy(true); setMsg('');
+    try {
+      const r = await fetch('/api/admin/app-devices', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ deviceIds: ids, action, ...extra }),
+      });
+      const j = await r.json();
+      setMsg(j?.success ? `تم التنفيذ على ${ids.length} جهاز` : 'فشل التنفيذ');
+      await load();
+    } finally { setBusy(false); }
+  };
+  const onBan = async (d: Device) => {
+    if (!d.user_id) return;
+    const who = one(d.user)?.full_name || one(d.user)?.email || 'هذا المستخدم';
+    if (!window.confirm(`حظر المستخدم ${who} نهائياً من المنصة؟`)) return;
+    const reason = window.prompt('سبب الحظر (اختياري)') || undefined;
+    setBusy(true); setMsg('');
+    try {
+      const r = await fetch('/api/admin/ban-user', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ userId: d.user_id, reason }),
+      });
+      const j = await r.json();
+      setMsg(j?.success ? 'تم حظر المستخدم' : 'فشل حظر المستخدم');
+    } finally { setBusy(false); }
+  };
+
+  // One flat list for the "all" tab: an Android app row is type APK, a web app row is type PWA (iOS is the OS column).
+  const rows = useMemo(() => {
+    const a = (apk?.devices ?? []).map((d) => ({
+      key: 'a' + d.device_id, kind: 'APK', os: 'Android',
+      name: [d.manufacturer, d.model].filter(Boolean).join(' ') || '—',
+      detail: d.os_version ? `Android ${d.os_version}${d.sdk_int ? ` (API ${d.sdk_int})` : ''}` : 'Android',
+      version: d.app_version || '—', region: d.region || d.country || null, place: place(d),
+      user: one(d.user)?.full_name || one(d.user)?.email || '', last: d.last_seen,
+    }));
+    const p = pwa.map((r) => ({
+      key: 'p' + r.install_id, kind: 'PWA', os: r.os || 'Other',
+      name: r.browser || '—', detail: r.os || '—',
+      version: `${r.launches} تشغيل`, region: r.region || r.country || null, place: place(r),
+      user: one(r.user)?.full_name || one(r.user)?.email || '', last: r.last_seen,
+    }));
+    return [...a, ...p].sort((x, y) => +new Date(y.last) - +new Date(x.last));
+  }, [apk, pwa]);
+
+  const scoped = rows.filter((r) => tab === 'all' || (tab === 'apk' && r.kind === 'APK') || (tab === 'pwa' && r.kind === 'PWA') || (tab === 'ios' && r.kind === 'PWA' && r.os === 'iOS'));
+  const opt = (f: (r: (typeof rows)[number]) => string | null) => [...new Set(scoped.map(f).filter(Boolean) as string[])].sort();
+  const ok = (sel: string[], v: string | null) => sel.length === 0 || (v !== null && sel.includes(v));
+  const shown = scoped.filter((r) => ok(fKind, r.kind) && ok(fOs, r.os) && ok(fRegion, r.region) &&
+    (!q || `${r.name} ${r.detail} ${r.user} ${r.place}`.toLowerCase().includes(q.toLowerCase())));
+
+  const tabs: { id: Tab; label: string; n: number }[] = [
+    { id: 'all', label: 'الكل', n: rows.length },
+    { id: 'apk', label: 'APK', n: rows.filter((r) => r.kind === 'APK').length },
+    { id: 'ios', label: 'iOS', n: rows.filter((r) => r.kind === 'PWA' && r.os === 'iOS').length },
+    { id: 'pwa', label: 'PWA', n: rows.filter((r) => r.kind === 'PWA').length },
+  ];
+
+  return (
+    <div dir="rtl" className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold">التنزيلات</h2>
+        <p className="text-sm text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Counter title="نقرات تحميل APK" value={counters?.apk.clicks ?? 0} sub={`آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0} (زائر واحد مرة في اليوم)`} />
+        <Counter title="تطبيقات أندرويد مثبّتة" value={counters?.apk.installs ?? 0} sub={`فتحت آخر 24 ساعة: ${counters?.apk.installs24 ?? 0}`} />
+        <Counter title="PWA مثبّت (كل الأنظمة)" value={counters?.pwa.total ?? 0} sub={`فتح آخر 24 ساعة: ${counters?.pwa.active24 ?? 0}`} />
+        <Counter title="منهم على iOS" value={counters?.pwa.ios ?? 0} sub="جزء من PWA وليس إضافة عليه" />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => { setTab(t.id); setFKind([]); setFOs([]); setFRegion([]); setQ(''); }}
+            className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'}`}
+          >
+            {t.label} <span className="opacity-70">({t.n})</span>
+          </button>
+        ))}
+      </div>
+
+      {tab === 'apk' ? (
+        <AppDevicesView data={apk} busy={busy} msg={msg} onAction={onAction} onBan={onBan} />
+      ) : (
+        <section className="space-y-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {tab === 'all' && <MultiFilter label="النوع:" options={opt((r) => r.kind)} value={fKind} onChange={setFKind} />}
+            <MultiFilter label="النظام:" options={opt((r) => r.os)} value={fOs} onChange={setFOs} />
+            <MultiFilter label="المنطقة:" options={opt((r) => r.region)} value={fRegion} onChange={setFRegion} />
+            <div className="relative">
+              <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو المتصفح أو الجهاز" className="h-10 pe-9" />
+            </div>
+          </div>
+          {tab === 'all' && <p className="text-xs text-muted-foreground">إجراءات التحديث والإشعار والحظر متاحة في تبويب APK فقط.</p>}
+
+          <h3 className="text-sm font-semibold">{shown.length} صف</h3>
+          <div className="hidden overflow-x-auto rounded-xl border md:block">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-muted/40 text-xs text-muted-foreground">
+                <tr>
+                  {['النوع', 'الجهاز / المتصفح', 'النظام', 'الإصدار / التشغيل', 'المنطقة', 'المستخدم', 'آخر ظهور'].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => (
+                  <tr key={r.key} className="border-t align-top">
+                    <td className="p-3"><span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">{r.kind}</span></td>
+                    <td className="whitespace-nowrap p-3" dir="ltr">{r.name}</td>
+                    <td className="whitespace-nowrap p-3" dir="ltr">{r.detail}</td>
+                    <td className="whitespace-nowrap p-3" dir="ltr">{r.version}</td>
+                    <td className="p-3">{r.place || '—'}</td>
+                    <td className="p-3">{r.user || <span className="text-muted-foreground">لم يسجّل دخول</span>}</td>
+                    <td className="whitespace-nowrap p-3">{ago(r.last)}</td>
+                  </tr>
+                ))}
+                {shown.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">لا توجد صفوف</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-2 md:hidden">
+            {shown.map((r) => (
+              <div key={r.key} className="rounded-xl border p-3 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium" dir="ltr">{r.name}</span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">{r.kind}</span>
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground" dir="ltr">{r.detail} · {r.version}</div>
+                <div className="mt-1 text-xs">{r.place || '—'} · {r.user || 'لم يسجّل دخول'}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{ago(r.last)}</div>
+              </div>
+            ))}
+            {shown.length === 0 && <p className="p-6 text-center text-muted-foreground">لا توجد صفوف</p>}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
