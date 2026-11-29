@@ -167,8 +167,8 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
               <Button size="sm" variant="outline" disabled={busy || !chosen.length} onClick={() => onAction('force_update', chosen)}>
                 <RefreshCw className="me-1.5 h-4 w-4" />طلب تحديث
               </Button>
-              <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => { onAction('clear_update', chosen); onAction('clear_notice', chosen); }}>
-                <X className="me-1.5 h-4 w-4" />إلغاء الإجراءات
+              <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => setPicked(new Set())}>
+                <X className="me-1.5 h-4 w-4" />مسح التحديد
               </Button>
             </div>
           </div>
@@ -191,7 +191,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
             </div>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
-            «طلب تحديث» يعرض للمستخدم شاشة تحديث إجبارية حتى يحدّث التطبيق. لحظر شخص بالكامل استخدم «حظر الحساب» في صف الجهاز.
+            «طلب تحديث» يعرض للمستخدم شاشة تحديث إجبارية حتى يحدّث التطبيق. لحظر شخص بالكامل استخدم «حظر المستخدم» في صف الجهاز.
           </p>
         </div>
         {msg && <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{msg}</p>}
@@ -224,7 +224,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
                   <td className="p-3">
                     {d.user_id && (
                       <Button size="sm" variant="outline" className="text-destructive" disabled={busy} onClick={() => onBan(d)}>
-                        <Ban className="me-1.5 h-4 w-4" />حظر الحساب
+                        <Ban className="me-1.5 h-4 w-4" />حظر المستخدم
                       </Button>
                     )}
                   </td>
@@ -250,7 +250,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
                   <div className="text-xs">{userName(d) ? `${userName(d)} · ${userEmail(d)}` : <span className="text-muted-foreground">لم يسجّل دخول</span>}</div>
                   {d.user_id && (
                     <Button size="sm" variant="outline" className="mt-1 text-destructive" disabled={busy} onClick={() => onBan(d)}>
-                      <Ban className="me-1.5 h-4 w-4" />حظر الحساب
+                      <Ban className="me-1.5 h-4 w-4" />حظر المستخدم
                     </Button>
                   )}
                 </div>
@@ -324,7 +324,7 @@ export default function AdminAppDevices() {
   const onBan = async (d: Device) => {
     if (!d.user_id) return;
     const who = one(d.user)?.full_name || one(d.user)?.email || 'هذا المستخدم';
-    if (!window.confirm(`حظر حساب ${who} نهائياً من المنصة؟`)) return;
+    if (!window.confirm(`حظر المستخدم ${who} نهائياً من المنصة؟`)) return;
     const reason = window.prompt('سبب الحظر (اختياري)') || undefined;
     setBusy(true); setMsg('');
     try {
@@ -333,7 +333,7 @@ export default function AdminAppDevices() {
         body: JSON.stringify({ userId: d.user_id, reason }),
       });
       const j = await r.json();
-      setMsg(j?.success ? 'تم حظر الحساب' : 'فشل حظر الحساب');
+      setMsg(j?.success ? 'تم حظر المستخدم' : 'فشل حظر المستخدم');
     } finally { setBusy(false); }
   };
 
