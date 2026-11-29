@@ -265,6 +265,31 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
 }
 
 /** Dashboard card: number of installed apps (anonymous devices). Click: device list with filters and actions. */
+/** Modal shell: sticky header with a large, high-contrast close button that never scrolls away. */
+export function AppDevicesDialog({ open, onOpenChange, children }: { open: boolean; onOpenChange: (o: boolean) => void; children: React.ReactNode }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="max-h-[92vh] w-[96vw] overflow-y-auto p-0 sm:max-w-5xl" dir="rtl">
+        <div className="sticky top-0 z-20 flex items-start justify-between gap-3 border-b bg-background px-4 py-3 sm:px-6">
+          <DialogHeader className="min-w-0 flex-1 text-start">
+            <DialogTitle>أجهزة التطبيق</DialogTitle>
+            <DialogDescription>كل هاتف فتح تطبيق أندرويد يظهر هنا مرة واحدة، حتى بدون تسجيل دخول.</DialogDescription>
+          </DialogHeader>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="إغلاق"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-muted text-foreground shadow-sm transition-colors hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="p-4 sm:p-6">{children}</div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function AdminAppDevices() {
   const [data, setData] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
   const [open, setOpen] = useState(false);
@@ -317,15 +342,9 @@ export default function AdminAppDevices() {
       <div className="cursor-pointer" onClick={() => setOpen(true)}>
         <StatCard icon={<Smartphone className="h-5 w-5" />} label="التطبيق (أندرويد)" value={data ? data.total : '—'} color="ocean" />
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[92vh] w-[96vw] overflow-y-auto p-4 sm:max-w-5xl sm:p-6" dir="rtl">
-          <DialogHeader className="text-start">
-            <DialogTitle>أجهزة التطبيق</DialogTitle>
-            <DialogDescription>كل هاتف فتح تطبيق أندرويد يظهر هنا مرة واحدة، حتى بدون تسجيل دخول.</DialogDescription>
-          </DialogHeader>
-          <AppDevicesView data={data} busy={busy} msg={msg} onAction={onAction} onBan={onBan} />
-        </DialogContent>
-      </Dialog>
+      <AppDevicesDialog open={open} onOpenChange={setOpen}>
+        <AppDevicesView data={data} busy={busy} msg={msg} onAction={onAction} onBan={onBan} />
+      </AppDevicesDialog>
     </>
   );
 }
