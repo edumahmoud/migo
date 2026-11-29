@@ -9,6 +9,7 @@ import InstitutionHead from "@/components/shared/institution-head";
 import ServiceWorkerRegistration from "@/components/shared/sw-registration";
 import NativePushRegistrar from "@/components/shared/native-push-registrar";
 import AppDeviceGate from "@/components/shared/app-device-gate";
+import PwaInstallTracker from "@/components/shared/pwa-install-tracker";
 import InstallPrompt from "@/components/shared/install-prompt";
 import SocketErrorBoundary from "@/components/shared/socket-error-boundary";
 import VideoUploadIndicator from "@/components/shared/video-upload-indicator";
@@ -204,6 +205,7 @@ export default function RootLayout({
             <ServiceWorkerRegistration />
             <NativePushRegistrar />
             <AppDeviceGate />
+            <PwaInstallTracker />
             <InstallPrompt />
             <VideoUploadIndicator />
             <FileUploadIndicator />

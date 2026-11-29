@@ -96,7 +96,7 @@ import AdminSharedLabsSection from '@/components/admin/admin-shared-labs-section
 import ReportsSection from '@/components/reports/reports-section';
 import NotificationsSection from '@/components/shared/notifications-section';
 import StatCard from '@/components/shared/stat-card';
-import AdminAppDevices from '@/components/admin/admin-app-devices';
+import AdminDownloads, { DownloadsStatCard } from '@/components/admin/admin-downloads';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
 import { Badge } from '@/components/ui/badge';
@@ -162,6 +162,7 @@ const adminNavItemDefs = [
   { id: 'institution', labelKey: 'nav.institution', icon: <Building2 className="h-5 w-5" />, superadminOnly: true },
   { id: 'dataManagement', labelKey: 'nav.dataManagement', icon: <Database className="h-5 w-5" />, superadminOnly: true },
   { id: 'paidServices', labelKey: 'nav.paidServices', icon: <Wallet className="h-5 w-5" /> },
+  { id: 'downloads', labelKey: 'nav.downloads', icon: <Download className="h-5 w-5" /> },
   { id: 'sendNotification', labelKey: 'nav.sendNotification', icon: <Send className="h-5 w-5" /> },
   { id: 'legalPolicies', labelKey: 'nav.legalPolicies', icon: <FileText className="h-5 w-5" />, superadminOnly: true },
   { id: 'auditLog', labelKey: 'nav.auditLog', icon: <ClipboardList className="h-5 w-5" />, superadminOnly: true },
@@ -1492,7 +1493,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           value={totalScormPackages}
           color="sky"
         />
-        <AdminAppDevices />
+        <DownloadsStatCard onOpen={() => handleSectionChange('downloads')} />
         <div onClick={() => setActiveSection('banned')} className="cursor-pointer">
           <StatCard
             icon={<Ban className="h-5 w-5" />}
@@ -4174,6 +4175,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {activeSection === 'paidServices' && (
                 <motion.div key="paidServices" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
                   <AdminPaidServicesSection />
+                </motion.div>
+              )}
+              {activeSection === 'downloads' && (
+                <motion.div key="downloads" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminDownloads />
                 </motion.div>
               )}
               {activeSection === 'sendNotification' && (

@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+
+/**
+ * Admin only. Counters for the downloads section plus the web-app (PWA) rows.
+ * ?summary=1 returns just the counters (used by the dashboard card).
+ * apk.clicks = tracked APK link clicks (one per visitor per day, bots ignored).
+ * apk.installs = Android apps that opened (devices registry). pwa = installed web apps, iOS is a subset of PWA.
+ */
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.success) return authErrorResponse(auth);
+  const summary = new URL(request.url).searchParams.get('summary') === '1';
+  const since24 = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+
+  const [clicks, clicks24, installs, installs24, pwa, pwa24, ios] = await Promise.all([
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk')),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').gte('created_at', since24)),
+    cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true })),
+    cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true }).gte('last_seen', since24)),
+    cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true })),
+    cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).gte('last_seen', since24)),
+    cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).eq('os', 'iOS')),
+  ]);
+  const counters = {
+    apk: { clicks, clicks24, installs, installs24 },
+    pwa: { total: pwa, active24: pwa24, ios },
+  };
+  if (summary) return NextResponse.json({ success: true, ...counters });
+
+  const { data: rows, error } = await supabaseServer
+    .from('web_installs')
+    .select('install_id, first_seen, last_seen, launches, os, browser, ip, country, region, city, user_id')
+    .order('last_seen', { ascending: false })
+    .limit(500);
+  if (error) console.error('[downloads]', error.message);
+  const userIds = [...new Set((rows ?? []).map((r: { user_id: string | null }) => r.user_id).filter(Boolean) as string[])];
+  const { data: us } = userIds.length
+    ? await supabaseServer.from('users').select('id, full_name:name, email').in('id', userIds)
+    : { data: [] as { id: string; full_name: string; email: string }[] };
+  const byId = new Map((us ?? []).map((u: { id: string; full_name: string; email: string }) => [u.id, u]));
+  const pwaRows = (rows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
+  return NextResponse.json({ success: true, ...counters, pwaRows });
+}
