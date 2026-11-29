@@ -52,7 +52,7 @@ export default function AdminAppDevices() {
   useEffect(() => { load(); }, [load]);
 
   const devices = data?.devices ?? [];
-  const status = (d: Device) => [d.update_from_version ? 'تحديث مطلوب' : null, d.notice ? 'إشعار' : null].filter(Boolean) as string[];
+  const status = (d: Device) => [d.update_from_version && d.update_from_version === d.app_version ? 'تحديث مطلوب' : null, d.notice ? 'إشعار' : null].filter(Boolean) as string[];
   const opts = (f: (d: Device) => string | null) => [...new Set(devices.map(f).filter(Boolean) as string[])].sort();
   const ok = (sel: string[], v: string | null) => sel.length === 0 || (v !== null && sel.includes(v));
   const shown = devices.filter((d) =>
@@ -104,7 +104,7 @@ export default function AdminAppDevices() {
             </DialogTitle>
           </DialogHeader>
           <p className="text-xs text-muted-foreground">
-            كل جهاز يُسجَّل مرة عند فتح التطبيق (بدون تسجيل دخول). الإجراءات على المجموعة المفلترة: طلب تحديث أو إشعار. لحظر شخص، احظر حسابه من صف الجهاز (يمنعه من الدخول من أي جهاز). المنطقة تقريبية من الـ IP.
+            كل جهاز يُسجَّل مرة عند فتح التطبيق (بدون تسجيل دخول). الإجراءات على المجموعة المفلترة: طلب تحديث أو إشعار. لحظر شخص، استخدم زر "حظر الحساب" في صف الجهاز. المنطقة تقريبية من الـ IP.
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {([['الموديل', fModel, setFModel, opts((d) => d.model)], ['أندرويد', fOs, setFOs, opts((d) => d.os_version)],
