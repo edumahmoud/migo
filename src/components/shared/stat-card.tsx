@@ -108,7 +108,7 @@ export default function StatCard({ icon, label, value, color }: StatCardProps) {
 
           {/* Label & Value */}
           <div className="flex flex-col gap-0.5 text-start min-w-0">
-            <span className={`text-xs sm:text-sm font-medium truncate ${colors.labelText}`}>{label}</span>
+            <span className={`text-xs sm:text-sm font-medium leading-snug break-words ${colors.labelText}`}>{label}</span>
             <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText}`}>
               {value ?? 0}
             </span>
