@@ -273,8 +273,9 @@ async function notifyAdminsAndLinkedTeachers(args: {
     teacherIds = [...new Set(teacherIds)];
   }
 
-  const recipientIds = [...new Set([...adminIds, ...teacherIds])];
-  if (recipientIds.length === 0) return;
+  const adminSet = new Set(adminIds);
+  const teacherOnlyIds = teacherIds.filter((id) => !adminSet.has(id));
+  if (adminIds.length === 0 && teacherOnlyIds.length === 0) return;
 
   const title = isStorageUpgrade
     ? 'طلب شراء مساحة تخزين إضافية'
@@ -283,13 +284,17 @@ async function notifyAdminsAndLinkedTeachers(args: {
     ? `طلب جديد لشراء مساحة تخزين (${args.notes ?? 'بدون ملاحظات'}). يرجى المراجعة والتفعيل.`
     : `طلب جديد لتفعيل قسم "${sectionKey}". يرجى المراجعة.`;
 
-  await notifyUsers(
-    recipientIds,
-    'system',
-    title,
-    message,
-    '/admin?tab=requests',
-  );
+  // Admins can review and activate from the admin requests tab.
+  await notifyUsers(adminIds, 'system', title, message, '/admin?tab=requests');
+
+  // Teachers have no admin page and cannot activate: tell them only that
+  // one of their students asked and that the admin will review it.
+  if (teacherOnlyIds.length > 0) {
+    const teacherMessage = isStorageUpgrade
+      ? 'أحد طلابك أرسل طلب شراء مساحة تخزين إضافية. سيتم مراجعته من قبل الإدارة.'
+      : 'أحد طلابك أرسل طلب تفعيل قسم مقفل. سيتم مراجعته من قبل الإدارة.';
+    await notifyUsers(teacherOnlyIds, 'system', title, teacherMessage);
+  }
 }
 
 /**
