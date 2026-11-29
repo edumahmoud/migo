@@ -1,0 +1,147 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Smartphone } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import StatCard from '@/components/shared/stat-card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+interface Device {
+  device_id: string; first_seen: string; last_seen: string; app_version: string | null; model: string | null;
+  os_version: string | null; ip: string | null; country: string | null; region: string | null; city: string | null;
+  blocked: boolean; update_from_version: string | null; notice: string | null; user: { full_name?: string } | { full_name?: string }[] | null;
+}
+
+const userName = (u: Device['user']) => (Array.isArray(u) ? u[0]?.full_name : u?.full_name) || '';
+const place = (d: Device) => [d.city, d.region, d.country].filter(Boolean).join(', ');
+const ago = (iso: string) => {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 60) return `${m} د`;
+  if (m < 1440) return `${Math.round(m / 60)} س`;
+  return `${Math.round(m / 1440)} يوم`;
+};
+
+/** Dashboard card: number of installed apps (anonymous devices). Click: device list with filters and group actions. */
+export default function AdminAppDevices() {
+  const [data, setData] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
+  const [open, setOpen] = useState(false);
+  const [model, setModel] = useState('');
+  const [version, setVersion] = useState('');
+  const [region, setRegion] = useState('');
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  const token = useCallback(async () => (await supabase.auth.getSession()).data.session?.access_token || '', []);
+  const load = useCallback(async () => {
+    try {
+      const t = await token();
+      if (!t) return;
+      const r = await fetch('/api/admin/app-devices', { headers: { Authorization: `Bearer ${t}` } });
+      const j = await r.json();
+      if (j?.success) setData({ total: j.total, active24h: j.active24h, devices: j.devices });
+    } catch { /* card shows a dash */ }
+  }, [token]);
+  useEffect(() => { load(); }, [load]);
+
+  const devices = data?.devices ?? [];
+  const uniq = (f: (d: Device) => string | null) => [...new Set(devices.map(f).filter(Boolean) as string[])].sort();
+  const models = useMemo(() => uniq((d) => d.model), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const versions = useMemo(() => uniq((d) => d.app_version), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const regions = useMemo(() => uniq((d) => d.region || d.country), [devices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = devices.filter((d) =>
+    (!model || d.model === model) && (!version || d.app_version === version) &&
+    (!region || (d.region || d.country) === region) &&
+    (!q || `${d.device_id} ${d.ip} ${userName(d.user)} ${d.model}`.toLowerCase().includes(q.toLowerCase())));
+
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allShown = shown.length > 0 && shown.every((d) => picked.has(d.device_id));
+  const act = async (action: string, ids: string[], extra?: Record<string, unknown>) => {
+    if (ids.length === 0) return;
+    setBusy(true); setMsg('');
+    try {
+      const r = await fetch('/api/admin/app-devices', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ deviceIds: ids, action, ...extra }),
+      });
+      const j = await r.json();
+      setMsg(j?.success ? `تم التنفيذ على ${ids.length} جهاز` : 'فشل التنفيذ');
+      await load();
+    } finally { setBusy(false); }
+  };
+  const chosen = [...picked];
+
+  return (
+    <>
+      <div className="cursor-pointer" onClick={() => setOpen(true)}>
+        <StatCard icon={<Smartphone className="h-5 w-5" />} label="تطبيق أندرويد (أجهزة)" value={data ? data.total : '—'} color="ocean" />
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>
+              أجهزة التطبيق: {data?.total ?? 0} جهاز، نشط خلال 24 ساعة: {data?.active24h ?? 0}
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">
+            كل جهاز يُسجَّل مرة عند فتح التطبيق (بدون تسجيل دخول). الحظر يوقف التطبيق على هذا الجهاز فقط؛ مسح بيانات التطبيق أو إعادة التثبيت أو جهاز آخر يتخطاه. المنطقة تقريبية من الـ IP.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[['الموديل', model, setModel, models], ['الإصدار', version, setVersion, versions], ['المنطقة', region, setRegion, regions]].map(([label, val, set, opts]) => (
+              <select key={label as string} className="h-9 rounded-md border bg-background px-2 text-sm" value={val as string}
+                onChange={(e) => { (set as (v: string) => void)(e.target.value); setPicked(new Set()); }}>
+                <option value="">{label as string}: الكل</option>
+                {(opts as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+            ))}
+            <Input placeholder="بحث (IP، اسم، موديل)" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={allShown} onChange={() => setPicked(allShown ? new Set() : new Set(shown.map((d) => d.device_id)))} />
+              تحديد الكل ({shown.length})
+            </label>
+            <span className="text-muted-foreground">المحدد: {chosen.length}</span>
+            <Button size="sm" variant="destructive" disabled={busy || !chosen.length} onClick={() => act('block', chosen)}>حظر</Button>
+            <Button size="sm" variant="outline" disabled={busy || !chosen.length} onClick={() => act('unblock', chosen)}>فك الحظر</Button>
+            <Button size="sm" variant="outline" disabled={busy || !chosen.length} onClick={() => act('force_update', chosen)}>طلب تحديث</Button>
+            <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => act('clear_update', chosen)}>إلغاء طلب التحديث</Button>
+          </div>
+          <div className="flex gap-2">
+            <Input placeholder="نص إشعار داخل التطبيق للمحدد" value={notice} onChange={(e) => setNotice(e.target.value)} maxLength={500} />
+            <Button size="sm" disabled={busy || !chosen.length || !notice.trim()} onClick={async () => { await act('notice', chosen, { notice }); setNotice(''); }}>إرسال إشعار</Button>
+            <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => act('clear_notice', chosen)}>مسح</Button>
+          </div>
+          {msg && <p className="text-xs text-emerald-600">{msg}</p>}
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/50 text-start">
+                <tr>{['', 'الجهاز', 'الإصدار', 'أندرويد', 'المنطقة', 'IP', 'المستخدم', 'آخر ظهور', 'الحالة'].map((h) => <th key={h} className="p-2 text-start font-medium">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {shown.map((d) => (
+                  <tr key={d.device_id} className="border-t">
+                    <td className="p-2"><input type="checkbox" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} /></td>
+                    <td className="p-2" dir="ltr">{d.model || '—'}<div className="text-[10px] text-muted-foreground">{d.device_id.slice(0, 8)}</div></td>
+                    <td className="p-2" dir="ltr">{d.app_version || '—'}</td>
+                    <td className="p-2" dir="ltr">{d.os_version || '—'}</td>
+                    <td className="p-2">{place(d) || '—'}</td>
+                    <td className="p-2" dir="ltr">{d.ip || '—'}</td>
+                    <td className="p-2">{userName(d.user) || '—'}</td>
+                    <td className="p-2">{ago(d.last_seen)}</td>
+                    <td className="p-2">{[d.blocked && 'محظور', d.update_from_version && 'تحديث مطلوب', d.notice && 'إشعار'].filter(Boolean).join('، ') || 'عادي'}</td>
+                  </tr>
+                ))}
+                {shown.length === 0 && <tr><td colSpan={9} className="p-4 text-center text-muted-foreground">لا توجد أجهزة</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
