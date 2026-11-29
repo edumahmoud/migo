@@ -1269,6 +1269,8 @@ export const en: TranslationDict = {
     statStudents: 'Students',
     statVideos: 'Videos',
     statBanned: 'Banned',
+    statAppInstalls: 'App installs',
+    statAppInstallsHint: 'Phones with the Android app installed and signed in. May briefly include a just-uninstalled app.',
     latestUsers: 'Latest Users',
     noUsersYet: 'No users yet',
     platformStats: 'Platform Statistics',

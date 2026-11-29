@@ -61,6 +61,7 @@ import {
   Send,
   Database,
   Monitor,
+  Smartphone,
 } from 'lucide-react';
 import {
   BarChart as RechartsBarChart,
@@ -659,6 +660,22 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       return null;
     }
   }, []);
+
+  // Android app installs (phones linked to push) for the dashboard card
+  const [appInstalls, setAppInstalls] = useState<{ devices: number; users: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        if (!token) return;
+        const res = await fetch('/api/admin/app-installs', { headers: { Authorization: `Bearer ${token}` } });
+        const j = await res.json();
+        if (!cancelled && j?.success) setAppInstalls({ devices: j.devices, users: j.users });
+      } catch { /* card just shows a dash */ }
+    })();
+    return () => { cancelled = true; };
+  }, [getAuthToken]);
 
   const fetchAllData = useCallback(async (silent = false) => {
     if (!silent) setLoadingData(true);
@@ -1454,7 +1471,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       </motion.div>
 
       {/* Stats row */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4">
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label={t('admin.statTotalUsers')}
@@ -1491,6 +1508,14 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           value={totalScormPackages}
           color="sky"
         />
+        <div title={t('admin.statAppInstallsHint')}>
+          <StatCard
+            icon={<Smartphone className="h-5 w-5" />}
+            label={t('admin.statAppInstalls')}
+            value={appInstalls ? appInstalls.devices : '—'}
+            color="ocean"
+          />
+        </div>
         <div onClick={() => setActiveSection('banned')} className="cursor-pointer">
           <StatCard
             icon={<Ban className="h-5 w-5" />}

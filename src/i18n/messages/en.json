@@ -2933,6 +2933,8 @@
     "sortNewest": "Newest First",
     "sortOldest": "Oldest First",
     "statBanned": "Banned",
+    "statAppInstalls": "App installs",
+    "statAppInstallsHint": "Phones with the Android app installed and signed in. May briefly include a just-uninstalled app.",
     "statStudents": "Students",
     "statTeachers": "Teachers",
     "statTotalUsers": "Total Users",

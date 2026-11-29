@@ -1281,6 +1281,8 @@ export const ar: TranslationDict = {
     statStudents: 'الطلاب',
     statVideos: 'الفيديوهات',
     statBanned: 'المحظورون',
+    statAppInstalls: 'التطبيق المثبّت',
+    statAppInstallsHint: 'عدد الهواتف المثبّت عليها تطبيق أندرويد ومسجّلة الدخول. يشمل مؤقتاً من حذف التطبيق قبل آخر إشعار.',
     latestUsers: 'أحدث المستخدمين',
     noUsersYet: 'لا يوجد مستخدمون بعد',
     platformStats: 'إحصائيات المنصة',

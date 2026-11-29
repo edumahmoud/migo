@@ -2933,6 +2933,8 @@
     "sortNewest": "الأحدث أولاً",
     "sortOldest": "الأقدم أولاً",
     "statBanned": "محظورون",
+    "statAppInstalls": "التطبيق المثبّت",
+    "statAppInstallsHint": "عدد الهواتف المثبّت عليها تطبيق أندرويد ومسجّلة الدخول. يشمل مؤقتاً من حذف التطبيق قبل آخر إشعار.",
     "statStudents": "طلاب",
     "statTeachers": "معلمون",
     "statTotalUsers": "إجمالي المستخدمين",
