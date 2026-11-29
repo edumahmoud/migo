@@ -25,7 +25,8 @@ const geo = (v: string | null): string | null => {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!checkRateLimit(request).allowed) return NextResponse.json(OPEN);
+    // IP is only a flood guard (many phones can share one public IP). The real limit is per device ID, below.
+    if (!checkRateLimit(request, undefined, 2000).allowed) return NextResponse.json(OPEN);
     const body = await request.json().catch(() => ({} as Record<string, unknown>));
     const cookieId = typeof body.deviceId === 'string' ? body.deviceId : '';
     // New app versions send the Android ID (survives reinstall); old ones only the cookie ID.
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
     const deviceId = nativeId || cookieId;
     const appVersion = typeof body.appVersion === 'string' && VER_RE.test(body.appVersion) ? body.appVersion : null;
     const ua = request.headers.get('user-agent') || '';
+    if (ID_RE.test(deviceId) && !checkRateLimit(request, `dev:${deviceId}`, 20).allowed) return NextResponse.json(OPEN);
     if (!ID_RE.test(deviceId) || (cookieId && !ID_RE.test(cookieId)) || !/Android/i.test(ua)) return NextResponse.json(OPEN);
     const ua0 = parseUa(ua);
     // New app versions send the real hardware info from the native side; the user agent is the fallback.

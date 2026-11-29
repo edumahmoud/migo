@@ -13,11 +13,14 @@ const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 export async function POST(request: NextRequest) {
   const ok = NextResponse.json({ ok: true });
   try {
-    if (!checkRateLimit(request).allowed) return ok;
+    // Many people can share one public IP (home Wi-Fi, campus, mobile carrier NAT), so the IP limit is only a flood guard.
+    if (!checkRateLimit(request, undefined, 2000).allowed) return ok;
     const body = await request.json().catch(() => ({} as Record<string, unknown>));
     const id = typeof body.installId === 'string' ? body.installId : '';
     const event = body.event === 'installed' ? 'installed' : 'launch';
     const ua = request.headers.get('user-agent') || '';
+    // The real per-client limit is per install ID, not per IP.
+    if (ID_RE.test(id) && !checkRateLimit(request, `pwa:${id}`, 20).allowed) return ok;
     if (!ID_RE.test(id) || isBot(ua) || /;\s*wv\)/i.test(ua) || body.native === true) return ok;
     const h = request.headers;
     const os = parseOs(ua, body.touch === true);
