@@ -77,6 +77,22 @@ export function MultiFilter({ label, options, value, onChange }: { label: string
   );
 }
 
+/** Device ID shown masked (last 6 characters only). Tap to reveal in full, tap again to mask. */
+function DeviceIdChip({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <button
+      type="button"
+      dir="ltr"
+      onClick={() => setOpen((v) => !v)}
+      title={open ? 'اضغط للإخفاء' : 'اضغط لإظهار المعرّف كاملاً'}
+      className="inline-flex min-h-6 max-w-full items-center rounded bg-muted/60 px-1.5 py-0.5 text-start font-mono text-[11px] text-muted-foreground hover:bg-muted"
+    >
+      <span className="break-all">{open ? id : `••••${id.slice(-6)}`}</span>
+    </button>
+  );
+}
+
 export interface AppDevicesViewProps {
   data: { total: number; active24h: number; devices: Device[] } | null;
   busy: boolean;
@@ -211,7 +227,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
               {shown.map((d) => (
                 <tr key={d.device_id} className={`border-t align-top ${picked.has(d.device_id) ? 'bg-primary/5' : ''}`}>
                   <td className="p-3"><input type="checkbox" className="h-4 w-4" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} /></td>
-                  <td className="whitespace-nowrap p-3" dir="ltr"><div className="font-medium">{hwName(d) || 'غير معروف'}</div><div className="text-[11px] text-muted-foreground">{d.device_id.slice(0, 8)}</div></td>
+                  <td className="whitespace-nowrap p-3" dir="ltr"><div className="font-medium">{hwName(d) || 'غير معروف'}</div><div><DeviceIdChip id={d.device_id} /></div></td>
                   <td className="whitespace-nowrap p-3" dir="ltr">{d.app_version || '—'}</td>
                   <td className="whitespace-nowrap p-3" dir="ltr">{osName(d) || '—'}</td>
                   <td className="p-3"><div>{place(d) || '—'}</div><div className="text-[11px] text-muted-foreground" dir="ltr">{d.ip}</div></td>
@@ -243,6 +259,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
                     <StatusBadges d={d} />
                   </div>
                   <div className="text-xs text-muted-foreground">إصدار {d.app_version || '—'} · أندرويد {osName(d) || '—'} · {ago(d.last_seen)}</div>
+                  <div><DeviceIdChip id={d.device_id} /></div>
                   <div className="text-xs">{place(d) || '—'} <span className="text-muted-foreground" dir="ltr">({d.ip})</span></div>
                   <div className="text-xs">{userName(d) ? `${userName(d)} · ${userEmail(d)}` : <span className="text-muted-foreground">لم يسجّل دخول</span>}</div>
                   {d.user_id && (
