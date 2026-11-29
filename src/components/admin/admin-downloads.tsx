@@ -37,7 +37,7 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   }, []);
   return (
     <div className="cursor-pointer" onClick={onOpen}>
-      <StatCard icon={<DownloadIcon className="h-5 w-5" />} label="التنزيلات (تطبيق + PWA)" value={c ? c.apk.installs + c.pwa.total : '—'} color="ocean" />
+      <StatCard icon={<DownloadIcon className="h-5 w-5" />} label="التنزيلات" value={c ? c.apk.installs + c.pwa.total : '—'} color="ocean" />
     </div>
   );
 }
