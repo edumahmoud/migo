@@ -61,6 +61,7 @@ import {
   type SubjectPerformanceData,
 } from '@/lib/performance-calculator';
 import UserAvatar from '@/components/shared/user-avatar';
+import AdminTeacherPerformance from '@/components/admin/admin-teacher-performance';
 import type { UserProfile, Subject, Score, Quiz } from '@/lib/types';
 
 // Animation variants
@@ -103,7 +104,7 @@ interface AdminPerformanceTrackingSectionProps {
 export default function AdminPerformanceTrackingSection({ profile }: AdminPerformanceTrackingSectionProps) {
   const { t } = useTranslations();
   const locale = useLocaleStore((s) => s.locale);
-  const [activeTrackingTab, setActiveTrackingTab] = useState<'overview' | 'courses' | 'students' | 'attendance' | 'risk'>('overview');
+  const [activeTrackingTab, setActiveTrackingTab] = useState<'overview' | 'courses' | 'students' | 'teachers' | 'attendance' | 'risk'>('overview');
   const [activeStudentSubTab, setActiveStudentSubTab] = useState<'students' | 'teachers'>('students');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -116,6 +117,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
   const [teacherSubmissions, setTeacherSubmissions] = useState<{ id: string; assignment_id: string; student_id: string; score: number | null; status: string; submitted_at?: string }[]>([]);
   const [teacherAssignments, setTeacherAssignments] = useState<{ id: string; max_score: number; subject_id: string | null; due_date?: string }[]>([]);
   const [teacherAttendanceSessions, setTeacherAttendanceSessions] = useState<{ id: string; subject_id: string }[]>([]);
+  const [lessonRows, setLessonRows] = useState<{ id: string; subject_id: string; status: string; created_by: string }[]>([]);
   const [teacherAttendanceRecords, setTeacherAttendanceRecords] = useState<{ id: string; session_id: string; student_id: string; attendance_status?: 'present' | 'late' | 'partial' | 'absent' }[]>([]);
 
   // Fetch all data on mount
@@ -123,7 +125,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
     async function fetchData() {
       setLoading(true);
       try {
-        const [studentsRes, teachersRes, subjectsRes, scoresRes, quizzesRes, subsRes, assignRes, sessionsRes, recordsRes] = await Promise.all([
+        const [studentsRes, teachersRes, subjectsRes, scoresRes, quizzesRes, subsRes, assignRes, sessionsRes, recordsRes, lessonsRes] = await Promise.all([
           supabase.from('users').select('*').eq('role', 'student'),
           supabase.from('users').select('*').eq('role', 'teacher'),
           supabase.from('subjects').select('*'),
@@ -133,6 +135,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
           supabase.from('assignments').select('*'),
           supabase.from('attendance_sessions').select('*'),
           supabase.from('attendance_records').select('*'),
+          supabase.from('lessons').select('id, subject_id, status, created_by'),
         ]);
 
         setStudents((studentsRes.data as UserProfile[]) || []);
@@ -144,6 +147,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
         setTeacherAssignments(assignRes.data || []);
         setTeacherAttendanceSessions(sessionsRes.data || []);
         setTeacherAttendanceRecords(recordsRes.data || []);
+        setLessonRows(lessonsRes.data || []);
       } catch (err) {
         console.error('Error fetching admin tracking data:', err);
       } finally {
@@ -553,6 +557,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             { key: 'overview' as const, icon: LayoutDashboard, labelAr: 'نظرة عامة', labelEn: 'Overview' },
             { key: 'courses' as const, icon: BookOpen, labelAr: 'تحليل المقررات', labelEn: 'Courses Analytics' },
             { key: 'students' as const, icon: Users, labelAr: 'تحليل الطلاب', labelEn: 'Students Analytics' },
+            { key: 'teachers' as const, icon: GraduationCap, labelAr: 'أداء المعلمين', labelEn: 'Teacher Performance' },
             { key: 'attendance' as const, icon: Clock, labelAr: 'الحضور والتفاعل', labelEn: 'Attendance & Engagement' },
             { key: 'risk' as const, icon: AlertOctagon, labelAr: 'المخاطر والرؤى', labelEn: 'Risk & Insights' },
           ] as const).map(tab => (
@@ -1094,6 +1099,20 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* TAB 4: ATTENDANCE & ENGAGEMENT                                   */}
       {/* ══════════════════════════════════════════════════════════════════ */}
+      {activeTrackingTab === 'teachers' && (
+        <motion.div variants={itemVariants}>
+          <AdminTeacherPerformance
+            teachers={teacherStatsData}
+            subjects={subjects}
+            quizzes={quizzes}
+            scores={scores}
+            assignments={teacherAssignments}
+            submissions={teacherSubmissions}
+            lessons={lessonRows}
+          />
+        </motion.div>
+      )}
+
       {activeTrackingTab === 'attendance' && (
         <>
           {/* Attendance Charts Row */}
