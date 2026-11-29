@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Send, RefreshCw, Ban, X, ChevronDown } from 'lucide-react';
+import { Search, Send, RefreshCw, Ban, X, ChevronDown, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -110,6 +110,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
   const [fStatus, setFStatus] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [selecting, setSelecting] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -127,6 +128,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
   const chosen = [...picked].filter((id) => devices.some((d) => d.device_id === id));
   const allShown = shown.length > 0 && shown.every((d) => picked.has(d.device_id));
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const exitSelecting = () => { setPicked(new Set()); setShowNotice(false); setNotice(''); setSelecting(false); };
   const toggleAll = () => setPicked(allShown ? new Set() : new Set(shown.map((d) => d.device_id)));
 
   return (
@@ -165,8 +167,14 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
 
       {/* 2. Actions */}
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold">2. نفّذ إجراء على المحدد</h3>
-        <div className={`rounded-xl border p-3 ${chosen.length ? 'border-primary/40 bg-primary/5' : 'bg-muted/30'}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">2. نفّذ إجراء على الأجهزة</h3>
+          {selecting
+            ? <Button size="sm" variant="outline" onClick={exitSelecting}><X className="me-1.5 h-4 w-4" />إنهاء التحديد</Button>
+            : <Button size="sm" variant="outline" onClick={() => setSelecting(true)}><ListChecks className="me-1.5 h-4 w-4" />تحديد</Button>}
+        </div>
+        {!selecting && <p className="text-xs text-muted-foreground">اضغط «تحديد» عشان تختار جهاز أو أكتر وتنفّذ عليهم إجراء (إشعار أو طلب تحديث).</p>}
+        {selecting && <div className={`rounded-xl border p-3 ${chosen.length ? 'border-primary/40 bg-primary/5' : 'bg-muted/30'}`}>
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" className="h-4 w-4" checked={allShown} onChange={toggleAll} />
@@ -206,7 +214,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
           <p className="mt-2 text-xs text-muted-foreground">
             «طلب تحديث» يعرض للمستخدم شاشة تحديث إجبارية حتى يحدّث التطبيق. لحظر شخص بالكامل استخدم «حظر المستخدم» في صف الجهاز.
           </p>
-        </div>
+        </div>}
         {msg && <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{msg}</p>}
       </section>
 
@@ -219,14 +227,14 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="w-10 p-3" />
+                {selecting && <th className="w-10 p-3" />}
                 {['الجهاز', 'الإصدار', 'أندرويد', 'المنطقة', 'المستخدم', 'آخر ظهور', 'الحالة', ''].map((h, i) => <th key={i} className="p-3 text-start font-medium">{h}</th>)}
               </tr>
             </thead>
             <tbody>
               {shown.map((d) => (
                 <tr key={d.device_id} className={`border-t align-top ${picked.has(d.device_id) ? 'bg-primary/5' : ''}`}>
-                  <td className="p-3"><input type="checkbox" className="h-4 w-4" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} /></td>
+                  {selecting && <td className="p-3"><input type="checkbox" aria-label="تحديد الجهاز" className="h-4 w-4" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} /></td>}
                   <td className="whitespace-nowrap p-3" dir="ltr"><div className="font-medium">{hwName(d) || 'غير معروف'}</div><div><DeviceIdChip id={d.device_id} /></div></td>
                   <td className="whitespace-nowrap p-3" dir="ltr">{d.app_version || '—'}</td>
                   <td className="whitespace-nowrap p-3" dir="ltr">{osName(d) || '—'}</td>
@@ -252,7 +260,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
           {shown.map((d) => (
             <div key={d.device_id} className={`rounded-xl border p-3 ${picked.has(d.device_id) ? 'border-primary/50 bg-primary/5' : ''}`}>
               <div className="flex items-start gap-3">
-                <input type="checkbox" className="mt-1 h-5 w-5" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} />
+                {selecting && <input type="checkbox" aria-label="تحديد الجهاز" className="mt-1 h-5 w-5" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} />}
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-medium" dir="ltr">{hwName(d) || 'غير معروف'}</div>
