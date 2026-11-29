@@ -38,10 +38,12 @@ export default function AppDeviceGate() {
         }
         let nativeId = '';
         try { nativeId = (window as unknown as { AttendoNative?: { getDeviceId?: () => string } }).AttendoNative?.getDeviceId?.() || ''; } catch { /* old app */ }
+        let info: unknown = null;
+        try { const raw = (window as unknown as { AttendoNative?: { getDeviceInfo?: () => string } }).AttendoNative?.getDeviceInfo?.(); if (raw) info = JSON.parse(raw); } catch { /* old app */ }
         const res = await fetch('/api/app/ping', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...headers },
-          body: JSON.stringify({ deviceId, nativeId, appVersion }),
+          body: JSON.stringify({ deviceId, nativeId, appVersion, info }),
         });
         const j = await res.json();
         if (cancelled) return;

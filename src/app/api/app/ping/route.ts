@@ -34,7 +34,15 @@ export async function POST(request: NextRequest) {
     const appVersion = typeof body.appVersion === 'string' && VER_RE.test(body.appVersion) ? body.appVersion : null;
     const ua = request.headers.get('user-agent') || '';
     if (!ID_RE.test(deviceId) || (cookieId && !ID_RE.test(cookieId)) || !/Android/i.test(ua)) return NextResponse.json(OPEN);
-    const { model, os } = parseUa(ua);
+    const ua0 = parseUa(ua);
+    // New app versions send the real hardware info from the native side; the user agent is the fallback.
+    const info = (body.info && typeof body.info === 'object' ? body.info : {}) as Record<string, unknown>;
+    const clean = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/[^\x20-\x7E]/g, '').trim().slice(0, n) : '') || null;
+    const model = clean(info.model, 60) || ua0.model;
+    const os = clean(info.release, 20) || ua0.os;
+    const manufacturer = clean(info.manufacturer, 40);
+    const sdkRaw = Number(info.sdk);
+    const sdk = Number.isInteger(sdkRaw) && sdkRaw >= 1 && sdkRaw <= 99 ? sdkRaw : null;
     const h = request.headers;
 
     // First launch of a version with the native ID: fold the old cookie-ID row into it so nothing counts twice.
@@ -53,6 +61,8 @@ export async function POST(request: NextRequest) {
       app_version: appVersion,
       model,
       os_version: os,
+      manufacturer,
+      sdk_int: sdk,
       ip: clientIp(h) || null,
       country: geo(h.get('x-vercel-ip-country')),
       region: geo(h.get('x-vercel-ip-country-region')),
