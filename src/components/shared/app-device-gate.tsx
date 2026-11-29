@@ -16,7 +16,6 @@ interface CapacitorLike {
  */
 export default function AppDeviceGate() {
   const userId = useAuthStore((s) => s.user?.id);
-  const [state, setState] = useState<'ok' | 'update'>('ok');
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,11 +45,9 @@ export default function AppDeviceGate() {
         const j = await res.json();
         if (cancelled) return;
         if (j?.forceUpdate) {
-          setState('update');
           // Same in-app updater dialog as a normal update (download + install inside the app), in forced mode.
           try { (window as unknown as { AttendoNative?: { forceUpdate?: () => void } }).AttendoNative?.forceUpdate?.(); } catch { /* old app */ }
         }
-        else setState('ok');
         let seen = '';
         try { seen = localStorage.getItem('attendo_notice_seen') || ''; } catch { /* ignore */ }
         setNotice(j?.notice && j.notice !== seen ? String(j.notice) : null);
@@ -59,26 +56,18 @@ export default function AppDeviceGate() {
     return () => { cancelled = true; };
   }, [userId]);
 
-  if (state === 'ok') {
-    if (!notice) return null;
-    return (
-      <div dir="rtl" className="fixed inset-x-3 top-3 z-[99998] rounded-xl border bg-card p-4 text-sm shadow-lg">
-        <p className="mb-3 whitespace-pre-wrap">{notice}</p>
-        <button
-          className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
-          onClick={() => { try { localStorage.setItem('attendo_notice_seen', notice); } catch { /* ignore */ } setNotice(null); }}
-        >
-          حسناً
-        </button>
-      </div>
-    );
-  }
+  // Forced update is shown only by the native in-app updater dialog (it blocks the app until the update runs).
+  // No web overlay: an old app without it, or a device already on the newest release, is never trapped.
+  if (!notice) return null;
   return (
-    <div dir="rtl" className="fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4 bg-background p-8 text-center">
-      <h1 className="text-xl font-bold">تحديث إجباري</h1>
-      <p className="max-w-sm text-sm text-muted-foreground">
-        يلزم تحديث التطبيق للمتابعة. اضغط «تحديث الآن» في نافذة التحديث التي ستظهر.
-      </p>
+    <div dir="rtl" className="fixed inset-x-3 top-3 z-[99998] rounded-xl border bg-card p-4 text-sm shadow-lg">
+      <p className="mb-3 whitespace-pre-wrap">{notice}</p>
+      <button
+        className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
+        onClick={() => { try { localStorage.setItem('attendo_notice_seen', notice); } catch { /* ignore */ } setNotice(null); }}
+      >
+        حسناً
+      </button>
     </div>
   );
 }
