@@ -68,6 +68,8 @@ export async function POST(request: NextRequest) {
       region: geo(h.get('x-vercel-ip-country-region')),
       city: geo(h.get('x-vercel-ip-city')),
     };
+    // The app's push token (anonymous, no login needed). Kept so the admin can push a notice to this device.
+    if (typeof body.fcmToken === 'string' && body.fcmToken.length >= 20 && body.fcmToken.length <= 4096 && /^[\w:.-]+$/.test(body.fcmToken)) row.fcm_token = body.fcmToken;
     if (h.get('authorization')) {
       const auth = await authenticateRequest(request).catch(() => null);
       if (auth && auth.success) row.user_id = auth.user.id;

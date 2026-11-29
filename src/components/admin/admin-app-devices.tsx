@@ -171,7 +171,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
           </div>
           {showNotice && chosen.length > 0 && (
             <div className="mt-3 space-y-2 border-t pt-3">
-              <label className="text-xs text-muted-foreground">نص الإشعار (يظهر داخل التطبيق ويختفي بعد ضغط «حسناً»)</label>
+              <label className="text-xs text-muted-foreground">نص الإشعار (يصل كإشعار حقيقي على الموبايل حتى لو التطبيق مقفول. الجهاز اللي مفيهوش توكن إشعارات يظهر له داخل التطبيق عند فتحه)</label>
               <textarea
                 className="min-h-20 w-full rounded-lg border bg-background p-2 text-sm"
                 maxLength={500}
