@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, GraduationCap, TrendingUp, CalendarCheck, ClipboardCheck, type LucideIcon } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import UserAvatar from '@/components/shared/user-avatar';
@@ -26,13 +27,32 @@ type SortKey = 'index' | 'score' | 'students' | 'backlog';
 const pct = (n: number) => `${Math.round(n)}%`;
 const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
-const Kpi = ({ title, value, sub }: { title: string; value: string; sub?: string }) => (
-  <div className="rounded-xl border bg-muted/30 p-3">
-    <div className="text-xs text-muted-foreground">{title}</div>
-    <div className="text-2xl font-bold">{value}</div>
-    {sub && <div className="text-[11px] text-muted-foreground">{sub}</div>}
-  </div>
-);
+const KPI_TONES = {
+  sky: { card: 'border-sky-100/50', tile: 'bg-sky-50 dark:bg-sky-900/15', icon: 'text-sky-600', value: 'text-sky-800 dark:text-sky-400' },
+  teal: { card: 'border-teal-100/50', tile: 'bg-teal-50 dark:bg-teal-900/20', icon: 'text-teal-600', value: 'text-teal-700 dark:text-teal-500' },
+  violet: { card: 'border-violet-100/50', tile: 'bg-violet-50 dark:bg-violet-900/20', icon: 'text-violet-600', value: 'text-violet-700 dark:text-violet-500' },
+  emerald: { card: 'border-emerald-100/50', tile: 'bg-emerald-50 dark:bg-emerald-900/20', icon: 'text-emerald-600', value: 'text-emerald-700 dark:text-emerald-500' },
+} as const;
+
+const Kpi = ({ title, value, sub, tone, Icon }: { title: string; value: string; sub?: string; tone: keyof typeof KPI_TONES; Icon: LucideIcon }) => {
+  const c = KPI_TONES[tone];
+  return (
+    <Card className={`${c.card} shadow-sm`}>
+      <CardContent className="p-3">
+        <div className="flex items-center gap-2">
+          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${c.tile}`}>
+            <Icon className={`h-4 w-4 ${c.icon}`} />
+          </div>
+          <div className="min-w-0">
+            <p className={`text-xl font-bold ${c.value}`}>{value}</p>
+            <p className="text-[10px] text-muted-foreground">{title}</p>
+            {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 /**
  * Overall teacher performance for the admin. Four plain groups, each from data the platform already has:
@@ -107,10 +127,12 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi title="المعلمون" value={String(total.teachers)} sub={`${total.active} عندهم مقرر`} />
-        <Kpi title="متوسط نتائج الطلاب" value={total.score === null ? dash : pct(total.score)} sub="عبر كل المعلمين" />
-        <Kpi title="متوسط حضور الطلاب" value={total.attendance === null ? dash : pct(total.attendance)} />
+        <Kpi tone="teal" Icon={GraduationCap} title="المعلمون" value={String(total.teachers)} sub={`${total.active} عندهم مقرر`} />
+        <Kpi tone="sky" Icon={TrendingUp} title="متوسط نتائج الطلاب" value={total.score === null ? dash : pct(total.score)} sub="عبر كل المعلمين" />
+        <Kpi tone="violet" Icon={CalendarCheck} title="متوسط حضور الطلاب" value={total.attendance === null ? dash : pct(total.attendance)} />
         <Kpi
+          tone="emerald"
+          Icon={ClipboardCheck}
           title="نسبة التصحيح"
           value={total.gradingRate === null ? dash : pct(total.gradingRate)}
           sub={`${total.backlog} تسليم لسه متصححش${total.turnaround === null ? '' : ` · متوسط الرد ${total.turnaround.toFixed(1)} يوم`}`}
@@ -122,7 +144,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
           <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث باسم المعلم أو بريده" className="h-10 pe-9" />
         </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 rounded-lg border bg-background px-3 text-sm" aria-label="ترتيب">
+        <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 rounded-lg border border-sky-100/50 bg-background px-3 text-sm" aria-label="ترتيب">
           <option value="index">ترتيب: المؤشر العام</option>
           <option value="score">ترتيب: نتائج الطلاب</option>
           <option value="students">ترتيب: عدد الطلاب</option>
@@ -130,9 +152,9 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
         </select>
       </div>
 
-      <div className="hidden overflow-x-auto rounded-xl border md:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-sky-100/50 shadow-sm md:block">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground">
+          <thead className="bg-sky-50/60 dark:bg-sky-900/10 text-xs text-sky-800 dark:text-sky-400">
             <tr>
               {['المعلم', 'المؤشر العام', 'مقررات', 'طلاب', 'نتائج الطلاب', 'الحضور', 'دروس (منشور)', 'اختبارات', 'تكليفات', 'نسبة التصحيح', 'متأخر', 'متوسط الرد'].map((h) => (
                 <th key={h} className="p-3 text-start font-medium">{h}</th>
@@ -141,7 +163,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.teacher.id} className="border-t align-middle">
+              <tr key={r.teacher.id} className="border-t border-gray-100 dark:border-gray-800/60 align-middle hover:bg-gray-50/50 dark:hover:bg-gray-900/20 transition-colors">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
                     <UserAvatar name={r.teacher.name} avatarUrl={r.teacher.avatar_url} size="sm" />
@@ -172,7 +194,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
 
       <div className="space-y-2 md:hidden">
         {shown.map((r) => (
-          <div key={r.teacher.id} className="rounded-xl border p-3 text-sm">
+          <div key={r.teacher.id} className="rounded-xl border border-gray-100 dark:border-gray-800/60 p-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2"><UserAvatar name={r.teacher.name} avatarUrl={r.teacher.avatar_url} size="sm" /><span className="truncate font-medium">{r.teacher.name}</span></div>
               <span className="text-base font-bold">{r.index === null ? dash : pct(r.index)}</span>
