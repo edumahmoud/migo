@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
-  const ids = Array.isArray(body.deviceIds) ? body.deviceIds.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
+  const ids = Array.isArray(body.deviceIds) ? (body.deviceIds as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
   if (ids.length === 0) return NextResponse.json({ success: false, error: 'no devices' }, { status: 400 });
 
   const now = new Date().toISOString();
