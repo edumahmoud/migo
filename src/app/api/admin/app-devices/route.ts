@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const { data: rows, count, error: listErr } = await supabaseServer
     .from('app_devices')
     .select(
-      'device_id, first_seen, last_seen, app_version, model, os_version, ip, country, region, city, update_from_version, notice, user_id',
+      'device_id, first_seen, last_seen, app_version, model, os_version, manufacturer, sdk_int, ip, country, region, city, update_from_version, notice, user_id',
       { count: 'exact' },
     )
     .order('last_seen', { ascending: false })
