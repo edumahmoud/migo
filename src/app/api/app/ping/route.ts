@@ -8,10 +8,10 @@ import { checkRateLimit } from '@/lib/api-security';
 // id, app version, model, Android version, IP, coarse region (from Vercel's free geo headers),
 // last seen, and the user if someone is signed in. Public by design; abuse guard: 20 pings per IP
 // per minute, ID format check, Android user agent only.
-// Answers what the admin set for this device so the app can show a block, update or notice screen.
+// Answers what the admin set for this device so the app can show an update or notice screen.
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 const VER_RE = /^\d{1,3}(\.\d{1,4}){1,3}$/;
-const OPEN = { blocked: false, forceUpdate: false, notice: null };
+const OPEN = { forceUpdate: false, notice: null };
 
 function parseUa(ua: string): { model: string | null; os: string | null } {
   const m = ua.match(/Android\s+([\d.]+);\s*([^)]*?)(?:\sBuild\/|;|\))/i);
@@ -48,16 +48,15 @@ export async function POST(request: NextRequest) {
       const auth = await authenticateRequest(request).catch(() => null);
       if (auth && auth.success) row.user_id = auth.user.id;
     }
-    // Upsert never touches first_seen, blocked, update_from_version or notice of an existing row.
+    // Upsert never touches first_seen, update_from_version or notice of an existing row.
     await supabaseServer.from('app_devices').upsert(row, { onConflict: 'device_id' });
 
     const { data: dev } = await supabaseServer
       .from('app_devices')
-      .select('blocked, update_from_version, notice')
+      .select('update_from_version, notice')
       .eq('device_id', deviceId)
       .maybeSingle();
     return NextResponse.json({
-      blocked: !!dev?.blocked,
       forceUpdate: !!dev?.update_from_version && dev.update_from_version === appVersion,
       notice: dev?.notice || null,
     });

@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const { data: devices, count } = await supabaseServer
     .from('app_devices')
     .select(
-      'device_id, first_seen, last_seen, app_version, model, os_version, ip, country, region, city, blocked, update_from_version, notice, user:users(full_name)',
+      'device_id, first_seen, last_seen, app_version, model, os_version, ip, country, region, city, update_from_version, notice, user_id, user:users(full_name, email)',
       { count: 'exact' },
     )
     .order('last_seen', { ascending: false })
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * POST { deviceIds: string[], action: 'block' | 'unblock' | 'force_update' | 'clear_update' | 'notice' | 'clear_notice', notice? }
+ * POST { deviceIds: string[], action: 'force_update' | 'clear_update' | 'notice' | 'clear_notice', notice? }
  * Applies one action to the chosen devices (a single device or a filtered group chosen in the admin page).
  */
 export async function POST(request: NextRequest) {
@@ -35,12 +35,6 @@ export async function POST(request: NextRequest) {
 
   const now = new Date().toISOString();
   switch (body.action) {
-    case 'block':
-      await supabaseServer.from('app_devices').update({ blocked: true, blocked_at: now }).in('device_id', ids);
-      break;
-    case 'unblock':
-      await supabaseServer.from('app_devices').update({ blocked: false, blocked_at: null }).in('device_id', ids);
-      break;
     case 'force_update': {
       // Each device is told to update from the version it runs now; it clears itself when the version changes.
       const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version').in('device_id', ids);
