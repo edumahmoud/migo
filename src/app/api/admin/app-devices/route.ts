@@ -45,11 +45,19 @@ export async function POST(request: NextRequest) {
   switch (body.action) {
     case 'force_update': {
       // Each device is told to update from the version it runs now; it clears itself when the version changes.
-      const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version').in('device_id', ids);
+      const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version, fcm_token').in('device_id', ids);
+      let pushed = 0;
       for (const r of rows ?? []) {
-        if (r.app_version) await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
+        if (!r.app_version) continue;
+        await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
+        // Also a real system notification, so the person knows even with the app closed. Tapping it opens the app, which shows the update dialog.
+        if (r.fcm_token) {
+          const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'فيه تحديث جديد لازم تنزّله. افتح التطبيق وحدّث دلوقتي.', type: 'admin_update' });
+          if (res === 'ok') pushed++;
+          else if (res === 'invalid') await supabaseServer.from('app_devices').update({ fcm_token: null }).eq('device_id', r.device_id);
+        }
       }
-      break;
+      return NextResponse.json({ success: true, count: ids.length, pushed });
     }
     case 'clear_update':
       await supabaseServer.from('app_devices').update({ update_from_version: null }).in('device_id', ids);

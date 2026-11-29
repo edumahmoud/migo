@@ -90,6 +90,7 @@ export default function AdminDownloads() {
       const j = await r.json();
       setMsg(!j?.success ? 'فشل التنفيذ'
         : action === 'notice' ? `إشعار نظام اتبعت لـ ${j.pushed} جهاز${j.inApp ? `، و${j.inApp} جهاز هيشوفه داخل التطبيق عند الفتح (${j.noToken} منهم مفيهوش توكن إشعارات)` : ''}`
+        : action === 'force_update' ? `تم طلب التحديث على ${ids.length} جهاز، وإشعار نظام اتبعت لـ ${j.pushed ?? 0} منهم`
         : `تم التنفيذ على ${ids.length} جهاز`);
       await load();
     } finally { setBusy(false); }
