@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   if (listErr) console.error('[app-devices]', listErr.message);
   const userIds = [...new Set((rows ?? []).map((r: { user_id: string | null }) => r.user_id).filter(Boolean) as string[])];
   const { data: us } = userIds.length
-    ? await supabaseServer.from('users').select('id, full_name, email').in('id', userIds)
+    ? await supabaseServer.from('users').select('id, full_name:name, email').in('id', userIds)
     : { data: [] as { id: string; full_name: string; email: string }[] };
   const byId = new Map((us ?? []).map((u: { id: string; full_name: string; email: string }) => [u.id, u]));
   const devices = (rows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
