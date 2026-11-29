@@ -1,4 +1,3 @@
-import { createHash } from 'crypto';
 
 // Shared helpers for the downloads section: bot detection and a coarse OS / browser name from the user agent.
 
@@ -28,10 +27,6 @@ export function parseBrowser(ua: string): string {
   return 'Other';
 }
 
-/** One-way daily visitor key: the raw IP is never stored. */
-export function visitorKey(ip: string, ua: string, day: string): string {
-  return createHash('sha256').update(`${ip}|${ua}|${day}`).digest('hex').slice(0, 32);
-}
 
 export const geoVal = (v: string | null): string | null => {
   if (!v) return null;
