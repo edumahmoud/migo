@@ -10,6 +10,7 @@ import { checkRateLimit } from '@/lib/api-security';
 // per minute, ID format check, Android user agent only.
 // Answers what the admin set for this device so the app can show an update or notice screen.
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
+const NATIVE_RE = /^[0-9a-f]{16}$/;
 const VER_RE = /^\d{1,3}(\.\d{1,4}){1,3}$/;
 const OPEN = { forceUpdate: false, notice: null };
 
@@ -26,12 +27,33 @@ export async function POST(request: NextRequest) {
   try {
     if (!checkRateLimit(request).allowed) return NextResponse.json(OPEN);
     const body = await request.json().catch(() => ({} as Record<string, unknown>));
-    const deviceId = typeof body.deviceId === 'string' ? body.deviceId : '';
+    const cookieId = typeof body.deviceId === 'string' ? body.deviceId : '';
+    // New app versions send the Android ID (survives reinstall); old ones only the cookie ID.
+    const nativeId = typeof body.nativeId === 'string' && NATIVE_RE.test(body.nativeId) ? body.nativeId : '';
+    const deviceId = nativeId || cookieId;
     const appVersion = typeof body.appVersion === 'string' && VER_RE.test(body.appVersion) ? body.appVersion : null;
     const ua = request.headers.get('user-agent') || '';
-    if (!ID_RE.test(deviceId) || !/Android/i.test(ua)) return NextResponse.json(OPEN);
-    const { model, os } = parseUa(ua);
+    if (!ID_RE.test(deviceId) || (cookieId && !ID_RE.test(cookieId)) || !/Android/i.test(ua)) return NextResponse.json(OPEN);
+    const ua0 = parseUa(ua);
+    // New app versions send the real hardware info from the native side; the user agent is the fallback.
+    const info = (body.info && typeof body.info === 'object' ? body.info : {}) as Record<string, unknown>;
+    const clean = (v: unknown, n: number) => (typeof v === 'string' ? v.replace(/[^\x20-\x7E]/g, '').trim().slice(0, n) : '') || null;
+    const model = clean(info.model, 60) || ua0.model;
+    const os = clean(info.release, 20) || ua0.os;
+    const manufacturer = clean(info.manufacturer, 40);
+    const sdkRaw = Number(info.sdk);
+    const sdk = Number.isInteger(sdkRaw) && sdkRaw >= 1 && sdkRaw <= 99 ? sdkRaw : null;
     const h = request.headers;
+
+    // First launch of a version with the native ID: fold the old cookie-ID row into it so nothing counts twice.
+    if (nativeId && cookieId && cookieId !== nativeId) {
+      const { data: both } = await supabaseServer.from('app_devices').select('device_id').in('device_id', [cookieId, nativeId]);
+      const ids = new Set((both ?? []).map((r: { device_id: string }) => r.device_id));
+      if (ids.has(cookieId)) {
+        if (ids.has(nativeId)) await supabaseServer.from('app_devices').delete().eq('device_id', cookieId);
+        else await supabaseServer.from('app_devices').update({ device_id: nativeId }).eq('device_id', cookieId);
+      }
+    }
 
     const row: Record<string, unknown> = {
       device_id: deviceId,
@@ -39,6 +61,8 @@ export async function POST(request: NextRequest) {
       app_version: appVersion,
       model,
       os_version: os,
+      manufacturer,
+      sdk_int: sdk,
       ip: clientIp(h) || null,
       country: geo(h.get('x-vercel-ip-country')),
       region: geo(h.get('x-vercel-ip-country-region')),
