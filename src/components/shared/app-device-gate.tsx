@@ -9,8 +9,6 @@ interface CapacitorLike {
   nativePromise?: (plugin: string, method: string, options?: unknown) => Promise<{ version?: string }>;
 }
 
-const RELEASES_URL = 'https://github.com/edumahmoud/attendo-releases/releases/latest';
-
 /**
  * Inside the Android app only: report this device once per launch (anonymous device ID, no login needed),
  * then show what the admin set for it: an update-required screen or an in-app notice.
@@ -47,7 +45,11 @@ export default function AppDeviceGate() {
         });
         const j = await res.json();
         if (cancelled) return;
-        if (j?.forceUpdate) setState('update');
+        if (j?.forceUpdate) {
+          setState('update');
+          // Same in-app updater dialog as a normal update (download + install inside the app), in forced mode.
+          try { (window as unknown as { AttendoNative?: { forceUpdate?: () => void } }).AttendoNative?.forceUpdate?.(); } catch { /* old app */ }
+        }
         else setState('ok');
         let seen = '';
         try { seen = localStorage.getItem('attendo_notice_seen') || ''; } catch { /* ignore */ }
@@ -73,13 +75,10 @@ export default function AppDeviceGate() {
   }
   return (
     <div dir="rtl" className="fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4 bg-background p-8 text-center">
-      <h1 className="text-xl font-bold">يلزم تحديث التطبيق</h1>
+      <h1 className="text-xl font-bold">تحديث إجباري</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
-        هذا الإصدار من التطبيق قديم. حدّث التطبيق إلى أحدث إصدار للمتابعة.
+        يلزم تحديث التطبيق للمتابعة. اضغط «تحديث الآن» في نافذة التحديث التي ستظهر.
       </p>
-      <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
-        تحديث التطبيق
-      </a>
     </div>
   );
 }
