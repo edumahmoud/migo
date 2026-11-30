@@ -1,3 +1,4 @@
+import { stripAttemptSuffix } from '@/lib/payment/providers/paymob/reference';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -79,7 +80,7 @@ function extractOrderReferenceFromCallback(rawBody: string): string | null {
 
     // Try special_reference at top level
     if (typeof obj.special_reference === 'string' && obj.special_reference.length > 10) {
-      return obj.special_reference;
+      return stripAttemptSuffix(obj.special_reference);
     }
 
     // Try nested order.special_reference, order.merchant_order_id, or order.id
@@ -88,7 +89,7 @@ function extractOrderReferenceFromCallback(rawBody: string): string | null {
       const orderObj = order as Record<string, unknown>;
       // Intention API: order.special_reference
       if (typeof orderObj.special_reference === 'string' && orderObj.special_reference.length > 10) {
-        return orderObj.special_reference;
+        return stripAttemptSuffix(orderObj.special_reference);
       }
       // Accept API: order.merchant_order_id (our internal UUID)
       if (typeof orderObj.merchant_order_id === 'string' && orderObj.merchant_order_id.length > 10) {

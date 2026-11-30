@@ -55,6 +55,7 @@ import {
   probeIntentionAuth,
 } from './client';
 import { verifyPaymobHmac } from './hmac';
+import { buildAttemptReference, stripAttemptSuffix } from './reference';
 import { appendGatewayIdToUrl } from '../../utils';
 import type {
   PaymentGateway,
@@ -291,7 +292,7 @@ export class PaymobAdapter implements PaymentGateway {
           merchant_order_id: input.orderId, // our internal UUID/session_id
           payment_method: paymentMethod,
         },
-        special_reference: input.orderId, // CRITICAL: webhook uses this to find the order
+        special_reference: buildAttemptReference(input.orderId), // unique per attempt; webhook strips the suffix to find the order
         expiration: 3600,
         notification_url: notificationUrl, // Paymob POSTs the webhook here
         redirection_url: redirectionUrl,    // Paymob redirects the student here
@@ -477,13 +478,14 @@ export class PaymobAdapter implements PaymentGateway {
     // Try BOTH formats:
     //   - Intention API: obj.special_reference OR obj.order.special_reference
     //   - Accept API: obj.order.merchant_order_id OR obj.merchant_order_id
-    const orderRef = obj.special_reference as string | undefined
+    const rawOrderRef = obj.special_reference as string | undefined
       || (obj.order && typeof obj.order === 'object'
         ? (obj.order as Record<string, unknown>)?.special_reference as string | undefined
           || (obj.order as Record<string, unknown>)?.merchant_order_id as string | undefined
         : undefined)
       || (obj.merchant_order_id as string | undefined)
       || undefined;
+    const orderRef = stripAttemptSuffix(rawOrderRef);
 
     // Map the payment status
     const success = obj.success === true || obj.success === 'true';

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
+import { decrypt } from '@/lib/payment/crypto';
 
 /**
  * GET /api/payment/available-methods
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
     // Fetch all enabled gateways.
     const { data: gateways, error } = await supabaseServer
       .from('payment_gateways')
-      .select('id, provider, display_name, is_enabled, is_default, capabilities')
+      .select('id, provider, display_name, is_enabled, is_default, capabilities, credentials_encrypted')
       .eq('is_enabled', true);
 
     if (error) {
@@ -59,6 +60,19 @@ export async function GET(request: NextRequest) {
          (g.capabilities as Record<string, unknown>)?.card === true)
     );
 
+    // Wallet is offered only when an enabled Paymob gateway has a Wallet
+    // Integration ID saved. Only a boolean is derived; credentials are
+    // never returned to the client.
+    const hasWalletIntegration = enabledGateways.some((g: Record<string, unknown>) => {
+      if (g.provider !== 'paymob' || typeof g.credentials_encrypted !== 'string') return false;
+      try {
+        const creds = decrypt(g.credentials_encrypted);
+        return Number(creds.walletIntegrationId) > 0;
+      } catch {
+        return false;
+      }
+    });
+
     const hasFawryGateway = enabledGateways.some(
       (g: Record<string, unknown>) => g.provider === 'fawry'
     );
@@ -71,6 +85,12 @@ export async function GET(request: NextRequest) {
         label: 'بطاقة (Visa/Mastercard)',
         icon: '💳',
         available: hasCardGateway,
+      },
+      {
+        id: 'wallet',
+        label: 'محفظة إلكترونية',
+        icon: '📱',
+        available: hasWalletIntegration,
       },
       {
         id: 'fawry',
