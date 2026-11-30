@@ -233,9 +233,14 @@ export async function calculateSharesFromOrderFees(
     sort_order: number;
   }>;
 
-  // ── Case 1: v88 order with order_fees snapshot ──
-  if (rows.length > 0) {
+  // ── Case 1: v88+ order (order_fees snapshot and/or base_amount) ──
+  // v186: new orders have NO platform_commission row. The student pays
+  // the exact price and the commission is taken from the teacher's share:
+  // commission = base x rate. Orders that still carry a legacy
+  // platform_commission row keep the row amount.
+  if (rows.length > 0 || (baseAmount !== null && baseAmount !== undefined)) {
     let platformCommissionAmt = 0;
+    let hasCommissionRow = false;
     let taxAmount = 0;
     let otherFeesAmount = 0;
     const feesBreakdown = rows.map((r) => ({
@@ -251,6 +256,7 @@ export async function calculateSharesFromOrderFees(
     for (const r of rows) {
       const amount = Number(r.calculated_amount);
       if (r.code === 'platform_commission') {
+        hasCommissionRow = true;
         platformCommissionAmt += amount;
       } else if (r.code.startsWith('tax')) {
         taxAmount += amount;
@@ -259,18 +265,18 @@ export async function calculateSharesFromOrderFees(
       }
     }
 
+    // subscription_total: prefer base_amount; fall back to gross.
+    const subscriptionTotal = baseAmount !== null && baseAmount !== undefined
+      ? Number(baseAmount)
+      : Number(grossAmount);
+    if (!hasCommissionRow) {
+      platformCommissionAmt = Math.round(subscriptionTotal * commissionRate) / 100;
+    }
+
     // Round to 2 decimals (piastre precision)
     platformCommissionAmt = Math.round(platformCommissionAmt * 100) / 100;
     taxAmount = Math.round(taxAmount * 100) / 100;
     otherFeesAmount = Math.round(otherFeesAmount * 100) / 100;
-
-    // subscription_total: prefer base_amount; fall back to gross for
-    // legacy orders that happen to have an order_fees snapshot but
-    // no base_amount column populated (shouldn't happen in v88+,
-    // but be defensive).
-    const subscriptionTotal = baseAmount !== null && baseAmount !== undefined
-      ? Number(baseAmount)
-      : Number(grossAmount);
 
     // v88 split — mirrors the deployed RPC exactly
     const platformShare = Math.round(
@@ -294,17 +300,7 @@ export async function calculateSharesFromOrderFees(
     };
   }
 
-  // ── Case 2: no order_fees snapshot ──
-  if (baseAmount !== null && baseAmount !== undefined) {
-    // v88 order (has base_amount) but missing its order_fees snapshot.
-    // This is a data integrity issue. Fail safely — do NOT produce a
-    // silently incorrect ledger row.
-    throw new OrderFeesSnapshotError(
-      orderId,
-      'order has base_amount (v88) but no order_fees snapshot rows',
-    );
-  }
-
+  // ── Case 2: genuine pre-v88 order (no snapshot, no base_amount) ──
   // Genuine pre-v88 order — use legacy split.
   const legacy = calculateShares(Number(grossAmount), commissionRate);
   return {

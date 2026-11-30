@@ -86,27 +86,39 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Upsert the link (auto-approved for the activation flow).
+  // v186: no link until the first successful purchase. Record a
+  // 'prospect' row (never downgrade an existing approved link).
   const studentId = auth.user.id;
-  const { data: upserted, error: upsertErr } = await supabaseServer
+  const { data: existingLink } = await supabaseServer
     .from('teacher_student_links')
-    .upsert(
-      {
-        teacher_id: teacherRow.id,
-        student_id: studentId,
-        status: 'approved',
-        initiated_by: 'student',
-      },
-      { onConflict: 'teacher_id,student_id' }
-    )
     .select('id, teacher_id, student_id, status, initiated_by, created_at')
-    .single();
+    .eq('teacher_id', teacherRow.id)
+    .eq('student_id', studentId)
+    .maybeSingle();
 
-  if (upsertErr) {
-    return NextResponse.json(
-      { success: false, error: 'فشل الربط مع المعلم: ' + upsertErr.message },
-      { status: 500 }
-    );
+  let upserted: unknown = existingLink;
+  if (!existingLink || (existingLink as { status: string }).status !== 'approved') {
+    const { data: up, error: upsertErr } = await supabaseServer
+      .from('teacher_student_links')
+      .upsert(
+        {
+          teacher_id: teacherRow.id,
+          student_id: studentId,
+          status: 'prospect',
+          initiated_by: 'student',
+        },
+        { onConflict: 'teacher_id,student_id' }
+      )
+      .select('id, teacher_id, student_id, status, initiated_by, created_at')
+      .single();
+
+    if (upsertErr) {
+      return NextResponse.json(
+        { success: false, error: 'فشل البحث عن المعلم: ' + upsertErr.message },
+        { status: 500 }
+      );
+    }
+    upserted = up;
   }
 
   return NextResponse.json({

@@ -199,11 +199,14 @@ export async function POST(request: NextRequest) {
     .select('teacher_id')
     .in('teacher_id', [...teacherIds])
     .eq('student_id', studentId)
-    .eq('status', 'approved');
+    .in('status', ['approved', 'prospect']);
+  // v186: a student is linked to a teacher only AFTER the first successful
+  // purchase. Until then the teacher is looked up by code ('prospect' row),
+  // which is enough to create the order but grants nothing else.
   const linkedTeachers = new Set((linkRows || []).map((r: { teacher_id: string }) => r.teacher_id));
   for (const teacherId of teacherIds) {
     if (!linkedTeachers.has(teacherId)) {
-      return NextResponse.json({ success: false, error: 'يجب ربط حسابك بمعلم هذا المقرر أولاً' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'ابحث عن المعلم بكوده أولاً للاطلاع على مقرراته' }, { status: 403 });
     }
   }
 
@@ -213,14 +216,24 @@ export async function POST(request: NextRequest) {
   //    a misleading "order created" toast).
   const { data: existingOrders } = await supabaseServer
     .from('orders')
-    .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency')
+    .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, fees_breakdown')
     .eq('student_id', studentId)
     .in('subject_id', requestedSubjectIds)
     .eq('status', 'pending');
 
+  // v186: pending orders created before the commission change carry a
+  // platform_commission line on top of the price. Ignore those (unpaid)
+  // so a fresh order at the exact price is created instead.
+  const currentPending = ((existingOrders ?? []) as Array<{ id: string; fees_breakdown: unknown }>).filter((o) => {
+    const fb = Array.isArray(o.fees_breakdown) ? (o.fees_breakdown as Array<{ code?: string }>) : [];
+    const stale = fb.some((f) => f?.code === 'platform_commission');
+    return !stale;
+  });
+  // (Stale ones are left untouched here; they are cancelled by the v186 data cleanup.)
+
   // Map: subject_id → existing pending order (full row)
   const existingBySubject = new Map<string, { id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }>(
-    ((existingOrders ?? []) as Array<{ id: string; subject_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }>)
+    (currentPending as unknown as Array<{ id: string; subject_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }>)
       .map((o) => [o.subject_id, o])
   );
 
@@ -490,7 +503,12 @@ export async function POST(request: NextRequest) {
       const basePrice = effectivePriceOverride !== null ? effectivePriceOverride : Number(subject.price);
       // v117: clone the shared feeRows so per-teacher override doesn't
       // leak to the next iteration (feeRowsForAll is shared).
-      const feeRows = feeRowsForAll.map(f => ({ ...f }));
+      // v186: the platform commission is NOT added on top of the student's
+      // price. It is taken from the teacher's share at ledger time
+      // (base x users.commission_rate), so it is excluded here.
+      const feeRows = feeRowsForAll
+        .filter((f) => f.code !== 'platform_commission')
+        .map(f => ({ ...f }));
 
       // Apply per-teacher override IN-PLACE on the in-memory feeRows
       // (the DB fee_catalog row is NOT modified — we only override the

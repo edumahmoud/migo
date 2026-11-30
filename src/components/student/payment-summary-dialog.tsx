@@ -727,6 +727,10 @@ export function PaymentSummaryDialog({
           </div>
 
           {/* v110 — Payment details breakdown (show in BOTH single and multi mode) */}
+          {/* v186: no platform-commission line. The breakdown only shows when
+              there are real extra fees (tax etc.); otherwise the student sees
+              just the exact price in the total below. */}
+          {feesBreakdownWithFallback.length > 0 && (
           <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-sky-900/40 py-2 my-2 bg-sky-50/50 dark:bg-sky-900/10 rounded-md px-3">
             {/* Base subscription price */}
             <div className="flex justify-between font-medium text-foreground">
@@ -746,18 +750,14 @@ export function PaymentSummaryDialog({
                   <span className="font-mono">+{fee.calculated_amount.toFixed(2)} {currency}</span>
                 </div>
               ))
-            ) : (
-              <div className="flex justify-between text-muted-foreground/60">
-                <span>{t('paymentSummary.noExtraFees')}</span>
-                <span className="font-mono">+0.00 {currency}</span>
-              </div>
-            )}
+            ) : null}
             {/* Grand total */}
             <div className="border-t border-sky-200 dark:border-sky-900/40 pt-1 mt-1 flex justify-between font-semibold text-teal-800 dark:text-teal-200">
               <span>{t('paymentSummary.grandTotal')}</span>
               <span className="font-mono">{grandTotal.toFixed(2)} {currency}</span>
             </div>
           </div>
+          )}
 
           {/* Total — prominent */}
           <div className="flex items-center justify-between bg-teal-50 dark:bg-teal-900/15 rounded-md p-3 border border-teal-200 dark:border-teal-900/40">
