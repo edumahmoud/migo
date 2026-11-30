@@ -556,6 +556,7 @@ export async function syncPayoutStatus(
     return { status: 'processing', note: 'provider_unavailable' };
   }
 
+  if (!provider.queryPayoutStatus) return { status: 'processing', note: 'provider_cannot_lookup' };
   const result = await provider.queryPayoutStatus(payout.id);
 
   if (result.status === 'failed' && result.failureCode === 'NOT_FOUND') {
