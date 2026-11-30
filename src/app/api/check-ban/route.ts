@@ -111,14 +111,12 @@ export async function GET(request: NextRequest) {
       }
 
       // Auto-deactivate expired bans (new schema only)
-      for (const ban of banRecords) {
-        const banRecord = ban as Record<string, unknown>;
-        if (banRecord.is_active !== undefined && banRecord.ban_until && new Date(banRecord.ban_until as string) <= now) {
-          await supabaseServer
-            .from('banned_users')
-            .update({ is_active: false })
-            .eq('id', banRecord.id);
-        }
+      const expiredIds = banRecords
+        .map((ban) => ban as Record<string, unknown>)
+        .filter((r) => r.is_active !== undefined && r.ban_until && new Date(r.ban_until as string) <= now)
+        .map((r) => r.id as string);
+      if (expiredIds.length > 0) {
+        await supabaseServer.from('banned_users').update({ is_active: false }).in('id', expiredIds);
       }
 
       return NextResponse.json({
@@ -138,14 +136,12 @@ export async function GET(request: NextRequest) {
 
     // All bans are expired or inactive
     // Auto-deactivate expired bans (new schema only)
-    for (const ban of banRecords) {
-      const banRecord = ban as Record<string, unknown>;
-      if (banRecord.is_active !== undefined && banRecord.ban_until && new Date(banRecord.ban_until as string) <= now) {
-        await supabaseServer
-          .from('banned_users')
-          .update({ is_active: false })
-          .eq('id', banRecord.id);
-      }
+    const expiredIds = banRecords
+      .map((ban) => ban as Record<string, unknown>)
+      .filter((r) => r.is_active !== undefined && r.ban_until && new Date(r.ban_until as string) <= now)
+      .map((r) => r.id as string);
+    if (expiredIds.length > 0) {
+      await supabaseServer.from('banned_users').update({ is_active: false }).in('id', expiredIds);
     }
 
     return NextResponse.json({ success: true, isBanned: false });

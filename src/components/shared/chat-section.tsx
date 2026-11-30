@@ -1575,24 +1575,27 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
     const groupConvs = conversations.filter(c => c.type === 'group' && !groupParticipants.has(c.id));
     if (groupConvs.length === 0) return;
 
+    // One request for all group conversations (the server returns them keyed by conversation id)
+    const ids = groupConvs.map((c) => c.id);
+    const chunks: string[][] = [];
+    for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
     Promise.all(
-      groupConvs.map(async (conv) => {
+      chunks.map(async (part) => {
         try {
-          const res = await fetch(`/api/chat?action=participants&conversationId=${conv.id}`);
+          const res = await fetch(`/api/chat?action=participants&conversationIds=${part.map(encodeURIComponent).join(',')}`);
           const data = await res.json();
-          const parts: UserProfile[] = (data.participants || [])
-            .map((p: { users: UserProfile }) => p.users)
-            .filter(Boolean);
-          return { convId: conv.id, participants: parts };
+          return (data.participantsByConversation || {}) as Record<string, { users: UserProfile }[]>;
         } catch {
-          return null;
+          return {} as Record<string, { users: UserProfile }[]>;
         }
       })
     ).then((results) => {
       const newMap = new Map(groupParticipants);
-      results.filter(Boolean).forEach((r) => {
-        if (r) newMap.set(r.convId, r.participants);
-      });
+      for (const byConv of results) {
+        for (const [convId, rows] of Object.entries(byConv)) {
+          newMap.set(convId, rows.map((p) => p.users).filter(Boolean));
+        }
+      }
       setGroupParticipants(newMap);
     });
   }, [conversations]);

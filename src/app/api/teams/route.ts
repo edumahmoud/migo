@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAllPages } from '@/lib/db-batch';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 
@@ -33,21 +34,38 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
-        // Get member counts for each team
-        const teamsWithCounts = await Promise.all(
-          (teams || []).map(async (team: { id: string; [key: string]: unknown }) => {
-            const { count } = await supabaseServer
-              .from('team_members')
-              .select('id', { count: 'exact', head: true })
-              .eq('team_id', team.id);
-            return { ...team, member_count: count || 0 };
-          })
-        );
+        // Member counts for all teams in one query
+        const teamIds = (teams || []).map((t: { id: string }) => t.id);
+        const countMap = new Map<string, number>();
+        if (teamIds.length > 0) {
+          const memberRows = await fetchAllPages<{ team_id: string }>((f, t) =>
+            supabaseServer.from('team_members').select('team_id').in('team_id', teamIds).order('id').range(f, t));
+          for (const r of memberRows) countMap.set(r.team_id, (countMap.get(r.team_id) || 0) + 1);
+        }
+        const teamsWithCounts = (teams || []).map((team: { id: string; [key: string]: unknown }) => ({ ...team, member_count: countMap.get(team.id) || 0 }));
 
         return NextResponse.json({ teams: teamsWithCounts });
       }
 
       case 'members': {
+        // Bulk form: ?teamIds=a,b,c returns { membersByTeam } (same per-member fields as the single form)
+        const bulkTeamIds = (searchParams.get('teamIds') || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 200);
+        if (bulkTeamIds.length > 0) {
+          const bulkMembers = await fetchAllPages<{ id: string; team_id: string; student_id: string; joined_at: string }>((f, t) =>
+            supabaseServer.from('team_members').select('id, team_id, student_id, joined_at').in('team_id', bulkTeamIds).order('id').range(f, t));
+          const uids = [...new Set(bulkMembers.map((m) => m.student_id))];
+          const { data: us } = uids.length
+            ? await supabaseServer.from('users').select('id, name, email, avatar_url, role, title_id, gender').in('id', uids)
+            : { data: [] };
+          const um = new Map((us || []).map((u: { id: string }) => [u.id, u]));
+          const membersByTeam: Record<string, unknown[]> = {};
+          for (const id of bulkTeamIds) membersByTeam[id] = [];
+          for (const m of bulkMembers) {
+            const { team_id, ...rest } = m;
+            membersByTeam[team_id].push({ ...rest, user: um.get(m.student_id) || null });
+          }
+          return NextResponse.json({ membersByTeam });
+        }
         const teamId = searchParams.get('teamId');
         if (!teamId) return NextResponse.json({ error: 'teamId مطلوب' }, { status: 400 });
 
@@ -61,17 +79,13 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
-        // Enrich with user profiles
-        const enriched = await Promise.all(
-          (members || []).map(async (m: { student_id: string; [key: string]: unknown }) => {
-            const { data: user } = await supabaseServer
-              .from('users')
-              .select('id, name, email, avatar_url, role, title_id, gender')
-              .eq('id', m.student_id)
-              .single();
-            return { ...m, user: user || null };
-          })
-        );
+        // Enrich with user profiles (one query for all members)
+        const memberIds = [...new Set((members || []).map((m: { student_id: string }) => m.student_id))];
+        const { data: memberUsers } = memberIds.length
+          ? await supabaseServer.from('users').select('id, name, email, avatar_url, role, title_id, gender').in('id', memberIds)
+          : { data: [] };
+        const userById = new Map((memberUsers || []).map((u: { id: string }) => [u.id, u]));
+        const enriched = (members || []).map((m: { student_id: string; [key: string]: unknown }) => ({ ...m, user: userById.get(m.student_id) || null }));
 
         return NextResponse.json({ members: enriched });
       }

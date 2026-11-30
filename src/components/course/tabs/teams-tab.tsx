@@ -153,17 +153,11 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
       if (teamsData.teams && teamsData.teams.length > 0) {
         setTeams(teamsData.teams);
 
-        // Fetch members for all teams in parallel
-        const memberResults = await Promise.all(
-          teamsData.teams.map(async (team: Team) => {
-            const res = await fetch(`/api/teams?action=members&teamId=${team.id}`, { headers });
-            const data = await res.json();
-            return { teamId: team.id, members: data.members || [] };
-          })
-        );
-
-        const membersMap: Record<string, TeamMember[]> = {};
-        memberResults.forEach(r => { membersMap[r.teamId] = r.members; });
+        // One request for the members of all teams
+        const ids = teamsData.teams.map((team: Team) => team.id).join(',');
+        const res = await fetch(`/api/teams?action=members&teamIds=${ids}`, { headers });
+        const data = await res.json();
+        const membersMap: Record<string, TeamMember[]> = data.membersByTeam || {};
         setMembers(membersMap);
       } else {
         setTeams([]);

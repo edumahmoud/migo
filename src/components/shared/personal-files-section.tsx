@@ -568,15 +568,14 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         setFileShares([]);
       } else if (data && data.length > 0) {
         const sharesWithUsers: (FileShare & { shared_with_user?: UserProfile })[] = [];
+        // One query for all recipients instead of one per share
+        const recipientIds = [...new Set(data.map((sh: { shared_with: string }) => sh.shared_with))];
+        const { data: recipientRows } = await supabase.from('users').select('*').in('id', recipientIds);
+        const recipientMap = new Map((recipientRows || []).map((u: { id: string }) => [u.id, u as unknown as UserProfile]));
         for (const share of data) {
-          const { data: userProfile } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', share.shared_with)
-            .single();
           sharesWithUsers.push({
             ...share,
-            shared_with_user: (userProfile as UserProfile) || undefined,
+            shared_with_user: recipientMap.get(share.shared_with) || undefined,
           });
         }
         setFileShares(sharesWithUsers);
@@ -1883,15 +1882,14 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       const sharesData = sharesResult.data;
       if (sharesData && sharesData.length > 0) {
         const sharesWithUsers: (FileShare & { shared_with_user?: UserProfile })[] = [];
+        // One query for all recipients instead of one per share
+        const recipientIds = [...new Set(sharesData.map((sh: { shared_with: string }) => sh.shared_with))];
+        const { data: recipientRows } = await supabase.from('users').select('*').in('id', recipientIds);
+        const recipientMap = new Map((recipientRows || []).map((u: { id: string }) => [u.id, u as unknown as UserProfile]));
         for (const share of sharesData) {
-          const { data: userProfile } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', share.shared_with)
-            .single();
           sharesWithUsers.push({
             ...share,
-            shared_with_user: (userProfile as UserProfile) || undefined,
+            shared_with_user: recipientMap.get(share.shared_with) || undefined,
           });
         }
         setDetailsFileShares(sharesWithUsers);

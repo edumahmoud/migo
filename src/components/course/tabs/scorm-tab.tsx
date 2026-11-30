@@ -92,15 +92,19 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
 
       const trackingMap: Record<string, Record<string, unknown>> = {};
 
-      for (const pkg of packages) {
-        const response = await fetch(`/api/scorm/track?packageId=${pkg.id}&studentId=${profile.id}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        const result = await response.json();
+      // All packages in parallel (was one after another)
+      const results = await Promise.all(
+        packages.map(async (pkg) => {
+          const response = await fetch(`/api/scorm/track?packageId=${pkg.id}&studentId=${profile.id}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          });
+          return response.json();
+        })
+      );
+      for (const result of results) {
         if (result.success && result.data) {
           for (const tracking of result.data) {
             trackingMap[tracking.resource_id] = tracking;

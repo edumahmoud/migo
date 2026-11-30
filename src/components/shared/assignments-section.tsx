@@ -303,13 +303,15 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
       } else {
         const subs = (data as Submission[]) || [];
         const enriched: SubmissionWithStudent[] = [];
+        // One query for all students instead of one per submission
+        const studentIds = [...new Set(subs.map((sub) => sub.student_id))];
+        const { data: studentRows } = studentIds.length
+          ? await supabase.from('users').select('id, name, email, title_id, gender, role').in('id', studentIds)
+          : { data: [] };
+        type StudentRow = { id: string; name?: string; email?: string; title_id?: string | null; gender?: string | null; role?: string | null };
+        const studentMap = new Map<string, StudentRow>(((studentRows || []) as StudentRow[]).map((u) => [u.id, u]));
         for (const sub of subs) {
-          const { data: student } = await supabase
-            .from('users')
-            .select('name, email, title_id, gender, role')
-            .eq('id', sub.student_id)
-            .single();
-          const studentData = student as { name?: string; email?: string; title_id?: string | null; gender?: string | null; role?: string | null } | null;
+          const studentData = studentMap.get(sub.student_id) || null;
           enriched.push({
             ...sub,
             student_name: formatNameWithTitle(
@@ -371,13 +373,17 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
   const fetchSubmissionCounts = useCallback(async () => {
     if (role !== 'teacher' || assignments.length === 0) return;
     const counts: Record<string, number> = {};
-    for (const a of assignments) {
-      const { count, error } = await supabase
-        .from('submissions')
-        .select('*', { count: 'exact', head: true })
-        .eq('assignment_id', a.id);
-      if (!error && count !== null) counts[a.id] = count;
+    // One query for all assignments (rows are counted here) instead of one count query per assignment
+    const ids = assignments.map((a) => a.id);
+    const rows: { assignment_id: string }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from('submissions').select('assignment_id').in('assignment_id', ids).order('id').range(from, from + 999);
+      if (error) return;
+      rows.push(...((data || []) as { assignment_id: string }[]));
+      if (!data || data.length < 1000) break;
     }
+    for (const id of ids) counts[id] = 0;
+    for (const r of rows) counts[r.assignment_id] = (counts[r.assignment_id] || 0) + 1;
     setSubmissionCounts(counts);
   }, [assignments, role]);
 

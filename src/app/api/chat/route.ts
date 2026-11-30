@@ -495,6 +495,36 @@ export async function GET(request: NextRequest) {
       }
 
       case 'participants': {
+        // Bulk form: ?conversationIds=a,b,c returns { participantsByConversation } in 3 queries total.
+        // Only conversations the caller takes part in are returned.
+        const bulkIds = (searchParams.get('conversationIds') || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 200);
+        if (bulkIds.length > 0) {
+          const { data: mine } = await supabaseServer
+            .from('conversation_participants')
+            .select('conversation_id')
+            .eq('user_id', authResult.user.id)
+            .in('conversation_id', bulkIds);
+          const allowed = (mine || []).map((r: { conversation_id: string }) => r.conversation_id);
+          const byConv: Record<string, Record<string, unknown>[]> = {};
+          if (allowed.length > 0) {
+            const { data: partRows } = await supabaseServer
+              .from('conversation_participants')
+              .select('conversation_id, user_id, joined_at, last_read_at')
+              .in('conversation_id', allowed);
+            const uids = [...new Set((partRows || []).map((p: Record<string, unknown>) => p.user_id as string))];
+            const { data: us } = uids.length
+              ? await supabaseServer.from('users').select('id, name, email, avatar_url, title_id, gender, role').in('id', uids)
+              : { data: [] };
+            const um = new Map<string, Record<string, unknown>>((us || []).map((u: Record<string, unknown>) => [u.id as string, u]));
+            for (const row of (partRows || []) as Record<string, unknown>[]) {
+              const cid = row.conversation_id as string;
+              const { conversation_id: _omit, ...rest } = row;
+              void _omit;
+              (byConv[cid] ||= []).push({ ...rest, users: um.get(row.user_id as string) || null });
+            }
+          }
+          return NextResponse.json({ participantsByConversation: byConv });
+        }
         const conversationId = searchParams.get('conversationId');
         if (!conversationId) return NextResponse.json({ error: 'conversationId required' }, { status: 400 });
 
@@ -1085,6 +1115,17 @@ export async function POST(request: NextRequest) {
           individualConvs = (data || []) as Record<string, unknown>[];
         }
 
+        // One query tells which of these conversations userId2 also participates in
+        const convsWithOther = new Set<string>();
+        if (individualConvs.length > 0) {
+          const { data: otherRows } = await supabaseServer
+            .from('conversation_participants')
+            .select('conversation_id')
+            .in('conversation_id', individualConvs.map((c) => c.id as string))
+            .eq('user_id', userId2);
+          for (const r of (otherRows || []) as { conversation_id: string }[]) convsWithOther.add(r.conversation_id);
+        }
+
         // Check each individual conversation to see if userId2 is also a participant
         for (const conv of individualConvs) {
           const convId = conv.id as string;
@@ -1093,13 +1134,7 @@ export async function POST(request: NextRequest) {
           // Skip pending conversations — they are handled by Check 2 and Check 3
           if (convTitle.startsWith('pending:')) continue;
 
-          const { data: otherPart } = await supabaseServer
-            .from('conversation_participants')
-            .select('user_id')
-            .eq('conversation_id', convId)
-            .eq('user_id', userId2);
-
-          if (otherPart && otherPart.length > 0) {
+          if (convsWithOther.has(convId)) {
             if (conv?.subject_id === subjectId || (!conv?.subject_id && !subjectId) || !subjectId) {
               // ── Revive soft-deleted (hidden) conversation ──
               // If the requesting user previously deleted this conversation (is_hidden=true),
