@@ -37,6 +37,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import MascotLoader from '@/components/shared/mascot-loader';
 
@@ -85,6 +86,8 @@ export default function TeacherPayoutsSection() {
   const [statusFilter, setStatusFilter] = useState('all');
   // v112: search field for the payouts list
   const [searchQuery, setSearchQuery] = useState('');
+  // Settlement details dialog: opened by clicking a row.
+  const [selected, setSelected] = useState<PayoutItem | null>(null);
 
   const fetchPayouts = useCallback(async () => {
     setLoading(true); setError(null);
@@ -263,7 +266,7 @@ export default function TeacherPayoutsSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredPayouts.map((p) => (
-                      <TableRow key={p.id}>
+                      <TableRow key={p.id} className="cursor-pointer" onClick={() => setSelected(p)}>
                         {/* v112: date + time cell — centered, LTR for stable date format */}
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground text-center" dir="ltr">
                           {formatDateTime(p.created_at)}
@@ -272,7 +275,7 @@ export default function TeacherPayoutsSection() {
                           {/* v112: clickable reference (copies the reference, not UUID) */}
                           <button
                             type="button"
-                            onClick={() => copyRef(p.provider_reference || p.internal_reference)}
+                            onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference || p.internal_reference); }}
                             className="font-mono text-xs text-sky-700 dark:text-sky-300 hover:underline text-center break-all inline-block max-w-full"
                             title={p.provider_reference || p.internal_reference}
                             dir="ltr"
@@ -340,6 +343,33 @@ export default function TeacherPayoutsSection() {
           )}
         </CardContent>
       </Card>
+      <Dialog open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto p-5" dir={direction}>
+          {selected && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{isRTL ? 'تفاصيل التسوية' : 'Settlement details'}</DialogTitle>
+                <DialogDescription className="font-mono text-xs break-all" dir="ltr">
+                  {selected.provider_reference || selected.internal_reference}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'الحالة' : 'Status'}</p>
+                  <Badge variant="secondary" className={STATUS_COLOR[selected.status] ?? ''}>{(STATUS_KEYS[selected.status] ? t(STATUS_KEYS[selected.status]) : '') || selected.status}</Badge></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'التاريخ' : 'Date'}</p><p className="text-xs" dir="ltr">{formatDateTime(selected.created_at)}</p></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'تاريخ التنفيذ' : 'Executed at'}</p><p className="text-xs" dir="ltr">{selected.executed_at ? formatDateTime(selected.executed_at) : '—'}</p></div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
+                  <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
+                  {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'المرجع الداخلي' : 'Internal reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
+                {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
+                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600">{selected.failure_reason}</p></div>}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
