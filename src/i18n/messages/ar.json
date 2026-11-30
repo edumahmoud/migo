@@ -3099,7 +3099,9 @@
     "supervisorsForTeacher": "المشرفون على {name}",
     "teacherCount": "{count} معلم",
     "temporaryRemaining": "حظر مؤقت — متبقي {time}",
-    "statScormPackages": "حزم SCORM",
+    "statAdminsAgents": "مشرفو المنصة والوكلاء",
+    "statAdminUnit": "مشرفون",
+    "statAgentUnit": "وكلاء",
     "studentCodeLabel": "كود: {code}"
   },
   "adminFinancial": {

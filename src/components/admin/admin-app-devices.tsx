@@ -77,6 +77,67 @@ export function MultiFilter({ label, options, value, onChange }: { label: string
   );
 }
 
+/** Brand -> models filter: each brand appears once with an expandable list of its models. */
+export interface FilterGroup { label: string; items: { value: string; label: string }[] }
+export function GroupedMultiFilter({ label, groups, value, onChange }: { label: string; groups: FilterGroup[]; value: string[]; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const flip = (k: string) => setOpen((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const toggleItem = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  const toggleGroup = (g: FilterGroup) => {
+    const vals = g.items.map((i) => i.value);
+    const all = vals.every((v) => value.includes(v));
+    onChange(all ? value.filter((x) => !vals.includes(x)) : [...new Set([...value, ...vals])]);
+  };
+  return (
+    <details className="group relative">
+      <summary className="flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg border bg-background px-3 text-sm hover:bg-muted/50">
+        <span className="truncate">
+          <span className="text-muted-foreground">{label}</span>
+          <span className="ms-1.5 font-medium">{value.length ? `${value.length} محدد` : 'الكل'}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="absolute inset-x-0 z-20 mt-1 max-h-72 min-w-52 overflow-y-auto rounded-lg border bg-popover p-1.5 shadow-lg">
+        {groups.length === 0 && <div className="p-2 text-xs text-muted-foreground">لا توجد قيم</div>}
+        {groups.map((g) => {
+          const picked = g.items.filter((i) => value.includes(i.value)).length;
+          const all = picked === g.items.length;
+          const isOpen = open.has(g.label);
+          return (
+            <div key={g.label} dir="ltr">
+              <div className="flex items-center gap-1 rounded-md px-1 py-1 text-sm hover:bg-muted">
+                <button type="button" aria-label={isOpen ? 'طي' : 'توسيع'} className="rounded p-1 hover:bg-background" onClick={() => flip(g.label)}>
+                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? '' : '-rotate-90'}`} />
+                </button>
+                <label className="flex flex-1 cursor-pointer items-center gap-2 px-1 py-0.5">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4"
+                    checked={all}
+                    ref={(el) => { if (el) el.indeterminate = picked > 0 && !all; }}
+                    onChange={() => toggleGroup(g)}
+                  />
+                  <span className="truncate font-bold">{g.label}</span>
+                  <span className="ms-auto text-xs text-muted-foreground">{picked > 0 ? `${picked}/` : ''}{g.items.length}</span>
+                </label>
+              </div>
+              {isOpen && g.items.map((i) => (
+                <label key={i.value} className="flex cursor-pointer items-center gap-2 rounded-md py-1.5 ps-9 pe-2 text-sm hover:bg-muted">
+                  <input type="checkbox" className="h-4 w-4" checked={value.includes(i.value)} onChange={() => toggleItem(i.value)} />
+                  <span className="truncate font-light text-foreground/70">{i.label}</span>
+                </label>
+              ))}
+            </div>
+          );
+        })}
+        {value.length > 0 && (
+          <button className="mt-1 w-full rounded-md p-1.5 text-center text-xs text-primary hover:bg-muted" onClick={() => onChange([])}>مسح هذا الفلتر</button>
+        )}
+      </div>
+    </details>
+  );
+}
+
 /** Device ID shown masked (last 6 characters only). Tap to reveal in full, tap again to mask. */
 function DeviceIdChip({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
@@ -116,6 +177,19 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
 
   const devices = data?.devices ?? [];
   const opts = (f: (d: Device) => string | null) => [...new Set(devices.map(f).filter(Boolean) as string[])].sort();
+  const modelGroups: FilterGroup[] = (() => {
+    const m = new Map<string, FilterGroup>();
+    for (const d of devices) {
+      const full = hwName(d);
+      if (!full) continue;
+      const brand = (d.manufacturer || '').trim();
+      const key = brand.toUpperCase();
+      const g = m.get(key) ?? { label: brand ? (brand === brand.toLowerCase() ? brand.charAt(0).toUpperCase() + brand.slice(1) : brand) : 'أخرى', items: [] };
+      if (!g.items.some((i) => i.value === full)) g.items.push({ value: full, label: (d.model || full).trim() });
+      m.set(key, g);
+    }
+    return [...m.values()].map((g) => ({ ...g, items: g.items.sort((a, b) => a.label.localeCompare(b.label)) })).sort((a, b) => a.label.localeCompare(b.label));
+  })();
   const ok = (sel: string[], v: string | null) => sel.length === 0 || (v !== null && sel.includes(v));
   const shown = devices.filter((d) =>
     ok(fModel, hwName(d) || null) && ok(fOs, d.os_version) && ok(fVersion, d.app_version) && ok(fRegion, regionKey(d)) &&
@@ -152,7 +226,7 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
           {hasFilter && <button className="text-xs text-primary hover:underline" onClick={clearFilters}>مسح كل الفلاتر</button>}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <MultiFilter label="الموديل:" options={opts(hwName)} value={fModel} onChange={reset(setFModel)} />
+          <GroupedMultiFilter label="الموديل:" groups={modelGroups} value={fModel} onChange={reset(setFModel)} />
           <MultiFilter label="أندرويد:" options={opts((d) => d.os_version)} value={fOs} onChange={reset(setFOs)} />
           <MultiFilter label="إصدار التطبيق:" options={opts((d) => d.app_version)} value={fVersion} onChange={reset(setFVersion)} />
           <MultiFilter label="المنطقة:" options={opts(regionKey)} value={fRegion} onChange={reset(setFRegion)} />
