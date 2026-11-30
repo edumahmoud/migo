@@ -56,7 +56,7 @@ import {
   Bell,
   Wallet,
   DollarSign,
-  Package,
+  ShieldCheck,
   FileText,
   Send,
   Database,
@@ -545,7 +545,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [totalSubmissions, setTotalSubmissions] = useState(0);
   const [totalVideos, setTotalVideos] = useState(0);
   const [totalLessons, setTotalLessons] = useState(0);
-  const [totalScormPackages, setTotalScormPackages] = useState(0);
   const [flaggedComments, setFlaggedComments] = useState<any[]>([]);
   const [flaggedLoading, setFlaggedLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
@@ -702,7 +701,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         if (result.data.quizCount !== undefined) setTotalQuizzes(result.data.quizCount as number);
         if (result.data.videoCount !== undefined) setTotalVideos(result.data.videoCount as number);
         if (result.data.lessonCount !== undefined) setTotalLessons(result.data.lessonCount as number);
-        if (result.data.scormPackageCount !== undefined) setTotalScormPackages(result.data.scormPackageCount as number);
         
         // Log warnings if any
         if (result.warnings && result.warnings.length > 0) {
@@ -947,6 +945,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // -------------------------------------------------------
   const studentCount = allUsers.filter((u) => u.role === 'student').length;
   const teacherCount = allUsers.filter((u) => u.role === 'teacher').length;
+  const adminCount = allUsers.filter((u) => u.role === 'admin' || u.role === 'superadmin').length;
+  const agentCount = allUsers.filter((u) => u.role === 'registration_agent').length;
   const adminCount = allUsers.filter((u) => u.role === 'admin').length;
   const superadminCount = allUsers.filter((u) => u.role === 'superadmin').length;
 
@@ -1488,9 +1488,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           color="violet"
         />
         <StatCard
-          icon={<Package className="h-5 w-5" />}
-          label={t('admin.statScormPackages')}
-          value={totalScormPackages}
+          icon={<ShieldCheck className="h-5 w-5" />}
+          label={t('admin.statAdminsAgents')}
+          value={`${t('admin.statAdminUnit')}: ${adminCount} · ${t('admin.statAgentUnit')}: ${agentCount}`}
           color="sky"
         />
         <DownloadsStatCard onOpen={() => handleSectionChange('downloads')} />
