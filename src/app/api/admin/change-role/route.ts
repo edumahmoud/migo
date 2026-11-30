@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     //    (needed to determine what to preserve)
     const { data: targetUser } = await supabaseServer
       .from('users')
-      .select('role, teacher_code, student_code, registration_code, previous_teacher_code, previous_student_code, previous_registration_code')
+      .select('role, account_status, teacher_code, student_code, registration_code, previous_teacher_code, previous_student_code, previous_registration_code')
       .eq('id', userId)
       .single();
 
@@ -114,6 +114,12 @@ export async function POST(request: NextRequest) {
       role: newRole,
       updated_at: new Date().toISOString(),
     };
+
+    // A self-registered student starts 'pending' (waiting for a first purchase). That state only means something for students,
+    // so moving the account to any other role clears it. Suspended and pending_verification accounts are left alone.
+    if (newRole !== 'student' && (targetUser as { account_status?: string }).account_status === 'pending') {
+      updatePayload.account_status = 'active';
+    }
 
     // ── 6a. Preserve teacher_code when leaving teacher role ──
     if (oldRole === 'teacher' && newRole !== 'teacher') {

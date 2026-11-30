@@ -1,0 +1,3 @@
+-- v185: data fix, already applied to the live DB for exactly one account (the platform owner's teacher account, matched by id).
+-- It had been a self-registered student ('pending') and kept that status after being made a teacher.
+-- The code fix is in /api/admin/change-role (pending -> active when moving to a non-student role).
