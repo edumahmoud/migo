@@ -60,7 +60,8 @@ export default function LearningLoader() {
         }
       `}</style>
       {[4, 3, 2, 1, 0].map((i) => {
-        const landed = -(1 - i * 0.025);
+        // Pages that flip later land wider, so every landed page keeps a visible edge instead of hiding under the first one.
+        const landed = -(0.78 + i * 0.055);
         const pageStyle = { animationDelay: `${i * 0.42}s`, '--ll-landed': `${landed}` } as CSSProperties;
         return (
           <g key={i} className="ll-flip-page" style={pageStyle}>
