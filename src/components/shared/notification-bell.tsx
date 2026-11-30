@@ -162,8 +162,18 @@ export default function NotificationBell() {
       }
     };
 
+    // Phone resume / network back: realtime may have dropped silently, so poll right away.
+    const catchUp = () => { if (initialized) void refetchNotifications(); };
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('online', catchUp);
+    window.addEventListener('focus', catchUp);
+    window.addEventListener('pageshow', catchUp);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('online', catchUp);
+      window.removeEventListener('focus', catchUp);
+      window.removeEventListener('pageshow', catchUp);
+    };
   }, [initialized, refetchNotifications, t]);
 
   // Keep the ref in sync
