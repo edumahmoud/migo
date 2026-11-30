@@ -1491,14 +1491,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           icon={<ShieldCheck className="h-5 w-5" />}
           label={t('admin.statAdminsAgents')}
           value={(
-            <span className="flex items-center gap-3">
-              <span className="flex flex-col leading-tight">
-                <span className="text-xl font-bold">{platformAdminCount}</span>
+            <span className="flex flex-nowrap items-baseline gap-x-2 sm:gap-x-3 text-base sm:text-xl font-bold leading-tight">
+              <span className="flex items-baseline gap-1">
+                <span>{platformAdminCount}</span>
                 <span className="text-[11px] font-normal opacity-90">{t('admin.statAdminUnit')}</span>
               </span>
-              <span className="h-8 border-s border-white/50" />
-              <span className="flex flex-col leading-tight">
-                <span className="text-xl font-bold">{agentCount}</span>
+              <span className="flex items-baseline gap-1 border-s border-white/50 ps-2 sm:ps-3">
+                <span>{agentCount}</span>
                 <span className="text-[11px] font-normal opacity-90">{t('admin.statAgentUnit')}</span>
               </span>
             </span>

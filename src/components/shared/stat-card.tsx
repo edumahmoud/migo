@@ -93,10 +93,10 @@ export default function StatCard({ icon, label, value, color }: StatCardProps) {
       whileHover={{ scale: 1.04, y: -4 }}
       whileTap={{ scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className="group"
+      className="group h-full"
     >
       <Card
-        className={`${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0`}
+        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0`}
         dir={direction}
       >
         <CardContent className="flex items-center gap-3 p-3 sm:p-4">
