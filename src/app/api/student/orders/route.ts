@@ -194,15 +194,15 @@ export async function POST(request: NextRequest) {
   const teacherIds = new Set<string>();
   for (const s of subjectsMap.values()) teacherIds.add(s.teacher_id);
 
+  const { data: linkRows } = await supabaseServer
+    .from('teacher_student_links')
+    .select('teacher_id')
+    .in('teacher_id', [...teacherIds])
+    .eq('student_id', studentId)
+    .eq('status', 'approved');
+  const linkedTeachers = new Set((linkRows || []).map((r: { teacher_id: string }) => r.teacher_id));
   for (const teacherId of teacherIds) {
-    const { data: link } = await supabaseServer
-      .from('teacher_student_links')
-      .select('id')
-      .eq('teacher_id', teacherId)
-      .eq('student_id', studentId)
-      .eq('status', 'approved')
-      .maybeSingle();
-    if (!link) {
+    if (!linkedTeachers.has(teacherId)) {
       return NextResponse.json({ success: false, error: 'يجب ربط حسابك بمعلم هذا المقرر أولاً' }, { status: 403 });
     }
   }

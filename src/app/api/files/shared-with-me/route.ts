@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAllPages } from '@/lib/db-batch';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, verifyOwnership } from '@/lib/auth-helpers';
 
@@ -27,55 +28,44 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to fetch shares' }, { status: 500 });
     }
 
+    const shareList = shares || [];
+    const fileIds = [...new Set(shareList.map((x) => x.file_id))];
+    const sharerIds = [...new Set(shareList.map((x) => x.shared_by))];
+
+    // One query per table for the whole list (instead of 3+ per share).
+    const [filesRes, sharersRes, allSharesRes] = shareList.length
+      ? await Promise.all([
+          supabaseServer.from('user_files').select('*').in('id', fileIds),
+          supabaseServer.from('users').select('id, name, avatar_url, role, title_id, gender').in('id', sharerIds),
+          fetchAllPages<{ id: string; file_id: string; shared_with: string; permission: string }>((f, t) => supabaseServer.from('file_shares').select('id, file_id, shared_with, permission').in('file_id', fileIds).neq('shared_with', userId).order('id').range(f, t)).then((rows) => ({ data: rows })),
+        ])
+      : [{ data: [] }, { data: [] }, { data: [] }];
+    const fileMap = new Map((filesRes.data || []).map((f: { id: string }) => [f.id, f]));
+    const sharerMap = new Map((sharersRes.data || []).map((u: { id: string }) => [u.id, u]));
+    const othersByFile = new Map<string, { id: string; shared_with: string; permission: string }[]>();
+    for (const fs of (allSharesRes.data || []) as { id: string; file_id: string; shared_with: string; permission: string }[]) {
+      const arr = othersByFile.get(fs.file_id) || [];
+      arr.push(fs);
+      othersByFile.set(fs.file_id, arr);
+    }
+    const recipientIds = [...new Set((allSharesRes.data || []).map((x: { shared_with: string }) => x.shared_with))];
+    const recipientRes = recipientIds.length
+      ? await supabaseServer.from('users').select('id, name, avatar_url, role, title_id, gender').in('id', recipientIds)
+      : { data: [] };
+    const profileMap = new Map((recipientRes.data || []).map((u: { id: string }) => [u.id, u]));
+
     const enriched = [];
-    for (const share of (shares || [])) {
-      const { data: fileData } = await supabaseServer
-        .from('user_files')
-        .select('*')
-        .eq('id', share.file_id)
-        .single();
-
-      const { data: sharerProfile } = await supabaseServer
-        .from('users')
-        .select('id, name, avatar_url, role, title_id, gender')
-        .eq('id', share.shared_by)
-        .single();
-
-      // Fetch all other recipients this file is shared with (excluding current user)
-      const { data: allFileShares } = await supabaseServer
-        .from('file_shares')
-        .select('id, shared_with, permission')
-        .eq('file_id', share.file_id)
-        .neq('shared_with', userId);
-
+    for (const share of shareList) {
+      const fileData = fileMap.get(share.file_id);
+      const sharerProfile = sharerMap.get(share.shared_by);
+      const allFileShares = othersByFile.get(share.file_id) || [];
       const otherRecipients: { id: string; name: string; avatar_url: string | null; role: string; title_id: string | null; gender: string | null; permission: string }[] = [];
-      if (allFileShares && allFileShares.length > 0) {
-        // Batch fetch user profiles for all recipients
-        const recipientIds = allFileShares.map((s) => s.shared_with);
-        const { data: recipientProfiles } = await supabaseServer
-          .from('users')
-          .select('id, name, avatar_url, role, title_id, gender')
-          .in('id', recipientIds);
-
-        if (recipientProfiles) {
-          const profileMap = new Map(recipientProfiles.map((p) => [p.id, p]));
-          for (const fs of allFileShares) {
-            const rp = profileMap.get(fs.shared_with);
-            if (rp) {
-              otherRecipients.push({
-                id: rp.id,
-                name: rp.name,
-                avatar_url: rp.avatar_url,
-                role: rp.role,
-                title_id: rp.title_id,
-                gender: rp.gender,
-                permission: fs.permission,
-              });
-            }
-          }
+      for (const fs of allFileShares) {
+        const rp = profileMap.get(fs.shared_with) as { id: string; name: string; avatar_url: string | null; role: string; title_id: string | null; gender: string | null } | undefined;
+        if (rp) {
+          otherRecipients.push({ id: rp.id, name: rp.name, avatar_url: rp.avatar_url, role: rp.role, title_id: rp.title_id, gender: rp.gender, permission: fs.permission });
         }
       }
-
       if (fileData) {
         enriched.push({
           ...fileData,
@@ -83,7 +73,7 @@ export async function GET(request: NextRequest) {
           shared_at: share.created_at,
           permission: share.permission,
           other_recipients: otherRecipients,
-          total_recipients_count: (allFileShares?.length || 0) + 1, // +1 for current user
+          total_recipients_count: allFileShares.length + 1, // +1 for current user
         });
       }
     }

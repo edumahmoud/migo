@@ -1125,7 +1125,16 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // The initial fetchAllData only runs on mount. When the user navigates
   // away (e.g., to "Subjects") and comes back to "dashboard", the data
   // is stale. This effect triggers a lightweight refresh on section change.
+  // The first load is already done by fetchAllData above, so this refresh only runs when the
+  // section really changes (it used to run a second time on mount, doubling every request at login).
+  const lastRefreshedSectionRef = useRef<string | null>(null);
   useEffect(() => {
+    if (lastRefreshedSectionRef.current === null) {
+      lastRefreshedSectionRef.current = activeSection;
+      return;
+    }
+    if (lastRefreshedSectionRef.current === activeSection) return;
+    lastRefreshedSectionRef.current = activeSection;
     if (activeSection === 'tracking') {
       // Tracking must not depend on the first load: refetch its inputs on entry
       fetchSubmissionsAndAssignments();

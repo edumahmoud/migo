@@ -250,19 +250,20 @@ export async function POST(request: NextRequest) {
       }
 
       // Enrich with requester names and file names
-      const enriched = await Promise.all((requests || []).map(async (req) => {
-        const { data: requester } = await supabaseServer
-          .from('users')
-          .select('name, avatar_url')
-          .eq('id', req.requester_id)
-          .single();
-
-        const { data: file } = await supabaseServer
-          .from('user_files')
-          .select('file_name, file_type, file_size')
-          .eq('id', req.file_id)
-          .single();
-
+      const reqList = requests || [];
+      const requesterIds = [...new Set(reqList.map((r) => r.requester_id))];
+      const fileIds = [...new Set(reqList.map((r) => r.file_id))];
+      const [reqUsers, reqFiles] = reqList.length
+        ? await Promise.all([
+            supabaseServer.from('users').select('id, name, avatar_url').in('id', requesterIds),
+            supabaseServer.from('user_files').select('id, file_name, file_type, file_size').in('id', fileIds),
+          ])
+        : [{ data: [] }, { data: [] }];
+      const userMap = new Map((reqUsers.data || []).map((u: { id: string }) => [u.id, u]));
+      const fileMap = new Map((reqFiles.data || []).map((f: { id: string }) => [f.id, f]));
+      const enriched = reqList.map((req) => {
+        const requester = userMap.get(req.requester_id) as { name?: string; avatar_url?: string } | undefined;
+        const file = fileMap.get(req.file_id) as { file_name?: string; file_type?: string; file_size?: number } | undefined;
         return {
           ...req,
           requester_name: requester?.name,
@@ -271,7 +272,7 @@ export async function POST(request: NextRequest) {
           file_type: file?.file_type,
           file_size: file?.file_size,
         };
-      }));
+      });
 
       return NextResponse.json({ requests: enriched });
     }

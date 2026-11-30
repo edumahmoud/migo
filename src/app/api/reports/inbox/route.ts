@@ -73,36 +73,32 @@ export async function GET(request: NextRequest) {
 
       (reportsData || []).forEach((r: any) => reportMap.set(r.id, r));
 
-      // Resolve target users for each report
-      for (const report of (reportsData || [])) {
+      // Resolve target users for each report (batched: one query per table, not per report)
+      const reportsArr = (reportsData || []) as any[];
+      const commentIds = reportsArr.filter((r) => r.target_type === 'comment' && r.target_id).map((r) => r.target_id);
+      const messageIds = reportsArr.filter((r) => r.target_type === 'message' && r.target_id).map((r) => r.target_id);
+      const [commentRes, messageRes] = await Promise.all([
+        commentIds.length ? supabaseServer.from('video_comments').select('id, user_id').in('id', commentIds) : Promise.resolve({ data: [] as any[] }),
+        messageIds.length ? supabaseServer.from('chat_messages').select('id, sender_id').in('id', messageIds) : Promise.resolve({ data: [] as any[] }),
+      ]);
+      const commentOwner = new Map<string, string>((commentRes.data || []).map((c: any) => [c.id, c.user_id]));
+      const messageOwner = new Map<string, string>((messageRes.data || []).map((m: any) => [m.id, m.sender_id]));
+      const targetOf = new Map<string, string>();
+      for (const report of reportsArr) {
         let targetUserId: string | null = null;
-
-        if (report.target_type === 'user' && report.target_id) {
-          targetUserId = report.target_id;
-        } else if (report.target_type === 'comment' && report.target_id) {
-          const { data: comment } = await supabaseServer
-            .from('video_comments')
-            .select('user_id')
-            .eq('id', report.target_id)
-            .single();
-          if (comment?.user_id) targetUserId = comment.user_id;
-        } else if (report.target_type === 'message' && report.target_id) {
-          const { data: message } = await supabaseServer
-            .from('chat_messages')
-            .select('sender_id')
-            .eq('id', report.target_id)
-            .single();
-          if (message?.sender_id) targetUserId = message.sender_id;
-        }
-
-        if (targetUserId) {
-          const { data: targetUser } = await supabaseServer
-            .from('users')
-            .select('id, name, email, avatar_url, role, gender, title_id')
-            .eq('id', targetUserId)
-            .single();
-          (report as any).target_user = targetUser || null;
-        }
+        if (report.target_type === 'user' && report.target_id) targetUserId = report.target_id;
+        else if (report.target_type === 'comment' && report.target_id) targetUserId = commentOwner.get(report.target_id) || null;
+        else if (report.target_type === 'message' && report.target_id) targetUserId = messageOwner.get(report.target_id) || null;
+        if (targetUserId) targetOf.set(report.id, targetUserId);
+      }
+      const targetIds = [...new Set(targetOf.values())];
+      const { data: targetUsers } = targetIds.length
+        ? await supabaseServer.from('users').select('id, name, email, avatar_url, role, gender, title_id').in('id', targetIds)
+        : { data: [] as any[] };
+      const targetUserMap = new Map<string, any>((targetUsers || []).map((u: any) => [u.id, u]));
+      for (const report of reportsArr) {
+        const tid = targetOf.get(report.id);
+        if (tid) report.target_user = targetUserMap.get(tid) || null;
       }
     }
 
