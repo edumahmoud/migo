@@ -71,7 +71,8 @@ export default function LearningLoader() {
           </g>
         );
       })}
-      <motion.path d="M80 11V23M74 17H86M139 24V32M135 28H143M20 27V35M16 31H24" stroke="#14b8a6" strokeWidth="3" strokeLinecap="round"
+      {/* AI sparkles (four-point stars) around the book. */}
+      <motion.path d="M80 8Q80 17 89 17Q80 17 80 26Q80 17 71 17Q80 17 80 8ZM139 22Q139 28 145 28Q139 28 139 34Q139 28 133 28Q139 28 139 22ZM20 25Q20 31 26 31Q20 31 20 37Q20 31 14 31Q20 31 20 25Z" fill="#14b8a6" stroke="#14b8a6" strokeWidth="1" strokeLinejoin="round"
         animate={{ opacity: reducedMotion ? 1 : [0.4, 1, 0.4] }} transition={{ duration: 2, repeat: Infinity }} />
     </svg>
   );
