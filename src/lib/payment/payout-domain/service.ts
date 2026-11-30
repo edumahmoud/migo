@@ -26,6 +26,7 @@ import {
   linkLedgerEntry,
   getPayoutLedgerEntries,
   updatePayoutStatus,
+  claimPayoutForExecution,
   updatePayoutProviderReference,
   setPayoutFailure,
   writeAuditLog,
@@ -53,6 +54,8 @@ import {
 } from './errors';
 import { resolvePayoutMethod } from '@/lib/payment/payout-methods-repository';
 import { notifyUser } from '@/lib/notifications-service';
+import { ensurePayoutProviders } from './registration';
+import { buildMaskedSummaryForMethod } from '@/lib/payment/masking';
 
 // ─── Initiate Payout ───
 export async function initiatePayout(input: {
@@ -64,6 +67,8 @@ export async function initiatePayout(input: {
   internalReference: string;
   initiatedBy: string;
   ledgerEntryIds?: string[]; // optional — if provided, link these entries
+  /** Auto-payout: only an ACTIVE, admin-VERIFIED method may receive money. */
+  requireVerifiedMethod?: boolean;
 }): Promise<{ payoutId: string }> {
   // Validate amount
   if (!isValidPayoutAmount(input.amount)) {
@@ -159,6 +164,14 @@ export async function initiatePayout(input: {
   if (!method) {
     throw new PayoutExecutionRejectedError('Payout method not found or not owned by teacher');
   }
+  if (input.requireVerifiedMethod) {
+    if (!method.is_active) {
+      throw new PayoutExecutionRejectedError('طريقة الاستلام غير مفعّلة');
+    }
+    if (!method.verified_at) {
+      throw new PayoutExecutionRejectedError('طريقة الاستلام لم يتم توثيقها من الأدمن بعد');
+    }
+  }
 
   // Build create input with snapshot
   const createInput: CreatePayoutInput = {
@@ -201,6 +214,31 @@ export async function initiatePayout(input: {
   return { payoutId: result.id };
 }
 
+// ─── Bridge: linked financial_ledger rows 'paid' → 'settled' ───
+// Called whenever a payout reaches 'completed' (sync, webhook or status sync).
+export async function settleLinkedLedger(payoutId: string): Promise<void> {
+  try {
+    const { supabaseServer } = await import('@/lib/supabase-server');
+    const { data: linkedEntries } = await supabaseServer
+      .from('teacher_payout_ledger_entries')
+      .select('ledger_id')
+      .eq('payout_id', payoutId);
+    if (linkedEntries && linkedEntries.length > 0) {
+      const ledgerIds = linkedEntries.map((e: { ledger_id: string }) => e.ledger_id);
+      const { error: ledgerUpdateErr } = await supabaseServer
+        .from('financial_ledger')
+        .update({ status: 'settled', updated_at: new Date().toISOString() })
+        .in('id', ledgerIds)
+        .eq('status', 'paid');
+      if (ledgerUpdateErr) {
+        console.error('[payout-domain] failed to settle linked ledger entries', ledgerUpdateErr.message);
+      }
+    }
+  } catch (err) {
+    console.error('[payout-domain] bridge settle failed (non-critical)', err);
+  }
+}
+
 // ─── Execute Payout ───
 export async function executePayout(
   payoutId: string,
@@ -216,12 +254,14 @@ export async function executePayout(
     throw new InvalidPayoutStateError(payout.status, 'execute');
   }
 
-  // If failed → retry: transition back to pending first
+  // If failed → retry: atomically move failed → pending first. If another
+  // request already did, stop (never two concurrent executions).
   if (payout.status === 'failed') {
     if (!canRetry(payout.status)) {
       throw new InvalidPayoutStateError(payout.status, 'retry');
     }
-    await updatePayoutStatus(payoutId, 'pending');
+    const reopened = await claimPayoutForExecution(payoutId, 'failed', 'pending');
+    if (!reopened) throw new InvalidPayoutStateError('processing', 'execute');
     await writeAuditLog({
       payoutId,
       teacherId: payout.teacher_id,
@@ -231,8 +271,11 @@ export async function executePayout(
     });
   }
 
-  // Transition to processing
-  await updatePayoutStatus(payoutId, 'processing');
+  // Atomically claim pending → processing. Only ONE caller wins.
+  const claimed = await claimPayoutForExecution(payoutId, 'pending', 'processing');
+  if (!claimed) {
+    throw new InvalidPayoutStateError('processing', 'execute');
+  }
   await writeAuditLog({
     payoutId,
     teacherId: payout.teacher_id,
@@ -241,7 +284,8 @@ export async function executePayout(
     details: {},
   });
 
-  // Resolve provider
+  // Resolve provider (registers Paymob only when auto-payout is live)
+  ensurePayoutProviders();
   let provider: PayoutProvider;
   try {
     provider = PayoutProviderRegistry.resolve(
@@ -253,8 +297,37 @@ export async function executePayout(
     throw new ProviderUnavailableError(payout.payout_method_type, payout.currency);
   }
 
-  // Construct provider-agnostic request (NO secrets)
+  // Resolve the recipient (decrypted just in time). It must still match what
+  // the admin confirmed: if the teacher changed the method after the payout
+  // was created, the masked summary differs and we refuse to send.
+  let recipient: Record<string, unknown> | undefined;
+  if (payout.payout_method_id) {
+    let resolved: Awaited<ReturnType<typeof resolvePayoutMethod>> = null;
+    try {
+      resolved = await resolvePayoutMethod(payout.payout_method_id, payout.teacher_id);
+    } catch {
+      resolved = null;
+    }
+    if (!resolved) {
+      await setPayoutFailure(payoutId, 'Payout method not found or could not be decrypted');
+      throw new PayoutExecutionRejectedError('Payout method not found or could not be decrypted');
+    }
+    const maskedNow = buildMaskedSummaryForMethod(
+      resolved.method_type,
+      resolved.details as unknown as Record<string, unknown>,
+    );
+    if (maskedNow !== payout.payout_method_masked) {
+      await setPayoutFailure(payoutId, 'Payout method changed after the payout was created');
+      throw new PayoutExecutionRejectedError(
+        'طريقة الاستلام تغيّرت بعد إنشاء التحويل، لم يتم الإرسال. ابدأ تحويلاً جديداً وأكّد المستلم.',
+      );
+    }
+    recipient = resolved.details as unknown as Record<string, unknown>;
+  }
+
+  // Construct provider request. `recipient` is transient (see provider.ts).
   const request: PayoutRequest = {
+    recipient,
     payoutId: payout.id,
     internalReference: payout.internal_reference,
     teacherId: payout.teacher_id,
@@ -297,38 +370,7 @@ export async function executePayout(
       details: { provider_reference: result.providerReference },
     });
 
-    // ── BRIDGE: update linked financial_ledger rows to 'settled' ──
-    // When a payout completes, the linked financial_ledger rows should
-    // transition from 'paid' → 'settled' to reflect that the teacher
-    // actually received the money. Without this, the dashboard shows
-    // "revenue" for money the teacher hasn't received yet.
-    try {
-      const { supabaseServer } = await import('@/lib/supabase-server');
-      // Get linked ledger entry IDs
-      const { data: linkedEntries } = await supabaseServer
-        .from('teacher_payout_ledger_entries')
-        .select('ledger_id')
-        .eq('payout_id', payoutId);
-      if (linkedEntries && linkedEntries.length > 0) {
-        const ledgerIds = linkedEntries.map((e: { ledger_id: string }) => e.ledger_id);
-        // Update financial_ledger status from 'paid' to 'settled'
-        const { error: ledgerUpdateErr } = await supabaseServer
-          .from('financial_ledger')
-          .update({ status: 'settled', updated_at: new Date().toISOString() })
-          .in('id', ledgerIds)
-          .eq('status', 'paid');
-        if (ledgerUpdateErr) {
-          console.error('[payout-domain] failed to settle linked ledger entries', ledgerUpdateErr.message);
-        } else {
-          console.info('[payout-domain] settled linked ledger entries', {
-            payoutId,
-            count: ledgerIds.length,
-          });
-        }
-      }
-    } catch (err) {
-      console.error('[payout-domain] bridge settle failed (non-critical)', err);
-    }
+    await settleLinkedLedger(payoutId);
 
     // ── G6: Notify the teacher that their payout completed ──
     // Non-blocking, best-effort. Failures never affect the payout itself.
@@ -464,6 +506,7 @@ export async function processPayoutWebhook(input: {
       actorId: 'system_webhook',
       details: { provider_reference: input.providerReference },
     });
+    await settleLinkedLedger(found.id);
 
     // ── G6: Notify teacher that their async payout completed via webhook ──
     notifyUser(
@@ -487,4 +530,92 @@ export async function processPayoutWebhook(input: {
   }
 
   return { processed: true, payoutId: found.id };
+}
+
+
+// ─── Status sync (authenticated lookup at the provider) ───
+// Resolves payouts stuck in 'processing' (async bank transfers, or an
+// ambiguous timeout) by asking the provider directly. The provider's
+// authenticated answer is the only thing trusted, never a callback body.
+//
+// SAFETY: "provider has no record" never marks a payout failed (the
+// lookup might simply be wrong). It is reported for a manual check.
+export async function syncPayoutStatus(
+  payoutId: string,
+  actorId: string,
+): Promise<{ status: string; note?: string }> {
+  const payout = await getPayoutById(payoutId);
+  if (!payout) throw new PayoutExecutionRejectedError('Payout not found');
+  if (payout.status !== 'processing') return { status: payout.status };
+
+  ensurePayoutProviders();
+  let provider: PayoutProvider;
+  try {
+    provider = PayoutProviderRegistry.resolve(payout.payout_method_type, payout.currency);
+  } catch {
+    return { status: 'processing', note: 'provider_unavailable' };
+  }
+
+  const result = await provider.queryPayoutStatus(payout.id);
+
+  if (result.status === 'failed' && result.failureCode === 'NOT_FOUND') {
+    return { status: 'processing', note: 'not_found_at_provider' };
+  }
+  if (result.status === 'completed') {
+    if (result.providerReference && result.providerReference !== payout.provider_reference) {
+      await updatePayoutProviderReference(payout.id, result.providerReference);
+    }
+    await updatePayoutStatus(payout.id, 'completed');
+    await writeAuditLog({
+      payoutId: payout.id,
+      teacherId: payout.teacher_id,
+      event: 'payout.completed',
+      actorId,
+      details: { provider_reference: result.providerReference, via: 'status_sync' },
+    });
+    await settleLinkedLedger(payout.id);
+    notifyUser(
+      payout.teacher_id,
+      'payout',
+      'تم تنفيذ دفعتك',
+      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(payout.amount).toFixed(2)} ${payout.currency}. كود العملية: ${result.providerReference || payout.internal_reference}.`,
+      'financialManagement:history',
+    ).catch(() => {});
+    return { status: 'completed' };
+  }
+  if (result.status === 'failed') {
+    await setPayoutFailure(payout.id, result.failureMessage ?? 'Provider reported failure');
+    await writeAuditLog({
+      payoutId: payout.id,
+      teacherId: payout.teacher_id,
+      event: 'payout.failed',
+      actorId,
+      details: { code: result.failureCode, message: result.failureMessage, via: 'status_sync' },
+    });
+    return { status: 'failed', note: result.failureMessage ?? undefined };
+  }
+  if (result.providerReference && result.providerReference !== payout.provider_reference) {
+    await updatePayoutProviderReference(payout.id, result.providerReference);
+  }
+  return { status: 'processing' };
+}
+
+/** Sync every payout currently in 'processing' (callback fallback). */
+export async function syncAllProcessingPayouts(actorId: string): Promise<number> {
+  const { supabaseServer } = await import('@/lib/supabase-server');
+  const { data } = await supabaseServer
+    .from('teacher_payouts')
+    .select('id')
+    .eq('status', 'processing')
+    .limit(20);
+  let n = 0;
+  for (const row of (data ?? []) as Array<{ id: string }>) {
+    try {
+      await syncPayoutStatus(row.id, actorId);
+      n++;
+    } catch {
+      /* keep going */
+    }
+  }
+  return n;
 }

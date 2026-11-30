@@ -32,6 +32,7 @@ const mockUpdatePayoutStatus = mock(async (_id: string, _status: string) => true
 const mockUpdatePayoutProviderReference = mock(async (_id: string, _ref: string) => {});
 const mockSetPayoutFailure = mock(async (_id: string, _reason: string) => {});
 const mockWriteAuditLog = mock(async (_entry: unknown) => {});
+const mockClaim = mock(async (_id: string, _from: string, _to?: string) => true);
 
 mock.module('@/lib/payment/payout-domain/repository', () => ({
   createPayout: mockCreatePayout,
@@ -45,6 +46,7 @@ mock.module('@/lib/payment/payout-domain/repository', () => ({
   updatePayoutProviderReference: mockUpdatePayoutProviderReference,
   setPayoutFailure: mockSetPayoutFailure,
   writeAuditLog: mockWriteAuditLog,
+  claimPayoutForExecution: mockClaim,
 }));
 
 // ─── Also mock resolvePayoutMethod (used by initiatePayout) ───
@@ -65,7 +67,7 @@ mock.module('@/lib/payment/payout-methods-repository', () => ({
   })),
 }));
 
-const { initiatePayout, processPayoutWebhook } = await import('@/lib/payment/payout-domain/service');
+const { initiatePayout, processPayoutWebhook, executePayout } = await import('@/lib/payment/payout-domain/service');
 const { PayoutExecutionRejectedError } = await import('@/lib/payment/payout-domain/errors');
 
 function resetMocks() {
@@ -80,6 +82,8 @@ function resetMocks() {
   mockUpdatePayoutProviderReference.mockReset();
   mockSetPayoutFailure.mockReset();
   mockWriteAuditLog.mockReset();
+  mockClaim.mockReset();
+  mockClaim.mockImplementation(async () => true);
   // Re-default the no-op stubs (bun:test uses mockImplementation)
   mockCreatePayout.mockImplementation(async () => ({ id: 'payout-uuid-001' }));
   mockGetPayoutById.mockImplementation(async () => null);
@@ -625,5 +629,114 @@ describe('Fix #4 — processPayoutWebhook resolves payout via getPayoutByProvide
     expect(result.processed).toBe(false);
     expect(result.payoutId).toBe('payout-1');
     expect(mockUpdatePayoutStatus).not.toHaveBeenCalled();
+  });
+});
+
+
+// =====================================================
+// Auto-payout safety: verified method + single execution
+// =====================================================
+
+describe('auto-payout safety', () => {
+  beforeEach(() => {
+    resetMocks();
+  });
+
+  it('requireVerifiedMethod rejects a method the admin has not verified', async () => {
+    mockGetEligibleLedgerEntries.mockImplementation(async () => [eligibleEntry('l-1', 300)]);
+    await expect(initiatePayout({
+      teacherId: 'teacher-1',
+      payoutMethodId: 'method-1',
+      amount: 300,
+      currency: 'EGP',
+      idempotencyKey: 'idem-v',
+      internalReference: 'PO-V',
+      initiatedBy: 'admin-1',
+      requireVerifiedMethod: true,
+    })).rejects.toThrow();
+    expect(mockCreatePayout).not.toHaveBeenCalled();
+  });
+
+  it('without requireVerifiedMethod the manual flows are unchanged', async () => {
+    mockGetEligibleLedgerEntries.mockImplementation(async () => [eligibleEntry('l-1', 300)]);
+    const r = await initiatePayout({
+      teacherId: 'teacher-1',
+      payoutMethodId: 'method-1',
+      amount: 300,
+      currency: 'EGP',
+      idempotencyKey: 'idem-m',
+      internalReference: 'PO-M',
+      initiatedBy: 'admin-1',
+    });
+    expect(r.payoutId).toBe('payout-uuid-001');
+  });
+
+  it('executePayout stops when another request already claimed the payout', async () => {
+    mockGetPayoutById.mockImplementation(async () => ({
+      id: 'payout-1', teacher_id: 'teacher-1', status: 'pending', amount: 100, currency: 'EGP',
+      payout_method_id: null, payout_method_type: 'wallet', payout_method_display_label: 'W',
+      payout_method_masked: '****', idempotency_key: 'k', internal_reference: 'PO-1',
+    } as never));
+    mockClaim.mockImplementation(async () => false);
+    await expect(executePayout('payout-1', 'admin-1')).rejects.toThrow();
+    expect(mockUpdatePayoutStatus).not.toHaveBeenCalled();
+    expect(mockSetPayoutFailure).not.toHaveBeenCalled();
+  });
+
+  it('executePayout refuses a payout that is already processing or completed', async () => {
+    for (const status of ['processing', 'completed', 'cancelled']) {
+      mockGetPayoutById.mockImplementation(async () => ({ id: 'p', teacher_id: 't', status } as never));
+      await expect(executePayout('p', 'admin-1')).rejects.toThrow();
+    }
+    expect(mockClaim).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('executePayout hands the decrypted recipient to the provider', () => {
+  const { PayoutProviderRegistry } = require('@/lib/payment/payout-domain/provider-registry');
+  const { buildMaskedSummaryForMethod } = require('@/lib/payment/masking');
+  const details = { method_type: 'wallet', wallet_number: '0100', holder_name: 'X' };
+  const maskedNow = buildMaskedSummaryForMethod('wallet', details);
+  let seen: any = null;
+  const fake = {
+    providerId: 'fake-test',
+    capabilities: {
+      supportedMethodTypes: ['wallet'], supportedCurrencies: ['EGP'],
+      supportsStatusLookup: true, supportsIdempotency: true, supportsCancellation: false,
+    },
+    executePayout: async (r: unknown) => {
+      seen = r;
+      return { status: 'accepted', providerReference: 'ref-1', failureCode: null, failureMessage: null, executedAt: null };
+    },
+    queryPayoutStatus: async () => ({ status: 'accepted', providerReference: 'ref-1', failureCode: null, failureMessage: null, executedAt: null }),
+  };
+  const payout = (masked: string) => ({
+    id: 'payout-1', teacher_id: 'teacher-1', status: 'pending', amount: 123.45, currency: 'EGP',
+    payout_method_id: 'method-1', payout_method_type: 'wallet', payout_method_display_label: 'W',
+    payout_method_masked: masked, idempotency_key: 'k', internal_reference: 'PO-1',
+  });
+
+  beforeEach(() => {
+    resetMocks();
+    seen = null;
+    PayoutProviderRegistry.clear();
+    PayoutProviderRegistry.register(fake);
+  });
+
+  it('passes recipient + exact amount, keeps processing on accepted', async () => {
+    mockGetPayoutById.mockImplementation(async () => payout(maskedNow) as never);
+    const r = await executePayout('payout-1', 'admin-1');
+    expect(r.status).toBe('processing');
+    expect(seen.amount).toBe(123.45);
+    expect(seen.recipient.wallet_number).toBe('0100');
+    expect(mockClaim).toHaveBeenCalledWith('payout-1', 'pending', 'processing');
+  });
+
+  it('refuses to send when the method changed after the payout was created', async () => {
+    mockGetPayoutById.mockImplementation(async () => payout('**** 9999 • Z. Z.') as never);
+    await expect(executePayout('payout-1', 'admin-1')).rejects.toThrow();
+    expect(seen).toBeNull();
+    expect(mockSetPayoutFailure).toHaveBeenCalled();
   });
 });

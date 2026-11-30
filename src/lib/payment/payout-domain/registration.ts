@@ -14,6 +14,8 @@
  */
 
 import { PayoutProviderRegistry } from './provider-registry';
+import { paymobDisbursementAdapter } from './adapters/paymob-disbursement-adapter';
+import { isAutoPayoutLive } from './adapters/paymob-payout-config';
 import { devStubPayoutAdapter } from './adapters/dev-stub-adapter';
 
 /**
@@ -34,6 +36,24 @@ export function unregisterDevStubAdapter(): void {
   PayoutProviderRegistry.unregister('dev-stub');
 }
 
-// Auto-register for development/testing environments.
-// In production, this should be conditionally loaded or replaced.
-registerDevStubAdapter();
+/**
+ * Register the real Paymob adapter, but ONLY when auto-payout is live
+ * (AUTO_PAYOUT_FEATURE_ENABLED=true AND PAYMOB_PAYOUT_* credentials set).
+ * With the flag off nothing is registered, so no payout can reach Paymob.
+ * Safe to call repeatedly.
+ */
+export function ensurePayoutProviders(): void {
+  if (isAutoPayoutLive() && !PayoutProviderRegistry.getProvider(paymobDisbursementAdapter.providerId)) {
+    PayoutProviderRegistry.register(paymobDisbursementAdapter);
+  }
+  // When real payouts are live, the fake stub must never win resolution.
+  if (isAutoPayoutLive()) PayoutProviderRegistry.unregister('dev-stub');
+  if (!isAutoPayoutLive() && PayoutProviderRegistry.getProvider(paymobDisbursementAdapter.providerId)) {
+    PayoutProviderRegistry.unregister(paymobDisbursementAdapter.providerId);
+  }
+}
+
+// The dev stub fakes success. Never register it in production.
+if (process.env.NODE_ENV !== 'production') {
+  registerDevStubAdapter();
+}

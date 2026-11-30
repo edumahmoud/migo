@@ -163,14 +163,49 @@ export default function AdminTeachersSection() {
   // ── Settlement handler (manual — admin records money sent outside system) ──
   const handleSettle = async (teacherId: string, amount: number) => {
     if (settlingTeacherId) return;
-    const okSettle = await confirm({ title: t('adminTeachers.confirmSettleTitle'), description: t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }), confirmLabel: t('adminTeachers.settleLabel'), cancelLabel: t('adminTeachers.cancelLabel') });
-    if (!okSettle) return;
+    // Auto-payout teachers: show who gets the money and how much, and make the
+    // admin confirm it before any real transfer. Manual teachers keep the old flow.
+    let confirmRecipient: string | undefined;
+    try {
+      const pv = await fetch(`/api/admin/teachers/${teacherId}/payout-preview`, { headers: await getCachedAuthHeaders() });
+      const pj = await pv.json();
+      if (pj?.success && pj.auto_payout) {
+        const p = pj.preview;
+        if (!p.ok) {
+          toast.error(t('adminTeachers.autoPayoutBlocked', { reason: p.issues?.[0] ?? '' }));
+          return;
+        }
+        const okAuto = await confirm({
+          title: t('adminTeachers.autoPayoutConfirmTitle'),
+          description: t('adminTeachers.autoPayoutConfirmDesc'),
+          details: [
+            { label: t('adminTeachers.autoPayoutRecipient'), value: p.recipient_name, strong: true },
+            { label: t('adminTeachers.autoPayoutMethod'), value: p.method_masked ?? '' },
+            { label: t('adminTeachers.autoPayoutGross'), value: `${Number(p.gross_total).toFixed(2)} EGP` },
+            { label: t('adminTeachers.autoPayoutPlatform'), value: `${Number(p.platform_share_total).toFixed(2)} EGP` },
+            { label: t('adminTeachers.autoPayoutNet'), value: `${Number(p.amount).toFixed(2)} EGP`, strong: true },
+          ],
+          confirmLabel: t('adminTeachers.autoPayoutSend'),
+          cancelLabel: t('adminTeachers.cancelLabel'),
+        });
+        if (!okAuto) return;
+        confirmRecipient = p.recipient_name;
+        amount = Number(p.amount);
+      }
+    } catch {
+      toast.error(t('adminTeachers.unexpectedError'));
+      return;
+    }
+    if (!confirmRecipient) {
+      const okSettle = await confirm({ title: t('adminTeachers.confirmSettleTitle'), description: t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }), confirmLabel: t('adminTeachers.settleLabel'), cancelLabel: t('adminTeachers.cancelLabel') });
+      if (!okSettle) return;
+    }
     setSettlingTeacherId(teacherId);
     try {
       const res = await fetch(`/api/admin/teachers/${teacherId}/settle`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ amount }),
+        body: JSON.stringify({ amount, ...(confirmRecipient ? { confirm_recipient_name: confirmRecipient } : {}) }),
       });
       const json = await res.json();
       if (json.success) {

@@ -129,6 +129,27 @@ export async function updatePayoutStatus(
   return true;
 }
 
+// ─── Write: Atomically claim a payout for execution ───
+// Moves status `from` → 'processing' only if the row is STILL in `from`.
+// Returns false when another request already claimed it (prevents two
+// concurrent executes from both sending money).
+export async function claimPayoutForExecution(
+  payoutId: string,
+  from: 'pending' | 'failed',
+  to: 'pending' | 'processing' = 'processing',
+): Promise<boolean> {
+  const { data, error } = await supabaseServer
+    .from('teacher_payouts')
+    .update({ status: to, updated_at: new Date().toISOString() })
+    .eq('id', payoutId)
+    .eq('status', from)
+    .select('id');
+  if (error) {
+    throw new Error(`claim_payout_failed: ${error.message}`);
+  }
+  return Array.isArray(data) && data.length === 1;
+}
+
 // ─── Write: Update Provider Reference ───
 export async function updatePayoutProviderReference(
   payoutId: string,

@@ -106,6 +106,12 @@ export interface PayoutRequest {
    * the same logical result.
    */
   idempotencyKey: string;
+  /**
+   * Decrypted recipient details (wallet number / account / holder name).
+   * Filled in by the payout service immediately before the provider call,
+   * used for that single API call and NEVER persisted, logged or returned.
+   */
+  recipient?: Record<string, unknown>;
 }
 
 // ─── Payout Result ───

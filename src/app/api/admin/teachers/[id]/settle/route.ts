@@ -6,6 +6,8 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
+import { buildAutoPayoutPreview, normalizeName } from '@/lib/payment/payout-domain/auto-payout-preview';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -31,6 +33,7 @@ interface RouteContext { params: Promise<{ id: string }> }
 const BodySchema = z.object({
   amount: z.number().positive(),
   payout_method_id: z.string().uuid().optional(),
+  confirm_recipient_name: z.string().max(200).optional(),
   notes: z.string().max(500).optional(),
 });
 
@@ -54,12 +57,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .maybeSingle();
   const autoPayoutEnabledForTeacher =
     (teacherRow as { auto_payout_enabled: boolean | null } | null)?.auto_payout_enabled === true;
-  const featureGloballyEnabled = process.env.AUTO_PAYOUT_FEATURE_ENABLED === 'true';
-  const paymobConfigured = !!(
-    process.env.PAYMOB_DISBURSEMENT_API_KEY &&
-    process.env.PAYMOB_DISBURSEMENT_BASE_URL
-  );
-  const useAutoPayout = autoPayoutEnabledForTeacher && featureGloballyEnabled && paymobConfigured;
+  const useAutoPayout = autoPayoutEnabledForTeacher && isAutoPayoutLive();
 
   let body: unknown;
   try { body = await request.json(); } catch {
@@ -73,96 +71,109 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const { amount: requestedAmount, payout_method_id, notes } = parsed.data;
 
-  // ── AUTO-PAYOUT ROUTING (v87 integration) ──
-  // If the teacher has auto_payout_enabled=true AND the platform-wide
-  // feature flag is on AND Paymob disbursement creds are configured,
-  // delegate to the deliver-payment flow which uses initiatePayout() +
-  // executePayout() to call the REAL Paymob adapter (money moves).
-  // The manual flow below is only for when auto-payout is OFF.
+  // ── AUTO-PAYOUT (real money) ──
+  // Only when: teacher toggle ON + AUTO_PAYOUT_FEATURE_ENABLED + Paymob
+  // Payouts credentials. Guarantees:
+  //   - amount is computed server-side (teacher share, net of commission)
+  //     and must equal what the admin confirmed
+  //   - the admin must have confirmed the recipient NAME shown to them
+  //   - only an active, admin-verified default method is used
+  //   - same set of entries => same idempotency key => never paid twice
   if (useAutoPayout) {
-    logPaymentEvent({
-      level: 'info',
-      operation: 'createPayment',
-      orderId: teacherId,
-      success: true,
-      message: `Auto-payout enabled for teacher ${teacherId} — routing to deliver-payment flow`,
-    });
-
-    // Resolve the payout method ID — use the explicit one if provided,
-    // otherwise fall back to the teacher's default active method.
-    let methodId = payout_method_id;
-    if (!methodId) {
-      const { data: defaultMethod, error: dmErr } = await supabaseServer
-        .from('teacher_payout_methods')
-        .select('id')
-        .eq('teacher_id', teacherId)
-        .eq('is_default', true)
-        .eq('is_active', true)
-        .maybeSingle();
-      if (dmErr || !defaultMethod) {
+    try {
+      const preview = await buildAutoPayoutPreview(teacherId);
+      if (!preview.ok || !preview.methodId || !preview.idempotencyKey) {
         return NextResponse.json(
-          { success: false, error: 'لا توجد طريقة استلام افتراضية مفعّلة لهذا المعلم. فعّل طريقة استلام أولاً أو حدد payout_method_id صريح.' },
+          { success: false, auto_payout: true, error: preview.issues[0] ?? 'التحويل التلقائي غير متاح', issues: preview.issues },
           { status: 400 },
         );
       }
-      methodId = (defaultMethod as { id: string }).id;
-    }
+      if (Math.abs(preview.amount - requestedAmount) > 0.004) {
+        return NextResponse.json(
+          { success: false, auto_payout: true, error: 'الرصيد تغيّر منذ آخر معاينة، راجع المبلغ ثم أكّد من جديد', amount: preview.amount },
+          { status: 409 },
+        );
+      }
+      if (
+        !parsed.data.confirm_recipient_name ||
+        normalizeName(parsed.data.confirm_recipient_name) !== normalizeName(preview.recipientName ?? '')
+      ) {
+        return NextResponse.json(
+          { success: false, auto_payout: true, error: 'يجب تأكيد اسم المستلم قبل الإرسال', recipient_name: preview.recipientName },
+          { status: 409 },
+        );
+      }
 
-    // Delegate to the deliver-payment flow (initiatePayout → executePayout → adapter)
-    // We do an internal HTTP-less call by importing the function directly.
-    try {
+      const existingKey = preview.idempotencyKey;
+      const { getPayoutByIdempotencyKey } = await import('@/lib/payment/payout-domain/repository');
       const { initiatePayout, executePayout } = await import('@/lib/payment/payout-domain/service');
-      const internalReference = generateTransactionCode();
-      const initResult = await initiatePayout({
-        teacherId,
-        payoutMethodId: methodId,
-        amount: requestedAmount,
-        currency: 'EGP', // adapter only supports EGP for now
-        idempotencyKey: `settle_${teacherId}_${requestedAmount.toFixed(2)}_${Date.now()}`,
-        internalReference,
-        initiatedBy: adminId,
-      });
-      // executePayout will call the Paymob adapter (real money transfer).
-      // If the adapter returns 'completed' → done. If 'accepted' → async
-      // (waits for webhook). If 'failed' → payout status flips to 'failed'
-      // and the linked ledger entries stay 'paid' (admin can retry).
-      const execResult = await executePayout(initResult.payoutId, adminId);
+      const existing = await getPayoutByIdempotencyKey(existingKey);
 
+      const payoutId = existing
+        ? existing.id
+        : (
+            await initiatePayout({
+              teacherId,
+              payoutMethodId: preview.methodId,
+              amount: preview.amount,
+              currency: 'EGP',
+              idempotencyKey: existingKey,
+              internalReference: generateTransactionCode(),
+              initiatedBy: adminId,
+              ledgerEntryIds: preview.ledgerEntryIds,
+              requireVerifiedMethod: true,
+            })
+          ).payoutId;
+
+      // An already-sent / in-flight payout is returned as-is, never re-sent.
+      if (existing && existing.status !== 'pending' && existing.status !== 'failed') {
+        return NextResponse.json({
+          success: true,
+          auto_payout: true,
+          payout_id: payoutId,
+          status: existing.status,
+          settled_amount: preview.amount,
+          currency: 'EGP',
+          message:
+            existing.status === 'completed'
+              ? 'تم تحويل هذا المبلغ بالفعل'
+              : 'هذا التحويل قيد المعالجة بالفعل ولم يُرسل مرة أخرى',
+        });
+      }
+
+      // The ledger rows linked to this payout must add up to exactly the
+      // amount being sent, otherwise the DB would reject completion AFTER
+      // the money left. Refuse to send on any mismatch.
+      const { getPayoutLedgerEntries, getPayoutById } = await import('@/lib/payment/payout-domain/repository');
+      const [links, payoutRow] = await Promise.all([getPayoutLedgerEntries(payoutId), getPayoutById(payoutId)]);
+      const linkedSum = Math.round(links.reduce((a, l) => a + Number((l as { amount_settled: number }).amount_settled), 0) * 100) / 100;
+      if (!payoutRow || Math.abs(linkedSum - Number(payoutRow.amount)) > 0.004) {
+        return NextResponse.json(
+          { success: false, auto_payout: true, error: 'سجلات الرصيد المرتبطة بهذا التحويل لا تطابق مبلغه، لم يتم الإرسال. ألغِ التحويل وابدأ من جديد.', payout_id: payoutId },
+          { status: 409 },
+        );
+      }
+
+      const execResult = await executePayout(payoutId, adminId);
       logPaymentEvent({
         level: 'info',
         operation: 'createPayment',
         orderId: teacherId,
         success: true,
-        message: `Auto-payout executed via adapter. payoutId=${initResult.payoutId} status=${execResult.status} providerRef=${execResult.providerReference ?? '—'}`,
+        message: `Auto-payout ${payoutId} status=${execResult.status}`,
       });
-
-      // Notify the teacher (best-effort)
-      try {
-        const { notifyUser } = await import('@/lib/notifications-service');
-        notifyUser(
-          teacherId,
-          'payout',
-          execResult.status === 'completed' ? 'تم تحويل دفعتك' : 'بدأ تحويل دفعتك',
-          execResult.status === 'completed'
-            ? `تم تحويل ${requestedAmount.toFixed(2)} EGP لصالحك عبر Paymob. كود العملية: ${execResult.providerReference ?? '—'}`
-            : `بدأ تحويل ${requestedAmount.toFixed(2)} EGP لصالحك عبر Paymob. الحالة الحالية: قيد المعالجة. سيتم إشعارك عند الاكتمال.`,
-          'financialManagement:history',
-        ).catch(() => {});
-      } catch {}
 
       return NextResponse.json({
         success: true,
-        payout_id: initResult.payoutId,
-        transaction_code: execResult.providerReference ?? '—',
-        settled_amount: Number(requestedAmount.toFixed(2)),
-        currency: 'EGP', // adapter only supports EGP for now
-        status: execResult.status,
         auto_payout: true,
-        message: execResult.status === 'completed'
-          ? `✅ تم تحويل ${requestedAmount.toFixed(2)} EGP فعلياً للمعلم عبر Paymob`
-          : execResult.status === 'accepted'
-          ? `⏳ بدأ تحويل ${requestedAmount.toFixed(2)} EGP عبر Paymob — في انتظار تأكيد الـ webhook`
-          : `❌ فشل التحويل — تحقق من logs Paymob`,
+        payout_id: payoutId,
+        status: execResult.status,
+        settled_amount: preview.amount,
+        currency: 'EGP',
+        message:
+          execResult.status === 'completed'
+            ? `تم تحويل ${preview.amount.toFixed(2)} EGP للمعلم`
+            : `بدأ تحويل ${preview.amount.toFixed(2)} EGP، في انتظار تأكيد Paymob`,
         notes: notes ?? null,
       });
     } catch (err) {
@@ -173,7 +184,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         orderId: teacherId,
         success: false,
         errorCode: 'AUTO_PAYOUT_FAILED',
-        message: `Auto-payout delegation failed: ${errMsg}`,
+        message: `Auto-payout failed: ${errMsg}`,
       });
       return NextResponse.json(
         { success: false, error: `فشل التحويل التلقائي: ${errMsg}`, auto_payout: true },
