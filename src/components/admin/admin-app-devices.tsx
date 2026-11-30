@@ -117,14 +117,14 @@ export function GroupedMultiFilter({ label, groups, value, onChange }: { label: 
                     ref={(el) => { if (el) el.indeterminate = picked > 0 && !all; }}
                     onChange={() => toggleGroup(g)}
                   />
-                  <span className="truncate font-medium">{g.label}</span>
+                  <span className="truncate font-bold">{g.label}</span>
                   <span className="ms-auto text-xs text-muted-foreground">{picked > 0 ? `${picked}/` : ''}{g.items.length}</span>
                 </label>
               </div>
               {isOpen && g.items.map((i) => (
                 <label key={i.value} className="flex cursor-pointer items-center gap-2 rounded-md py-1.5 ps-9 pe-2 text-sm hover:bg-muted">
                   <input type="checkbox" className="h-4 w-4" checked={value.includes(i.value)} onChange={() => toggleItem(i.value)} />
-                  <span className="truncate">{i.label}</span>
+                  <span className="truncate font-light text-foreground/70">{i.label}</span>
                 </label>
               ))}
             </div>
