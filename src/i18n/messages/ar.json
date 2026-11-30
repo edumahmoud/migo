@@ -5745,6 +5745,8 @@
     "contactAdmin": "يرجى التواصل مع الإدارة."
   },
   "paymentSummary": {
+    "walletLabel": "محفظة إلكترونية",
+    "walletDesc": "فودافون كاش وغيرها",
     "cardLabel": "بطاقة",
     "paidSuccessActivating": "تم الدفع بنجاح! تفعيل الاشتراك...",
     "waitingFawry": "في انتظار الدفع عبر فوري",
