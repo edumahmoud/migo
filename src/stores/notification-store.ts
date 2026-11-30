@@ -510,21 +510,8 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     try {
     // Early RLS recursion check — try a lightweight query first
     // If it fails, still set up polling as a fallback (don't just give up)
-    let rlsBlocked = false;
-    try {
-      const { error } = await supabase
-        .from('notifications')
-        .select('id')
-        .limit(1);
-      if (isRLSRecursionError(error)) {
-        console.warn('Notification store: RLS recursion detected, Realtime will be skipped');
-        rlsBlocked = true;
-      }
-    } catch {
-      // Probe failed — still try to set up the store, just skip Realtime
-      console.warn('Notification store: probe query failed, will try polling only');
-      rlsBlocked = true;
-    }
+    // (No separate probe query: the full fetch below reports the same RLS errors.)
+    const rlsBlocked = false;
 
     // Clean up any existing subscription first (partial reset — keep data and dedup structures
     // to prevent race conditions where Realtime re-delivers events after cleanup)
