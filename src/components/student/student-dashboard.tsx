@@ -349,6 +349,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // and execute it after the current one finishes. This prevents data loss
   // from dropped fetches during race conditions (e.g., auth event + mount).
   const fetchInProgressRef = useRef(false);
+  const fetchStartedAtRef = useRef(0);
   const fetchQueuedRef = useRef(false);
 
   // ─── FIX #2: Fetch generation counter ───
@@ -694,11 +695,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     // Now we QUEUE it: after the current fetch finishes, if a re-fetch was
     // requested, we run it again to pick up the latest data.
     if (fetchInProgressRef.current) {
-      console.warn('[fetchSummaries] Fetch already in progress, QUEUEING a re-fetch');
+      // A fetch that started a moment ago already returns fresh data: no second request needed.
+      if (Date.now() - fetchStartedAtRef.current < 2000) return;
       fetchQueuedRef.current = true;
       return;
     }
     fetchInProgressRef.current = true;
+    fetchStartedAtRef.current = Date.now();
 
     // ─── FIX #2: Assign a generation to this fetch ───
     const thisGeneration = ++fetchGenerationRef.current;
@@ -765,6 +768,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     }
   }, [profile.id, waitForSession, safeSetSummaries, loadSummariesFromCache]);
 
+  // Quizzes and linked teachers both need the student's teacher links at the same moment:
+  // share one in-flight request instead of sending the same query twice.
+  const linksInFlightRef = useRef<Promise<{ data: { teacher_id: string; status: string }[] | null; error: unknown }> | null>(null);
+  const fetchLinksShared = useCallback(() => {
+    if (!linksInFlightRef.current) {
+      const run = Promise.resolve(
+        supabase.from('teacher_student_links').select('teacher_id, status').eq('student_id', profile.id)
+      ).then((r) => r as { data: { teacher_id: string; status: string }[] | null; error: unknown });
+      linksInFlightRef.current = run;
+      const clear = () => { if (linksInFlightRef.current === run) linksInFlightRef.current = null; };
+      run.then(clear, clear);
+    }
+    return linksInFlightRef.current;
+  }, [profile.id]);
+
   const fetchQuizzes = useCallback(async () => {
     // Run own quizzes and teacher links queries in parallel
     const [ownResult, linksResult] = await Promise.all([
@@ -773,10 +791,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         .select('*')
         .eq('user_id', profile.id)
         .order('created_at', { ascending: false }),
-      supabase
-        .from('teacher_student_links')
-        .select('teacher_id, status')
-        .eq('student_id', profile.id),
+      fetchLinksShared(),
     ]);
 
     const ownQuizzes = ownResult.data as Quiz[] || [];
@@ -814,7 +829,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     const uniqueMap = new Map<string, Quiz>();
     allQuizzes.forEach((q) => uniqueMap.set(q.id, q));
     setQuizzes(Array.from(uniqueMap.values()));
-  }, [profile.id]);
+  }, [profile.id, fetchLinksShared]);
 
   const fetchScores = useCallback(async () => {
     const { data, error } = await supabase
@@ -832,10 +847,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
   const fetchLinkedTeachers = useCallback(async () => {
     // Try fetching with status filter (new schema)
-    const { data: approvedLinks, error: approvedError } = await supabase
-      .from('teacher_student_links')
-      .select('teacher_id, status')
-      .eq('student_id', profile.id);
+    const { data: approvedLinks, error: approvedError } = await fetchLinksShared();
 
     if (approvedError) {
       console.error('Error fetching teacher links:', approvedError);
@@ -980,26 +992,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // Fetch graded submissions and their assignments for performance calculation
   const fetchSubmissionsAndAssignments = useCallback(async () => {
     try {
-      // Fetch graded submissions for this student
-      const { data: subData, error: subError } = await supabase
-        .from('submissions')
-        .select('id, assignment_id, student_id, score, status, submitted_at, graded_at')
-        .eq('student_id', profile.id)
-        .eq('status', 'graded');
-      if (!subError && subData) {
-        setSubmissions(subData as Submission[]);
-        // Get unique assignment IDs
-        const assignmentIds = [...new Set(subData.map((s: Submission) => s.assignment_id))];
-        if (assignmentIds.length > 0) {
-          const { data: assignData, error: assignError } = await supabase
-            .from('assignments')
-            .select('id, subject_id, teacher_id, title, max_score, show_grade')
-            .in('id', assignmentIds);
-          if (!assignError && assignData) {
-            setAssignments(assignData as Assignment[]);
-          }
-        }
-      }
+      let gotFull = false;
+      // One pass: the full lists (below) already contain the graded subset, so derive it
+      // from them and only fall back to the graded-only queries when the full load fails.
       // Performance tracking needs every assignment of the student's courses (with due dates)
       // and all of the student's submissions, not only the graded ones.
       const { data: enr, error: enrError } = await supabase
@@ -1023,6 +1018,18 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           const allAssignments = pa.data as Assignment[];
           const hidden = new Set(allAssignments.filter((a) => a.show_grade === false).map((a) => a.id));
           setPerfAssignments(allAssignments);
+          const gradedSubs = (ps.data as Submission[]).filter((x) => x.status === 'graded');
+          setSubmissions(gradedSubs);
+          const needed = new Set(gradedSubs.map((x) => x.assignment_id));
+          const have = allAssignments.filter((x) => needed.has(x.id));
+          const missing = [...needed].filter((id) => !have.some((x) => x.id === id));
+          if (missing.length > 0) {
+            const { data: extra } = await supabase.from('assignments').select('id, subject_id, teacher_id, title, max_score, show_grade').in('id', missing);
+            setAssignments([...have, ...((extra ?? []) as Assignment[])]);
+          } else {
+            setAssignments(have);
+          }
+          gotFull = true;
           // A grade the teacher keeps hidden must not leak into the performance numbers
           setPerfSubmissions((ps.data as Submission[]).map((s) => (hidden.has(s.assignment_id) ? { ...s, score: undefined, status: 'submitted' as const } : s)));
         }
@@ -1030,6 +1037,28 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         // No approved courses left: clear stale performance data
         setPerfAssignments([]);
         setPerfSubmissions([]);
+      }
+      if (!gotFull) {
+      // Fallback: graded-only queries
+      const { data: subData, error: subError } = await supabase
+        .from('submissions')
+        .select('id, assignment_id, student_id, score, status, submitted_at, graded_at')
+        .eq('student_id', profile.id)
+        .eq('status', 'graded');
+      if (!subError && subData) {
+        setSubmissions(subData as Submission[]);
+        // Get unique assignment IDs
+        const assignmentIds = [...new Set(subData.map((s: Submission) => s.assignment_id))];
+        if (assignmentIds.length > 0) {
+          const { data: assignData, error: assignError } = await supabase
+            .from('assignments')
+            .select('id, subject_id, teacher_id, title, max_score, show_grade')
+            .in('id', assignmentIds);
+          if (!assignError && assignData) {
+            setAssignments(assignData as Assignment[]);
+          }
+        }
+      }
       }
     } catch (err) {
       console.warn('[fetchSubmissionsAndAssignments] Error:', err);

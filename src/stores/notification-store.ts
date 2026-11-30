@@ -55,7 +55,7 @@ function dbToNotification(db: DBNotification): Notification {
 
 // Polling intervals for notification fallback (milliseconds)
 const NOTIFICATION_REFETCH_INTERVAL_INITIAL = 8000; // 8 seconds for the first minute
-const NOTIFICATION_REFETCH_INTERVAL = 15000; // 15 seconds after the first minute
+const NOTIFICATION_REFETCH_INTERVAL = 10000; // single poll cadence (10 s)
 
 // ─── Global dedup structures (module-level, outside Zustand) ───
 // These provide O(1) lookup and survive across Zustand set() calls,
@@ -111,8 +111,25 @@ function markRecentlyRead(id: string): void { recentlyRead.set(id, Date.now()); 
 function wasRecentlyRead(id: string): boolean {
   const ts = recentlyRead.get(id);
   if (!ts) return false;
-  if (Date.now() - ts > 20000) { recentlyRead.delete(id); return false; }
+  if (Date.now() - ts > 30000) { recentlyRead.delete(id); return false; }
   return true;
+}
+
+/** Content keys just read/deleted here (twins included): a poll already in flight must not bring them back. */
+const recentlyDeletedKeys = new Map<string, { at: number; created: number }[]>();
+const recentlyReadKeys = new Map<string, { at: number; created: number }[]>();
+function rememberKey(map: Map<string, { at: number; created: number }[]>, n: { type: any; title: string; message: string; link?: string | null; createdAt: string }): void {
+  const k = [n.type, n.title, n.message, n.link ?? ''].join('\u0001');
+  const arr = (map.get(k) ?? []).filter((e) => Date.now() - e.at < 30000);
+  arr.push({ at: Date.now(), created: new Date(n.createdAt).getTime() });
+  map.set(k, arr);
+}
+function matchesKey(map: Map<string, { at: number; created: number }[]>, n: { type: any; title: string; message: string; link?: string | null; createdAt: string }): boolean {
+  const k = [n.type, n.title, n.message, n.link ?? ''].join('\u0001');
+  const arr = map.get(k);
+  if (!arr) return false;
+  const t = new Date(n.createdAt).getTime();
+  return arr.some((e) => Date.now() - e.at < 30000 && Math.abs(e.created - t) < 120000);
 }
 
 /** Same notification written twice (different ids): same type, title, message and link. */
@@ -411,7 +428,9 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
         return;
       }
 
-      const dbNotifications = (data || []).map(dbToNotification).map((n) => (wasRecentlyRead(n.id) ? { ...n, read: true } : n));
+      const dbNotifications = (data || []).map(dbToNotification)
+        .filter((n) => !matchesKey(recentlyDeletedKeys, n))
+        .map((n) => (wasRecentlyRead(n.id) || matchesKey(recentlyReadKeys, n) ? { ...n, read: true } : n));
 
       // Prune expired pending deletions periodically
       prunePendingDeletions();
@@ -510,6 +529,9 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     // Clean up any existing subscription first (partial reset — keep data and dedup structures
     // to prevent race conditions where Realtime re-delivers events after cleanup)
     get().cleanup(false);
+    // cleanup(false) resets flags; keep the guard held until this init finishes,
+    // otherwise the bell/section effects see initialized=false and start a second init.
+    set({ initializing: true, initialized: true, currentUserId: userId });
 
     // ─── Use a STABLE channel name per user (no timestamp) ───
     // This ensures we always have exactly one channel per user, and cleanup
@@ -554,8 +576,11 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       // 2. Replace the store's notifications array with DB data
       // Filter out notifications whose IDs are in the localStorage deleted set
       const localStorageDeletedIds = getDeletedIdsFromStorage();
-      const notifications = (data || []).map(dbToNotification).filter(
-        (n) => !localStorageDeletedIds.has(n.id)
+      const notifications = mergeNotifications(
+        (data || []).map(dbToNotification)
+          .filter((n) => !localStorageDeletedIds.has(n.id) && !isPendingDeletion(n.id) && !matchesKey(recentlyDeletedKeys, n))
+          .map((n) => (wasRecentlyRead(n.id) || matchesKey(recentlyReadKeys, n) ? { ...n, read: true } : n)),
+        get().notifications
       );
       const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -736,19 +761,9 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
       // 4. Set up polling fallback for when real-time subscription doesn't deliver
       // Use a faster interval (8s) for the first minute, then switch to 15s
-      const initStartTime = Date.now();
       const refetchTimer = setInterval(() => {
         get().refetchNotifications();
-        // After the first minute, reduce polling frequency
-        if (Date.now() - initStartTime > 60000 && refetchTimer) {
-          clearInterval(refetchTimer);
-          const newTimer = setInterval(() => {
-            get().refetchNotifications();
-          }, NOTIFICATION_REFETCH_INTERVAL);
-          // Update the timer reference in the store
-          set({ refetchTimer: newTimer });
-        }
-      }, NOTIFICATION_REFETCH_INTERVAL_INITIAL);
+      }, NOTIFICATION_REFETCH_INTERVAL);
 
       // 5. Immediately fetch to catch any notifications that arrived before the subscription was active
       get().refetchNotifications();
@@ -849,6 +864,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     const notif = state.notifications.find((n) => n.id === id);
 
     markRecentlyRead(id);
+    if (notif) rememberKey(recentlyReadKeys, notif);
     if (notif && !notif.id.startsWith('notif-') && state.currentUserId) {
       void twinFilter(supabase.from('notifications').update({ read: true }), notif, state.currentUserId).then(() => {});
     }
@@ -880,7 +896,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     const state = get();
     const dbNotifIds = state.notifications.filter((n) => !n.read && !n.id.startsWith('notif-')).map((n) => n.id);
 
-    for (const n of state.notifications) markRecentlyRead(n.id);
+    for (const n of state.notifications) { markRecentlyRead(n.id); rememberKey(recentlyReadKeys, n); }
     // Update in store immediately
     set((s) => ({
       notifications: s.notifications.map((n) => ({ ...n, read: true })),
@@ -909,6 +925,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
     // Mark as pending deletion to prevent polling from re-adding it
     markPendingDeletion(id);
+    if (notif) rememberKey(recentlyDeletedKeys, notif);
 
     // Track in localStorage so if DB DELETE fails, the ID won't reappear on reload
     addDeletedIdToStorage(id);
@@ -952,6 +969,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     // Mark all current notification IDs as pending deletion
     for (const n of state.notifications) {
       markPendingDeletion(n.id);
+      rememberKey(recentlyDeletedKeys, n);
     }
 
     // Track all IDs in localStorage so if DB DELETE fails, they won't reappear on reload
