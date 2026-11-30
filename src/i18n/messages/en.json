@@ -6720,7 +6720,11 @@
     "codeCopied": "Code copied: {code}",
     "createdAt": "Created: {date}",
     "executedAt": "Executed: {date}",
-    "linkedOps": "Linked operations ({count}):"
+    "linkedOps": "Linked operations ({count}):",
+    "verifyMethodBtn": "Verify",
+    "verifyMethodTitle": "Verify payout method",
+    "verifyMethodDesc": "Account holder: {name}. Make sure it matches the teacher. After verification, automatic transfers go to this account.",
+    "verifyMethodDone": "Payout method verified"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",

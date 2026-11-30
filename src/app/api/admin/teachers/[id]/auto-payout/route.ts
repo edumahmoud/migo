@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { isPaymobPayoutConfigured } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -89,10 +90,7 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   // Report the platform-wide state so the UI can warn the user
   // (e.g., "feature is enabled but Paymob is not configured")
   const featureGloballyEnabled = process.env.AUTO_PAYOUT_FEATURE_ENABLED === 'true';
-  const paymobConfigured = !!(
-    process.env.PAYMOB_DISBURSEMENT_API_KEY &&
-    process.env.PAYMOB_DISBURSEMENT_BASE_URL
-  );
+  const paymobConfigured = isPaymobPayoutConfigured();
 
   return NextResponse.json({
     success: true,
@@ -102,7 +100,7 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     feature_globally_enabled: featureGloballyEnabled,
     paymob_configured: paymobConfigured,
     warning: enabled && (!featureGloballyEnabled || !paymobConfigured)
-      ? 'تم تفعيل الإعداد لهذا المعلم، لكن الميزة غير مفعّلة على مستوى المنصة (AUTO_PAYOUT_FEATURE_ENABLED أو مفاتيح Paymob غير مضبوطة). التسوية ستظل يدوية حتى تكتمل الإعدادات.'
+      ? 'تم تفعيل الإعداد لهذا المعلم، لكن الميزة غير مفعّلة على مستوى المنصة (AUTO_PAYOUT_FEATURE_ENABLED أو مفاتيح Paymob Payouts غير مضبوطة). التسوية ستظل يدوية حتى تكتمل الإعدادات.'
       : null,
   });
 }

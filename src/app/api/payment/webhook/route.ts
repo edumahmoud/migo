@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
@@ -875,6 +875,16 @@ export async function POST(request: NextRequest) {
       durationMs: Date.now() - startTime,
     });
 
+    // Auto-payout: a payment just landed, send any teacher's net balance now.
+    // No-op unless AUTO_PAYOUT_FEATURE_ENABLED + Paymob Payouts are configured.
+    after(async () => {
+      try {
+        const { sweepAutoPayouts } = await import('@/lib/payment/payout-domain/auto-payout-run');
+        await sweepAutoPayouts('auto_payout_system');
+      } catch {
+        /* never affects the payment webhook */
+      }
+    });
     return NextResponse.json({ ok: true, success: true });
   }
 

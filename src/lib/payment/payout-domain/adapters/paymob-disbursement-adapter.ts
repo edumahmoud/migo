@@ -1,105 +1,149 @@
 /**
- * Paymob Disbursement Adapter — D1 (real implementation)
+ * Paymob Payouts Adapter (Instant Cashin)
  *
- * Implements PayoutProvider for Paymob's disbursement API.
- * Calls Paymob's /v1/disbursements endpoint to transfer money to a
- * teacher's wallet/bank.
+ * Implements PayoutProvider against Paymob's official Payouts API:
+ *   - Auth:     POST {base}/o/token/   (OAuth2 password grant, Basic client auth)
+ *   - Disburse: POST {base}/disburse/  (issuer: vodafone | etisalat | orange | instant_bank)
+ *   - Inquire:  POST {base}/transaction/inquire/by-reference/
+ * Docs: https://payouts.paymobsolutions.com/docs/instant_cashin_api/
  *
- * Environment variables required:
- *   - PAYMOB_DISBURSEMENT_API_KEY   — API key for the disbursement API
- *   - PAYMOB_DISBURSEMENT_BASE_URL — e.g. https://next-egy.paymob.com
+ * SAFETY RULES (this moves real money):
+ *   1. Never send twice. Before sending, ask Paymob whether a transaction
+ *      with our client reference (= our payout id) already exists. If the
+ *      lookup itself fails we do NOT send (failed, retry-safe).
+ *   2. A timeout / network error / HTTP 5xx / 429 on the disburse call is
+ *      AMBIGUOUS (the transfer may have happened). It is reported as
+ *      "accepted" (processing) with our payout id as the reference, and
+ *      resolved later by a status sync. It is never reported as failed.
+ *   3. Only a definite 4xx rejection from Paymob is reported as failed.
+ *   4. Secrets and full recipient numbers are never logged.
  *
- * If either is missing, executePayout throws PayoutExecutionRejectedError
- * with a clear "not configured" message — no fake success.
- *
- * SECURITY:
- *   - API key is read from env, NEVER logged
- *   - Payout method's encrypted recipient details are resolved at
- *     runtime by the caller (the payout service) and passed in
- *     `PayoutRequest.methodDetails` (decrypted just-in-time)
- *   - Full PAN / CVV / bank account numbers are NEVER logged —
- *     only the masked summary is allowed in logs
- *
- * Idempotency:
- *   - Sends the request's `idempotencyKey` as Paymob's
- *     `idempotency_key` header. A retry with the same key returns
- *     the original payout result (no double-transfer).
+ * The recipient details arrive in `request.recipient` (decrypted just in
+ * time by the payout service). They are used for the one API call and not
+ * stored or logged.
  */
 
 import type { PayoutProvider, PayoutCapabilities, PayoutRequest, PayoutResult } from '../provider';
 import { buildFailedResult, buildCompletedResult, buildAcceptedResult } from '../provider';
 import { PayoutExecutionRejectedError } from '../errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { getPaymobPayoutConfig, type PaymobPayoutConfig } from './paymob-payout-config';
+import { buildRecipient, validateAmountForIssuer } from './paymob-recipient';
 
 const CAPABILITIES: PayoutCapabilities = {
-  supportedMethodTypes: ['wallet', 'bank_account', 'bank_card', 'instapay'] as const,
+  supportedMethodTypes: ['wallet', 'bank_account'] as const,
   supportedCurrencies: ['EGP'] as const,
   supportsStatusLookup: true,
   supportsIdempotency: true,
   supportsCancellation: false,
 };
 
-interface PaymobDisbursementApiRequest {
-  // The amount in MINOR units (piastre for EGP). Paymob uses cents-equivalent.
-  amount_cents: number;
-  currency: string;
-  // The recipient's wallet number / bank account / card token (resolved
-  // from the encrypted payout method blob by the caller).
-  recipient_identifier: string;
-  // Full name of the recipient (required by Paymob for KYC).
-  recipient_full_name: string;
-  // The internal payout UUID — Paymob returns it as `merchant_reference`.
-  merchant_reference: string;
-  // Optional note that appears in the recipient's bank statement.
-  note?: string;
-  // Wallet provider code for wallet transfers ('vodafone-cash' | 'etisalat-cash' | 'orange-cash' | 'aman' | 'meeza' | ...).
-  wallet_provider?: string;
-  // Bank code for bank_account transfers.
-  bank_code?: string;
+const HTTP_TIMEOUT_MS = 20_000;
+
+interface PaymobTxn {
+  transaction_id?: string;
+  disbursement_status?: string;
+  status_code?: string | number;
+  status_description?: string;
+  reference?: string;
 }
 
-interface PaymobDisbursementApiResponse {
-  // Paymob's transaction ID — stored as provider_reference.
-  id?: string;
-  // Paymob's status strings — mapped to PayoutExecutionStatus below.
-  status?: string;
-  // Error fields (Paymob uses different shapes per error type).
-  error?: string | { message?: string; code?: string };
-  // For success responses, the disbursement may be async — Paymob
-  // returns a status of 'pending' or 'processing' until the recipient's
-  // bank confirms.
-  created_at?: string;
-  executed_at?: string | null;
-  failure_reason?: string | null;
+/** Paymob status strings → normalized execution status. */
+export function mapPaymobDisbursementStatus(s: string | undefined): PayoutResult['status'] {
+  const v = (s ?? '').toLowerCase();
+  if (v === 'success' || v === 'successful' || v === 'completed') return 'completed';
+  if (v === 'failed' || v === 'rejected' || v === 'error') return 'failed';
+  return 'accepted'; // pending / unknown: never assume success or failure
+}
+
+// ── Token cache (per server instance; tokens last 60 min) ──
+let cachedToken: { token: string; expiresAt: number; key: string } | null = null;
+
+export function __resetPaymobTokenCacheForTests(): void {
+  cachedToken = null;
+}
+
+async function timedFetch(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(HTTP_TIMEOUT_MS) });
+}
+
+async function getAccessToken(cfg: PaymobPayoutConfig, forceFresh = false): Promise<string> {
+  const key = `${cfg.baseUrl}|${cfg.clientId}|${cfg.username}`;
+  if (!forceFresh && cachedToken && cachedToken.key === key && cachedToken.expiresAt > Date.now() + 60_000) {
+    return cachedToken.token;
+  }
+  const basic = Buffer.from(`${cfg.clientId}:${cfg.clientSecret}`).toString('base64');
+  const body = new URLSearchParams({
+    grant_type: 'password',
+    username: cfg.username,
+    password: cfg.password,
+  });
+  const res = await timedFetch(`${cfg.baseUrl}/o/token/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: `Basic ${basic}` },
+    body: body.toString(),
+  });
+  const json = (await res.json().catch(() => null)) as { access_token?: string; expires_in?: number } | null;
+  if (!res.ok || !json?.access_token) {
+    throw new Error(`PAYMOB_AUTH_FAILED_${res.status}`);
+  }
+  cachedToken = {
+    token: json.access_token,
+    expiresAt: Date.now() + Math.max(60, Number(json.expires_in ?? 3600)) * 1000,
+    key,
+  };
+  return json.access_token;
+}
+
+/** Authenticated JSON POST; refreshes the token once on 401. */
+async function authedPost(cfg: PaymobPayoutConfig, path: string, payload: unknown): Promise<Response> {
+  let token = await getAccessToken(cfg);
+  const doCall = (t: string) =>
+    timedFetch(`${cfg.baseUrl}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+      body: JSON.stringify(payload),
+    });
+  let res = await doCall(token);
+  if (res.status === 401) {
+    token = await getAccessToken(cfg, true);
+    res = await doCall(token);
+  }
+  return res;
 }
 
 /**
- * Map a Paymob disbursement status string to our normalized
- * PayoutExecutionStatus.
- *
- * Paymob's disbursement statuses (per docs):
- *   - 'success' / 'completed' → completed
- *   - 'pending' / 'processing' → accepted (async — caller should poll)
- *   - 'failed' / 'rejected' → failed
- *
- * Unknown statuses default to 'accepted' (safe — caller will poll).
+ * Look up a transaction by our client reference. Returns:
+ *   - PaymobTxn  : Paymob has it
+ *   - null       : Paymob confirms it does not know this reference
+ *   - throws     : lookup could not be completed (caller must NOT send)
  */
-function mapPaymobStatus(status: string | undefined): PayoutResult['status'] {
-  if (!status) return 'accepted';
-  const s = status.toLowerCase();
-  if (s === 'success' || s === 'completed' || s === 'succeeded') return 'completed';
-  if (s === 'failed' || s === 'rejected' || s === 'error') return 'failed';
-  return 'accepted'; // pending / processing / unknown
+async function lookupByReference(cfg: PaymobPayoutConfig, reference: string): Promise<PaymobTxn | null> {
+  for (const bank of [false, true]) {
+    const res = await authedPost(cfg, '/transaction/inquire/by-reference/', {
+      references_list: [reference],
+      bank_transactions: bank,
+    });
+    if (res.status === 404) continue;
+    if (!res.ok) throw new Error(`PAYMOB_INQUIRY_HTTP_${res.status}`);
+    const json = (await res.json().catch(() => null)) as { results?: PaymobTxn[] } | null;
+    if (!json || !Array.isArray(json.results)) throw new Error('PAYMOB_INQUIRY_BAD_RESPONSE');
+    if (json.results.length > 0) return json.results[0];
+  }
+  return null;
 }
 
-function extractErrorMessage(err: PaymobDisbursementApiResponse['error']): string {
-  if (!err) return 'Paymob returned an unknown error';
-  if (typeof err === 'string') return err;
-  return err.message || err.code || 'Paymob error';
-}
-
-function isConfigured(): boolean {
-  return !!(process.env.PAYMOB_DISBURSEMENT_API_KEY && process.env.PAYMOB_DISBURSEMENT_BASE_URL);
+function resultFromTxn(txn: PaymobTxn, fallbackRef: string): PayoutResult {
+  const status = mapPaymobDisbursementStatus(txn.disbursement_status);
+  const ref = txn.transaction_id ? String(txn.transaction_id) : fallbackRef;
+  if (status === 'completed') return buildCompletedResult(ref, new Date().toISOString());
+  if (status === 'failed') {
+    return buildFailedResult(
+      `PAYMOB_${txn.status_code ?? 'FAILED'}`,
+      `Paymob: ${txn.status_description ?? 'transfer failed'}`,
+    );
+  }
+  return buildAcceptedResult(ref);
 }
 
 export class PaymobDisbursementAdapter implements PayoutProvider {
@@ -107,222 +151,149 @@ export class PaymobDisbursementAdapter implements PayoutProvider {
   readonly capabilities = CAPABILITIES;
 
   async executePayout(request: PayoutRequest): Promise<PayoutResult> {
-    if (!isConfigured()) {
+    const cfg = getPaymobPayoutConfig();
+    if (!cfg) {
       throw new PayoutExecutionRejectedError(
-        'Paymob disbursement is not configured. Set PAYMOB_DISBURSEMENT_API_KEY and PAYMOB_DISBURSEMENT_BASE_URL.'
+        'Paymob Payouts is not configured (PAYMOB_PAYOUT_* environment variables).',
       );
     }
-
-    // Resolve the recipient details from the (decrypted) payout method.
-    // The caller (payout service) is responsible for decrypting the
-    // method details JUST BEFORE calling the provider, then passing
-    // them in `methodDetails`. We never see the encrypted blob here.
-    const methodDetails = (request as PayoutRequest & { methodDetails?: Record<string, unknown> }).methodDetails;
-    if (!methodDetails) {
-      throw new PayoutExecutionRejectedError(
-        'Payout method details were not provided by the caller. The payout service must decrypt the method blob and pass methodDetails in the PayoutRequest.'
-      );
+    if (!request.recipient) {
+      throw new PayoutExecutionRejectedError('Recipient details were not provided by the payout service.');
     }
 
-    // Build the Paymob API request — extract the recipient identifier
-    // (wallet_number / account_number / iban / recipient_identifier)
-    // and the recipient full name from the decrypted method details.
-    const recipientIdentifier =
-      String(methodDetails.wallet_number ?? methodDetails.account_number ?? methodDetails.iban ?? methodDetails.recipient_identifier ?? '');
-    const recipientFullName =
-      String(methodDetails.holder_name ?? methodDetails.full_name ?? '').trim();
+    const built = buildRecipient(request.methodType, request.recipient);
+    if (!built.ok) return buildFailedResult('RECIPIENT_INVALID', built.reason);
+    const r = built.recipient;
 
-    if (!recipientIdentifier) {
-      throw new PayoutExecutionRejectedError(
-        `Payout method details missing recipient identifier for method type ${request.methodType}. Check the payout method masking + encryption.`
-      );
-    }
-    if (!recipientFullName) {
-      throw new PayoutExecutionRejectedError(
-        `Payout method details missing recipient full name (required by Paymob for KYC).`
-      );
-    }
+    const amount = Math.round(request.amount * 100) / 100;
+    const amountErr = validateAmountForIssuer(r.issuer, amount);
+    if (amountErr) return buildFailedResult('AMOUNT_INVALID', amountErr);
 
-    // Convert major currency units to minor (EGP → piastre)
-    const amountCents = Math.round(request.amount * 100);
+    const reference = request.payoutId;
+    const started = Date.now();
 
-    const apiRequest: PaymobDisbursementApiRequest = {
-      amount_cents: amountCents,
-      currency: request.currency,
-      recipient_identifier: recipientIdentifier,
-      recipient_full_name: recipientFullName,
-      merchant_reference: request.payoutId,
-      note: `Attendo payout — ${request.internalReference}`,
-    };
-
-    // Add provider-specific fields
-    if (request.methodType === 'wallet' && methodDetails.wallet_provider) {
-      apiRequest.wallet_provider = String(methodDetails.wallet_provider);
-    }
-    if (request.methodType === 'bank_account' && methodDetails.bank_code) {
-      apiRequest.bank_code = String(methodDetails.bank_code);
-    }
-
-    const baseUrl = process.env.PAYMOB_DISBURSEMENT_BASE_URL!;
-    const apiKey = process.env.PAYMOB_DISBURSEMENT_API_KEY!;
-
+    // 1) Never send twice: ask Paymob if this reference already exists.
     try {
-      const startTime = Date.now();
-      const response = await fetch(`${baseUrl}/v1/disbursements`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': request.idempotencyKey,
-          'X-Source': 'attendo-lms',
-        },
-        body: JSON.stringify(apiRequest),
-      });
-
-      const responseJson = (await response.json().catch(() => null)) as PaymobDisbursementApiResponse | null;
-
-      if (!response.ok) {
-        const errorMsg = extractErrorMessage(responseJson?.error);
+      const existing = await lookupByReference(cfg, reference);
+      if (existing) {
         logPaymentEvent({
-          level: 'error',
+          level: 'warn',
           operation: 'createPayment',
           provider: 'paymob-disbursement',
-          success: false,
-          errorCode: 'PAYMOB_DISBURSEMENT_FAILED',
-          message: `Disbursement rejected by Paymob (HTTP ${response.status}): ${errorMsg}`,
-          durationMs: Date.now() - startTime,
+          success: true,
+          message: `Payout ${reference} already exists at Paymob; adopting its status instead of sending again`,
         });
-        return buildFailedResult(
-          `PAYMOB_HTTP_${response.status}`,
-          `Paymob rejected the disbursement: ${errorMsg}`,
-        );
+        return resultFromTxn(existing, reference);
       }
-
-      const providerReference = responseJson?.id != null ? String(responseJson.id) : null;
-      const status = mapPaymobStatus(responseJson?.status);
-
-      logPaymentEvent({
-        level: status === 'failed' ? 'error' : 'info',
-        operation: 'createPayment',
-        provider: 'paymob-disbursement',
-        success: status !== 'failed',
-        paymentReference: providerReference ?? undefined,
-        message: `Disbursement ${status} — Paymob ref=${providerReference ?? '—'}`,
-        durationMs: Date.now() - startTime,
-      });
-
-      if (status === 'completed' && providerReference) {
-        return buildCompletedResult(providerReference, responseJson?.executed_at ?? new Date().toISOString());
-      }
-      if (status === 'failed') {
-        return buildFailedResult(
-          'PAYMOB_DISBURSEMENT_FAILED',
-          responseJson?.failure_reason ?? 'Paymob reported the disbursement as failed',
-        );
-      }
-      // 'accepted' — async; caller should poll status
-      if (providerReference) {
-        return buildAcceptedResult(providerReference);
-      }
-      // No provider reference + accepted = unexpected — log + fail
-      return buildFailedResult(
-        'PAYMOB_NO_REFERENCE',
-        'Paymob accepted the request but did not return a transaction reference. Manual investigation required.',
-      );
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'unknown error';
       logPaymentEvent({
         level: 'error',
         operation: 'createPayment',
         provider: 'paymob-disbursement',
         success: false,
-        errorCode: 'PAYMOB_DISBURSEMENT_NETWORK_ERROR',
-        message: `Network error calling Paymob disbursement: ${errMsg}`,
+        errorCode: 'PAYMOB_PRECHECK_FAILED',
+        message: `Could not verify duplicate before sending (${err instanceof Error ? err.message : 'error'}); nothing was sent`,
       });
       return buildFailedResult(
-        'PAYMOB_NETWORK_ERROR',
-        `Could not reach Paymob disbursement API: ${errMsg}`,
+        'PRECHECK_UNAVAILABLE',
+        'تعذّر التحقق من Paymob قبل الإرسال، لم يتم إرسال أي مبلغ. أعد المحاولة بعد قليل.',
       );
     }
+
+    // 2) Send.
+    const body: Record<string, unknown> = {
+      issuer: r.issuer,
+      amount,
+      client_reference_id: reference,
+      client_reference: reference,
+      comment: `Attendo ${request.internalReference}`.slice(0, 100),
+    };
+    if (cfg.customerBearsFees) body.customer_bears_fees = true;
+    if (r.msisdn) body.msisdn = r.msisdn;
+    if (r.issuer === 'instant_bank') {
+      body.full_name = r.fullName;
+      body.bank_card_number = r.bankCardNumber;
+      body.bank_code = r.bankCode;
+    }
+    if (r.nationalId) body.national_id = r.nationalId;
+
+    let res: Response;
+    try {
+      res = await authedPost(cfg, '/disburse/', body);
+    } catch (err) {
+      // Timeout / network error: the transfer may or may not have happened.
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: 'paymob-disbursement',
+        success: false,
+        errorCode: 'PAYMOB_AMBIGUOUS',
+        message: `Disburse call did not complete (${err instanceof Error ? err.message : 'error'}); marked processing for status sync`,
+        durationMs: Date.now() - started,
+      });
+      return buildAcceptedResult(reference);
+    }
+
+    const json = (await res.json().catch(() => null)) as PaymobTxn | null;
+
+    if (res.status >= 500 || res.status === 429 || res.status === 408) {
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: 'paymob-disbursement',
+        success: false,
+        errorCode: 'PAYMOB_AMBIGUOUS',
+        message: `Disburse returned HTTP ${res.status}; marked processing for status sync`,
+        durationMs: Date.now() - started,
+      });
+      return buildAcceptedResult(reference);
+    }
+
+    if (!res.ok && !json?.disbursement_status) {
+      // Definite rejection (validation, bad credentials, no budget, ...)
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: 'paymob-disbursement',
+        success: false,
+        errorCode: 'PAYMOB_REJECTED',
+        message: `Disbursement rejected (HTTP ${res.status}) code=${json?.status_code ?? '-'}`,
+        durationMs: Date.now() - started,
+      });
+      return buildFailedResult(
+        `PAYMOB_HTTP_${res.status}`,
+        `Paymob: ${json?.status_description ?? `HTTP ${res.status}`}`,
+      );
+    }
+
+    const result = resultFromTxn(json ?? {}, reference);
+    logPaymentEvent({
+      level: result.status === 'failed' ? 'error' : 'info',
+      operation: 'createPayment',
+      provider: 'paymob-disbursement',
+      success: result.status !== 'failed',
+      paymentReference: result.providerReference ?? undefined,
+      message: `Disbursement ${result.status} (issuer=${r.issuer})`,
+      durationMs: Date.now() - started,
+    });
+    return result;
   }
 
-  async queryPayoutStatus(providerReference: string): Promise<PayoutResult> {
-    if (!isConfigured()) {
-      return buildFailedResult('NOT_CONFIGURED', 'Paymob disbursement not configured');
-    }
-
-    if (!providerReference) {
-      return buildFailedResult('INVALID_REFERENCE', 'providerReference is required');
-    }
-
-    const baseUrl = process.env.PAYMOB_DISBURSEMENT_BASE_URL!;
-    const apiKey = process.env.PAYMOB_DISBURSEMENT_API_KEY!;
-
+  /**
+   * Status lookup. `reference` is the payout's own id (our client
+   * reference), which is what we send as client_reference_id.
+   */
+  async queryPayoutStatus(reference: string): Promise<PayoutResult> {
+    const cfg = getPaymobPayoutConfig();
+    if (!cfg) return buildFailedResult('NOT_CONFIGURED', 'Paymob Payouts is not configured');
+    if (!reference) return buildFailedResult('INVALID_REFERENCE', 'reference is required');
     try {
-      const startTime = Date.now();
-      const response = await fetch(`${baseUrl}/v1/disbursements/${encodeURIComponent(providerReference)}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'X-Source': 'attendo-lms',
-        },
-      });
-
-      const responseJson = (await response.json().catch(() => null)) as PaymobDisbursementApiResponse | null;
-
-      if (!response.ok) {
-        const errorMsg = extractErrorMessage(responseJson?.error);
-        logPaymentEvent({
-          level: 'error',
-          operation: 'verifyPayment',
-          provider: 'paymob-disbursement',
-          success: false,
-          errorCode: 'PAYMOB_DISBURSEMENT_LOOKUP_FAILED',
-          message: `Status lookup failed (HTTP ${response.status}): ${errorMsg}`,
-          durationMs: Date.now() - startTime,
-        });
-        return buildFailedResult(
-          `PAYMOB_HTTP_${response.status}`,
-          `Paymob status lookup failed: ${errorMsg}`,
-        );
-      }
-
-      const status = mapPaymobStatus(responseJson?.status);
-      logPaymentEvent({
-        level: status === 'failed' ? 'warn' : 'info',
-        operation: 'verifyPayment',
-        provider: 'paymob-disbursement',
-        success: status !== 'failed',
-        paymentReference: providerReference,
-        message: `Disbursement status: ${status}`,
-        durationMs: Date.now() - startTime,
-      });
-
-      if (status === 'completed') {
-        return buildCompletedResult(providerReference, responseJson?.executed_at ?? new Date().toISOString());
-      }
-      if (status === 'failed') {
-        return buildFailedResult(
-          'PAYMOB_DISBURSEMENT_FAILED',
-          responseJson?.failure_reason ?? 'Paymob reported the disbursement as failed',
-        );
-      }
-      // Still 'accepted' (pending)
-      return buildAcceptedResult(providerReference);
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'unknown error';
-      logPaymentEvent({
-        level: 'error',
-        operation: 'verifyPayment',
-        provider: 'paymob-disbursement',
-        success: false,
-        errorCode: 'PAYMOB_DISBURSEMENT_NETWORK_ERROR',
-        message: `Network error looking up Paymob disbursement: ${errMsg}`,
-      });
-      return buildFailedResult(
-        'PAYMOB_NETWORK_ERROR',
-        `Could not reach Paymob disbursement API: ${errMsg}`,
-      );
+      const txn = await lookupByReference(cfg, reference);
+      if (!txn) return buildFailedResult('NOT_FOUND', 'Paymob has no transaction with this reference');
+      return resultFromTxn(txn, reference);
+    } catch {
+      // Lookup problem is NOT a payout failure.
+      return buildAcceptedResult(reference);
     }
   }
 }

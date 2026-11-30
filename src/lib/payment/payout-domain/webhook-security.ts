@@ -33,7 +33,7 @@
  *   publicly callable.
  */
 
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 
 /**
  * Header name carrying the payout webhook signature.
@@ -111,4 +111,17 @@ export function computePayoutWebhookSignatureForTesting(
   return createHmac('sha512', secret)
     .update(rawBody, 'utf8')
     .digest('hex');
+}
+
+/**
+ * Verify the secret token carried in the Paymob payout callback URL.
+ * Paymob's Payouts callback is unsigned, so the URL itself holds the secret.
+ * Constant-time, fail-closed (no / short secret, no token => false).
+ */
+export function verifyPayoutCallbackToken(given: string | null | undefined): boolean {
+  const secret = process.env.PAYOUT_WEBHOOK_SECRET;
+  if (!secret || secret.length < MIN_SECRET_LENGTH || !given) return false;
+  const a = createHash('sha256').update(given).digest();
+  const b = createHash('sha256').update(secret).digest();
+  return timingSafeEqual(a, b);
 }

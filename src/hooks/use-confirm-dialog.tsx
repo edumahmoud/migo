@@ -42,6 +42,8 @@ import { Button } from '@/components/ui/button';
 interface ConfirmOptions {
   title: string;
   description?: string;
+  /** Optional key/value rows shown in a box under the description. */
+  details?: Array<{ label: string; value: string; strong?: boolean }>;
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: 'default' | 'destructive';
@@ -89,6 +91,16 @@ export function useConfirmDialog() {
           <AlertDialogTitle>{options.title}</AlertDialogTitle>
           {options.description && (
             <AlertDialogDescription>{options.description}</AlertDialogDescription>
+          )}
+          {options.details && options.details.length > 0 && (
+            <div className="mt-3 space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
+              {options.details.map((row) => (
+                <div key={row.label} className="flex items-start justify-between gap-4">
+                  <span className="text-muted-foreground">{row.label}</span>
+                  <span className={row.strong ? 'text-base font-bold' : 'font-medium'} dir="auto">{row.value}</span>
+                </div>
+              ))}
+            </div>
           )}
         </AlertDialogHeader>
         <AlertDialogFooter>

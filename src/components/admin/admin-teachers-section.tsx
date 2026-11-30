@@ -163,8 +163,17 @@ export default function AdminTeachersSection() {
   // ── Settlement handler (manual — admin records money sent outside system) ──
   const handleSettle = async (teacherId: string, amount: number) => {
     if (settlingTeacherId) return;
-    const okSettle = await confirm({ title: t('adminTeachers.confirmSettleTitle'), description: t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }), confirmLabel: t('adminTeachers.settleLabel'), cancelLabel: t('adminTeachers.cancelLabel') });
-    if (!okSettle) return;
+    // Auto-payout teachers send immediately (safety is on the verified payout method).
+    let isAuto = false;
+    try {
+      const pv = await fetch(`/api/admin/teachers/${teacherId}/payout-preview`, { headers: await getCachedAuthHeaders() });
+      const pj = await pv.json();
+      isAuto = !!(pj?.success && pj.auto_payout);
+    } catch { /* fall back to the manual flow */ }
+    if (!isAuto) {
+      const okSettle = await confirm({ title: t('adminTeachers.confirmSettleTitle'), description: t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }), confirmLabel: t('adminTeachers.settleLabel'), cancelLabel: t('adminTeachers.cancelLabel') });
+      if (!okSettle) return;
+    }
     setSettlingTeacherId(teacherId);
     try {
       const res = await fetch(`/api/admin/teachers/${teacherId}/settle`, {
@@ -184,6 +193,35 @@ export default function AdminTeachersSection() {
       toast.error(t('adminTeachers.unexpectedError'));
     } finally {
       setSettlingTeacherId(null);
+    }
+  };
+
+  // ── Verify a teacher's payout method once (admin sees the account holder name) ──
+  const handleVerifyMethod = async (methodId: string) => {
+    if (!selectedTeacherId) return;
+    try {
+      const dres = await fetch(`/api/admin/teachers/${selectedTeacherId}/payout-details`, { headers: await getCachedAuthHeaders() });
+      const dj = await dres.json();
+      const m = (dj?.payout_methods ?? []).find((x: { id: string }) => x.id === methodId);
+      const name = String(m?.details?.holder_name ?? '').trim();
+      if (!name) { toast.error(t('adminTeachers.unexpectedError')); return; }
+      const ok = await confirm({
+        title: t('adminTeachers.verifyMethodTitle'),
+        description: t('adminTeachers.verifyMethodDesc', { name }),
+        confirmLabel: t('adminTeachers.verifyMethodBtn'),
+        cancelLabel: t('adminTeachers.cancelLabel'),
+      });
+      if (!ok) return;
+      const res = await fetch(`/api/teacher/payout-methods/${methodId}/verify`, { method: 'POST', headers: await getCachedAuthHeaders() });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(t('adminTeachers.verifyMethodDone'));
+        await fetchTeacherDetail(selectedTeacherId);
+      } else {
+        toast.error(json.error || t('adminTeachers.unexpectedError'));
+      }
+    } catch {
+      toast.error(t('adminTeachers.unexpectedError'));
     }
   };
 
@@ -1206,10 +1244,14 @@ export default function AdminTeachersSection() {
                               <Badge variant={pm.is_active ? 'secondary' : 'outline'} className="text-xs">
                                 {pm.is_active ? (t('common.active') || 'نشط') : (t('common.inactive') || 'غير نشط')}
                               </Badge>
-                              {pm.verified_at && (
+                              {pm.verified_at ? (
                                 <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
                                   <CheckCircle2 className="h-3 w-3 me-1" /> {t('admin.verified') || 'مُوثّق'}
                                 </Badge>
+                              ) : (
+                                <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => handleVerifyMethod(pm.id)}>
+                                  {t('adminTeachers.verifyMethodBtn')}
+                                </Button>
                               )}
                             </div>
                           </div>

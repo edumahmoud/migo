@@ -128,6 +128,25 @@ export default function AdminPayoutsSection() {
     } catch { toast.error(t('adminPayouts.unexpected')); }
   };
 
+  // Ask the payment provider for the real status of an in-flight transfer.
+  const syncPayout = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/payouts/${id}/sync`, { method: 'POST', headers: await getCachedAuthHeaders() });
+      const json = await res.json();
+      if (!json.success) { toast.error(json.error || t('adminPayouts.unexpected')); return; }
+      if (json.note === 'not_found_at_provider') {
+        toast.warning(isRTL ? 'Paymob لا يعرض هذا التحويل بعد. تحقق من لوحة Paymob قبل أي إجراء.' : 'Paymob does not show this transfer yet. Check the Paymob dashboard before doing anything.');
+      } else if (json.status === 'completed') {
+        toast.success(isRTL ? 'تم التحويل' : 'Transfer completed');
+      } else if (json.status === 'failed') {
+        toast.error(isRTL ? 'فشل التحويل عند Paymob' : 'Transfer failed at Paymob');
+      } else {
+        toast.info(isRTL ? 'لا يزال قيد المعالجة' : 'Still processing');
+      }
+      await fetchPayouts();
+    } catch { toast.error(t('adminPayouts.unexpected')); }
+  };
+
   const retryPayout = async (id: string) => {
     try {
       const res = await fetch(`/api/admin/payouts/${id}/retry`, { method: 'POST', headers: await getCachedAuthHeaders() });
@@ -372,6 +391,18 @@ export default function AdminPayoutsSection() {
                               >
                                 <XCircle className="h-3 w-3" />
                                 {isRTL ? 'إلغاء' : 'Cancel'}
+                              </Button>
+                            )}
+                            {p.status === 'processing' && (
+                              <Button
+                                onClick={() => syncPayout(p.id)}
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 text-xs text-sky-600"
+                                title={isRTL ? 'تحديث الحالة من Paymob' : 'Refresh status from Paymob'}
+                              >
+                                <RotateCw className="h-3 w-3" />
+                                {isRTL ? 'تحديث الحالة' : 'Refresh'}
                               </Button>
                             )}
                             {p.status === 'failed' && (

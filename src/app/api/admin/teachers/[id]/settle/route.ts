@@ -6,6 +6,8 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
+import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -54,12 +56,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .maybeSingle();
   const autoPayoutEnabledForTeacher =
     (teacherRow as { auto_payout_enabled: boolean | null } | null)?.auto_payout_enabled === true;
-  const featureGloballyEnabled = process.env.AUTO_PAYOUT_FEATURE_ENABLED === 'true';
-  const paymobConfigured = !!(
-    process.env.PAYMOB_DISBURSEMENT_API_KEY &&
-    process.env.PAYMOB_DISBURSEMENT_BASE_URL
-  );
-  const useAutoPayout = autoPayoutEnabledForTeacher && featureGloballyEnabled && paymobConfigured;
+  const useAutoPayout = autoPayoutEnabledForTeacher && isAutoPayoutLive();
 
   let body: unknown;
   try { body = await request.json(); } catch {
@@ -73,113 +70,35 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const { amount: requestedAmount, payout_method_id, notes } = parsed.data;
 
-  // ── AUTO-PAYOUT ROUTING (v87 integration) ──
-  // If the teacher has auto_payout_enabled=true AND the platform-wide
-  // feature flag is on AND Paymob disbursement creds are configured,
-  // delegate to the deliver-payment flow which uses initiatePayout() +
-  // executePayout() to call the REAL Paymob adapter (money moves).
-  // The manual flow below is only for when auto-payout is OFF.
+  // ── AUTO-PAYOUT (real money, no confirmation click) ──
+  // Only when: teacher toggle ON + AUTO_PAYOUT_FEATURE_ENABLED + Paymob
+  // Payouts credentials. The safety check lives on the payout method
+  // (active + admin-verified). Amount is computed server-side (teacher
+  // share, net of commission); the client amount is ignored.
   if (useAutoPayout) {
-    logPaymentEvent({
-      level: 'info',
-      operation: 'createPayment',
-      orderId: teacherId,
-      success: true,
-      message: `Auto-payout enabled for teacher ${teacherId} — routing to deliver-payment flow`,
-    });
-
-    // Resolve the payout method ID — use the explicit one if provided,
-    // otherwise fall back to the teacher's default active method.
-    let methodId = payout_method_id;
-    if (!methodId) {
-      const { data: defaultMethod, error: dmErr } = await supabaseServer
-        .from('teacher_payout_methods')
-        .select('id')
-        .eq('teacher_id', teacherId)
-        .eq('is_default', true)
-        .eq('is_active', true)
-        .maybeSingle();
-      if (dmErr || !defaultMethod) {
-        return NextResponse.json(
-          { success: false, error: 'لا توجد طريقة استلام افتراضية مفعّلة لهذا المعلم. فعّل طريقة استلام أولاً أو حدد payout_method_id صريح.' },
-          { status: 400 },
-        );
-      }
-      methodId = (defaultMethod as { id: string }).id;
-    }
-
-    // Delegate to the deliver-payment flow (initiatePayout → executePayout → adapter)
-    // We do an internal HTTP-less call by importing the function directly.
-    try {
-      const { initiatePayout, executePayout } = await import('@/lib/payment/payout-domain/service');
-      const internalReference = generateTransactionCode();
-      const initResult = await initiatePayout({
-        teacherId,
-        payoutMethodId: methodId,
-        amount: requestedAmount,
-        currency: 'EGP', // adapter only supports EGP for now
-        idempotencyKey: `settle_${teacherId}_${requestedAmount.toFixed(2)}_${Date.now()}`,
-        internalReference,
-        initiatedBy: adminId,
-      });
-      // executePayout will call the Paymob adapter (real money transfer).
-      // If the adapter returns 'completed' → done. If 'accepted' → async
-      // (waits for webhook). If 'failed' → payout status flips to 'failed'
-      // and the linked ledger entries stay 'paid' (admin can retry).
-      const execResult = await executePayout(initResult.payoutId, adminId);
-
-      logPaymentEvent({
-        level: 'info',
-        operation: 'createPayment',
-        orderId: teacherId,
-        success: true,
-        message: `Auto-payout executed via adapter. payoutId=${initResult.payoutId} status=${execResult.status} providerRef=${execResult.providerReference ?? '—'}`,
-      });
-
-      // Notify the teacher (best-effort)
-      try {
-        const { notifyUser } = await import('@/lib/notifications-service');
-        notifyUser(
-          teacherId,
-          'payout',
-          execResult.status === 'completed' ? 'تم تحويل دفعتك' : 'بدأ تحويل دفعتك',
-          execResult.status === 'completed'
-            ? `تم تحويل ${requestedAmount.toFixed(2)} EGP لصالحك عبر Paymob. كود العملية: ${execResult.providerReference ?? '—'}`
-            : `بدأ تحويل ${requestedAmount.toFixed(2)} EGP لصالحك عبر Paymob. الحالة الحالية: قيد المعالجة. سيتم إشعارك عند الاكتمال.`,
-          'financialManagement:history',
-        ).catch(() => {});
-      } catch {}
-
+    const out = await runAutoPayout(teacherId, adminId);
+    if (out.status === 'sent' || out.status === 'already') {
       return NextResponse.json({
         success: true,
-        payout_id: initResult.payoutId,
-        transaction_code: execResult.providerReference ?? '—',
-        settled_amount: Number(requestedAmount.toFixed(2)),
-        currency: 'EGP', // adapter only supports EGP for now
-        status: execResult.status,
         auto_payout: true,
-        message: execResult.status === 'completed'
-          ? `✅ تم تحويل ${requestedAmount.toFixed(2)} EGP فعلياً للمعلم عبر Paymob`
-          : execResult.status === 'accepted'
-          ? `⏳ بدأ تحويل ${requestedAmount.toFixed(2)} EGP عبر Paymob — في انتظار تأكيد الـ webhook`
-          : `❌ فشل التحويل — تحقق من logs Paymob`,
+        payout_id: out.payoutId,
+        status: out.payoutStatus,
+        settled_amount: out.amount,
+        currency: 'EGP',
+        message:
+          out.status === 'already'
+            ? 'هذا التحويل أُرسل بالفعل ولم يُرسل مرة أخرى'
+            : out.payoutStatus === 'completed'
+            ? `تم تحويل ${out.amount.toFixed(2)} EGP للمعلم`
+            : `بدأ تحويل ${out.amount.toFixed(2)} EGP، في انتظار تأكيد Paymob`,
         notes: notes ?? null,
       });
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'unknown error';
-      logPaymentEvent({
-        level: 'error',
-        operation: 'createPayment',
-        orderId: teacherId,
-        success: false,
-        errorCode: 'AUTO_PAYOUT_FAILED',
-        message: `Auto-payout delegation failed: ${errMsg}`,
-      });
-      return NextResponse.json(
-        { success: false, error: `فشل التحويل التلقائي: ${errMsg}`, auto_payout: true },
-        { status: 500 },
-      );
     }
+    const msg =
+      out.status === 'skipped'
+        ? out.issues?.[0] ?? 'التحويل التلقائي غير متاح الآن'
+        : `فشل التحويل التلقائي: ${out.error}`;
+    return NextResponse.json({ success: false, auto_payout: true, error: msg }, { status: out.status === 'skipped' ? 400 : 500 });
   }
 
   const now = new Date().toISOString();
