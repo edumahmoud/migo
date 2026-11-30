@@ -1087,6 +1087,36 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   };
 
 
+  const [statusBusy, setStatusBusy] = useState(false);
+  // Account status (ACTIVE / PENDING / BLOCKED). BLOCKED = the existing ban flow.
+  const handleSetAccountStatus = async (userId: string, email: string, status: 'active' | 'pending', banId?: string) => {
+    setStatusBusy(true);
+    try {
+      const token = await getAuthToken();
+      if (!token) { toast.error(t('auth.mustLogin')); return; }
+      const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+      if (banId) {
+        const ub = await fetchWithTimeout('/api/admin/unban-user', { method: 'POST', headers, body: JSON.stringify({ email, banId }) });
+        const ubj = await ub.json();
+        if (!ubj.success) { toast.error(ubj.error || t('common.unexpectedError')); return; }
+      }
+      const res = await fetchWithTimeout(`/api/admin/users/${userId}/status`, { method: 'POST', headers, body: JSON.stringify({ status }) });
+      const result = await res.json();
+      if (result.success) {
+        toast.success(t('admin.accountStatusUpdated'));
+        setSelectedUser((prev) => prev ? { ...prev, account_status: status } as UserWithMeta : prev);
+        fetchBannedUsers();
+        fetchAllData(true);
+      } else {
+        toast.error(result.error || t('common.unexpectedError'));
+      }
+    } catch {
+      toast.error(t('common.unexpectedError'));
+    } finally {
+      setStatusBusy(false);
+    }
+  };
+
   const handleUnbanUser = async (email: string, banId?: string) => {
     setUnbanningEmail(email);
     try {
@@ -2100,6 +2130,42 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     )}
                   </div>
                 )}
+
+                {/* Account status: ACTIVE / PENDING / BLOCKED */}
+                {!isSelf(selectedUser.id) && selectedUser.role !== 'superadmin' && (() => {
+                  const ub = bannedUsers.find(b => b.email === selectedUser.email && b.is_active !== false);
+                  const blocked = !!ub && !(ub.ban_until && new Date(ub.ban_until) <= new Date());
+                  const cur: 'blocked' | 'pending' | 'active' = blocked ? 'blocked' : (selectedUser.account_status === 'pending' || selectedUser.account_status === 'pending_verification') ? 'pending' : 'active';
+                  const opts: Array<{ k: 'active' | 'pending' | 'blocked'; label: string; on: string }> = [
+                    { k: 'active', label: t('admin.statusActive'), on: 'bg-emerald-600 text-white' },
+                    ...(selectedUser.role === 'student' ? [{ k: 'pending' as const, label: t('admin.statusPending'), on: 'bg-amber-500 text-white' }] : []),
+                    { k: 'blocked', label: t('admin.statusBlocked'), on: 'bg-rose-600 text-white' },
+                  ];
+                  return (
+                    <div className="rounded-lg border p-4 mt-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="h-4 w-4 text-sky-700" />
+                        <span className="text-sm font-semibold">{t('admin.accountStatus')}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {opts.map((o) => (
+                          <button
+                            key={o.k}
+                            disabled={statusBusy || cur === o.k}
+                            onClick={() => {
+                              if (o.k === 'blocked') { setBanDialogOpen(true); setBanReason(''); setBanDuration('permanent'); setBanCustomDate(''); return; }
+                              handleSetAccountStatus(selectedUser.id, selectedUser.email, o.k, blocked ? ub?.id : undefined);
+                            }}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors disabled:opacity-100 ${cur === o.k ? o.on + ' border-transparent cursor-default' : 'hover:bg-muted disabled:opacity-50'}`}
+                          >
+                            {statusBusy && cur !== o.k ? <Loader2 className="h-3 w-3 animate-spin inline me-1" /> : null}{o.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2">{t('admin.accountStatusHint')}</p>
+                    </div>
+                  );
+                })()}
 
                 {/* Danger zone - not for self and not for superadmins */}
                 {!isSelf(selectedUser.id) && selectedUser.role !== 'superadmin' && (() => {

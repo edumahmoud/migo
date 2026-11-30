@@ -3102,7 +3102,13 @@
     "statAdminsAgents": "مشرفو المنصة والوكلاء",
     "statAdminUnit": "مشرفون",
     "statAgentUnit": "وكلاء",
-    "studentCodeLabel": "كود: {code}"
+    "studentCodeLabel": "كود: {code}",
+    "accountStatus": "حالة الحساب",
+    "statusActive": "نشط",
+    "statusPending": "قيد الانتظار",
+    "statusBlocked": "محظور",
+    "accountStatusUpdated": "تم تحديث حالة الحساب",
+    "accountStatusHint": "نشط: وصول عادي. قيد الانتظار: للطلاب فقط، يرجع الطالب لصفحة التفعيل. محظور: لا يستطيع الدخول أو استخدام المنصة."
   },
   "adminFinancial": {
     "title": "اللوحة المالية",
