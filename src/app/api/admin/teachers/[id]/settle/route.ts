@@ -7,7 +7,7 @@ import { generateTransactionCode } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
-import { buildAutoPayoutPreview, normalizeName } from '@/lib/payment/payout-domain/auto-payout-preview';
+import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -33,7 +33,6 @@ interface RouteContext { params: Promise<{ id: string }> }
 const BodySchema = z.object({
   amount: z.number().positive(),
   payout_method_id: z.string().uuid().optional(),
-  confirm_recipient_name: z.string().max(200).optional(),
   notes: z.string().max(500).optional(),
 });
 
@@ -71,126 +70,35 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const { amount: requestedAmount, payout_method_id, notes } = parsed.data;
 
-  // ── AUTO-PAYOUT (real money) ──
+  // ── AUTO-PAYOUT (real money, no confirmation click) ──
   // Only when: teacher toggle ON + AUTO_PAYOUT_FEATURE_ENABLED + Paymob
-  // Payouts credentials. Guarantees:
-  //   - amount is computed server-side (teacher share, net of commission)
-  //     and must equal what the admin confirmed
-  //   - the admin must have confirmed the recipient NAME shown to them
-  //   - only an active, admin-verified default method is used
-  //   - same set of entries => same idempotency key => never paid twice
+  // Payouts credentials. The safety check lives on the payout method
+  // (active + admin-verified). Amount is computed server-side (teacher
+  // share, net of commission); the client amount is ignored.
   if (useAutoPayout) {
-    try {
-      const preview = await buildAutoPayoutPreview(teacherId);
-      if (!preview.ok || !preview.methodId || !preview.idempotencyKey) {
-        return NextResponse.json(
-          { success: false, auto_payout: true, error: preview.issues[0] ?? 'التحويل التلقائي غير متاح', issues: preview.issues },
-          { status: 400 },
-        );
-      }
-      if (Math.abs(preview.amount - requestedAmount) > 0.004) {
-        return NextResponse.json(
-          { success: false, auto_payout: true, error: 'الرصيد تغيّر منذ آخر معاينة، راجع المبلغ ثم أكّد من جديد', amount: preview.amount },
-          { status: 409 },
-        );
-      }
-      if (
-        !parsed.data.confirm_recipient_name ||
-        normalizeName(parsed.data.confirm_recipient_name) !== normalizeName(preview.recipientName ?? '')
-      ) {
-        return NextResponse.json(
-          { success: false, auto_payout: true, error: 'يجب تأكيد اسم المستلم قبل الإرسال', recipient_name: preview.recipientName },
-          { status: 409 },
-        );
-      }
-
-      const existingKey = preview.idempotencyKey;
-      const { getPayoutByIdempotencyKey } = await import('@/lib/payment/payout-domain/repository');
-      const { initiatePayout, executePayout } = await import('@/lib/payment/payout-domain/service');
-      const existing = await getPayoutByIdempotencyKey(existingKey);
-
-      const payoutId = existing
-        ? existing.id
-        : (
-            await initiatePayout({
-              teacherId,
-              payoutMethodId: preview.methodId,
-              amount: preview.amount,
-              currency: 'EGP',
-              idempotencyKey: existingKey,
-              internalReference: generateTransactionCode(),
-              initiatedBy: adminId,
-              ledgerEntryIds: preview.ledgerEntryIds,
-              requireVerifiedMethod: true,
-            })
-          ).payoutId;
-
-      // An already-sent / in-flight payout is returned as-is, never re-sent.
-      if (existing && existing.status !== 'pending' && existing.status !== 'failed') {
-        return NextResponse.json({
-          success: true,
-          auto_payout: true,
-          payout_id: payoutId,
-          status: existing.status,
-          settled_amount: preview.amount,
-          currency: 'EGP',
-          message:
-            existing.status === 'completed'
-              ? 'تم تحويل هذا المبلغ بالفعل'
-              : 'هذا التحويل قيد المعالجة بالفعل ولم يُرسل مرة أخرى',
-        });
-      }
-
-      // The ledger rows linked to this payout must add up to exactly the
-      // amount being sent, otherwise the DB would reject completion AFTER
-      // the money left. Refuse to send on any mismatch.
-      const { getPayoutLedgerEntries, getPayoutById } = await import('@/lib/payment/payout-domain/repository');
-      const [links, payoutRow] = await Promise.all([getPayoutLedgerEntries(payoutId), getPayoutById(payoutId)]);
-      const linkedSum = Math.round(links.reduce((a, l) => a + Number((l as { amount_settled: number }).amount_settled), 0) * 100) / 100;
-      if (!payoutRow || Math.abs(linkedSum - Number(payoutRow.amount)) > 0.004) {
-        return NextResponse.json(
-          { success: false, auto_payout: true, error: 'سجلات الرصيد المرتبطة بهذا التحويل لا تطابق مبلغه، لم يتم الإرسال. ألغِ التحويل وابدأ من جديد.', payout_id: payoutId },
-          { status: 409 },
-        );
-      }
-
-      const execResult = await executePayout(payoutId, adminId);
-      logPaymentEvent({
-        level: 'info',
-        operation: 'createPayment',
-        orderId: teacherId,
-        success: true,
-        message: `Auto-payout ${payoutId} status=${execResult.status}`,
-      });
-
+    const out = await runAutoPayout(teacherId, adminId);
+    if (out.status === 'sent' || out.status === 'already') {
       return NextResponse.json({
         success: true,
         auto_payout: true,
-        payout_id: payoutId,
-        status: execResult.status,
-        settled_amount: preview.amount,
+        payout_id: out.payoutId,
+        status: out.payoutStatus,
+        settled_amount: out.amount,
         currency: 'EGP',
         message:
-          execResult.status === 'completed'
-            ? `تم تحويل ${preview.amount.toFixed(2)} EGP للمعلم`
-            : `بدأ تحويل ${preview.amount.toFixed(2)} EGP، في انتظار تأكيد Paymob`,
+          out.status === 'already'
+            ? 'هذا التحويل أُرسل بالفعل ولم يُرسل مرة أخرى'
+            : out.payoutStatus === 'completed'
+            ? `تم تحويل ${out.amount.toFixed(2)} EGP للمعلم`
+            : `بدأ تحويل ${out.amount.toFixed(2)} EGP، في انتظار تأكيد Paymob`,
         notes: notes ?? null,
       });
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'unknown error';
-      logPaymentEvent({
-        level: 'error',
-        operation: 'createPayment',
-        orderId: teacherId,
-        success: false,
-        errorCode: 'AUTO_PAYOUT_FAILED',
-        message: `Auto-payout failed: ${errMsg}`,
-      });
-      return NextResponse.json(
-        { success: false, error: `فشل التحويل التلقائي: ${errMsg}`, auto_payout: true },
-        { status: 500 },
-      );
     }
+    const msg =
+      out.status === 'skipped'
+        ? out.issues?.[0] ?? 'التحويل التلقائي غير متاح الآن'
+        : `فشل التحويل التلقائي: ${out.error}`;
+    return NextResponse.json({ success: false, auto_payout: true, error: msg }, { status: out.status === 'skipped' ? 400 : 500 });
   }
 
   const now = new Date().toISOString();

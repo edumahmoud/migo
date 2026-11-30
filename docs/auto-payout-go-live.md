@@ -46,3 +46,20 @@ authenticated lookup at Paymob.
 Verify on staging (not testable without Paymob credentials): the exact
 inquiry endpoint behaviour for `client_reference_id`, and whether
 `national_id` is required for wallets.
+
+## Fully automatic mode (update)
+
+There is no per-transfer confirmation. Safety lives on the payout method:
+the teacher's default method must be active and admin-verified (the admin
+presses "Verify" once and sees the account holder name; editing the details
+resets verification). With the teacher toggle ON and the flag ON, the net
+amount (teacher share after platform commission) is sent right after a
+payment lands (post-payment trigger) or from the Settle click, with:
+
+- idempotency (same ledger entries = same payout, never sent twice),
+- audit log entries and a clear failed state with a Retry button,
+- a per-transfer cap `PAYMOB_PAYOUT_AUTO_MAX_EGP` (default 10000 EGP);
+  above it the balance is left for manual settlement.
+
+Optional backup: ping `POST /api/payout/auto-sweep?token=<PAYOUT_WEBHOOK_SECRET>`
+from any external scheduler. It is a no-op while the flag is off.

@@ -56,7 +56,7 @@ export async function createPayout(
       status: 'pending',
       idempotency_key: input.idempotencyKey,
       internal_reference: input.internalReference,
-      initiated_by: input.initiatedBy,
+      initiated_by: /^[0-9a-f-]{36}$/i.test(input.initiatedBy) ? input.initiatedBy : null, // system runs have no user id
     })
     .select('id')
     .single();

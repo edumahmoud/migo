@@ -6614,15 +6614,6 @@
     },
     "confirmSettleTitle": "تأكيد التسوية",
     "confirmSettleDesc": "تأكيد التسوية: {amount} EGP لهذا المعلم؟",
-    "autoPayoutConfirmTitle": "تأكيد التحويل التلقائي",
-    "autoPayoutConfirmDesc": "سيتم إرسال المبلغ فعلياً الآن إلى الحساب أدناه عبر Paymob. تأكد من اسم المستلم قبل المتابعة.",
-    "autoPayoutRecipient": "اسم المستلم",
-    "autoPayoutMethod": "طريقة الاستلام",
-    "autoPayoutGross": "إجمالي المبيعات",
-    "autoPayoutPlatform": "نصيب المنصة (مخصوم)",
-    "autoPayoutNet": "المبلغ المحوّل (صافي)",
-    "autoPayoutSend": "تحويل الآن",
-    "autoPayoutBlocked": "التحويل التلقائي غير متاح: {reason}",
     "settleLabel": "تسوية",
     "cancelLabel": "تراجع",
     "settleSuccess": "تمت التسوية بنجاح",
@@ -6729,7 +6720,11 @@
     "codeCopied": "تم نسخ الكود: {code}",
     "createdAt": "أُنشئ: {date}",
     "executedAt": "نُفّذ: {date}",
-    "linkedOps": "العمليات المرتبطة ({count}):"
+    "linkedOps": "العمليات المرتبطة ({count}):",
+    "verifyMethodBtn": "توثيق",
+    "verifyMethodTitle": "توثيق طريقة الاستلام",
+    "verifyMethodDesc": "اسم صاحب الحساب: {name}. تأكد إنه يطابق المعلم. بعد التوثيق، التحويلات التلقائية بتروح لهذا الحساب.",
+    "verifyMethodDone": "تم توثيق طريقة الاستلام"
   },
   "agentPortal": {
     "teacherFallback": "المعلم",

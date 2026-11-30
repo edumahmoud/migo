@@ -368,6 +368,9 @@ export async function updatePayoutMethod(
     update.details_encrypted = encrypt(mergedDetails);
     newMasked = buildMaskedSummaryForMethod(existing.method_type, mergedDetails);
     update.details_masked = newMasked;
+    // Changed account details must be verified again before auto-payouts use them.
+    update.verified_at = null;
+    update.verified_by = null;
   }
 
   const { error, count } = await supabaseServer

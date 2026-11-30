@@ -6614,15 +6614,6 @@
     },
     "confirmSettleTitle": "Confirm Settlement",
     "confirmSettleDesc": "Confirm settlement: {amount} EGP for this teacher?",
-    "autoPayoutConfirmTitle": "Confirm automatic transfer",
-    "autoPayoutConfirmDesc": "The amount will be sent for real now to the account below via Paymob. Check the recipient name before continuing.",
-    "autoPayoutRecipient": "Recipient name",
-    "autoPayoutMethod": "Payout method",
-    "autoPayoutGross": "Total sales",
-    "autoPayoutPlatform": "Platform share (deducted)",
-    "autoPayoutNet": "Amount sent (net)",
-    "autoPayoutSend": "Send now",
-    "autoPayoutBlocked": "Automatic transfer unavailable: {reason}",
     "settleLabel": "Settle",
     "cancelLabel": "Cancel",
     "settleSuccess": "Settlement completed successfully",
@@ -6729,7 +6720,11 @@
     "codeCopied": "Code copied: {code}",
     "createdAt": "Created: {date}",
     "executedAt": "Executed: {date}",
-    "linkedOps": "Linked operations ({count}):"
+    "linkedOps": "Linked operations ({count}):",
+    "verifyMethodBtn": "Verify",
+    "verifyMethodTitle": "Verify payout method",
+    "verifyMethodDesc": "Account holder: {name}. Make sure it matches the teacher. After verification, automatic transfers go to this account.",
+    "verifyMethodDone": "Payout method verified"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",
