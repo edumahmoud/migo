@@ -3099,7 +3099,7 @@
     "supervisorsForTeacher": "Supervisors for {name}",
     "teacherCount": "{count} teachers",
     "temporaryRemaining": "Temporary ban — {time} remaining",
-    "statAdminsAgents": "Platform admins · Agents",
+    "statAdminsAgents": "Platform admins and agents",
     "statAdminUnit": "Admins",
     "statAgentUnit": "Agents",
     "studentCodeLabel": "Code: {code}"

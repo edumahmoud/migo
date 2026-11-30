@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
@@ -10,7 +11,7 @@ import { useTranslations } from '@/i18n/use-translations';
 interface StatCardProps {
   icon: React.ReactNode;
   label: string;
-  value: string | number;
+  value: ReactNode;
   color: 'ocean' | 'amber' | 'rose' | 'teal' | 'violet' | 'sky';
 }
 
