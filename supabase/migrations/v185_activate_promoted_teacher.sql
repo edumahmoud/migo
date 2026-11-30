@@ -1,4 +1,3 @@
--- v185: data fix. A self-registered student who was later made a teacher stayed 'pending' (change-role did not clear it).
--- Applied to the platform owner's own teacher account only (id looked up by role + pending + phone_verified at apply time).
-UPDATE public.users SET account_status = 'active', updated_at = now()
-WHERE role = 'teacher' AND account_status = 'pending' AND phone_verified = true;
+-- v185: data fix, already applied to the live DB for exactly one account (the platform owner's teacher account, matched by id).
+-- It had been a self-registered student ('pending') and kept that status after being made a teacher.
+-- The code fix is in /api/admin/change-role (pending -> active when moving to a non-student role).

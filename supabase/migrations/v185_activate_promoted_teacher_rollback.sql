@@ -1,2 +1,2 @@
--- Rollback for v185: put back 'pending' on the teacher account that v185 activated (id recorded in the run notes).
--- UPDATE public.users SET account_status = 'pending' WHERE id = '<id recorded when v185 ran>';
+-- Rollback for the v185 data fix: set that one account back to 'pending' by id (the id is kept out of the public repo).
+-- UPDATE public.users SET account_status = 'pending' WHERE id = '<owner teacher account id>';
