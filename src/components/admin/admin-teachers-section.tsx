@@ -924,8 +924,8 @@ export default function AdminTeachersSection() {
                               <Loader2 className="h-3 w-3 animate-spin text-white absolute start-1.5" />
                             ) : (
                               <span
-                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                  teacher.auto_payout_enabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                                className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow ring-0 transition-[margin] duration-200 ease-in-out ${
+                                  teacher.auto_payout_enabled ? 'ms-4' : 'ms-0.5'
                                 }`}
                               />
                             )}
