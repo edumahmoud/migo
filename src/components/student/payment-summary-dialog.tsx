@@ -746,12 +746,7 @@ export function PaymentSummaryDialog({
                   <span className="font-mono">+{fee.calculated_amount.toFixed(2)} {currency}</span>
                 </div>
               ))
-            ) : (
-              <div className="flex justify-between text-muted-foreground/60">
-                <span>{t('paymentSummary.noExtraFees')}</span>
-                <span className="font-mono">+0.00 {currency}</span>
-              </div>
-            )}
+            ) : null}
             {/* Grand total */}
             <div className="border-t border-sky-200 dark:border-sky-900/40 pt-1 mt-1 flex justify-between font-semibold text-teal-800 dark:text-teal-200">
               <span>{t('paymentSummary.grandTotal')}</span>
@@ -766,14 +761,6 @@ export function PaymentSummaryDialog({
             </span>
             <span className="text-xl font-bold text-teal-700 dark:text-teal-300 font-mono">
               {totalAmount.toFixed(2)} {currency}
-            </span>
-          </div>
-
-          {/* Pending hint */}
-          <div className="flex items-start gap-2 text-xs text-muted-foreground bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-900/30 rounded-md p-2">
-            <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-600" />
-            <span className="leading-relaxed">
-              {t('student.payment.pendingOrderHint')}
             </span>
           </div>
 
