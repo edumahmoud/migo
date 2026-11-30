@@ -127,14 +127,14 @@ export function GroupedMultiFilter({ label, groups, value, onChange }: { label: 
                     onChange={() => toggleGroup(g)}
                   />
                   <span className="truncate font-bold">{g.label}</span>
-                  <span className="ms-auto text-xs tabular-nums text-muted-foreground">{g.items.reduce((n, i) => n + i.count, 0)}</span>
+                  <span className="ms-auto text-xs font-bold tabular-nums text-foreground">{g.items.reduce((n, i) => n + i.count, 0)}</span>
                 </label>
               </div>
               {isOpen && g.items.map((i) => (
                 <label key={i.value} className="flex cursor-pointer items-center gap-2 rounded-md py-1.5 ps-14 pe-2 text-sm hover:bg-muted">
                   <input type="checkbox" className="h-4 w-4" checked={value.includes(i.value)} onChange={() => toggleItem(i.value)} />
                   <span className="truncate font-light text-foreground/70">{i.label}</span>
-                  <span className="ms-auto text-xs tabular-nums text-muted-foreground">{i.count}</span>
+                  <span className="ms-auto text-xs font-light tabular-nums text-muted-foreground">{i.count}</span>
                 </label>
               ))}
             </div>
