@@ -75,16 +75,6 @@ interface PayoutItem {
   ledger_entry_count: number;
 }
 
-interface SettlementItem {
-  ledger_id: string;
-  sale_date: string;
-  settled_at: string;
-  amount: string;
-  currency: string;
-  subject_name: string;
-  student_name: string;
-}
-
 export default function TeacherPayoutsSection() {
   const { t, direction } = useTranslations();
   const isRTL = direction === 'rtl';
@@ -96,19 +86,8 @@ export default function TeacherPayoutsSection() {
   const [statusFilter, setStatusFilter] = useState('all');
   // v112: search field for the payouts list
   const [searchQuery, setSearchQuery] = useState('');
-  // Settlement details dialog: opened by clicking a row, loads the items that settlement covered.
+  // Settlement details dialog: opened by clicking a row.
   const [selected, setSelected] = useState<PayoutItem | null>(null);
-  const [items, setItems] = useState<SettlementItem[] | null>(null);
-  const [itemsError, setItemsError] = useState(false);
-  const openSettlement = async (p: PayoutItem) => {
-    setSelected(p); setItems(null); setItemsError(false);
-    try {
-      const res = await fetch(`/api/teacher/payouts/${p.id}`, { headers: await getCachedAuthHeaders() });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error();
-      setItems(json.items ?? []);
-    } catch { setItemsError(true); }
-  };
 
   const fetchPayouts = useCallback(async () => {
     setLoading(true); setError(null);
@@ -287,7 +266,7 @@ export default function TeacherPayoutsSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredPayouts.map((p) => (
-                      <TableRow key={p.id} className="cursor-pointer" onClick={() => void openSettlement(p)}>
+                      <TableRow key={p.id} className="cursor-pointer" onClick={() => setSelected(p)}>
                         {/* v112: date + time cell — centered, LTR for stable date format */}
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground text-center" dir="ltr">
                           {formatDateTime(p.created_at)}
@@ -365,7 +344,7 @@ export default function TeacherPayoutsSection() {
         </CardContent>
       </Card>
       <Dialog open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir={direction}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto p-5" dir={direction}>
           {selected && (
             <>
               <DialogHeader>
@@ -374,36 +353,18 @@ export default function TeacherPayoutsSection() {
                   {selected.provider_reference || selected.internal_reference}
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'الحالة' : 'Status'}</p>
                   <Badge variant="secondary" className={STATUS_COLOR[selected.status] ?? ''}>{(STATUS_KEYS[selected.status] ? t(STATUS_KEYS[selected.status]) : '') || selected.status}</Badge></div>
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'التاريخ' : 'Date'}</p><p className="text-xs" dir="ltr">{formatDateTime(selected.created_at)}</p></div>
-                <div><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p><p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p></div>
-              </div>
-              {selected.failure_reason && <p className="text-xs text-red-600">{selected.failure_reason}</p>}
-              <div className="border-t pt-3">
-                <p className="mb-2 text-sm font-medium">{isRTL ? 'المبالغ المشمولة في التسوية' : 'Amounts included'}{items ? ` (${items.length})` : ''}</p>
-                {itemsError ? (
-                  <p className="text-xs text-red-600">{isRTL ? 'تعذر تحميل التفاصيل' : 'Could not load the details'}</p>
-                ) : items === null ? (
-                  <p className="text-xs text-muted-foreground">{isRTL ? 'جاري التحميل...' : 'Loading...'}</p>
-                ) : items.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">{isRTL ? 'لا توجد تفاصيل مسجلة لهذه التسوية' : 'No itemised details recorded for this settlement'}</p>
-                ) : (
-                  <ul className="divide-y rounded-md border">
-                    {items.map((it) => (
-                      <li key={it.ledger_id} className="flex items-center justify-between gap-3 p-2.5 text-sm">
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{it.student_name}</p>
-                          <p className="truncate text-xs text-muted-foreground">{it.subject_name}</p>
-                          <p className="text-[10px] text-muted-foreground" dir="ltr">{formatDateTime(it.sale_date)}</p>
-                        </div>
-                        <span className="shrink-0 font-semibold" dir="ltr">{Number(it.amount).toFixed(2)} <span className="text-[10px] text-muted-foreground">{it.currency}</span></span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'تاريخ التنفيذ' : 'Executed at'}</p><p className="text-xs" dir="ltr">{selected.executed_at ? formatDateTime(selected.executed_at) : '—'}</p></div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
+                  <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
+                  {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'المرجع الداخلي' : 'Internal reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
+                {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
+                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600">{selected.failure_reason}</p></div>}
               </div>
             </>
           )}
