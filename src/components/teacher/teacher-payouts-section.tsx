@@ -37,6 +37,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import MascotLoader from '@/components/shared/mascot-loader';
 
@@ -74,6 +75,16 @@ interface PayoutItem {
   ledger_entry_count: number;
 }
 
+interface SettlementItem {
+  ledger_id: string;
+  sale_date: string;
+  settled_at: string;
+  amount: string;
+  currency: string;
+  subject_name: string;
+  student_name: string;
+}
+
 export default function TeacherPayoutsSection() {
   const { t, direction } = useTranslations();
   const isRTL = direction === 'rtl';
@@ -85,6 +96,19 @@ export default function TeacherPayoutsSection() {
   const [statusFilter, setStatusFilter] = useState('all');
   // v112: search field for the payouts list
   const [searchQuery, setSearchQuery] = useState('');
+  // Settlement details dialog: opened by clicking a row, loads the items that settlement covered.
+  const [selected, setSelected] = useState<PayoutItem | null>(null);
+  const [items, setItems] = useState<SettlementItem[] | null>(null);
+  const [itemsError, setItemsError] = useState(false);
+  const openSettlement = async (p: PayoutItem) => {
+    setSelected(p); setItems(null); setItemsError(false);
+    try {
+      const res = await fetch(`/api/teacher/payouts/${p.id}`, { headers: await getCachedAuthHeaders() });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error();
+      setItems(json.items ?? []);
+    } catch { setItemsError(true); }
+  };
 
   const fetchPayouts = useCallback(async () => {
     setLoading(true); setError(null);
@@ -263,7 +287,7 @@ export default function TeacherPayoutsSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredPayouts.map((p) => (
-                      <TableRow key={p.id}>
+                      <TableRow key={p.id} className="cursor-pointer" onClick={() => void openSettlement(p)}>
                         {/* v112: date + time cell — centered, LTR for stable date format */}
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground text-center" dir="ltr">
                           {formatDateTime(p.created_at)}
@@ -272,7 +296,7 @@ export default function TeacherPayoutsSection() {
                           {/* v112: clickable reference (copies the reference, not UUID) */}
                           <button
                             type="button"
-                            onClick={() => copyRef(p.provider_reference || p.internal_reference)}
+                            onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference || p.internal_reference); }}
                             className="font-mono text-xs text-sky-700 dark:text-sky-300 hover:underline text-center break-all inline-block max-w-full"
                             title={p.provider_reference || p.internal_reference}
                             dir="ltr"
@@ -340,6 +364,51 @@ export default function TeacherPayoutsSection() {
           )}
         </CardContent>
       </Card>
+      <Dialog open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir={direction}>
+          {selected && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{isRTL ? 'تفاصيل التسوية' : 'Settlement details'}</DialogTitle>
+                <DialogDescription className="font-mono text-xs break-all" dir="ltr">
+                  {selected.provider_reference || selected.internal_reference}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'الحالة' : 'Status'}</p>
+                  <Badge variant="secondary" className={STATUS_COLOR[selected.status] ?? ''}>{(STATUS_KEYS[selected.status] ? t(STATUS_KEYS[selected.status]) : '') || selected.status}</Badge></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'التاريخ' : 'Date'}</p><p className="text-xs" dir="ltr">{formatDateTime(selected.created_at)}</p></div>
+                <div><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p><p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p></div>
+              </div>
+              {selected.failure_reason && <p className="text-xs text-red-600">{selected.failure_reason}</p>}
+              <div className="border-t pt-3">
+                <p className="mb-2 text-sm font-medium">{isRTL ? 'المبالغ المشمولة في التسوية' : 'Amounts included'}{items ? ` (${items.length})` : ''}</p>
+                {itemsError ? (
+                  <p className="text-xs text-red-600">{isRTL ? 'تعذر تحميل التفاصيل' : 'Could not load the details'}</p>
+                ) : items === null ? (
+                  <p className="text-xs text-muted-foreground">{isRTL ? 'جاري التحميل...' : 'Loading...'}</p>
+                ) : items.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">{isRTL ? 'لا توجد تفاصيل مسجلة لهذه التسوية' : 'No itemised details recorded for this settlement'}</p>
+                ) : (
+                  <ul className="divide-y rounded-md border">
+                    {items.map((it) => (
+                      <li key={it.ledger_id} className="flex items-center justify-between gap-3 p-2.5 text-sm">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{it.student_name}</p>
+                          <p className="truncate text-xs text-muted-foreground">{it.subject_name}</p>
+                          <p className="text-[10px] text-muted-foreground" dir="ltr">{formatDateTime(it.sale_date)}</p>
+                        </div>
+                        <span className="shrink-0 font-semibold" dir="ltr">{Number(it.amount).toFixed(2)} <span className="text-[10px] text-muted-foreground">{it.currency}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
