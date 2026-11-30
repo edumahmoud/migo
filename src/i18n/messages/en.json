@@ -3102,7 +3102,13 @@
     "statAdminsAgents": "Platform admins and agents",
     "statAdminUnit": "Admins",
     "statAgentUnit": "Agents",
-    "studentCodeLabel": "Code: {code}"
+    "studentCodeLabel": "Code: {code}",
+    "accountStatus": "Account status",
+    "statusActive": "Active",
+    "statusPending": "Pending",
+    "statusBlocked": "Blocked",
+    "accountStatusUpdated": "Account status updated",
+    "accountStatusHint": "Active: normal access. Pending: students only, sends the student back to activation. Blocked: cannot sign in or use the platform."
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
