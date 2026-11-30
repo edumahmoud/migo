@@ -13,6 +13,19 @@ const TEXT_LINES = [0, 1, 2, 3, 4, 5]
   })
   .join('');
 
+function FlipPage({ i, side, shadeId }: { i: number; side: 'r' | 'l'; shadeId: string }) {
+  // Earlier pages land a little wider so the stack on the left shows a thin edge of each page under the top one.
+  const landed = -(1 - i * 0.055);
+  const pageStyle = { animationDelay: `${i * 0.42}s`, '--ll-landed': `${landed}` } as CSSProperties;
+  return (
+    <g className={`ll-flip-page ll-flip-${side}`} style={pageStyle}>
+      <path d={PAGE_PATH} fill={i % 2 ? '#f0fdfa' : '#ffffff'} stroke="#99f6e4" strokeWidth="1.5" />
+      <path d={PAGE_PATH} fill={`url(#${shadeId})`} />
+      <path d={TEXT_LINES} stroke="#64748b" strokeOpacity="0.55" strokeWidth="0.7" strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
 /** Separate, original book animation for app startup and session recovery. */
 export default function LearningLoader() {
   const reducedMotion = useReducedMotion();
@@ -41,36 +54,39 @@ export default function LearningLoader() {
       {/* Pages start stacked on the right of the spine and flip over it to the left one after another, then the stack resets.
           Plain CSS keyframes on purpose: framer-motion forces transform-origin 50% 50% (fill-box center) on SVG children and ignores
           originX/originY props, which made the pages mirror in place on the same side of the book. */}
+      {/* Each page is drawn twice because SVG has no z-index: the "r" copy shows while the page is still on the right (first page to flip is on
+          top of the unflipped stack), the "l" copy shows once it has crossed the spine (last page to flip lands on top of the earlier ones).
+          The copies share the same transform keyframes and swap at the midpoint of the flip, when the page is edge-on. */}
       <style>{`
-        @keyframes ll-page-flip {
+        @keyframes ll-flip-r {
           0%, 8% { transform: scaleX(1); opacity: 1; }
-          18% { transform: scaleX(var(--ll-landed)); opacity: 1; }
-          88% { transform: scaleX(var(--ll-landed)); opacity: 1; }
-          90% { transform: scaleX(var(--ll-landed)); opacity: 0; }
+          13% { transform: scaleX(0); opacity: 1; }
+          13.01%, 92.9% { transform: scaleX(0); opacity: 0; }
           93%, 100% { transform: scaleX(1); opacity: 1; }
+        }
+        @keyframes ll-flip-l {
+          0%, 13% { transform: scaleX(0); opacity: 0; }
+          13.01% { transform: scaleX(0); opacity: 1; }
+          18%, 88% { transform: scaleX(var(--ll-landed)); opacity: 1; }
+          90%, 100% { transform: scaleX(var(--ll-landed)); opacity: 0; }
         }
         .ll-flip-page {
           transform-box: view-box;
           transform-origin: 80px 70px;
-          animation: ll-page-flip 4.2s ease-in-out infinite;
+          animation-duration: 4.2s;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
           filter: drop-shadow(0 1.2px 1.4px rgba(15, 23, 42, 0.35));
         }
+        .ll-flip-r { animation-name: ll-flip-r; }
+        .ll-flip-l { animation-name: ll-flip-l; opacity: 0; }
         @media (prefers-reduced-motion: reduce) {
           .ll-flip-page { animation: none; }
+          .ll-flip-l { display: none; }
         }
       `}</style>
-      {[4, 3, 2, 1, 0].map((i) => {
-        // Pages that flip later land wider, so every landed page keeps a visible edge instead of hiding under the first one.
-        const landed = -(0.78 + i * 0.055);
-        const pageStyle = { animationDelay: `${i * 0.42}s`, '--ll-landed': `${landed}` } as CSSProperties;
-        return (
-          <g key={i} className="ll-flip-page" style={pageStyle}>
-            <path d={PAGE_PATH} fill={i % 2 ? '#f0fdfa' : '#ffffff'} stroke="#99f6e4" strokeWidth="1.5" />
-            <path d={PAGE_PATH} fill={`url(#${shadeId})`} />
-            <path d={TEXT_LINES} stroke="#64748b" strokeOpacity="0.55" strokeWidth="0.7" strokeLinecap="round" fill="none" />
-          </g>
-        );
-      })}
+      {[4, 3, 2, 1, 0].map((i) => <FlipPage key={`r${i}`} i={i} side="r" shadeId={shadeId} />)}
+      {[0, 1, 2, 3, 4].map((i) => <FlipPage key={`l${i}`} i={i} side="l" shadeId={shadeId} />)}
       {/* AI sparkles (four-point stars) around the book. */}
       <motion.path d="M80 8Q80 17 89 17Q80 17 80 26Q80 17 71 17Q80 17 80 8ZM139 22Q139 28 145 28Q139 28 139 34Q139 28 133 28Q139 28 139 22ZM20 25Q20 31 26 31Q20 31 20 37Q20 31 14 31Q20 31 20 25Z" fill="#14b8a6" stroke="#14b8a6" strokeWidth="1" strokeLinejoin="round"
         animate={{ opacity: reducedMotion ? 1 : [0.4, 1, 0.4] }} transition={{ duration: 2, repeat: Infinity }} />
