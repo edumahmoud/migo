@@ -4,6 +4,13 @@ import { useState } from 'react';
 import { Search, Send, RefreshCw, Ban, X, ChevronDown, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useLocaleStore } from '@/i18n/locale-store';
+
+const FILTER_TEXT = {
+  ar: { all: 'الكل', picked: 'محدد', none: 'لا توجد قيم', clear: 'مسح هذا الفلتر', collapse: 'طي', expand: 'توسيع' },
+  en: { all: 'All', picked: 'selected', none: 'No values', clear: 'Clear this filter', collapse: 'Collapse', expand: 'Expand' },
+} as const;
+const useFilterText = () => (useLocaleStore((s) => s.locale) === 'ar' ? FILTER_TEXT.ar : FILTER_TEXT.en);
 
 export interface Device {
   device_id: string; first_seen: string; last_seen: string; app_version: string | null; model: string | null;
@@ -52,17 +59,18 @@ function StatusBadges({ d }: { d: Device }) {
 
 /** Excel-style multi-select filter: a button that opens a checklist. */
 export function MultiFilter({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  const ft = useFilterText();
   return (
     <details className="group relative">
       <summary className="flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg border bg-background px-3 text-sm hover:bg-muted/50">
         <span className="truncate">
           <span className="text-muted-foreground">{label}</span>
-          <span className="ms-1.5 font-medium">{value.length ? `${value.length} محدد` : 'الكل'}</span>
+          <span className="ms-1.5 font-medium">{value.length ? `${value.length} ${ft.picked}` : ft.all}</span>
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="absolute inset-x-0 z-20 mt-1 max-h-60 min-w-44 overflow-y-auto rounded-lg border bg-popover p-1.5 shadow-lg">
-        {options.length === 0 && <div className="p-2 text-xs text-muted-foreground">لا توجد قيم</div>}
+        {options.length === 0 && <div className="p-2 text-xs text-muted-foreground">{ft.none}</div>}
         {options.map((o) => (
           <label key={o} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted" dir="ltr">
             <input type="checkbox" className="h-4 w-4" checked={value.includes(o)} onChange={() => onChange(value.includes(o) ? value.filter((x) => x !== o) : [...value, o])} />
@@ -70,7 +78,7 @@ export function MultiFilter({ label, options, value, onChange }: { label: string
           </label>
         ))}
         {value.length > 0 && (
-          <button className="mt-1 w-full rounded-md p-1.5 text-center text-xs text-primary hover:bg-muted" onClick={() => onChange([])}>مسح هذا الفلتر</button>
+          <button className="mt-1 w-full rounded-md p-1.5 text-center text-xs text-primary hover:bg-muted" onClick={() => onChange([])}>{ft.clear}</button>
         )}
       </div>
     </details>
@@ -78,8 +86,9 @@ export function MultiFilter({ label, options, value, onChange }: { label: string
 }
 
 /** Brand -> models filter: each brand appears once with an expandable list of its models. */
-export interface FilterGroup { label: string; items: { value: string; label: string }[] }
+export interface FilterGroup { label: string; items: { value: string; label: string; count: number }[] }
 export function GroupedMultiFilter({ label, groups, value, onChange }: { label: string; groups: FilterGroup[]; value: string[]; onChange: (v: string[]) => void }) {
+  const ft = useFilterText();
   const [open, setOpen] = useState<Set<string>>(new Set());
   const flip = (k: string) => setOpen((p) => { const n = new Set(p); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const toggleItem = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
@@ -93,21 +102,21 @@ export function GroupedMultiFilter({ label, groups, value, onChange }: { label: 
       <summary className="flex h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg border bg-background px-3 text-sm hover:bg-muted/50">
         <span className="truncate">
           <span className="text-muted-foreground">{label}</span>
-          <span className="ms-1.5 font-medium">{value.length ? `${value.length} محدد` : 'الكل'}</span>
+          <span className="ms-1.5 font-medium">{value.length ? `${value.length} ${ft.picked}` : ft.all}</span>
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="absolute inset-x-0 z-20 mt-1 max-h-72 min-w-52 overflow-y-auto rounded-lg border bg-popover p-1.5 shadow-lg">
-        {groups.length === 0 && <div className="p-2 text-xs text-muted-foreground">لا توجد قيم</div>}
+        {groups.length === 0 && <div className="p-2 text-xs text-muted-foreground">{ft.none}</div>}
         {groups.map((g) => {
           const picked = g.items.filter((i) => value.includes(i.value)).length;
           const all = picked === g.items.length;
           const isOpen = open.has(g.label);
           return (
-            <div key={g.label} dir="ltr">
+            <div key={g.label}>
               <div className="flex items-center gap-1 rounded-md px-1 py-1 text-sm hover:bg-muted">
-                <button type="button" aria-label={isOpen ? 'طي' : 'توسيع'} className="rounded p-1 hover:bg-background" onClick={() => flip(g.label)}>
-                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? '' : '-rotate-90'}`} />
+                <button type="button" aria-label={isOpen ? ft.collapse : ft.expand} className="rounded p-1 hover:bg-background" onClick={() => flip(g.label)}>
+                  <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? '' : '-rotate-90 rtl:rotate-90'}`} />
                 </button>
                 <label className="flex flex-1 cursor-pointer items-center gap-2 px-1 py-0.5">
                   <input
@@ -118,20 +127,21 @@ export function GroupedMultiFilter({ label, groups, value, onChange }: { label: 
                     onChange={() => toggleGroup(g)}
                   />
                   <span className="truncate font-bold">{g.label}</span>
-                  <span className="ms-auto text-xs text-muted-foreground">{picked > 0 ? `${picked}/` : ''}{g.items.length}</span>
+                  <span className="ms-auto text-xs tabular-nums text-muted-foreground">{g.items.reduce((n, i) => n + i.count, 0)}</span>
                 </label>
               </div>
               {isOpen && g.items.map((i) => (
-                <label key={i.value} className="flex cursor-pointer items-center gap-2 rounded-md py-1.5 ps-9 pe-2 text-sm hover:bg-muted">
+                <label key={i.value} className="flex cursor-pointer items-center gap-2 rounded-md py-1.5 ps-14 pe-2 text-sm hover:bg-muted">
                   <input type="checkbox" className="h-4 w-4" checked={value.includes(i.value)} onChange={() => toggleItem(i.value)} />
                   <span className="truncate font-light text-foreground/70">{i.label}</span>
+                  <span className="ms-auto text-xs tabular-nums text-muted-foreground">{i.count}</span>
                 </label>
               ))}
             </div>
           );
         })}
         {value.length > 0 && (
-          <button className="mt-1 w-full rounded-md p-1.5 text-center text-xs text-primary hover:bg-muted" onClick={() => onChange([])}>مسح هذا الفلتر</button>
+          <button className="mt-1 w-full rounded-md p-1.5 text-center text-xs text-primary hover:bg-muted" onClick={() => onChange([])}>{ft.clear}</button>
         )}
       </div>
     </details>
@@ -185,7 +195,8 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
       const brand = (d.manufacturer || '').trim();
       const key = brand.toUpperCase();
       const g = m.get(key) ?? { label: brand ? (brand === brand.toLowerCase() ? brand.charAt(0).toUpperCase() + brand.slice(1) : brand) : 'أخرى', items: [] };
-      if (!g.items.some((i) => i.value === full)) g.items.push({ value: full, label: (d.model || full).trim() });
+      const it = g.items.find((i) => i.value === full);
+      if (it) it.count += 1; else g.items.push({ value: full, label: (d.model || full).trim(), count: 1 });
       m.set(key, g);
     }
     return [...m.values()].map((g) => ({ ...g, items: g.items.sort((a, b) => a.label.localeCompare(b.label)) })).sort((a, b) => a.label.localeCompare(b.label));
