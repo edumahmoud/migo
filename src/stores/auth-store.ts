@@ -232,7 +232,7 @@ interface AuthState {
   setUser: (user: UserProfile | null) => void;
   setLoginInProgress: (inProgress: boolean) => void;
   initialize: () => Promise<void>;
-  signInWithEmail: (email: string, password: string, opts?: { tokenHash?: string }) => Promise<{ error: string | null }>;
+  signInWithEmail: (email: string, password: string, opts?: { tokenHash?: string; method?: string }) => Promise<{ error: string | null }>;
   signUpWithEmail: (email: string, password: string, name: string, phone?: string) => Promise<{ error: string | null; needsConfirmation?: boolean }>;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -719,7 +719,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       void fetch('/api/audit/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${signInData.session?.access_token || ''}` },
-        body: JSON.stringify({ method: opts?.tokenHash ? 'biometric' : 'password' }),
+        body: JSON.stringify({ method: opts?.method || (opts?.tokenHash ? 'biometric' : 'password') }),
       }).catch(() => {});
       
       // ─── Use server-side API to fetch profile (bypasses RLS) ───

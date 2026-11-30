@@ -99,20 +99,18 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
     }
     setIsLoading(true);
     try {
-      // 1. Resolve the student code → email (server-side).
-      const resolveRes = await fetch('/api/auth/resolve-student-code', {
+      // The server checks the code and the password together and only then hands back a one-time token.
+      const res = await fetch('/api/auth/code-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ studentCode: studentCode.trim() }),
+        body: JSON.stringify({ code: studentCode.trim(), password }),
       });
-      const resolveJson = await resolveRes.json();
-      if (!resolveJson.success) {
-        toast.error(resolveJson.error || t('auth.invalidCode'));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        toast.error(json.error || t('auth.invalidCode'));
         return;
       }
-
-      // 2. Sign in with the resolved email + password.
-      const { error } = await signInWithEmail(resolveJson.email, password);
+      const { error } = await signInWithEmail(json.email, '', { tokenHash: json.tokenHash, method: 'code' });
       if (error) {
         toast.error(error);
         return;
