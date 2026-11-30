@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     .from('teacher_student_links')
     .select('teacher_id, status, created_at, teacher:users!teacher_id(id, name, teacher_code)')
     .eq('student_id', studentId)
-    .eq('status', 'approved');
+    .in('status', ['approved', 'prospect']);
 
   const teacherIds = ((links ?? []) as Array<{ teacher_id: string }>).map((l) => l.teacher_id);
 

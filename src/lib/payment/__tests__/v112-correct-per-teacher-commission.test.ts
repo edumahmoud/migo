@@ -236,7 +236,9 @@ describe('v112 — Legacy pre-v88 orders still use legacy calculation', () => {
   test('calculateSharesFromOrderFees throws OrderFeesSnapshotError when v88 order has no snapshot', () => {
     const src = readSrc('src/lib/payment/commission.ts');
     expect(src).toContain('OrderFeesSnapshotError');
-    expect(src).toContain('order has base_amount (v88) but no order_fees snapshot rows');
+    // v186: an order with base_amount but no order_fees rows is now valid
+    // (commission is computed from the teacher rate), no longer an error.
+    expect(src).not.toContain('order has base_amount (v88) but no order_fees snapshot rows');
   });
 
   test('OrderFeesSnapshotError is exported from commission.ts', () => {

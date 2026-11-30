@@ -121,37 +121,37 @@ export async function POST(request: Request) {
         );
       }
 
-      // v92 — pending/rejected are upgraded to approved immediately
-      if (existingStatus === 'pending' || existingStatus === 'rejected') {
-        const { data: upgraded, error: upgradeErr } = await supabaseServer
-          .from('teacher_student_links')
-          .update({ status: 'approved' })
-          .eq('teacher_id', teacher.id)
-          .eq('student_id', profile.id)
-          .select()
-          .single();
+      // v186 — a student is linked to a teacher only after the first
+      // successful purchase. Until then the row is a 'prospect' (lookup
+      // only: lets the student see and buy that teacher's courses).
+      if (existingStatus === 'prospect') {
+        return NextResponse.json({
+          success: true,
+          message: `يمكنك الآن الاطلاع على مقررات المعلم ${teacher.name} والاشتراك فيها`,
+          teacherName: teacher.name,
+          prospect: true,
+        });
+      }
 
-        if (upgradeErr) {
+      if (existingStatus === 'pending' || existingStatus === 'rejected') {
+        const { error: downgradeErr } = await supabaseServer
+          .from('teacher_student_links')
+          .update({ status: 'prospect' })
+          .eq('teacher_id', teacher.id)
+          .eq('student_id', profile.id);
+
+        if (downgradeErr) {
           return NextResponse.json(
             { error: 'حدث خطأ أثناء تحديث الارتباط' },
             { status: 500 }
           );
         }
 
-        // Notify teacher (informational — not a request)
-        await notifyUser(
-          teacher.id,
-          'system',
-          'تم ربط طالب بك',
-          `تم ربط الطالب ${profile.name} بك تلقائياً.`,
-          'students',
-        );
-
         return NextResponse.json({
           success: true,
-          message: `تم ربطك بالمعلم ${teacher.name} بنجاح`,
-          link: upgraded,
+          message: `يمكنك الآن الاطلاع على مقررات المعلم ${teacher.name} والاشتراك فيها`,
           teacherName: teacher.name,
+          prospect: true,
         });
       }
     }
@@ -168,49 +168,32 @@ export async function POST(request: Request) {
       });
     }
 
-    // LINK MODE (default): v92 — create the link IMMEDIATELY as 'approved'
-    // (no teacher approval needed — same as the activation-time flow)
-    const { data: newLink, error: insertError } = await supabaseServer
+    // LINK MODE (default): v186 — NO link yet. Record a 'prospect' row so
+    // the student can see and buy this teacher's courses. The link becomes
+    // 'approved' automatically after the first successful purchase
+    // (DB trigger on subject_students).
+    const { error: insertError } = await supabaseServer
       .from('teacher_student_links')
       .upsert({
         teacher_id: teacher.id,
         student_id: profile.id,
-        status: 'approved',
+        status: 'prospect',
         initiated_by: 'student',
-      }, { onConflict: 'teacher_id,student_id' })
-      .select()
-      .single();
+      }, { onConflict: 'teacher_id,student_id' });
 
     if (insertError) {
-      console.error('[link-teacher] Error creating link:', insertError);
-
-      if (insertError.code === '23505') {
-        return NextResponse.json(
-          { error: 'أنت مرتبط بالفعل بهذا المعلم' },
-          { status: 409 }
-        );
-      }
-
+      console.error('[link-teacher] Error creating prospect row:', insertError);
       return NextResponse.json(
-        { error: 'حدث خطأ أثناء الربط بالمعلم' },
+        { error: 'حدث خطأ أثناء البحث عن المعلم' },
         { status: 500 }
       );
     }
 
-    // v92 — send informational notification to teacher (not a request)
-    await notifyUser(
-      teacher.id,
-      'system',
-      'تم ربط طالب بك',
-      `تم ربط الطالب ${profile.name} بك تلقائياً.`,
-      'students',
-    );
-
     return NextResponse.json({
       success: true,
-      message: `تم ربطك بالمعلم ${teacher.name} بنجاح`,
-      link: newLink,
+      message: `يمكنك الآن الاطلاع على مقررات المعلم ${teacher.name} والاشتراك فيها`,
       teacherName: teacher.name,
+      prospect: true,
     });
   } catch (err) {
     console.error('[link-teacher] Unexpected error:', err);

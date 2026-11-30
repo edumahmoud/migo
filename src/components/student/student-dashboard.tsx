@@ -2778,14 +2778,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       // Success
       toast.success(data.message || t('student.linkRequestSent'));
 
-      // Optimistically add the teacher to local state so it appears immediately
-      if (teacherPreview) {
-        setLinkedTeachers(prev => [...prev, teacherPreview]);
-      }
-
+      // v186: the teacher is NOT added to the linked list. The link is
+      // created after the first successful purchase. Send the student to
+      // the courses page where the teacher's courses are listed.
       setTeacherCode('');
       setTeacherPreview(null);
       setLinkTeacherOpen(false);
+      setActiveSection('subjects');
 
       // Also re-fetch after a delay to get accurate data from server
       setTimeout(() => { fetchLinkedTeachers(); fetchQuizzes(); }, 1000);

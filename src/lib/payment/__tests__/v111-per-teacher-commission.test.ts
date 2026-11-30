@@ -240,7 +240,8 @@ describe('v112 — Per-teacher commission resolver helper', () => {
   test('calculateSharesFromOrderFees throws OrderFeesSnapshotError on invalid v88 snapshot', () => {
     const src = readSrc('src/lib/payment/commission.ts');
     expect(src).toContain('OrderFeesSnapshotError');
-    expect(src).toContain('order has base_amount (v88) but no order_fees snapshot rows');
+    // v186: base_amount with no order_fees rows is valid now (commission from teacher rate)
+    expect(src).not.toContain('order has base_amount (v88) but no order_fees snapshot rows');
   });
 
   test('calculateSharesFromOrderFees falls back to legacy for pre-v88 orders', () => {
