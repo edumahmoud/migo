@@ -1,5 +1,6 @@
 'use client';
 
+import { supabase } from '@/lib/supabase';
 import { tr } from '@/lib/tr';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -45,11 +46,18 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
   const displayName = loaded ? (institution?.name || t('common.appName')) : '';
   const displayLogo = institution?.logo_url;
 
-  const routeAfterLogin = () => {
+  const routeAfterLogin = async () => {
     const user = useAuthStore.getState().user;
     if (user) {
-      toast.success(t('auth.loginSuccess'));
-      bioOffer();
+      // No success toast. An admin with an authenticator is NOT signed in yet: the fingerprint offer waits too.
+      let mfaPending = false;
+      if (user.role === 'superadmin' || user.role === 'admin') {
+        try {
+          const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          mfaPending = !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
+        } catch { /* treat as not pending; the server still enforces */ }
+      }
+      if (!mfaPending) bioOffer();
       if (user.role === 'superadmin' || user.role === 'admin') {
         setCurrentPage('admin-dashboard');
       } else if (user.role === 'teacher') {
