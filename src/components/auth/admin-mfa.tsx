@@ -1,14 +1,56 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useTranslations } from '@/i18n/use-translations';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
+
+
+/** Arabic-Indic / Persian digits to Latin, drop everything else. */
+function normalizeDigits(raw: string): string {
+  return raw
+    .replace(/[٠-٩۰-۹]/g, (d) => {
+      const c = d.charCodeAt(0);
+      return String(c - (c >= 0x06f0 ? 0x06f0 : 0x0660));
+    })
+    .replace(/\D/g, '')
+    .slice(0, 6);
+}
+
+/** Six separate boxes: paste, auto-advance, backspace, Arabic digits, always left-to-right. */
+export function TotpCodeInput({ value, onChange, onComplete, disabled, autoFocus }: {
+  value: string; onChange: (v: string) => void; onComplete?: (v: string) => void; disabled?: boolean; autoFocus?: boolean;
+}) {
+  return (
+    <div dir="ltr" className="flex justify-center">
+      <InputOTP
+        maxLength={6}
+        value={value}
+        onChange={(v) => onChange(normalizeDigits(v))}
+        onComplete={(v) => onComplete?.(normalizeDigits(v))}
+        pasteTransformer={normalizeDigits}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        disabled={disabled}
+        autoFocus={autoFocus}
+        containerClassName="gap-2"
+      >
+        <InputOTPGroup className="gap-2">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <InputOTPSlot key={i} index={i} className="h-12 w-10 sm:h-14 sm:w-12 rounded-xl border text-xl font-mono font-semibold first:rounded-xl first:border-l last:rounded-xl" />
+          ))}
+        </InputOTPGroup>
+      </InputOTP>
+    </div>
+  );
+}
 
 async function firstVerifiedTotpId(): Promise<string | null> {
   const { data } = await supabase.auth.mfa.listFactors();
@@ -36,19 +78,22 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   useEffect(() => { void check(); }, [check]);
 
-  const submit = async () => {
-    if (!/^\d{6}$/.test(code)) { toast.error(txt('اكتب الكود المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
+  const submit = async (override?: string) => {
+    const c = override ?? code;
+    if (busy) return;
+    if (!/^\d{6}$/.test(c)) { toast.error(txt('اكتب الكود المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
     setBusy(true);
     try {
       const factorId = await firstVerifiedTotpId();
       if (!factorId) { setState('ok'); return; }
       const ch = await supabase.auth.mfa.challenge({ factorId });
       if (ch.error) throw ch.error;
-      const v = await supabase.auth.mfa.verify({ factorId, challengeId: ch.data.id, code });
+      const v = await supabase.auth.mfa.verify({ factorId, challengeId: ch.data.id, code: c });
       if (v.error) throw v.error;
       setCode('');
       setState('ok');
     } catch {
+      setCode('');
       toast.error(txt('الكود غير صحيح', 'Incorrect code', locale));
     } finally {
       setBusy(false);
@@ -57,35 +102,46 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   if (state === 'ok') return <>{children}</>;
   if (state === 'checking') {
-    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50"><Loader2 className="h-6 w-6 animate-spin text-sky-700" /></div>;
   }
+  return <MfaChallengeCard code={code} setCode={setCode} busy={busy} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale} />;
+}
+
+export function MfaChallengeCard({ code, setCode, busy, onSubmit, onSignOut, locale }: {
+  code: string; setCode: (v: string) => void; busy: boolean; onSubmit: (v?: string) => void; onSignOut?: () => void; locale: string;
+}) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-4" dir={locale === 'en' ? 'ltr' : 'rtl'}>
-      <div className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-emerald-600" />
-          <h2 className="font-semibold">{txt('تأكيد الدخول', 'Confirm sign-in', locale)}</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {txt('اكتب الكود من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the code from your authenticator app.', locale)}
-        </p>
-        <Input
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          dir="ltr"
-          className="text-center tracking-[0.5em] text-lg"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          onKeyDown={(e) => { if (e.key === 'Enter') void submit(); }}
-        />
-        <Button className="w-full" onClick={submit} disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : txt('تأكيد', 'Confirm', locale)}
-        </Button>
-        {onSignOut && (
-          <Button variant="ghost" className="w-full" onClick={onSignOut}>{txt('تسجيل الخروج', 'Sign out', locale)}</Button>
-        )}
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-md">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
+          <CardHeader className="text-center pb-1 pt-6">
+            <motion.div
+              initial={{ scale: 0 }} animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg"
+            >
+              <ShieldCheck className="h-7 w-7 text-white" />
+            </motion.div>
+            <CardTitle className="text-xl font-bold">{txt('تأكيد الدخول', 'Confirm sign-in', locale)}</CardTitle>
+            <CardDescription className="text-sm mt-1">
+              {txt('اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale)}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-4 pb-6">
+            <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
+            <Button
+              onClick={() => onSubmit()}
+              disabled={busy || code.length !== 6}
+              className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
+            >
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <><CheckCircle2 className="h-5 w-5 me-2" />{txt('تأكيد', 'Confirm', locale)}</>}
+            </Button>
+            {onSignOut && (
+              <Button variant="ghost" className="w-full text-muted-foreground" onClick={onSignOut}>{txt('تسجيل الخروج', 'Sign out', locale)}</Button>
+            )}
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   );
 }
@@ -166,8 +222,7 @@ export function AdminMfaSettings() {
             <p className="text-muted-foreground">{txt('امسح الـQR بتطبيق المصادقة ثم اكتب الكود.', 'Scan the QR with your authenticator app, then enter the code.', locale)}</p>
             <img src={enroll.qr} alt="QR" className="mx-auto h-44 w-44 rounded bg-white p-2" />
             <p className="break-all text-center font-mono text-xs" dir="ltr">{enroll.secret}</p>
-            <Input inputMode="numeric" maxLength={6} dir="ltr" className="text-center tracking-[0.4em]" value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+            <TotpCodeInput value={code} onChange={setCode} disabled={busy} />
             <Button size="sm" onClick={confirm} disabled={busy}>{txt('تأكيد وتفعيل', 'Verify and enable', locale)}</Button>
           </>
         ) : (
