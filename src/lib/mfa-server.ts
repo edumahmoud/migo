@@ -90,9 +90,9 @@ export async function getRequestSessionId(request: NextRequest): Promise<string 
 const tgCache = new Map<string, { on: boolean; at: number }>();
 export function invalidateTgCache(userId: string) { tgCache.delete(userId); }
 
-export async function hasTelegramTwoFactor(userId: string): Promise<boolean> {
+export async function hasTelegramTwoFactor(userId: string, fresh = false): Promise<boolean> {
   const hit = tgCache.get(userId);
-  if (hit && Date.now() - hit.at < 15_000) return hit.on;
+  if (!fresh && hit && Date.now() - hit.at < 15_000) return hit.on;
   try {
     const { data, error } = await supabaseServer.from('user_tg_2fa').select('user_id').eq('user_id', userId).maybeSingle();
     if (error) return false;
