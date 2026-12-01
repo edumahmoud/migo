@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -241,7 +242,10 @@ ON CONFLICT (conversation_id, user_id) DO NOTHING;
 /**
  * GET: Check if chat tables exist and return SQL + setup info
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Was public and ran service-role work (and returned schema SQL): signed-in users only.
+  const auth = await authenticateRequest(request);
+  if (!auth.success) return authErrorResponse(auth);
   const projectRef = SUPABASE_URL.replace('https://', '').replace('.supabase.co', '');
   
   // Check if tables exist
@@ -285,7 +289,9 @@ export async function GET() {
 /**
  * POST: Check and ensure group conversations exist for all subjects
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
+  const auth = await authenticateRequest(request);
+  if (!auth.success) return authErrorResponse(auth);
   let tablesExist = false;
   try {
     const checkRes = await fetch(
