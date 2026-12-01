@@ -53,6 +53,7 @@ export async function sendBotMessage(
   chatId: number,
   text: string,
   replyMarkup?: Record<string, unknown>,
+  parseMode?: 'HTML',
 ): Promise<BotSendResult> {
   if (!BOT_TOKEN) {
     return { sent: false, error: 'TELEGRAM_BOT_TOKEN not configured' };
@@ -63,6 +64,7 @@ export async function sendBotMessage(
       chat_id: chatId,
       text: text,
     };
+    if (parseMode) body.parse_mode = parseMode;
     if (replyMarkup) {
       body.reply_markup = replyMarkup;
     }
@@ -147,18 +149,12 @@ export async function sendContactRequestButton(chatId: number): Promise<BotSendR
 
 /**
  * Send the OTP code to the user's Telegram chat.
- * Uses a friendly formatted message with the code front and center.
+ * Message is the code only (monospace, tap to copy).
  */
 export async function sendOtpViaBot(chatId: number, code: string): Promise<BotSendResult> {
-  const text = [
-    '🔐 كود التحقق في AttenDo',
-    '',
-    code,
-    '',
-    'هذا الكود صالح لمدة 5 دقائق.',
-    'لا تشاركه مع أحد — حتى موظفي الدعم.',
-  ].join('\n');
-  return sendBotMessage(chatId, text);
+  // Code only, monospace: one tap on Telegram copies it (the app then auto-pastes it).
+  const safe = code.replace(/[^0-9]/g, '');
+  return sendBotMessage(chatId, `<code>${safe}</code>`, undefined, 'HTML');
 }
 
 /**
