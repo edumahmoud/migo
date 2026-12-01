@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download as DownloadIcon, Search } from 'lucide-react';
+import { Download as DownloadIcon, Search, Smartphone, Globe, Apple } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppDevicesView, MultiFilter, one, ago, type Device } from '@/components/admin/admin-app-devices';
 
 interface Counters {
@@ -42,12 +44,11 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function Counter({ title, value, sub }: { title: string; value: number; sub: string }) {
+function Counter({ title, value, sub, icon, color }: { title: string; value: number; sub: string; icon: React.ReactNode; color: 'ocean' | 'teal' | 'violet' | 'amber' }) {
   return (
-    <div className="rounded-xl border bg-muted/30 p-3">
-      <div className="text-xs text-muted-foreground">{title}</div>
-      <div className="text-2xl font-bold">{value}</div>
-      <div className="text-[11px] text-muted-foreground">{sub}</div>
+    <div className="flex flex-col gap-1.5">
+      <div><StatCard icon={icon} label={title} value={value} color={color} /></div>
+      <p className="px-1 text-[11px] leading-snug text-muted-foreground">{sub}</p>
     </div>
   );
 }
@@ -145,15 +146,15 @@ export default function AdminDownloads() {
   return (
     <div dir="rtl" className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold">التنزيلات</h2>
-        <p className="text-sm text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
+        <h2 className="text-2xl font-bold text-foreground">التنزيلات</h2>
+        <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Counter title="نقرات تحميل APK" value={counters?.apk.clicks ?? 0} sub={`آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0} (زائر واحد مرة في اليوم)`} />
-        <Counter title="تطبيقات أندرويد مثبّتة" value={counters?.apk.installs ?? 0} sub={`فتحت آخر 24 ساعة: ${counters?.apk.installs24 ?? 0}`} />
-        <Counter title="PWA مثبّت (كل الأنظمة)" value={counters?.pwa.total ?? 0} sub={`فتح آخر 24 ساعة: ${counters?.pwa.active24 ?? 0}`} />
-        <Counter title="منهم على iOS" value={counters?.pwa.ios ?? 0} sub="جزء من PWA وليس إضافة عليه" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Counter icon={<DownloadIcon className="h-5 w-5" />} color="ocean" title="نقرات تحميل APK" value={counters?.apk.clicks ?? 0} sub={`آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0} (زائر واحد مرة في اليوم)`} />
+        <Counter icon={<Smartphone className="h-5 w-5" />} color="teal" title="تطبيقات أندرويد مثبّتة" value={counters?.apk.installs ?? 0} sub={`فتحت آخر 24 ساعة: ${counters?.apk.installs24 ?? 0}`} />
+        <Counter icon={<Globe className="h-5 w-5" />} color="violet" title="PWA مثبّت (كل الأنظمة)" value={counters?.pwa.total ?? 0} sub={`فتح آخر 24 ساعة: ${counters?.pwa.active24 ?? 0}`} />
+        <Counter icon={<Apple className="h-5 w-5" />} color="amber" title="منهم على iOS" value={counters?.pwa.ios ?? 0} sub="جزء من PWA وليس إضافة عليه" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -162,7 +163,7 @@ export default function AdminDownloads() {
             key={t.id}
             type="button"
             onClick={() => { setTab(t.id); setFKind([]); setFOs([]); setFRegion([]); setQ(''); }}
-            className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'}`}
+            className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t.id ? 'border-sky-600 bg-gradient-to-l from-sky-600 to-teal-600 text-white shadow-sm' : 'bg-card hover:bg-sky-50 text-foreground'}`}
           >
             {t.label} <span className="opacity-70">({t.n})</span>
           </button>
@@ -184,18 +185,19 @@ export default function AdminDownloads() {
           </div>
           {tab === 'all' && <p className="text-xs text-muted-foreground">إجراءات التحديث والإشعار والحظر متاحة في تبويب APK فقط.</p>}
 
-          <h3 className="text-sm font-semibold">{shown.length} صف</h3>
-          <div className="hidden overflow-x-auto rounded-xl border md:block">
+          <Card className="hidden md:block">
+            <CardHeader><CardTitle className="text-sm">{shown.length} صف</CardTitle></CardHeader>
+            <CardContent className="overflow-x-auto p-0">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-muted/40 text-xs text-muted-foreground">
+              <thead className="bg-sky-50 text-xs text-sky-800">
                 <tr>
                   {['النوع', 'الجهاز / المتصفح', 'النظام', 'الإصدار / التشغيل', 'المنطقة', 'المستخدم', 'آخر ظهور'].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <tr key={r.key} className="border-t align-top">
-                    <td className="p-3"><span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">{r.kind}</span></td>
+                  <tr key={r.key} className="border-t align-top transition-colors hover:bg-sky-50/50">
+                    <td className="p-3"><Badge variant="secondary" className="text-[10px]">{r.kind}</Badge></td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.name}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.detail}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.version}</td>
@@ -207,18 +209,19 @@ export default function AdminDownloads() {
                 {shown.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">لا توجد صفوف</td></tr>}
               </tbody>
             </table>
-          </div>
+            </CardContent>
+          </Card>
           <div className="space-y-2 md:hidden">
             {shown.map((r) => (
-              <div key={r.key} className="rounded-xl border p-3 text-sm">
+              <Card key={r.key} className="p-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium" dir="ltr">{r.name}</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">{r.kind}</span>
+                  <Badge variant="secondary" className="text-[10px]">{r.kind}</Badge>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground" dir="ltr">{r.detail} · {r.version}</div>
                 <div className="mt-1 text-xs">{r.place || '—'} · {r.user || 'لم يسجّل دخول'}</div>
                 <div className="mt-1 text-xs text-muted-foreground">{ago(r.last)}</div>
-              </div>
+              </Card>
             ))}
             {shown.length === 0 && <p className="p-6 text-center text-muted-foreground">لا توجد صفوف</p>}
           </div>
