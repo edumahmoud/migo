@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { readClipboardText, useClipboardCodeAutofill } from '@/lib/clipboard-code';
+import { pasteCodeFromClipboard, pasteErrorMessage, useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { useTranslations } from '@/i18n/use-translations';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
@@ -210,15 +210,10 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                     size="sm"
                     className="h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 hover:bg-sky-50"
                     onClick={async () => {
-                      try {
-                        const text = (await readClipboardText()) ?? '';
-                        const v = normalizeDigits(text);
-                        if (v.length === 0) { toast.error(txt('مفيش كود في الحافظة', 'No code in the clipboard', locale)); return; }
-                        setCode(v);
-                        if (v.length === 6) onSubmit(v);
-                      } catch {
-                        toast.error(txt('تعذّر القراءة من الحافظة. الصق الكود في الخانات مباشرة.', 'Could not read the clipboard. Paste into the boxes directly.', locale));
-                      }
+                      const r = await pasteCodeFromClipboard();
+                      if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
+                      setCode(r.code);
+                      onSubmit(r.code);
                     }}
                   >
                     <ClipboardPaste className="h-4 w-4" />
