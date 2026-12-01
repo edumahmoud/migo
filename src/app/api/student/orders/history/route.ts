@@ -61,6 +61,19 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // 2b. Real Paymob transaction ids (only exist when a payment actually went through).
+  // provider_payment_id is stored as "<paymobTxId>:<orderId>" — keep only numeric tx ids.
+  const txMap: Record<string, string> = {};
+  const { data: paymentsData } = await supabaseServer
+    .from('payments')
+    .select('order_id, provider_payment_id, status')
+    .in('order_id', ordersData.map((o) => o.id))
+    .eq('status', 'paid');
+  for (const pay of (paymentsData ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
+    const head = (pay.provider_payment_id ?? '').split(':')[0];
+    if (/^[0-9]{5,}$/.test(head)) txMap[pay.order_id] = head;
+  }
+
   // 3. Merge: attach subject to each order
   const orders = ordersData.map((o) => ({
     id: o.id,
@@ -69,6 +82,7 @@ export async function GET(request: NextRequest) {
     currency: o.currency,
     status: o.status,
     provider_order_ref: o.provider_order_ref,
+    transaction_id: txMap[o.id] ?? null,
     checkout_session_id: o.checkout_session_id,
     created_at: o.created_at,
     paid_at: o.paid_at,

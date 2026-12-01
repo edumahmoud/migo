@@ -18,6 +18,7 @@ interface OrderHistory {
   currency: string;
   status: string;
   provider_order_ref: string | null;
+  transaction_id?: string | null;
   checkout_session_id: string | null;
   created_at: string;
   paid_at: string | null;
@@ -273,6 +274,12 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           <Copy className="h-2.5 w-2.5" />
                         </button>
                       </div>
+                      {o.transaction_id && (
+                        <div>
+                          <span className="text-muted-foreground">{t('subscriptionHistory.transactionIdLabel')}</span>
+                          <p className="font-mono">{o.transaction_id}</p>
+                        </div>
+                      )}
                       {/* Subject base price */}
                       <div>
                         <span className="text-muted-foreground">{t('subscriptionHistory.coursePriceLabel')}</span>
