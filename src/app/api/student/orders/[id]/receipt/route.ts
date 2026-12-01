@@ -104,18 +104,18 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     : subject?.teacher_id;
 
   const userIds = [o.student_id, teacherId].filter(Boolean) as string[];
-  const userMap = new Map<string, { name: string | null; email: string | null }>();
+  const userMap = new Map<string, { name: string | null; email: string | null; phone?: string | null }>();
   if (userIds.length > 0) {
     const { data: users } = await supabaseServer
       .from('users')
-      .select('id, name, email')
+      .select('id, name, email, phone')
       .in('id', userIds);
-    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null }>) {
-      userMap.set(u.id, { name: u.name, email: u.email });
+    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null; phone: string | null }>) {
+      userMap.set(u.id, { name: u.name, email: u.email, phone: u.phone });
     }
   }
 
-  const student = userMap.get(o.student_id) ?? { name: 'Student', email: null };
+  const student = userMap.get(o.student_id) ?? { name: 'Student', email: null, phone: null };
   const teacher = teacherId ? (userMap.get(teacherId) ?? { name: 'Teacher', email: null }) : { name: 'Teacher', email: null };
 
   const l = ledger as {
@@ -165,6 +165,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     payer: {
       name: student.name ?? 'Student',
       email: student.email ?? undefined,
+      phone: student.phone?.trim() || '-',
       id: o.student_id,
     },
     payee: {

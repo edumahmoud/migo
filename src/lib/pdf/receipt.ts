@@ -24,7 +24,10 @@
  * Noto Sans Arabic TTF (not bundled here to keep the package small).
  */
 
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
+import {
+  PDFDocument, StandardFonts, rgb, type PDFFont,
+  pushGraphicsState, popGraphicsState, moveTo, appendBezierCurve, closePath, clip, endPath,
+} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { NOTO_ARABIC_BOLD_B64, NOTO_ARABIC_REGULAR_B64 } from './fonts/noto-arabic';
 
@@ -59,7 +62,7 @@ export interface ReceiptData {
   currency: string;            // 'EGP'
 
   // ── Parties ──
-  payer: { name: string; email?: string; id?: string };
+  payer: { name: string; email?: string; phone?: string; id?: string };
   payee: { name: string; email?: string; id?: string };
 
   // ── Line items ──
@@ -90,6 +93,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     student_payment: 'Payment Receipt — Student',
     teacher_payout: 'Payout Receipt — Teacher',
     admin_transaction: 'Transaction Receipt — Admin',
+    phone: 'Phone',
     date: 'Date', txId: 'Transaction ID', orderId: 'Order ID', status: 'Status',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
@@ -101,6 +105,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     student_payment: 'إيصال دفع - الطالب',
     teacher_payout: 'إيصال تسوية - المعلم',
     admin_transaction: 'إيصال معاملة - الإدارة',
+    phone: 'رقم الهاتف',
     date: 'التاريخ', txId: 'رقم العملية', orderId: 'رقم الطلب', status: 'الحالة',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
@@ -119,7 +124,7 @@ interface Run { text: string; arabic: boolean }
 
 function splitRuns(text: string, baseRtl: boolean): Run[] {
   const chars = Array.from(text);
-  const cls = chars.map((c) => (isArabicChar(c) ? 'A' : isLatinChar(c) ? 'L' : 'N'));
+  const cls = chars.map((c, i) => (isArabicChar(c) ? 'A' : isLatinChar(c) || (c === '+' && /[0-9]/.test(chars[i + 1] ?? '')) ? 'L' : 'N'));
   for (let i = 0; i < chars.length; i++) {
     if (cls[i] !== 'N') continue;
     let j = i;
@@ -180,22 +185,31 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     const raw = (text ?? '').replace(/\s+/g, ' ').trim();
     const baseText = raw.length > 0 ? raw : '-';
     const runs = splitRuns(baseText, rtl);
-    const out: Array<{ text: string; font: PDFFont }> = [];
+    type Piece = { text: string; font: PDFFont };
+    const groups: Piece[][] = [];
+    let out: Piece[] = [];
     for (const r of runs) {
+      out = [];
+      groups.push(out);
       if (r.arabic) {
         const f = await getArabic(bold);
         const chars = Array.from(r.text);
         const text = chars.map((c) => MIRROR[c] ?? c).join("");
         out.push({ text, font: f });
       } else if (rtl) {
-        out.push({ text: r.text, font: await getArabic(bold) });
+        // Draw each space-separated token on its own: fontkit may reverse number groups when a
+        // run has no letters (e.g. "+20 100 000 0000").
+        const f = await getArabic(bold);
+        r.text.split(/( |\+)/).filter((t) => t !== '').forEach((t) => out.push({ text: t, font: f }));
       } else {
         const t = Array.from(r.text).filter((c) => latinOk.has(c.codePointAt(0)!) || c === ' ').join('');
         if (t) out.push({ text: t, font: bold ? helvBold : helv });
       }
     }
-    if (out.length === 0) out.push({ text: '-', font: bold ? helvBold : helv });
-    return rtl ? out.reverse() : out;
+    const ordered = rtl ? groups.reverse() : groups;
+    const flat = ordered.flat();
+    if (flat.length === 0) flat.push({ text: '-', font: bold ? helvBold : helv });
+    return flat;
   };
 
   let page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
@@ -224,23 +238,40 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
 
   // ── Header band ──
   page.drawRectangle({ x: 0, y: height - 80, width, height: 80, color: COLOR_PRIMARY });
-  let brandOffset = 0;
+  // Logo (round) + "AttenDo" always sit at the top-left, in Arabic and English receipts alike.
+  let brandX = margin;
   if (data.logo) {
     try {
       const img = data.logo.kind === 'png' ? await pdfDoc.embedPng(data.logo.bytes) : await pdfDoc.embedJpg(data.logo.bytes);
-      const box = 52;
-      const scale = Math.min(box / img.width, box / img.height);
+      const d = 52;
+      const r = d / 2;
+      const cx = margin + r;
+      const cy = height - 40;
+      page.drawCircle({ x: cx, y: cy, size: r, color: rgb(1, 1, 1) });
+      const scale = Math.min(d / img.width, d / img.height);
       const w = img.width * scale;
       const h = img.height * scale;
-      const bx = rtl ? width - margin - box : margin;
-      page.drawRectangle({ x: bx, y: height - 66, width: box, height: box, color: rgb(1, 1, 1) });
-      page.drawImage(img, { x: bx + (box - w) / 2, y: height - 66 + (box - h) / 2, width: w, height: h });
-      brandOffset = box + 14;
+      // Clip the image to the circle.
+      const k = 0.5522847498 * r;
+      page.pushOperators(
+        pushGraphicsState(),
+        moveTo(cx + r, cy),
+        appendBezierCurve(cx + r, cy + k, cx + k, cy + r, cx, cy + r),
+        appendBezierCurve(cx - k, cy + r, cx - r, cy + k, cx - r, cy),
+        appendBezierCurve(cx - r, cy - k, cx - k, cy - r, cx, cy - r),
+        appendBezierCurve(cx + k, cy - r, cx + r, cy - k, cx + r, cy),
+        closePath(),
+        clip(),
+        endPath(),
+      );
+      page.drawImage(img, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
+      page.pushOperators(popGraphicsState());
+      brandX = margin + d + 14;
     } catch {
       // unreadable logo: fall back to text-only header
     }
   }
-  await draw('AttenDo', sx(brandOffset), height - 46, { size: 24, bold: true, color: rgb(1, 1, 1) }, 'start');
+  page.drawText('AttenDo', { x: brandX, y: height - 48, size: 24, font: helvBold, color: rgb(1, 1, 1) });
 
   y = height - 120;
 
@@ -273,8 +304,9 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     await draw(label, sx(i), y, { size: 8, color: COLOR_MUTED });
     await draw(who.name, sx(i), y - 12, { size: 11, bold: true, color: COLOR_TEXT });
     if (who.email) await draw(who.email, sx(i), y - 26, { size: 9, color: COLOR_MUTED });
+    if ('phone' in who && who.phone !== undefined) await draw(`${T.phone}: ${who.phone || '-'}`, sx(i), y - 40, { size: 9, color: COLOR_MUTED });
   }
-  y -= 50;
+  y -= data.payer.phone !== undefined ? 64 : 50;
 
   // ── Line items table ──
   page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
