@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -27,6 +27,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   if (!auth.success) return authErrorResponse(auth);
 
   const { id: ledgerId } = await ctx.params;
+  const lang = parseReceiptLang(request.url);
 
   // Fetch the ledger row + JOIN student + teacher + subject names
   const { data: ledger, error } = await supabaseServer
@@ -90,6 +91,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
     receiptType: 'admin_transaction',
+    lang,
     receiptId: l.id,
     transactionCode: (/^[0-9]{5,}$/.test((l.provider_payment_id ?? '').split(':')[0]) ? (l.provider_payment_id as string).split(':')[0] : (l.provider_payment_id ?? '-')),
     issuedAt: l.created_at,
@@ -106,14 +108,14 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     lineItems: [
       {
-        description: `${subjectName} (commission ${Number(l.commission_rate)}%)`,
+        description: lang === 'ar' ? `${subjectName} (عمولة ${Number(l.commission_rate)}%)` : `${subjectName} (commission ${Number(l.commission_rate)}%)`,
         amount: Number(l.gross_amount),
       },
     ],
     grossAmount: Number(l.gross_amount),
     platformShare: Number(l.platform_share),
     teacherShare: Number(l.teacher_share),
-    notes: `Status: ${l.status} • Order: ${l.order_id.slice(0, 8)}… • Commission rate: ${Number(l.commission_rate)}%`,
+    notes: lang === 'ar' ? `الحالة: ${l.status} • نسبة العمولة: ${Number(l.commission_rate)}%` : `Status: ${l.status} • Order: ${l.order_id.slice(0, 8)}… • Commission rate: ${Number(l.commission_rate)}%`,
   });
 
   // Return as application/pdf

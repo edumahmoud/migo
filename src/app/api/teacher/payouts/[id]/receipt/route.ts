@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
-import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -28,6 +28,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   if (!auth.success) return authErrorResponse(auth);
 
   const { id: payoutId } = await ctx.params;
+  const lang = parseReceiptLang(request.url);
   const callerId = auth.user.id;
   // authenticateRequest doesn't preload the role; fetch it from DB.
   const callerRole = await getUserRole(callerId);
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     const ledger = e.ledger as { subject_id: string; gross_amount: number } | null;
     const subjectName = ledger ? (subjectMap.get(ledger.subject_id) ?? 'Subject') : 'Subject';
     return {
-      description: `${subjectName} (gross ${Number(ledger?.gross_amount ?? 0).toFixed(2)})`,
+      description: lang === 'ar' ? `${subjectName} (الإجمالي ${Number(ledger?.gross_amount ?? 0).toFixed(2)})` : `${subjectName} (gross ${Number(ledger?.gross_amount ?? 0).toFixed(2)})`,
       amount: Number(e.amount_settled),
     };
   });
@@ -133,12 +134,13 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
     receiptType: 'teacher_payout',
+    lang,
     receiptId: p.id,
     transactionCode: p.provider_reference ?? p.internal_reference,
     issuedAt: p.executed_at ?? p.created_at,
     currency: p.currency,
     payer: {
-      name: 'AttenDo (Platform)',
+      name: lang === 'ar' ? 'AttenDo (المنصة)' : 'AttenDo (Platform)',
       email: 'payouts@attendo.local',
       id: 'platform',
     },
@@ -148,12 +150,12 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       id: p.teacher_id,
     },
     lineItems: lineItems.length > 0 ? lineItems : [
-      { description: `Payout via ${p.payout_method_display_label} (${p.payout_method_masked})`, amount: Number(p.amount) },
+      { description: lang === 'ar' ? `تحويل عبر ${p.payout_method_display_label} (${p.payout_method_masked})` : `Payout via ${p.payout_method_display_label} (${p.payout_method_masked})`, amount: Number(p.amount) },
     ],
     grossAmount: Number(p.amount),
     platformShare: 0, // Platform's share was already deducted before the payout
     teacherShare: Number(p.amount),
-    notes: `Method: ${p.payout_method_display_label} (${p.payout_method_masked}) • Initiated: ${p.initiated_at}`,
+    notes: lang === 'ar' ? `الطريقة: ${p.payout_method_display_label} (${p.payout_method_masked})` : `Method: ${p.payout_method_display_label} (${p.payout_method_masked}) • Initiated: ${p.initiated_at}`,
   });
 
   // 7. Return as PDF

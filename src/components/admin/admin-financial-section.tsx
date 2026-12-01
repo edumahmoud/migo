@@ -191,7 +191,7 @@ interface AdminFinancialSectionProps {
 }
 
 export default function AdminFinancialSection({ profile: _profile }: AdminFinancialSectionProps) {
-  const { t, direction } = useTranslations();
+  const { t, direction, locale } = useTranslations();
   const isRTL = direction === 'rtl';
 
   // ─── Filter state ───
@@ -1155,7 +1155,7 @@ export default function AdminFinancialSection({ profile: _profile }: AdminFinanc
                               </Button>
                               {/* G5 — download PDF receipt */}
                               <a
-                                href={`/api/admin/financial-ledger/${row.id}/receipt`}
+                                href={`/api/admin/financial-ledger/${row.id}/receipt?lang=${locale === 'en' ? 'en' : 'ar'}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 hover:bg-sky-50 rounded-md"
