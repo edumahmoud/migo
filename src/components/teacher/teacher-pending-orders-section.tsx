@@ -424,9 +424,12 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                               <Clock className="h-2.5 w-2.5 me-0.5" />
                               {t('pendingOrders.paymentStartedBadge')}
                             </Badge>
-                            <span className="text-[9px] text-muted-foreground font-mono" dir="ltr" title={ref || ''}>
-                              {refLabel}: {ref && ref.length > 18 ? ref.slice(0, 18) + '…' : ref}
-                            </span>
+                            {/* The order's own Paymob number is already shown (blue) below, so only show the session reference here. */}
+                            {!hasOwnRef && (
+                              <span className="text-[9px] text-muted-foreground font-mono" dir="ltr" title={ref || ''}>
+                                {refLabel}: {ref && ref.length > 18 ? ref.slice(0, 18) + '…' : ref}
+                              </span>
+                            )}
                             <span className="text-[9px] text-muted-foreground">{timestamp}</span>
                           </div>
                         );
