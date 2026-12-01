@@ -24,7 +24,9 @@
  * Noto Sans Arabic TTF (not bundled here to keep the package small).
  */
 
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
+import { NOTO_ARABIC_BOLD_B64, NOTO_ARABIC_REGULAR_B64 } from './fonts/noto-arabic';
 
 // ─── Color palette ───
 const COLOR_PRIMARY = rgb(0.13, 0.40, 0.96);    // sky-600
@@ -38,11 +40,20 @@ export interface ReceiptLineItem {
   amount: number;
 }
 
+export interface ReceiptLogo {
+  bytes: Uint8Array;
+  kind: 'png' | 'jpg';
+}
+
 export interface ReceiptData {
+  /** Institution logo (institution_settings.logo_url at the time the receipt is issued). Optional. */
+  logo?: ReceiptLogo | null;
   // ── Receipt metadata ──
   receiptType: 'student_payment' | 'teacher_payout' | 'admin_transaction';
   receiptId: string;          // Internal UUID or short code
   transactionCode: string;     // Paymob transaction id (only when a payment was made) or a TX-YYYYMMDD-XXXX settlement code; '-' when none
+  status?: 'paid' | 'settled'; // shown in the header block
+  lang?: ReceiptLang;          // 'ar' (default app language) or 'en'
   orderId?: string;            // Paymob order id (exists even when the payment failed)
   issuedAt: string;           // ISO timestamp
   currency: string;            // 'EGP'
@@ -63,182 +74,258 @@ export interface ReceiptData {
   notes?: string;
 }
 
-const TYPE_TITLE_AR: Record<ReceiptData['receiptType'], string> = {
-  student_payment: 'Payment Receipt — Student',
-  teacher_payout: 'Payout Receipt — Teacher',
-  admin_transaction: 'Transaction Receipt — Admin',
+export type ReceiptLang = 'ar' | 'en';
+
+/** Receipt language from `?lang=ar|en` (the account's current UI language). Defaults to the app default, Arabic. */
+export function parseReceiptLang(url: string): ReceiptLang {
+  try {
+    return new URL(url).searchParams.get('lang') === 'en' ? 'en' : 'ar';
+  } catch {
+    return 'ar';
+  }
+}
+
+const LABELS: Record<ReceiptLang, Record<string, string>> = {
+  en: {
+    student_payment: 'Payment Receipt — Student',
+    teacher_payout: 'Payout Receipt — Teacher',
+    admin_transaction: 'Transaction Receipt — Admin',
+    date: 'Date', txId: 'Transaction ID', orderId: 'Order ID', status: 'Status',
+    paid: 'Paid', settled: 'Paid (settled)',
+    payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
+    gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
+    footer1: 'This receipt was generated automatically by AttenDo.',
+    footer2: 'For questions, contact support@attendo.local',
+  },
+  ar: {
+    student_payment: 'إيصال دفع - الطالب',
+    teacher_payout: 'إيصال تسوية - المعلم',
+    admin_transaction: 'إيصال معاملة - الإدارة',
+    date: 'التاريخ', txId: 'رقم العملية', orderId: 'رقم الطلب', status: 'الحالة',
+    paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
+    payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
+    gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
+    footer1: 'تم إنشاء هذا الإيصال تلقائياً بواسطة AttenDo.',
+    footer2: 'للاستفسار تواصل معنا على support@attendo.local',
+  },
 };
+
+// ── Minimal bidi: split a string into Arabic and Latin runs ──
+const isArabicChar = (c: string) => /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(c);
+const isLatinChar = (c: string) => /[A-Za-z0-9]/.test(c);
+const MIRROR: Record<string, string> = { '(': ')', ')': '(' };
+
+interface Run { text: string; arabic: boolean }
+
+function splitRuns(text: string, baseRtl: boolean): Run[] {
+  const chars = Array.from(text);
+  const cls = chars.map((c) => (isArabicChar(c) ? 'A' : isLatinChar(c) ? 'L' : 'N'));
+  for (let i = 0; i < chars.length; i++) {
+    if (cls[i] !== 'N') continue;
+    let j = i;
+    while (j < chars.length && cls[j] === 'N') j++;
+    const prev = i > 0 ? cls[i - 1] : null;
+    const next = j < chars.length ? cls[j] : null;
+    const fill = prev && next && prev === next ? prev : baseRtl ? 'A' : 'L';
+    for (let k = i; k < j; k++) cls[k] = fill;
+    i = j - 1;
+  }
+  const runs: Run[] = [];
+  chars.forEach((c, i) => {
+    const arabic = cls[i] === 'A';
+    const last = runs[runs.length - 1];
+    if (last && last.arabic === arabic) last.text += c;
+    else runs.push({ text: c, arabic });
+  });
+  return runs;
+}
 
 /**
  * Build a PDF receipt. Returns a Uint8Array of the PDF bytes.
- *
- * NOTE on Arabic shaping: pdf-lib's StandardFonts (Helvetica) do not
- * shape Arabic glyphs correctly — Arabic characters will appear as
- * disconnected left-to-right letters. For production-grade Arabic
- * receipts, embed a Noto Sans Arabic TTF via pdf-lib's `embedFont`.
- * For now, this implementation uses English labels + Latin digits
- * so the receipt is readable in any language and serves the audit
- * purpose. Swap labels to Arabic when a Noto font is embedded.
+ * `data.lang` ('ar' | 'en') picks labels, direction and alignment. Arabic text uses an embedded
+ * Noto Sans Arabic (shaped by fontkit); Latin text and numbers stay left-to-right inside Arabic lines.
  */
 export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`Attendo Receipt ${data.receiptId.slice(0, 18)}`);
-  pdfDoc.setAuthor('Attendo LMS');
-  pdfDoc.setSubject(TYPE_TITLE_AR[data.receiptType]);
-  pdfDoc.setKeywords(['attendo', 'receipt', data.receiptType]);
-  pdfDoc.setProducer('Attendo PDF Generator');
-  pdfDoc.setCreator('Attendo LMS');
+  const lang: ReceiptLang = data.lang === 'en' ? 'en' : 'ar';
+  const rtl = lang === 'ar';
+  const T = LABELS[lang];
 
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
+  pdfDoc.setTitle(`AttenDo Receipt ${data.receiptId.slice(0, 18)}`);
+  pdfDoc.setAuthor('AttenDo');
+  pdfDoc.setSubject(LABELS.en[data.receiptType]);
+  pdfDoc.setKeywords(['attendo', 'receipt', data.receiptType]);
+  pdfDoc.setProducer('AttenDo PDF Generator');
+  pdfDoc.setCreator('AttenDo');
+
+  const helv = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const helvBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const latinOk = new Set(helv.getCharacterSet());
+  const arabicFonts: { regular?: PDFFont; bold?: PDFFont } = {};
+  const getArabic = async (bold: boolean): Promise<PDFFont> => {
+    const key = bold ? 'bold' : 'regular';
+    if (!arabicFonts[key]) {
+      arabicFonts[key] = await pdfDoc.embedFont(
+        Buffer.from(bold ? NOTO_ARABIC_BOLD_B64 : NOTO_ARABIC_REGULAR_B64, 'base64'),
+        { subset: true },
+      );
+    }
+    return arabicFonts[key]!;
+  };
+  // In Arabic receipts everything (Latin too) uses Noto so the lines look uniform; in English
+  // receipts Helvetica is kept and Noto is only used for Arabic runs (e.g. Arabic course names).
+  type Style = { size: number; bold?: boolean; color: ReturnType<typeof rgb> };
+  const prepared = async (text: string, bold: boolean) => {
+    const raw = (text ?? '').replace(/\s+/g, ' ').trim();
+    const baseText = raw.length > 0 ? raw : '-';
+    const runs = splitRuns(baseText, rtl);
+    const out: Array<{ text: string; font: PDFFont }> = [];
+    for (const r of runs) {
+      if (r.arabic) {
+        const f = await getArabic(bold);
+        const chars = Array.from(r.text);
+        const text = chars.map((c) => MIRROR[c] ?? c).join("");
+        out.push({ text, font: f });
+      } else if (rtl) {
+        out.push({ text: r.text, font: await getArabic(bold) });
+      } else {
+        const t = Array.from(r.text).filter((c) => latinOk.has(c.codePointAt(0)!) || c === ' ').join('');
+        if (t) out.push({ text: t, font: bold ? helvBold : helv });
+      }
+    }
+    if (out.length === 0) out.push({ text: '-', font: bold ? helvBold : helv });
+    return rtl ? out.reverse() : out;
+  };
 
   let page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
-  // Helvetica (WinAnsi) cannot encode Arabic. drawText throws on any such char, which made every
-  // receipt with an Arabic name or course title fail. Keep only encodable chars.
-  const supported = new Set(font.getCharacterSet());
-  const safe = (v: string): string => {
-    const out = Array.from(v ?? '').filter((c) => supported.has(c.codePointAt(0)!) || c === ' ').join('').replace(/\s{2,}/g, ' ').trim();
-    return out.length > 0 ? out : '-';
-  };
   const { width, height } = page.getSize();
   const margin = 50;
+
+  /**
+   * Draws text anchored at x. side 'start' = the reading-start edge (left for English, right for
+   * Arabic); 'end' = the opposite edge. Returns nothing; y is the baseline.
+   */
+  const draw = async (text: string, anchorX: number, y: number, st: Style, side: 'start' | 'end' = 'start') => {
+    const parts = await prepared(text, !!st.bold);
+    const total = parts.reduce((w, p) => w + p.font.widthOfTextAtSize(p.text, st.size), 0);
+    const alignLeft = (side === 'start') !== rtl;
+    let cx = alignLeft ? anchorX : anchorX - total;
+    for (const p of parts) {
+      page.drawText(p.text, { x: cx, y, size: st.size, font: p.font, color: st.color });
+      cx += p.font.widthOfTextAtSize(p.text, st.size);
+    }
+  };
+  // Logical offset from the start edge -> absolute x for 'start' anchoring.
+  const sx = (offset: number) => (rtl ? width - margin - offset : margin + offset);
+  const ex = rtl ? margin : width - margin; // end edge
 
   let y = height - margin;
 
   // ── Header band ──
-  page.drawRectangle({
-    x: 0, y: height - 80, width, height: 80,
-    color: COLOR_PRIMARY,
-  });
-  page.drawText('Attendo LMS', {
-    x: margin, y: height - 40,
-    size: 22, font: fontBold, color: rgb(1, 1, 1),
-  });
-  page.drawText('Educational Platform', {
-    x: margin, y: height - 58,
-    size: 10, font, color: rgb(0.85, 0.85, 0.85),
-  });
+  page.drawRectangle({ x: 0, y: height - 80, width, height: 80, color: COLOR_PRIMARY });
+  let brandOffset = 0;
+  if (data.logo) {
+    try {
+      const img = data.logo.kind === 'png' ? await pdfDoc.embedPng(data.logo.bytes) : await pdfDoc.embedJpg(data.logo.bytes);
+      const box = 52;
+      const scale = Math.min(box / img.width, box / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      const bx = rtl ? width - margin - box : margin;
+      page.drawRectangle({ x: bx, y: height - 66, width: box, height: box, color: rgb(1, 1, 1) });
+      page.drawImage(img, { x: bx + (box - w) / 2, y: height - 66 + (box - h) / 2, width: w, height: h });
+      brandOffset = box + 14;
+    } catch {
+      // unreadable logo: fall back to text-only header
+    }
+  }
+  await draw('AttenDo', sx(brandOffset), height - 46, { size: 24, bold: true, color: rgb(1, 1, 1) }, 'start');
 
   y = height - 120;
 
   // ── Receipt title ──
-  const typeTitle = TYPE_TITLE_AR[data.receiptType];
-  page.drawText(typeTitle, {
-    x: margin, y,
-    size: 18, font: fontBold, color: COLOR_PRIMARY,
-  });
+  await draw(T[data.receiptType], sx(0), y, { size: 18, bold: true, color: COLOR_PRIMARY });
   y -= 28;
 
   // ── Receipt metadata ──
-  const drawMeta = (label: string, value: string, x: number) => {
-    page.drawText(label, { x, y, size: 8, font, color: COLOR_MUTED });
-    page.drawText(safe(value), { x, y: y - 12, size: 10, font: fontBold, color: COLOR_TEXT });
+  const drawMeta = async (label: string, value: string, offset: number) => {
+    await draw(label, sx(offset), y, { size: 8, color: COLOR_MUTED });
+    await draw(value, sx(offset), y - 12, { size: 10, bold: true, color: COLOR_TEXT });
   };
 
   y -= 8;
-  drawMeta('Receipt ID', data.receiptId.slice(0, 18), margin);
-  drawMeta('Date', new Date(data.issuedAt).toLocaleString('en-GB'), margin + 180);
-  drawMeta('Transaction ID', data.transactionCode, margin + 360);
-  if (data.orderId) {
+  await drawMeta(T.date, new Date(data.issuedAt).toLocaleString('en-GB'), 0);
+  await drawMeta(T.txId, data.transactionCode, 180);
+  if (data.orderId) await drawMeta(T.orderId, data.orderId, 360);
+  if (data.status) {
     y -= 30;
-    drawMeta('Order ID', data.orderId, margin);
+    await drawMeta(T.status, T[data.status] ?? data.status, 0);
   }
   y -= 30;
 
   // ── Parties ──
-  page.drawLine({
-    start: { x: margin, y }, end: { x: width - margin, y },
-    thickness: 0.5, color: COLOR_BORDER,
-  });
+  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
   y -= 18;
 
-  page.drawText('Payer', { x: margin, y, size: 8, font, color: COLOR_MUTED });
-  page.drawText(safe(data.payer.name), { x: margin, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
-  if (data.payer.email) {
-    page.drawText(safe(data.payer.email), { x: margin, y: y - 26, size: 9, font, color: COLOR_MUTED });
-  }
-
-  page.drawText('Payee', { x: width / 2, y, size: 8, font, color: COLOR_MUTED });
-  page.drawText(safe(data.payee.name), { x: width / 2, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
-  if (data.payee.email) {
-    page.drawText(safe(data.payee.email), { x: width / 2, y: y - 26, size: 9, font, color: COLOR_MUTED });
+  const half = (width - 2 * margin) / 2;
+  for (const [i, who, label] of [[0, data.payer, T.payer], [half, data.payee, T.payee]] as const) {
+    await draw(label, sx(i), y, { size: 8, color: COLOR_MUTED });
+    await draw(who.name, sx(i), y - 12, { size: 11, bold: true, color: COLOR_TEXT });
+    if (who.email) await draw(who.email, sx(i), y - 26, { size: 9, color: COLOR_MUTED });
   }
   y -= 50;
 
   // ── Line items table ──
-  page.drawLine({
-    start: { x: margin, y }, end: { x: width - margin, y },
-    thickness: 0.5, color: COLOR_BORDER,
-  });
+  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
   y -= 20;
 
-  // Table header
-  page.drawText('Description', { x: margin, y, size: 9, font: fontBold, color: COLOR_MUTED });
-  page.drawText(`Amount (${data.currency})`, { x: width - margin - 110, y, size: 9, font: fontBold, color: COLOR_MUTED });
+  await draw(T.description, sx(0), y, { size: 9, bold: true, color: COLOR_MUTED });
+  await draw(`${T.amount} (${data.currency})`, ex, y, { size: 9, bold: true, color: COLOR_MUTED }, 'end');
   y -= 18;
 
-  // Table rows
   for (const item of data.lineItems) {
     if (y < 200) {
-      // Simple overflow protection — add a new page (no header on continuation)
       page = pdfDoc.addPage([595.28, 841.89]);
       y = 841.89 - margin;
     }
-    const rawDesc = safe(item.description);
-    const desc = rawDesc.length > 60 ? rawDesc.slice(0, 57) + '...' : rawDesc;
-    page.drawText(desc, { x: margin, y, size: 10, font, color: COLOR_TEXT });
-
-    const amountStr = item.amount.toFixed(2);
-    const amountWidth = font.widthOfTextAtSize(amountStr, 10);
-    page.drawText(amountStr, { x: width - margin - amountWidth, y, size: 10, font: fontBold, color: COLOR_TEXT });
-
+    const rawDesc = (item.description ?? '').trim();
+    const desc = rawDesc.length > 70 ? rawDesc.slice(0, 67) + '...' : rawDesc;
+    await draw(desc, sx(0), y, { size: 10, color: COLOR_TEXT });
+    await draw(item.amount.toFixed(2), ex, y, { size: 10, bold: true, color: COLOR_TEXT }, 'end');
     y -= 18;
   }
 
   y -= 10;
-  page.drawLine({
-    start: { x: margin, y }, end: { x: width - margin, y },
-    thickness: 0.5, color: COLOR_BORDER,
-  });
+  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
   y -= 22;
 
   // ── Totals ──
-  const drawTotal = (label: string, value: number, color: ReturnType<typeof rgb>, bold: boolean = false) => {
-    page.drawText(label, { x: margin, y, size: 11, font: bold ? fontBold : font, color: COLOR_TEXT });
-    const valStr = `${value.toFixed(2)} ${data.currency}`;
-    const valWidth = (bold ? fontBold : font).widthOfTextAtSize(valStr, 11);
-    page.drawText(valStr, { x: width - margin - valWidth, y, size: 11, font: bold ? fontBold : font, color });
+  const drawTotal = async (label: string, value: number, color: ReturnType<typeof rgb>, bold = false) => {
+    await draw(label, sx(0), y, { size: 11, bold, color: COLOR_TEXT });
+    await draw(`${value.toFixed(2)} ${data.currency}`, ex, y, { size: 11, bold, color }, 'end');
     y -= 22;
   };
 
-  drawTotal('Gross amount', data.grossAmount, COLOR_TEXT);
-  drawTotal('Platform share', data.platformShare, COLOR_PRIMARY);
-  drawTotal('Teacher share', data.teacherShare, COLOR_SECONDARY, true);
+  await drawTotal(T.gross, data.grossAmount, COLOR_TEXT);
+  await drawTotal(T.platform, data.platformShare, COLOR_PRIMARY);
+  await drawTotal(T.teacher, data.teacherShare, COLOR_SECONDARY, true);
 
   y -= 12;
-  page.drawLine({
-    start: { x: margin, y }, end: { x: width - margin, y },
-    thickness: 1, color: COLOR_SECONDARY,
-  });
+  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 1, color: COLOR_SECONDARY });
 
   // ── Notes (optional) ──
   if (data.notes) {
     y -= 30;
-    page.drawText('Notes:', { x: margin, y, size: 9, font: fontBold, color: COLOR_MUTED });
+    await draw(T.notes, sx(0), y, { size: 9, bold: true, color: COLOR_MUTED });
     y -= 14;
-    const rawNote = safe(data.notes);
-    const noteText = rawNote.length > 200 ? rawNote.slice(0, 197) + '...' : rawNote;
-    page.drawText(noteText, { x: margin, y, size: 9, font, color: COLOR_MUTED });
+    const noteText = data.notes.length > 200 ? data.notes.slice(0, 197) + '...' : data.notes;
+    await draw(noteText, sx(0), y, { size: 9, color: COLOR_MUTED });
   }
 
   // ── Footer ──
-  const footerY = 40;
-  page.drawText('This receipt was generated automatically by Attendo LMS.', {
-    x: margin, y: footerY, size: 8, font, color: COLOR_MUTED,
-  });
-  page.drawText('For questions, contact support@attendo.local', {
-    x: margin, y: footerY - 12, size: 8, font, color: COLOR_MUTED,
-  });
+  await draw(T.footer1, sx(0), 40, { size: 8, color: COLOR_MUTED });
+  await draw(T.footer2, sx(0), 28, { size: 8, color: COLOR_MUTED });
 
   return pdfDoc.save();
 }
@@ -250,4 +337,25 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
  */
 export function formatAmountForPdf(amount: number, currency: string): string {
   return `${amount.toFixed(2)} ${currency}`;
+}
+
+/**
+ * Loads the institution logo at issue time. Returns null when none is set or
+ * the format cannot be embedded (pdf-lib supports PNG and JPEG only).
+ */
+export async function loadInstitutionLogo(
+  logoUrl: string | null | undefined,
+): Promise<ReceiptLogo | null> {
+  if (!logoUrl || !/^https:\/\//i.test(logoUrl)) return null;
+  try {
+    const res = await fetch(logoUrl, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length === 0 || buf.length > 2_000_000) return null;
+    if (buf[0] === 0x89 && buf[1] === 0x50) return { bytes: buf, kind: 'png' };
+    if (buf[0] === 0xff && buf[1] === 0xd8) return { bytes: buf, kind: 'jpg' };
+    return null;
+  } catch {
+    return null;
+  }
 }

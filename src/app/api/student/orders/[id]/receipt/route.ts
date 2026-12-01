@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
-import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
+import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -29,6 +30,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   if (!auth.success) return authErrorResponse(auth);
 
   const { id: orderId } = await ctx.params;
+  const lang = parseReceiptLang(request.url);
   const callerId = auth.user.id;
   // authenticateRequest doesn't preload the role; fetch it from DB.
   const callerRole = await getUserRole(callerId);
@@ -142,11 +144,17 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const platform = l ? Number(l.platform_share) : 0;
   const teacherShare = l ? Number(l.teacher_share) : Number(o.amount);
   const subscriptionTotal = l?.subscription_total ? Number(l.subscription_total) : Number(o.base_amount ?? o.amount);
-  const feesBreakdown = l?.fees_breakdown ?? [];
+  // Paymob gateway fees are not charged to the student, so never list them on the student receipt.
+  const feesBreakdown = (l?.fees_breakdown ?? []).filter(
+    (f) => !/paymob|gateway/i.test(`${f.code} ${f.name_en} ${f.name_ar}`) && !/بيموب|بوابة/.test(f.name_ar ?? ''),
+  );
 
   // 4. Build the PDF
   const pdfBytes = await buildReceiptPdf({
+    logo: await getReceiptLogo(),
     receiptType: 'student_payment',
+    lang,
+    status: o.status === 'settled' ? 'settled' : 'paid',
     receiptId: o.id,
     // Transaction ID = real Paymob transaction (ledger provider_payment_id "<txId>:<orderId>");
     // never fall back to the order id, which exists even when payment failed.
@@ -167,21 +175,21 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     lineItems: [
       // v88 — show subscription base as the first line
       {
-        description: `${subject?.name ?? 'Subject'} — subscription (1 month)`,
+        description: lang === 'ar' ? `${subject?.name ?? 'المقرر'} - اشتراك (شهر)` : `${subject?.name ?? 'Subject'} — subscription (1 month)`,
         amount: subscriptionTotal,
       },
       // v88 — show each fee as a separate line
       ...feesBreakdown.map((fee) => ({
-        description: `${fee.name_ar} (${fee.fee_kind === 'percentage' ? `${fee.value}% of ${Number(fee.base_amount).toFixed(2)}` : `${fee.value} EGP flat`})`,
+        description: lang === 'ar'
+          ? `${fee.name_ar || fee.name_en} (${fee.fee_kind === 'percentage' ? `${fee.value}% من ${Number(fee.base_amount).toFixed(2)}` : `${fee.value} جنيه ثابت`})`
+          : `${fee.name_en || fee.name_ar} (${fee.fee_kind === 'percentage' ? `${fee.value}% of ${Number(fee.base_amount).toFixed(2)}` : `${fee.value} EGP flat`})`,
         amount: Number(fee.calculated_amount),
       })),
     ],
     grossAmount: gross,
     platformShare: platform,
     teacherShare,
-    notes: l
-      ? `Commission rate: ${Number(l.commission_rate)}% • Ledger ID: ${l.id.slice(0, 8)}…`
-      : `Note: financial_ledger row not yet linked (order paid before v85 fix). Showing gross only.`,
+    notes: undefined,
   });
 
   // 5. Return as PDF
