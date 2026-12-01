@@ -100,10 +100,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   // 3. Fetch teacher display name
   const { data: teacherRow } = await supabaseServer
     .from('users')
-    .select('name, email')
+    .select('name, teacher_code')
     .eq('id', p.teacher_id)
     .maybeSingle();
-  const teacher = teacherRow as { name: string | null; email: string | null } | null;
+  const teacher = teacherRow as { name: string | null; teacher_code: string | null } | null;
 
   // 4. Fetch subject names for each linked entry (batch)
   const subjectIds = (linkedEntries ?? [])
@@ -113,10 +113,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   if (subjectIds.length > 0) {
     const { data: subjects } = await supabaseServer
       .from('subjects')
-      .select('id, name')
+      .select('id, name, join_code')
       .in('id', subjectIds);
-    for (const s of (subjects ?? []) as Array<{ id: string; name: string }>) {
-      subjectMap.set(s.id, s.name);
+    for (const s of (subjects ?? []) as Array<{ id: string; name: string; join_code: string | null }>) {
+      subjectMap.set(s.id, `${s.name}${s.join_code?.trim() ? ` (${s.join_code.trim()})` : ''}`);
     }
   }
 
@@ -146,7 +146,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     payee: {
       name: teacher?.name ?? 'Teacher',
-      email: teacher?.email ?? undefined,
+      email: teacher?.teacher_code ?? undefined, // teacher code replaces the email line
       id: p.teacher_id,
     },
     lineItems: lineItems.length > 0 ? lineItems : [

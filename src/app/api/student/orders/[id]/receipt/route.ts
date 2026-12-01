@@ -94,24 +94,25 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   // 3. Fetch subject + teacher + student display names
   const { data: subjectRow } = await supabaseServer
     .from('subjects')
-    .select('name, teacher_id')
+    .select('name, teacher_id, join_code')
     .eq('id', o.subject_id)
     .maybeSingle();
-  const subject = subjectRow as { name: string; teacher_id: string } | null;
+  const subject = subjectRow as { name: string; teacher_id: string; join_code: string | null } | null;
+  const courseCode = subject?.join_code?.trim() ? ` (${subject.join_code.trim()})` : '';
 
   const teacherId = ledger && (ledger as Record<string, unknown>).teacher_id
     ? String((ledger as Record<string, unknown>).teacher_id)
     : subject?.teacher_id;
 
   const userIds = [o.student_id, teacherId].filter(Boolean) as string[];
-  const userMap = new Map<string, { name: string | null; email: string | null; phone?: string | null }>();
+  const userMap = new Map<string, { name: string | null; email: string | null; phone?: string | null; teacher_code?: string | null }>();
   if (userIds.length > 0) {
     const { data: users } = await supabaseServer
       .from('users')
-      .select('id, name, email, phone')
+      .select('id, name, email, phone, teacher_code')
       .in('id', userIds);
-    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null; phone: string | null }>) {
-      userMap.set(u.id, { name: u.name, email: u.email, phone: u.phone });
+    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null; phone: string | null; teacher_code: string | null }>) {
+      userMap.set(u.id, { name: u.name, email: u.email, phone: u.phone, teacher_code: u.teacher_code });
     }
   }
 
@@ -149,6 +150,11 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     (f) => !/paymob|gateway/i.test(`${f.code} ${f.name_en} ${f.name_ar}`) && !/بيموب|بوابة/.test(f.name_ar ?? ''),
   );
 
+  // Transaction number: the real Paymob transaction id when there is one; manual/forced payments
+  // (no gateway) fall back to their ledger reference so a paid receipt never shows '-'.
+  const rawPay = (l?.provider_payment_id ?? '').trim();
+  const txCode = /^[0-9]{5,}$/.test(rawPay.split(':')[0]) ? rawPay.split(':')[0] : (rawPay || o.provider_order_ref || '-');
+
   // 4. Build the PDF
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
@@ -157,10 +163,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     lang,
     status: o.status === 'settled' ? 'settled' : 'paid',
     receiptId: o.id,
+    // (see txCode above)
     // Transaction ID = real Paymob transaction (ledger provider_payment_id "<txId>:<orderId>");
     // never fall back to the order id, which exists even when payment failed.
-    transactionCode: (/^[0-9]{5,}$/.test((l?.provider_payment_id ?? '').split(':')[0]) ? (l!.provider_payment_id as string).split(':')[0] : '-'),
-    orderId: o.provider_order_ref && !/^(order_|free_|manual_|force_|backfill_|verify_|gateway_)/.test(o.provider_order_ref) ? o.provider_order_ref : undefined,
+    transactionCode: txCode,
     issuedAt: l?.created_at ?? o.paid_at ?? o.created_at,
     currency: o.currency,
     payer: {
@@ -171,13 +177,14 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     payee: {
       name: teacher.name ?? 'Teacher',
-      email: teacher.email ?? undefined,
+      // The teacher's code replaces the email line on the receipt.
+      email: ('teacher_code' in teacher ? teacher.teacher_code : null) ?? undefined,
       id: teacherId,
     },
     lineItems: [
       // v88 — show subscription base as the first line
       {
-        description: lang === 'ar' ? `${subject?.name ?? 'المقرر'} - اشتراك (شهر)` : `${subject?.name ?? 'Subject'} — subscription (1 month)`,
+        description: lang === 'ar' ? `${subject?.name ?? 'المقرر'}${courseCode} - اشتراك (شهر)` : `${subject?.name ?? 'Subject'}${courseCode} — subscription (1 month)`,
         amount: subscriptionTotal,
       },
       // v88 — show each fee as a separate line
