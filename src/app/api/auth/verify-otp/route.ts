@@ -138,10 +138,13 @@ export async function POST(request: NextRequest) {
   }
 
   // 6. Increment attempts (race-condition prevention)
-  await supabaseServer
-    .from('otp_codes')
-    .update({ attempts: s.attempts + 1, updated_at: new Date().toISOString() })
-    .eq('id', s.id);
+  const { data: claimedAttempt } = await supabaseServer.rpc('claim_otp_attempt', { p_id: s.id });
+  if (claimedAttempt === null || claimedAttempt === undefined) {
+    return NextResponse.json(
+      { success: false, error: 'تجاوزت الحد الأقصى من المحاولات. اطلب كوداً جديداً.' },
+      { status: 429 }
+    );
+  }
 
   // 7. Verify OTP hash (constant-time)
   if (!s.code_hash || !s.code_salt) {

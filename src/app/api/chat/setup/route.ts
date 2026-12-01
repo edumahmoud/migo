@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -290,6 +291,10 @@ export async function GET(request: NextRequest) {
  * POST: Check and ensure group conversations exist for all subjects
  */
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'chat-setup' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
   let tablesExist = false;

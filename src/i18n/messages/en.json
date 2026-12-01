@@ -7033,5 +7033,24 @@
     "terms": "Terms of Use",
     "refund": "Refund Policy",
     "privacy": "Privacy Policy"
+  },
+  "supportCenter": {
+    "title": "Support & my data",
+    "desc": "Send a problem or question to the platform admins, or download a copy of your data.",
+    "category": "Request type",
+    "catQuestion": "Question",
+    "catBug": "App problem",
+    "catPayment": "Payment problem",
+    "catAccount": "Account problem",
+    "message": "Your message",
+    "placeholder": "Explain clearly (at least 10 characters)",
+    "send": "Send to support",
+    "sent": "Your message reached the admins. We will follow up soon.",
+    "failed": "Could not send the message",
+    "tooShort": "Message is too short",
+    "export": "Download my data",
+    "exporting": "Preparing...",
+    "exportFailed": "Could not download the data",
+    "exportHint": "A JSON file with your account data."
   }
 }

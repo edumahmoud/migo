@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
       const { data: users, error: usersError } = await supabaseServer
         .from('users')
         .select('id, email, name, username, role, teacher_code, avatar_url, gender, title_id, created_at, updated_at, locale, student_code, account_status, phone, phone_verified, auto_payout_enabled, commission_rate, registration_code')
+        .neq('role', 'student') // students are served page by page by /api/admin/users-list
         .order('created_at', { ascending: false });
 
       if (usersError) {
@@ -30,15 +31,10 @@ export async function GET(request: NextRequest) {
           // Get all subjects with teacher_id (for teacher subject count + student enrichment)
           supabaseServer
             .from('subjects')
-            .select('id, teacher_id'),
-          // Get all subject-student enrollments (for accurate student/teacher counts)
-          // Filter to status='approved' — only count ACTIVE enrollments
-          // (not pending/blocked). This ensures the count reflects actual
-          // active subscriptions, not stale/pending ones.
-          supabaseServer
-            .from('subject_students')
-            .select('subject_id, student_id')
-            .eq('status', 'approved'),
+            .select('id, teacher_id')
+            .limit(20000),
+          // Distinct approved students per teacher, computed in the database (one row per teacher)
+          supabaseServer.rpc('admin_teacher_student_counts'),
           // Get all registration_agents (links agent user_id → teacher_id)
           // Used by admin/supervisor user detail panel to show:
           //   - For an agent: which teacher they belong to + teacher_code
@@ -60,28 +56,10 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        // ─── Build maps from subject_students ───
-        // teacherId → Set of unique studentIds
-        const teacherStudentsSetMap: Record<string, Set<string>> = {};
-        // studentId → Set of unique subjectIds
-        const studentSubjectsSetMap: Record<string, Set<string>> = {};
-        // studentId → Set of unique teacherIds
-        const studentTeachersSetMap: Record<string, Set<string>> = {};
-
-        if (subjectStudentsData.data) {
-          for (const row of subjectStudentsData.data) {
-            const teacherId = subjectTeacherMap[row.subject_id];
-            if (teacherId) {
-              if (!teacherStudentsSetMap[teacherId]) teacherStudentsSetMap[teacherId] = new Set();
-              teacherStudentsSetMap[teacherId].add(row.student_id);
-            }
-            if (!studentSubjectsSetMap[row.student_id]) studentSubjectsSetMap[row.student_id] = new Set();
-            studentSubjectsSetMap[row.student_id].add(row.subject_id);
-            if (teacherId) {
-              if (!studentTeachersSetMap[row.student_id]) studentTeachersSetMap[row.student_id] = new Set();
-              studentTeachersSetMap[row.student_id].add(teacherId);
-            }
-          }
+        // teacherId → distinct approved students (RPC)
+        const teacherStudentCount: Record<string, number> = {};
+        for (const row of (subjectStudentsData.data || []) as Array<{ teacher_id: string; student_count: number }>) {
+          teacherStudentCount[row.teacher_id] = Number(row.student_count) || 0;
         }
 
         // ─── Build agent-teacher maps from registration_agents ───
@@ -111,12 +89,8 @@ export async function GET(request: NextRequest) {
           const uid = u.id as string;
           if (u.role === 'teacher') {
             meta.subjectCount = teacherSubjectCountMap[uid] || 0;
-            meta.studentCount = teacherStudentsSetMap[uid]?.size || 0;
+            meta.studentCount = teacherStudentCount[uid] || 0;
             meta.agentCount = teacherAgentCountMap[uid] || 0;
-          }
-          if (u.role === 'student') {
-            meta.subjectCount = studentSubjectsSetMap[uid]?.size || 0;
-            meta.teacherCount = studentTeachersSetMap[uid]?.size || 0;
           }
           if (u.role === 'registration_agent') {
             meta.linkedTeacherId = agentTeacherIdMap[uid] || null;
@@ -126,6 +100,19 @@ export async function GET(request: NextRequest) {
         });
 
         results.users = enrichedUsers;
+
+        // Totals per role + 8 newest accounts + creation dates (for the growth chart), all cheap and bounded.
+        const roles = ['student', 'teacher', 'admin', 'superadmin', 'registration_agent'] as const;
+        const [roleCounts, recent, dates] = await Promise.all([
+          Promise.all(roles.map((r) => supabaseServer.from('users').select('id', { count: 'exact', head: true }).eq('role', r))),
+          supabaseServer.from('users').select('id, name, email, role, avatar_url, gender, title_id, created_at').order('created_at', { ascending: false }).limit(8),
+          supabaseServer.from('users').select('created_at').order('created_at', { ascending: false }).limit(20000),
+        ]);
+        const totals: Record<string, number> = { total: 0 };
+        roles.forEach((r, i) => { totals[r] = roleCounts[i].count ?? 0; totals.total += totals[r]; });
+        results.userTotals = totals;
+        results.recentUsers = recent.data || [];
+        results.userDates = (dates.data || []).map((d: { created_at: string }) => d.created_at);
       }
     }
 

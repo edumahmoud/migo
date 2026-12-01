@@ -228,6 +228,7 @@ export async function notifyUser(
 
     if (error) {
       console.error('[notify] DB insert failed:', error.message, error.details);
+      alertNotifyFailure('insert');
       return;
     }
 
@@ -245,6 +246,14 @@ export async function notifyUser(
   } catch (err) {
     console.error('[notify] notifyUser exception:', err);
   }
+}
+
+/** Owner alert for notification delivery failures (throttled 1/hour per kind; dynamic import avoids a cycle). */
+function alertNotifyFailure(kind: string): void {
+  if (process.env.NODE_ENV === 'test') return;
+  void import('@/lib/ops-alert')
+    .then((m) => m.raiseOpsAlert('notification', `notification:${kind}`, `فشل إرسال الإشعارات (${kind})`))
+    .catch(() => {});
 }
 
 /**
@@ -307,6 +316,7 @@ export async function notifyUsers(
         const { error: singleError } = await supabaseServer.from('notifications').insert(row);
         if (singleError) {
           console.error('[notify] Single insert also failed for user', row.user_id, ':', singleError.message);
+          alertNotifyFailure('bulk-insert');
         } else {
           // Individual insert succeeded — push for this user
           if (link && link.startsWith('announcement:')) pushToUser(row.user_id, title, message, link, type).catch(() => {});

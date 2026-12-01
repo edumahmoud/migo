@@ -84,6 +84,14 @@ export function logPaymentEvent(entry: Omit<PaymentLogEntry, 'timestamp'>): void
       break;
   }
 
+  // Failed payment operations alert the owner (throttled to 1 per issue per hour, never throws).
+  if (entry.level === 'error' && !entry.success && process.env.NODE_ENV !== 'test') {
+    const key = `payment:${entry.operation}:${entry.provider || 'na'}:${entry.errorCode || 'error'}`;
+    void import('@/lib/ops-alert')
+      .then((m) => m.raiseOpsAlert('payment', key, `${entry.operation} فشلت${entry.provider ? ` (${entry.provider})` : ''}${entry.errorCode ? ` - ${entry.errorCode}` : ''}`))
+      .catch(() => {});
+  }
+
   // Also emit the structured entry as a second console.info call
   // so log aggregators can parse it as JSON.
   // NOTE: fullEntry contains only the fields listed in PaymentLogEntry

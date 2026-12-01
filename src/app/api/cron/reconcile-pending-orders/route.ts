@@ -8,6 +8,7 @@ import '@/lib/payment/providers/fawry';
 import { resolveDefaultGateway } from '@/lib/payment/resolver';
 import { getOrderTransactions } from '@/lib/payment/providers/paymob/client';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { raiseOpsAlert } from '@/lib/ops-alert';
 
 /**
  * GET /api/cron/reconcile-pending-orders
@@ -329,6 +330,9 @@ export async function GET(request: NextRequest) {
     }
 
     console.info('[cron:reconcile-pending-orders] reconciliation complete', summary);
+    if (summary.errors > 0) {
+      await raiseOpsAlert('cron', 'cron:reconcile-pending-orders:errors', `مهمة مطابقة الطلبات: ${summary.errors} خطأ من ${summary.processed} طلب`);
+    }
 
     return NextResponse.json({
       success: true,
@@ -338,6 +342,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (err) {
     console.error('[cron:reconcile-pending-orders] unexpected error:', err);
+    await raiseOpsAlert('cron', 'cron:reconcile-pending-orders:crash', 'مهمة مطابقة الطلبات توقفت بخطأ غير متوقع');
     return NextResponse.json(
       { error: 'Internal server error', details: err instanceof Error ? err.message : String(err) },
       { status: 500 },

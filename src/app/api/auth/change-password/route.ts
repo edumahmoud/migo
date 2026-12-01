@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 
 /**
@@ -16,6 +17,10 @@ import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
  *   - newPassword: string (required, min 6 chars)
  */
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 10, windowMs: 60 * 60_000, scope: 'auth-change-password' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   try {
     // ── 1. Parse request body ──
     const body = await request.json();

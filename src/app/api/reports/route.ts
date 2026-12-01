@@ -23,14 +23,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!['comment', 'message', 'user', 'other'].includes(target_type)) {
+    if (!['comment', 'message', 'user', 'other', 'support'].includes(target_type)) {
       return NextResponse.json(
         { success: false, error: 'نوع هدف غير صالح' },
         { status: 400 }
       );
     }
 
-    const ALLOWED_REASONS = ['inappropriate', 'harassment', 'spam', 'misinformation', 'cheating', 'inappropriateContent', 'impersonation', 'other'];
+    const ALLOWED_REASONS = ['inappropriate', 'harassment', 'spam', 'misinformation', 'cheating', 'inappropriateContent', 'impersonation', 'other', 'support_question', 'support_bug', 'support_payment', 'support_account'];
     if (typeof reason !== 'string' || !ALLOWED_REASONS.includes(reason)) {
       return NextResponse.json({ success: false, error: 'سبب الإبلاغ غير صالح' }, { status: 400 });
     }
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     // The target must exist (except the generic "other" type) and cannot be the reporter themselves
     let targetOwnerId: string | null = null;
-    if (target_type !== 'other') {
+    if (target_type !== 'other' && target_type !== 'support') {
       if (!target_id || typeof target_id !== 'string') {
         return NextResponse.json({ success: false, error: 'الهدف مطلوب' }, { status: 400 });
       }
