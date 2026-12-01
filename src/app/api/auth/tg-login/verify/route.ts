@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { scryptSync, timingSafeEqual } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
+import { resolveTgLoginUser } from '@/lib/tg-login-identifier';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 
 /**
- * POST /api/auth/tg-login/verify  { email, code }
+ * POST /api/auth/tg-login/verify  { identifier, code }
  * Checks the Telegram login code (hashed, 5 minutes, 5 tries, one use). On success returns a one-time token the client
  * trades for a normal Supabase session, the same way fingerprint login does.
  */
@@ -13,11 +14,10 @@ export async function POST(request: NextRequest) {
   const ip = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'tg-login-verify-ip' });
   if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase().slice(0, 200) : '';
   const code = typeof body.code === 'string' ? body.code.trim() : '';
-  if (!email.includes('@') || !/^\d{6}$/.test(code)) return bad;
+  if (!/^\d{6}$/.test(code)) return bad;
 
-  const { data: user } = await supabaseServer.from('users').select('id, email').ilike('email', email).maybeSingle();
+  const user = await resolveTgLoginUser(body.identifier ?? body.email);
   if (!user) return bad;
   const { data: row } = await supabaseServer.from('otp_codes').select('id, code_hash, code_salt, expires_at, attempts, max_attempts')
     .eq('user_id', user.id).eq('purpose', 'login').eq('used', false).order('created_at', { ascending: false }).limit(1).maybeSingle();

@@ -34,7 +34,7 @@ export default function TelegramLogin({
     return () => clearTimeout(t);
   }, [wait]);
 
-  const validEmail = email.trim().includes('@') && email.trim().length > 4;
+  const validEmail = email.trim().length >= 3;
 
   const send = async () => {
     if (!validEmail || busy) return;
@@ -44,7 +44,7 @@ export default function TelegramLogin({
       const res = await fetch('/api/auth/tg-login/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ identifier: email.trim() }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || tr('تعذر الإرسال، حاول تاني', 'Could not send, try again')); return; }
@@ -67,7 +67,7 @@ export default function TelegramLogin({
       const res = await fetch('/api/auth/tg-login/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), code: c }),
+        body: JSON.stringify({ identifier: email.trim(), code: c }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.tokenHash) {
@@ -96,17 +96,17 @@ export default function TelegramLogin({
 
       {step === 0 ? (
         <div className="space-y-2">
-          <Label htmlFor="tg-email" className="text-xs sm:text-sm">{tr('الإيميل', 'Email')}</Label>
+          <Label htmlFor="tg-email" className="text-xs sm:text-sm">{tr('الإيميل أو كود المستخدم أو رقم الهاتف المسجل', 'Email, user code or registered phone number')}</Label>
           <Input
             id="tg-email"
-            type="email"
+            type="text"
             dir="ltr"
             autoFocus
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') void send(); }}
             disabled={busy}
-            maxLength={254}
+            maxLength={200}
             className="h-11"
           />
         </div>
@@ -173,7 +173,7 @@ export default function TelegramLogin({
               {wait > 0 ? tr(`إعادة الإرسال بعد ${wait} ثانية`, `Resend in ${wait}s`) : tr('إعادة إرسال الكود', 'Resend code')}
             </button>
             <button type="button" onClick={() => { setStep(0); setError(null); setCode(''); }} disabled={busy} className="text-muted-foreground">
-              {tr('تغيير الإيميل', 'Change email')}
+              {tr('تغيير البيانات', 'Change details')}
             </button>
           </div>
         </div>
