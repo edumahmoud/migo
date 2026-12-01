@@ -33,10 +33,10 @@ export default function OtpVerificationPage() {
 
   const [otpCode, setOtpCode] = useState('');
   const [verifying, setVerifying] = useState(false);
-  useClipboardCodeAutofill(status === 'otp_sent' && !verifying, (c) => setOtpCode(c));
   const [initiating, setInitiating] = useState(true);
   const [cooldown, setCooldown] = useState(0);
   const [status, setStatus] = useState<SessionStatus>('loading');
+  useClipboardCodeAutofill(status === 'otp_sent' && !verifying, (c) => setOtpCode(c));
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [botUsername, setBotUsername] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

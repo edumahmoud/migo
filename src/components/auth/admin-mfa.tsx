@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+import { readClipboardText, useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { useTranslations } from '@/i18n/use-translations';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
