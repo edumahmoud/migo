@@ -21,6 +21,7 @@
  *   - Only masked summaries (last4, card_brand, wallet_number) are shown
  */
 
+import { TeacherFixedFeeCell } from '@/components/admin/teacher-fixed-fee-cell';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -68,6 +69,8 @@ interface TeacherRow {
   total_pending: number;        // available for payout (in platform account)
   // v111: per-teacher platform commission percentage (null = use global rate).
   commission_rate: number | null;
+  // v207: fixed amount (EGP) deducted per payment on top of the percentage (null = global default).
+  commission_fixed_amount?: number | null;
 }
 
 interface Pagination {
@@ -819,6 +822,7 @@ export default function AdminTeachersSection() {
                       <th className="p-3 text-center font-medium">{t('subjects.subjects') || 'المقررات'}</th>
                       <th className="p-3 text-center font-medium">{t('admin.students') || 'الطلاب'}</th>
                       <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colCommission')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colFixedFee')}</th>
                       <th className="p-3 text-end font-medium text-emerald-600">{t('adminTeachers.colSettled')}</th>
                       <th className="p-3 text-end font-medium text-amber-600">{t('adminTeachers.colAvailable')}</th>
                       <th className="p-3 text-end font-medium">{t('adminTeachers.colTotal')}</th>
@@ -928,6 +932,14 @@ export default function AdminTeachersSection() {
                                 : `${Number(teacher.commission_rate).toFixed(2)}%`}
                             </button>
                           )}
+                        </td>
+                        <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                          <TeacherFixedFeeCell
+                            teacherId={teacher.id}
+                            teacherName={teacher.name}
+                            value={teacher.commission_fixed_amount}
+                            onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, commission_fixed_amount: v } : x))}
+                          />
                         </td>
                         <td className="p-3 text-end font-mono text-xs text-emerald-600">
                           {Number(teacher.total_settled ?? 0).toFixed(2)}
