@@ -269,16 +269,8 @@ export async function POST(request: NextRequest) {
         console.error('[ban-user] Failed to deactivate agents for banned teacher:', agentUpdateError.message);
       }
 
-      // Pause all subjects OWNED by this teacher
-      const { error: subjectUpdateError } = await supabaseServer
-        .from('subjects')
-        .update({ is_paused: true, updated_at: new Date().toISOString() })
-        .eq('teacher_id', userId)
-        .eq('is_paused', false);
-
-      if (subjectUpdateError) {
-        console.error('[ban-user] Failed to pause subjects for banned teacher:', subjectUpdateError.message);
-      }
+      // Courses are NOT paused when a teacher is banned: enrolled students keep their access
+      // (the students are not at fault). Only the teacher's agents are deactivated above.
 
       // Notify all students enrolled in this teacher's courses
       try {
@@ -297,7 +289,6 @@ export async function POST(request: NextRequest) {
               'system',
               'تم إيقاف المعلم',
               `تم إيقاف المعلم "${teacherName}" مؤقتاً من قِبل إدارة المنصة. ` +
-              `سيتم إيقاف جميع مقرراته حتى يتم رفع الإيقاف. ` +
               `للاستفسار، تواصل مع إدارة المنصة.`,
               undefined
             );

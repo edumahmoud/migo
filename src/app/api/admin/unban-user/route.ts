@@ -152,18 +152,8 @@ export async function POST(request: NextRequest) {
       if (agentReactivateError) {
         console.error('[unban-user] Failed to reactivate agents:', agentReactivateError.message);
       }
-
-      // Unpause ALL subjects owned by this teacher (not just is_paused=true
-      // ones — we force-set is_paused=false to override any manual pauses
-      // that may have been applied during the ban period)
-      const { error: subjectUnpauseError } = await supabaseServer
-        .from('subjects')
-        .update({ is_paused: false, updated_at: new Date().toISOString() })
-        .eq('teacher_id', teacherUserId);
-
-      if (subjectUnpauseError) {
-        console.error('[unban-user] Failed to unpause subjects:', subjectUnpauseError.message);
-      }
+      // Subjects are left as they are: a ban no longer pauses courses, so unban must not
+      // override pauses the teacher set on purpose.
     }
 
     return NextResponse.json({ success: true });
