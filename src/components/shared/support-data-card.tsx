@@ -51,7 +51,7 @@ export function SupportDataCard() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'my-data.json';
+      a.download = 'my-data.zip';
       document.body.appendChild(a);
       a.click();
       a.remove();

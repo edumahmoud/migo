@@ -7051,6 +7051,6 @@
     "export": "Download my data",
     "exporting": "Preparing...",
     "exportFailed": "Could not download the data",
-    "exportHint": "A JSON file with your account data."
+    "exportHint": "A ZIP with an HTML page you can open offline, plus a data.json file with the same data."
   }
 }
