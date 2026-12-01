@@ -163,7 +163,7 @@ export default function AdminDownloads() {
             key={t.id}
             type="button"
             onClick={() => { setTab(t.id); setFKind([]); setFOs([]); setFRegion([]); setQ(''); }}
-            className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t.id ? 'border-sky-600 bg-gradient-to-l from-sky-600 to-teal-600 text-white shadow-sm' : 'bg-card hover:bg-sky-50 text-foreground'}`}
+            className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${tab === t.id ? 'border-sky-600 bg-sky-600 text-white' : 'bg-card hover:bg-sky-50 text-foreground'}`}
           >
             {t.label} <span className="opacity-70">({t.n})</span>
           </button>
