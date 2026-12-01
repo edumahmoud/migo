@@ -93,6 +93,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       if (v.error) throw v.error;
       // Real verification passed: show the success animation, then open the dashboard.
       setSuccess(true);
+      toast.success(txt('تم تسجيل الدخول بنجاح', 'Signed in successfully', locale));
       await new Promise((r) => setTimeout(r, 1700));
       setCode('');
       setState('ok');
