@@ -7,7 +7,8 @@ import { Loader2, RefreshCw, LogOut, CheckCircle2, Phone, Send, Pencil } from 'l
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { pasteCodeFromClipboard, pasteErrorMessage, useClipboardCodeAutofill } from '@/lib/clipboard-code';
+import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
+import { PasteCodeButton } from '@/components/auth/paste-code-button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
@@ -362,22 +363,7 @@ export default function OtpVerificationPage() {
                     onKeyDown={(e) => { if (e.key === 'Enter' && otpCode.length === 6) handleVerify(); }}
                     autoFocus
                   />
-                  <div className="flex justify-center">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-8 rounded-full px-4 text-xs"
-                      disabled={verifying}
-                      onClick={async () => {
-                        const r = await pasteCodeFromClipboard();
-                        if ('error' in r) toast.error(pasteErrorMessage(r.error, true));
-                        else setOtpCode(r.code);
-                      }}
-                    >
-                      لصق الكود
-                    </Button>
-                  </div>
+                  <PasteCodeButton disabled={verifying} onCode={(c) => setOtpCode(c)} />
                 </div>
                 <Button
                   onClick={handleVerify}
