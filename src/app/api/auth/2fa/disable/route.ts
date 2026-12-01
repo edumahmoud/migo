@@ -9,7 +9,6 @@ export async function POST(request: NextRequest) {
   if (!auth.success) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   const { error } = await supabaseServer.from('user_tg_2fa').delete().eq('user_id', auth.user.id);
   if (error) return NextResponse.json({ success: false, error: 'تعذر الإيقاف' }, { status: 500 });
-  await supabaseServer.from('tg_2fa_sessions').delete().eq('user_id', auth.user.id);
   invalidateTgCache(auth.user.id);
   return NextResponse.json({ success: true });
 }

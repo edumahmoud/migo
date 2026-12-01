@@ -327,9 +327,11 @@ export function AdminMfaSettings() {
       if (ch.error) throw ch.error;
       const v = await supabase.auth.mfa.verify({ factorId: enroll.id, challengeId: ch.data.id, code });
       if (v.error) throw v.error;
+      const id = enroll.id;
       setEnroll(null); setCode('');
+      setFactorId(id); // update the card at once; do not wait for a re-read
       toast.success(txt('تم تفعيل كود المصادقة', 'Authenticator enabled', locale));
-      await load();
+      void supabase.auth.refreshSession().catch(() => {});
     } catch {
       toast.error(txt('الكود غير صحيح', 'Incorrect code', locale));
     } finally { setBusy(false); }
@@ -341,8 +343,9 @@ export function AdminMfaSettings() {
     try {
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
+      setFactorId(null);
       toast.success(txt('تم إيقاف كود المصادقة', 'Authenticator disabled', locale));
-      await load();
+      void supabase.auth.refreshSession().catch(() => {});
     } catch {
       toast.error(txt('تعذّر الإيقاف. سجّل الدخول بالكود أولاً ثم أعد المحاولة', 'Could not disable. Sign in with the code first and retry', locale));
     } finally { setBusy(false); }
@@ -368,8 +371,8 @@ export function AdminMfaSettings() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'bad');
       setTgStep(false); setCode('');
+      setTg((x) => ({ ...x, enabled: true }));
       toast.success(txt('تم تفعيل المصادقة عبر تليجرام', 'Telegram verification enabled', locale));
-      await load();
     } catch (e) {
       setCode('');
       toast.error(e instanceof Error && e.message !== 'bad' ? e.message : txt('الكود غير صحيح', 'Incorrect code', locale));
@@ -381,8 +384,8 @@ export function AdminMfaSettings() {
     try {
       const res = await fetch('/api/auth/2fa/disable', { method: 'POST', headers: await getCachedAuthHeaders() });
       if (!res.ok) throw new Error('x');
+      setTg((x) => ({ ...x, enabled: false }));
       toast.success(txt('تم إيقاف المصادقة عبر تليجرام', 'Telegram verification disabled', locale));
-      await load();
     } catch {
       toast.error(txt('تعذّر الإيقاف', 'Could not disable', locale));
     } finally { setBusy(false); }
