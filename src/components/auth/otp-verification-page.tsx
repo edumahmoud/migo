@@ -7,8 +7,6 @@ import { Loader2, RefreshCw, LogOut, CheckCircle2, Phone, Send, Pencil } from 'l
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
-import { PasteCodeButton } from '@/components/auth/paste-code-button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
@@ -37,7 +35,6 @@ export default function OtpVerificationPage() {
   const [initiating, setInitiating] = useState(true);
   const [cooldown, setCooldown] = useState(0);
   const [status, setStatus] = useState<SessionStatus>('loading');
-  useClipboardCodeAutofill(status === 'otp_sent' && !verifying, (c) => setOtpCode(c));
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [botUsername, setBotUsername] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -363,7 +360,6 @@ export default function OtpVerificationPage() {
                     onKeyDown={(e) => { if (e.key === 'Enter' && otpCode.length === 6) handleVerify(); }}
                     autoFocus
                   />
-                  <PasteCodeButton disabled={verifying} onCode={(c) => setOtpCode(c)} />
                 </div>
                 <Button
                   onClick={handleVerify}

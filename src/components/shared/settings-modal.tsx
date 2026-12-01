@@ -29,7 +29,6 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
-import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import type { UserProfile } from '@/lib/types';
 import { useTranslations } from '@/i18n/use-translations';
 import AvatarCropDialog from '@/components/shared/avatar-crop-dialog';
@@ -81,7 +80,6 @@ export default function SettingsModal({
   const [phone, setPhone] = useState(profile.phone || '');
   const [phoneVerifyStep, setPhoneVerifyStep] = useState<'idle' | 'otp'>('idle');
   const [phoneOtp, setPhoneOtp] = useState('');
-  useClipboardCodeAutofill(phoneVerifyStep === 'otp', (c) => setPhoneOtp(c));
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
 
   useEffect(() => { setPhone(profile.phone || ''); }, [profile.phone]);
