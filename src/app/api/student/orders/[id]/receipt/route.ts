@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
+import { resolveTransactionCode } from '@/lib/pdf/tx-code';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -147,13 +148,12 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const subscriptionTotal = l?.subscription_total ? Number(l.subscription_total) : Number(o.base_amount ?? o.amount);
   // Paymob gateway fees are not charged to the student, so never list them on the student receipt.
   const feesBreakdown = (l?.fees_breakdown ?? []).filter(
-    (f) => !/paymob|gateway/i.test(`${f.code} ${f.name_en} ${f.name_ar}`) && !/بيموب|بوابة/.test(f.name_ar ?? ''),
+    (f) => !/paymob|gateway|commission|platform/i.test(`${f.code} ${f.name_en} ${f.name_ar}`) && !/بيموب|بوابة|عمولة المنصة|عمولة/.test(f.name_ar ?? ''),
   );
 
   // Transaction number: the real Paymob transaction id when there is one; manual/forced payments
   // (no gateway) fall back to their ledger reference so a paid receipt never shows '-'.
-  const rawPay = (l?.provider_payment_id ?? '').trim();
-  const txCode = /^[0-9]{5,}$/.test(rawPay.split(':')[0]) ? rawPay.split(':')[0] : (rawPay || o.provider_order_ref || '-');
+  const txCode = await resolveTransactionCode(orderId, l?.provider_payment_id, o.provider_order_ref);
 
   // 4. Build the PDF
   const pdfBytes = await buildReceiptPdf({
