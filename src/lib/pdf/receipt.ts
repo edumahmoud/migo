@@ -56,6 +56,8 @@ export interface ReceiptData {
   receiptId: string;          // Internal UUID or short code
   transactionCode: string;     // Paymob transaction id (only when a payment was made) or a TX-YYYYMMDD-XXXX settlement code; '-' when none
   status?: 'paid' | 'settled'; // shown in the header block
+  /** Student receipts show only the total (no platform/teacher split). */
+  totalOnly?: boolean;
   lang?: ReceiptLang;          // 'ar' (default app language) or 'en'
   orderId?: string;            // Paymob order id (exists even when the payment failed)
   issuedAt: string;           // ISO timestamp
@@ -97,7 +99,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     date: 'Date', txId: 'Transaction ID', orderId: 'Order ID', status: 'Status',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
-    gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
+    total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
     footer1: 'This receipt was generated automatically by AttenDo.',
     footer2: 'For questions, contact support@attendo.local',
   },
@@ -109,7 +111,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     date: 'التاريخ', txId: 'رقم العملية', orderId: 'رقم الطلب', status: 'الحالة',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
-    gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
+    total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
     footer1: 'تم إنشاء هذا الإيصال تلقائياً بواسطة AttenDo.',
     footer2: 'للاستفسار تواصل معنا على support@attendo.local',
   },
@@ -339,9 +341,13 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     y -= 22;
   };
 
-  await drawTotal(T.gross, data.grossAmount, COLOR_TEXT);
-  await drawTotal(T.platform, data.platformShare, COLOR_PRIMARY);
-  await drawTotal(T.teacher, data.teacherShare, COLOR_SECONDARY, true);
+  if (data.totalOnly) {
+    await drawTotal(T.total, data.grossAmount, COLOR_SECONDARY, true);
+  } else {
+    await drawTotal(T.gross, data.grossAmount, COLOR_TEXT);
+    await drawTotal(T.platform, data.platformShare, COLOR_PRIMARY);
+    await drawTotal(T.teacher, data.teacherShare, COLOR_SECONDARY, true);
+  }
 
   y -= 12;
   page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 1, color: COLOR_SECONDARY });

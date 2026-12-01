@@ -153,6 +153,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
     receiptType: 'student_payment',
+    totalOnly: true,
     lang,
     status: o.status === 'settled' ? 'settled' : 'paid',
     receiptId: o.id,
