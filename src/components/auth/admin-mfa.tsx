@@ -44,7 +44,7 @@ export function TotpCodeInput({ value, onChange, onComplete, disabled, autoFocus
       >
         <InputOTPGroup className="gap-2">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <InputOTPSlot key={i} index={i} className="h-12 w-10 sm:h-14 sm:w-12 rounded-xl border text-xl font-mono font-semibold first:rounded-xl first:border-l last:rounded-xl" />
+            <InputOTPSlot key={i} index={i} className="h-12 w-10 sm:h-14 sm:w-12 rounded-xl border text-xl font-mono font-semibold first:rounded-xl first:border-l last:rounded-xl data-[active=true]:border-sky-500 data-[active=true]:ring-sky-400/40 data-[active=true]:shadow-[0_0_14px_rgba(14,165,233,0.35)]" />
           ))}
         </InputOTPGroup>
       </InputOTP>
@@ -66,6 +66,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
   const [state, setState] = useState<'checking' | 'ok' | 'challenge'>('checking');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const check = useCallback(async () => {
     try {
@@ -90,6 +91,9 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       if (ch.error) throw ch.error;
       const v = await supabase.auth.mfa.verify({ factorId, challengeId: ch.data.id, code: c });
       if (v.error) throw v.error;
+      // Real verification passed: show the success animation, then open the dashboard.
+      setSuccess(true);
+      await new Promise((r) => setTimeout(r, 1700));
       setCode('');
       setState('ok');
     } catch {
@@ -104,40 +108,118 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
   if (state === 'checking') {
     return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50"><Loader2 className="h-6 w-6 animate-spin text-sky-700" /></div>;
   }
-  return <MfaChallengeCard code={code} setCode={setCode} busy={busy} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale} />;
+  return <MfaChallengeCard code={code} setCode={setCode} busy={busy} success={success} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale} />;
 }
 
-export function MfaChallengeCard({ code, setCode, busy, onSubmit, onSignOut, locale }: {
-  code: string; setCode: (v: string) => void; busy: boolean; onSubmit: (v?: string) => void; onSignOut?: () => void; locale: string;
+const PARTICLE_COLORS = ['#0ea5e9', '#14b8a6', '#10b981', '#f59e0b', '#38bdf8', '#2dd4bf'];
+
+/** Digits as small tiles orbiting a centre while the code is checked. */
+function VerifyingOrbit({ code }: { code: string }) {
+  const digits = code.padEnd(6, '•').slice(0, 6).split('');
+  return (
+    <div className="relative mx-auto my-2 h-44 w-44" dir="ltr" aria-hidden>
+      <div className="absolute inset-3 rounded-full border border-dashed border-sky-300/70" />
+      <motion.div className="absolute inset-0" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}>
+        {digits.map((d, i) => {
+          const a = (i / digits.length) * Math.PI * 2 - Math.PI / 2;
+          return (
+            <motion.div
+              key={i}
+              className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-500/80 bg-white text-lg font-mono font-semibold text-sky-800 shadow-md"
+              style={{ left: `calc(50% + ${Math.cos(a) * 66}px - 20px)`, top: `calc(50% + ${Math.sin(a) * 66}px - 20px)` }}
+              animate={{ rotate: -360 }}
+              transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
+            >
+              {d}
+            </motion.div>
+          );
+        })}
+      </motion.div>
+      <motion.div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500"
+        animate={{ scale: [1, 1.6, 1], opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} />
+    </div>
+  );
+}
+
+/** Green check with a ring and a burst of particles. */
+function VerifiedBurst() {
+  return (
+    <div className="relative mx-auto my-2 flex h-44 w-44 items-center justify-center" aria-hidden>
+      <motion.div className="absolute inset-3 rounded-full border border-dashed border-emerald-400"
+        initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5 }} />
+      {Array.from({ length: 18 }).map((_, i) => {
+        const a = (i / 18) * Math.PI * 2;
+        const r = 62 + (i % 3) * 14;
+        return (
+          <motion.span
+            key={i}
+            className="absolute left-1/2 top-1/2 h-2 w-2 rounded-full"
+            style={{ backgroundColor: PARTICLE_COLORS[i % PARTICLE_COLORS.length] }}
+            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+            animate={{ x: Math.cos(a) * r, y: Math.sin(a) * r, opacity: 0, scale: 0.3 }}
+            transition={{ duration: 1.1, ease: 'easeOut', delay: 0.15 }}
+          />
+        );
+      })}
+      <motion.div
+        className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-lg"
+        initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.5, delay: 0.1 }}
+      >
+        <CheckCircle2 className="h-9 w-9 text-white" />
+      </motion.div>
+    </div>
+  );
+}
+
+export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSignOut, locale }: {
+  code: string; setCode: (v: string) => void; busy: boolean; success?: boolean; onSubmit: (v?: string) => void; onSignOut?: () => void; locale: string;
 }) {
+  const phase: 'input' | 'verifying' | 'success' = success ? 'success' : busy ? 'verifying' : 'input';
+  const title = phase === 'success' ? txt('تم التحقق بنجاح', 'Verified successfully', locale)
+    : phase === 'verifying' ? txt('جارٍ التحقق...', 'Verifying...', locale)
+    : txt('تأكيد الدخول', 'Confirm sign-in', locale);
+  const desc = phase === 'success' ? txt('تم التحقق وتأمين الدخول. جارٍ فتح لوحة الأدمن.', 'Verified and secure. Opening the admin dashboard.', locale)
+    : phase === 'verifying' ? txt('نعالج المصادقة الأمنية', 'Processing security authentication', locale)
+    : txt('اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale);
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-md">
-        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm overflow-hidden">
           <CardHeader className="text-center pb-1 pt-6">
             <motion.div
               initial={{ scale: 0 }} animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg"
+              className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg ${phase === 'success' ? 'bg-gradient-to-br from-emerald-500 to-teal-500' : 'bg-gradient-to-br from-sky-600 to-teal-500'}`}
             >
               <ShieldCheck className="h-7 w-7 text-white" />
             </motion.div>
-            <CardTitle className="text-xl font-bold">{txt('تأكيد الدخول', 'Confirm sign-in', locale)}</CardTitle>
-            <CardDescription className="text-sm mt-1">
-              {txt('اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale)}
-            </CardDescription>
+            <CardTitle className={`text-xl font-bold ${phase === 'success' ? 'text-emerald-700' : ''}`}>{title}</CardTitle>
+            <CardDescription className="text-sm mt-1">{desc}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-4 pb-6">
-            <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
-            <Button
-              onClick={() => onSubmit()}
-              disabled={busy || code.length !== 6}
-              className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
-            >
-              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <><CheckCircle2 className="h-5 w-5 me-2" />{txt('تأكيد', 'Confirm', locale)}</>}
-            </Button>
-            {onSignOut && (
-              <Button variant="ghost" className="w-full text-muted-foreground" onClick={onSignOut}>{txt('تسجيل الخروج', 'Sign out', locale)}</Button>
+            {phase === 'input' && (
+              <>
+                <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
+                <Button
+                  onClick={() => onSubmit()}
+                  disabled={busy || code.length !== 6}
+                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
+                >
+                  <CheckCircle2 className="h-5 w-5 me-2" />{txt('تأكيد', 'Confirm', locale)}
+                </Button>
+                {onSignOut && (
+                  <Button variant="ghost" className="w-full text-muted-foreground" onClick={onSignOut}>{txt('تسجيل الخروج', 'Sign out', locale)}</Button>
+                )}
+              </>
+            )}
+            {phase === 'verifying' && <VerifyingOrbit code={code} />}
+            {phase === 'success' && (
+              <>
+                <VerifiedBurst />
+                <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <ShieldCheck className="h-3.5 w-3.5" />{txt('تم التحقق وتأمين الدخول', 'Verified and secure', locale)}
+                </p>
+              </>
             )}
           </CardContent>
         </Card>
