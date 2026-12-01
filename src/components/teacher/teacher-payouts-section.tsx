@@ -39,7 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { openReceipt } from '@/lib/receipt-download';
+import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -79,6 +79,7 @@ interface PayoutItem {
 export default function TeacherPayoutsSection() {
   const { t, direction } = useTranslations();
   const isRTL = direction === 'rtl';
+  const { open: openReceipt, viewer: receiptViewer } = useReceiptViewer();
   const [payouts, setPayouts] = useState<PayoutItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -373,8 +374,7 @@ export default function TeacherPayoutsSection() {
                   size="sm"
                   className="mt-2 gap-1.5"
                   onClick={async () => {
-                    const r = await openReceipt(`/api/teacher/payouts/${selected.id}/receipt`, isRTL ? 'ar' : 'en');
-                    if (!r.ok) toast.error(r.error || (isRTL ? 'تعذّر فتح الإيصال' : 'Could not open the receipt'));
+                    await openReceipt(`/api/teacher/payouts/${selected.id}/receipt`, isRTL ? 'ar' : 'en');
                   }}
                 >
                   {isRTL ? 'عرض / تنزيل الإيصال' : 'View / download receipt'}
@@ -384,6 +384,7 @@ export default function TeacherPayoutsSection() {
           )}
         </DialogContent>
       </Dialog>
+      {receiptViewer}
     </div>
   );
 }

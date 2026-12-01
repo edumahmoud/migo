@@ -59,6 +59,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
@@ -192,6 +193,7 @@ interface AdminFinancialSectionProps {
 
 export default function AdminFinancialSection({ profile: _profile }: AdminFinancialSectionProps) {
   const { t, direction, locale } = useTranslations();
+  const { open: openReceipt, viewer: receiptViewer } = useReceiptViewer();
   const isRTL = direction === 'rtl';
 
   // ─── Filter state ───
@@ -1154,16 +1156,15 @@ export default function AdminFinancialSection({ profile: _profile }: AdminFinanc
                                 {t('adminFinancial.refund.actionLabel')}
                               </Button>
                               {/* G5 — download PDF receipt */}
-                              <a
-                                href={`/api/admin/financial-ledger/${row.id}/receipt?lang=${locale === 'en' ? 'en' : 'ar'}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                              <button
+                                type="button"
+                                onClick={() => openReceipt(`/api/admin/financial-ledger/${row.id}/receipt`, locale === 'en' ? 'en' : 'ar')}
                                 className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 hover:bg-sky-50 rounded-md"
                                 title={t('adminFinancial.receipt.downloadTitle')}
                               >
                                 <FileDown className="h-3 w-3" />
                                 PDF
-                              </a>
+                              </button>
                             </div>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
@@ -1259,6 +1260,7 @@ export default function AdminFinancialSection({ profile: _profile }: AdminFinanc
         </TabsContent>
       </Tabs>
       {confirmDialog}
+      {receiptViewer}
     </div>
   );
 }

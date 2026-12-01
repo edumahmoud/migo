@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useTranslations } from '@/i18n/use-translations';
 import type { UserProfile } from '@/lib/types';
-import { openReceipt } from '@/lib/receipt-download';
+import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 interface OrderHistory {
@@ -47,6 +47,7 @@ interface StudentSubscriptionHistorySectionProps {
  */
 export default function StudentSubscriptionHistorySection({ profile }: StudentSubscriptionHistorySectionProps) {
   const { t, locale } = useTranslations();
+  const { open: openReceipt, viewer: receiptViewer } = useReceiptViewer();
   const [orders, setOrders] = useState<OrderHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -312,8 +313,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           size="sm"
                           className="h-8 gap-1.5 text-xs"
                           onClick={async () => {
-                            const r = await openReceipt(`/api/student/orders/${o.id}/receipt`, locale === 'en' ? 'en' : 'ar');
-                            if (!r.ok) toast.error(r.error || (locale === 'en' ? 'Could not open the receipt' : 'تعذّر فتح الإيصال'));
+                            await openReceipt(`/api/student/orders/${o.id}/receipt`, locale === 'en' ? 'en' : 'ar');
                           }}
                         >
                           <FileDown className="h-3.5 w-3.5" />
@@ -328,6 +328,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
           )}
         </CardContent>
       </Card>
+      {receiptViewer}
     </div>
   );
 }
