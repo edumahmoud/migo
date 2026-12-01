@@ -320,7 +320,6 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   // ── Metadata (stacked) ──
   await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB'));
   await field(T.txId, data.transactionCode);
-  if (data.orderId) await field(T.orderId, data.orderId);
   if (data.status) await field(T.status, T[data.status] ?? data.status);
 
   // ── Parties ──

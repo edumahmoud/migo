@@ -66,26 +66,27 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   // Batch-fetch student + teacher + subject display names
   const userIds = [l.student_id, l.teacher_id].filter(Boolean);
-  const userMap = new Map<string, { name: string | null; email: string | null }>();
+  const userMap = new Map<string, { name: string | null; email: string | null; teacher_code: string | null }>();
   if (userIds.length > 0) {
     const { data: users } = await supabaseServer
       .from('users')
-      .select('id, name, email')
+      .select('id, name, email, teacher_code')
       .in('id', userIds);
-    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null }>) {
-      userMap.set(u.id, { name: u.name, email: u.email });
+    for (const u of (users ?? []) as Array<{ id: string; name: string | null; email: string | null; teacher_code: string | null }>) {
+      userMap.set(u.id, { name: u.name, email: u.email, teacher_code: u.teacher_code });
     }
   }
 
   const { data: subjectRow } = await supabaseServer
     .from('subjects')
-    .select('name')
+    .select('name, join_code')
     .eq('id', l.subject_id)
     .maybeSingle();
-  const subjectName = (subjectRow as { name: string } | null)?.name ?? 'Unknown subject';
+  const subjectRec = subjectRow as { name: string; join_code: string | null } | null;
+  const subjectName = `${subjectRec?.name ?? 'Unknown subject'}${subjectRec?.join_code?.trim() ? ` (${subjectRec.join_code.trim()})` : ''}`;
 
-  const student = userMap.get(l.student_id) ?? { name: 'Student', email: null };
-  const teacher = userMap.get(l.teacher_id) ?? { name: 'Teacher', email: null };
+  const student = userMap.get(l.student_id) ?? { name: 'Student', email: null, teacher_code: null };
+  const teacher = userMap.get(l.teacher_id) ?? { name: 'Teacher', email: null, teacher_code: null };
 
   // Build the receipt
   const pdfBytes = await buildReceiptPdf({
@@ -103,7 +104,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     payee: {
       name: teacher.name ?? 'Teacher',
-      email: teacher.email ?? undefined,
+      email: teacher.teacher_code ?? undefined, // teacher code replaces the email line
       id: l.teacher_id,
     },
     lineItems: [
