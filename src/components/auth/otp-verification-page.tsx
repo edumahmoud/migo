@@ -7,7 +7,7 @@ import { Loader2, RefreshCw, LogOut, CheckCircle2, Phone, Send, Pencil } from 'l
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { extractSixDigitCode, readClipboardText, useClipboardCodeAutofill } from '@/lib/clipboard-code';
+import { pasteCodeFromClipboard, pasteErrorMessage, useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
@@ -370,9 +370,9 @@ export default function OtpVerificationPage() {
                       className="h-8 rounded-full px-4 text-xs"
                       disabled={verifying}
                       onClick={async () => {
-                        const c = extractSixDigitCode(await readClipboardText());
-                        if (c) setOtpCode(c);
-                        else toast.error('مفيش كود من 6 أرقام في الحافظة');
+                        const r = await pasteCodeFromClipboard();
+                        if ('error' in r) toast.error(pasteErrorMessage(r.error, true));
+                        else setOtpCode(r.code);
                       }}
                     >
                       لصق الكود

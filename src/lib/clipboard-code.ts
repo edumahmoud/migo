@@ -10,12 +10,38 @@ function toLatinDigits(raw: string): string {
   });
 }
 
-/** A 6-digit code found in clipboard text ("Your code is 123 456" works), or null. */
+/** The single 6-digit code inside clipboard text ("Your code is 123 456", "123456 valid 5 min"), or null. */
 export function extractSixDigitCode(text: string | null | undefined): string | null {
-  if (!text || text.length > 80) return null;
-  const t = toLatinDigits(text).replace(/(\d)[\s-](?=\d)/g, '$1'); // "123 456" / "123-456"
-  const runs = t.match(/\d+/g) ?? [];
-  return runs.length === 1 && runs[0].length === 6 ? runs[0] : null;
+  if (!text || text.length > 300) return null;
+  const t = toLatinDigits(text);
+  const pick = (src: string): string | null => {
+    const sixes = new Set((src.match(/\d+/g) ?? []).filter((r) => r.length === 6));
+    return sixes.size === 1 ? [...sixes][0] : null;
+  };
+  // 1) a standalone 6-digit number; 2) digits split by spaces/dashes ("123 456", "12-34-56")
+  return pick(t) ?? pick(t.replace(/(\d)[\s-](?=\d)/g, '$1'));
+}
+
+export type PasteResult = { code: string } | { error: 'unreadable' | 'nocode' };
+
+/** Read the clipboard for a paste button and say why it failed. */
+export async function pasteCodeFromClipboard(): Promise<PasteResult> {
+  const text = await readClipboardText();
+  if (text === null) return { error: 'unreadable' };
+  const code = extractSixDigitCode(text);
+  return code ? { code } : { error: 'nocode' };
+}
+
+/** Arabic message for a failed paste. */
+export function pasteErrorMessage(error: 'unreadable' | 'nocode', ar: boolean): string {
+  if (error === 'unreadable') {
+    return ar
+      ? 'مش قادر أقرأ الحافظة. اضغط مطولاً على الخانات واختار لصق.'
+      : 'Could not read the clipboard. Long-press the boxes and choose Paste.';
+  }
+  return ar
+    ? 'الحافظة مفيهاش كود من 6 أرقام. انسخ الكود وجرّب تاني.'
+    : 'The clipboard has no 6-digit code. Copy the code and try again.';
 }
 
 /** True inside the Capacitor app (APK), false in a regular browser. */
