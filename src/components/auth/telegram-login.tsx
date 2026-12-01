@@ -18,7 +18,7 @@ export default function TelegramLogin({
 }: {
   initialEmail: string;
   onBack: () => void;
-  onLoggedIn: (email: string, tokenHash: string) => Promise<void>;
+  onLoggedIn: (email: string, tokenHash: string, proof?: string) => Promise<void>;
 }) {
   const [email, setEmail] = useState(initialEmail);
   const [step, setStep] = useState<0 | 1>(0);
@@ -75,7 +75,7 @@ export default function TelegramLogin({
         setCode('');
         return;
       }
-      await onLoggedIn(j.email, j.tokenHash);
+      await onLoggedIn(j.email, j.tokenHash, j.proof);
     } catch {
       setError(tr('مفيش اتصال بالنت، تأكد وحاول تاني', 'No internet connection, check and try again'));
     } finally {

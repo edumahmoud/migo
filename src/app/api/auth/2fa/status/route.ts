@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
-import { getRequestSessionId, hasTelegramTwoFactor, isTelegramSessionVerified } from '@/lib/mfa-server';
+import { getRequestSessionId, hasTelegramTwoFactor, isTelegramSessionVerified, sessionRowExists, isAdminUser } from '@/lib/mfa-server';
 
 /** GET /api/auth/2fa/status → { telegramEnabled, telegramVerified, telegramLinked } for the signed-in user. */
 export async function GET(request: NextRequest) {
@@ -12,5 +12,7 @@ export async function GET(request: NextRequest) {
   const telegramVerified = telegramEnabled ? await isTelegramSessionVerified(userId, await getRequestSessionId(request)) : true;
   const { data: chat } = await supabaseServer.from('otp_codes').select('id')
     .eq('user_id', userId).eq('status', 'verified').not('telegram_chat_id', 'is', null).limit(1).maybeSingle();
-  return NextResponse.json({ success: true, telegramEnabled, telegramVerified, telegramLinked: !!chat });
+  // A non-admin session created by a Telegram-code sign-in already passed its extra step.
+  const otpLoginPassed = !(await isAdminUser(userId)) && (await sessionRowExists(userId, await getRequestSessionId(request)));
+  return NextResponse.json({ success: true, telegramEnabled, telegramVerified, telegramLinked: !!chat, otpLoginPassed });
 }

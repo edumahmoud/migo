@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { scryptSync, timingSafeEqual } from 'crypto';
+import { scryptSync, timingSafeEqual, randomBytes, createHash } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { resolveTgLoginUser } from '@/lib/tg-login-identifier';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
@@ -32,5 +32,13 @@ export async function POST(request: NextRequest) {
   const { data: link, error } = await supabaseServer.auth.admin.generateLink({ type: 'magiclink', email: user.email as string });
   const tokenHash = link?.properties?.hashed_token;
   if (error || !tokenHash) return NextResponse.json({ success: false, error: 'تعذر تسجيل الدخول' }, { status: 500 });
-  return NextResponse.json({ success: true, email: user.email, tokenHash });
+  // One-time proof that this sign-in was done with a Telegram code: the new session trades it at
+  // /api/auth/2fa/otp-login so it does not get asked for a second code.
+  const proof = randomBytes(24).toString('hex');
+  await supabaseServer.from('otp_codes').insert({
+    user_id: user.id, phone: user.phone || '-', purpose: 'tglogin-proof', status: 'otp_only',
+    code_hash: createHash('sha256').update(proof).digest('hex'), code_salt: 'proof',
+    expires_at: new Date(Date.now() + 2 * 60_000).toISOString(),
+  });
+  return NextResponse.json({ success: true, email: user.email, tokenHash, proof });
 }
