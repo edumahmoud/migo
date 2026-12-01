@@ -1418,7 +1418,7 @@ onSignOut={async () => {
         retry: t('common.retry'),
         returnToLogin: t('common.returnToLogin'),
       }}>
-        {dashboardContent}
+        <AdminMfaGate onSignOut={handleSignOut}>{dashboardContent}</AdminMfaGate>
       </AppErrorBoundary>
       <PlatformAnnouncementPopup userId={user?.id} />
     </div>

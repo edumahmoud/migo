@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import type { UserRole } from '@/lib/types';
-import { checkAdminMfa } from '@/lib/mfa-server';
+import { checkAdminMfa, checkSecondFactor } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
 
 // ─── Types ───
@@ -33,7 +33,17 @@ export type AuthResponse = AuthResult | AuthError;
 // ─── Core Auth Functions ───
 
 
+const SECOND_FACTOR_EXEMPT_PATHS = ['/api/auth/2fa/status', '/api/auth/2fa/send', '/api/auth/2fa/verify', '/api/audit/login'];
 const BAN_EXEMPT_PATHS = ['/api/auth/me', '/api/check-ban', '/api/auth/logout', '/api/auth/signout'];
+function isSecondFactorExemptPath(request: NextRequest): boolean {
+  try {
+    const p = new URL(request.url).pathname;
+    return SECOND_FACTOR_EXEMPT_PATHS.includes(p) || isBanExemptPath(request);
+  } catch {
+    return true;
+  }
+}
+
 function isBanExemptPath(request: NextRequest): boolean {
   try {
     const p = new URL(request.url).pathname;
@@ -130,16 +140,11 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
     }
   }
 
-  // Admin/superadmin with a verified authenticator: no API (not only /api/admin/*) works until the
-  // code was entered (aal2). Only admins with an enrolled factor are affected; everyone else is untouched.
-  if (!isBanExemptPath(request)) {
-    const mfa = await checkAdminMfa(request, authUser.id);
-    if (mfa) {
-      const role = await getUserRole(authUser.id);
-      if (role === 'admin' || role === 'superadmin' || authUser.app_metadata?.role === 'superadmin') {
-        return { success: false, error: mfa.error, status: mfa.status };
-      }
-    }
+  // Any user who turned on a second factor (authenticator code or Telegram code): no API works until this
+  // session passed it. Users without one are untouched. The challenge endpoints and sign-out stay reachable.
+  if (!isSecondFactorExemptPath(request)) {
+    const mfa = await checkSecondFactor(request, authUser.id);
+    if (mfa) return { success: false, error: mfa.error, status: mfa.status };
   }
 
   // Audit log: from here on database writes for this request carry the verified actor.

@@ -1453,7 +1453,7 @@ export default function SettingsSection({
           </motion.div>
 
           {/* Password Change Card */}
-          {(profile.role === 'admin' || profile.role === 'superadmin') && <AdminMfaSettings />}
+          <AdminMfaSettings />
             <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
             variants={sectionVariants}
