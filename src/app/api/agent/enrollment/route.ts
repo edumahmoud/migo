@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAgent, authErrorResponse } from '@/lib/auth-helpers';
-import { notifyUser } from '@/lib/notifications-service';
+import { notifyUsers } from '@/lib/notifications-service';
 
 /**
  * POST /api/agent/enrollment
@@ -192,18 +192,17 @@ export async function POST(request: NextRequest) {
   }
 
   // Send a notification to each affected student (best-effort).
-  for (const sid of affectedStudentIds) {
-    try {
-      const verb = action.startsWith('approve') ? 'تم قبول' : 'تم رفض';
-      await notifyUser(
-        sid,
-        'enrollment_status',
-        `${verb} طلب الانضمام`,
-        `${verb} طلبك للانضمام إلى المقرر: ${subject.name}`,
-      );
-    } catch (err) {
-      console.warn('[agent/enrollment] notifyUser failed:', err);
-    }
+  // One bulk notification call for all affected students (was one query per student).
+  try {
+    const verb = action.startsWith('approve') ? 'تم قبول' : 'تم رفض';
+    await notifyUsers(
+      Array.from(new Set(affectedStudentIds)),
+      'enrollment_status',
+      `${verb} طلب الانضمام`,
+      `${verb} طلبك للانضمام إلى المقرر: ${subject.name}`,
+    );
+  } catch (err) {
+    console.warn('[agent/enrollment] notifyUsers failed:', err);
   }
 
   return NextResponse.json({

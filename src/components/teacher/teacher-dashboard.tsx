@@ -1,5 +1,6 @@
 'use client';
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -95,7 +96,6 @@ import { toast } from 'sonner';
 import type { UserProfile, Quiz, QuizQuestion, Score, Subject, TeacherSection, UserAnswer } from '@/lib/types';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
-import MascotLoader from '@/components/shared/mascot-loader';
 
 // -------------------------------------------------------
 // Props
@@ -2522,10 +2522,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         <div className="mx-auto max-w-6xl p-3 md:px-6 lg:px-8 py-4 md:py-6 space-y-4 min-w-0">
           <div className="mb-4 empty:hidden"><AnnouncementsBanner userId={profile.id} /></div>
           {loadingData ? (
-            <div className="flex flex-col items-center justify-center py-32">
-              <MascotLoader kind="ai" size={104} />
-              <p className="text-muted-foreground text-sm">{t('teacher.loadingData')}</p>
-            </div>
+            <SectionSkeleton />
           ) : (
             <AnimatePresence mode="wait">
               <motion.div

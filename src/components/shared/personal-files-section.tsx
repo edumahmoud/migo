@@ -3218,7 +3218,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         {file.other_recipients.slice(0, 3).map((r) => (
                           <span key={r.id} className="inline-block h-5 w-5 rounded-full bg-muted border-2 border-background overflow-hidden">
                             {r.avatar_url ? (
-                              <img src={r.avatar_url} alt={r.name} className="h-full w-full object-cover" />
+                              <img loading="lazy" decoding="async" src={r.avatar_url} alt={r.name} className="h-full w-full object-cover" />
                             ) : (
                               <span className="flex h-full w-full items-center justify-center text-[8px] font-bold text-muted-foreground">
                                 {r.name?.charAt(0) || '?'}
@@ -4074,7 +4074,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <div className="flex-1 overflow-auto min-h-0 bg-muted/20">
               {previewFile.file_type.toLowerCase().includes('image') ? (
                 <div className="flex items-center justify-center p-4 min-h-[300px]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={previewFile.file_url}
                     alt={previewFile.file_name}
                     className="max-w-full max-h-[70vh] object-contain rounded-lg"

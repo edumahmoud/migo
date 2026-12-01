@@ -109,7 +109,7 @@ export default function AvatarCropDialog({ file, onCancel, onConfirm }: Props) {
             onPointerCancel={onUp}
           >
             {img && url && (
-              <img
+              <img loading="lazy" decoding="async"
                 src={url}
                 alt=""
                 draggable={false}

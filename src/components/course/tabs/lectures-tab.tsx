@@ -2719,7 +2719,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               <div className="flex justify-center mb-4">
                 {qrDataUrl ? (
                   <div className="relative rounded-2xl border-2 border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card p-4 shadow-lg">
-                    <img src={qrDataUrl} alt="QR Code" className="w-64 h-64 rounded-lg" />
+                    <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="w-64 h-64 rounded-lg" />
                     {/* Refresh countdown ring */}
                     <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg">
                       <QrRefreshTimer key={qrRefreshVersion} />
@@ -2921,7 +2921,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                 {(() => {
                   const ext = studentPreviewFile.name.split('.').pop()?.toLowerCase() || '';
                   if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
-                    return <img src={studentPreviewFile.url} alt={studentPreviewFile.name} className="max-w-full max-h-full object-contain rounded-lg" />;
+                    return <img loading="lazy" decoding="async" src={studentPreviewFile.url} alt={studentPreviewFile.name} className="max-w-full max-h-full object-contain rounded-lg" />;
                   }
                   if (ext === 'pdf') {
                     return <iframe src={studentPreviewFile.url} className="w-full h-full rounded-lg border" title={studentPreviewFile.name} />;

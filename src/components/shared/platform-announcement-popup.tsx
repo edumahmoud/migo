@@ -305,7 +305,7 @@ function BannerDisplay({
                 {/* Optional image */}
                 {announcement.image_url && (
                   <div className="mt-3 rounded-lg overflow-hidden max-w-sm border border-white/10">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={announcement.image_url}
                       alt={title}
                       className="w-full h-auto max-h-48 object-cover"
@@ -424,7 +424,7 @@ function PopupDisplay({
             {/* Optional image */}
             {announcement.image_url && (
               <div className="mt-3 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800/60">
-                <img
+                <img loading="lazy" decoding="async"
                   src={announcement.image_url}
                   alt={title}
                   className="w-full h-auto max-h-64 object-cover"
@@ -533,7 +533,7 @@ function FullscreenDisplay({
             {/* Optional image */}
             {announcement.image_url && (
               <div className="mt-2 rounded-xl overflow-hidden shadow-2xl max-w-md border border-white/10">
-                <img
+                <img loading="lazy" decoding="async"
                   src={announcement.image_url}
                   alt={title}
                   className="w-full h-auto object-cover"

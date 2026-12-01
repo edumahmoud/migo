@@ -240,7 +240,7 @@ export default function ReportButton({ targetType, targetId, compact, className,
                       <div className="flex flex-wrap gap-2">
                         {attachments.map((att, i) => (
                           <div key={i} className="relative group rounded-lg overflow-hidden border border-border h-16 w-16">
-                            <img src={att.url} alt={att.name} className="h-full w-full object-cover" />
+                            <img loading="lazy" decoding="async" src={att.url} alt={att.name} className="h-full w-full object-cover" />
                             <button
                               onClick={() => removeAttachment(i)}
                               className="absolute top-0.5 start-0.5 p-0.5 rounded-full bg-black/60 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
@@ -301,7 +301,7 @@ export default function ReportButton({ targetType, targetId, compact, className,
                           <div className="flex flex-wrap gap-2 mt-1">
                             {attachments.map((att, i) => (
                               <div key={i} className="rounded-lg overflow-hidden border border-border h-12 w-12">
-                                <img src={att.url} alt={att.name} className="h-full w-full object-cover" />
+                                <img loading="lazy" decoding="async" src={att.url} alt={att.name} className="h-full w-full object-cover" />
                               </div>
                             ))}
                           </div>

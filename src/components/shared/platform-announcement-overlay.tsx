@@ -445,7 +445,7 @@ function LoginBannerAnnouncement({
                 </p>
                 {announcement.image_url && (
                   <div className="mt-3 rounded-lg overflow-hidden max-w-sm border border-white/10">
-                    <img src={announcement.image_url} alt={title} className="w-full h-auto max-h-48 object-cover" />
+                    <img loading="lazy" decoding="async" src={announcement.image_url} alt={title} className="w-full h-auto max-h-48 object-cover" />
                   </div>
                 )}
               </motion.div>
@@ -544,7 +544,7 @@ function LoginPopupAnnouncement({
             </p>
             {announcement.image_url && (
               <div className="mt-3 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800/60">
-                <img src={announcement.image_url} alt={title} className="w-full h-auto max-h-64 object-cover" />
+                <img loading="lazy" decoding="async" src={announcement.image_url} alt={title} className="w-full h-auto max-h-64 object-cover" />
               </div>
             )}
           </div>
@@ -677,7 +677,7 @@ function LoginFullscreenAnnouncement({
             {/* Optional image */}
             {announcement.image_url && (
               <div className="mt-4 sm:mt-6 rounded-xl overflow-hidden shadow-2xl max-w-md border border-white/10">
-                <img
+                <img loading="lazy" decoding="async"
                   src={announcement.image_url}
                   alt={title}
                   className="w-full h-auto object-cover"
@@ -763,7 +763,7 @@ export function AnnouncementBrandingPanel() {
         {/* Optional image */}
         {announcement.image_url && (
           <div className="mt-6 sm:mt-8 rounded-xl overflow-hidden shadow-2xl max-w-sm">
-            <img
+            <img loading="lazy" decoding="async"
               src={announcement.image_url}
               alt={title}
               className="w-full h-auto object-cover"

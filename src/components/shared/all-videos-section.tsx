@@ -608,7 +608,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
                   {/* Thumbnail area */}
                   <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 dark:from-sky-900/40 dark:to-sky-800/40 overflow-hidden">
                     {video.thumbnail_url ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={video.thumbnail_url}
                         alt={video.title}
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"

@@ -1,5 +1,6 @@
 'use client';
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -5055,10 +5056,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
     if (loadingData) {
       return (
-        <div className="flex flex-col items-center justify-center py-20">
-          <MascotLoader kind="ai" size={96} />
-          <p className="text-muted-foreground text-sm">{t('student.loadingData')}</p>
-        </div>
+        <SectionSkeleton />
       );
     }
 

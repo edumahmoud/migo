@@ -19,6 +19,7 @@
 //     future will not retroactively change rows in this view — they are snapshots.
 // =====================================================
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -65,7 +66,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { FinancialCharts, ChartViewToggle, ChartView } from '@/components/shared/financial-charts';
-import MascotLoader from '@/components/shared/mascot-loader';
 
 // ─── Types matching API response shape ───
 interface TransactionRow {
@@ -370,10 +370,7 @@ export default function TeacherFinancialSection() {
   // ─── Loading state ───
   if (loading && !data) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3" dir={direction}>
-        <MascotLoader kind="ai" size={96} />
-        <p className="text-sm text-muted-foreground">{t('financial.loading')}</p>
-      </div>
+      <SectionSkeleton />
     );
   }
 

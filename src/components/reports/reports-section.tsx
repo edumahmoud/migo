@@ -1493,7 +1493,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               {selectedReport.attachments.map((att: any, i: number) => (
                 <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block">
                   <div className="rounded-lg overflow-hidden border border-border h-16 w-16 hover:opacity-80 transition-opacity">
-                    <img src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
                   </div>
                 </a>
               ))}
@@ -2075,7 +2075,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                   {msg.attachments.map((att: any, i: number) => (
                     <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block">
                       <div className="rounded-lg overflow-hidden border border-border h-16 w-16 hover:opacity-80 transition-opacity">
-                        <img src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
+                        <img loading="lazy" decoding="async" src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
                       </div>
                     </a>
                   ))}
@@ -2096,7 +2096,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {rp.attachments.map((att: any, i: number) => (
                             <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block h-10 w-10 rounded overflow-hidden border border-border">
-                              <img src={att.url} alt="" className="h-full w-full object-cover" />
+                              <img loading="lazy" decoding="async" src={att.url} alt="" className="h-full w-full object-cover" />
                             </a>
                           ))}
                         </div>
@@ -2153,7 +2153,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                     <div className="flex flex-wrap gap-2">
                       {replyAttachments.map((att: any, i: number) => (
                         <div key={i} className="relative group rounded-lg overflow-hidden border border-border h-12 w-12">
-                          <img src={att.url} alt={att.name} className="h-full w-full object-cover" />
+                          <img loading="lazy" decoding="async" src={att.url} alt={att.name} className="h-full w-full object-cover" />
                           <button
                             onClick={() => setReplyAttachments((prev) => prev.filter((_, idx) => idx !== i))}
                             className="absolute top-0.5 start-0.5 p-0.5 rounded-full bg-black/60 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"

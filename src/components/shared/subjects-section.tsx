@@ -1,5 +1,6 @@
 'use client';
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1929,10 +1930,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
       {/* ─── Loading State ─── */}
       {loadingSubjects && (
-        <div className="flex flex-col items-center justify-center py-20">
-          <MascotLoader kind="book" size={96} />
-          <p className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
-        </div>
+        <SectionSkeleton />
       )}
 
       {/* ─── Empty State ─── */}
@@ -2060,7 +2058,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         {/* ── Cover Image Section ── */}
                         {hasCover ? (
                           <div className="relative h-36 sm:h-40 overflow-hidden">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={subject.thumbnail_url!}
                               alt={subject.name}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -2650,7 +2648,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   {newSubjectThumb && (
                     <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={URL.createObjectURL(newSubjectThumb)}
                           alt={t('course.coursePage')}
                           className="h-full w-full object-cover"

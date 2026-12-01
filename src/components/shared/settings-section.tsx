@@ -1681,7 +1681,7 @@ export default function SettingsSection({
         >
           <DialogTitle className="sr-only">{t('settings.profile.avatarPreviewTitle')}</DialogTitle>
           <div className="relative flex items-center justify-center min-h-[300px]">
-            <img
+            <img loading="lazy" decoding="async"
               src={profile.avatar_url || ''}
               alt={profile.name}
               className="max-h-[70vh] max-w-full object-contain"

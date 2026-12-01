@@ -405,7 +405,7 @@ export default function StudentActivationPage() {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
         <div className="flex items-center gap-2 text-sky-700">
           <Loader2 className="h-5 w-5 animate-spin" /><span>{t('activation.loadingPage')}</span>
         </div>
@@ -431,7 +431,7 @@ export default function StudentActivationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 p-3 sm:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-3 sm:p-6">
       {/* Subtle refresh indicator — shows a thin bar when silently refreshing */}
       {silentRefreshing && (
         <div className="fixed top-0 left-0 right-0 h-0.5 bg-sky-500 z-50 animate-pulse" />
