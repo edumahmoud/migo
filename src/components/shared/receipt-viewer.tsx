@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -97,6 +97,26 @@ export function useReceiptViewer() {
     }
   }, []);
 
+  type NativeFiles = { saveFile?: (b64: string, name: string, mime: string) => boolean; shareFile?: (b64: string, name: string, mime: string) => boolean };
+  const nativeFiles = (): NativeFiles | undefined =>
+    typeof window !== 'undefined' ? (window as unknown as { AttendoNative?: NativeFiles }).AttendoNative : undefined;
+  const toB64 = (buf: ArrayBuffer) => {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const hasNativeSave = typeof window !== 'undefined' && typeof nativeFiles()?.saveFile === 'function';
+  const hasNativeShare = typeof window !== 'undefined' && typeof nativeFiles()?.shareFile === 'function';
+  const nativeSend = (kind: 'saveFile' | 'shareFile') => {
+    const buf = bufRef.current;
+    const fn = nativeFiles()?.[kind];
+    if (!buf || !fn) return;
+    let ok = false;
+    try { ok = !!fn.call(nativeFiles(), toB64(buf), `attendo-receipt-${Date.now()}.pdf`, 'application/pdf'); } catch { ok = false; }
+    if (!ok) toast.error(lang === 'en' ? 'Could not save the receipt' : 'تعذّر حفظ الإيصال');
+  };
+
   const viewer = (
     <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) bufRef.current = null; }}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-3" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -106,9 +126,22 @@ export function useReceiptViewer() {
         {loading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>}
         <div ref={hostRef} className="space-y-2" />
         {!loading && blobUrl && (
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <a href={blobUrl} download="receipt.pdf"><Download className="h-3.5 w-3.5" />{lang === 'en' ? 'Download' : 'تنزيل'}</a>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {hasNativeSave ? (
+              <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => nativeSend('saveFile')}>
+                <Download className="h-3.5 w-3.5" />{lang === 'en' ? 'Download' : 'تنزيل'}
+              </Button>
+            ) : (
+              <Button asChild variant="outline" size="sm" className="gap-1.5">
+                <a href={blobUrl} download="receipt.pdf"><Download className="h-3.5 w-3.5" />{lang === 'en' ? 'Download' : 'تنزيل'}</a>
+              </Button>
+            )}
+            {hasNativeShare && (
+              <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => nativeSend('shareFile')}>
+                <Share2 className="h-3.5 w-3.5" />{lang === 'en' ? 'Share / Print' : 'مشاركة / طباعة'}
+              </Button>
+            )}
+          </div>
         )}
       </DialogContent>
     </Dialog>
