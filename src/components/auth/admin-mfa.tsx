@@ -8,8 +8,6 @@ import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { PasteCodeButton } from '@/components/auth/paste-code-button';
-import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { useTranslations } from '@/i18n/use-translations';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
@@ -177,8 +175,6 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
   code: string; setCode: (v: string) => void; busy: boolean; success?: boolean; onSubmit: (v?: string) => void; onSignOut?: () => void; locale: string;
 }) {
   const phase: 'input' | 'verifying' | 'success' = success ? 'success' : busy ? 'verifying' : 'input';
-  // Auto-fill a 6-digit code from the clipboard when the screen opens / the app returns to the foreground.
-  useClipboardCodeAutofill(phase === 'input', (c) => setCode(c));
   const title = phase === 'success' ? txt('تم التحقق بنجاح', 'Verified successfully', locale)
     : phase === 'verifying' ? txt('جارٍ التحقق...', 'Verifying...', locale)
     : txt('تأكيد الدخول', 'Confirm sign-in', locale);
@@ -204,7 +200,6 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             {phase === 'input' && (
               <>
                 <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
-                <PasteCodeButton disabled={busy} onCode={(c) => { setCode(c); onSubmit(c); }} />
                 <Button
                   onClick={() => onSubmit()}
                   disabled={busy || code.length !== 6}
