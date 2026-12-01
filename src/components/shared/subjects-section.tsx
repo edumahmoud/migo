@@ -3225,9 +3225,28 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         });
                         const json = await res.json();
                         if (json.success) {
-                          const paidCreated = (json.created_orders ?? []).filter(
-                            (o: { status?: string; free?: boolean; amount?: number }) => o.status === 'pending' && !o.free && Number(o.amount ?? 0) > 0
-                          );
+                          // Existing pending orders for the selected courses (re-subscribe) are
+                          // payable too: include them so a multi-course retry reopens payment.
+                          const skippedPaid = (json.skipped_orders ?? [])
+                            .filter((s: { subject_id?: string; order_id?: string; amount?: number }) =>
+                              selectedAvailableCourseIds.has(s.subject_id ?? '') && s.order_id && Number(s.amount ?? 0) > 0)
+                            .map((s: { subject_id?: string; order_id?: string; amount?: number; base_amount?: number | null; fees_total?: number | null; grand_total?: number | null; currency?: string }) => ({
+                              id: s.order_id,
+                              status: 'pending',
+                              free: false,
+                              amount: s.amount,
+                              base_amount: s.base_amount ?? s.amount,
+                              fees_total: s.fees_total ?? 0,
+                              grand_total: s.grand_total ?? s.amount,
+                              currency: s.currency ?? 'EGP',
+                              subject_name: availableCoursesData.available_courses.find((c) => c.id === s.subject_id)?.name ?? '—',
+                            }));
+                          const paidCreated = [
+                            ...(json.created_orders ?? []).filter(
+                              (o: { status?: string; free?: boolean; amount?: number }) => o.status === 'pending' && !o.free && Number(o.amount ?? 0) > 0
+                            ),
+                            ...skippedPaid,
+                          ];
                           const freeCreated = (json.created_orders ?? []).filter(
                             (o: { free?: boolean; amount?: number; status?: string }) => o.free || (o.status === 'pending' && Number(o.amount ?? 0) === 0)
                           );
