@@ -148,7 +148,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     receiptType: 'student_payment',
     receiptId: o.id,
-    transactionCode: l?.provider_payment_id ?? o.provider_order_ref ?? o.id.slice(0, 12),
+    // Transaction ID = real Paymob transaction (ledger provider_payment_id "<txId>:<orderId>");
+    // never fall back to the order id, which exists even when payment failed.
+    transactionCode: (/^[0-9]{5,}$/.test((l?.provider_payment_id ?? '').split(':')[0]) ? (l!.provider_payment_id as string).split(':')[0] : '-'),
+    orderId: o.provider_order_ref && !/^(order_|free_|manual_|force_|backfill_|verify_|gateway_)/.test(o.provider_order_ref) ? o.provider_order_ref : undefined,
     issuedAt: l?.created_at ?? o.paid_at ?? o.created_at,
     currency: o.currency,
     payer: {

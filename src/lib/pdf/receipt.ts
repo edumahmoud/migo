@@ -42,7 +42,8 @@ export interface ReceiptData {
   // ── Receipt metadata ──
   receiptType: 'student_payment' | 'teacher_payout' | 'admin_transaction';
   receiptId: string;          // Internal UUID or short code
-  transactionCode: string;     // TX-YYYYMMDD-XXXX
+  transactionCode: string;     // Paymob transaction id (only when a payment was made) or a TX-YYYYMMDD-XXXX settlement code; '-' when none
+  orderId?: string;            // Paymob order id (exists even when the payment failed)
   issuedAt: string;           // ISO timestamp
   currency: string;            // 'EGP'
 
@@ -81,7 +82,7 @@ const TYPE_TITLE_AR: Record<ReceiptData['receiptType'], string> = {
  */
 export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`Attendo Receipt ${data.transactionCode}`);
+  pdfDoc.setTitle(`Attendo Receipt ${data.receiptId.slice(0, 18)}`);
   pdfDoc.setAuthor('Attendo LMS');
   pdfDoc.setSubject(TYPE_TITLE_AR[data.receiptType]);
   pdfDoc.setKeywords(['attendo', 'receipt', data.receiptType]);
@@ -91,7 +92,14 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-  const page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
+  let page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
+  // Helvetica (WinAnsi) cannot encode Arabic. drawText throws on any such char, which made every
+  // receipt with an Arabic name or course title fail. Keep only encodable chars.
+  const supported = new Set(font.getCharacterSet());
+  const safe = (v: string): string => {
+    const out = Array.from(v ?? '').filter((c) => supported.has(c.codePointAt(0)!) || c === ' ').join('').replace(/\s{2,}/g, ' ').trim();
+    return out.length > 0 ? out : '-';
+  };
   const { width, height } = page.getSize();
   const margin = 50;
 
@@ -124,13 +132,17 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   // ── Receipt metadata ──
   const drawMeta = (label: string, value: string, x: number) => {
     page.drawText(label, { x, y, size: 8, font, color: COLOR_MUTED });
-    page.drawText(value, { x, y: y - 12, size: 10, font: fontBold, color: COLOR_TEXT });
+    page.drawText(safe(value), { x, y: y - 12, size: 10, font: fontBold, color: COLOR_TEXT });
   };
 
   y -= 8;
   drawMeta('Receipt ID', data.receiptId.slice(0, 18), margin);
   drawMeta('Date', new Date(data.issuedAt).toLocaleString('en-GB'), margin + 180);
-  drawMeta('Transaction Code', data.transactionCode, margin + 360);
+  drawMeta('Transaction ID', data.transactionCode, margin + 360);
+  if (data.orderId) {
+    y -= 30;
+    drawMeta('Order ID', data.orderId, margin);
+  }
   y -= 30;
 
   // ── Parties ──
@@ -141,15 +153,15 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   y -= 18;
 
   page.drawText('Payer', { x: margin, y, size: 8, font, color: COLOR_MUTED });
-  page.drawText(data.payer.name, { x: margin, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
+  page.drawText(safe(data.payer.name), { x: margin, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
   if (data.payer.email) {
-    page.drawText(data.payer.email, { x: margin, y: y - 26, size: 9, font, color: COLOR_MUTED });
+    page.drawText(safe(data.payer.email), { x: margin, y: y - 26, size: 9, font, color: COLOR_MUTED });
   }
 
   page.drawText('Payee', { x: width / 2, y, size: 8, font, color: COLOR_MUTED });
-  page.drawText(data.payee.name, { x: width / 2, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
+  page.drawText(safe(data.payee.name), { x: width / 2, y: y - 12, size: 11, font: fontBold, color: COLOR_TEXT });
   if (data.payee.email) {
-    page.drawText(data.payee.email, { x: width / 2, y: y - 26, size: 9, font, color: COLOR_MUTED });
+    page.drawText(safe(data.payee.email), { x: width / 2, y: y - 26, size: 9, font, color: COLOR_MUTED });
   }
   y -= 50;
 
@@ -169,11 +181,11 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   for (const item of data.lineItems) {
     if (y < 200) {
       // Simple overflow protection — add a new page (no header on continuation)
-      const newPage = pdfDoc.addPage([595.28, 841.89]);
+      page = pdfDoc.addPage([595.28, 841.89]);
       y = 841.89 - margin;
-      void newPage; // suppress unused warning — newPage is added implicitly
     }
-    const desc = item.description.length > 60 ? item.description.slice(0, 57) + '...' : item.description;
+    const rawDesc = safe(item.description);
+    const desc = rawDesc.length > 60 ? rawDesc.slice(0, 57) + '...' : rawDesc;
     page.drawText(desc, { x: margin, y, size: 10, font, color: COLOR_TEXT });
 
     const amountStr = item.amount.toFixed(2);
@@ -214,7 +226,8 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     y -= 30;
     page.drawText('Notes:', { x: margin, y, size: 9, font: fontBold, color: COLOR_MUTED });
     y -= 14;
-    const noteText = data.notes.length > 200 ? data.notes.slice(0, 197) + '...' : data.notes;
+    const rawNote = safe(data.notes);
+    const noteText = rawNote.length > 200 ? rawNote.slice(0, 197) + '...' : rawNote;
     page.drawText(noteText, { x: margin, y, size: 9, font, color: COLOR_MUTED });
   }
 

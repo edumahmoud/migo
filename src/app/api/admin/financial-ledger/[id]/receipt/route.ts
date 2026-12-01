@@ -89,7 +89,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     receiptType: 'admin_transaction',
     receiptId: l.id,
-    transactionCode: l.provider_payment_id ?? l.order_id.slice(0, 12),
+    transactionCode: (/^[0-9]{5,}$/.test((l.provider_payment_id ?? '').split(':')[0]) ? (l.provider_payment_id as string).split(':')[0] : (l.provider_payment_id ?? '-')),
     issuedAt: l.created_at,
     currency: l.currency,
     payer: {
