@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'gateway_unavailable' }, { status: 503 });
   }
   if (!hmacSecret || !verifyRedirectHmacFromUrlParams(p, hmacSecret)) {
-    logPaymentEvent({ level: 'warn', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: false, errorCode: 'HMAC_INVALID', message: 'redirect-confirm rejected: invalid signature' });
+    logPaymentEvent({ level: 'warn', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: false, errorCode: 'HMAC_INVALID', message: 'redirect-confirm rejected: invalid signature' });
     return NextResponse.json({ ok: false, error: 'invalid_signature' }, { status: 403 });
   }
 
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
   const expected = orders.reduce((s, o) => s + Number(o.grand_total ?? o.amount), 0);
   const paid = Number(p.amount_cents) / 100;
   if (!Number.isFinite(paid) || Math.abs(paid - expected) > 0.01 || (p.currency && orders.some((o) => o.currency !== p.currency))) {
-    logPaymentEvent({ level: 'error', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: false, errorCode: 'AMOUNT_MISMATCH', message: `Expected ${expected} got ${paid}` });
+    logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: false, errorCode: 'AMOUNT_MISMATCH', message: `Expected ${expected} got ${paid}` });
     return NextResponse.json({ ok: true, status: 'amount_mismatch' });
   }
 
@@ -96,8 +96,8 @@ export async function POST(request: NextRequest) {
     });
     const r = (res as { success?: boolean } | null) ?? {};
     if (!error && r.success === true) activated++;
-    else logPaymentEvent({ level: 'error', operation: 'redirectConfirm', provider: 'paymob', orderId: o.id, success: false, errorCode: 'RPC_ERROR', message: error?.message ?? 'rpc returned success=false' });
+    else logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider: 'paymob', orderId: o.id, success: false, errorCode: 'RPC_ERROR', message: error?.message ?? 'rpc returned success=false' });
   }
-  logPaymentEvent({ level: 'info', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
+  logPaymentEvent({ level: 'info', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
   return NextResponse.json({ ok: true, status: activated > 0 ? 'activated' : 'not_activated', activated });
 }
