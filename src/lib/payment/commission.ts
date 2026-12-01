@@ -118,6 +118,32 @@ export async function getEffectiveCommissionRate(
   };
 }
 
+/**
+ * v207: fixed amount (EGP) deducted from the teacher on every payment, on top of the percentage.
+ * Resolution: users.commission_fixed_amount, else the active commission_rates.fixed_amount, else 0.
+ * Mirrors the SQL function activate_subscription_after_payment.
+ */
+export async function getEffectiveFixedAmount(teacherId: string | null | undefined): Promise<number> {
+  if (teacherId) {
+    const { data } = await supabaseServer
+      .from('users')
+      .select('commission_fixed_amount')
+      .eq('id', teacherId)
+      .maybeSingle();
+    const v = (data as { commission_fixed_amount: number | string | null } | null)?.commission_fixed_amount;
+    if (v !== null && v !== undefined) return Math.max(Number(v) || 0, 0);
+  }
+  const { data: g } = await supabaseServer
+    .from('commission_rates')
+    .select('fixed_amount')
+    .eq('is_active', true)
+    .order('effective_from', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const gv = (g as { fixed_amount: number | string | null } | null)?.fixed_amount;
+  return Math.max(Number(gv ?? 0) || 0, 0);
+}
+
 // ──────────────────────────────────────────────────────────────
 // v88 fees-on-top model: split source is the order_fees snapshot
 // ──────────────────────────────────────────────────────────────
@@ -271,6 +297,26 @@ export async function calculateSharesFromOrderFees(
       : Number(grossAmount);
     if (!hasCommissionRow) {
       platformCommissionAmt = Math.round(subscriptionTotal * commissionRate) / 100;
+      // v207: fixed amount per payment on top of the percentage, capped at the price
+      // (the teacher's share never goes below zero).
+      let fixed = 0;
+      try {
+        const { data: ord } = await supabaseServer
+          .from('orders').select('subject_id').eq('id', orderId).maybeSingle();
+        const subjectId = (ord as { subject_id: string } | null)?.subject_id;
+        let teacherId: string | null = null;
+        if (subjectId) {
+          const { data: subj } = await supabaseServer
+            .from('subjects').select('teacher_id').eq('id', subjectId).maybeSingle();
+          teacherId = (subj as { teacher_id: string | null } | null)?.teacher_id ?? null;
+        }
+        fixed = await getEffectiveFixedAmount(teacherId);
+      } catch (err) {
+        console.warn('[commission] fixed amount lookup failed, using 0', {
+          orderId, error: err instanceof Error ? err.message : String(err),
+        });
+      }
+      platformCommissionAmt = Math.min(Math.round((platformCommissionAmt + fixed) * 100) / 100, subscriptionTotal);
     }
 
     // Round to 2 decimals (piastre precision)
