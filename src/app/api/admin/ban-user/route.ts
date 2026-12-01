@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminMfa } from '@/lib/mfa-server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
-import { notifyUser } from '@/lib/notifications-service';
+import { notifyUsers } from '@/lib/notifications-service';
 
 // ─── Schema detection cache ───
 // The banned_users table may or may not have enhanced columns
@@ -276,23 +276,21 @@ export async function POST(request: NextRequest) {
       try {
         const { data: enrollments } = await supabaseServer
           .from('subject_students')
-          .select('student_id, subject:subjects(name)')
+          .select('student_id, subject:subjects!inner(name)')
           .eq('subject.teacher_id', userId)
           .eq('status', 'approved');
 
         if (enrollments && enrollments.length > 0) {
           const studentIds = [...new Set(enrollments.map(e => (e as { student_id: string }).student_id))];
           const teacherName = userRecord.name || 'المعلم';
-          for (const sid of studentIds) {
-            await notifyUser(
-              sid,
-              'system',
-              'تم إيقاف المعلم',
-              `تم إيقاف المعلم "${teacherName}" مؤقتاً من قِبل إدارة المنصة. ` +
-              `للاستفسار، تواصل مع إدارة المنصة.`,
-              undefined
-            );
-          }
+          // One bulk call instead of one query per student (a teacher may have thousands).
+          await notifyUsers(
+            studentIds,
+            'system',
+            'تم إيقاف المعلم',
+            `تم إيقاف المعلم "${teacherName}" مؤقتاً من قِبل إدارة المنصة. ` +
+            `للاستفسار، تواصل مع إدارة المنصة.`,
+          );
         }
       } catch (notifErr) {
         console.error('[ban-user] Failed to notify students:', notifErr);
