@@ -55,6 +55,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { AdminMfaSettings } from '@/components/auth/admin-mfa';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSharedSocket, useSocketEvent, setSocketAuth } from '@/lib/socket';
@@ -1451,7 +1452,8 @@ export default function SettingsSection({
           </motion.div>
 
           {/* Password Change Card */}
-          <motion.div
+          {(profile.role === 'admin' || profile.role === 'superadmin') && <AdminMfaSettings />}
+            <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
             variants={sectionVariants}
             initial="hidden"
