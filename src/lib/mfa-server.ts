@@ -58,3 +58,75 @@ export async function checkAdminMfa(
   if (aal === 'aal2') return null;
   return { success: false, error: 'يلزم تأكيد كود المصادقة (MFA) أولاً', status: 401 };
 }
+
+// ───────────────────────── Second factor for every role ─────────────────────────
+// A user may turn on ONE of: authenticator app (Supabase TOTP, needs an aal2 session) or a Telegram
+// code (needs the session id recorded in tg_2fa_sessions after the code was entered). Lookup errors fail open.
+
+function claimsFromJwt(token: string): Record<string, unknown> | null {
+  try {
+    const part = token.split('.')[1];
+    if (!part) return null;
+    return JSON.parse(Buffer.from(part.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+export async function getRequestSessionId(request: NextRequest): Promise<string | null> {
+  let token: string | null = null;
+  const header = request.headers.get('authorization');
+  if (header?.startsWith('Bearer ')) token = header.substring(7);
+  else {
+    try {
+      const client = await getSupabaseServerClient();
+      token = (await client.auth.getSession()).data.session?.access_token ?? null;
+    } catch { /* none */ }
+  }
+  const c = token ? claimsFromJwt(token) : null;
+  return c && typeof c.session_id === 'string' ? c.session_id : null;
+}
+
+const tgCache = new Map<string, { on: boolean; at: number }>();
+export function invalidateTgCache(userId: string) { tgCache.delete(userId); }
+
+export async function hasTelegramTwoFactor(userId: string): Promise<boolean> {
+  const hit = tgCache.get(userId);
+  if (hit && Date.now() - hit.at < 15_000) return hit.on;
+  try {
+    const { data, error } = await supabaseServer.from('user_tg_2fa').select('user_id').eq('user_id', userId).maybeSingle();
+    if (error) return false;
+    const on = !!data;
+    tgCache.set(userId, { on, at: Date.now() });
+    return on;
+  } catch {
+    return false;
+  }
+}
+
+export async function isTelegramSessionVerified(userId: string, sessionId: string | null): Promise<boolean> {
+  if (!sessionId) return false;
+  try {
+    const { data, error } = await supabaseServer.from('tg_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', userId).maybeSingle();
+    if (error) return true; // fail open on a read error
+    return !!data;
+  } catch {
+    return true;
+  }
+}
+
+/** Error body when the user turned on a second factor and this session has not passed it yet, else null. */
+export async function checkSecondFactor(
+  request: NextRequest,
+  userId: string,
+): Promise<{ success: false; error: string; status: number } | null> {
+  const totp = await checkAdminMfa(request, userId);
+  if (totp) return totp;
+  if (await hasTelegramTwoFactor(userId)) {
+    const sid = await getRequestSessionId(request);
+    if (!(await isTelegramSessionVerified(userId, sid))) {
+      return { success: false, error: 'يلزم تأكيد كود تليجرام أولاً', status: 401 };
+    }
+  }
+  return null;
+}
