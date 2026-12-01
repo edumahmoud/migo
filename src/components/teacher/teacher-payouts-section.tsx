@@ -39,6 +39,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { openReceipt } from '@/lib/receipt-download';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -366,6 +367,19 @@ export default function TeacherPayoutsSection() {
                 {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
                 {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600">{selected.failure_reason}</p></div>}
               </div>
+              {selected.status === 'completed' && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 gap-1.5"
+                  onClick={async () => {
+                    const r = await openReceipt(`/api/teacher/payouts/${selected.id}/receipt`, isRTL ? 'ar' : 'en');
+                    if (!r.ok) toast.error(r.error || (isRTL ? 'تعذّر فتح الإيصال' : 'Could not open the receipt'));
+                  }}
+                >
+                  {isRTL ? 'عرض / تنزيل الإيصال' : 'View / download receipt'}
+                </Button>
+              )}
             </>
           )}
         </DialogContent>

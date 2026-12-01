@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, History, RefreshCw, Search, BookOpen, Filter, Copy } from 'lucide-react';
+import { Loader2, History, RefreshCw, Search, BookOpen, Filter, Copy, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useTranslations } from '@/i18n/use-translations';
 import type { UserProfile } from '@/lib/types';
+import { openReceipt } from '@/lib/receipt-download';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 interface OrderHistory {
@@ -304,6 +305,22 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                         <p className="font-medium">{durationLabel}</p>
                       </div>
                     </div>
+                    {o.status === 'paid' && (
+                      <div className="mt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5 text-xs"
+                          onClick={async () => {
+                            const r = await openReceipt(`/api/student/orders/${o.id}/receipt`, locale === 'en' ? 'en' : 'ar');
+                            if (!r.ok) toast.error(r.error || (locale === 'en' ? 'Could not open the receipt' : 'تعذّر فتح الإيصال'));
+                          }}
+                        >
+                          <FileDown className="h-3.5 w-3.5" />
+                          {locale === 'en' ? 'View / download receipt' : 'عرض / تنزيل الإيصال'}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
