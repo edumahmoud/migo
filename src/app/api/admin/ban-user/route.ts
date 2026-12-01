@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkAdminMfa } from '@/lib/mfa-server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser } from '@/lib/notifications-service';
 
@@ -97,6 +98,9 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
+
+    const mfaBlock = await checkAdminMfa(request, authUser.id);
+    if (mfaBlock) return NextResponse.json({ success: false, error: mfaBlock.error }, { status: mfaBlock.status });
 
     // Fetch user email and name
     const { data: userRecord } = await supabaseServer

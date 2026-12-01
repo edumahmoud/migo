@@ -130,6 +130,18 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
     }
   }
 
+  // Admin/superadmin with a verified authenticator: no API (not only /api/admin/*) works until the
+  // code was entered (aal2). Only admins with an enrolled factor are affected; everyone else is untouched.
+  if (!isBanExemptPath(request)) {
+    const mfa = await checkAdminMfa(request, authUser.id);
+    if (mfa) {
+      const role = await getUserRole(authUser.id);
+      if (role === 'admin' || role === 'superadmin' || authUser.app_metadata?.role === 'superadmin') {
+        return { success: false, error: mfa.error, status: mfa.status };
+      }
+    }
+  }
+
   // Audit log: from here on database writes for this request carry the verified actor.
   rememberVerifiedActor(request, { id: authUser.id, email: authUser.email });
 
