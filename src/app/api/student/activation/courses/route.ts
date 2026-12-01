@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { requirePendingStudent, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
@@ -45,7 +46,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'فشل تحميل المقررات' }, { status: 500 });
   }
 
-  const courses = ((subjects ?? []) as Array<{
+  // A banned teacher's courses are hidden from the catalogue (existing students keep access).
+  const bannedTeachers = await getBannedTeacherIds(((subjects ?? []) as Array<{ teacher_id: string }>).map((s) => s.teacher_id));
+  const visibleSubjects = (subjects ?? []).filter((s) => !bannedTeachers.has((s as { teacher_id: string }).teacher_id));
+
+  const courses = ((visibleSubjects ?? []) as Array<{
     id: string;
     name: string;
     description: string | null;

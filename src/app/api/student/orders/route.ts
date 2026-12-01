@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -166,9 +167,12 @@ export async function POST(request: NextRequest) {
     .select('id, name, teacher_id, price, currency, is_paused, subscription_open')
     .in('id', requestedSubjectIds);
 
+  // New subscriptions to a banned teacher's courses are refused (existing students keep access).
+  const bannedTeachers = await getBannedTeacherIds(((subjectsData ?? []) as Array<{ teacher_id: string }>).map((s) => s.teacher_id));
+
   const subjectsMap = new Map<string, { id: string; name: string; teacher_id: string; price: number; currency: string }>(
     ((subjectsData ?? []) as Array<{ id: string; name: string; teacher_id: string; price: number; currency: string; is_paused: boolean; subscription_open: boolean }>)
-      .filter((s) => !s.is_paused && s.subscription_open)
+      .filter((s) => !s.is_paused && s.subscription_open && !bannedTeachers.has(s.teacher_id))
       .map((s) => [s.id, { id: s.id, name: s.name, teacher_id: s.teacher_id, price: Number(s.price), currency: s.currency }])
   );
 
@@ -178,10 +182,10 @@ export async function POST(request: NextRequest) {
   const notAvailableSubjects: Array<{ subject_id: string; reason: string }> = [];
   for (const sid of requestedSubjectIds) {
     if (!subjectsMap.has(sid)) {
-      const raw = ((subjectsData ?? []) as Array<{ id: string; is_paused: boolean; subscription_open: boolean }>).find((s) => s.id === sid);
+      const raw = ((subjectsData ?? []) as Array<{ id: string; teacher_id: string; is_paused: boolean; subscription_open: boolean }>).find((s) => s.id === sid);
       notAvailableSubjects.push({
         subject_id: sid,
-        reason: raw?.is_paused ? 'المقرر متوقف مؤقتاً' : 'الاشتراك مغلق لهذا المقرر',
+        reason: raw && bannedTeachers.has(raw.teacher_id) ? 'الاشتراك غير متاح حالياً في هذا المقرر' : raw?.is_paused ? 'المقرر متوقف مؤقتاً' : 'الاشتراك مغلق لهذا المقرر',
       });
     }
   }
