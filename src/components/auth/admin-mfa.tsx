@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ClipboardPaste, Loader2, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { pasteCodeFromClipboard, pasteErrorMessage } from '@/lib/paste-code';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
 
@@ -249,6 +250,20 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             {phase === 'input' && (
               <>
                 <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 hover:bg-sky-50"
+                  onClick={async () => {
+                    const r = await pasteCodeFromClipboard();
+                    if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
+                    setCode(r.code);
+                    onSubmit(r.code);
+                  }}
+                >
+                  <ClipboardPaste className="h-4 w-4" />{txt('لصق الكود', 'Paste code', locale)}
+                </Button>
                 <Button
                   onClick={() => onSubmit()}
                   disabled={busy || code.length !== 6}
