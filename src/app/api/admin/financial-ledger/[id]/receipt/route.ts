@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
+import { resolveTransactionCode } from '@/lib/pdf/tx-code';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -94,7 +95,8 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     receiptType: 'admin_transaction',
     lang,
     receiptId: l.id,
-    transactionCode: (/^[0-9]{5,}$/.test((l.provider_payment_id ?? '').split(':')[0]) ? (l.provider_payment_id as string).split(':')[0] : (l.provider_payment_id ?? '-')),
+    transactionCode: await resolveTransactionCode(l.order_id, l.provider_payment_id),
+    status: l.status === 'settled' ? 'settled' : (l.status === 'paid' ? 'paid' : undefined),
     issuedAt: l.created_at,
     currency: l.currency,
     payer: {
@@ -109,14 +111,14 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     lineItems: [
       {
-        description: lang === 'ar' ? `${subjectName} (عمولة ${Number(l.commission_rate)}%)` : `${subjectName} (commission ${Number(l.commission_rate)}%)`,
+        description: subjectName,
         amount: Number(l.gross_amount),
       },
     ],
     grossAmount: Number(l.gross_amount),
     platformShare: Number(l.platform_share),
     teacherShare: Number(l.teacher_share),
-    notes: lang === 'ar' ? `الحالة: ${l.status} • نسبة العمولة: ${Number(l.commission_rate)}%` : `Status: ${l.status} • Order: ${l.order_id.slice(0, 8)}… • Commission rate: ${Number(l.commission_rate)}%`,
+    notes: undefined,
   });
 
   // Return as application/pdf
