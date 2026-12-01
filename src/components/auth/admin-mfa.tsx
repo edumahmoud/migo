@@ -90,11 +90,13 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   const check = useCallback(async () => {
     try {
-      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') { setState('challenge'); return; }
+      await (window as unknown as { __attendoOtpPass?: Promise<void> }).__attendoOtpPass;
       const headers = await getCachedAuthHeaders();
       const res = await fetch('/api/auth/2fa/status', { headers });
       const j = await res.json().catch(() => ({}));
+      if (res.ok && j.otpLoginPassed) { setState('ok'); return; } // signed in with a Telegram code: no second code
+      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') { setState('challenge'); return; }
       if (res.ok && j.telegramEnabled && !j.telegramVerified) { setState('telegram'); void sendTelegram(); return; }
       setState('ok');
     } catch {

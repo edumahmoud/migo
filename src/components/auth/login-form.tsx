@@ -241,9 +241,22 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
               <TelegramLogin
                 initialEmail={email}
                 onBack={() => setTgOpen(false)}
-                onLoggedIn={(mail, tokenHash) => signInWithEmail(mail, '', { tokenHash }).then(({ error }) => {
-                  if (error) toast.error(error); else routeAfterLogin();
-                })}
+                onLoggedIn={async (mail, tokenHash, proof) => {
+                  // The second-factor gate waits for this so it never flashes a code screen for a Telegram sign-in.
+                  let release: () => void = () => {};
+                  (window as unknown as { __attendoOtpPass?: Promise<void> }).__attendoOtpPass = new Promise<void>((r) => { release = r; });
+                  const { error } = await signInWithEmail(mail, '', { tokenHash });
+                  if (error) { release(); toast.error(error); return; }
+                  // Signed in with a Telegram code: tell the server so this session is not asked for a second code.
+                  if (proof) {
+                    try {
+                      const tok = (await supabase.auth.getSession()).data.session?.access_token;
+                      if (tok) await fetch('/api/auth/2fa/otp-login', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify({ proof }) });
+                    } catch { /* the second-factor screen still works as a fallback */ }
+                  }
+                  release();
+                  routeAfterLogin();
+                }}
               />
             )}
             {!tgOpen && (

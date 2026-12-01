@@ -121,7 +121,11 @@ export async function checkSecondFactor(
   userId: string,
 ): Promise<{ success: false; error: string; status: number } | null> {
   const totp = await checkAdminMfa(request, userId);
-  if (totp) return totp;
+  if (totp) {
+    // Signed in with a Telegram code (non-admin): that session already passed its extra step.
+    if (!(await isAdminUser(userId)) && (await sessionRowExists(userId, await getRequestSessionId(request)))) return null;
+    return totp;
+  }
   if (await hasTelegramTwoFactor(userId)) {
     const sid = await getRequestSessionId(request);
     if (!(await isTelegramSessionVerified(userId, sid))) {
@@ -129,4 +133,24 @@ export async function checkSecondFactor(
     }
   }
   return null;
+}
+
+export async function isAdminUser(userId: string): Promise<boolean> {
+  try {
+    const { data } = await supabaseServer.from('users').select('role').eq('id', userId).maybeSingle();
+    return data?.role === 'admin' || data?.role === 'superadmin';
+  } catch {
+    return true; // on error treat as admin: keeps the stricter check
+  }
+}
+
+/** Strict (fails closed): used only where a row grants a bypass. */
+export async function sessionRowExists(userId: string, sessionId: string | null): Promise<boolean> {
+  if (!sessionId) return false;
+  try {
+    const { data, error } = await supabaseServer.from('tg_2fa_sessions').select('session_id').eq('session_id', sessionId).eq('user_id', userId).maybeSingle();
+    return !error && !!data;
+  } catch {
+    return false;
+  }
 }
