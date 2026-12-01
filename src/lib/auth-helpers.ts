@@ -33,7 +33,7 @@ export type AuthResponse = AuthResult | AuthError;
 // ─── Core Auth Functions ───
 
 
-const SECOND_FACTOR_EXEMPT_PATHS = ['/api/auth/2fa/status', '/api/auth/2fa/send', '/api/auth/2fa/verify', '/api/audit/login'];
+const SECOND_FACTOR_EXEMPT_PATHS = ['/api/auth/2fa/status', '/api/auth/2fa/send', '/api/auth/2fa/verify', '/api/auth/2fa/otp-login', '/api/audit/login'];
 const BAN_EXEMPT_PATHS = ['/api/auth/me', '/api/check-ban', '/api/auth/logout', '/api/auth/signout'];
 function isSecondFactorExemptPath(request: NextRequest): boolean {
   try {
