@@ -71,7 +71,11 @@ export async function GET(request: NextRequest) {
     .eq('status', 'paid');
   for (const pay of (paymentsData ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
     const head = (pay.provider_payment_id ?? '').split(':')[0];
+    // Same rule as the receipt: the real Paymob transaction id, else the internal payment reference
+    // (manual / forced activations have no gateway transaction).
+    const raw = (pay.provider_payment_id ?? '').trim();
     if (/^[0-9]{5,}$/.test(head)) txMap[pay.order_id] = head;
+    else if (raw) txMap[pay.order_id] = raw;
   }
 
   // 3. Merge: attach subject to each order

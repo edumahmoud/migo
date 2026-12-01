@@ -100,7 +100,8 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
       const orderRef = (o.provider_order_ref ?? '').toLowerCase();
       const orderId = (o.id ?? '').toLowerCase().slice(0, 8);
       const subjectName = (o.subject?.name ?? '').toLowerCase();
-      if (!orderRef.includes(q) && !orderId.includes(q) && !subjectName.includes(q)) return false;
+      const txId = (o.transaction_id ?? '').toLowerCase();
+      if (!txId.includes(q) && !orderRef.includes(q) && !orderId.includes(q) && !subjectName.includes(q)) return false;
     }
     return true;
   });
@@ -215,11 +216,6 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
           ) : (
             <div className="divide-y">
               {filteredOrders.map((o) => {
-                const INTERNAL_PREFIXES = ['order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'pi_test_', 'pi_live_'];
-                const rawRef = o.provider_order_ref;
-                const displayOrderId = rawRef && !INTERNAL_PREFIXES.some(p => rawRef.startsWith(p))
-                  ? rawRef
-                  : (o.id.length >= 8 ? o.id.slice(0, 8).toUpperCase() : o.id);
                 const subjectPrice = Number(o.subject?.price ?? 0);
                 const totalPaid = Number(o.amount ?? 0);
                 // v127: compute plan duration label
@@ -264,24 +260,24 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                         <span className="text-muted-foreground">{t('subscriptionHistory.gatewayLabel')}</span>
                         <p className="font-medium">Paymob</p>
                       </div>
+                      {/* Transaction number (same rule as the receipt): shown for paid orders only;
+                          otherwise the operation did not complete, so say so instead of showing the order number. */}
                       <div>
-                        <span className="text-muted-foreground">{t('subscriptionHistory.orderIdLabel')}</span>
-                        <button
-                          type="button"
-                          onClick={() => copyCode(displayOrderId)}
-                          className="font-mono text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1"
-                          title={t('subscriptionHistory.copyTitle')}
-                        >
-                          {displayOrderId}
-                          <Copy className="h-2.5 w-2.5" />
-                        </button>
+                        <span className="text-muted-foreground">{t('subscriptionHistory.transactionIdLabel')}</span>
+                        {o.status === 'paid' && o.transaction_id ? (
+                          <button
+                            type="button"
+                            onClick={() => copyCode(o.transaction_id as string)}
+                            className="font-mono text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1 break-all text-start"
+                            title={t('subscriptionHistory.copyTitle')}
+                          >
+                            {o.transaction_id}
+                            <Copy className="h-2.5 w-2.5 shrink-0" />
+                          </button>
+                        ) : (
+                          <p className="font-medium text-muted-foreground">{t('subscriptionHistory.notCompleted')}</p>
+                        )}
                       </div>
-                      {o.transaction_id && (
-                        <div>
-                          <span className="text-muted-foreground">{t('subscriptionHistory.transactionIdLabel')}</span>
-                          <p className="font-mono">{o.transaction_id}</p>
-                        </div>
-                      )}
                       {/* Subject base price */}
                       <div>
                         <span className="text-muted-foreground">{t('subscriptionHistory.coursePriceLabel')}</span>

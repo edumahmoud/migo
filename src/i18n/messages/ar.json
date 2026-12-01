@@ -5918,6 +5918,7 @@
     "gatewayLabel": "بوابة الدفع",
     "orderIdLabel": "رقم الطلب",
     "transactionIdLabel": "رقم العملية",
+    "notCompleted": "لم تتم العملية",
     "copyTitle": "اضغط للنسخ",
     "coursePriceLabel": "ثمن المقرر",
     "totalPaidLabel": "إجمالي المدفوع",

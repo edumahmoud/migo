@@ -5918,6 +5918,7 @@
     "gatewayLabel": "Payment gateway",
     "orderIdLabel": "Order ID",
     "transactionIdLabel": "Transaction ID",
+    "notCompleted": "Transaction not completed",
     "copyTitle": "Click to copy",
     "coursePriceLabel": "Course price",
     "totalPaidLabel": "Total paid",
