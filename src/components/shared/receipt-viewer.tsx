@@ -1,0 +1,118 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Download, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+
+type Lang = 'ar' | 'en';
+
+function isNativeApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return !!cap?.isNativePlatform?.();
+}
+
+/**
+ * Receipt viewer that works on the web AND inside the Capacitor APK.
+ * - Web: opens the PDF in a new tab (browser PDF viewer).
+ * - APK (Android WebView cannot open blob PDFs / downloads): renders the pages
+ *   with pdf.js into an in-app dialog. No native plugin needed.
+ * Returns { open, viewer } — render `viewer` once next to the button.
+ */
+export function useReceiptViewer() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [lang, setLang] = useState<Lang>('ar');
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const bufRef = useRef<ArrayBuffer | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  const renderPdf = useCallback(async () => {
+    const host = hostRef.current;
+    const buf = bufRef.current;
+    if (!host || !buf) return;
+    host.innerHTML = '';
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const width = Math.max(host.clientWidth, 280);
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const base = page.getViewport({ scale: 1 });
+      const scale = (width / base.width) * (window.devicePixelRatio || 1);
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+      canvas.className = 'border rounded-md bg-white';
+      host.appendChild(canvas);
+      await page.render({ canvas, viewport: vp }).promise;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!dialogOpen || loading || !bufRef.current) return;
+    const id = setTimeout(() => { renderPdf().catch(() => toast.error(lang === 'en' ? 'Could not display the receipt' : 'تعذّر عرض الإيصال')); }, 50);
+    return () => clearTimeout(id);
+  }, [dialogOpen, loading, renderPdf, lang]);
+
+  const open = useCallback(async (path: string, l: Lang) => {
+    const native = isNativeApp();
+    const win = !native && typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    setLang(l);
+    if (native) { setLoading(true); setDialogOpen(true); }
+    try {
+      const res = await fetch(`${path}?lang=${l}`, { headers: await getCachedAuthHeaders() });
+      if (!res.ok) {
+        let msg: string | undefined;
+        try { msg = (await res.json())?.error; } catch { /* ignore */ }
+        win?.close();
+        if (native) setDialogOpen(false);
+        toast.error(msg || (l === 'en' ? 'Could not open the receipt' : 'تعذّر فتح الإيصال'));
+        return;
+      }
+      const buf = await res.arrayBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }));
+      if (native) {
+        bufRef.current = buf;
+        setBlobUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+        setLoading(false);
+      } else if (win) {
+        win.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      } else {
+        const a = document.createElement('a');
+        a.href = url; a.download = 'receipt.pdf'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      }
+    } catch {
+      win?.close();
+      if (native) { setDialogOpen(false); setLoading(false); }
+      toast.error(l === 'en' ? 'Could not open the receipt' : 'تعذّر فتح الإيصال');
+    }
+  }, []);
+
+  const viewer = (
+    <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) bufRef.current = null; }}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-3" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <DialogHeader>
+          <DialogTitle>{lang === 'en' ? 'Receipt' : 'الإيصال'}</DialogTitle>
+        </DialogHeader>
+        {loading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>}
+        <div ref={hostRef} className="space-y-2" />
+        {!loading && blobUrl && (
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <a href={blobUrl} download="receipt.pdf"><Download className="h-3.5 w-3.5" />{lang === 'en' ? 'Download' : 'تنزيل'}</a>
+          </Button>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+
+  return { open, viewer };
+}
