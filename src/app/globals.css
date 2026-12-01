@@ -1376,3 +1376,23 @@ body.quiz-capture-detected {
   html body .auth-sheet[data-mode="register"] form > * { margin-top: 8px !important; }
   html body .auth-sheet[data-mode="register"] input { height: 40px !important; }
 }
+
+/* Glass skeleton: moving soft highlight (neutral white), respects reduced motion */
+.glass-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: glass-shimmer 1.6s ease-in-out infinite;
+}
+.dark .glass-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+[dir="rtl"] .glass-skeleton::after { animation-direction: reverse; }
+@keyframes glass-shimmer {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-skeleton::after { animation: none; }
+}
