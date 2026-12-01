@@ -24,7 +24,10 @@
  * Noto Sans Arabic TTF (not bundled here to keep the package small).
  */
 
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
+import {
+  PDFDocument, StandardFonts, rgb, type PDFFont,
+  pushGraphicsState, popGraphicsState, moveTo, appendBezierCurve, closePath, clip, endPath,
+} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { NOTO_ARABIC_BOLD_B64, NOTO_ARABIC_REGULAR_B64 } from './fonts/noto-arabic';
 
@@ -224,23 +227,40 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
 
   // ── Header band ──
   page.drawRectangle({ x: 0, y: height - 80, width, height: 80, color: COLOR_PRIMARY });
-  let brandOffset = 0;
+  // Logo (round) + "AttenDo" always sit at the top-left, in Arabic and English receipts alike.
+  let brandX = margin;
   if (data.logo) {
     try {
       const img = data.logo.kind === 'png' ? await pdfDoc.embedPng(data.logo.bytes) : await pdfDoc.embedJpg(data.logo.bytes);
-      const box = 52;
-      const scale = Math.min(box / img.width, box / img.height);
+      const d = 52;
+      const r = d / 2;
+      const cx = margin + r;
+      const cy = height - 40;
+      page.drawCircle({ x: cx, y: cy, size: r, color: rgb(1, 1, 1) });
+      const scale = Math.min(d / img.width, d / img.height);
       const w = img.width * scale;
       const h = img.height * scale;
-      const bx = rtl ? width - margin - box : margin;
-      page.drawRectangle({ x: bx, y: height - 66, width: box, height: box, color: rgb(1, 1, 1) });
-      page.drawImage(img, { x: bx + (box - w) / 2, y: height - 66 + (box - h) / 2, width: w, height: h });
-      brandOffset = box + 14;
+      // Clip the image to the circle.
+      const k = 0.5522847498 * r;
+      page.pushOperators(
+        pushGraphicsState(),
+        moveTo(cx + r, cy),
+        appendBezierCurve(cx + r, cy + k, cx + k, cy + r, cx, cy + r),
+        appendBezierCurve(cx - k, cy + r, cx - r, cy + k, cx - r, cy),
+        appendBezierCurve(cx - r, cy - k, cx - k, cy - r, cx, cy - r),
+        appendBezierCurve(cx + k, cy - r, cx + r, cy - k, cx + r, cy),
+        closePath(),
+        clip(),
+        endPath(),
+      );
+      page.drawImage(img, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
+      page.pushOperators(popGraphicsState());
+      brandX = margin + d + 14;
     } catch {
       // unreadable logo: fall back to text-only header
     }
   }
-  await draw('AttenDo', sx(brandOffset), height - 46, { size: 24, bold: true, color: rgb(1, 1, 1) }, 'start');
+  page.drawText('AttenDo', { x: brandX, y: height - 48, size: 24, font: helvBold, color: rgb(1, 1, 1) });
 
   y = height - 120;
 
