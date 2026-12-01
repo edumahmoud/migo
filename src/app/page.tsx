@@ -72,6 +72,7 @@ const ForgotPasswordForm = dynamic(() => import('@/components/auth/forgot-passwo
 const UpdatePasswordForm = dynamic(() => import('@/components/auth/update-password-form'), { loading: () => <RouteLoading />, ssr: false });
 const StudentDashboard = dynamic(() => import('@/components/student/student-dashboard'), { loading: () => <DashboardSkeleton />, ssr: false });
 const TeacherDashboard = dynamic(() => import('@/components/teacher/teacher-dashboard'), { loading: () => <DashboardSkeleton />, ssr: false });
+import { AdminMfaGate } from '@/components/auth/admin-mfa';
 const AdminDashboard = dynamic(() => import('@/components/admin/admin-dashboard'), { loading: () => <DashboardSkeleton />, ssr: false });
 const AgentPortal = dynamic(() => import('@/components/agent/agent-portal'), { loading: () => <RouteLoading />, ssr: false });
 const StudentActivationPage = dynamic(() => import('@/components/auth/student-activation-page'), { loading: () => <RouteLoading />, ssr: false });
@@ -1195,10 +1196,12 @@ onSignOut={async () => {
     if (user.role === 'superadmin' || user.role === 'admin' || currentPage === 'admin-dashboard') {
       return (
         <DashboardErrorBoundary onFallbackToLogin={handleSignOut}>
-          <AdminDashboard
-            profile={user}
-            onSignOut={handleSignOut}
-          />
+          <AdminMfaGate onSignOut={handleSignOut}>
+            <AdminDashboard
+              profile={user}
+              onSignOut={handleSignOut}
+            />
+          </AdminMfaGate>
         </DashboardErrorBoundary>
       );
     }

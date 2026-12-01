@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import type { UserRole } from '@/lib/types';
+import { checkAdminMfa } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
 
 // ─── Types ───
@@ -171,12 +172,16 @@ export async function requireAdmin(request: NextRequest): Promise<AuthResponse &
 
   const role = await getUserRole(authResult.user.id);
   if (role === 'admin' || role === 'superadmin') {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
     return { ...authResult, role };
   }
 
   // Check app_metadata for superadmin fallback (handles CHECK constraint issue)
   const appRole = authResult.user.app_metadata?.role as UserRole | undefined;
   if (appRole === 'superadmin') {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
     return { ...authResult, role: 'superadmin' };
   }
 
@@ -201,6 +206,8 @@ export async function requireSuperAdmin(request: NextRequest): Promise<AuthRespo
   const role = await getUserRole(authResult.user.id);
 
   if (role === 'superadmin') {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
     return { ...authResult, role };
   }
 
@@ -210,6 +217,8 @@ export async function requireSuperAdmin(request: NextRequest): Promise<AuthRespo
   const appRole = authResult.user.app_metadata?.role as UserRole | undefined;
   if (appRole === 'superadmin') {
     console.warn(`[Auth] requireSuperAdmin: DB role='${role}' but app_metadata.role='superadmin' — allowing via app_metadata`);
+    const mfa2 = await checkAdminMfa(request, authResult.user.id);
+    if (mfa2) return mfa2;
     return { ...authResult, role: 'superadmin' };
   }
 
