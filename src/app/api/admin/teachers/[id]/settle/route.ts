@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import { generateTransactionCode } from '@/lib/payment/utils';
+import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
@@ -156,7 +156,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const settledAmount = selectedEntries.reduce((sum, e) => sum + Number(e.teacher_share), 0);
   const currency = selectedEntries[0].currency;
   const transactionCode = generateTransactionCode();
-  const internalReference = transactionCode; // Use the same code for both
+  const internalReference = generateInternalReference();
 
   // 3. Get teacher's default payout method (for snapshot)
   let methodType = 'bank_account';

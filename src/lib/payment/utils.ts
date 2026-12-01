@@ -81,6 +81,14 @@ export function parsePaymentCode(code: string): string | null {
  *
  * @returns  A transaction code like "TX-20260930-A1B2"
  */
+/** Internal settlement reference. Always differs from the user-facing TX code. */
+export function generateInternalReference(): string {
+  const now = new Date();
+  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const suffix = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, '0');
+  return `STL-${ymd}-${suffix}`;
+}
+
 export function generateTransactionCode(): string {
   const now = new Date();
   const yyyy = now.getFullYear();

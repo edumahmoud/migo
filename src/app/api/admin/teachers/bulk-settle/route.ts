@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import { generateTransactionCode } from '@/lib/payment/utils';
+import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 
@@ -152,7 +152,7 @@ export async function POST(request: NextRequest) {
       const settledAmount = selectedEntries.reduce((sum, e) => sum + Number(e.teacher_share), 0);
       const currency = selectedEntries[0].currency;
       const transactionCode = generateTransactionCode();
-      const internalReference = transactionCode;
+      const internalReference = generateInternalReference();
 
       // 3. Get payout method snapshot
       let methodType = 'bank_account';
