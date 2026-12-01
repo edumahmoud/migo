@@ -55,6 +55,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { AdminMfaSettings } from '@/components/auth/admin-mfa';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
 import { useAuthStore } from '@/stores/auth-store';
@@ -198,6 +199,7 @@ export default function SettingsSection({
   const [phone, setPhone] = useState(profile.phone || '');
   const [phoneVerifyStep, setPhoneVerifyStep] = useState<'idle' | 'otp'>('idle');
   const [phoneOtp, setPhoneOtp] = useState('');
+  useClipboardCodeAutofill(phoneVerifyStep === 'otp', (c) => setPhoneOtp(c));
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
 
   useEffect(() => { setPhone(profile.phone || ''); }, [profile.phone]);
@@ -1080,6 +1082,7 @@ export default function SettingsSection({
                       type="text"
                       value={phoneOtp}
                       onChange={(e) => setPhoneOtp(e.target.value)}
+                      autoComplete="one-time-code"
                       placeholder={t('settings.enterOtp')}
                       className="text-center font-mono tracking-widest h-8 text-xs"
                       disabled={isVerifyingPhone}

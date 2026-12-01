@@ -7,6 +7,7 @@ import { Loader2, RefreshCw, LogOut, CheckCircle2, Phone, Send, Pencil } from 'l
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { extractSixDigitCode, readClipboardText, useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
@@ -35,6 +36,7 @@ export default function OtpVerificationPage() {
   const [initiating, setInitiating] = useState(true);
   const [cooldown, setCooldown] = useState(0);
   const [status, setStatus] = useState<SessionStatus>('loading');
+  useClipboardCodeAutofill(status === 'otp_sent' && !verifying, (c) => setOtpCode(c));
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [botUsername, setBotUsername] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -351,6 +353,7 @@ export default function OtpVerificationPage() {
                     id="otp-input"
                     type="text"
                     inputMode="numeric"
+                    autoComplete="one-time-code"
                     placeholder="••••••"
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -359,6 +362,22 @@ export default function OtpVerificationPage() {
                     onKeyDown={(e) => { if (e.key === 'Enter' && otpCode.length === 6) handleVerify(); }}
                     autoFocus
                   />
+                  <div className="flex justify-center">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 rounded-full px-4 text-xs"
+                      disabled={verifying}
+                      onClick={async () => {
+                        const c = extractSixDigitCode(await readClipboardText());
+                        if (c) setOtpCode(c);
+                        else toast.error('مفيش كود من 6 أرقام في الحافظة');
+                      }}
+                    >
+                      لصق الكود
+                    </Button>
+                  </div>
                 </div>
                 <Button
                   onClick={handleVerify}
