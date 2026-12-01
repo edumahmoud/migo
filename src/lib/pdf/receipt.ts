@@ -62,7 +62,7 @@ export interface ReceiptData {
   currency: string;            // 'EGP'
 
   // ── Parties ──
-  payer: { name: string; email?: string; id?: string };
+  payer: { name: string; email?: string; phone?: string; id?: string };
   payee: { name: string; email?: string; id?: string };
 
   // ── Line items ──
@@ -93,6 +93,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     student_payment: 'Payment Receipt — Student',
     teacher_payout: 'Payout Receipt — Teacher',
     admin_transaction: 'Transaction Receipt — Admin',
+    phone: 'Phone',
     date: 'Date', txId: 'Transaction ID', orderId: 'Order ID', status: 'Status',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
@@ -104,6 +105,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     student_payment: 'إيصال دفع - الطالب',
     teacher_payout: 'إيصال تسوية - المعلم',
     admin_transaction: 'إيصال معاملة - الإدارة',
+    phone: 'رقم الهاتف',
     date: 'التاريخ', txId: 'رقم العملية', orderId: 'رقم الطلب', status: 'الحالة',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
@@ -122,7 +124,7 @@ interface Run { text: string; arabic: boolean }
 
 function splitRuns(text: string, baseRtl: boolean): Run[] {
   const chars = Array.from(text);
-  const cls = chars.map((c) => (isArabicChar(c) ? 'A' : isLatinChar(c) ? 'L' : 'N'));
+  const cls = chars.map((c, i) => (isArabicChar(c) ? 'A' : isLatinChar(c) || (c === '+' && /[0-9]/.test(chars[i + 1] ?? '')) ? 'L' : 'N'));
   for (let i = 0; i < chars.length; i++) {
     if (cls[i] !== 'N') continue;
     let j = i;
@@ -183,22 +185,31 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     const raw = (text ?? '').replace(/\s+/g, ' ').trim();
     const baseText = raw.length > 0 ? raw : '-';
     const runs = splitRuns(baseText, rtl);
-    const out: Array<{ text: string; font: PDFFont }> = [];
+    type Piece = { text: string; font: PDFFont };
+    const groups: Piece[][] = [];
+    let out: Piece[] = [];
     for (const r of runs) {
+      out = [];
+      groups.push(out);
       if (r.arabic) {
         const f = await getArabic(bold);
         const chars = Array.from(r.text);
         const text = chars.map((c) => MIRROR[c] ?? c).join("");
         out.push({ text, font: f });
       } else if (rtl) {
-        out.push({ text: r.text, font: await getArabic(bold) });
+        // Draw each space-separated token on its own: fontkit may reverse number groups when a
+        // run has no letters (e.g. "+20 100 000 0000").
+        const f = await getArabic(bold);
+        r.text.split(/( |\+)/).filter((t) => t !== '').forEach((t) => out.push({ text: t, font: f }));
       } else {
         const t = Array.from(r.text).filter((c) => latinOk.has(c.codePointAt(0)!) || c === ' ').join('');
         if (t) out.push({ text: t, font: bold ? helvBold : helv });
       }
     }
-    if (out.length === 0) out.push({ text: '-', font: bold ? helvBold : helv });
-    return rtl ? out.reverse() : out;
+    const ordered = rtl ? groups.reverse() : groups;
+    const flat = ordered.flat();
+    if (flat.length === 0) flat.push({ text: '-', font: bold ? helvBold : helv });
+    return flat;
   };
 
   let page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
@@ -293,8 +304,9 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     await draw(label, sx(i), y, { size: 8, color: COLOR_MUTED });
     await draw(who.name, sx(i), y - 12, { size: 11, bold: true, color: COLOR_TEXT });
     if (who.email) await draw(who.email, sx(i), y - 26, { size: 9, color: COLOR_MUTED });
+    if ('phone' in who && who.phone !== undefined) await draw(`${T.phone}: ${who.phone || '-'}`, sx(i), y - 40, { size: 9, color: COLOR_MUTED });
   }
-  y -= 50;
+  y -= data.payer.phone !== undefined ? 64 : 50;
 
   // ── Line items table ──
   page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
