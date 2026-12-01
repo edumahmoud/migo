@@ -69,6 +69,13 @@ const REPORT_REASONS: { value: string; labelKey: string }[] = [
 
 /** Map an English reason value to its translated label */
 function getReasonLabel(value: string, t: (key: string) => string): string {
+  const supportLabels: Record<string, [string, string]> = {
+    support_question: ['دعم: استفسار', 'Support: question'],
+    support_bug: ['دعم: مشكلة في التطبيق', 'Support: app problem'],
+    support_payment: ['دعم: مشكلة في الدفع', 'Support: payment problem'],
+    support_account: ['دعم: مشكلة في الحساب', 'Support: account problem'],
+  };
+  if (supportLabels[value]) return tr(supportLabels[value][0], supportLabels[value][1]);
   if (value === 'impersonation') return tr('حساب مزيف / انتحال شخصية', 'Fake account / impersonation');
   const reason = REPORT_REASONS.find((r) => r.value === value);
   return reason ? t(reason.labelKey) : value;
@@ -100,6 +107,7 @@ function StatusBadge({ status, t }: { status: ReportStatus; t: (key: string) => 
 // Target type label
 // -------------------------------------------------------
 function getTargetTypeLabel(type: ReportTargetType, t: (key: string) => string): string {
+  if (type === 'support') return tr('طلب دعم', 'Support request');
   return t(`reports.targetType.${type}`) || type;
 }
 

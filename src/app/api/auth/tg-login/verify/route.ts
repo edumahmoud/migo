@@ -22,12 +22,16 @@ export async function POST(request: NextRequest) {
   const { data: row } = await supabaseServer.from('otp_codes').select('id, code_hash, code_salt, expires_at, attempts, max_attempts')
     .eq('user_id', user.id).eq('purpose', 'login').eq('used', false).order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (!row || !row.code_hash || !row.code_salt || new Date(row.expires_at).getTime() < Date.now() || row.attempts >= row.max_attempts) return bad;
-  await supabaseServer.from('otp_codes').update({ attempts: row.attempts + 1 }).eq('id', row.id);
+  // Atomic: increments only while attempts < max (concurrent guesses cannot beat the limit).
+  const { data: claimedAttempt } = await supabaseServer.rpc('claim_otp_attempt', { p_id: row.id });
+  if (claimedAttempt === null || claimedAttempt === undefined) return bad;
 
   const want = Buffer.from(row.code_hash, 'hex');
   const got = scryptSync(code, row.code_salt, 64);
   if (want.length !== got.length || !timingSafeEqual(want, got)) return bad;
-  await supabaseServer.from('otp_codes').update({ used: true }).eq('id', row.id);
+  // Atomic single use: only one concurrent request can consume the code.
+  const { data: consumed } = await supabaseServer.rpc('consume_otp', { p_id: row.id });
+  if (!consumed) return bad;
 
   const { data: link, error } = await supabaseServer.auth.admin.generateLink({ type: 'magiclink', email: user.email as string });
   const tokenHash = link?.properties?.hashed_token;

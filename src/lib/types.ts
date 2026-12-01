@@ -854,7 +854,7 @@ export interface ChatMessage {
 // Reports & Complaints
 // =====================================================
 
-export type ReportTargetType = 'comment' | 'message' | 'user' | 'other';
+export type ReportTargetType = 'comment' | 'message' | 'user' | 'other' | 'support';
 export type ReportStatus = 'pending' | 'in_progress' | 'resolved' | 'dismissed';
 export type ReportResponseAction = 'reply' | 'forward' | 'resolve' | 'dismiss' | 'reopen' | 'block' | 'warn' | 'message_reporter' | 'message_reported' | 'return' | 'objection';
 

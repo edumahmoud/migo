@@ -63,6 +63,7 @@ import { useStatusStore, getStatusColor } from '@/stores/status-store';
 import type { UserProfile, UserStatus } from '@/lib/types';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import { BioSettingsSection } from '@/components/shared/bio-settings';
+import { SupportDataCard } from '@/components/shared/support-data-card';
 import { useTranslations } from '@/i18n/use-translations';
 import { useLocaleStore } from '@/i18n/locale-store';
 
@@ -1574,6 +1575,16 @@ export default function SettingsSection({
             custom={2}
           >
             <BioSettingsSection />
+          </motion.div>
+
+          <motion.div
+            className="rounded-xl border border-border bg-card shadow-sm overflow-hidden p-4"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+          >
+            <SupportDataCard />
           </motion.div>
 
           {/* Danger Zone Card - hidden for superadmin */}

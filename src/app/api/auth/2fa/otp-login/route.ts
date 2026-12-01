@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { createHash } from 'crypto';
 import { authenticateRequest } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -11,6 +12,10 @@ import { getRequestSessionId } from '@/lib/mfa-server';
  * The proof is one-time, 2 minutes, bound to the user, and only issued by /api/auth/tg-login/verify.
  */
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'auth-2fa-otp-login' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   const auth = await authenticateRequest(request);
   if (!auth.success) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
@@ -21,7 +26,8 @@ export async function POST(request: NextRequest) {
   const { data: row } = await supabaseServer.from('otp_codes').select('id, expires_at')
     .eq('user_id', auth.user.id).eq('purpose', 'tglogin-proof').eq('used', false).eq('code_hash', hash).maybeSingle();
   if (!row || new Date(row.expires_at).getTime() < Date.now()) return NextResponse.json({ success: false }, { status: 401 });
-  await supabaseServer.from('otp_codes').update({ used: true }).eq('id', row.id);
+  const { data: consumedProof } = await supabaseServer.rpc('consume_otp', { p_id: row.id });
+  if (!consumedProof) return NextResponse.json({ success: false }, { status: 400 });
   await supabaseServer.from('tg_2fa_sessions').upsert({ session_id: sid, user_id: auth.user.id, verified_at: new Date().toISOString() });
   return NextResponse.json({ success: true });
 }

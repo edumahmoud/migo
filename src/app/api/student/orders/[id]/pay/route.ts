@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
@@ -55,6 +56,10 @@ import { categorizePaymentError } from '@/lib/student/payment-error-categories';
 interface RouteContext { params: Promise<{ id: string }> }
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'student-orders-id-pay' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
 

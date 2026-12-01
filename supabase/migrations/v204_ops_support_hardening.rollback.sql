@@ -1,0 +1,10 @@
+DROP TRIGGER IF EXISTS trg_support_route ON public.reports;
+DROP FUNCTION IF EXISTS public.route_support_report();
+DELETE FROM public.reports WHERE target_type = 'support';
+ALTER TABLE public.reports DROP CONSTRAINT IF EXISTS reports_target_type_check;
+ALTER TABLE public.reports ADD CONSTRAINT reports_target_type_check CHECK (target_type IN ('comment','message','user','other'));
+DROP FUNCTION IF EXISTS public.admin_teacher_student_counts(UUID[]);
+DROP FUNCTION IF EXISTS public.ops_alert_should_send(TEXT,TEXT,TEXT,INTERVAL);
+DROP TABLE IF EXISTS public.ops_alerts;
+DROP FUNCTION IF EXISTS public.record_csp_violation(TEXT,TEXT,TEXT);
+DROP TABLE IF EXISTS public.csp_violations;

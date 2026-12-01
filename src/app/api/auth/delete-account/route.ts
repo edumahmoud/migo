@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 
 // ─── POST: Delete the currently authenticated user's account ───
 // This is a self-service endpoint — the user deletes their own account.
 // The request must include a valid Authorization header (Bearer token).
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 5, windowMs: 60 * 60_000, scope: 'auth-delete-account' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   try {
     // Verify the user is authenticated
     const authHeader = request.headers.get('Authorization');
@@ -31,30 +36,59 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = authUser.id;
-    const userEmail = authUser.email;
 
-    // ─── Step 1: Delete the user's profile from public.users ───
-    const { error: profileDeleteError } = await supabaseServer
-      .from('users')
-      .delete()
-      .eq('id', userId);
-
-    if (profileDeleteError) {
-      console.error('[delete-account] Error deleting user profile:', profileDeleteError);
+    const { data: me } = await supabaseServer.from('users').select('role').eq('id', userId).maybeSingle();
+    if (me?.role === 'superadmin') {
+      // Never let the platform owner lock the platform out of its last super admin by accident.
       return NextResponse.json(
-        { success: false, error: 'حدث خطأ أثناء حذف بيانات المستخدم' },
-        { status: 500 }
+        { success: false, error: 'لا يمكن حذف حساب المدير العام من هنا. تواصل مع الدعم الفني.' },
+        { status: 403 }
       );
     }
 
-    // ─── Step 2: Delete the user from auth.users using admin API ───
-    const { error: authDeleteError } = await supabaseServer.auth.admin.deleteUser(userId);
+    // ─── Financial records must be kept (accounting), but without identity ───
+    // If the user has orders / payouts / ledger rows the profile row is ANONYMISED (all personal
+    // fields wiped, login removed). Otherwise the profile is deleted outright as before.
+    const [ord, pay, led] = await Promise.all([
+      supabaseServer.from('orders').select('id', { count: 'exact', head: true }).eq('student_id', userId),
+      supabaseServer.from('teacher_payouts').select('id', { count: 'exact', head: true }).eq('teacher_id', userId),
+      supabaseServer.from('financial_ledger').select('id', { count: 'exact', head: true }).or(`student_id.eq.${userId},teacher_id.eq.${userId}`),
+    ]);
+    const hasFinancialRecords = (ord.count || 0) + (pay.count || 0) + (led.count || 0) > 0;
 
+    // Personal rows that carry no accounting value are removed in both cases.
+    await supabaseServer.from('notifications').delete().eq('user_id', userId);
+    await supabaseServer.from('push_subscriptions').delete().eq('user_id', userId);
+
+    if (hasFinancialRecords) {
+      const { error: anonError } = await supabaseServer
+        .from('users')
+        .update({
+          name: 'مستخدم محذوف',
+          email: `deleted-${userId}@deleted.invalid`,
+          username: null,
+          phone: null,
+          phone_verified: false,
+          avatar_url: null,
+          account_status: 'suspended',
+        })
+        .eq('id', userId);
+      if (anonError) {
+        console.error('[delete-account] anonymise failed:', anonError.message);
+        return NextResponse.json({ success: false, error: 'حدث خطأ أثناء حذف بيانات المستخدم' }, { status: 500 });
+      }
+    } else {
+      const { error: profileDeleteError } = await supabaseServer.from('users').delete().eq('id', userId);
+      if (profileDeleteError) {
+        console.error('[delete-account] Error deleting user profile:', profileDeleteError);
+        return NextResponse.json({ success: false, error: 'حدث خطأ أثناء حذف بيانات المستخدم' }, { status: 500 });
+      }
+    }
+
+    // ─── Remove the login (auth.users) so the account can no longer sign in ───
+    const { error: authDeleteError } = await supabaseServer.auth.admin.deleteUser(userId);
     if (authDeleteError) {
       console.error('[delete-account] Error deleting auth user:', authDeleteError);
-      // Profile is already deleted, but auth account remains.
-      // This is acceptable — the user can no longer log in since the profile is gone.
-      // Log the error but still report success since the profile is deleted.
     }
 
     // ─── Step 3: Note — we do NOT add the email to banned_users ───

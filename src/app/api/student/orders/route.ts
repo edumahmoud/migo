@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
@@ -47,6 +48,10 @@ const BodySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'student-orders' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
 

@@ -539,7 +539,15 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   }, [storedAdminSection, activeSection]);
 
   // ─── Data state ───
-  const [allUsers, setAllUsers] = useState<UserWithMeta[]>([]);
+  const [allUsers, setAllUsers] = useState<UserWithMeta[]>([]); // non-students only; students are paged server-side
+  const [userTotals, setUserTotals] = useState<Record<string, number>>({ total: 0 });
+  const [recentUsers, setRecentUsers] = useState<UserWithMeta[]>([]);
+  const [userDates, setUserDates] = useState<string[]>([]);
+  const [pagedUsers, setPagedUsers] = useState<UserWithMeta[]>([]);
+  const [pagedTotal, setPagedTotal] = useState(0);
+  const [pagedLoading, setPagedLoading] = useState(false);
+  const [usersTick, setUsersTick] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [allSubjects, setAllSubjects] = useState<Subject[]>([]);
   const [allScores, setAllScores] = useState<Score[]>([]);
   const [scoreStats, setScoreStats] = useState<{ total: number; avg: number; excellent: number; veryGood: number; good: number; weak: number } | null>(null);
@@ -698,6 +706,10 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       const result = await res.json();
       if (result.success && result.data) {
         if (result.data.users) setAllUsers(result.data.users as UserWithMeta[]);
+        if (result.data.userTotals) setUserTotals(result.data.userTotals as Record<string, number>);
+        if (result.data.recentUsers) setRecentUsers(result.data.recentUsers as UserWithMeta[]);
+        if (result.data.userDates) setUserDates(result.data.userDates as string[]);
+        setUsersTick((n) => n + 1);
         if (result.data.subjects) setAllSubjects(result.data.subjects as Subject[]);
         if (result.data.scores) setAllScores(result.data.scores as Score[]);
         if (result.data.scoreStats) setScoreStats(result.data.scoreStats as { total: number; avg: number; excellent: number; veryGood: number; good: number; weak: number });
@@ -946,12 +958,12 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // -------------------------------------------------------
   // Computed values
   // -------------------------------------------------------
-  const studentCount = allUsers.filter((u) => u.role === 'student').length;
-  const teacherCount = allUsers.filter((u) => u.role === 'teacher').length;
-  const platformAdminCount = allUsers.filter((u) => u.role === 'admin' || u.role === 'superadmin').length;
-  const agentCount = allUsers.filter((u) => u.role === 'registration_agent').length;
-  const adminCount = allUsers.filter((u) => u.role === 'admin').length;
-  const superadminCount = allUsers.filter((u) => u.role === 'superadmin').length;
+  const studentCount = (userTotals.student ?? 0);
+  const teacherCount = (userTotals.teacher ?? 0);
+  const platformAdminCount = ((userTotals.admin ?? 0) + (userTotals.superadmin ?? 0));
+  const agentCount = (userTotals.registration_agent ?? 0);
+  const adminCount = (userTotals.admin ?? 0);
+  const superadminCount = (userTotals.superadmin ?? 0);
 
   const avgPlatformScore = scoreStats
     ? scoreStats.avg
@@ -966,23 +978,32 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     weak: allScores.filter((s) => scorePercentage(s.score, s.total) < 60).length,
   };
 
-  const filteredUsers = allUsers
-    .filter((u) => {
-      const matchesRole = roleFilter === 'all' || u.role === roleFilter;
-      const q = userSearch.toLowerCase();
-      const matchesSearch =
-        u.name.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
-        ((u as { student_code?: string | null }).student_code ?? '').toLowerCase().includes(q) ||
-        ((u as { teacher_code?: string | null }).teacher_code ?? '').toLowerCase().includes(q) ||
-        ((u as { registration_code?: string | null }).registration_code ?? '').toLowerCase().includes(q);
-      return matchesRole && matchesSearch;
-    })
-    .sort((a, b) => {
-      const dateA = new Date(a.created_at).getTime();
-      const dateB = new Date(b.created_at).getTime();
-      return userSortOrder === 'newest' ? dateB - dateA : dateA - dateB;
-    });
+  // Users tab: server-side search + pagination (debounced), so it scales to thousands of accounts.
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(userSearch.trim()), 350);
+    return () => clearTimeout(id);
+  }, [userSearch]);
+  useEffect(() => { setUserPage(1); }, [debouncedSearch, roleFilter, userSortOrder]);
+  useEffect(() => {
+    if (activeSection !== 'users') return;
+    let cancelled = false;
+    (async () => {
+      setPagedLoading(true);
+      try {
+        const token = await getAuthToken();
+        if (!token) return;
+        const qs = new URLSearchParams({ page: String(userPage), pageSize: String(usersPerPage), role: roleFilter, sort: userSortOrder, q: debouncedSearch });
+        const res = await fetchWithTimeout(`/api/admin/users-list?${qs}`, { headers: { Authorization: `Bearer ${token}` } }, 20000);
+        const json = await res.json().catch(() => null);
+        if (!cancelled && json?.success) {
+          setPagedUsers(json.users as UserWithMeta[]);
+          setPagedTotal(json.total as number);
+        }
+      } catch { /* keep the previous page on a transient error */ }
+      finally { if (!cancelled) setPagedLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [activeSection, userPage, roleFilter, userSortOrder, debouncedSearch, usersTick, getAuthToken, fetchWithTimeout]);
 
   // ─── Subject filter options ───
   const LEVEL_OPTIONS = [
@@ -1017,8 +1038,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // User growth per month (for reports section)
   const userGrowthByMonth = (() => {
     const monthMap: Record<string, number> = {};
-    allUsers.forEach((u) => {
-      const date = new Date(u.created_at);
+    userDates.forEach((created) => {
+      const date = new Date(created);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       monthMap[key] = (monthMap[key] || 0) + 1;
     });
@@ -1385,7 +1406,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
       // Sheet 1: Platform overview
       const overviewData = [
-        { [t('admin.excelIndicator')]: t('admin.statTotalUsers'), [t('admin.excelValue')]: allUsers.length },
+        { [t('admin.excelIndicator')]: t('admin.statTotalUsers'), [t('admin.excelValue')]: userTotals.total },
         { [t('admin.excelIndicator')]: t('admin.statStudents'), [t('admin.excelValue')]: studentCount },
         { [t('admin.excelIndicator')]: t('admin.statTeachers'), [t('admin.excelValue')]: teacherCount },
         { [t('admin.excelIndicator')]: t('admin.supervisors'), [t('admin.excelValue')]: adminCount },
@@ -1399,7 +1420,18 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       XLSX.utils.book_append_sheet(wb, ws1, t('admin.excelOverviewSheet'));
 
       // Sheet 2: All users
-      const usersData = allUsers.map((u) => ({
+      const exportedUsers: UserWithMeta[] = [];
+      {
+        const token = await getAuthToken();
+        for (let pg = 1; pg <= 50 && token; pg++) {
+          const r = await fetchWithTimeout(`/api/admin/users-list?export=1&pageSize=1000&page=${pg}`, { headers: { Authorization: `Bearer ${token}` } }, 30000);
+          const j = await r.json().catch(() => null);
+          if (!j?.success) break;
+          exportedUsers.push(...(j.users as UserWithMeta[]));
+          if (exportedUsers.length >= j.total) break;
+        }
+      }
+      const usersData = exportedUsers.map((u) => ({
         [tc('name')]: u.name,
         [tc('email')]: u.email,
         [tc('role')]: getRoleLabel(u.role, t),
@@ -1497,7 +1529,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label={t('admin.statTotalUsers')}
-          value={allUsers.length}
+          value={userTotals.total}
           color="sky"
         />
         <StatCard
@@ -1571,7 +1603,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               </button>
             </div>
             <div className="max-h-96 overflow-y-auto custom-scrollbar">
-              {allUsers.length === 0 ? (
+              {userTotals.total === 0 ? (
                 <div className="p-6 text-center text-muted-foreground text-sm">
                   {t('admin.noUsersYet')}
                 </div>
@@ -1587,7 +1619,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {allUsers.slice(0, 8).map((user) => (
+                      {recentUsers.map((user) => (
                         <tr key={user.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3">
                             <UserLink
@@ -1736,8 +1768,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
   const renderUsers = () => {
     // Pagination
-    const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
-    const paginatedUsers = filteredUsers.slice((userPage - 1) * usersPerPage, userPage * usersPerPage);
+    const totalPages = Math.max(1, Math.ceil(pagedTotal / usersPerPage));
+    const paginatedUsers = pagedUsers;
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -1750,7 +1782,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Users className="h-4 w-4" />
-            <span>{t('admin.usersCount', { count: filteredUsers.length })}</span>
+            <span>{t('admin.usersCount', { count: pagedTotal })}</span>
           </div>
           {/* Sort toggle */}
           <button
@@ -1839,7 +1871,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       )}
 
       {/* Users display - Cards only */}
-      {filteredUsers.length === 0 ? (
+      {pagedTotal === 0 && !pagedLoading ? (
         <motion.div
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 bg-sky-50/30 dark:bg-sky-900/15 py-16"
@@ -4066,7 +4098,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
             <div className="text-center p-2 sm:p-3 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-900/60">
-              <p className="text-lg sm:text-2xl font-bold text-sky-800 dark:text-sky-400">{allUsers.length}</p>
+              <p className="text-lg sm:text-2xl font-bold text-sky-800 dark:text-sky-400">{userTotals.total}</p>
               <p className="text-[10px] sm:text-xs text-sky-700 dark:text-sky-400 mt-0.5 sm:mt-1">{t('admin.userLabel')}</p>
             </div>
             <div className="text-center p-2 sm:p-3 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-900/60">

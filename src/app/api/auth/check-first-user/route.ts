@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
@@ -20,6 +21,10 @@ import { supabaseServer } from '@/lib/supabase-server';
  * - FALLBACK: If DB UPDATE fails (CHECK constraint), override the returned profile role from app_metadata
  */
 export async function POST(request: NextRequest) {
+  {
+    const rl = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 60 * 60_000, scope: 'auth-check-first-user' });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
+  }
   try {
     // ─── Authentication check ───
     const authHeader = request.headers.get('Authorization');
@@ -140,6 +145,22 @@ export async function POST(request: NextRequest) {
         role: currentProfile?.role || null,
         user: currentProfile || null,
       });
+    }
+
+    // ─── Extra gate: a populated platform never auto-promotes an ordinary account ───
+    // Promotion without a superadmin is only for (a) a fresh install (this is the only account),
+    // (b) an account that was already promoted via app_metadata, or (c) an existing admin.
+    if (!appRoleIsSuperadmin && currentProfile?.role !== 'admin') {
+      const { count: totalUsers } = await supabaseServer.from('users').select('id', { count: 'exact', head: true });
+      if ((totalUsers ?? 0) > 1) {
+        console.warn('[check-first-user] REFUSED superadmin promotion — platform already has users and caller is not an admin', { caller: userId });
+        return NextResponse.json({
+          success: true,
+          promoted: false,
+          role: currentProfile?.role || null,
+          user: currentProfile || null,
+        });
+      }
     }
 
     // ─── This user should be superadmin ───
