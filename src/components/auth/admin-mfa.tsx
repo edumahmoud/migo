@@ -1,14 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, ClipboardPaste, Loader2, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { pasteCodeFromClipboard, pasteErrorMessage, useClipboardCodeAutofill } from '@/lib/clipboard-code';
+import { PasteCodeButton } from '@/components/auth/paste-code-button';
+import { useClipboardCodeAutofill } from '@/lib/clipboard-code';
 import { useTranslations } from '@/i18n/use-translations';
 
 const txt = (ar: string, en: string, locale: string) => (locale === 'en' ? en : ar);
@@ -203,23 +204,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             {phase === 'input' && (
               <>
                 <TotpCodeInput value={code} onChange={setCode} onComplete={(v) => { onSubmit(v); }} disabled={busy} autoFocus />
-                <div className="flex justify-center">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 hover:bg-sky-50"
-                    onClick={async () => {
-                      const r = await pasteCodeFromClipboard();
-                      if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
-                      setCode(r.code);
-                      onSubmit(r.code);
-                    }}
-                  >
-                    <ClipboardPaste className="h-4 w-4" />
-                    {txt('لصق الكود', 'Paste code', locale)}
-                  </Button>
-                </div>
+                <PasteCodeButton disabled={busy} onCode={(c) => { setCode(c); onSubmit(c); }} />
                 <Button
                   onClick={() => onSubmit()}
                   disabled={busy || code.length !== 6}

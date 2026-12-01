@@ -32,18 +32,6 @@ export async function pasteCodeFromClipboard(): Promise<PasteResult> {
   return code ? { code } : { error: 'nocode' };
 }
 
-/** Arabic message for a failed paste. */
-export function pasteErrorMessage(error: 'unreadable' | 'nocode', ar: boolean): string {
-  if (error === 'unreadable') {
-    return ar
-      ? 'مش قادر أقرأ الحافظة. اضغط مطولاً على الخانات واختار لصق.'
-      : 'Could not read the clipboard. Long-press the boxes and choose Paste.';
-  }
-  return ar
-    ? 'الحافظة مفيهاش كود من 6 أرقام. انسخ الكود وجرّب تاني.'
-    : 'The clipboard has no 6-digit code. Copy the code and try again.';
-}
-
 /** True inside the Capacitor app (APK), false in a regular browser. */
 export function isNativeApp(): boolean {
   if (typeof window === 'undefined') return false;
@@ -55,6 +43,10 @@ type CapClipboard = { read?: () => Promise<{ value?: string }> };
 
 /** Read the clipboard text: native Clipboard plugin if the app has it, else the web API. */
 export async function readClipboardText(): Promise<string | null> {
+  try {
+    const nat = (window as unknown as { AttendoNative?: { getClipboardText?: () => string } }).AttendoNative;
+    if (nat?.getClipboardText) return nat.getClipboardText() ?? '';
+  } catch { /* old app */ }
   try {
     const cap = (window as unknown as { Capacitor?: { Plugins?: { Clipboard?: CapClipboard } } }).Capacitor;
     const native = cap?.Plugins?.Clipboard;
