@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkAdminMfa } from '@/lib/mfa-server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
 
@@ -195,6 +196,9 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
+
+    const mfaBlock = await checkAdminMfa(request, authUser.id);
+    if (mfaBlock) return NextResponse.json({ success: false, error: mfaBlock.error }, { status: mfaBlock.status });
 
     results.push({
       step: 'Admin verification',
