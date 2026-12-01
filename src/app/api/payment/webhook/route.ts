@@ -632,14 +632,16 @@ export async function POST(request: NextRequest) {
       // Pending or other — no action
       return NextResponse.json({ ok: true, status: webhookResult.status });
       } // end else (session path)
+    } // end if (orderErr || !order)
 
     // v124: if we found the order by provider_order_ref above, `o` is
-    // already set. Only set from `order` if it was found by orders.id.
+    // already set. When the order was found by orders.id (the normal case),
+    // set it here, OUTSIDE the not-found branch (it used to sit inside it, so
+    // `o` stayed null and every paid webhook was ignored as order_not_found).
     if (order) {
       o = order as OrderRow;
     }
-    } // end if (!o)
-  }
+  } // end if (!o)
 
   // v124: if o is still null at this point, we couldn't find the order
   if (!o) {
