@@ -5961,6 +5961,7 @@
     "freeWithDuration": "مجاني ({duration})",
     "basePlusFees": "أصل: {base} + رسوم: {fees}",
     "paidBadge": "تم الدفع",
+    "paymentStartedBadge": "بدأ الدفع ولم يتأكد",
     "awaitingPayment": "بانتظار الدفع",
     "manualActivateTitle": "تفعيل يدوي (تم استلام المبلغ خارج النظام)",
     "manualActivate": "تفعيل يدوي",

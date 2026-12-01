@@ -5961,6 +5961,7 @@
     "freeWithDuration": "Free ({duration})",
     "basePlusFees": "Base: {base} + fees: {fees}",
     "paidBadge": "Paid",
+    "paymentStartedBadge": "Payment started, not confirmed",
     "awaitingPayment": "Awaiting payment",
     "manualActivateTitle": "Manual activation (amount received outside the system)",
     "manualActivate": "Manual activate",

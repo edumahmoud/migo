@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Loader2, Ban, BadgeCheck, Clock, RefreshCw, Inbox, User, BookOpen, Copy, Search, CheckCircle2, Gift } from 'lucide-react';
+import { Loader2, Ban, BadgeCheck, Clock, RefreshCw, Inbox, User, BookOpen, Copy, Search, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -420,9 +420,9 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                         });
                         return (
                           <div className="flex flex-col items-end gap-0.5">
-                            <Badge variant="outline" className="text-[9px] border-emerald-400 text-emerald-700 bg-emerald-50">
-                              <CheckCircle2 className="h-2.5 w-2.5 me-0.5" />
-                              {t('pendingOrders.paidBadge')}
+                            <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50">
+                              <Clock className="h-2.5 w-2.5 me-0.5" />
+                              {t('pendingOrders.paymentStartedBadge')}
                             </Badge>
                             <span className="text-[9px] text-muted-foreground font-mono" dir="ltr" title={ref || ''}>
                               {refLabel}: {ref && ref.length > 18 ? ref.slice(0, 18) + '…' : ref}
@@ -454,22 +454,18 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                         )}
                         {t('pendingOrders.manualActivate')}
                       </Button>
-                      {(() => {
-                        const pi = !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_');
-                        return !pi ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 px-3 text-xs gap-1 border-red-300 text-red-700 hover:bg-red-50"
-                            disabled={actioningOrderId === o.id}
-                            onClick={() => cancelOrder(o.id)}
-                            title={t('pendingOrders.cancelOrderTitle')}
-                          >
-                            <Ban className="h-3.5 w-3.5" />
-                            {t('pendingOrders.cancelButton')}
-                          </Button>
-                        ) : null;
-                      })()}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-3 text-xs gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                        disabled={actioningOrderId === o.id}
+                        onClick={() => cancelOrder(o.id)}
+                        title={t('pendingOrders.cancelOrderTitle')}
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                        {t('pendingOrders.cancelButton')}
+                      </Button>
+
                     </div>
                   </div>
                 </div>
