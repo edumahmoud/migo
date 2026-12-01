@@ -93,7 +93,13 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       if (v.error) throw v.error;
       // Real verification passed: show the success animation, then open the dashboard.
       setSuccess(true);
-      toast.success(txt('تم تسجيل الدخول بنجاح', 'Signed in successfully', locale));
+      // The login only counts now (the password step is rejected by the server for this admin until the code): record it.
+      void (async () => {
+        try {
+          const tok = (await supabase.auth.getSession()).data.session?.access_token;
+          if (tok) await fetch('/api/audit/login', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify({ method: 'password+totp' }) });
+        } catch { /* best effort */ }
+      })();
       await new Promise((r) => setTimeout(r, 1700));
       setCode('');
       setState('ok');

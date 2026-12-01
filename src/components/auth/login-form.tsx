@@ -49,8 +49,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
   const routeAfterLogin = async () => {
     const user = useAuthStore.getState().user;
     if (user) {
-      // An admin with an authenticator is NOT signed in yet: the success message and the fingerprint
-      // offer wait until the code is verified (the admin screen shows the success message itself).
+      // No success toast. An admin with an authenticator is NOT signed in yet: the fingerprint offer waits too.
       let mfaPending = false;
       if (user.role === 'superadmin' || user.role === 'admin') {
         try {
@@ -58,10 +57,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
           mfaPending = !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
         } catch { /* treat as not pending; the server still enforces */ }
       }
-      if (!mfaPending) {
-        toast.success(t('auth.loginSuccess'));
-        bioOffer();
-      }
+      if (!mfaPending) bioOffer();
       if (user.role === 'superadmin' || user.role === 'admin') {
         setCurrentPage('admin-dashboard');
       } else if (user.role === 'teacher') {
