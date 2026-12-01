@@ -1093,7 +1093,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                   {form.image_url ? (
                     <div className="space-y-2">
                       <div className="relative rounded-lg overflow-hidden border border-border bg-muted/30">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={form.image_url}
                           alt={locale === 'en' ? 'Announcement image preview' : 'معاينة صورة الإعلان'}
                           className="w-full h-40 object-cover"

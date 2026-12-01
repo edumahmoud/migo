@@ -178,7 +178,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden"
               >
-                <img src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
             )}
             <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">

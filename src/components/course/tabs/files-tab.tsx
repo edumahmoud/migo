@@ -1090,7 +1090,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
               <div className="flex-1 overflow-auto min-h-0 bg-muted/20">
                 {previewFile.file_type.toLowerCase().includes('image') ? (
                   <div className="flex items-center justify-center p-4 min-h-[300px]">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={previewFile.file_url}
                       alt={previewFile.file_name}
                       className="max-w-full max-h-[70vh] object-contain rounded-lg"

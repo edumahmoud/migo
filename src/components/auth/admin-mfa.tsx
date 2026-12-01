@@ -153,7 +153,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   if (state === 'ok') return <>{children}</>;
   if (state === 'checking') {
-    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50"><Loader2 className="h-6 w-6 animate-spin text-sky-700" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background"><Loader2 className="h-6 w-6 animate-spin text-sky-700" /></div>;
   }
   return <MfaChallengeCard code={code} setCode={setCode} busy={busy} success={success} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale}
     method={state === 'telegram' ? 'telegram' : 'totp'} resendWait={wait} onResend={sendTelegram} />;
@@ -232,7 +232,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
     : method === 'telegram' ? txt('أرسلنا كودًا من 6 أرقام إلى بوت AttenDo على تليجرام. اكتبه هنا.', 'We sent a 6-digit code to the AttenDo Telegram bot. Enter it here.', locale)
     : txt('اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale);
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-md">
         <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm overflow-hidden">
           <CardHeader className="text-center pb-1 pt-6">
@@ -426,7 +426,7 @@ export function AdminMfaSettings() {
         ) : enroll ? (
           <>
             <p className="text-muted-foreground">{txt('امسح الـQR بتطبيق المصادقة ثم اكتب الكود.', 'Scan the QR with your authenticator app, then enter the code.', locale)}</p>
-            <img src={enroll.qr} alt="QR" className="mx-auto h-44 w-44 rounded bg-white p-2" />
+            <img loading="lazy" decoding="async" src={enroll.qr} alt="QR" className="mx-auto h-44 w-44 rounded bg-white p-2" />
             <p className="break-all text-center font-mono text-xs" dir="ltr">{enroll.secret}</p>
             <TotpCodeInput value={code} onChange={setCode} disabled={busy} />
             <div className="flex gap-2">

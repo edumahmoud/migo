@@ -1100,7 +1100,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
       <Dialog open={photoEnlarged} onOpenChange={setPhotoEnlarged}>
         <DialogContent className="max-w-lg p-0 border-0 bg-transparent shadow-none" dir={direction}>
           <div className="relative">
-            <img
+            <img loading="lazy" decoding="async"
               src={profile.avatar_url || ''}
               alt={profile.name}
               className="w-full h-auto rounded-2xl object-contain"

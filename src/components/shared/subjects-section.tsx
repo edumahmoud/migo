@@ -2060,7 +2060,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         {/* ── Cover Image Section ── */}
                         {hasCover ? (
                           <div className="relative h-36 sm:h-40 overflow-hidden">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={subject.thumbnail_url!}
                               alt={subject.name}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -2650,7 +2650,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   {newSubjectThumb && (
                     <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={URL.createObjectURL(newSubjectThumb)}
                           alt={t('course.coursePage')}
                           className="h-full w-full object-cover"

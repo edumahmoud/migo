@@ -519,7 +519,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             <div className="p-4 flex flex-col items-center gap-4">
               <div className="relative group">
                 {institution.logo_url ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={institution.logo_url}
                     alt={t('admin.institutionLogo')}
                     className="h-28 w-28 rounded-2xl object-cover border-2 border-sky-200 dark:border-sky-900/60 shadow-sm"

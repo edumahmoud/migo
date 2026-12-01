@@ -541,6 +541,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [allUsers, setAllUsers] = useState<UserWithMeta[]>([]);
   const [allSubjects, setAllSubjects] = useState<Subject[]>([]);
   const [allScores, setAllScores] = useState<Score[]>([]);
+  const [scoreStats, setScoreStats] = useState<{ total: number; avg: number; excellent: number; veryGood: number; good: number; weak: number } | null>(null);
   const [totalQuizzes, setTotalQuizzes] = useState(0);
   const [totalSubmissions, setTotalSubmissions] = useState(0);
   const [totalVideos, setTotalVideos] = useState(0);
@@ -698,6 +699,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         if (result.data.users) setAllUsers(result.data.users as UserWithMeta[]);
         if (result.data.subjects) setAllSubjects(result.data.subjects as Subject[]);
         if (result.data.scores) setAllScores(result.data.scores as Score[]);
+        if (result.data.scoreStats) setScoreStats(result.data.scoreStats as { total: number; avg: number; excellent: number; veryGood: number; good: number; weak: number });
         if (result.data.quizCount !== undefined) setTotalQuizzes(result.data.quizCount as number);
         if (result.data.videoCount !== undefined) setTotalVideos(result.data.videoCount as number);
         if (result.data.lessonCount !== undefined) setTotalLessons(result.data.lessonCount as number);
@@ -895,8 +897,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
   // Update total submissions from scores
   useEffect(() => {
-    setTotalSubmissions(allScores.length);
-  }, [allScores]);
+    setTotalSubmissions(scoreStats?.total ?? allScores.length);
+  }, [allScores, scoreStats]);
 
   // -------------------------------------------------------
   // Section change handler
@@ -950,9 +952,18 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const adminCount = allUsers.filter((u) => u.role === 'admin').length;
   const superadminCount = allUsers.filter((u) => u.role === 'superadmin').length;
 
-  const avgPlatformScore = allScores.length > 0
-    ? Math.round(allScores.reduce((sum, s) => sum + scorePercentage(s.score, s.total), 0) / allScores.length)
-    : 0;
+  const avgPlatformScore = scoreStats
+    ? scoreStats.avg
+    : allScores.length > 0
+      ? Math.round(allScores.reduce((sum, s) => sum + scorePercentage(s.score, s.total), 0) / allScores.length)
+      : 0;
+  const scoreBuckets = scoreStats ?? {
+    total: allScores.length,
+    excellent: allScores.filter((s) => scorePercentage(s.score, s.total) >= 90).length,
+    veryGood: allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 75 && p < 90; }).length,
+    good: allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 60 && p < 75; }).length,
+    weak: allScores.filter((s) => scorePercentage(s.score, s.total) < 60).length,
+  };
 
   const filteredUsers = allUsers
     .filter((u) => {
@@ -3741,16 +3752,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               <Award className="h-4 w-4 text-amber-600 dark:text-amber-500" />
               {t('admin.scoreDistribution')}
             </h3>
-            {allScores.length > 0 ? (
+            {scoreBuckets.total > 0 ? (
               <div className="relative h-48 sm:h-72 min-h-[180px] sm:min-h-[250px] w-full overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={(() => {
-                        const excellent = allScores.filter((s) => scorePercentage(s.score, s.total) >= 90).length;
-                        const veryGood = allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 75 && p < 90; }).length;
-                        const good = allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 60 && p < 75; }).length;
-                        const weak = allScores.filter((s) => scorePercentage(s.score, s.total) < 60).length;
+                        const { excellent, veryGood, good, weak } = scoreBuckets;
                         return [
                           { name: t('admin.excellent'), value: excellent },
                           { name: t('admin.veryGood'), value: veryGood },
@@ -3811,10 +3819,10 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 <Award className="h-4 w-4 text-amber-600 dark:text-amber-500" />
                 {t('admin.quizPerformance')}
               </h3>
-              <span className="text-[10px] sm:text-xs text-muted-foreground">{t('admin.resultsCount', { count: allScores.length })}</span>
+              <span className="text-[10px] sm:text-xs text-muted-foreground">{t('admin.resultsCount', { count: scoreBuckets.total })}</span>
             </div>
             <div className="p-3 sm:p-5">
-              {allScores.length === 0 ? (
+              {scoreBuckets.total === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                   <Award className="h-10 w-10 mb-2 opacity-40" />
                   <p className="text-sm">{t('admin.noQuizResults')}</p>
@@ -3824,11 +3832,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   <div>
                     <p className="text-sm font-medium text-foreground mb-3">{t('admin.scoreDistribution')}</p>
                     {(() => {
-                      const excellent = allScores.filter((s) => scorePercentage(s.score, s.total) >= 90).length;
-                      const veryGood = allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 75 && p < 90; }).length;
-                      const good = allScores.filter((s) => { const p = scorePercentage(s.score, s.total); return p >= 60 && p < 75; }).length;
-                      const weak = allScores.filter((s) => scorePercentage(s.score, s.total) < 60).length;
-                      const total = allScores.length;
+                      const { excellent, veryGood, good, weak } = scoreBuckets;
+                      const total = scoreBuckets.total;
                       return (
                         <div className="space-y-2">
                           <div className="flex items-center gap-3">

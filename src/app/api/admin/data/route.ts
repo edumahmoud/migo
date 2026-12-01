@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     if (type === 'all' || type === 'users') {
       const { data: users, error: usersError } = await supabaseServer
         .from('users')
-        .select('*')
+        .select('id, email, name, username, role, teacher_code, avatar_url, gender, title_id, created_at, updated_at, locale, student_code, account_status, phone, phone_verified, auto_payout_enabled, commission_rate, registration_code')
         .order('created_at', { ascending: false });
 
       if (usersError) {
@@ -144,17 +144,23 @@ export async function GET(request: NextRequest) {
     }
 
     if (type === 'all' || type === 'scores') {
-      const { data: scores, error: scoresError } = await supabaseServer
-        .from('scores')
-        .select('*')
-        .order('completed_at', { ascending: false });
+      // Only the latest 100 rows (without the heavy user_answers column) plus DB-side aggregates.
+      const [recent, stats] = await Promise.all([
+        supabaseServer
+          .from('scores')
+          .select('id, student_id, teacher_id, quiz_id, quiz_title, score, total, completed_at')
+          .order('completed_at', { ascending: false })
+          .limit(100),
+        supabaseServer.rpc('admin_score_stats'),
+      ]);
 
-      if (scoresError) {
-        console.error('Error fetching scores:', scoresError);
-        errors.push(`scores: ${scoresError.message}`);
+      if (recent.error) {
+        console.error('Error fetching scores:', recent.error);
+        errors.push(`scores: ${recent.error.message}`);
       } else {
-        results.scores = scores || [];
+        results.scores = recent.data || [];
       }
+      if (!stats.error && stats.data) results.scoreStats = stats.data;
     }
 
     if (type === 'all' || type === 'quizzes') {

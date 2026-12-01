@@ -1390,7 +1390,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   {(editThumb || subject?.thumbnail_url) && (
                     <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={editThumb ? URL.createObjectURL(editThumb) : subject!.thumbnail_url!}
                           alt={t('course.coursePage')}
                           className="h-full w-full object-cover"

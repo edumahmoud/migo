@@ -153,7 +153,7 @@ class AppErrorBoundary extends React.Component<
       // Auto-recovery spinner
       if (this.state.autoRetrying) {
         return (
-          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
+          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
             <div className="flex flex-col items-center gap-4">
               <div className="relative">
                 <BrandLogo size="lg" />
@@ -168,7 +168,7 @@ class AppErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 p-8 text-center max-w-md mx-auto">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50">
               <AlertTriangle className="h-8 w-8 text-amber-500" />
@@ -957,7 +957,7 @@ function HomeContent() {
   const showFullLoading = (loading || !initialized) && !hasPersistedSession;
   if (showFullLoading || !setupCheckDone) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -993,7 +993,7 @@ function HomeContent() {
   // to prevent the jarring flash of login → dashboard.
   if ((!user && hasPersistedSession) || (loading && hasPersistedSession && !initialized)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <LearningLoader />
@@ -1013,7 +1013,7 @@ function HomeContent() {
       ? `intent://${window.location.host}/#Intent;scheme=https;package=app.attendo.lms;end`
       : '#';
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 p-4" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background p-4" dir={direction}>
         <div className="w-full max-w-sm rounded-2xl border bg-white p-6 text-center shadow-sm space-y-4">
           <BrandLogo />
           <h1 className="text-lg font-bold text-slate-900">{isRTL ? 'تمت العملية في بوابة الدفع' : 'Payment completed at the gateway'}</h1>
@@ -1060,7 +1060,7 @@ function HomeContent() {
   // would crash the entire app with no recovery.
   if (currentPage === 'quiz' && viewingQuizId) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <AppErrorBoundary onFallbackToLogin={() => {
           setViewingQuizId(null);
           setCurrentPage('auth');
@@ -1091,7 +1091,7 @@ function HomeContent() {
   // ─── Loading spinners for orphaned pages (while useEffect hasn't run yet) ───
   if (currentPage === 'quiz' && !viewingQuizId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <LearningLoader />
@@ -1107,7 +1107,7 @@ function HomeContent() {
 
   if (currentPage === 'summary') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <LearningLoader />
@@ -1219,7 +1219,7 @@ onSignOut={async () => {
   // If user becomes null (e.g., auth timeout with persisted session), redirect to auth.
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
             <LearningLoader />
@@ -1279,7 +1279,7 @@ onSignOut={async () => {
       if (agentSection === 'profile' || agentSection === 'settings') {
         return (
           <DashboardErrorBoundary onFallbackToLogin={handleSignOut}>
-            <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30">
+            <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background">
               <AppHeader
                 userName={user.name}
                 userId={user.id}
@@ -1332,7 +1332,7 @@ onSignOut={async () => {
       }
       return (
         <DashboardErrorBoundary onFallbackToLogin={handleSignOut}>
-          <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30">
+          <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background">
             <AppHeader
               userName={user.name}
               userId={user.id}
@@ -1604,7 +1604,7 @@ function AuthPageContent({
 function LoadingFallback() {
   const { t, direction } = useTranslations();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30" dir={direction}>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
       <div className="flex flex-col items-center gap-4">
         <div className="relative">
           <LearningLoader />

@@ -1729,7 +1729,7 @@ export default function LectureModal({
               {/* Preview content */}
               <div className="flex items-center justify-center p-4" style={{ height: 'calc(90vh - 70px)' }}>
                 {getFilePreviewType(previewFile.url, previewFile.name) === 'image' ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={previewFile.url}
                     alt={previewFile.name}
                     className="max-w-full max-h-full object-contain rounded-lg"

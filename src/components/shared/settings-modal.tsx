@@ -373,7 +373,7 @@ export default function SettingsModal({
               <div className="flex items-center gap-4">
                 <div className="relative">
                   {profile.avatar_url ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={profile.avatar_url}
                       alt={profile.name}
                       className="h-16 w-16 rounded-full object-cover border-2 border-sky-200"
