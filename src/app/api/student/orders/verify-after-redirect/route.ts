@@ -432,7 +432,7 @@ export async function POST(request: NextRequest) {
               failureKind: rpcErr ? 'rpc_error' : 'rpc_soft_failure',
             });
             const now = new Date().toISOString();
-            const fallbackPaymentId = `fallback_${ord.id}`;
+            const fallbackPaymentId = perOrderPaymentId; // keep the real Paymob transaction id on receipts
 
             // 1. UPSERT subject_students (enrollment)
             const { error: enrollErr } = await supabaseServer
@@ -1144,7 +1144,7 @@ async function activateOrder(
     // Fallback: direct enrollment + payments + financial_ledger
     // (matches Strategy 0 fallback — creates ALL financial records)
     const now = new Date().toISOString();
-    const fallbackPaymentId = `fallback_${o.id}`;
+    const fallbackPaymentId = perOrderPaymentId; // keep the real Paymob transaction id on receipts
 
     // 1. UPSERT subject_students
     await supabaseServer
