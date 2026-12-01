@@ -99,6 +99,12 @@ interface PaymentSummaryDialogProps {
 
 type PaymentState = 'ready' | 'preparing' | 'redirecting' | 'error' | 'fawry_pending';
 
+// Fixed part of a percentage fee, derived from the amounts.
+function fixedOf(fee: { value: number; base_amount: number; calculated_amount: number }): number {
+  const f = Math.round((Number(fee.calculated_amount) - (Number(fee.base_amount) * Number(fee.value)) / 100) * 100) / 100;
+  return f > 0.005 ? f : 0;
+}
+
 export function PaymentSummaryDialog({
   open,
   onOpenChange,
@@ -760,7 +766,7 @@ export function PaymentSummaryDialog({
                   <span>
                     {fee.name_ar}{' '}
                     <span className="text-[10px] text-muted-foreground/70">
-                      ({fee.fee_kind === 'percentage' ? `${fee.value}%` : `${fee.value} ${currency}`})
+                      ({fee.fee_kind === 'percentage' ? `${fee.value}%${fixedOf(fee) > 0 ? ` + ${fixedOf(fee)} ${currency}` : ''}` : `${fee.value} ${currency}`})
                     </span>
                   </span>
                   <span className="font-mono">+{fee.calculated_amount.toFixed(2)} {currency}</span>

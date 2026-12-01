@@ -26,6 +26,13 @@ interface RouteContext { params: Promise<{ id: string }> }
  * Authorization: any authenticated user, but the order must belong
  * to the caller (student) OR the caller must be admin/superadmin.
  */
+// Fixed part of a percentage fee, derived from the stored amounts
+// (the ledger breakdown does not carry fixed_value).
+function fixedPart(fee: { value: number; base_amount: number; calculated_amount: number }): number {
+  const f = Math.round((Number(fee.calculated_amount) - (Number(fee.base_amount) * Number(fee.value)) / 100) * 100) / 100;
+  return f > 0.005 ? f : 0;
+}
+
 export async function GET(request: NextRequest, ctx: RouteContext) {
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
@@ -190,8 +197,8 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       // v88 — show each fee as a separate line
       ...feesBreakdown.map((fee) => ({
         description: lang === 'ar'
-          ? `${fee.name_ar || fee.name_en} (${fee.fee_kind === 'percentage' ? `${fee.value}% من ${Number(fee.base_amount).toFixed(2)}` : `${fee.value} جنيه ثابت`})`
-          : `${fee.name_en || fee.name_ar} (${fee.fee_kind === 'percentage' ? `${fee.value}% of ${Number(fee.base_amount).toFixed(2)}` : `${fee.value} EGP flat`})`,
+          ? `${fee.name_ar || fee.name_en} (${fee.fee_kind === 'percentage' ? `${fee.value}% من ${Number(fee.base_amount).toFixed(2)}${fixedPart(fee) > 0 ? ` + ${fixedPart(fee)} جنيه` : ''}` : `${fee.value} جنيه ثابت`})`
+          : `${fee.name_en || fee.name_ar} (${fee.fee_kind === 'percentage' ? `${fee.value}% of ${Number(fee.base_amount).toFixed(2)}${fixedPart(fee) > 0 ? ` + ${fixedPart(fee)} EGP` : ''}` : `${fee.value} EGP flat`})`,
         amount: Number(fee.calculated_amount),
       })),
     ],

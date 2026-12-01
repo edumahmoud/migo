@@ -24,6 +24,7 @@ export interface FeeCatalogRow {
   name_en: string;
   fee_kind: 'percentage' | 'flat';
   value: number;           // percentage 0-100 OR flat EGP amount
+  fixed_value?: number;    // extra fixed EGP added to a percentage fee (v208)
   sort_order: number;
 }
 
@@ -62,7 +63,7 @@ export function calculateFees(baseTotal: number, fees: FeeCatalogRow[]): FeeBrea
     let amount: number;
     if (fee.fee_kind === 'percentage') {
       // Round to 2 decimals (piastre precision) to avoid floating-point drift
-      amount = Math.round((baseTotal * fee.value / 100) * 100) / 100;
+      amount = Math.round((baseTotal * fee.value / 100 + (fee.fixed_value ?? 0)) * 100) / 100;
     } else {
       // flat fee — value is the EGP amount
       amount = Math.round(fee.value * 100) / 100;
@@ -101,6 +102,7 @@ export function breakdownToJsonb(breakdown: FeeBreakdown): Array<{
   name_en: string;
   fee_kind: string;
   value: number;
+  fixed_value: number;
   base_amount: number;
   calculated_amount: number;
 }> {
@@ -110,6 +112,7 @@ export function breakdownToJsonb(breakdown: FeeBreakdown): Array<{
     name_en: f.name_en,
     fee_kind: f.fee_kind,
     value: f.value,
+    fixed_value: f.fixed_value ?? 0,
     base_amount: f.base_amount,
     calculated_amount: f.calculated_amount,
   }));
