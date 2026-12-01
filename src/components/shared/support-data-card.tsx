@@ -48,10 +48,27 @@ export function SupportDataCard() {
       const res = await fetch('/api/auth/export-data', { headers });
       if (!res.ok) throw new Error('failed');
       const blob = await res.blob();
+      const name = 'my-data.zip';
+      // Android app: blob downloads don't work inside the WebView, so hand the bytes (base64) to the native bridge.
+      type NativeFiles = { saveFile?: (b64: string, n: string, m: string) => boolean; shareFile?: (b64: string, n: string, m: string) => boolean };
+      const native = (window as unknown as { AttendoNative?: NativeFiles }).AttendoNative;
+      if (native && (typeof native.saveFile === 'function' || typeof native.shareFile === 'function')) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        const b64 = btoa(bin);
+        let ok = false;
+        try { if (typeof native.saveFile === 'function') ok = !!native.saveFile.call(native, b64, name, 'application/zip'); } catch { ok = false; }
+        if (!ok) {
+          try { if (typeof native.shareFile === 'function') ok = !!native.shareFile.call(native, b64, name, 'application/zip'); } catch { ok = false; }
+        }
+        if (!ok) throw new Error('native save failed');
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'my-data.zip';
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
