@@ -22,6 +22,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { DirectionProvider } from "@/i18n/direction-provider";
 
 import { SocketProvider } from "@/lib/socket";
+import ThemeSync from "@/components/shared/theme-sync";
 import ClientProviders from "@/components/providers/client-providers";
 
 const geistSans = Geist({
@@ -88,13 +89,14 @@ export default function RootLayout({
               // Do NOT check system preference — that was the bug trigger.
               (function() {
                 try {
-                  var theme = localStorage.getItem('attendo-theme');
-                  if (theme === 'dark') {
+                  // Signed out (login + pre-login pages): follow the device. Signed in: saved choice.
+                  var signedIn = /(?:^|;\\s*)sb-[^=;]*-auth-token/.test(document.cookie);
+                  var dark = signedIn
+                    ? localStorage.getItem('attendo-theme') === 'dark'
+                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (dark) {
                     document.documentElement.classList.add('dark');
                   } else {
-                    // Default to light mode (no 'dark' class) when:
-                    // - theme is 'light' explicitly
-                    // - no preference stored yet
                     document.documentElement.classList.remove('dark');
                   }
                 } catch(e) {}
@@ -180,6 +182,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
+        <ThemeSync />
         <I18nProvider>
           <DirectionProvider>
             <ClientProviders>
