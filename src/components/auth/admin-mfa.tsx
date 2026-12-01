@@ -175,6 +175,8 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
   code: string; setCode: (v: string) => void; busy: boolean; success?: boolean; onSubmit: (v?: string) => void; onSignOut?: () => void; locale: string;
 }) {
   const phase: 'input' | 'verifying' | 'success' = success ? 'success' : busy ? 'verifying' : 'input';
+  // Auto-fill a 6-digit code from the clipboard when the screen opens / the app returns to the foreground.
+  useClipboardCodeAutofill(phase === 'input', (c) => setCode(c));
   const title = phase === 'success' ? txt('تم التحقق بنجاح', 'Verified successfully', locale)
     : phase === 'verifying' ? txt('جارٍ التحقق...', 'Verifying...', locale)
     : txt('تأكيد الدخول', 'Confirm sign-in', locale);
@@ -208,7 +210,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                     className="h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 hover:bg-sky-50"
                     onClick={async () => {
                       try {
-                        const text = await navigator.clipboard.readText();
+                        const text = (await readClipboardText()) ?? '';
                         const v = normalizeDigits(text);
                         if (v.length === 0) { toast.error(txt('مفيش كود في الحافظة', 'No code in the clipboard', locale)); return; }
                         setCode(v);
