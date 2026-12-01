@@ -2,7 +2,8 @@
 
 import { tr } from '@/lib/tr';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ClipboardPaste, Loader2 } from 'lucide-react';
+import { pasteCodeFromClipboard, pasteErrorMessage } from '@/lib/paste-code';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -154,6 +155,20 @@ export default function TelegramLogin({
               className="absolute inset-0 h-full w-full opacity-0 cursor-text caret-transparent border-0 outline-none bg-transparent"
             />
           </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              const r = await pasteCodeFromClipboard();
+              if ('error' in r) { setError(pasteErrorMessage(r.error, true)); return; }
+              setError(null);
+              setCode(r.code);
+              void verify(r.code);
+            }}
+            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 hover:bg-sky-50"
+          >
+            <ClipboardPaste className="h-4 w-4" />{tr('لصق الكود', 'Paste code')}
+          </button>
         </div>
       )}
 
