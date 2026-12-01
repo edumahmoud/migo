@@ -154,13 +154,9 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   };
 
   y -= 8;
-  drawMeta('Receipt ID', data.receiptId.slice(0, 18), margin);
-  drawMeta('Date', new Date(data.issuedAt).toLocaleString('en-GB'), margin + 180);
-  drawMeta('Transaction ID', data.transactionCode, margin + 360);
-  if (data.orderId) {
-    y -= 30;
-    drawMeta('Order ID', data.orderId, margin);
-  }
+  drawMeta('Date', new Date(data.issuedAt).toLocaleString('en-GB'), margin);
+  drawMeta('Transaction ID', data.transactionCode, margin + 180);
+  if (data.orderId) drawMeta('Order ID', data.orderId, margin + 360);
   y -= 30;
 
   // ── Parties ──
