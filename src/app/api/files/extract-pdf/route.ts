@@ -260,7 +260,7 @@ async function extractDocxTextServer(arrayBuffer: ArrayBuffer): Promise<Extracti
     // ─── Use convertToHtml instead of extractRawText ───
     // extractRawText strips ALL formatting and loses tables, headings, lists, etc.
     // convertToHtml preserves document structure which we then convert to Markdown.
-    const result = await mammoth.convertToHtml({ arrayBuffer });
+    const result = await mammoth.convertToHtml({ buffer: Buffer.from(arrayBuffer) });
     let fullText = serverHtmlToMarkdown(result.value);
 
     if (!fullText.trim()) {

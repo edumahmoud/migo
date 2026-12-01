@@ -302,7 +302,7 @@ async function extractDocxTextServer(arrayBuffer: ArrayBuffer): Promise<Extracti
     console.log('[Extract DOCX Server] Loaded mammoth');
 
     // ─── Use convertToHtml instead of extractRawText ───
-    const result = await mammoth.convertToHtml({ arrayBuffer });
+    const result = await mammoth.convertToHtml({ buffer: Buffer.from(arrayBuffer) });
     let fullText = urlHtmlToMarkdown(result.value);
 
     if (!fullText.trim()) {
