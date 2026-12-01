@@ -1,5 +1,6 @@
 'use client';
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1475,12 +1476,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // Render: Loading
   // -------------------------------------------------------
   const renderLoading = () => (
-    <div className="flex items-center justify-center py-32">
-      <div className="flex flex-col items-center gap-3">
-        <MascotLoader kind="ai" size={96} />
-        <span className="text-sm text-muted-foreground">{t('admin.loadingData')}</span>
-      </div>
-    </div>
+    <SectionSkeleton />
   );
 
   // -------------------------------------------------------

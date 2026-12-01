@@ -1,5 +1,6 @@
 'use client';
 
+import SectionSkeleton from '@/components/shared/section-skeleton';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1929,10 +1930,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
       {/* ─── Loading State ─── */}
       {loadingSubjects && (
-        <div className="flex flex-col items-center justify-center py-20">
-          <MascotLoader kind="book" size={96} />
-          <p className="mt-3 text-sm text-muted-foreground">{t('common.loading')}</p>
-        </div>
+        <SectionSkeleton />
       )}
 
       {/* ─── Empty State ─── */}
