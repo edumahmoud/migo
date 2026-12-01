@@ -37,7 +37,7 @@ export function useReceiptViewer() {
     host.innerHTML = '';
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)), disableFontFace: true, useSystemFonts: false }).promise;
     const width = Math.max(host.clientWidth, 280);
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i);

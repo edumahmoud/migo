@@ -152,7 +152,7 @@ function splitRuns(text: string, baseRtl: boolean): Run[] {
  * `data.lang` ('ar' | 'en') picks labels, direction and alignment. Arabic text uses an embedded
  * Noto Sans Arabic (shaped by fontkit); Latin text and numbers stay left-to-right inside Arabic lines.
  */
-export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
+async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ bytes: Uint8Array; used: number }> {
   const lang: ReceiptLang = data.lang === 'en' ? 'en' : 'ar';
   const rtl = lang === 'ar';
   const T = LABELS[lang];
@@ -214,46 +214,81 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     return flat;
   };
 
-  let page = pdfDoc.addPage([595.28, 841.89]); // A4 portrait in points
-  const { width, height } = page.getSize();
-  const margin = 50;
+  // Thermal roll layout: one 58 mm column (164.4 pt). Prints as is on 58 mm printers and centered
+  // or scaled on 80 mm ones. Black on white only (thermal heads have no color, grey dithers badly).
+  const W = 164.4;
+  const page = pdfDoc.addPage([W, pageHeight]);
+  const M = 9; // margin; content width 146 pt
+  const CW = W - 2 * M;
+  const INK = rgb(0, 0, 0);
+  const SOFT = rgb(0.3, 0.3, 0.3);
+  let y = pageHeight - M;
 
-  /**
-   * Draws text anchored at x. side 'start' = the reading-start edge (left for English, right for
-   * Arabic); 'end' = the opposite edge. Returns nothing; y is the baseline.
-   */
-  const draw = async (text: string, anchorX: number, y: number, st: Style, side: 'start' | 'end' = 'start') => {
-    const parts = await prepared(text, !!st.bold);
-    const total = parts.reduce((w, p) => w + p.font.widthOfTextAtSize(p.text, st.size), 0);
+  const widthOf = (parts: { text: string; font: PDFFont }[], size: number) =>
+    parts.reduce((w, p) => w + p.font.widthOfTextAtSize(p.text, size), 0);
+
+  // Greedy word wrap on the logical text (before shaping); very long words (emails) break by character.
+  const wrap = async (text: string, size: number, bold: boolean, maxW: number): Promise<string[]> => {
+    const fits = async (t: string) => widthOf(await prepared(t, bold), size) <= maxW;
+    const words = (text ?? '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    if (words.length === 0) return ['-'];
+    const lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const trial = cur ? `${cur} ${w}` : w;
+      if (await fits(trial)) { cur = trial; continue; }
+      if (cur) { lines.push(cur); cur = ''; }
+      if (await fits(w)) { cur = w; continue; }
+      let piece = '';
+      for (const ch of Array.from(w)) {
+        if (await fits(piece + ch)) piece += ch;
+        else { lines.push(piece); piece = ch; }
+      }
+      cur = piece;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  };
+
+  const drawLine1 = async (text: string, size: number, bold: boolean, color: ReturnType<typeof rgb>, side: 'start' | 'end') => {
+    const parts = await prepared(text, bold);
+    const total = widthOf(parts, size);
     const alignLeft = (side === 'start') !== rtl;
-    let cx = alignLeft ? anchorX : anchorX - total;
+    let cx = alignLeft ? M : W - M - total;
     for (const p of parts) {
-      page.drawText(p.text, { x: cx, y, size: st.size, font: p.font, color: st.color });
-      cx += p.font.widthOfTextAtSize(p.text, st.size);
+      page.drawText(p.text, { x: cx, y, size, font: p.font, color });
+      cx += p.font.widthOfTextAtSize(p.text, size);
     }
   };
-  // Logical offset from the start edge -> absolute x for 'start' anchoring.
-  const sx = (offset: number) => (rtl ? width - margin - offset : margin + offset);
-  const ex = rtl ? margin : width - margin; // end edge
+  /** Wrapped text block at the reading-start edge; advances y. */
+  const block = async (text: string, size: number, bold: boolean, color = INK, side: 'start' | 'end' = 'start') => {
+    for (const line of await wrap(text, size, bold, CW)) {
+      y -= size * 1.35;
+      await drawLine1(line, size, bold, color, side);
+    }
+  };
+  const gap = (n: number) => { y -= n; };
+  const rule = (th = 0.6) => { gap(5); page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: th, color: INK }); gap(2); };
+  const field = async (label: string, value: string, bold = true) => {
+    await block(label, 6.5, false, SOFT);
+    await block(value, 8.5, bold);
+    gap(2);
+  };
 
-  let y = height - margin;
-
-  // ── Header band ──
-  page.drawRectangle({ x: 0, y: height - 80, width, height: 80, color: COLOR_PRIMARY });
-  // Logo (round) + "AttenDo" always sit at the top-left, in Arabic and English receipts alike.
-  let brandX = margin;
+  // ── Header: logo + name (no filled band: saves thermal head energy) ──
+  let brandX = M;
+  const topY = y;
   if (data.logo) {
     try {
       const img = data.logo.kind === 'png' ? await pdfDoc.embedPng(data.logo.bytes) : await pdfDoc.embedJpg(data.logo.bytes);
-      const d = 52;
+      const d = 30;
       const r = d / 2;
-      const cx = margin + r;
-      const cy = height - 40;
-      page.drawCircle({ x: cx, y: cy, size: r, color: rgb(1, 1, 1) });
+      const cx = M + r;
+      const cy = topY - r;
+      page.drawCircle({ x: cx, y: cy, size: r, color: rgb(1, 1, 1), borderColor: INK, borderWidth: 0.8 });
       const scale = Math.min(d / img.width, d / img.height);
       const w = img.width * scale;
       const h = img.height * scale;
-      // Clip the image to the circle.
       const k = 0.5522847498 * r;
       page.pushOperators(
         pushGraphicsState(),
@@ -268,104 +303,84 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
       );
       page.drawImage(img, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
       page.pushOperators(popGraphicsState());
-      brandX = margin + d + 14;
+      brandX = M + d + 7;
     } catch {
-      // unreadable logo: fall back to text-only header
+      // unreadable logo: text-only header
     }
   }
-  page.drawText('AttenDo', { x: brandX, y: height - 48, size: 24, font: helvBold, color: rgb(1, 1, 1) });
+  page.drawText('AttenDo', { x: brandX, y: topY - 20, size: 17, font: helvBold, color: INK });
+  y = topY - (data.logo && brandX > M ? 30 : 24);
+  rule(1.2);
+  gap(3);
 
-  y = height - 120;
+  // ── Title ──
+  await block(T[data.receiptType], 10.5, true);
+  gap(4);
 
-  // ── Receipt title ──
-  await draw(T[data.receiptType], sx(0), y, { size: 18, bold: true, color: COLOR_PRIMARY });
-  y -= 28;
-
-  // ── Receipt metadata ──
-  const drawMeta = async (label: string, value: string, offset: number) => {
-    await draw(label, sx(offset), y, { size: 8, color: COLOR_MUTED });
-    await draw(value, sx(offset), y - 12, { size: 10, bold: true, color: COLOR_TEXT });
-  };
-
-  y -= 8;
-  await drawMeta(T.date, new Date(data.issuedAt).toLocaleString('en-GB'), 0);
-  await drawMeta(T.txId, data.transactionCode, 180);
-  if (data.orderId) await drawMeta(T.orderId, data.orderId, 360);
-  if (data.status) {
-    y -= 30;
-    await drawMeta(T.status, T[data.status] ?? data.status, 0);
-  }
-  y -= 30;
+  // ── Metadata (stacked) ──
+  await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB'));
+  await field(T.txId, data.transactionCode);
+  if (data.orderId) await field(T.orderId, data.orderId);
+  if (data.status) await field(T.status, T[data.status] ?? data.status);
 
   // ── Parties ──
-  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
-  y -= 18;
-
-  const half = (width - 2 * margin) / 2;
-  for (const [i, who, label] of [[0, data.payer, T.payer], [half, data.payee, T.payee]] as const) {
-    await draw(label, sx(i), y, { size: 8, color: COLOR_MUTED });
-    await draw(who.name, sx(i), y - 12, { size: 11, bold: true, color: COLOR_TEXT });
-    if (who.email) await draw(who.email, sx(i), y - 26, { size: 9, color: COLOR_MUTED });
-    if ('phone' in who && who.phone !== undefined) await draw(`${T.phone}: ${who.phone || '-'}`, sx(i), y - 40, { size: 9, color: COLOR_MUTED });
+  rule();
+  for (const [who, label] of [[data.payer, T.payer], [data.payee, T.payee]] as const) {
+    await block(label, 6.5, false, SOFT);
+    await block(who.name, 9, true);
+    if (who.email) await block(who.email, 7, false, SOFT);
+    if ('phone' in who && who.phone !== undefined) await block(`${T.phone}: ${who.phone || '-'}`, 7, false, SOFT);
+    gap(4);
   }
-  y -= data.payer.phone !== undefined ? 64 : 50;
 
-  // ── Line items table ──
-  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
-  y -= 20;
-
-  await draw(T.description, sx(0), y, { size: 9, bold: true, color: COLOR_MUTED });
-  await draw(`${T.amount} (${data.currency})`, ex, y, { size: 9, bold: true, color: COLOR_MUTED }, 'end');
-  y -= 18;
-
+  // ── Line items ──
+  rule();
+  await block(`${T.description} / ${T.amount} (${data.currency})`, 6.5, true, SOFT);
+  gap(2);
   for (const item of data.lineItems) {
-    if (y < 200) {
-      page = pdfDoc.addPage([595.28, 841.89]);
-      y = 841.89 - margin;
-    }
     const rawDesc = (item.description ?? '').trim();
     const desc = rawDesc.length > 70 ? rawDesc.slice(0, 67) + '...' : rawDesc;
-    await draw(desc, sx(0), y, { size: 10, color: COLOR_TEXT });
-    await draw(item.amount.toFixed(2), ex, y, { size: 10, bold: true, color: COLOR_TEXT }, 'end');
-    y -= 18;
+    await block(desc, 8.5, false);
+    await block(item.amount.toFixed(2), 9, true, INK, 'end');
+    gap(3);
   }
-
-  y -= 10;
-  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: COLOR_BORDER });
-  y -= 22;
 
   // ── Totals ──
-  const drawTotal = async (label: string, value: number, color: ReturnType<typeof rgb>, bold = false) => {
-    await draw(label, sx(0), y, { size: 11, bold, color: COLOR_TEXT });
-    await draw(`${value.toFixed(2)} ${data.currency}`, ex, y, { size: 11, bold, color }, 'end');
-    y -= 22;
+  rule();
+  const total = async (label: string, value: number, bold = false) => {
+    await block(label, 8, bold);
+    await block(`${value.toFixed(2)} ${data.currency}`, bold ? 12 : 9, true, INK, 'end');
+    gap(2);
   };
-
   if (data.totalOnly) {
-    await drawTotal(T.total, data.grossAmount, COLOR_SECONDARY, true);
+    await total(T.total, data.grossAmount, true);
   } else {
-    await drawTotal(T.gross, data.grossAmount, COLOR_TEXT);
-    await drawTotal(T.platform, data.platformShare, COLOR_PRIMARY);
-    await drawTotal(T.teacher, data.teacherShare, COLOR_SECONDARY, true);
+    await total(T.gross, data.grossAmount);
+    await total(T.platform, data.platformShare);
+    await total(T.teacher, data.teacherShare, true);
   }
-
-  y -= 12;
-  page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 1, color: COLOR_SECONDARY });
+  rule(1.2);
 
   // ── Notes (optional) ──
   if (data.notes) {
-    y -= 30;
-    await draw(T.notes, sx(0), y, { size: 9, bold: true, color: COLOR_MUTED });
-    y -= 14;
-    const noteText = data.notes.length > 200 ? data.notes.slice(0, 197) + '...' : data.notes;
-    await draw(noteText, sx(0), y, { size: 9, color: COLOR_MUTED });
+    gap(4);
+    await block(T.notes, 7, true, SOFT);
+    await block(data.notes.length > 200 ? data.notes.slice(0, 197) + '...' : data.notes, 7, false, SOFT);
   }
 
   // ── Footer ──
-  await draw(T.footer1, sx(0), 40, { size: 8, color: COLOR_MUTED });
-  await draw(T.footer2, sx(0), 28, { size: 8, color: COLOR_MUTED });
+  gap(6);
+  await block(T.footer1, 6.5, false, SOFT);
+  await block(T.footer2, 6.5, false, SOFT);
 
-  return pdfDoc.save();
+  return { bytes: await pdfDoc.save(), used: pageHeight - y + M };
+}
+
+/** 58 mm wide thermal-roll receipt; the page height is measured so no paper is wasted. */
+export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
+  const probe = await renderReceipt(data, 3000);
+  const { bytes } = await renderReceipt(data, Math.ceil(probe.used) + 6);
+  return bytes;
 }
 
 /**
