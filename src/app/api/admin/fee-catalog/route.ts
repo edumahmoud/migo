@@ -25,6 +25,7 @@ const CreateSchema = z.object({
   description: z.string().max(500).optional(),
   fee_kind: z.enum(['percentage', 'flat']),
   value: z.number().min(0),
+  fixed_value: z.number().min(0).optional(),
   sort_order: z.number().int().min(0).optional(),
 });
 
@@ -79,6 +80,7 @@ export async function POST(request: NextRequest) {
       description: parsed.data.description ?? null,
       fee_kind: parsed.data.fee_kind,
       value: parsed.data.value,
+      fixed_value: parsed.data.fixed_value ?? 0,
       sort_order: parsed.data.sort_order ?? 0,
       is_active: true,
     })

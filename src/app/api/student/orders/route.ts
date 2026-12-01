@@ -261,11 +261,11 @@ export async function POST(request: NextRequest) {
   // instead of an empty placeholder.
   let activeFees = (await supabaseServer
     .from('fee_catalog')
-    .select('id, code, name_ar, name_en, fee_kind, value, sort_order')
+    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order')
     .eq('is_active', true)
     .order('sort_order', { ascending: true })) as { data: Array<{
       id: string; code: string; name_ar: string; name_en: string;
-      fee_kind: 'percentage' | 'flat'; value: number; sort_order: number;
+      fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number;
     }> | null; };
 
   if (!activeFees.data || activeFees.data.length === 0) {
@@ -602,6 +602,7 @@ export async function POST(request: NextRequest) {
             name_en: f.name_en,
             fee_kind: f.fee_kind,
             value: f.value,
+            fixed_value: f.fixed_value ?? 0,
             base_amount: f.base_amount,
             calculated_amount: f.calculated_amount,
             sort_order: f.sort_order,

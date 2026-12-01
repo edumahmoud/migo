@@ -23,6 +23,7 @@ const PatchSchema = z.object({
   name_en: z.string().min(1).max(100).optional(),
   description: z.string().max(500).nullable().optional(),
   value: z.number().min(0).optional(),
+  fixed_value: z.number().min(0).optional(),
   sort_order: z.number().int().min(0).optional(),
 });
 
@@ -69,6 +70,7 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   if (parsed.data.name_en !== undefined) update.name_en = parsed.data.name_en;
   if (parsed.data.description !== undefined) update.description = parsed.data.description;
   if (parsed.data.value !== undefined) update.value = parsed.data.value;
+  if (parsed.data.fixed_value !== undefined) update.fixed_value = parsed.data.fixed_value;
   if (parsed.data.sort_order !== undefined) update.sort_order = parsed.data.sort_order;
 
   const { data, error } = await supabaseServer

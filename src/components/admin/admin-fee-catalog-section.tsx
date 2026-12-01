@@ -38,6 +38,7 @@ interface FeeCatalogRow {
   description: string | null;
   fee_kind: 'percentage' | 'flat';
   value: number;
+  fixed_value?: number;
   is_active: boolean;
   sort_order: number;
   effective_from: string;
@@ -52,6 +53,7 @@ interface NewFeeForm {
   description: string;
   fee_kind: 'percentage' | 'flat';
   value: string;
+  fixed_value: string;
   sort_order: string;
 }
 
@@ -62,6 +64,7 @@ const EMPTY_FORM: NewFeeForm = {
   description: '',
   fee_kind: 'percentage',
   value: '',
+  fixed_value: '',
   sort_order: '0',
 };
 
@@ -120,6 +123,7 @@ export default function AdminFeeCatalogSection() {
           description: form.description.trim() || undefined,
           fee_kind: form.fee_kind,
           value: Number(form.value),
+          fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
           sort_order: Number(form.sort_order) || 0,
         }),
       });
@@ -154,6 +158,7 @@ export default function AdminFeeCatalogSection() {
           name_en: form.name_en.trim() || undefined,
           description: form.description.trim() || null,
           value: Number(form.value),
+          fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
           sort_order: Number(form.sort_order) || 0,
         }),
       });
@@ -225,6 +230,7 @@ export default function AdminFeeCatalogSection() {
       description: fee.description ?? '',
       fee_kind: fee.fee_kind,
       value: String(fee.value),
+      fixed_value: fee.fixed_value ? String(fee.fixed_value) : '',
       sort_order: String(fee.sort_order),
     });
     setShowCreate(true);
@@ -355,6 +361,22 @@ export default function AdminFeeCatalogSection() {
                 </div>
               </div>
 
+              {form.fee_kind === 'percentage' && (
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">مبلغ ثابت يُضاف إلى النسبة (EGP)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.25"
+                    value={form.fixed_value}
+                    onChange={(e) => setForm({ ...form, fixed_value: e.target.value })}
+                    placeholder="0"
+                    disabled={submitting}
+                    className="text-end"
+                  />
+                </div>
+              )}
+
               {/* Sort order */}
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">{t('feeCatalog.sortOrder')}</label>
@@ -453,6 +475,9 @@ export default function AdminFeeCatalogSection() {
                         <span className="text-xs text-muted-foreground ms-1">
                           {fee.fee_kind === 'percentage' ? '%' : 'EGP'}
                         </span>
+                        {fee.fee_kind === 'percentage' && Number(fee.fixed_value) > 0 && (
+                          <span className="text-xs text-muted-foreground ms-1">+ {Number(fee.fixed_value).toFixed(2)} EGP</span>
+                        )}
                       </td>
                       <td className="p-3 text-center">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
