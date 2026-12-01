@@ -38,7 +38,14 @@ export interface ReceiptLineItem {
   amount: number;
 }
 
+export interface ReceiptLogo {
+  bytes: Uint8Array;
+  kind: 'png' | 'jpg';
+}
+
 export interface ReceiptData {
+  /** Institution logo (institution_settings.logo_url at the time the receipt is issued). Optional. */
+  logo?: ReceiptLogo | null;
   // ── Receipt metadata ──
   receiptType: 'student_payment' | 'teacher_payout' | 'admin_transaction';
   receiptId: string;          // Internal UUID or short code
@@ -82,12 +89,12 @@ const TYPE_TITLE_AR: Record<ReceiptData['receiptType'], string> = {
  */
 export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`Attendo Receipt ${data.receiptId.slice(0, 18)}`);
-  pdfDoc.setAuthor('Attendo LMS');
+  pdfDoc.setTitle(`AttenDo Receipt ${data.receiptId.slice(0, 18)}`);
+  pdfDoc.setAuthor('AttenDo');
   pdfDoc.setSubject(TYPE_TITLE_AR[data.receiptType]);
   pdfDoc.setKeywords(['attendo', 'receipt', data.receiptType]);
-  pdfDoc.setProducer('Attendo PDF Generator');
-  pdfDoc.setCreator('Attendo LMS');
+  pdfDoc.setProducer('AttenDo PDF Generator');
+  pdfDoc.setCreator('AttenDo');
 
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -110,13 +117,24 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
     x: 0, y: height - 80, width, height: 80,
     color: COLOR_PRIMARY,
   });
-  page.drawText('Attendo LMS', {
-    x: margin, y: height - 40,
-    size: 22, font: fontBold, color: rgb(1, 1, 1),
-  });
-  page.drawText('Educational Platform', {
-    x: margin, y: height - 58,
-    size: 10, font, color: rgb(0.85, 0.85, 0.85),
+  let brandX = margin;
+  if (data.logo) {
+    try {
+      const img = data.logo.kind === 'png' ? await pdfDoc.embedPng(data.logo.bytes) : await pdfDoc.embedJpg(data.logo.bytes);
+      const box = 52;
+      const scale = Math.min(box / img.width, box / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      page.drawRectangle({ x: margin, y: height - 66, width: box, height: box, color: rgb(1, 1, 1) });
+      page.drawImage(img, { x: margin + (box - w) / 2, y: height - 66 + (box - h) / 2, width: w, height: h });
+      brandX = margin + box + 14;
+    } catch {
+      // unreadable logo: fall back to text-only header
+    }
+  }
+  page.drawText('AttenDo', {
+    x: brandX, y: height - 46,
+    size: 24, font: fontBold, color: rgb(1, 1, 1),
   });
 
   y = height - 120;
@@ -233,7 +251,7 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
 
   // ── Footer ──
   const footerY = 40;
-  page.drawText('This receipt was generated automatically by Attendo LMS.', {
+  page.drawText('This receipt was generated automatically by AttenDo.', {
     x: margin, y: footerY, size: 8, font, color: COLOR_MUTED,
   });
   page.drawText('For questions, contact support@attendo.local', {
@@ -250,4 +268,25 @@ export async function buildReceiptPdf(data: ReceiptData): Promise<Uint8Array> {
  */
 export function formatAmountForPdf(amount: number, currency: string): string {
   return `${amount.toFixed(2)} ${currency}`;
+}
+
+/**
+ * Loads the institution logo at issue time. Returns null when none is set or
+ * the format cannot be embedded (pdf-lib supports PNG and JPEG only).
+ */
+export async function loadInstitutionLogo(
+  logoUrl: string | null | undefined,
+): Promise<ReceiptLogo | null> {
+  if (!logoUrl || !/^https:\/\//i.test(logoUrl)) return null;
+  try {
+    const res = await fetch(logoUrl, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length === 0 || buf.length > 2_000_000) return null;
+    if (buf[0] === 0x89 && buf[1] === 0x50) return { bytes: buf, kind: 'png' };
+    if (buf[0] === 0xff && buf[1] === 0xd8) return { bytes: buf, kind: 'jpg' };
+    return null;
+  } catch {
+    return null;
+  }
 }

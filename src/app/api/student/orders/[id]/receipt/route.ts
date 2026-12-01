@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -146,6 +147,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   // 4. Build the PDF
   const pdfBytes = await buildReceiptPdf({
+    logo: await getReceiptLogo(),
     receiptType: 'student_payment',
     receiptId: o.id,
     // Transaction ID = real Paymob transaction (ledger provider_payment_id "<txId>:<orderId>");

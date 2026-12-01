@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -87,6 +88,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   // Build the receipt
   const pdfBytes = await buildReceiptPdf({
+    logo: await getReceiptLogo(),
     receiptType: 'admin_transaction',
     receiptId: l.id,
     transactionCode: (/^[0-9]{5,}$/.test((l.provider_payment_id ?? '').split(':')[0]) ? (l.provider_payment_id as string).split(':')[0] : (l.provider_payment_id ?? '-')),

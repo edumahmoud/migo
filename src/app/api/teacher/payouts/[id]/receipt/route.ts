@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf } from '@/lib/pdf/receipt';
+import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -13,7 +14,7 @@ interface RouteContext { params: Promise<{ id: string }> }
  * Admin/superadmin can also access any payout's receipt.
  *
  * Receipt content:
- *   - Payer: the platform (Attendo LMS)
+ *   - Payer: the platform (AttenDo)
  *   - Payee: the teacher (name + email)
  *   - Line items: one row per linked ledger entry (subject name + share)
  *   - Totals: gross = payout.amount, platform_share = 0 (already
@@ -130,13 +131,14 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   // 6. Build the PDF
   const pdfBytes = await buildReceiptPdf({
+    logo: await getReceiptLogo(),
     receiptType: 'teacher_payout',
     receiptId: p.id,
     transactionCode: p.provider_reference ?? p.internal_reference,
     issuedAt: p.executed_at ?? p.created_at,
     currency: p.currency,
     payer: {
-      name: 'Attendo LMS (Platform)',
+      name: 'AttenDo (Platform)',
       email: 'payouts@attendo.local',
       id: 'platform',
     },
