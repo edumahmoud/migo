@@ -329,7 +329,7 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     await block(label, 6.5, false, SOFT);
     await block(who.name, 9, true);
     if (who.email) await block(who.email, 7, false, SOFT);
-    if ('phone' in who && who.phone !== undefined) await block(`${T.phone}: ${who.phone || '-'}`, 7, false, SOFT);
+    if ('phone' in who && who.phone !== undefined) await block((who.phone || "-"), 7, false, SOFT);
     gap(4);
   }
 
