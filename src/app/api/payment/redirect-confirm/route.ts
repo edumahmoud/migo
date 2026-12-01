@@ -1,0 +1,103 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
+import '@/lib/payment/providers/paymob';
+import { resolveDefaultGateway, resolveGatewayById } from '@/lib/payment/resolver';
+import { verifyRedirectHmacFromUrlParams } from '@/lib/payment/providers/paymob/hmac';
+import { logPaymentEvent } from '@/lib/payment/logger';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+
+/**
+ * POST /api/payment/redirect-confirm   (no login required)
+ *
+ * Safety net for the return trip from Paymob. When the student pays from the app, the gateway
+ * page can open in the phone's browser, which has no session; the signed redirect then lands
+ * there and the session-based verify-after-redirect call cannot run.
+ *
+ * Trust comes ONLY from Paymob's HMAC on the redirect params (same secret as the webhook):
+ * a valid signature + success=true + matching Paymob order id, amount and currency.
+ * Nothing in the unsigned params (payment_callback, merchant_order_id) is trusted.
+ * Activation goes through the same atomic, idempotent RPC the webhook uses.
+ *
+ * Body: { urlParams: Record<string,string> }
+ */
+export async function POST(request: NextRequest) {
+  const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'payment-redirect-confirm' });
+  if (!rl.allowed) return NextResponse.json({ ok: false, error: 'too_many_requests' }, { status: 429 });
+
+  const body = await request.json().catch(() => ({} as Record<string, unknown>));
+  const raw = (body && typeof body === 'object' ? (body as { urlParams?: unknown }).urlParams : null) as Record<string, unknown> | null;
+  if (!raw || typeof raw !== 'object') return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 });
+
+  const p: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v === 'string' && v.length <= 500 && Object.keys(p).length < 60) p[k] = v;
+  }
+  const paymobOrderId = p.order;
+  const txId = p.id;
+  if (!p.hmac || !paymobOrderId || !/^[0-9]+$/.test(paymobOrderId) || !txId || !/^[0-9]{5,}$/.test(txId)) {
+    return NextResponse.json({ ok: false, error: 'missing_params' }, { status: 400 });
+  }
+
+  // The order Paymob created is stored on orders.provider_order_ref.
+  const { data: order } = await supabaseServer
+    .from('orders')
+    .select('id, status, amount, grand_total, currency, gateway_id, checkout_session_id')
+    .eq('provider_order_ref', paymobOrderId)
+    .maybeSingle();
+  if (!order) return NextResponse.json({ ok: true, status: 'unknown_order' });
+  if (order.status === 'paid') return NextResponse.json({ ok: true, status: 'already_paid' });
+  if (order.status !== 'pending') return NextResponse.json({ ok: true, status: order.status });
+
+  // Verify the signature with the secret of the gateway that created the payment.
+  let hmacSecret: string | undefined;
+  try {
+    const resolved = order.gateway_id ? await resolveGatewayById(order.gateway_id) : await resolveDefaultGateway();
+    hmacSecret = (resolved.gateway.credentials as unknown as { hmacSecret?: string }).hmacSecret;
+  } catch {
+    return NextResponse.json({ ok: false, error: 'gateway_unavailable' }, { status: 503 });
+  }
+  if (!hmacSecret || !verifyRedirectHmacFromUrlParams(p, hmacSecret)) {
+    logPaymentEvent({ level: 'warn', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: false, errorCode: 'HMAC_INVALID', message: 'redirect-confirm rejected: invalid signature' });
+    return NextResponse.json({ ok: false, error: 'invalid_signature' }, { status: 403 });
+  }
+
+  const flag = (v?: string) => v === 'true' || v === '1';
+  if (!flag(p.success) || flag(p.pending) || flag(p.is_refunded) || flag(p.is_voided) || flag(p.error_occured)) {
+    return NextResponse.json({ ok: true, status: 'not_successful' });
+  }
+
+  // Orders to activate: the one found, plus its checkout-session siblings still pending.
+  let orders = [order];
+  if (order.checkout_session_id) {
+    const { data: siblings } = await supabaseServer
+      .from('orders')
+      .select('id, status, amount, grand_total, currency, gateway_id, checkout_session_id')
+      .eq('checkout_session_id', order.checkout_session_id)
+      .eq('status', 'pending');
+    if (siblings && siblings.length > 0) orders = siblings;
+  }
+  const expected = orders.reduce((s, o) => s + Number(o.grand_total ?? o.amount), 0);
+  const paid = Number(p.amount_cents) / 100;
+  if (!Number.isFinite(paid) || Math.abs(paid - expected) > 0.01 || (p.currency && orders.some((o) => o.currency !== p.currency))) {
+    logPaymentEvent({ level: 'error', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: false, errorCode: 'AMOUNT_MISMATCH', message: `Expected ${expected} got ${paid}` });
+    return NextResponse.json({ ok: true, status: 'amount_mismatch' });
+  }
+
+  let activated = 0;
+  for (const o of orders) {
+    const { data: res, error } = await supabaseServer.rpc('activate_subscription_after_payment', {
+      p_order_id: o.id,
+      p_provider_payment_id: orders.length > 1 ? `${txId}:${o.id}` : txId,
+      p_amount: Number(o.grand_total ?? o.amount),
+      p_currency: o.currency,
+      p_status: 'paid',
+      p_raw_payload: { redirect_confirm: true, paymob_order_id: paymobOrderId },
+      p_confirmed_by: null,
+    });
+    const r = (res as { success?: boolean } | null) ?? {};
+    if (!error && r.success === true) activated++;
+    else logPaymentEvent({ level: 'error', operation: 'redirectConfirm', provider: 'paymob', orderId: o.id, success: false, errorCode: 'RPC_ERROR', message: error?.message ?? 'rpc returned success=false' });
+  }
+  logPaymentEvent({ level: 'info', operation: 'redirectConfirm', provider: 'paymob', orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
+  return NextResponse.json({ ok: true, status: activated > 0 ? 'activated' : 'not_activated', activated });
+}

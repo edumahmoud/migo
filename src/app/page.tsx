@@ -323,6 +323,16 @@ function HomeContent() {
   // email confirmation to redirect to the update-password form instead of
   // the dashboard. Now we only treat it as recovery if type=recovery is also
   // present in the URL, or if the hash contains type=recovery.
+  // Returned from the payment gateway in a browser that has no session (the in-app browser handed the
+  // payment to the external browser): show a "go back to the app" screen instead of a bare login page.
+  const [paymentReturnNoSession, setPaymentReturnNoSession] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return new URLSearchParams(window.location.search).get('payment_callback') === 'success';
+    } catch {
+      return false;
+    }
+  });
   const [isRecoveryUrl] = useState(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -732,6 +742,16 @@ function HomeContent() {
       const cleanUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, '', cleanUrl);
 
+      // Session-less safety net: Paymob's signed redirect params are verified server-side
+      // (HMAC), so activation does not depend on a login session. Idempotent.
+      if (paymentCallback === 'success' && allParams.hmac) {
+        void fetch('/api/payment/redirect-confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ urlParams: allParams }),
+        }).catch(() => {});
+      }
+
       import('sonner').then(({ toast }) => {
         if (paymentCallback === 'success') {
           // Informational message — NOT a success claim. The actual
@@ -982,6 +1002,38 @@ function HomeContent() {
             <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
             <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user && paymentReturnNoSession) {
+    const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+    const appLink = typeof window !== 'undefined'
+      ? `intent://${window.location.host}/#Intent;scheme=https;package=app.attendo.lms;end`
+      : '#';
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 p-4" dir={direction}>
+        <div className="w-full max-w-sm rounded-2xl border bg-white p-6 text-center shadow-sm space-y-4">
+          <BrandLogo />
+          <h1 className="text-lg font-bold text-slate-900">{isRTL ? 'تمت العملية في بوابة الدفع' : 'Payment completed at the gateway'}</h1>
+          <p className="text-sm text-slate-600">
+            {isRTL
+              ? 'تم فتح هذه الصفحة في المتصفح لذلك لا توجد جلسة دخول هنا. افتح تطبيق AttenDo لتتابع حالة اشتراكك.'
+              : 'This page opened in the browser, so there is no signed-in session here. Open the AttenDo app to follow your subscription status.'}
+          </p>
+          {isAndroid && (
+            <a href={appLink} className="block rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white">
+              {isRTL ? 'فتح تطبيق AttenDo' : 'Open the AttenDo app'}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setPaymentReturnNoSession(false)}
+            className="block w-full rounded-lg border px-4 py-2.5 text-sm font-medium text-slate-700"
+          >
+            {isRTL ? 'تسجيل الدخول هنا' : 'Sign in here'}
+          </button>
         </div>
       </div>
     );
