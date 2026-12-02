@@ -183,6 +183,7 @@ export async function GET(request: NextRequest) {
   // OR current_period_end > now()).
   // This is shown on the teacher dashboard as "الاشتراكات النشطة".
   let activeSubscriptions = 0;
+  let freeSubscriptions = 0;
   try {
     // First, get ALL the teacher's subject IDs (not just ones with transactions)
     const { data: teacherSubjects, error: subjectsErr2 } = await supabaseServer
@@ -200,6 +201,17 @@ export async function GET(request: NextRequest) {
         .or('current_period_end.is.null,current_period_end.gt.' + new Date().toISOString());
       if (!countErr && count !== null) {
         activeSubscriptions = count;
+      }
+      // Free-plan subscriptions (monthly_price = 0), only while the period runs.
+      const { count: freeCount, error: freeErr } = await supabaseServer
+        .from('subject_students')
+        .select('id', { count: 'exact', head: true })
+        .in('subject_id', allSubjectIds)
+        .eq('status', 'approved')
+        .eq('monthly_price', 0)
+        .or('current_period_end.is.null,current_period_end.gt.' + new Date().toISOString());
+      if (!freeErr && freeCount !== null) {
+        freeSubscriptions = freeCount;
       }
     }
   } catch (activeErr) {
@@ -227,6 +239,7 @@ export async function GET(request: NextRequest) {
     total_gateway_fee: sumCents((r) => r.gateway_fee) / 100,
     transaction_count: rows.length,
     active_subscriptions: activeSubscriptions,
+    free_subscriptions: freeSubscriptions,
     unique_students: uniqueStudents,
     // v110: متوسط دخل الطالب = مستحقاتي ÷ عدد الطلاب
     // (renamed from avg_net_income — same formula, clearer label)

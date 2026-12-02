@@ -145,12 +145,15 @@ export async function GET(request: NextRequest) {
     }
     const top = <V extends { gross: number }>(m: Map<string, V>) => [...m.entries()].sort(([, a], [, b]) => b.gross - a.gross).slice(0, 5);
     const topTeachers = top(byTeacher); const topSubjects = top(bySubject);
-    const [users, subjects, studentsHead, activeHead, ordersPending] = await Promise.all([
+    const [users, subjects, studentsHead, activeHead, ordersPending, freeSubsHead] = await Promise.all([
       topTeachers.length ? supabaseServer.from('users').select('id, name').in('id', topTeachers.map(([id]) => id)) : Promise.resolve({ data: [] }),
       topSubjects.length ? supabaseServer.from('subjects').select('id, name').in('id', topSubjects.map(([id]) => id)) : Promise.resolve({ data: [] }),
       supabaseServer.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
       supabaseServer.from('subject_students').select('subject_id', { count: 'exact', head: true }).eq('status', 'approved'),
       supabaseServer.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      // Free-plan subscriptions: approved enrolments the real activation path
+      // stamped with monthly_price = 0, counted only while the period runs.
+      supabaseServer.from('subject_students').select('id', { count: 'exact', head: true }).eq('status', 'approved').eq('monthly_price', 0).or('current_period_end.is.null,current_period_end.gt.' + new Date().toISOString()),
     ]);
     const uName = new Map(((users.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
     const sName = new Map(((subjects.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
@@ -175,6 +178,7 @@ export async function GET(request: NextRequest) {
       cards: {
         courseRevenue: m(T.courseRevenueC), grossCollected: m(T.grossC), teachersShare: m(T.teachersC), platformShare: m(T.platformGrossC), gatewayFees: m(T.feesC),
         registeredStudents: studentsHead.count ?? 0, subscriptions: n, coursesSold: T.coursesSold, uniqueStudents: T.uniqueStudents,
+        freeSubscriptions: freeSubsHead.count ?? 0,
         avg: {
           perOrder: m(avgC(T.courseRevenueC, n)), perSubscription: m(avgC(T.grossC, n)),
           teacherPerSubscription: m(avgC(T.teachersC, n)), platformPerSubscription: m(avgC(T.platformGrossC, n)), feePerSubscription: m(avgC(T.feesC, n)),
