@@ -75,6 +75,14 @@ export interface ReceiptData {
   platformShare: number;
   teacherShare: number;
 
+  // ── Optional gateway-fee breakdown (admin transaction receipts, deducted mode) ──
+  // When present the totals section shows the full split: price, gateway fee
+  // (and who bears it), platform commission, and each side's net — the rows
+  // then visibly sum: gross = teacherShare + platformShare + gatewayFee.total.
+  gatewayFee?: { total: number; teacher: number; platform: number };
+  /** The platform's commission (percentage + fixed) before its fee share is netted out. */
+  platformCommission?: number;
+
   // ── Optional notes ──
   notes?: string;
 }
@@ -100,6 +108,8 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
+    gatewayFee: 'Gateway fee', feeTeacher: 'of it borne by the teacher', feePlatform: 'of it borne by the platform',
+    commission: 'Platform commission', platformNet: 'Platform net', teacherNet: 'Teacher net',
     footer1: 'This receipt was generated automatically by AttenDo.',
     footer2: 'For questions, contact support@attendo.local',
   },
@@ -112,6 +122,8 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
+    gatewayFee: 'رسوم بوابة الدفع', feeTeacher: 'منها يتحملها المعلم', feePlatform: 'منها تتحملها المنصة',
+    commission: 'عمولة المنصة', platformNet: 'صافي المنصة', teacherNet: 'صافي المعلم',
     footer1: 'تم إنشاء هذا الإيصال تلقائياً بواسطة AttenDo.',
     footer2: 'للاستفسار تواصل معنا على support@attendo.local',
   },
@@ -337,8 +349,8 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   await block(`${T.description} / ${T.amount} (${data.currency})`, 6.5, true, SOFT);
   gap(2);
   for (const item of data.lineItems) {
-    const rawDesc = (item.description ?? '').trim();
-    const desc = rawDesc.length > 70 ? rawDesc.slice(0, 67) + '...' : rawDesc;
+    // No character cap: long names (course + join code) wrap to full lines instead of being cut.
+    const desc = (item.description ?? '').trim() || '-';
     await block(desc, 8.5, false);
     await block(item.amount.toFixed(2), 9, true, INK, 'end');
     gap(3);
@@ -353,6 +365,15 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   };
   if (data.totalOnly) {
     await total(T.total, data.grossAmount, true);
+  } else if (data.gatewayFee) {
+    // Full breakdown for deducted-mode rows: the numbers visibly sum to the gross.
+    await total(T.gross, data.grossAmount);
+    await total(T.gatewayFee, data.gatewayFee.total);
+    await total(T.feeTeacher, data.gatewayFee.teacher);
+    await total(T.feePlatform, data.gatewayFee.platform);
+    if (data.platformCommission !== undefined) await total(T.commission, data.platformCommission);
+    await total(T.platformNet, data.platformShare);
+    await total(T.teacherNet, data.teacherShare, true);
   } else {
     await total(T.gross, data.grossAmount);
     await total(T.platform, data.platformShare);
