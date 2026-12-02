@@ -1,3 +1,4 @@
+import { getDefaultGatewayProvider, feeAppliesToProvider } from '@/lib/payment/fee-gateway';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { getBannedTeacherIds } from '@/lib/banned-teachers';
@@ -36,12 +37,12 @@ import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
  * Response: { success, created_orders, skipped, message }
  */
 // fee_catalog changes rarely: keep it 30s per instance instead of one query per order.
-let feeCatalogCache: { at: number; rows: Array<{ id: string; code: string; name_ar: string; name_en: string; fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number; charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number }> } | null = null;
+let feeCatalogCache: { at: number; rows: Array<{ id: string; code: string; name_ar: string; name_en: string; fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number; charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number; gateway_provider?: string | null }> } | null = null;
 async function getActiveFeeCatalog() {
   if (feeCatalogCache && Date.now() - feeCatalogCache.at < 30_000) return feeCatalogCache.rows;
   const { data } = await supabaseServer
     .from('fee_catalog')
-    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order, charge_mode, teacher_share_percent')
+    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order, charge_mode, teacher_share_percent, gateway_provider')
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
   const rows = (data ?? []) as NonNullable<typeof feeCatalogCache>['rows'];
@@ -104,6 +105,7 @@ export async function POST(request: NextRequest) {
     .in('subject_id', requestedSubjectIds)
     .eq('status', 'approved'));
   const feesP = getActiveFeeCatalog();
+  const gatewayProviderP = getDefaultGatewayProvider();
 
   // v116: fetch ALL plans referenced in either planId (single) or planIds
   // (per-subject map) in ONE query. This replaces the old single-planId-only
@@ -301,10 +303,12 @@ export async function POST(request: NextRequest) {
   // snapshot. This fixes the "fees show 0" bug when the admin hasn't
   // configured fee_catalog yet — the student sees a real breakdown row
   // instead of an empty placeholder.
-  const activeFees = { data: [...(await feesP)] as Array<{
+  // v210: only the fees of the gateway that will take this payment (or fees for every gateway).
+  const checkoutProvider = await gatewayProviderP;
+  const activeFees = { data: [...(await feesP)].filter((f) => feeAppliesToProvider(f.gateway_provider, checkoutProvider)) as Array<{
       id: string; code: string; name_ar: string; name_en: string;
       fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number;
-      charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number;
+      charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number; gateway_provider?: string | null;
     }> | null };
 
   if (!activeFees.data || activeFees.data.length === 0) {
@@ -631,6 +635,7 @@ export async function POST(request: NextRequest) {
             calculated_amount: f.calculated_amount,
             sort_order: f.sort_order,
             charge_mode: mode,
+            gateway_provider: (f as { gateway_provider?: string | null }).gateway_provider ?? null,
             teacher_share_percent: mode === 'deducted' ? Number((f as { teacher_share_percent?: number }).teacher_share_percent ?? 0) : 0,
           }));
           const { error: ofErr } = await supabaseServer

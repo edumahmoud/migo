@@ -1,3 +1,4 @@
+import { checkOrderFeesMatchGateway } from '@/lib/payment/fee-gateway';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -198,6 +199,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         );
       }
       gatewayId = (fawryGateway as { id: string }).id;
+    }
+
+    // v210: the fees on this order must come from the gateway that is about to be charged.
+    const feeGatewayError = await checkOrderFeesMatchGateway([o.id], gatewayId);
+    if (feeGatewayError) {
+      return NextResponse.json({ success: false, error: feeGatewayError }, { status: 409 });
     }
 
     // v88 — send grand_total (= base_amount + fees_total) to the gateway.

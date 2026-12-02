@@ -1,3 +1,4 @@
+import { checkOrderFeesMatchGateway } from '@/lib/payment/fee-gateway';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -195,6 +196,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // Fixed: was ignoring 'fawry' — only checked 'wallet' vs 'card'.
   const rawMethod = request.nextUrl.searchParams.get('method');
   const requestedPaymentMethod = rawMethod === 'fawry' ? 'fawry' : (rawMethod === 'wallet' ? 'wallet' : 'card');
+
+  // v210: the fees on these orders must come from the gateway that is about to be charged.
+  const feeGatewayError = await checkOrderFeesMatchGateway(orders.map((o) => o.id), undefined);
+  if (feeGatewayError) {
+    return NextResponse.json({ success: false, error: feeGatewayError }, { status: 409 });
+  }
 
   try {
     const result = await PaymentService.createPayment(
