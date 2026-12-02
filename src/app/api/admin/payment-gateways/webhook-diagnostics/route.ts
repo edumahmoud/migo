@@ -68,40 +68,40 @@ export async function GET(request: NextRequest) {
 
     // ── Configuration checklist for the admin ──
     checklist: {
-      step1: 'الكود بيبعت notification_url مع كل عملية دفع — مفيش حاجة محتاجة تتعمل في Paymob Dashboard للـ webhook',
-      step2: 'لو الـ webhook لسه مش بيوصل بعد الإصلاح ده، اتأكد إن:',
+      step1: 'يرسل النظام notification_url مع كل عملية دفع — لا حاجة لأي إعداد في Paymob Dashboard للـ webhook',
+      step2: 'إذا ظل الـ webhook لا يصل بعد هذا الإصلاح، تأكد من الآتي:',
       step2a: '  - الـ notification_url في الـ admin panel = https://YOURDOMAIN.com/api/payment/webhook?provider=paymob',
-      step2b: '  - الـ gateway_id بيضاف كـ query param تلقائياً',
-      step3: 'لو عايز تأكد إن Paymob مظبوط يبعت webhook بشكل عام:',
-      step3a: '  - ادخل https://accept.paymob.com/portal2/en/login',
-      step3b: '  - روح لـ Settings (في الـ sidebar على اليمين)',
-      step3c: '  - روح لـ Account Info → هناك بتلاقي حقل الـ Webhook URL/HMAC',
-      step4: 'تأكد إن HMAC Secret في الـ admin panel = HMAC في Paymob Dashboard',
-      step5: 'اعمل دفعة اختبار جديدة بعد ما Vercel يخلص deploy — الكود دلوقتي بيبعت notification_url تلقائياً',
-      step6: 'بعد الدفعة، شوف Vercel logs على prefix [webhook:debug] — لو مش موجود، الـ webhook لسه مش بيوصل',
+      step2b: '  - يُضاف gateway_id كمعامل في الرابط تلقائياً',
+      step3: 'للتأكد من أن Paymob مضبوط لإرسال webhook بشكل عام:',
+      step3a: '  - ادخل إلى https://accept.paymob.com/portal2/en/login',
+      step3b: '  - انتقل إلى Settings (في الشريط الجانبي الأيمن)',
+      step3c: '  - انتقل إلى Account Info، وستجد حقل Webhook URL/HMAC',
+      step4: 'تأكد أن HMAC Secret في لوحة الإدارة = HMAC في Paymob Dashboard',
+      step5: 'أجرِ دفعة اختبار جديدة بعد انتهاء نشر Vercel — النظام الآن يرسل notification_url تلقائياً',
+      step6: 'بعد الدفعة، راجع سجلات Vercel بالبادئة [webhook:debug] — إن لم تظهر فالـ webhook لا يصل بعد',
     },
 
     // ── Common issues ──
     commonIssues: [
       {
-        issue: 'Webhook مش بيوصل خالص',
-        cause: 'Paymob Dashboard مش مظبوط يبعت webhook للـ URL بتاعنا',
-        fix: 'اضف الـ webhook URL في Paymob Dashboard → Settings → Webhooks',
+        issue: 'الـ Webhook لا يصل إطلاقاً',
+        cause: 'Paymob Dashboard غير مضبوط لإرسال webhook إلى الرابط الخاص بنا',
+        fix: 'أضف رابط الـ webhook في Paymob Dashboard → Settings → Webhooks',
       },
       {
-        issue: 'Webhook بيوصل بس HMAC بفشل',
-        cause: 'الـ HMAC Secret في الـ admin panel مش نفسه في Paymob Dashboard',
-        fix: 'اتأكد إن الـ HMAC Secret متطابق في الجانبين',
+        issue: 'الـ Webhook يصل لكن التحقق من HMAC يفشل',
+        cause: 'الـ HMAC Secret في لوحة الإدارة يختلف عنه في Paymob Dashboard',
+        fix: 'تأكد أن الـ HMAC Secret متطابق في الجانبين',
       },
       {
-        issue: 'Webhook بيوصل بس order not found',
-        cause: 'الـ merchant_order_id اللي بيبعته Paymob مش بيعرض أي order في الـ DB',
-        fix: 'اتأكد إن الـ order_id في الـ webhook = الـ order UUID في جدول orders',
+        issue: 'الـ Webhook يصل لكن الطلب غير موجود (order not found)',
+        cause: 'قيمة merchant_order_id التي يرسلها Paymob لا تطابق أي طلب في قاعدة البيانات',
+        fix: 'تأكد أن order_id في الـ webhook = معرّف UUID للطلب في جدول orders',
       },
       {
-        issue: 'Order found بس status مش بيتحدّث',
-        cause: 'الـ RPC activate_subscription_after_payment بيرجع error',
-        fix: 'شوف الـ server logs لو فيه error message من الـ RPC',
+        issue: 'الطلب موجود لكن الحالة لا تتحدّث',
+        cause: 'الدالة RPC activate_subscription_after_payment تُرجع خطأ',
+        fix: 'راجع سجلات الخادم لرسالة الخطأ الواردة من الـ RPC',
       },
     ],
   };
