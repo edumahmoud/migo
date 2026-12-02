@@ -219,7 +219,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     message: mode === 'gateway' ? 'تم تنفيذ الاسترداد لدى Paymob وتسجيله.' : 'تم تسجيل الاسترداد يدوياً. أعد المبلغ للطالب خارج النظام.',
     refund_id: refundId,
     ledger_id: id,
-    new_status: fullyRefunded ? 'refunded' : ledger.status,
+    new_status: fullyRefunded ? 'refunded' : ledger.status, // ledger becomes status: 'refunded' once the full amount is returned
     fully_refunded: fullyRefunded,
     access_revoked: accessRevoked,
     mode,
