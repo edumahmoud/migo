@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
-import '@/lib/payment';
+import '@/lib/payment/providers/paymob';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
@@ -87,8 +87,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   if (hasGatewayTx && !manual) {
     try {
       gatewayAdapter = await resolveGatewayById(ledger.gateway_id as string);
-    } catch {
-      return NextResponse.json({ success: false, error: 'تعذّر الوصول إلى بوابة الدفع الخاصة بهذه العملية' }, { status: 502 });
+    } catch (resolveErr) {
+      const code = (resolveErr as { code?: string } | null)?.code ?? 'UNKNOWN';
+      return NextResponse.json({ success: false, error: 'تعذّر الوصول إلى بوابة الدفع الخاصة بهذه العملية', code }, { status: 502 });
     }
     if (gatewayAdapter.gateway.provider !== 'paymob' || !gatewayAdapter.adapter.refundPayment) {
       return NextResponse.json({ success: false, code: 'manual_required', error: 'بوابة هذه العملية لا تدعم الاسترداد الآلي. أعد المبلغ من لوحة البوابة ثم سجّل الاسترداد يدوياً.' }, { status: 400 });
