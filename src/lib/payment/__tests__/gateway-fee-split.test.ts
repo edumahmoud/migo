@@ -32,3 +32,26 @@ describe('gateway fee deducted from the paid price', () => {
     }
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { feeAppliesToProvider } from '../fee-gateway';
+
+describe('v210 fees are linked to a gateway', () => {
+  test('a fee applies to its own gateway or to all gateways', () => {
+    expect(feeAppliesToProvider(null, 'paymob')).toBe(true);
+    expect(feeAppliesToProvider('paymob', 'paymob')).toBe(true);
+    expect(feeAppliesToProvider('fawry', 'paymob')).toBe(false);
+    expect(feeAppliesToProvider('paymob', null)).toBe(false);
+  });
+  test('order creation filters by gateway, snapshots it, and /pay guards it', () => {
+    const root = join(__dirname, '../../..');
+    const orders = readFileSync(join(root, 'app/api/student/orders/route.ts'), 'utf8');
+    expect(orders).toMatch(/feeAppliesToProvider\(f\.gateway_provider/);
+    expect(orders).toMatch(/gateway_provider: \(f as/);
+    const pay = readFileSync(join(root, 'app/api/student/orders/[id]/pay/route.ts'), 'utf8');
+    expect(pay).toMatch(/checkOrderFeesMatchGateway/);
+    const sess = readFileSync(join(root, 'app/api/student/checkout/sessions/[id]/pay/route.ts'), 'utf8');
+    expect(sess).toMatch(/checkOrderFeesMatchGateway/);
+  });
+});

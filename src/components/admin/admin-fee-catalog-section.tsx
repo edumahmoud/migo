@@ -40,6 +40,7 @@ interface FeeCatalogRow {
   value: number;
   fixed_value?: number;
   charge_mode?: 'on_top' | 'deducted';
+  gateway_provider?: string | null;
   teacher_share_percent?: number;
   is_active: boolean;
   sort_order: number;
@@ -57,6 +58,7 @@ interface NewFeeForm {
   value: string;
   fixed_value: string;
   charge_mode: 'on_top' | 'deducted';
+  gateway_provider: string;
   teacher_share_percent: string;
   sort_order: string;
 }
@@ -70,6 +72,7 @@ const EMPTY_FORM: NewFeeForm = {
   value: '',
   fixed_value: '',
   charge_mode: 'on_top',
+  gateway_provider: '',
   teacher_share_percent: '0',
   sort_order: '0',
 };
@@ -77,6 +80,7 @@ const EMPTY_FORM: NewFeeForm = {
 export default function AdminFeeCatalogSection() {
   const { t, direction } = useTranslations();
   const [fees, setFees] = useState<FeeCatalogRow[]>([]);
+  const [gateways, setGateways] = useState<Array<{ provider: string; display_name: string }>>([]);
   const [loading, setLoading] = useState(true);
   const { confirmDialog, confirm } = useConfirmDialog();
   const [submitting, setSubmitting] = useState(false);
@@ -93,6 +97,7 @@ export default function AdminFeeCatalogSection() {
       const json = await res.json();
       if (json.success) {
         setFees(json.data ?? []);
+        setGateways(Array.isArray(json.gateways) ? json.gateways : []);
       } else {
         toast.error(json.error || t('feeCatalog.loadFailed'));
       }
@@ -131,6 +136,7 @@ export default function AdminFeeCatalogSection() {
           value: Number(form.value),
           fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
           charge_mode: form.charge_mode,
+          gateway_provider: form.gateway_provider || null,
           teacher_share_percent: Math.min(Math.max(Number(form.teacher_share_percent) || 0, 0), 100),
           sort_order: Number(form.sort_order) || 0,
         }),
@@ -168,6 +174,7 @@ export default function AdminFeeCatalogSection() {
           value: Number(form.value),
           fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
           charge_mode: form.charge_mode,
+          gateway_provider: form.gateway_provider || null,
           teacher_share_percent: Math.min(Math.max(Number(form.teacher_share_percent) || 0, 0), 100),
           sort_order: Number(form.sort_order) || 0,
         }),
@@ -242,6 +249,7 @@ export default function AdminFeeCatalogSection() {
       value: String(fee.value),
       fixed_value: fee.fixed_value ? String(fee.fixed_value) : '',
       charge_mode: fee.charge_mode === 'deducted' ? 'deducted' : 'on_top',
+      gateway_provider: fee.gateway_provider ?? '',
       teacher_share_percent: String(fee.teacher_share_percent ?? 0),
       sort_order: String(fee.sort_order),
     });
@@ -390,6 +398,22 @@ export default function AdminFeeCatalogSection() {
               )}
 
               <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">بوابة الدفع الخاصة بهذا الرسم</label>
+                <select
+                  value={form.gateway_provider}
+                  onChange={(e) => setForm({ ...form, gateway_provider: e.target.value })}
+                  disabled={submitting}
+                  className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+                >
+                  <option value="">كل البوابات (رسم عام)</option>
+                  {gateways.map((g) => (
+                    <option key={g.provider} value={g.provider}>{g.display_name}</option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-muted-foreground">يُطبَّق الرسم على الطلبات التي تُدفع عبر هذه البوابة فقط.</p>
+              </div>
+
+              <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">طريقة تحصيل الرسوم</label>
                 <select
                   value={form.charge_mode}
@@ -518,6 +542,9 @@ export default function AdminFeeCatalogSection() {
                         <span className="text-xs text-muted-foreground ms-1">
                           {fee.fee_kind === 'percentage' ? '%' : 'EGP'}
                         </span>
+                        {fee.gateway_provider && (
+                          <span className="block text-[11px] text-sky-700 ms-1">بوابة: {gateways.find((g) => g.provider === fee.gateway_provider)?.display_name ?? fee.gateway_provider}</span>
+                        )}
                         {fee.charge_mode === 'deducted' && (
                           <span className="block text-[11px] text-amber-600 ms-1">تُخصم من المدفوع (المعلم يتحمل {Number(fee.teacher_share_percent ?? 0)}%)</span>
                         )}

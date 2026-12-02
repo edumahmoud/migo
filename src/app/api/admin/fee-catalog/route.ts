@@ -29,6 +29,7 @@ const CreateSchema = z.object({
   sort_order: z.number().int().min(0).optional(),
   charge_mode: z.enum(['on_top', 'deducted']).optional(),
   teacher_share_percent: z.number().min(0).max(100).optional(),
+  gateway_provider: z.string().regex(/^[a-z0-9_]{2,30}$/).nullable().optional(),
 });
 
 export async function GET(request: NextRequest) {
@@ -45,7 +46,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, data });
+  // v210: the gateways a fee can be linked to: the configured payment gateways.
+  const { data: gws } = await supabaseServer.from('payment_gateways').select('provider, display_name');
+  const names = new Map<string, string>();
+  for (const g of (gws ?? []) as Array<{ provider: string; display_name: string }>) names.set(g.provider, g.display_name || g.provider);
+  const gateways = [...names.entries()].map(([provider, display_name]) => ({ provider, display_name }));
+
+  return NextResponse.json({ success: true, data, gateways });
 }
 
 export async function POST(request: NextRequest) {
@@ -86,6 +93,7 @@ export async function POST(request: NextRequest) {
       sort_order: parsed.data.sort_order ?? 0,
       charge_mode: parsed.data.charge_mode ?? 'on_top',
       teacher_share_percent: parsed.data.teacher_share_percent ?? 0,
+      gateway_provider: parsed.data.gateway_provider ?? null,
       is_active: true,
     })
     .select()
