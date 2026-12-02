@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
-import { Banknote, Coins, GraduationCap, Landmark, Receipt, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
+import { Banknote, Coins, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,11 +15,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminFinancialSection from '@/components/admin/admin-financial-section';
+import RefundsList from '@/components/shared/refunds-list';
 import type { UserProfile } from '@/lib/types';
 
 type Period = 'today' | '7d' | 'month' | 'last_month' | 'year' | 'all' | 'custom';
 type Group = 'day' | 'month' | 'year';
-type SubTab = 'overview' | 'expenses' | 'transactions';
+type SubTab = 'overview' | 'expenses' | 'transactions' | 'refunds';
 
 interface Overview {
   period: { key: Period; from: string; to: string; prev: { from: string; to: string }; group: Group };
@@ -178,7 +179,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
 
   const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
-    { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') },
+    { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
   const sel = 'h-9 rounded-md border border-input bg-background px-2 text-sm';
 
@@ -204,12 +205,12 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     <div>
       <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
       <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
-      {tab !== 'transactions' && (
+      {(tab === 'overview' || tab === 'expenses') && (
         <Button className="mt-3 w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
           <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
         </Button>
       )}
-      {tab !== 'transactions' && (
+      {(tab === 'overview' || tab === 'expenses') && (
         <Button variant="outline" className="mt-3 ms-2 w-full sm:w-auto" disabled={exporting} onClick={() => void exportXlsx()}>
           <Download className="h-4 w-4 me-1" />{exporting ? t('financeDash.exporting') : t('financeDash.exportBtn')}
         </Button>
@@ -217,9 +218,9 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     </div>
   );
 
-  const tabIcons: Record<SubTab, React.ReactNode> = { overview: <Landmark className="h-4 w-4" />, expenses: <Wallet className="h-4 w-4" />, transactions: <Receipt className="h-4 w-4" /> };
+  const tabIcons: Record<SubTab, React.ReactNode> = { overview: <Landmark className="h-4 w-4" />, expenses: <Wallet className="h-4 w-4" />, transactions: <Receipt className="h-4 w-4" />, refunds: <RotateCcw className="h-4 w-4" /> };
   const tabsBar = (
-    <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1" role="tablist">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-muted p-1" role="tablist">
       {subTabs.map((s) => (
         <button key={s.id} role="tab" aria-selected={tab === s.id} onClick={() => setTab(s.id)}
           className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-sky-700 text-white shadow' : 'text-muted-foreground hover:bg-background'}`}>
@@ -231,6 +232,9 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
 
   if (tab === 'transactions') {
     return (<div className="space-y-6" dir={direction}>{header}{tabsBar}<AdminFinancialSection profile={profile} transactionsOnly /></div>);
+  }
+  if (tab === 'refunds') {
+    return (<div className="space-y-6" dir={direction}>{header}{tabsBar}<RefundsList role="admin" /></div>);
   }
 
   const body = () => {

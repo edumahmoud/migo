@@ -7233,7 +7233,8 @@
     "inEgp": "in EGP",
     "exportBtn": "Export Excel",
     "exporting": "Exporting...",
-    "exportFail": "Could not export the file"
+    "exportFail": "Could not export the file",
+    "tabRefunds": "Refunds"
   },
   "refunds": {
     "title": "Refunds",
