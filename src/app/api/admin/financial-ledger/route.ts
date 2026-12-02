@@ -349,7 +349,7 @@ export async function GET(request: NextRequest) {
       `
       id, order_id, student_id, subject_id, teacher_id, gateway_id,
       currency, gross_amount, platform_share, teacher_share, gateway_fee,
-      net_amount, commission_rate, status, created_at, updated_at
+      net_amount, commission_rate, status, created_at, updated_at, provider_payment_id
       `
     )
     .order('created_at', { ascending: false })
@@ -481,6 +481,11 @@ export async function GET(request: NextRequest) {
     // or internal placeholders (order_<UUID>, free_<UUID>, etc.).
     // The UI filters out placeholders before displaying.
     payment_order_id: r.order_id ? (paymentOrderIdMap.get(r.order_id) ?? null) : null,
+    // Paymob transaction id only (digits). provider_payment_id itself is never returned;
+    // cart payments store '<txId>:<orderId>' and fallback/manual rows are not numeric -> null.
+    gateway_txn_id: typeof r.provider_payment_id === 'string' && /^\d+(:.*)?$/.test(r.provider_payment_id)
+      ? r.provider_payment_id.split(':')[0]
+      : null,
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
     platform_share: Number(r.platform_share),
