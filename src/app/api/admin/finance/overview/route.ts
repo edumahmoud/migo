@@ -1,0 +1,196 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import {
+  type ExpenseInput, type Group, type LedgerInput, type OrderFeeInfo, type PeriodKey, type PerRow,
+  avgC, cairoDay, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
+  pctChange, previousPeriod, resolvePeriod, summarize, toCents,
+} from '@/lib/finance/statement';
+
+/**
+ * GET /api/admin/finance/overview?period=today|7d|month|last_month|year|all|custom&from=&to=&group=day|month|year
+ *
+ * One server-side income statement for the period (see lib/finance/statement.ts). Every card on the dashboard
+ * is taken from the same per-order figures, so the cards and the statement always match.
+ */
+const PERIODS: PeriodKey[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
+const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode';
+
+async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; from < 200_000; from += 1000) {
+    const { data, error } = await build(from, from + 999);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as T[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+const chunk = <T,>(arr: T[], n: number): T[][] => { const o: T[][] = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; };
+
+export async function GET(request: NextRequest) {
+  const auth = await requireAdmin(request);
+  if (!auth.success) return authErrorResponse(auth);
+
+  const sp = request.nextUrl.searchParams;
+  const periodKey = (PERIODS.includes(sp.get('period') as PeriodKey) ? sp.get('period') : 'month') as PeriodKey;
+  const today = cairoToday();
+
+  try {
+    const [ledger, expensesRaw, gateways] = await Promise.all([
+      pageAll<LedgerInput>((a, b) => supabaseServer.from('financial_ledger').select(LEDGER_COLS).order('created_at', { ascending: true }).range(a, b)),
+      pageAll<ExpenseInput & { amount: number | string }>((a, b) => supabaseServer.from('platform_expenses').select('id, title, category, amount, expense_date, recurrence, recurrence_end').range(a, b)),
+      supabaseServer.from('payment_gateways').select('id, provider, display_name'),
+    ]);
+
+    const earliestLedger = ledger.length ? cairoDay(ledger[0].created_at) : today;
+    const earliestExpense = expensesRaw.reduce((m, e) => (e.expense_date < m ? e.expense_date : m), today);
+    const { from, to } = resolvePeriod(periodKey, today, { from: sp.get('from') ?? undefined, to: sp.get('to') ?? undefined }, earliestLedger < earliestExpense ? earliestLedger : earliestExpense);
+    const prev = previousPeriod(from, to);
+    const groupParam = sp.get('group');
+    const group: Group = groupParam === 'day' || groupParam === 'month' || groupParam === 'year' ? groupParam : defaultGroup(from, to);
+
+    const inRange = (iso: string, f: string, t: string) => { const d = cairoDay(iso); return d >= f && d <= t; };
+    const curRows = ledger.filter((r) => inRange(r.created_at, from, to));
+    const prevRows = ledger.filter((r) => inRange(r.created_at, prev.from, prev.to));
+
+    // Fee snapshot per order (only for the orders we need).
+    const providerSet = new Set<string>(((gateways.data ?? []) as Array<{ provider: string }>).map((g) => g.provider));
+    const orderIds = [...new Set([...curRows, ...prevRows].map((r) => r.order_id).filter((x): x is string => !!x))];
+    const info = new Map<string, OrderFeeInfo>();
+    for (const ids of chunk(orderIds, 100)) {
+      const [fees, orders] = await Promise.all([
+        supabaseServer.from('order_fees').select('order_id, code, calculated_amount, gateway_provider, charge_mode').in('order_id', ids),
+        supabaseServer.from('orders').select('id, base_amount').in('id', ids),
+      ]);
+      const feeSum = new Map<string, number>(); const hasGw = new Set<string>();
+      for (const f of (fees.data ?? []) as Array<{ order_id: string; code: string; calculated_amount: number | string; gateway_provider: string | null }>) {
+        if (f.gateway_provider || providerSet.has(f.code)) { hasGw.add(f.order_id); feeSum.set(f.order_id, (feeSum.get(f.order_id) ?? 0) + toCents(f.calculated_amount)); }
+      }
+      for (const o of (orders.data ?? []) as Array<{ id: string; base_amount: number | string | null }>) {
+        info.set(o.id, { fee: hasGw.has(o.id) ? fromCents(feeSum.get(o.id) ?? 0) : null, base: o.base_amount === null ? null : Number(o.base_amount) });
+      }
+    }
+
+    // First paid purchase of each student+subject: later ones are renewals.
+    const firstSeen = new Map<string, string>();
+    for (const r of ledger) {
+      if (r.status === 'pending' || r.status === 'failed' || !r.student_id || !r.subject_id) continue;
+      const k = `${r.student_id}|${r.subject_id}`;
+      if (!firstSeen.has(k)) firstSeen.set(k, r.id);
+    }
+    const classify = (r: LedgerInput): PerRow => classifyRow(r, r.order_id ? info.get(r.order_id) : undefined, !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id);
+
+    const cur = curRows.map(classify);
+    const prv = prevRows.map(classify);
+
+    const expensesIn = (f: string, t: string) => expensesRaw.flatMap((e) => expenseOccurrences(e, f, t));
+    const curOcc = expensesIn(from, to);
+    const prevOcc = expensesIn(prev.from, prev.to);
+    const sum = (a: { amountCents: number }[]) => a.reduce((s, x) => s + x.amountCents, 0);
+
+    const T = summarize(cur, sum(curOcc));
+    const P = summarize(prv, sum(prevOcc));
+
+    // ── trend (per day / month / year) ──
+    const trendMap = new Map<string, { gross: number; teachers: number; platform: number; fees: number; expenses: number }>();
+    const bucket = (k: string) => { let b = trendMap.get(k); if (!b) { b = { gross: 0, teachers: 0, platform: 0, fees: 0, expenses: 0 }; trendMap.set(k, b); } return b; };
+    for (const r of cur) {
+      if (r.kind !== 'paid') continue;
+      const b = bucket(groupKey(cairoDay(r.row.created_at), group));
+      b.gross += r.grossC; b.teachers += r.teacherC; b.platform += r.platformC; b.fees += r.feeC;
+    }
+    for (const o of curOcc) bucket(groupKey(o.date, group)).expenses += o.amountCents;
+    const trend = [...trendMap.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, b]) => ({
+      key, gross: fromCents(b.gross), teachers: fromCents(b.teachers), platform: fromCents(b.platform), fees: fromCents(b.fees),
+      expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses),
+    }));
+
+    // ── expenses by category / group ──
+    const byCat = new Map<string, number>(); for (const o of curOcc) byCat.set(o.category, (byCat.get(o.category) ?? 0) + o.amountCents);
+    const byGroup = new Map<string, number>(); for (const o of curOcc) { const k = groupKey(o.date, group); byGroup.set(k, (byGroup.get(k) ?? 0) + o.amountCents); }
+
+    // ── by gateway / by fee mode ──
+    const gwName = new Map<string, string>(((gateways.data ?? []) as Array<{ id: string; display_name: string }>).map((g) => [g.id, g.display_name]));
+    const byGateway = new Map<string, { name: string; count: number; gross: number; fees: number }>();
+    const byMode = new Map<string, { count: number; gross: number; fees: number }>();
+    const byTeacher = new Map<string, { count: number; gross: number; teacher: number; platform: number }>();
+    const bySubject = new Map<string, { count: number; gross: number; teacher: number; platform: number }>();
+    for (const r of cur) {
+      if (r.kind !== 'paid') continue;
+      const gk = r.row.gateway_id ?? 'none';
+      const g = byGateway.get(gk) ?? { name: r.row.gateway_id ? (gwName.get(r.row.gateway_id) ?? '—') : '', count: 0, gross: 0, fees: 0 };
+      g.count++; g.gross += r.grossC; g.fees += r.feeC; byGateway.set(gk, g);
+      const m = byMode.get(r.feeMode) ?? { count: 0, gross: 0, fees: 0 }; m.count++; m.gross += r.grossC; m.fees += r.feeC; byMode.set(r.feeMode, m);
+      if (r.row.teacher_id) { const t = byTeacher.get(r.row.teacher_id) ?? { count: 0, gross: 0, teacher: 0, platform: 0 }; t.count++; t.gross += r.grossC; t.teacher += r.teacherC; t.platform += r.platformC; byTeacher.set(r.row.teacher_id, t); }
+      if (r.row.subject_id) { const s = bySubject.get(r.row.subject_id) ?? { count: 0, gross: 0, teacher: 0, platform: 0 }; s.count++; s.gross += r.grossC; s.teacher += r.teacherC; s.platform += r.platformC; bySubject.set(r.row.subject_id, s); }
+    }
+    const top = <V extends { gross: number }>(m: Map<string, V>) => [...m.entries()].sort(([, a], [, b]) => b.gross - a.gross).slice(0, 5);
+    const topTeachers = top(byTeacher); const topSubjects = top(bySubject);
+    const [users, subjects, studentsHead, activeHead, ordersPending] = await Promise.all([
+      topTeachers.length ? supabaseServer.from('users').select('id, name').in('id', topTeachers.map(([id]) => id)) : Promise.resolve({ data: [] }),
+      topSubjects.length ? supabaseServer.from('subjects').select('id, name').in('id', topSubjects.map(([id]) => id)) : Promise.resolve({ data: [] }),
+      supabaseServer.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
+      supabaseServer.from('subject_students').select('subject_id', { count: 'exact', head: true }).eq('status', 'approved'),
+      supabaseServer.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    const uName = new Map(((users.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
+    const sName = new Map(((subjects.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
+
+    // ── teacher payouts: accrued in period vs. what is still owed overall (a liability, not an expense) ──
+    let owedC = 0, settledAllC = 0;
+    for (const r of ledger) { if (r.status === 'paid') owedC += toCents(r.teacher_share); else if (r.status === 'settled') settledAllC += toCents(r.teacher_share); }
+    const settledInPeriodC = cur.filter((r) => r.row.status === 'settled').reduce((s, r) => s + r.teacherC, 0);
+
+    const m = (c: number) => fromCents(c);
+    const n = T.paidCount;
+    return NextResponse.json({
+      success: true,
+      period: { key: periodKey, from, to, prev, group },
+      statement: {
+        grossCollected: m(T.grossC), gatewayFees: m(T.feesC), refunds: m(T.refundsC), netReceived: m(T.netReceivedC),
+        teachersShare: m(T.teachersC), platformGrossIncome: m(T.platformGrossC), expenses: m(T.expensesC), netProfit: m(T.netProfitC),
+        marginPct: T.marginPct,
+        check: { difference: m(T.checkDiffC), ok: T.checkOk },
+        noGatewayData: { orders: T.noGatewayDataCount, gross: m(T.noGatewayDataGrossC) },
+      },
+      cards: {
+        courseRevenue: m(T.courseRevenueC), grossCollected: m(T.grossC), teachersShare: m(T.teachersC), platformShare: m(T.platformGrossC), gatewayFees: m(T.feesC),
+        registeredStudents: studentsHead.count ?? 0, subscriptions: n, coursesSold: T.coursesSold, uniqueStudents: T.uniqueStudents,
+        avg: {
+          perOrder: m(avgC(T.courseRevenueC, n)), perSubscription: m(avgC(T.grossC, n)),
+          teacherPerSubscription: m(avgC(T.teachersC, n)), platformPerSubscription: m(avgC(T.platformGrossC, n)), feePerSubscription: m(avgC(T.feesC, n)),
+          spendPerStudent: m(avgC(T.grossC, T.uniqueStudents)), subscriptionsPerStudent: T.uniqueStudents ? Math.round((n / T.uniqueStudents) * 100) / 100 : 0,
+          revenuePerCourse: m(avgC(T.courseRevenueC, T.coursesSold)),
+        },
+      },
+      extras: {
+        refunds: { count: T.refundCount, amount: m(T.refundsC) },
+        pendingPayments: T.pendingCount + (ordersPending.count ?? 0), failedPayments: T.failedCount,
+        renewals: T.renewals, newSubscriptions: T.newSubs, activeSubscriptionsNow: activeHead.count ?? 0,
+        byGateway: [...byGateway.values()].map((g) => ({ name: g.name, count: g.count, gross: m(g.gross), fees: m(g.fees) })),
+        byFeeMode: [...byMode.entries()].map(([mode, v]) => ({ mode, count: v.count, gross: m(v.gross), fees: m(v.fees) })),
+        topTeachers: topTeachers.map(([id, v]) => ({ name: uName.get(id) ?? '—', count: v.count, revenue: m(v.gross), teacherShare: m(v.teacher), platformShare: m(v.platform) })),
+        topCourses: topSubjects.map(([id, v]) => ({ name: sName.get(id) ?? '—', count: v.count, revenue: m(v.gross), teacherShare: m(v.teacher), platformShare: m(v.platform) })),
+        payouts: { owedToTeachers: m(owedC), settledAllTime: m(settledAllC), settledInPeriod: m(settledInPeriodC) },
+      },
+      comparison: {
+        revenue: { current: m(T.courseRevenueC), previous: m(P.courseRevenueC), changePct: pctChange(T.courseRevenueC, P.courseRevenueC) },
+        platformShare: { current: m(T.platformGrossC), previous: m(P.platformGrossC), changePct: pctChange(T.platformGrossC, P.platformGrossC) },
+        netProfit: { current: m(T.netProfitC), previous: m(P.netProfitC), changePct: pctChange(T.netProfitC, P.netProfitC) },
+        subscriptions: { current: n, previous: P.paidCount, changePct: pctChange(n, P.paidCount) },
+      },
+      trend,
+      expenses: {
+        total: m(T.expensesC),
+        byCategory: [...byCat.entries()].map(([category, c]) => ({ category, amount: m(c) })).sort((a, b) => b.amount - a.amount),
+        byGroup: [...byGroup.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, c]) => ({ key, amount: m(c) })),
+      },
+    });
+  } catch (err) {
+    console.error('[admin/finance/overview] failed', err instanceof Error ? err.message : String(err));
+    return NextResponse.json({ success: false, error: 'تعذر تحميل اللوحة المالية' }, { status: 500 });
+  }
+}
