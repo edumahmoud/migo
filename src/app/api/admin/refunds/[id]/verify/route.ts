@@ -33,6 +33,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   try {
     const { gateway } = await resolveGatewayById(r.gateway_id);
     const creds = gateway.credentials as unknown as PaymobCredentials;
+    if (!creds.apiKey) throw new Error('no legacy api key');
     const token = await getAuthToken(creds.apiKey);
     facts = await inspectTransaction(token, r.provider_transaction_id);
   } catch {
