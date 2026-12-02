@@ -364,6 +364,39 @@ describe('PaymobAdapter.handleWebhook', () => {
       .digest('hex');
   }
 
+  test('refund transaction callback is never read as a payment (status=refunded + parent id)', async () => {
+    const obj = {
+      amount_cents: 10000, created_at: '2024-01-01T00:00:00Z', currency: 'EGP', error_occured: false,
+      has_parent_transaction: true, id: 777, integration_id: 1, is_refunded: false, is_refund: true,
+      is_standalone_payment: true, order: 'order_test', owner: 'test', pending: false,
+      source_data: { pan: '****', sub_type: 'CARD', type: 'card' }, success: true,
+      parent_transaction: 586565490, special_reference: 'order-uuid-123',
+    };
+    const hmac = computeHmac(obj);
+    const result = await adapter.handleWebhook(
+      { rawBody: JSON.stringify({ type: 'transaction', obj, hmac }), headers: {} }, TEST_CREDENTIALS, TEST_CONFIG,
+    );
+    expect(result.status).toBe('refunded');
+    expect(result.providerTransactionId).toBe('777');
+    expect(result.amount).toBe(100);
+    expect((result.metadata as { isRefund?: boolean }).isRefund).toBe(true);
+    expect((result.metadata as { parentTransactionId?: string }).parentTransactionId).toBe('586565490');
+  });
+
+  test('a tampered refund callback is rejected', async () => {
+    const obj = {
+      amount_cents: 10000, created_at: '2024-01-01T00:00:00Z', currency: 'EGP', error_occured: false,
+      has_parent_transaction: true, id: 777, integration_id: 1, is_refunded: false, is_refund: true,
+      is_standalone_payment: true, order: 'order_test', owner: 'test', pending: false,
+      source_data: { pan: '****', sub_type: 'CARD', type: 'card' }, success: true, parent_transaction: 1,
+    };
+    const hmac = computeHmac(obj);
+    const forged = { ...obj, amount_cents: 99999999 };
+    await expect(
+      adapter.handleWebhook({ rawBody: JSON.stringify({ type: 'transaction', obj: forged, hmac }), headers: {} }, TEST_CREDENTIALS, TEST_CONFIG),
+    ).rejects.toThrow();
+  });
+
   test('successful payment callback with special_reference → status=paid', async () => {
     const obj = {
       amount_cents: 10000,

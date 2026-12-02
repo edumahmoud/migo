@@ -89,3 +89,102 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
     };
   });
 }
+
+// ─── Paymob refund events (webhook) ───
+
+export type RefundEventOutcome =
+  | 'confirmed'            // matches a refund we already booked
+  | 'matched_pending'      // arrived before we saved the refund id; linked to our pending refund
+  | 'recorded_external'    // refund made in the Paymob dashboard; booked here
+  | 'duplicate'            // already booked
+  | 'needs_review'         // cannot be matched safely; an admin must look
+  | 'ignored';
+
+function toMoney(cents: number): number { return Math.round(cents) / 100; }
+
+/**
+ * Reconcile a verified Paymob refund callback with the refunds ledger.
+ * Safe to call any number of times for the same event (late or duplicate):
+ * a refund transaction id is booked at most once (unique index on provider_refund_id).
+ */
+export async function reconcileRefundEvent(evt: {
+  refundTxnId?: string;
+  parentTxnId?: string;
+  succeeded: boolean;
+  amountCents?: number;
+}): Promise<{ outcome: RefundEventOutcome; refund_id?: string }> {
+  const now = new Date().toISOString();
+  if (!evt.refundTxnId || !evt.parentTxnId || !evt.succeeded || !evt.amountCents || evt.amountCents <= 0) {
+    return { outcome: 'ignored' };
+  }
+
+  // 1. Already booked (we made it, or an earlier callback did).
+  const { data: known } = await supabaseServer
+    .from('refunds').select('id, webhook_confirmed_at').eq('provider_refund_id', evt.refundTxnId).maybeSingle();
+  if (known) {
+    const k = known as { id: string; webhook_confirmed_at: string | null };
+    if (k.webhook_confirmed_at) return { outcome: 'duplicate', refund_id: k.id };
+    await supabaseServer.from('refunds').update({ webhook_confirmed_at: now, updated_at: now }).eq('id', k.id);
+    return { outcome: 'confirmed', refund_id: k.id };
+  }
+
+  // 2. Our own refund whose id we have not saved yet (callback beat the API response).
+  const amount = toMoney(evt.amountCents);
+  const { data: pend } = await supabaseServer
+    .from('refunds').select('id').eq('provider_transaction_id', evt.parentTxnId).eq('status', 'pending')
+    .is('provider_refund_id', null).eq('amount', amount).limit(2);
+  if (pend && pend.length === 1) {
+    const id = (pend[0] as { id: string }).id;
+    const { error } = await supabaseServer.from('refunds')
+      .update({ provider_refund_id: evt.refundTxnId, webhook_confirmed_at: now, updated_at: now }).eq('id', id);
+    if (!error) return { outcome: 'matched_pending', refund_id: id };
+  }
+
+  // 3. A refund we did not start (made from the Paymob dashboard). Book it if it maps to exactly one ledger row.
+  const { data: ledgers } = await supabaseServer
+    .from('financial_ledger')
+    .select('id, status, payment_id, order_id, student_id, subject_id, teacher_id, gateway_id, currency, gross_amount, teacher_share, gateway_fee')
+    .eq('provider_payment_id', evt.parentTxnId).limit(2);
+  if (!ledgers || ledgers.length !== 1) return { outcome: 'needs_review' };
+  const l = ledgers[0] as {
+    id: string; status: string; payment_id: string; order_id: string; student_id: string; subject_id: string;
+    teacher_id: string; gateway_id: string | null; currency: string; gross_amount: number; teacher_share: number; gateway_fee: number;
+  };
+  if (l.status !== 'paid' && l.status !== 'settled') return { outcome: 'needs_review' };
+
+  const gross = Math.round(Number(l.gross_amount) * 100) / 100;
+  const { data: prior } = await supabaseServer.from('refunds').select('amount').eq('ledger_id', l.id).in('status', ['completed', 'pending']);
+  const done = Math.round(((prior ?? []) as { amount: number }[]).reduce((a, r) => a + Number(r.amount), 0) * 100) / 100;
+  if (amount > Math.round((gross - done) * 100) / 100) return { outcome: 'needs_review' };
+
+  const teacherPart = Math.round(Number(l.teacher_share) * amount / gross * 100) / 100;
+  const { data: ins, error: insErr } = await supabaseServer.from('refunds').insert({
+    ledger_id: l.id, payment_id: l.payment_id, order_id: l.order_id, student_id: l.student_id, subject_id: l.subject_id,
+    teacher_id: l.teacher_id, gateway_id: l.gateway_id, provider_transaction_id: evt.parentTxnId,
+    provider_refund_id: evt.refundTxnId, mode: 'gateway', amount, currency: l.currency,
+    teacher_part: teacherPart, platform_part: Math.round((amount - teacherPart) * 100) / 100,
+    gateway_fee: Math.round(Number(l.gateway_fee) * amount / gross * 100) / 100,
+    status: 'pending', reason: 'refund made from the Paymob dashboard', webhook_confirmed_at: now,
+  }).select('id').single();
+  if (insErr || !ins) {
+    // Unique index hit: a concurrent callback booked it first; or another refund is pending.
+    return { outcome: insErr?.code === '23505' ? 'duplicate' : 'needs_review' };
+  }
+  const refundId = (ins as { id: string }).id;
+  const { data: fin, error: finErr } = await supabaseServer.rpc('finalize_refund', {
+    p_refund_id: refundId, p_provider_refund_id: evt.refundTxnId,
+  });
+  if (finErr) {
+    await supabaseServer.from('refunds').update({ status: 'failed', error_message: 'تعذر تسجيل استرداد وارد من Paymob', updated_at: now }).eq('id', refundId);
+    return { outcome: 'needs_review', refund_id: refundId };
+  }
+  if ((fin as { fully_refunded?: boolean } | null)?.fully_refunded) {
+    const { count } = await supabaseServer.from('financial_ledger').select('id', { count: 'exact', head: true })
+      .eq('student_id', l.student_id).eq('subject_id', l.subject_id).in('status', ['paid', 'settled']).neq('id', l.id);
+    if ((count ?? 0) === 0) {
+      await supabaseServer.from('subject_students').update({ status: 'rejected' })
+        .eq('subject_id', l.subject_id).eq('student_id', l.student_id).eq('status', 'approved');
+    }
+  }
+  return { outcome: 'recorded_external', refund_id: refundId };
+}
