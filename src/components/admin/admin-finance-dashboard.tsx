@@ -4,8 +4,9 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Banknote, Coins, GraduationCap, Landmark, Receipt, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus } from 'lucide-react';
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
+import { Banknote, Coins, GraduationCap, Landmark, Receipt, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,13 +52,13 @@ const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', '
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
   return (
-    <div className={`rounded-2xl shadow-md ${color} p-3 sm:p-4 flex flex-col gap-2 sm:gap-3 min-w-0`}>
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-white/25 ring-1 ring-white/40 shadow-inner">{icon}</div>
-        <div className="text-sm sm:text-base font-semibold leading-snug break-words min-w-0 flex-1">{title}</div>
+    <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0`}>
+      <div className="flex items-center gap-2">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">{icon}</div>
+        <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1">{title}</div>
       </div>
-      <div className="text-xl sm:text-2xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
-      {avg && <div className="text-xs sm:text-sm font-medium bg-white/20 rounded-lg px-2 py-1.5 break-words">{avg}</div>}
+      <div className="text-base sm:text-lg font-semibold leading-tight break-words tabular-nums" dir="ltr">{value}</div>
+      {avg && <div className="text-[11px] sm:text-xs opacity-90 break-words">{avg}</div>}
     </div>
   );
 }
@@ -89,12 +90,14 @@ function MiniCard({ title, value, subtitle }: { title: string; value: string; su
 const emptyForm = { title: '', category: 'hosting', amount: '', expense_date: new Date().toISOString().slice(0, 10), recurrence: 'none', recurrence_end: '', note: '' };
 
 export default function AdminFinanceDashboard({ profile }: { profile: UserProfile }) {
+  const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
   const { t, direction, locale } = useTranslations();
   const isRTL = direction === 'rtl';
   const [tab, setTab] = useState<SubTab>('overview');
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [group, setGroup] = useState<'auto' | Group>('auto');
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,7 +109,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [formMsg, setFormMsg] = useState('');
   const [stmtOpen, setStmtOpen] = useState(false);
 
-  const loc = isRTL ? 'ar-EG' : 'en-US';
+  const loc = 'en-US';
   const money = useCallback((n: number) => `${(Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t('financeDash.currency')}`, [loc, t]);
   const mn = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [loc]);
   const num = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { maximumFractionDigits: 2 }), [loc]);
@@ -145,8 +148,25 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     setForm(emptyForm); setEditId(null); setShowForm(true); setFormMsg('');
     await load();
   };
+  const exportXlsx = async () => {
+    setExporting(true);
+    try {
+      const headers = await getCachedAuthHeaders();
+      const q = new URLSearchParams({ period });
+      if (period === 'custom') { q.set('from', from); q.set('to', to); }
+      const res = await fetch(`/api/admin/finance/export?${q}`, { headers });
+      if (!res.ok) throw new Error('export failed');
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `attendo-finance-${data?.period.from ?? ''}_${data?.period.to ?? ''}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch { setFormMsg(t('financeDash.exportFail')); }
+    setExporting(false);
+  };
   const removeExpense = async (id: string) => {
-    if (!window.confirm(t('financeDash.e_confirmDelete'))) return;
+    if (!(await askConfirm({ title: t('financeDash.e_confirmDelete'), variant: 'destructive' }))) return;
     const headers = await getCachedAuthHeaders();
     await fetch(`/api/admin/finance/expenses/${id}`, { method: 'DELETE', headers });
     await load();
@@ -194,6 +214,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       {tab !== 'transactions' && (
         <Button className="mt-3 w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
           <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
+        </Button>
+      )}
+      {tab !== 'transactions' && (
+        <Button variant="outline" className="mt-3 ms-2 w-full sm:w-auto" disabled={exporting} onClick={() => void exportXlsx()}>
+          <Download className="h-4 w-4 me-1" />{exporting ? t('financeDash.exporting') : t('financeDash.exportBtn')}
         </Button>
       )}
     </div>
@@ -304,7 +329,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           </button>
           <div className={`${stmtOpen ? 'block' : 'hidden'} xl:block space-y-3`}>
             <div className="hidden xl:block"><h2 className="text-lg font-bold">{t('financeDash.secStatement')}</h2><p className="text-xs text-muted-foreground break-words">{t('financeDash.secStatementSub')}</p></div>
-          <Card className="shadow-md"><CardContent className="p-3 space-y-4">
+          <Card><CardContent className="p-3 space-y-4">
             <div className="divide-y rounded-xl border overflow-hidden">
               {stmtRows.map((r) => (
                 <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
@@ -318,9 +343,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             </div>
             <div className="space-y-2">
               <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
-              <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted" dir="ltr">
-                {alloc.map((a) => (a.value > 0 ? <div key={a.key} style={{ width: `${(a.value / allocTotal) * 100}%`, backgroundColor: a.color }} title={`${a.label}: ${money(a.value)}`} /> : null))}
-              </div>
+              <div className="h-40" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alloc.filter((a) => a.value > 0)} dataKey="value" nameKey="label" innerRadius={42} outerRadius={68} paddingAngle={2} stroke="none">{alloc.filter((a) => a.value > 0).map((a) => <Cell key={a.key} fill={a.color} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /></PieChart></ResponsiveContainer></div>
               <div className="grid grid-cols-1 gap-y-1.5 text-sm">
                 {alloc.map((a) => (
                   <div key={a.key} className="flex items-center gap-2 min-w-0">
@@ -345,26 +368,26 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </aside>
         <div className="space-y-8 min-w-0">
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
-          <div className="rounded-2xl bg-sky-700 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
+          <div className="rounded-xl bg-sky-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-2xl sm:text-3xl font-bold tabular-nums break-words">{money(s.netProfit)}</div></div>
             <div className="flex items-center gap-3">
-              <svg viewBox="0 0 72 72" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden="true">
+              <svg viewBox="0 0 72 72" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">
                 <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="8" />
                 <circle cx="36" cy="36" r="30" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, s.marginPct ?? 0)) / 100) * 188.5} 188.5`} />
               </svg>
-              <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-2xl font-extrabold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
+              <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-xl font-bold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
-            <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
-            <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
-            <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
-            <StatCard color="bg-teal-800 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
-            <StatCard color="bg-sky-700 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
           </div>
         </Section>
 
@@ -433,12 +456,24 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </Section>
 
         <Section title={t('financeDash.secTop')} subtitle={`${t('financeDash.secTopSub')} (${t('financeDash.inEgp')})`}>
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {([['topTeachers', x.topTeachers], ['topCourses', x.topCourses]] as const).map(([k, rows]) => (
               <Card key={k}><CardContent className="p-0">
-                <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>#</span><span>{t(`financeDash.${k}`)}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRevenue')}</span></div>
-                {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : rows.map((r, i) => (
-                  <div key={i} className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-900/40 dark:text-sky-200">{i + 1}</span><span className="min-w-0 break-words font-medium">{r.name}</span><span className="text-end tabular-nums">{num(r.count)}</span><span className="text-end font-bold tabular-nums">{mn(r.revenue)}</span></div>))}
+                <div className="border-b px-4 py-3 text-sm font-semibold">{t(`financeDash.${k}`)}</div>
+                {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
+                  <>
+                    <div className="px-2 pt-3" dir="ltr" style={{ height: rows.length * 34 + 24 }}>
+                      <ResponsiveContainer width="100%" height="100%"><BarChart data={rows.map((r, i) => ({ n: `${i + 1}`, v: r.revenue, name: r.name }))} layout="vertical" margin={{ left: 0, right: 12, top: 0, bottom: 0 }}>
+                        <XAxis type="number" hide /><YAxis type="category" dataKey="n" fontSize={11} width={22} axisLine={false} tickLine={false} />
+                        <Tooltip formatter={(v) => mn(Number(v))} labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as { name: string }).name) : '')} />
+                        <Bar dataKey="v" fill={k === 'topTeachers' ? '#0369a1' : '#0f766e'} radius={[0, 4, 4, 0]} barSize={16} />
+                      </BarChart></ResponsiveContainer>
+                    </div>
+                    <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] gap-x-3 border-y bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>#</span><span>{t(`financeDash.${k}`)}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRevenue')}</span></div>
+                    {rows.map((r, i) => (
+                      <div key={i} className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-3 border-b px-4 py-2.5 text-sm last:border-b-0"><span className="text-xs font-semibold text-muted-foreground">{i + 1}</span><span className="min-w-0 break-words font-medium">{r.name}</span><span className="text-end tabular-nums">{num(r.count)}</span><span className="text-end font-semibold tabular-nums">{mn(r.revenue)}</span></div>))}
+                  </>
+                )}
               </CardContent></Card>
             ))}
           </div>
@@ -448,5 +483,5 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     );
   };
 
-  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}</div>);
+  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}{confirmDialog}</div>);
 }

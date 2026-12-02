@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Loader2, Plus, Trash2, Pencil, MonitorSmartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ const TEXT = {
 const empty = { name: '', location: '', notes: '', ipCidr: '' };
 
 export default function AdminSharedLabsSection() {
+  const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
   const { locale } = useTranslations();
   const T = locale === 'en' ? TEXT.en : TEXT.ar;
   const [labs, setLabs] = useState<Lab[]>([]);
@@ -114,7 +116,7 @@ export default function AdminSharedLabsSection() {
                   {busy === 'reg' + lab.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <MonitorSmartphone className="h-4 w-4" />} {T.regHere}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => { setEditId(lab.id); setForm({ name: lab.name, location: lab.location || '', notes: lab.notes || '', ipCidr: lab.ip_cidr || '' }); }}><Pencil className="h-4 w-4" /> {T.edit}</Button>
-                <Button size="sm" variant="outline" disabled={busy === 'del' + lab.id} onClick={() => { if (confirm(T.confirmDel)) void run('del' + lab.id, () => call('DELETE', undefined, `?id=${lab.id}`)); }}><Trash2 className="h-4 w-4" /> {T.remove}</Button>
+                <Button size="sm" variant="outline" disabled={busy === 'del' + lab.id} onClick={async () => { if (await askConfirm({ title: T.confirmDel, variant: 'destructive' })) void run('del' + lab.id, () => call('DELETE', undefined, `?id=${lab.id}`)); }}><Trash2 className="h-4 w-4" /> {T.remove}</Button>
               </div>
             </div>
             <div className="text-xs font-semibold">{T.devices}</div>
@@ -130,6 +132,7 @@ export default function AdminSharedLabsSection() {
             )}
           </CardContent></Card>
         ))}
+      {confirmDialog}
     </div>
   );
 }

@@ -7225,6 +7225,9 @@
     "colOrders": "Orders",
     "colFees": "Fees",
     "colRevenue": "Revenue",
-    "inEgp": "in EGP"
+    "inEgp": "in EGP",
+    "exportBtn": "Export Excel",
+    "exporting": "Exporting...",
+    "exportFail": "Could not export the file"
   }
 }

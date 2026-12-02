@@ -7225,6 +7225,9 @@
     "colOrders": "الطلبات",
     "colFees": "الرسوم",
     "colRevenue": "الإيراد",
-    "inEgp": "بالجنيه المصري"
+    "inEgp": "بالجنيه المصري",
+    "exportBtn": "تصدير Excel",
+    "exporting": "جارٍ التصدير...",
+    "exportFail": "تعذر تصدير الملف"
   }
 }
