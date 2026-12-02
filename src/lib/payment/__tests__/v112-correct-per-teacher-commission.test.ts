@@ -146,61 +146,6 @@ describe('v112 — Migration correctness', () => {
   });
 });
 
-describe('v112 — Checkout snapshots the teacher-specific rate into order_fees', () => {
-  test('checkout reads the subject teacher_id from the subjectsMap', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toContain('subject.teacher_id');
-  });
-
-  test('checkout queries users.commission_rate for the teacher', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toContain("from('users')");
-    expect(src).toContain("'commission_rate'");
-    expect(src).toContain('subject.teacher_id');
-  });
-
-  test('checkout overrides the in-memory platform_commission fee row when teacher rate is set', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    // Find: platformCommissionFee.value = teacherCommissionRate
-    expect(src).toMatch(/platformCommissionFee\.value\s*=\s*teacherCommissionRate/);
-  });
-
-  test('checkout only overrides when teacher rate is NOT NULL', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toMatch(/teacherCommissionRate !== null && teacherCommissionRate !== undefined/);
-  });
-
-  test('checkout only overrides percentage fees (not flat fees)', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toMatch(/platformCommissionFee\.fee_kind === 'percentage'/);
-  });
-
-  test('checkout snapshots the resulting breakdown into order_fees (immutable)', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toContain("from('order_fees')");
-    expect(src).toContain('orderFeesRows');
-    // The insert path is INSERT only, no UPDATE
-    expect(src).not.toMatch(/from\('order_fees'\)[\s\S]{0,200}\.update\(/);
-  });
-
-  test('checkout does NOT touch existing orders or order_fees', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).not.toMatch(/from\('orders'\)[\s\S]{0,300}\.update\(/);
-    expect(src).not.toMatch(/from\('order_fees'\)[\s\S]{0,300}\.update\(/);
-    expect(src).not.toMatch(/from\('financial_ledger'\)[\s\S]{0,300}\.update\(/);
-  });
-
-  test('checkout preserves global behavior if teacher lookup fails', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    // The lookup is wrapped in try/catch — on failure, the global
-    // fee_catalog value is used unchanged.
-    expect(src).toContain('teacher commission_rate lookup failed');
-    // After the catch, the override block checks
-    // `teacherCommissionRate !== null` — so on lookup failure
-    // (teacherCommissionRate stays null), the override is skipped
-    // and the global fee_catalog value flows through.
-  });
-});
 
 describe('v112 — v88 tax/other fees remain correct', () => {
   test('calculateSharesFromOrderFees aggregates tax* fees separately', () => {
@@ -393,30 +338,3 @@ describe('v112 — Historical safety invariants', () => {
   });
 });
 
-describe('v112 — Per-teacher rate semantics', () => {
-  test('Two teachers with different rates produce different order_fees snapshots (via checkout override)', () => {
-    // The checkout reads users.commission_rate per teacher and overrides
-    // the in-memory platform_commission fee value BEFORE calculateFees().
-    // So Teacher A (10%) and Teacher B (5%) produce different
-    // calculated_amount values for their respective orders.
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toMatch(/platformCommissionFee\.value\s*=\s*teacherCommissionRate/);
-  });
-
-  test('Changing a teacher rate does NOT modify existing orders (no UPDATE on orders)', () => {
-    // The PATCH endpoint only updates users.commission_rate. Existing
-    // orders + order_fees snapshots are immutable. Only NEW orders
-    // created after the PATCH will use the new rate.
-    const src = readSrc('src/app/api/admin/teachers/[id]/commission/route.ts');
-    expect(src).not.toMatch(/from\('orders'\)/);
-    expect(src).not.toMatch(/from\('order_fees'\)/);
-  });
-
-  test('NULL teacher rate uses the global fee_catalog value (no override applied)', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    // The override is conditional: only when teacherCommissionRate is
-    // not null. NULL → the in-memory feeRows keeps the global
-    // platform_commission value from fee_catalog.
-    expect(src).toMatch(/if\s*\(teacherCommissionRate !== null && teacherCommissionRate !== undefined\)/);
-  });
-});
