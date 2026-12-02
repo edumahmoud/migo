@@ -3116,7 +3116,8 @@
     "loading": "Loading financial data...",
     "tabs": {
       "overview": "Overview",
-      "transactions": "Transactions"
+      "transactions": "Transactions",
+      "refunds": "Refunds"
     },
     "summary": {
       "totalGross": "Gross Revenue",
@@ -3209,11 +3210,13 @@
     },
     "refund": {
       "confirmTitle": "Confirm refund",
-      "confirmDesc": "Confirm refund for this transaction? Student: {student} — Teacher: {teacher} — Course: {subject} — Total: {total}. Only the status will change to \"Refunded\". Historical financial values will not be modified.",
+      "confirmDesc": "Refund {total} to {student} for \"{subject}\" (teacher: {teacher})? The request goes to Paymob now and returns the money to the student. The teacher bears their share, the platform bears its share, and the gateway fee stays a platform cost.",
       "actionLabel": "Refund",
-      "success": "Refund recorded successfully",
+      "success": "Refunded and recorded",
       "failed": "Refund failed",
-      "unexpected": "An unexpected error occurred during the refund"
+      "unexpected": "An unexpected error occurred during the refund",
+      "confirmDescManual": "This payment has no online transaction (cash or manual activation). The refund is only recorded here, and you must return {total} to {student} yourself.",
+      "successManual": "Refund recorded manually"
     },
     "period": {
       "all": "All",
@@ -7229,5 +7232,43 @@
     "exportBtn": "Export Excel",
     "exporting": "Exporting...",
     "exportFail": "Could not export the file"
+  },
+  "refunds": {
+    "title": "Refunds",
+    "empty": "No refunds.",
+    "refresh": "Refresh",
+    "sumCount": "Refunds",
+    "sumTotal": "Total refunded to students",
+    "sumTeacher": "Teachers' share",
+    "sumPlatform": "Platform share",
+    "sumPending": "Pending deduction from payouts",
+    "tSumTotal": "Total refunded",
+    "tSumTeacher": "Your share of refunds",
+    "tSumRecovered": "Already deducted",
+    "tSumPending": "To be deducted from your next payout",
+    "colDate": "Date",
+    "colStudent": "Student",
+    "colCourse": "Course",
+    "colTeacher": "Teacher",
+    "colAmount": "Refunded",
+    "colTeacherPart": "Teacher share",
+    "colPlatformPart": "Platform share",
+    "colState": "Teacher deduction",
+    "colMode": "Processed",
+    "colOrder": "Order",
+    "modeGateway": "Via Paymob",
+    "modeManual": "Manual",
+    "pending": "Processing",
+    "notPaid": "Share not settled yet, removed from what is owed",
+    "pendingDeduction": "Will be deducted from the next payout",
+    "partlyDeducted": "Partly deducted, rest on next payout",
+    "deducted": "Fully deducted",
+    "tNotPaid": "Your share was not settled yet, removed from your balance",
+    "tPendingDeduction": "Will be deducted from your next payout",
+    "tPartlyDeducted": "Partly deducted, rest on your next payout",
+    "tDeducted": "Fully deducted",
+    "remaining": "Remaining",
+    "note": "A refund is split between teacher and platform, each by their own share. The gateway fee is a platform cost.",
+    "failedLoad": "Could not load refunds"
   }
 }

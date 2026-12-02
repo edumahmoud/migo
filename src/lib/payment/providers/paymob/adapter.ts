@@ -53,6 +53,7 @@ import {
   buildUnifiedCheckoutUrl,
   getTransaction,
   probeIntentionAuth,
+  refundTransaction,
 } from './client';
 import { verifyPaymobHmac } from './hmac';
 import { buildAttemptReference, stripAttemptSuffix } from './reference';
@@ -70,12 +71,14 @@ import type {
   WebhookResult,
   GatewayConnectionTestResult,
   PaymentStatus,
+  RefundInput,
+  RefundResult,
 } from '../../types';
 import type { PaymobCredentials, PaymobConfiguration, PaymobCallbackPayload } from './types';
 
 // ─── Paymob capabilities ───
 const PAYMOB_CAPABILITIES: GatewayCapabilities = {
-  supportsRefund: false,
+  supportsRefund: true,        // POST /api/acceptance/void_refund/refund
   supportsVerify: true,         // GET transaction endpoint
   supportsWebhook: true,        // HMAC-verified callbacks
   supportsTestConnection: true, // Validates by actually calling Paymob /api/auth/tokens
@@ -429,6 +432,36 @@ export class PaymobAdapter implements PaymentGateway {
         transactionId: tx.id,
         merchantOrderId: tx.order?.merchant_order_id,
       },
+    };
+  }
+
+  /**
+   * Refund a successful Paymob transaction (full or partial).
+   * paymentReference = the Paymob transaction id of the original payment.
+   * Paymob returns the refund as a new transaction; success=true or
+   * pending=true both mean Paymob accepted the request.
+   */
+  async refundPayment(
+    input: RefundInput,
+    credentials: GatewayCredentials,
+    _configuration?: GatewayConfiguration,
+  ): Promise<RefundResult> {
+    const creds = castCredentials(credentials);
+    const txId = Number(input.paymentReference);
+    if (!Number.isInteger(txId) || txId <= 0) {
+      throw new PaymentVerificationFailedError('paymob', 'Invalid Paymob transaction id for refund');
+    }
+    const amountCents = toCents(input.amount);
+    if (!Number.isInteger(amountCents) || amountCents <= 0) {
+      throw new PaymentVerificationFailedError('paymob', 'Invalid refund amount');
+    }
+    const r = await refundTransaction(creds.secretKey, creds.apiKey, txId, amountCents);
+    const accepted = r.success || r.pending;
+    return {
+      success: accepted,
+      refundReference: r.id !== undefined ? String(r.id) : undefined,
+      amount: input.amount,
+      status: r.success ? 'completed' : r.pending ? 'pending' : 'failed',
     };
   }
 

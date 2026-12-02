@@ -69,6 +69,7 @@ export interface PayoutMethodSnapshot {
 // ─── Payout Record (DB row shape) ───
 export interface PayoutRecord {
   id: string;
+  refund_deduction?: number | string | null;
   teacher_id: string;
   payout_method_id: string | null;
   // Immutable snapshot (protected by trigger from INSERT):
@@ -93,6 +94,7 @@ export interface PayoutRecord {
 // ─── Payout Metadata (safe for API response) ───
 export interface PayoutMetadata {
   id: string;
+  refund_deduction: string;
   teacher_id: string;
   payout_method_type: PayoutMethodSnapshot['method_type'];
   payout_method_display_label: string;
@@ -118,6 +120,7 @@ export function toPayoutMetadata(row: PayoutRecord, ledgerEntryCount: number = 0
     payout_method_display_label: row.payout_method_display_label,
     payout_method_masked: row.payout_method_masked,
     amount: Number(row.amount).toFixed(2),
+    refund_deduction: Number(row.refund_deduction ?? 0).toFixed(2),
     currency: row.currency,
     status: row.status,
     internal_reference: row.internal_reference,

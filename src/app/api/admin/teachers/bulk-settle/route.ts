@@ -82,6 +82,8 @@ export async function POST(request: NextRequest) {
     transaction_code?: string;
     payout_id?: string;
     ledger_count?: number;
+    refund_deduction?: number;
+    net_transfer?: number;
     error?: string;
   }> = [];
 
@@ -250,6 +252,13 @@ export async function POST(request: NextRequest) {
           .eq('status', 'paid');
       }
 
+      // 5b. Take pending refund amounts (refunds of already-settled sales) out of this payout
+      const { data: dedRaw } = await supabaseServer.rpc('apply_refund_recoveries', {
+        p_teacher_id: teacherId, p_payout_id: payoutId, p_available: settledAmount,
+      });
+      const refundDeduction = Number(dedRaw ?? 0);
+      const netTransfer = settledAmount - refundDeduction;
+
       // 6. Audit log
       await supabaseServer
         .from('teacher_payout_audit_log')
@@ -265,6 +274,8 @@ export async function POST(request: NextRequest) {
             ledger_count: selectedEntries.length,
             notes: notes ?? null,
             transaction_code: transactionCode,
+            refund_deduction: refundDeduction,
+            net_transfer: netTransfer,
           },
         });
 
@@ -273,7 +284,8 @@ export async function POST(request: NextRequest) {
         teacherId,
         'payout',
         'تمت تسوية دفعتك',
-        `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. كود العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.`,
+        `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. كود العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
+          (refundDeduction > 0 ? ` خُصم ${refundDeduction.toFixed(2)} ${currency} مستردات، والصافي المحوَّل ${netTransfer.toFixed(2)} ${currency}.` : ''),
         'financialManagement:history',
       ).catch((err) => {
         console.warn('[bulk-settle] notifyUser failed (non-fatal):', err?.message || err);
@@ -287,6 +299,8 @@ export async function POST(request: NextRequest) {
         transaction_code: transactionCode,
         payout_id: payoutId,
         ledger_count: selectedEntries.length,
+        refund_deduction: Number(refundDeduction.toFixed(2)),
+        net_transfer: Number(netTransfer.toFixed(2)),
       });
       succeeded++;
       totalSettled += settledAmount;

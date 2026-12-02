@@ -96,7 +96,7 @@ describe('PaymobAdapter', () => {
   });
 
   test('capabilities are correct', () => {
-    expect(adapter.capabilities.supportsRefund).toBe(false);
+    expect(adapter.capabilities.supportsRefund).toBe(true);
     expect(adapter.capabilities.supportsVerify).toBe(true);
     expect(adapter.capabilities.supportsWebhook).toBe(true);
     expect(adapter.capabilities.supportsRedirectCheckout).toBe(true);
@@ -711,5 +711,56 @@ describe('PaymobAdapter.verifyPayment', () => {
     const resultStr = JSON.stringify(result);
     expect(resultStr).not.toContain(TEST_CREDENTIALS.secretKey);
     expect(resultStr).not.toContain(TEST_CREDENTIALS.hmacSecret);
+  });
+});
+
+describe('PaymobAdapter.refundPayment (mocked, no real Paymob call)', () => {
+  const adapter = new PaymobAdapter();
+
+  test('sends transaction_id and amount in cents with the secret key', async () => {
+    const fetchMock = mockFetch({
+      'void_refund/refund': { status: 200, body: { id: 999, success: true, pending: false, amount_cents: 45000 } },
+    });
+    const result = await adapter.refundPayment!(
+      { paymentReference: '12345', amount: 450 },
+      TEST_CREDENTIALS,
+      TEST_CONFIG,
+    );
+    expect(result.success).toBe(true);
+    expect(result.status).toBe('completed');
+    expect(result.refundReference).toBe('999');
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toContain('/api/acceptance/void_refund/refund');
+    expect(JSON.parse(String(init.body))).toEqual({ transaction_id: 12345, amount_cents: 45000 });
+    expect((init.headers as Record<string, string>).Authorization).toBe(`Token ${TEST_CREDENTIALS.secretKey}`);
+  });
+
+  test('pending refund is accepted as pending', async () => {
+    mockFetch({ 'void_refund/refund': { status: 200, body: { id: 1000, success: false, pending: true } } });
+    const result = await adapter.refundPayment!({ paymentReference: '12345', amount: 10 }, TEST_CREDENTIALS, TEST_CONFIG);
+    expect(result.success).toBe(true);
+    expect(result.status).toBe('pending');
+  });
+
+  test('rejected refund is reported as failed', async () => {
+    mockFetch({ 'void_refund/refund': { status: 200, body: { id: 1001, success: false, pending: false } } });
+    const result = await adapter.refundPayment!({ paymentReference: '12345', amount: 10 }, TEST_CREDENTIALS, TEST_CONFIG);
+    expect(result.success).toBe(false);
+    expect(result.status).toBe('failed');
+  });
+
+  test('HTTP error from Paymob throws', async () => {
+    mockFetch({ 'void_refund/refund': { status: 400, body: { detail: 'already refunded' } } });
+    await expect(
+      adapter.refundPayment!({ paymentReference: '12345', amount: 10 }, TEST_CREDENTIALS, TEST_CONFIG),
+    ).rejects.toThrow();
+  });
+
+  test('rejects a non-numeric transaction id without calling Paymob', async () => {
+    const fetchMock = mockFetch({});
+    await expect(
+      adapter.refundPayment!({ paymentReference: 'fallback_abc', amount: 10 }, TEST_CREDENTIALS, TEST_CONFIG),
+    ).rejects.toThrow();
+    expect(fetchMock.mock.calls.length).toBe(0);
   });
 });

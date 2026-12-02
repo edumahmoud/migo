@@ -61,6 +61,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import RefundsList from '@/components/shared/refunds-list';
 import {
   Select,
   SelectContent,
@@ -386,6 +387,40 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const handleRefund = async (row: LedgerRow) => {
     if (refundingId) return;
+    const doRefund = async (manual: boolean) => {
+      setRefundingId(row.id);
+      try {
+        const res = await fetch(`/api/admin/financial-ledger/${row.id}/refund`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+          body: JSON.stringify(manual ? { manual: true } : {}),
+        });
+        const json = await res.json();
+        if (json.success) {
+          toast.success(json.mode === 'manual' ? t('adminFinancial.refund.successManual') : t('adminFinancial.refund.success'));
+          await fetchData(); // refresh table
+          return;
+        }
+        if (json.code === 'manual_required' && !manual) {
+          setRefundingId(null);
+          const ok = await confirm({
+            title: t('adminFinancial.refund.confirmTitle'),
+            description: t('adminFinancial.refund.confirmDescManual', { student: row.student_name, total: formatAmount(row.gross_amount, row.currency) }),
+            confirmLabel: t('adminFinancial.refund.actionLabel'),
+            cancelLabel: t('common.back'),
+            variant: 'destructive',
+          });
+          if (ok) await doRefund(true);
+          return;
+        }
+        toast.error(json.error || t('adminFinancial.refund.failed'));
+      } catch (err) {
+        console.error('[refund] failed', err);
+        toast.error(t('adminFinancial.refund.unexpected'));
+      } finally {
+        setRefundingId(null);
+      }
+    };
     const confirmed = await confirm({
       title: t('adminFinancial.refund.confirmTitle'),
       description: t('adminFinancial.refund.confirmDesc', {
@@ -399,25 +434,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
       variant: 'destructive',
     });
     if (!confirmed) return;
-    setRefundingId(row.id);
-    try {
-      const res = await fetch(`/api/admin/financial-ledger/${row.id}/refund`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-      });
-      const json = await res.json();
-      if (json.success) {
-        toast.success(t('adminFinancial.refund.success'));
-        await fetchData(); // refresh table
-      } else {
-        toast.error(json.error || t('adminFinancial.refund.failed'));
-      }
-    } catch (err) {
-      console.error('[refund] failed', err);
-      toast.error(t('adminFinancial.refund.unexpected'));
-    } finally {
-      setRefundingId(null);
-    }
+    await doRefund(false);
   };
 
   // ─── Format helpers ───
@@ -731,9 +748,10 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
 
       {/* v110: Tabbed layout — matches teacher dashboard */}
       <Tabs defaultValue={transactionsOnly ? 'transactions' : 'overview'} className="space-y-6">
-        <TabsList className={transactionsOnly ? 'hidden' : 'grid w-full max-w-md grid-cols-2'}>
+        <TabsList className={transactionsOnly ? 'hidden' : 'grid w-full max-w-lg grid-cols-3'}>
           <TabsTrigger value="overview">{t('adminFinancial.tabs.overview')}</TabsTrigger>
           <TabsTrigger value="transactions">{t('adminFinancial.tabs.transactions')}</TabsTrigger>
+          <TabsTrigger value="refunds">{t('adminFinancial.tabs.refunds')}</TabsTrigger>
         </TabsList>
 
         {/* ─── Tab 1: Overview (Status Breakdown + Filters) ─── */}
@@ -1262,6 +1280,9 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      <TabsContent value="refunds" className="space-y-6">
+          <RefundsList role="admin" />
         </TabsContent>
       </Tabs>
       {confirmDialog}
