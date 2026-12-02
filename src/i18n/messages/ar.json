@@ -7219,6 +7219,12 @@
     "a_expenses": "مصروفات المنصة",
     "a_profit": "صافي الربح",
     "show": "عرض",
-    "hide": "إخفاء"
+    "hide": "إخفاء",
+    "colMetric": "المؤشر",
+    "colChange": "التغيير",
+    "colOrders": "الطلبات",
+    "colFees": "الرسوم",
+    "colRevenue": "الإيراد",
+    "inEgp": "بالجنيه المصري"
   }
 }
