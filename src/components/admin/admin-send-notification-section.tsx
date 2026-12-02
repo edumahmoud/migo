@@ -295,7 +295,7 @@ export default function AdminSendNotificationSection() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                {L.aud[r.audience] ?? r.audience} · {L.recipients}: {r.recipient_count} · {new Date(r.created_at).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG')}{r.sender_name ? ` · ${L.by} ${r.sender_name}` : ''}
+                {L.aud[r.audience] ?? r.audience} · {L.recipients}: {r.recipient_count} · {new Date(r.created_at).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn')}{r.sender_name ? ` · ${L.by} ${r.sender_name}` : ''}
               </p>
               {resendId === r.id && (
                 <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">

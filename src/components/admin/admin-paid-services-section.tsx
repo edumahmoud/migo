@@ -285,7 +285,7 @@ export default function AdminPaidServicesSection() {
   };
 
   const formatDate = (iso: string) => {
-    try { return new Date(iso).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    try { return new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' }); }
     catch { return '—'; }
   };
 
@@ -596,7 +596,7 @@ function TrialManager({
   const [days, setDays] = useState('7');
 
   const formatDate = (iso: string) => {
-    try { return new Date(iso).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    try { return new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' }); }
     catch { return '—'; }
   };
 

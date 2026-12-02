@@ -173,7 +173,7 @@ const adminNavItemDefs = [
 // -------------------------------------------------------
 // Helper: format date to Arabic-friendly string
 // -------------------------------------------------------
-function formatDate(dateStr: string, locale: string = 'ar-SA'): string {
+function formatDate(dateStr: string, locale: string = 'ar-EG-u-nu-latn'): string {
   try {
     return new Date(dateStr).toLocaleDateString(locale, {
       year: 'numeric',
@@ -186,7 +186,7 @@ function formatDate(dateStr: string, locale: string = 'ar-SA'): string {
 }
 
 // Format date with exact time
-function formatDateTime(dateStr: string, locale: string = 'ar-SA'): string {
+function formatDateTime(dateStr: string, locale: string = 'ar-EG-u-nu-latn'): string {
   try {
     return new Date(dateStr).toLocaleDateString(locale, {
       year: 'numeric',
@@ -2943,7 +2943,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold text-foreground">{comment.user_name || t('common.user')}</span>
                       <span className="text-[11px] text-muted-foreground">
-                        {new Date(comment.created_at).toLocaleDateString('ar-SA')}
+                        {new Date(comment.created_at).toLocaleDateString('ar-EG-u-nu-latn')}
                       </span>
                       <span className="rounded-full bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 px-2 py-0.5 text-[10px] font-medium flex items-center gap-1">
                         <Flag className="h-2.5 w-2.5" />

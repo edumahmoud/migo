@@ -198,7 +198,7 @@ export default function AdminAuditLogSection() {
     } catch { toast.error(T.fail); } finally { setBusy(''); }
   };
 
-  const fmt = (s: string) => new Date(s).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG', { dateStyle: 'medium', timeStyle: 'medium' });
+  const fmt = (s: string) => new Date(s).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'medium' });
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const set = (k: keyof typeof emptyFilters) => (e: { target: { value: string } }) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const selectCls = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';

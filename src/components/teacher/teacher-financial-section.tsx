@@ -230,7 +230,7 @@ export default function TeacherFinancialSection() {
   const formatAmount = (val: string | number, currency = 'EGP') => {
     const n = Number(val) || 0;
     // Format with 2 decimals and thousands separator.
-    const formatted = n.toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
+    const formatted = n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -240,7 +240,7 @@ export default function TeacherFinancialSection() {
   const formatDate = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleDateString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -254,7 +254,7 @@ export default function TeacherFinancialSection() {
   const formatDateTime = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -271,7 +271,7 @@ export default function TeacherFinancialSection() {
   const formatTime = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleTimeString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleTimeString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,

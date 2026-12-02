@@ -329,7 +329,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
                   <td className="whitespace-nowrap p-3" dir="ltr">{osName(d) || '—'}</td>
                   <td className="p-3"><div>{place(d) || '—'}</div><div className="text-[11px] text-muted-foreground" dir="ltr">{d.ip}</div></td>
                   <td className="p-3">{userName(d) ? <><div>{userName(d)}</div><div className="text-[11px] text-muted-foreground" dir="ltr">{userEmail(d)}</div></> : <span className="text-muted-foreground">لم يسجّل دخول</span>}</td>
-                  <td className="whitespace-nowrap p-3" title={new Date(d.last_seen).toLocaleString('ar-EG')}>{ago(d.last_seen)}</td>
+                  <td className="whitespace-nowrap p-3" title={new Date(d.last_seen).toLocaleString('ar-EG-u-nu-latn')}>{ago(d.last_seen)}</td>
                   <td className="p-3"><StatusBadges d={d} /></td>
                   <td className="p-3">
                     <Button size="sm" variant="outline" className={d.blocked ? '' : 'text-destructive'} disabled={busy} onClick={() => onBan(d)}>

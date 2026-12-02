@@ -76,7 +76,7 @@ interface AggregatedDay {
  * Locale-aware: uses the user's locale for label formatting.
  */
 function aggregateByDay(transactions: TxPoint[], isRTL: boolean): AggregatedDay[] {
-  const locale = isRTL ? 'ar-EG' : 'en-US';
+  const locale = isRTL ? 'ar-EG-u-nu-latn' : 'en-US';
   const dayMap = new Map<string, AggregatedDay>();
 
   for (const tx of transactions) {

@@ -423,7 +423,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   // ─── Format helpers ───
   const formatAmount = (val: string | number, currency = 'EGP') => {
     const n = Number(val) || 0;
-    const formatted = n.toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
+    const formatted = n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -433,7 +433,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   const formatDate = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleDateString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -447,7 +447,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   const formatDateTime = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -464,7 +464,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   const formatTime = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleTimeString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleTimeString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,

@@ -178,7 +178,7 @@ export default function AdminStudentSuspendDialog({
   const formatDate = (iso: string | null) => {
     if (!iso) return '—';
     try {
-      return new Date(iso).toLocaleString('ar-EG', {
+      return new Date(iso).toLocaleString('ar-EG-u-nu-latn', {
         year: 'numeric', month: 'short', day: 'numeric',
         hour: '2-digit', minute: '2-digit',
       });
