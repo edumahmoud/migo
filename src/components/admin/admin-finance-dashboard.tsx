@@ -4,6 +4,7 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Banknote, Coins, Gift, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -86,6 +87,7 @@ function MiniCard({ title, value, subtitle }: { title: string; value: string; su
         {subtitle && <p className="text-xs text-muted-foreground leading-relaxed break-words">{subtitle}</p>}
       </CardContent>
     </Card>
+
   );
 }
 
@@ -96,6 +98,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const { t, direction, locale } = useTranslations();
   const isRTL = direction === 'rtl';
   const [tab, setTab] = useState<SubTab>('overview');
+  const [marginOpen, setMarginOpen] = useState(false);
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -179,6 +182,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   };
 
   const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
+  const marginTrend = useMemo(() => trendData.map((r) => ({ key: r.key, margin: r.gross > 0 ? +((r.netProfit / r.gross) * 100).toFixed(2) : null })), [trendData]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
     { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
@@ -368,13 +372,13 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
           <div className="rounded-xl bg-sky-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-2xl sm:text-3xl font-bold tabular-nums break-words">{money(s.netProfit)}</div></div>
-            <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setMarginOpen(true)} title={t('financeDash.m_marginTrend')} className="flex items-center gap-3 rounded-lg px-2 py-1 text-start hover:bg-white/10 transition-colors cursor-pointer">
               <svg viewBox="0 0 72 72" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">
                 <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="8" />
                 <circle cx="36" cy="36" r="30" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, s.marginPct ?? 0)) / 100) * 188.5} 188.5`} />
               </svg>
               <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-xl font-bold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
-            </div>
+            </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
@@ -489,5 +493,18 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     );
   };
 
-  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}{confirmDialog}</div>);
+  const marginDialog = (
+    <Dialog open={marginOpen} onOpenChange={setMarginOpen}>
+        <DialogContent className="sm:max-w-2xl" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>{t('financeDash.m_marginTrend')}</DialogTitle>
+          </DialogHeader>
+          {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
+            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} unit="%" /><Tooltip formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
+          )}
+        </DialogContent>
+    </Dialog>
+  );
+
+  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}{confirmDialog}{marginDialog}</div>);
 }

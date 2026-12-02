@@ -7237,7 +7237,8 @@
     "exportFail": "Could not export the file",
     "tabRefunds": "Refunds",
     "c_free": "Free plans",
-    "c_free_s": "Students subscribed to free plans, counted only while their free plan is active."
+    "c_free_s": "Students subscribed to free plans, counted only while their free plan is active.",
+    "m_marginTrend": "Net profit margin over the period"
   },
   "refunds": {
     "title": "Refunds",
