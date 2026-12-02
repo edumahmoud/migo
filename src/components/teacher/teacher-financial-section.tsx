@@ -20,6 +20,7 @@
 // =====================================================
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
+import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -409,9 +410,10 @@ export default function TeacherFinancialSection() {
 
       {/* v110: Tabbed layout — Summary cards in "overview" tab, transactions in "transactions" tab */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
+        <TabsList className="grid w-full max-w-lg grid-cols-3">
           <TabsTrigger value="overview">{t('financial.tabs.overview')}</TabsTrigger>
           <TabsTrigger value="transactions">{t('financial.tabs.transactions')}</TabsTrigger>
+          <TabsTrigger value="refunds">{t('refunds.title')}</TabsTrigger>
         </TabsList>
 
         {/* ─── Tab 1: Overview (Summary Cards OR Charts) ─── */}
@@ -878,6 +880,9 @@ export default function TeacherFinancialSection() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      <TabsContent value="refunds" className="space-y-6">
+          <RefundsList role="teacher" />
         </TabsContent>
       </Tabs>
     </div>

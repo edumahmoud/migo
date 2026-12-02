@@ -711,3 +711,50 @@ export async function getOrderTransactions(
   });
   return results;
 }
+
+// ─── Refund: POST /api/acceptance/void_refund/refund ───
+//
+// Body: { transaction_id, amount_cents }. Paymob's current integration
+// reference authenticates this call with `Authorization: Token <secret key>`.
+// Older accounts used a legacy auth token, so when the secret key is
+// rejected (401/403) and a legacy API key exists we retry once with it.
+// The response is a new transaction (the refund) linked to the original.
+export interface PaymobRefundResponse {
+  id?: number;
+  success: boolean;
+  pending: boolean;
+  amountCents?: number;
+}
+
+export async function refundTransaction(
+  secretKey: string,
+  legacyApiKey: string | undefined,
+  transactionId: number,
+  amountCents: number,
+): Promise<PaymobRefundResponse> {
+  const url = `${ACCEPT_BASE}/api/acceptance/void_refund/refund`;
+  const body = JSON.stringify({ transaction_id: transactionId, amount_cents: amountCents });
+
+  let res = await paymobFetch(
+    url,
+    { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Token ${secretKey}` }, body },
+    'refund transaction',
+  );
+
+  if ((res.status === 401 || res.status === 403) && legacyApiKey) {
+    const authToken = await getAuthToken(legacyApiKey);
+    res = await paymobFetch(
+      url,
+      { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` }, body },
+      'refund transaction (legacy auth)',
+    );
+  }
+
+  const json = await parseJsonResponse(res, 'refund transaction');
+  return {
+    id: typeof json.id === 'number' ? json.id : undefined,
+    success: json.success === true || json.success === 'true',
+    pending: json.pending === true || json.pending === 'true',
+    amountCents: typeof json.amount_cents === 'number' ? json.amount_cents : undefined,
+  };
+}

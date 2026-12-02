@@ -60,6 +60,7 @@ const STATUS_KEYS: Record<string, string> = {
 
 interface PayoutItem {
   id: string;
+  refund_deduction?: string;
   payout_method_type: string;
   payout_method_display_label: string;
   payout_method_masked: string;
@@ -303,6 +304,11 @@ export default function TeacherPayoutsSection() {
                         <TableCell className="text-center font-semibold whitespace-nowrap" dir="ltr">
                           {Number(p.amount).toFixed(2)}
                           <span className="text-[10px] text-muted-foreground ms-1">{p.currency}</span>
+                          {Number(p.refund_deduction ?? 0) > 0 && (
+                            <div className="text-[10px] font-normal text-muted-foreground">
+                              {isRTL ? 'مستردات' : 'Refunds'} -{Number(p.refund_deduction).toFixed(2)} · {isRTL ? 'الصافي' : 'Net'} {(Number(p.amount) - Number(p.refund_deduction)).toFixed(2)}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge variant="secondary" className={`whitespace-nowrap ${STATUS_COLOR[p.status] ?? ''}`}>
@@ -357,6 +363,12 @@ export default function TeacherPayoutsSection() {
               </DialogHeader>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
+                {Number(selected.refund_deduction ?? 0) > 0 && (
+                  <>
+                    <div><p className="text-xs text-muted-foreground">{isRTL ? 'خصم مستردات' : 'Refund deduction'}</p><p className="font-semibold" dir="ltr">-{Number(selected.refund_deduction).toFixed(2)} {selected.currency}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{isRTL ? 'الصافي المحوَّل' : 'Net transferred'}</p><p className="font-semibold" dir="ltr">{(Number(selected.amount) - Number(selected.refund_deduction)).toFixed(2)} {selected.currency}</p></div>
+                  </>
+                )}
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'الحالة' : 'Status'}</p>
                   <Badge variant="secondary" className={STATUS_COLOR[selected.status] ?? ''}>{(STATUS_KEYS[selected.status] ? t(STATUS_KEYS[selected.status]) : '') || selected.status}</Badge></div>
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'التاريخ' : 'Date'}</p><p className="text-xs" dir="ltr">{formatDateTime(selected.created_at)}</p></div>
