@@ -18,12 +18,15 @@ export async function POST(request: NextRequest) {
   try {
     const bad = validateRequest(request);
     if (bad) return bad;
-    const rl = checkRateLimit(request);
-    if (!rl.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
+    // Loose per-IP guard (shared school/mobile networks must not block each other); the real limit is per student below.
+    const rlIp = checkRateLimit(request, undefined, 600);
+    if (!rlIp.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
 
     const auth = await authenticateRequest(request);
     if (!auth.success) return authErrorResponse(auth);
     const uid = auth.user.id;
+    const rl = checkRateLimit(request, uid, 30);
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
 
     const body = await request.json();
     const quizId = body?.quizId;

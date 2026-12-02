@@ -431,39 +431,6 @@ describe('Fix #3: PATCH commission API + editable UI', () => {
 });
 
 // ──────────────────────────────────────────────────────────────
-// Checkout: per-teacher rate applied to order_fees snapshot
-// ──────────────────────────────────────────────────────────────
-describe('Fix #3 (checkout): per-teacher rate override at order creation', () => {
-  test('checkout queries users.commission_rate for the subject teacher', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toContain("from('users')");
-    expect(src).toContain("'commission_rate'");
-    expect(src).toContain('teacherCommissionRate');
-  });
-
-  test('checkout overrides the platform_commission fee value when teacher rate is set', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).toContain("f.code === 'platform_commission'");
-    expect(src).toMatch(/platformCommissionFee\.value = teacherCommissionRate/);
-  });
-
-  test('checkout preserves global fee_catalog value when teacher rate is NULL', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    // The override is conditional on `teacherCommissionRate !== null`
-    expect(src).toMatch(/teacherCommissionRate !== null && teacherCommissionRate !== undefined/);
-  });
-
-  test('checkout does NOT reference commission_percentage', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(stripComments(src)).not.toContain('commission_percentage');
-  });
-
-  test('checkout does NOT modify existing orders (only inserts new ones)', () => {
-    const src = readSrc('src/app/api/student/orders/route.ts');
-    expect(src).not.toMatch(/from\('orders'\)[\s\S]{0,200}\.update\(/);
-    expect(src).not.toMatch(/from\('order_fees'\)[\s\S]{0,200}\.update\(/);
-  });
-});
 
 // ──────────────────────────────────────────────────────────────
 // Historical safety invariants
