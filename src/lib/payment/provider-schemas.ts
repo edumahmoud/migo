@@ -31,18 +31,18 @@ schemas.set('paymob', {
   provider: 'paymob',
   displayName: 'Paymob',
   credentialFields: [
-    { name: 'secretKey', label: 'Secret Key', type: 'password', required: true, placeholder: 'egy_sk_... / sk_...', helpText: '⚠️ الـ "Secret Key" من Paymob Dashboard → Settings → Account Info → API Keys — مش الـ "API Key" القديم اللي بيبدأ بـ ZXlK. لصق المفتاح القديم هنا بيخلي كل عملية دفع تفشل بخطأ 401 (الـ Intention API بيرفضه).' },
-    { name: 'apiKey', label: 'API Key (القديم — للتحقق من المعاملات)', type: 'password', required: false, placeholder: 'ZXlK...', helpText: 'اختياري تماماً — التفعيل الأساسي بيشتغل من غيره (webhook موقّع + تحقق صفحة الرجوع). ده الـ "API Key" القديم (ZXlK...) بتاع Transaction Inquiry بس، حطه لو حابب قناة تحقق احتياطية إضافية.' },
-    { name: 'publicKey', label: 'Public Key', type: 'password', required: true, placeholder: 'pk_test_...', helpText: '⚠️ ضروري عشان الـ Intention API (الموصى به). موجود في Paymob Dashboard → Settings → Account Info → API Keys → Public Key. بدونه، الـ webhook مش هيشتغل تلقائياً بعد الدفع.' },
+    { name: 'secretKey', label: 'Secret Key', type: 'password', required: true, placeholder: 'egy_sk_... / sk_...', helpText: '⚠️ الـ "Secret Key" من Paymob Dashboard → Settings → Account Info → API Keys — وليس مفتاح "API Key" القديم الذي يبدأ بـ ZXlK. لصق المفتاح القديم هنا يجعل كل عملية دفع تفشل بخطأ 401 (واجهة Intention API ترفضه).' },
+    { name: 'apiKey', label: 'API Key (القديم — للتحقق من المعاملات)', type: 'password', required: false, placeholder: 'ZXlK...', helpText: 'اختياري تماماً — التفعيل الأساسي يعمل بدونه (webhook موقّع + تحقق صفحة الرجوع). هذا مفتاح "API Key" القديم (ZXlK...) الخاص بـ Transaction Inquiry فقط، أضفه إن أردت قناة تحقق احتياطية.' },
+    { name: 'publicKey', label: 'Public Key', type: 'password', required: true, placeholder: 'pk_test_...', helpText: '⚠️ مطلوب لواجهة Intention API (الموصى به). يوجد في Paymob Dashboard → Settings → Account Info → API Keys → Public Key. بدونه لن يعمل الـ webhook تلقائياً بعد الدفع.' },
     { name: 'hmacSecret', label: 'HMAC Secret', type: 'password', required: true, placeholder: 'HMAC...', helpText: 'سر HMAC من Paymob Dashboard → Settings → Account Info (للتحقق من webhook)' },
     { name: 'integrationIds', label: 'Card Integration IDs', type: 'array', required: true, placeholder: '123456', helpText: '⚠️ معرّف تكامل الكروت (Visa/Mastercard) من Paymob Dashboard → Payment Integrations → Online Card integration' },
-    { name: 'iframeId', label: 'Card Iframe ID', type: 'number', required: false, placeholder: '789012', helpText: 'اختياري: معرّف صفحة الدفع بالكروت. دلوقتي بناستخدم Unified Checkout بشكل افتراضي، فالحقل ده بقا اختياري. اتركه فاضي لو مش متأكد.' },
-    { name: 'walletIntegrationId', label: 'Wallet Integration ID', type: 'number', required: false, placeholder: '345678', helpText: 'اختياري: معرّف تكامل محفظة الموبايل. اتركه فارغًا لو مش عايز تقبل محافظ.' },
+    { name: 'iframeId', label: 'Card Iframe ID', type: 'number', required: false, placeholder: '789012', helpText: 'اختياري: معرّف صفحة الدفع بالكروت. نستخدم Unified Checkout افتراضياً، لذا أصبح هذا الحقل اختيارياً. اتركه فارغاً إن لم تكن متأكداً.' },
+    { name: 'walletIntegrationId', label: 'Wallet Integration ID', type: 'number', required: false, placeholder: '345678', helpText: 'اختياري: معرّف تكامل محفظة الموبايل. اتركه فارغاً إن لم ترغب في قبول المحافظ.' },
     { name: 'walletIframeId', label: 'Wallet Iframe ID', type: 'number', required: false, placeholder: '789013', helpText: 'اختياري: معرّف صفحة الدفع بمحفظة الموبايل' },
   ],
   configurationFields: [
-    { name: 'notificationUrl', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://your-domain.com/api/payment/webhook?provider=paymob', helpText: 'رابط استقبال webhook (يجب أن يكون متاحًا للعموم). الكود بيضيف gateway_id تلقائياً.' },
-    { name: 'redirectionUrl', label: 'Redirect URL (after checkout)', type: 'text', required: true, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'رابط تحويل الطالب بعد إتمام الدفع (للـ UX بس — الـ webhook هو المصدر الحقيقي للحالة)' },
+    { name: 'notificationUrl', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://your-domain.com/api/payment/webhook?provider=paymob', helpText: 'رابط استقبال webhook (يجب أن يكون متاحًا للعموم). يضيف النظام gateway_id تلقائياً.' },
+    { name: 'redirectionUrl', label: 'Redirect URL (after checkout)', type: 'text', required: true, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'رابط تحويل الطالب بعد إتمام الدفع (لتجربة المستخدم فقط — الـ webhook هو المصدر الفعلي للحالة)' },
     { name: 'paymentMethods', label: 'Payment Methods', type: 'array', required: false, placeholder: '', helpText: 'اختياري — يُترك فارغًا عادةً' },
   ],
 });
@@ -56,9 +56,9 @@ schemas.set('fawry', {
     { name: 'securityKey', label: 'Security Key', type: 'password', required: true, placeholder: '...', helpText: 'مفتاح توقيع SHA-256 لطلبات charge + webhook. سري جداً — لا تشاركه.' },
   ],
   configurationFields: [
-    { name: 'webhookUrl', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://your-domain.com/api/payment/webhook?provider=fawry', helpText: 'رابط استقبال Fawry callback — علشان تستلم إشعار الدفع لما الطالب يخلص. الكود بيضيف gateway_id تلقائياً.' },
-    { name: 'sandbox', label: 'Sandbox (true/false)', type: 'text', required: false, placeholder: 'false', helpText: 'اكتب true لاستخدام بيئة الاختبار الخاصة بفوري (atfawry.fawrystaging.com). اتركه فاضي للإنتاج.' },
-    { name: 'redirectUrl', label: 'Redirect URL', type: 'text', required: false, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'اختياري: رابط تحويل الطالب بعد الدفع (للـ UX فقط — Fawry Code مش بيحوّل الطالب أصلاً)' },
+    { name: 'webhookUrl', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://your-domain.com/api/payment/webhook?provider=fawry', helpText: 'رابط استقبال Fawry callback — لاستلام إشعار الدفع عند إتمام الطالب العملية. يضيف النظام gateway_id تلقائياً.' },
+    { name: 'sandbox', label: 'Sandbox (true/false)', type: 'text', required: false, placeholder: 'false', helpText: 'اكتب true لاستخدام بيئة الاختبار الخاصة بفوري (atfawry.fawrystaging.com). اتركه فارغاً للإنتاج.' },
+    { name: 'redirectUrl', label: 'Redirect URL', type: 'text', required: false, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'اختياري: رابط تحويل الطالب بعد الدفع (لتجربة المستخدم فقط — كود Fawry لا يحوّل الطالب أصلاً)' },
   ],
 });
 

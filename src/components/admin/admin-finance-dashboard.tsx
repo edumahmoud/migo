@@ -463,8 +463,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                 {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
                   <>
                     <div className="px-2 pt-3" dir="ltr" style={{ height: rows.length * 34 + 24 }}>
-                      <ResponsiveContainer width="100%" height="100%"><BarChart data={rows.map((r, i) => ({ n: `${i + 1}`, v: r.revenue, name: r.name }))} layout="vertical" margin={{ left: 0, right: 12, top: 0, bottom: 0 }}>
-                        <XAxis type="number" hide /><YAxis type="category" dataKey="n" fontSize={11} width={22} axisLine={false} tickLine={false} />
+                      <ResponsiveContainer width="100%" height="100%"><BarChart data={rows.map((r, i) => ({ short: `${i + 1}. ${r.name.length > 13 ? r.name.slice(0, 12) + '…' : r.name}`, v: r.revenue, name: r.name }))} layout="vertical" margin={{ left: 0, right: 12, top: 0, bottom: 0 }}>
+                        <XAxis type="number" hide /><YAxis type="category" dataKey="short" fontSize={11} width={96} axisLine={false} tickLine={false} interval={0} />
                         <Tooltip formatter={(v) => mn(Number(v))} labelFormatter={(_, p) => (p && p[0] ? String((p[0].payload as { name: string }).name) : '')} />
                         <Bar dataKey="v" fill={k === 'topTeachers' ? '#0369a1' : '#0f766e'} radius={[0, 4, 4, 0]} barSize={16} />
                       </BarChart></ResponsiveContainer>
