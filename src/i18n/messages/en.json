@@ -7209,6 +7209,16 @@
     "e_byCategory": "By category",
     "e_byGroup": "By time",
     "e_total": "Total expenses in the period",
-    "e_feeNote": "Gateway fees are a separate line in the income statement and are not entered here."
+    "e_feeNote": "Gateway fees are a separate line in the income statement and are not entered here.",
+    "period": "Period",
+    "g_auto": "Auto",
+    "allocTitle": "Where the money collected goes",
+    "a_teachers": "Teachers",
+    "a_fees": "Gateway fees",
+    "a_refunds": "Refunds",
+    "a_expenses": "Platform expenses",
+    "a_profit": "Net profit",
+    "show": "Show",
+    "hide": "Hide"
   }
 }
