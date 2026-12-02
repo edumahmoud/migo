@@ -651,7 +651,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">{t('files.lastModified')}</span>
                       <span className="font-medium text-foreground">
-                        {new Date(institution.updated_at).toLocaleDateString(direction === 'rtl' ? 'ar-SA' : 'en-US')}
+                        {new Date(institution.updated_at).toLocaleDateString(direction === 'rtl' ? 'ar-EG-u-nu-latn' : 'en-US')}
                       </span>
                     </div>
                   )}

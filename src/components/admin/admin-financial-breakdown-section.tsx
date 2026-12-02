@@ -132,10 +132,10 @@ export default function AdminFinancialBreakdownSection() {
     if (period === 'year') return p;
     if (period === 'month') {
       const [y, m] = p.split('-');
-      return new Date(parseInt(y), parseInt(m) - 1, 1).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' });
+      return new Date(parseInt(y), parseInt(m) - 1, 1).toLocaleDateString(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { month: 'long', year: 'numeric' });
     }
     // day
-    return new Date(p).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US');
+    return new Date(p).toLocaleDateString(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US');
   };
 
   return (

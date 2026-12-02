@@ -455,9 +455,9 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
   const inactiveCount = totalCount - activeCount;
 
   // ─── Helper: format date ───
-  const formatDate = (dateStr: string, loc: string = 'ar-SA'): string => {
+  const formatDate = (dateStr: string, loc: string = 'ar-EG-u-nu-latn'): string => {
     try {
-      return new Date(dateStr).toLocaleDateString(loc === 'en' ? 'en-US' : 'ar-SA', {
+      return new Date(dateStr).toLocaleDateString(loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

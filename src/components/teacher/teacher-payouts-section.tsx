@@ -134,7 +134,7 @@ export default function TeacherPayoutsSection() {
   const formatDateTime = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
+      return d.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

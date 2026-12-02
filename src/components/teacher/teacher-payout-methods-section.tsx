@@ -453,7 +453,7 @@ export default function TeacherPayoutMethodsSection() {
   const formatDate = (iso: string | null): string => {
     if (!iso) return '—';
     try {
-      return new Date(iso).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
+      return new Date(iso).toLocaleDateString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

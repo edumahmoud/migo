@@ -267,7 +267,7 @@ export async function GET(request: NextRequest) {
       registrationTrends.push({
         month: key,
         count,
-        label: d.toLocaleDateString('ar-SA', { month: 'short', year: 'numeric' }),
+        label: d.toLocaleDateString('ar-EG-u-nu-latn', { month: 'short', year: 'numeric' }),
       });
     }
 

@@ -579,7 +579,7 @@ export default function AdminTeachersSection() {
         [t('adminTeachers.exEmail'), teacher.email],
         [t('adminTeachers.exPhone'), teacher.phone ?? '—'],
         [t('adminTeachers.exStatus'), formatAccountStatus(teacher.account_status)],
-        [t('adminTeachers.exRegDate'), new Date(teacher.created_at).toLocaleDateString('ar-EG')],
+        [t('adminTeachers.exRegDate'), new Date(teacher.created_at).toLocaleDateString('ar-EG-u-nu-latn')],
         [t('adminTeachers.exSubjectCount'), teacher.subject_count],
         [t('adminTeachers.exStudentCount'), teacher.student_count],
         // v111: per-teacher commission (null = uses global rate)
@@ -601,7 +601,7 @@ export default function AdminTeachersSection() {
       if (ledgerRows.length > 0) {
         const headers = [t('adminTeachers.exDate'), t('adminTeachers.exStudent'), t('adminTeachers.exSubject'), t('adminTeachers.exTotal'), t('adminTeachers.exPlatformShare'), t('adminTeachers.exTeacherShare'), t('adminTeachers.exCurrency'), t('adminTeachers.exStatus'), t('adminTeachers.colCommission')];
         const rows = ledgerRows.map((r) => [
-          new Date(r.created_at as string).toLocaleDateString('ar-EG'),
+          new Date(r.created_at as string).toLocaleDateString('ar-EG-u-nu-latn'),
           r.student_name ?? '—',
           r.subject_name ?? '—',
           Number(r.gross_amount ?? 0).toFixed(2),
@@ -664,7 +664,7 @@ export default function AdminTeachersSection() {
         Number(th.total_earned ?? 0).toFixed(2),
         Number(th.total_settled ?? 0).toFixed(2),
         Number(th.total_pending ?? 0).toFixed(2),
-        new Date(th.created_at).toLocaleDateString('ar-EG'),
+        new Date(th.created_at).toLocaleDateString('ar-EG-u-nu-latn'),
       ]);
       // Totals row
       const totalsRow = [
@@ -1306,7 +1306,7 @@ export default function AdminTeachersSection() {
                         {(teacherDetail.recent_transactions ?? []).map((tx: any) => (
                           <div key={tx.id} className="flex items-center justify-between text-xs border-b py-1">
                             <div className="min-w-0 flex-1">
-                              <span className="font-mono">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
+                              <span className="font-mono">{new Date(tx.created_at).toLocaleDateString('ar-EG-u-nu-latn')}</span>
                               <span className="text-muted-foreground ms-2">{tx.currency}</span>
                             </div>
                             <div className="text-end shrink-0">
@@ -1406,10 +1406,10 @@ export default function AdminTeachersSection() {
                             <Wallet className="h-3 w-3" />
                             {tx.method_label} ({tx.method_masked})
                           </span>
-                          <span>{t('adminTeachers.createdAt', { date: new Date(tx.created_at).toLocaleString('ar-EG') })}</span>
+                          <span>{t('adminTeachers.createdAt', { date: new Date(tx.created_at).toLocaleString('ar-EG-u-nu-latn') })}</span>
                           {tx.executed_at && (
                             <span className="text-emerald-600">
-                              {t('adminTeachers.executedAt', { date: new Date(tx.executed_at).toLocaleString('ar-EG') })}
+                              {t('adminTeachers.executedAt', { date: new Date(tx.executed_at).toLocaleString('ar-EG-u-nu-latn') })}
                             </span>
                           )}
                         </div>
