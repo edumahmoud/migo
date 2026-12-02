@@ -7219,6 +7219,12 @@
     "a_expenses": "Platform expenses",
     "a_profit": "Net profit",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "colMetric": "Metric",
+    "colChange": "Change",
+    "colOrders": "Orders",
+    "colFees": "Fees",
+    "colRevenue": "Revenue",
+    "inEgp": "in EGP"
   }
 }

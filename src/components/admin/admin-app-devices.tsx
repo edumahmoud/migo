@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Search, Send, RefreshCw, Ban, X, ChevronDown, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useLocaleStore } from '@/i18n/locale-store';
 
 const FILTER_TEXT = {
@@ -15,7 +16,7 @@ const useFilterText = () => (useLocaleStore((s) => s.locale) === 'ar' ? FILTER_T
 export interface Device {
   device_id: string; first_seen: string; last_seen: string; app_version: string | null; model: string | null;
   os_version: string | null; manufacturer?: string | null; sdk_int?: number | null; ip: string | null; country: string | null; region: string | null; city: string | null;
-  update_from_version: string | null; notice: string | null; user_id: string | null;
+  update_from_version: string | null; notice: string | null; user_id: string | null; blocked?: boolean;
   user: { full_name?: string; email?: string } | { full_name?: string; email?: string }[] | null;
 }
 
@@ -29,6 +30,7 @@ export const regionKey = (d: Device) => d.region || d.country || null;
 const needsUpdate = (d: Device) => !!d.update_from_version && d.update_from_version === d.app_version;
 const statusOf = (d: Device): string[] => {
   const s: string[] = [];
+  if (d.blocked) s.push('محظور');
   if (needsUpdate(d)) s.push('تحديث مطلوب');
   if (d.notice) s.push('عليه إشعار');
   return s.length ? s : ['عادي'];
@@ -44,6 +46,7 @@ export const ago = (iso: string) => {
 const STATUS_STYLE: Record<string, string> = {
   'عادي': 'bg-muted text-muted-foreground',
   'تحديث مطلوب': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+  'محظور': 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
   'عليه إشعار': 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
 };
 
@@ -169,11 +172,12 @@ export interface AppDevicesViewProps {
   busy: boolean;
   msg: string;
   onAction: (action: string, ids: string[], extra?: Record<string, unknown>) => Promise<void> | void;
-  onBan: (d: Device) => void;
 }
 
 /** The device list: filters, selection bar with actions, and the table (cards on small screens). */
-export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesViewProps) {
+export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProps) {
+  const [confirmDev, setConfirmDev] = useState<Device | null>(null);
+  const onBan = (d: Device) => setConfirmDev(d);
   const [fModel, setFModel] = useState<string[]>([]);
   const [fOs, setFOs] = useState<string[]>([]);
   const [fVersion, setFVersion] = useState<string[]>([]);
@@ -328,11 +332,9 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
                   <td className="whitespace-nowrap p-3" title={new Date(d.last_seen).toLocaleString('ar-EG')}>{ago(d.last_seen)}</td>
                   <td className="p-3"><StatusBadges d={d} /></td>
                   <td className="p-3">
-                    {d.user_id && (
-                      <Button size="sm" variant="outline" className="text-destructive" disabled={busy} onClick={() => onBan(d)}>
-                        <Ban className="me-1.5 h-4 w-4" />حظر المستخدم
-                      </Button>
-                    )}
+                    <Button size="sm" variant="outline" className={d.blocked ? '' : 'text-destructive'} disabled={busy} onClick={() => onBan(d)}>
+                      <Ban className="me-1.5 h-4 w-4" />{d.blocked ? 'فك حظر الجهاز' : 'حظر الجهاز'}
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -355,11 +357,9 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
                   <div><DeviceIdChip id={d.device_id} /></div>
                   <div className="text-xs">{place(d) || '—'} <span className="text-muted-foreground" dir="ltr">({d.ip})</span></div>
                   <div className="text-xs">{userName(d) ? `${userName(d)} · ${userEmail(d)}` : <span className="text-muted-foreground">لم يسجّل دخول</span>}</div>
-                  {d.user_id && (
-                    <Button size="sm" variant="outline" className="mt-1 text-destructive" disabled={busy} onClick={() => onBan(d)}>
-                      <Ban className="me-1.5 h-4 w-4" />حظر المستخدم
-                    </Button>
-                  )}
+                  <Button size="sm" variant="outline" className={d.blocked ? '' : 'text-destructive'} disabled={busy} onClick={() => onBan(d)}>
+                    <Ban className="me-1.5 h-4 w-4" />{d.blocked ? 'فك حظر الجهاز' : 'حظر الجهاز'}
+                  </Button>
                 </div>
               </div>
             </div>
@@ -367,6 +367,27 @@ export function AppDevicesView({ data, busy, msg, onAction, onBan }: AppDevicesV
         </div>
         {shown.length === 0 && <div className="rounded-xl border p-8 text-center text-sm text-muted-foreground">لا توجد أجهزة مطابقة</div>}
       </section>
+      <AlertDialog open={!!confirmDev} onOpenChange={(o) => { if (!o) setConfirmDev(null); }}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmDev?.blocked ? 'فك حظر هذا الجهاز؟' : 'حظر هذا الجهاز؟'}</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2 text-start">
+              <span className="block">{confirmDev?.blocked ? 'هيقدر الجهاز يستخدم التطبيق تاني.' : 'هيتحظر الجهاز نفسه (مش حساب المستخدم): أي حساب يفتح التطبيق عليه هيشوف شاشة حظر.'}</span>
+              {confirmDev && <span className="block font-medium text-foreground" dir="ltr">{hwName(confirmDev) || 'Unknown'} · <span className="font-mono">{confirmDev.device_id}</span></span>}
+              {confirmDev && userName(confirmDev) && <span className="block text-xs">آخر مستخدم: {userName(confirmDev)}</span>}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:flex-row-reverse sm:justify-start">
+            <AlertDialogAction
+              className={confirmDev?.blocked ? '' : 'bg-destructive text-white hover:bg-destructive/90'}
+              onClick={() => { if (confirmDev) void onAction(confirmDev.blocked ? 'unblock' : 'block', [confirmDev.device_id]); setConfirmDev(null); }}
+            >
+              {confirmDev?.blocked ? 'فك الحظر' : 'حظر الجهاز'}
+            </AlertDialogAction>
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

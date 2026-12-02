@@ -12,7 +12,7 @@ import { checkRateLimit } from '@/lib/api-security';
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 const NATIVE_RE = /^[0-9a-f]{16}$/;
 const VER_RE = /^\d{1,3}(\.\d{1,4}){1,3}$/;
-const OPEN = { forceUpdate: false, notice: null };
+const OPEN = { forceUpdate: false, notice: null, blocked: false };
 
 function parseUa(ua: string): { model: string | null; os: string | null } {
   const m = ua.match(/Android\s+([\d.]+);\s*([^)]*?)(?:\sBuild\/|;|\))/i);
@@ -81,12 +81,13 @@ export async function POST(request: NextRequest) {
 
     const { data: dev } = await supabaseServer
       .from('app_devices')
-      .select('update_from_version, notice')
+      .select('update_from_version, notice, blocked')
       .eq('device_id', deviceId)
       .maybeSingle();
     return NextResponse.json({
       forceUpdate: !!dev?.update_from_version && dev.update_from_version === appVersion,
       notice: dev?.notice || null,
+      blocked: dev?.blocked === true,
     });
   } catch {
     return NextResponse.json(OPEN);

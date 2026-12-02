@@ -17,6 +17,7 @@ interface CapacitorLike {
 export default function AppDeviceGate() {
   const userId = useAuthStore((s) => s.user?.id);
   const [notice, setNotice] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -46,6 +47,7 @@ export default function AppDeviceGate() {
         });
         const j = await res.json();
         if (cancelled) return;
+        setBlocked(j?.blocked === true);
         if (j?.forceUpdate) {
           // Same in-app updater dialog as a normal update (download + install inside the app), in forced mode.
           try { (window as unknown as { AttendoNative?: { forceUpdate?: () => void } }).AttendoNative?.forceUpdate?.(); } catch { /* old app */ }
@@ -60,6 +62,16 @@ export default function AppDeviceGate() {
 
   // Forced update is shown only by the native in-app updater dialog (it blocks the app until the update runs).
   // No web overlay: an old app without it, or a device already on the newest release, is never trapped.
+  if (blocked) {
+    return (
+      <div dir="rtl" className="fixed inset-0 z-[99999] flex items-center justify-center bg-background p-6 text-center">
+        <div className="max-w-sm space-y-3">
+          <h1 className="text-xl font-bold text-destructive">هذا الجهاز محظور</h1>
+          <p className="text-sm text-muted-foreground">تم حظر هذا الجهاز من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.</p>
+        </div>
+      </div>
+    );
+  }
   if (!notice) return null;
   return (
     <div dir="rtl" className="fixed inset-x-3 top-3 z-[99998] rounded-xl border bg-card p-4 text-sm shadow-lg">

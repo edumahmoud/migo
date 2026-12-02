@@ -108,6 +108,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
 
   const loc = isRTL ? 'ar-EG' : 'en-US';
   const money = useCallback((n: number) => `${(Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t('financeDash.currency')}`, [loc, t]);
+  const mn = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [loc]);
   const num = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { maximumFractionDigits: 2 }), [loc]);
   const pct = (n: number | null) => (n === null ? t('financeDash.na') : `${n.toLocaleString(loc)}%`);
 
@@ -191,7 +192,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
       <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
       {tab !== 'transactions' && (
-        <Button className="mt-3 w-full sm:w-auto bg-gradient-to-br from-sky-500 to-teal-600 text-white hover:opacity-90" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
+        <Button className="mt-3 w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
           <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
         </Button>
       )}
@@ -203,7 +204,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1" role="tablist">
       {subTabs.map((s) => (
         <button key={s.id} role="tab" aria-selected={tab === s.id} onClick={() => setTab(s.id)}
-          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-gradient-to-br from-sky-500 to-teal-600 text-white shadow' : 'text-muted-foreground hover:bg-background'}`}>
+          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-sky-700 text-white shadow' : 'text-muted-foreground hover:bg-background'}`}>
           {tabIcons[s.id]}<span className="min-w-0">{s.label}</span>
         </button>
       ))}
@@ -344,7 +345,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </aside>
         <div className="space-y-8 min-w-0">
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
-          <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl bg-sky-700 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
             <div className="flex items-center gap-3">
               <svg viewBox="0 0 72 72" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden="true">
@@ -355,35 +356,15 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
-            <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
-            <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
-            <StatCard color="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white" icon={<TrendingUp className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-gradient-to-br from-amber-500 to-amber-600 text-white" icon={<Coins className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
-            <StatCard color="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-gradient-to-br from-rose-400 to-rose-600 text-white" icon={<Receipt className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-gradient-to-br from-cyan-500 to-cyan-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
-            <StatCard color="bg-gradient-to-br from-sky-600 to-teal-600 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
-          </div>
-        </Section>
-
-        <Section title={t('financeDash.secExtras')} subtitle={t('financeDash.secExtrasSub')}>
-          <div className="grid grid-cols-2 gap-3">
-            <MiniCard title={t('financeDash.x_refunds')} value={`${num(x.refunds.count)} · ${money(x.refunds.amount)}`} />
-            <MiniCard title={t('financeDash.x_pending')} value={num(x.pendingPayments)} />
-            <MiniCard title={t('financeDash.x_failed')} value={num(x.failedPayments)} />
-            <MiniCard title={t('financeDash.x_active')} value={num(x.activeSubscriptionsNow)} />
-            <MiniCard title={t('financeDash.x_new')} value={num(x.newSubscriptions)} />
-            <MiniCard title={t('financeDash.x_renewals')} value={num(x.renewals)} />
-          </div>
-        </Section>
-
-        <Section title={t('financeDash.secCompare')} subtitle={t('financeDash.secCompareSub')}>
-          <div className="grid grid-cols-2 gap-3">
-            {cmp.map(([k, label, isMoney]) => {
-              const v = d.comparison[k]; const f = (n: number) => (isMoney ? money(n) : num(n));
-              return <MiniCard key={k} title={label} value={f(v.current)} subtitle={`${t('financeDash.previous')}: ${f(v.previous)} · ${v.changePct === null ? t('financeDash.na') : `${v.changePct > 0 ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}`} />;
-            })}
+            <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-teal-800 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
           </div>
         </Section>
 
@@ -396,25 +377,68 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           </CardContent></Card>
         </Section>
 
-        <Section title={t('financeDash.secBreakdown')} subtitle={t('financeDash.secBreakdownSub')}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.byGateway')}</CardTitle></CardHeader><CardContent className="space-y-2">
-              {x.byGateway.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byGateway.map((g, i) => (
-                <div key={i} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0">{g.name || t('financeDash.na')} ({num(g.count)} {t('financeDash.orders')})</span><span className="break-words">{money(g.gross)} · {t('financeDash.fees')} {money(g.fees)}</span></div>))}
+        <Section title={t('financeDash.secExtras')} subtitle={t('financeDash.secExtrasSub')}>
+          <Card><CardContent className="p-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-x-reverse">
+              {([
+                [t('financeDash.x_refunds'), `${num(x.refunds.count)} · ${mn(x.refunds.amount)}`],
+                [t('financeDash.x_pending'), num(x.pendingPayments)],
+                [t('financeDash.x_failed'), num(x.failedPayments)],
+                [t('financeDash.x_active'), num(x.activeSubscriptionsNow)],
+                [t('financeDash.x_new'), num(x.newSubscriptions)],
+                [t('financeDash.x_renewals'), num(x.renewals)],
+              ] as Array<[string, string]>).map(([l, v]) => (
+                <div key={l} className="flex items-center justify-between gap-3 border-b px-4 py-3 last:border-b-0">
+                  <span className="min-w-0 break-words text-sm text-muted-foreground">{l}</span>
+                  <span className="shrink-0 font-bold tabular-nums">{v}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent></Card>
+        </Section>
+
+        <Section title={t('financeDash.secCompare')} subtitle={`${t('financeDash.secCompareSub')} (${t('financeDash.inEgp')})`}>
+          <Card><CardContent className="p-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground">
+              <span>{t('financeDash.colMetric')}</span><span className="text-end">{t('financeDash.current')}</span><span className="text-end">{t('financeDash.previous')}</span><span className="text-end">{t('financeDash.colChange')}</span>
+            </div>
+            {cmp.map(([k, label, isMoney]) => {
+              const v = d.comparison[k]; const f = (n: number) => (isMoney ? mn(n) : num(n));
+              const up = (v.changePct ?? 0) > 0; const down = (v.changePct ?? 0) < 0;
+              return (
+                <div key={k} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-4 border-b px-4 py-3 text-sm last:border-b-0">
+                  <span className="min-w-0 break-words font-medium">{label}</span>
+                  <span className="text-end font-bold tabular-nums">{f(v.current)}</span>
+                  <span className="text-end tabular-nums text-muted-foreground">{f(v.previous)}</span>
+                  <span className={`text-end tabular-nums font-semibold ${up ? 'text-teal-700 dark:text-teal-400' : down ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`} dir="ltr">{v.changePct === null ? t('financeDash.na') : `${up ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}</span>
+                </div>
+              );
+            })}
+          </CardContent></Card>
+        </Section>
+
+        <Section title={t('financeDash.secBreakdown')} subtitle={`${t('financeDash.secBreakdownSub')} (${t('financeDash.inEgp')})`}>
+          <div className="grid grid-cols-1 gap-4">
+            <Card><CardContent className="p-0">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byGateway')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              {x.byGateway.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byGateway.map((g, i) => (
+                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{g.name || t('financeDash.na')}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.byMode')}</CardTitle></CardHeader><CardContent className="space-y-2">
-              {x.byFeeMode.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byFeeMode.map((g) => (
-                <div key={g.mode} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0">{modeLabel(g.mode)} ({num(g.count)} {t('financeDash.orders')})</span><span className="break-words">{money(g.gross)} · {t('financeDash.fees')} {money(g.fees)}</span></div>))}
+            <Card><CardContent className="p-0">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byMode')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              {x.byFeeMode.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byFeeMode.map((g) => (
+                <div key={g.mode} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{modeLabel(g.mode)}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
           </div>
         </Section>
 
-        <Section title={t('financeDash.secTop')} subtitle={t('financeDash.secTopSub')}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Section title={t('financeDash.secTop')} subtitle={`${t('financeDash.secTopSub')} (${t('financeDash.inEgp')})`}>
+          <div className="grid grid-cols-1 gap-4">
             {([['topTeachers', x.topTeachers], ['topCourses', x.topCourses]] as const).map(([k, rows]) => (
-              <Card key={k} className="min-w-0"><CardHeader><CardTitle className="text-base">{t(`financeDash.${k}`)}</CardTitle></CardHeader><CardContent className="space-y-2">
-                {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : rows.map((r, i) => (
-                  <div key={i} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0 flex-1 basis-40">{i + 1}. {r.name} ({num(r.count)})</span><span className="break-words">{money(r.revenue)}</span></div>))}
+              <Card key={k}><CardContent className="p-0">
+                <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>#</span><span>{t(`financeDash.${k}`)}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRevenue')}</span></div>
+                {rows.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : rows.map((r, i) => (
+                  <div key={i} className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-900/40 dark:text-sky-200">{i + 1}</span><span className="min-w-0 break-words font-medium">{r.name}</span><span className="text-end tabular-nums">{num(r.count)}</span><span className="text-end font-bold tabular-nums">{mn(r.revenue)}</span></div>))}
               </CardContent></Card>
             ))}
           </div>
