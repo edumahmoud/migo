@@ -7164,7 +7164,7 @@
     "current": "Current",
     "na": "—",
     "secTrend": "Trend over time",
-    "secTrendSub": "Collected, platform share, expenses and net profit.",
+    "secTrendSub": "Collected, expenses and net profit over time.",
     "noData": "No data in this period",
     "t_gross": "Collected",
     "t_platform": "Platform share",
@@ -7240,7 +7240,18 @@
     "tabRefunds": "Refunds",
     "c_free": "Free plans",
     "c_free_s": "Students subscribed to free plans, counted only while their free plan is active.",
-    "m_marginTrend": "Net profit margin over the period"
+    "m_marginTrend": "Net profit margin over the period",
+    "t_caption": "Bars: collected and expenses in each period. Line: net profit after expenses. All values in EGP.",
+    "axis_time": "Time",
+    "axis_date": "Date",
+    "m_open": "Tap to view the chart",
+    "m_hint": "Mouse wheel or pinch to zoom, drag to pan across time.",
+    "m_zoomIn": "Zoom in",
+    "m_zoomOut": "Zoom out",
+    "m_reset": "Reset",
+    "m_axisZero": "Zero-based axis",
+    "m_axisAuto": "Zoomed axis",
+    "m_range": "Visible range"
   },
   "refunds": {
     "title": "Refunds",

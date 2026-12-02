@@ -22,6 +22,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { DirectionProvider } from "@/i18n/direction-provider";
 
 import { SocketProvider } from "@/lib/socket";
+import DeployRefresher from '@/components/deploy-refresher';
 import ThemeSync from "@/components/shared/theme-sync";
 import ClientProviders from "@/components/providers/client-providers";
 
@@ -183,6 +184,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <ThemeSync />
+        <DeployRefresher />
         <I18nProvider>
           <DirectionProvider>
             <ClientProviders>

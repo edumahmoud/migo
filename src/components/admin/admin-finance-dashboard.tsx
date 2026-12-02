@@ -3,7 +3,7 @@
 // Finance dashboard v2: income statement, stat cards with averages, extras, trend chart and platform expenses.
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
@@ -21,7 +21,7 @@ import RefundsList from '@/components/shared/refunds-list';
 import type { UserProfile } from '@/lib/types';
 
 type Period = 'today' | '7d' | 'month' | 'last_month' | 'year' | 'all' | 'custom';
-type Group = 'day' | 'month' | 'year';
+type Group = 'hour' | 'day' | 'month' | 'year';
 type SubTab = 'overview' | 'expenses' | 'transactions' | 'refunds';
 
 interface Overview {
@@ -190,6 +190,21 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   };
 
   const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
+  const trendGroup = data?.period.group;
+  const isHourly = trendGroup === 'hour';
+  // Compact axis label: HH:00 for hourly buckets, DD/MM for days, MM/YYYY for months, YYYY for years.
+  const trendTick = useCallback((k: string): string => {
+    if (k.includes(' ')) return `${k.split(' ')[1]}:00`;
+    if (k.length === 10) { const [y, m, d] = k.split('-'); return `${d}/${m}`; }
+    if (k.length === 7) { const [y, m] = k.split('-'); return `${m}/${y}`; }
+    return k;
+  }, []);
+  // Full bucket label for the tooltip header (keeps the date for hourly buckets).
+  const trendFullLabel = useCallback((k: string): string => {
+    if (k.includes(' ')) { const [d, h] = k.split(' '); const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y} ${h}:00`; }
+    if (k.length === 10) { const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; }
+    return k;
+  }, []);
   // One point per money movement (purchase / refund / expense), x = actual event time.
   const marginTrend = useMemo(() => {
     const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -199,6 +214,89 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       return { key: fmt.format(d), full: fmtFull.format(d), margin: e.margin };
     });
   }, [data?.marginEvents]);
+  // Margin chart: zoom (wheel / pinch / buttons), pan (drag), reset, axis mode.
+  const [mZoom, setMZoom] = useState<[number, number] | null>(null);
+  const [mZero, setMZero] = useState(false);
+  const mWrapRef = useRef<HTMLDivElement | null>(null);
+  const mPtrs = useRef(new Map<number, number>());
+  const mGesture = useRef<null
+    | { mode: 'pan'; startX: number; s0: number; e0: number }
+    | { mode: 'pinch'; d0: number; s0: number; e0: number; frac: number }>(null);
+  const mView = useMemo(() => (mZoom ? marginTrend.slice(mZoom[0], mZoom[1] + 1) : marginTrend), [marginTrend, mZoom]);
+  const mRange = useMemo(() => {
+    const vals = mView.map((d) => d.margin).filter((v): v is number => v != null);
+    return vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : null;
+  }, [mView]);
+  const mZoomBy = useCallback((factor: number, frac = 0.5) => {
+    const n = marginTrend.length; if (n < 3) return;
+    const [s0, e0] = mZoom ?? [0, n - 1];
+    const len = e0 - s0 + 1;
+    const nl = Math.max(3, Math.min(n, Math.round(len * factor)));
+    if (nl === len) return;
+    const c = s0 + (len - 1) * frac;
+    const ns = Math.max(0, Math.min(n - nl, Math.round(c - (nl - 1) * frac)));
+    setMZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+  }, [marginTrend.length, mZoom]);
+  // Native non-passive wheel listener (React attaches wheel as passive).
+  useEffect(() => {
+    if (!marginOpen) return;
+    const el = mWrapRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const frac = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+      mZoomBy(e.deltaY < 0 ? 0.8 : 1.25, Math.max(0, Math.min(1, frac)));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [marginOpen, mZoomBy]);
+  const mOnPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    mPtrs.current.set(e.pointerId, e.clientX);
+    const [s0, e0] = mZoom ?? [0, marginTrend.length - 1];
+    if (mPtrs.current.size === 1) {
+      mGesture.current = { mode: 'pan', startX: e.clientX, s0, e0 };
+    } else if (mPtrs.current.size === 2) {
+      const xs = [...mPtrs.current.values()];
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mid = (xs[0] + xs[1]) / 2;
+      mGesture.current = { mode: 'pinch', d0: Math.abs(xs[0] - xs[1]) || 1, s0, e0, frac: rect.width > 0 ? Math.max(0, Math.min(1, (mid - rect.left) / rect.width)) : 0.5 };
+    }
+  };
+  const mOnPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!mPtrs.current.has(e.pointerId)) return;
+    mPtrs.current.set(e.pointerId, e.clientX);
+    const g = mGesture.current; if (!g) return;
+    const n = marginTrend.length;
+    if (g.mode === 'pan' && mPtrs.current.size === 1) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const len = g.e0 - g.s0 + 1;
+      const dIdx = Math.round(((e.clientX - g.startX) * (len - 1)) / (rect.width || 1));
+      if (dIdx !== 0) {
+        const nl = Math.min(n, len);
+        const ns = Math.max(0, Math.min(n - nl, g.s0 - dIdx));
+        setMZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+      }
+    } else if (g.mode === 'pinch' && mPtrs.current.size === 2) {
+      const xs = [...mPtrs.current.values()];
+      const d = Math.abs(xs[0] - xs[1]) || 1;
+      const len0 = g.e0 - g.s0 + 1;
+      const nl = Math.max(3, Math.min(n, Math.round(len0 * (g.d0 / d))));
+      const c = g.s0 + (len0 - 1) * g.frac;
+      const ns = Math.max(0, Math.min(n - nl, Math.round(c - (nl - 1) * g.frac)));
+      setMZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+    }
+  };
+  const mOnPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    mPtrs.current.delete(e.pointerId);
+    if (mPtrs.current.size === 0) { mGesture.current = null; return; }
+    if (mPtrs.current.size === 1) {
+      const [x] = [...mPtrs.current.values()];
+      const [s0, e0] = mZoom ?? [0, marginTrend.length - 1];
+      mGesture.current = { mode: 'pan', startX: x, s0, e0 };
+    }
+  };
   const subTabs: Array<{ id: SubTab; label: string }> = [
     { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
@@ -388,12 +486,12 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
           <div className="rounded-xl bg-sky-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-2xl sm:text-3xl font-bold tabular-nums break-words">{money(s.netProfit)}</div></div>
-            <button type="button" onClick={() => setMarginOpen(true)} title={t('financeDash.m_marginTrend')} className="flex items-center gap-3 rounded-lg px-2 py-1 text-start hover:bg-white/10 transition-colors cursor-pointer">
+            <button type="button" onClick={() => setMarginOpen(true)} title={t('financeDash.m_marginTrend')} aria-label={`${t('financeDash.s_margin')}: ${pct(s.marginPct)}. ${t('financeDash.m_open')}`} className="flex flex-1 sm:flex-initial items-center justify-end gap-3 self-stretch rounded-lg px-3 py-2 text-start hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 transition-colors cursor-pointer">
               <svg viewBox="0 0 72 72" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">
                 <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="8" />
                 <circle cx="36" cy="36" r="30" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, s.marginPct ?? 0)) / 100) * 188.5} 188.5`} />
               </svg>
-              <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-xl font-bold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
+              <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-xl font-bold tabular-nums" dir="ltr">{pct(s.marginPct)}</div><div className="text-[11px] font-normal text-white/70">{t('financeDash.m_open')}</div></div>
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -412,10 +510,16 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
 
         <Section title={t('financeDash.secTrend')} subtitle={t('financeDash.secTrendSub')}>
           <Card><CardContent className="p-3">
-            {trendData.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
-              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} /><Tooltip formatter={(v) => money(Number(v))} /><Legend />
-                <Bar dataKey="gross" name={t('financeDash.t_gross')} fill="#0ea5e9" /><Bar dataKey="platform" name={t('financeDash.t_platform')} fill="#14b8a6" /><Bar dataKey="expenses" name={t('financeDash.t_expenses')} fill="#f59e0b" />
-                <Line type="monotone" dataKey="netProfit" name={t('financeDash.t_profit')} stroke="#6366f1" strokeWidth={2} dot={false} /></ComposedChart></ResponsiveContainer></div>)}
+            {trendData.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (<>
+              <p className="mb-2 text-xs text-muted-foreground">{t('financeDash.t_caption')}</p>
+              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData} margin={{ top: 4, right: 12, bottom: 18, left: 8 }}><CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="key" fontSize={11} tickFormatter={trendTick} label={{ value: t(isHourly ? 'financeDash.axis_time' : 'financeDash.axis_date'), position: 'insideBottom', offset: -12, fontSize: 11 }} />
+                <YAxis fontSize={11} width={68} tickFormatter={(v) => mn(Number(v))} label={{ value: t('financeDash.currency'), angle: -90, position: 'insideLeft', offset: 4, fontSize: 11 }} />
+                <Tooltip formatter={(v) => money(Number(v))} labelFormatter={(k) => trendFullLabel(String(k))} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="gross" name={t('financeDash.t_gross')} fill="#0ea5e9" maxBarSize={28} />
+                <Bar dataKey="expenses" name={t('financeDash.t_expenses')} fill="#f59e0b" maxBarSize={28} />
+                <Line type="monotone" dataKey="netProfit" name={t('financeDash.t_profit')} stroke="#6366f1" strokeWidth={2} dot={false} /></ComposedChart></ResponsiveContainer></div></>)}
           </CardContent></Card>
         </Section>
 
@@ -515,9 +619,17 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           <DialogHeader>
             <DialogTitle>{t('financeDash.m_marginTrend')}</DialogTitle>
           </DialogHeader>
-          {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
-            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis fontSize={11} width={55} unit="%" domain={['auto', 'auto']} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
-          )}
+          {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (<>
+            <p className="mb-1 text-xs text-muted-foreground">{t('financeDash.m_hint')}</p>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+              <Button size="sm" variant="outline" onClick={() => mZoomBy(0.8)}>{t('financeDash.m_zoomIn')}</Button>
+              <Button size="sm" variant="outline" onClick={() => mZoomBy(1.25)}>{t('financeDash.m_zoomOut')}</Button>
+              <Button size="sm" variant="outline" onClick={() => setMZoom(null)} disabled={!mZoom}>{t('financeDash.m_reset')}</Button>
+              <Button size="sm" variant="outline" onClick={() => setMZero((z) => !z)}>{t(mZero ? 'financeDash.m_axisAuto' : 'financeDash.m_axisZero')}</Button>
+              {mRange && <span className="text-muted-foreground tabular-nums" dir="ltr">{t('financeDash.m_range')}: {mRange.min.toFixed(2)}% – {mRange.max.toFixed(2)}%</span>}
+            </div>
+            <div ref={mWrapRef} className="h-72 touch-none select-none" dir="ltr" onPointerDown={mOnPointerDown} onPointerMove={mOnPointerMove} onPointerUp={mOnPointerUp} onPointerCancel={mOnPointerUp}><ResponsiveContainer width="100%" height="100%"><ComposedChart data={mView}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis fontSize={11} width={55} unit="%" domain={mZero ? [0, 100] : ['auto', 'auto']} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls isAnimationActive={false} /></ComposedChart></ResponsiveContainer></div>
+          </>)}
         </DialogContent>
     </Dialog>
   );
