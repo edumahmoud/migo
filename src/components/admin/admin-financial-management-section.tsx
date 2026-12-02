@@ -21,7 +21,7 @@ import { useAppStore } from '@/stores/app-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import AdminFinancialSection from '@/components/admin/admin-financial-section';
+import AdminFinanceDashboard from '@/components/admin/admin-finance-dashboard';
 import AdminPayoutsSection from '@/components/admin/admin-payouts-section';
 import AdminTeachersSection from '@/components/admin/admin-teachers-section';
 import PaymentGatewaysSection from '@/components/admin/payment-gateways-section';
@@ -86,7 +86,7 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
 
       {/* Active tab content */}
       <div>
-        {activeTab === 'dashboard' && <AdminFinancialSection profile={profile} />}
+        {activeTab === 'dashboard' && <AdminFinanceDashboard profile={profile} />}
         {activeTab === 'breakdown' && <AdminFinancialBreakdownSection />}
         {activeTab === 'payouts' && <AdminPayoutsSection />}
         {activeTab === 'teachers' && <AdminTeachersSection />}

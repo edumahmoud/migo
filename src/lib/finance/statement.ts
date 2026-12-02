@@ -1,0 +1,188 @@
+/**
+ * Finance dashboard maths (pure functions, no I/O). All money is handled in integer piastres per order
+ * so the cards, the income statement and the check line add up exactly.
+ *
+ * Income statement for a period:
+ *   gross collected (what students paid, incl. any fee surcharge)
+ *   - gateway fees (per-order saved snapshot)
+ *   - refunds
+ *   = net received
+ *   - teachers' share
+ *   = platform gross income
+ *   - expenses (recurring ones counted once per occurrence inside the period)
+ *   = net profit
+ * Check: teachers + platform gross income + gateway fees + refunds = gross collected.
+ */
+
+export const toCents = (n: number | string | null | undefined): number => Math.round(Number(n ?? 0) * 100);
+export const fromCents = (c: number): number => Math.round(c) / 100;
+
+export type Group = 'day' | 'month' | 'year';
+
+export interface LedgerInput {
+  id: string;
+  order_id: string | null;
+  student_id: string | null;
+  subject_id: string | null;
+  teacher_id: string | null;
+  gateway_id: string | null;
+  status: string;
+  created_at: string;
+  gross_amount: number | string;
+  teacher_share: number | string;
+  platform_share: number | string;
+  gateway_fee: number | string;
+  gateway_fee_mode: string | null;
+}
+
+export interface OrderFeeInfo {
+  /** Gateway fee saved on the order (null = no gateway data). */
+  fee: number | null;
+  /** Course price without any fee surcharge (null = unknown). */
+  base: number | null;
+}
+
+export interface ExpenseInput {
+  id: string;
+  title: string;
+  category: string;
+  amount: number | string;
+  expense_date: string; // YYYY-MM-DD
+  recurrence: 'none' | 'monthly' | 'yearly';
+  recurrence_end: string | null;
+}
+
+export interface Occurrence { date: string; amountCents: number; category: string; expenseId: string; title: string }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Dates (YYYY-MM-DD) an expense falls on inside [from, to]. Monthly/yearly repeat on the same day (clamped to month end). */
+export function expenseOccurrences(e: ExpenseInput, from: string, to: string): Occurrence[] {
+  const amountCents = toCents(e.amount);
+  const out: Occurrence[] = [];
+  const push = (date: string) => { if (date >= from && date <= to) out.push({ date, amountCents, category: e.category, expenseId: e.id, title: e.title }); };
+  if (e.recurrence === 'none') { push(e.expense_date); return out; }
+  const [y0, m0, d0] = e.expense_date.split('-').map(Number);
+  const last = e.recurrence_end && e.recurrence_end < to ? e.recurrence_end : to;
+  const step = e.recurrence === 'monthly' ? 1 : 12;
+  for (let k = 0, guard = 0; guard < 1200; k += step, guard++) {
+    const total = (y0 * 12 + (m0 - 1)) + k;
+    const y = Math.floor(total / 12), m = (total % 12) + 1;
+    const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const date = `${y}-${pad(m)}-${pad(Math.min(d0, dim))}`;
+    if (date > last) break;
+    push(date);
+  }
+  return out;
+}
+
+export function groupKey(date: string, group: Group): string {
+  return group === 'day' ? date.slice(0, 10) : group === 'month' ? date.slice(0, 7) : date.slice(0, 4);
+}
+
+export interface StatementTotals {
+  grossC: number; feesC: number; refundsC: number; netReceivedC: number; teachersC: number;
+  platformGrossC: number; expensesC: number; netProfitC: number; courseRevenueC: number; platformSharePaidC: number;
+  paidCount: number; refundCount: number; pendingCount: number; failedCount: number;
+  uniqueStudents: number; coursesSold: number; renewals: number; newSubs: number;
+  noGatewayDataCount: number; noGatewayDataGrossC: number;
+  checkDiffC: number; checkOk: boolean; marginPct: number | null;
+}
+
+export interface PerRow {
+  row: LedgerInput; grossC: number; feeC: number; teacherC: number; platformC: number; baseC: number;
+  kind: 'paid' | 'refund' | 'pending' | 'failed'; renewal: boolean; noGatewayData: boolean; feeMode: 'on_top' | 'deducted' | 'none';
+}
+
+/** Classify one ledger row. platformC = the platform's own income, after taking out the gateway fee that the platform share still contains for on-top orders. */
+export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean): PerRow {
+  const grossC = toCents(row.gross_amount);
+  const teacherC = toCents(row.teacher_share);
+  const deducted = row.gateway_fee_mode === 'deducted';
+  let feeC = 0; let noGatewayData = false; let feeMode: PerRow['feeMode'] = 'none';
+  if (deducted) { feeC = toCents(row.gateway_fee); feeMode = 'deducted'; }
+  else if (info && info.fee !== null) { feeC = toCents(info.fee); feeMode = feeC > 0 ? 'on_top' : 'none'; }
+  else noGatewayData = true;
+  // on-top fees are inside platform_share (as "other fees"); deducted fees are already taken out of it.
+  const platformC = toCents(row.platform_share) - (feeMode === 'on_top' ? feeC : 0);
+  const baseC = info && info.base !== null ? toCents(info.base) : grossC - (feeMode === 'on_top' ? feeC : 0);
+  const s = row.status;
+  const kind: PerRow['kind'] = s === 'refunded' || s === 'reversed' ? 'refund' : s === 'pending' ? 'pending' : s === 'failed' ? 'failed' : 'paid';
+  return { row, grossC, feeC, teacherC, platformC, baseC, kind, renewal, noGatewayData, feeMode };
+}
+
+export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
+  let grossC = 0, feesC = 0, refundsC = 0, teachersC = 0, platformGrossC = 0, courseRevenueC = 0, platformSharePaidC = 0;
+  let paidCount = 0, refundCount = 0, pendingCount = 0, failedCount = 0, renewals = 0, newSubs = 0, noGatewayDataCount = 0, noGatewayDataGrossC = 0;
+  const students = new Set<string>(); const courses = new Set<string>();
+  for (const r of rows) {
+    if (r.kind === 'pending') { pendingCount++; continue; }
+    if (r.kind === 'failed') { failedCount++; continue; }
+    grossC += r.grossC;
+    if (r.kind === 'refund') { refundsC += r.grossC; refundCount++; continue; }
+    paidCount++;
+    feesC += r.feeC; teachersC += r.teacherC; platformGrossC += r.platformC; courseRevenueC += r.baseC;
+    platformSharePaidC += toCents(r.row.platform_share);
+    if (r.row.student_id) students.add(r.row.student_id);
+    if (r.row.subject_id) courses.add(r.row.subject_id);
+    if (r.renewal) renewals++; else newSubs++;
+    if (r.noGatewayData) { noGatewayDataCount++; noGatewayDataGrossC += r.grossC; }
+  }
+  const netReceivedC = grossC - feesC - refundsC;
+  const checkDiffC = grossC - (teachersC + platformGrossC + feesC + refundsC);
+  const netProfitC = platformGrossC - expensesC;
+  return {
+    grossC, feesC, refundsC, netReceivedC, teachersC, platformGrossC, expensesC, netProfitC, courseRevenueC, platformSharePaidC,
+    paidCount, refundCount, pendingCount, failedCount, uniqueStudents: students.size, coursesSold: courses.size, renewals, newSubs,
+    noGatewayDataCount, noGatewayDataGrossC, checkDiffC, checkOk: checkDiffC === 0,
+    marginPct: netReceivedC > 0 ? Math.round((netProfitC / netReceivedC) * 10000) / 100 : null,
+  };
+}
+
+/** Piastre amount safely divided by a count (0 when count is 0). */
+export const avgC = (totalC: number, n: number): number => (n > 0 ? Math.round(totalC / n) : 0);
+
+// ── period handling (Africa/Cairo calendar days) ──
+const CAIRO = 'Africa/Cairo';
+export function cairoToday(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
+}
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+
+export type PeriodKey = 'today' | '7d' | 'month' | 'last_month' | 'year' | 'all' | 'custom';
+export function resolvePeriod(key: PeriodKey, today: string, custom?: { from?: string; to?: string }, earliest?: string): { from: string; to: string } {
+  const [y, m] = today.split('-').map(Number);
+  switch (key) {
+    case 'today': return { from: today, to: today };
+    case '7d': return { from: addDays(today, -6), to: today };
+    case 'month': return { from: `${y}-${pad(m)}-01`, to: today };
+    case 'last_month': {
+      const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
+      return { from: `${py}-${pad(pm)}-01`, to: `${py}-${pad(pm)}-${pad(new Date(Date.UTC(py, pm, 0)).getUTCDate())}` };
+    }
+    case 'year': return { from: `${y}-01-01`, to: today };
+    case 'all': return { from: earliest && earliest < today ? earliest : today, to: today };
+    default: {
+      const from = custom?.from && /^\d{4}-\d{2}-\d{2}$/.test(custom.from) ? custom.from : addDays(today, -29);
+      const to = custom?.to && /^\d{4}-\d{2}-\d{2}$/.test(custom.to) ? custom.to : today;
+      return from <= to ? { from, to } : { from: to, to: from };
+    }
+  }
+}
+/** The period right before [from,to] with the same number of days. */
+export function previousPeriod(from: string, to: string): { from: string; to: string } {
+  const n = daysBetween(from, to) + 1;
+  return { from: addDays(from, -n), to: addDays(from, -1) };
+}
+/** Calendar day (Africa/Cairo) of an ISO timestamp. */
+export function cairoDay(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+export function defaultGroup(from: string, to: string): Group {
+  const n = daysBetween(from, to) + 1;
+  return n <= 62 ? 'day' : n <= 800 ? 'month' : 'year';
+}
+export const pctChange = (cur: number, prev: number): number | null => (prev === 0 ? null : Math.round(((cur - prev) / Math.abs(prev)) * 1000) / 10);

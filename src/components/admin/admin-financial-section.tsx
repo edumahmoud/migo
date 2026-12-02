@@ -189,9 +189,11 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 // ─── Component ───
 interface AdminFinancialSectionProps {
   profile: UserProfile;
+  /** Show only the transactions log (used by the finance dashboard v2, which has its own header and cards). */
+  transactionsOnly?: boolean;
 }
 
-export default function AdminFinancialSection({ profile: _profile }: AdminFinancialSectionProps) {
+export default function AdminFinancialSection({ profile: _profile, transactionsOnly = false }: AdminFinancialSectionProps) {
   const { t, direction, locale } = useTranslations();
   const { open: openReceipt, viewer: receiptViewer } = useReceiptViewer();
   const isRTL = direction === 'rtl';
@@ -625,6 +627,7 @@ export default function AdminFinancialSection({ profile: _profile }: AdminFinanc
 
   return (
     <div className="space-y-6" dir={direction}>
+      {!transactionsOnly && (<>
       {/* ─── Header ─── */}
       <div>
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
@@ -724,9 +727,11 @@ export default function AdminFinancialSection({ profile: _profile }: AdminFinanc
         </Card>
       )}
 
+      </>)}
+
       {/* v110: Tabbed layout — matches teacher dashboard */}
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
+      <Tabs defaultValue={transactionsOnly ? 'transactions' : 'overview'} className="space-y-6">
+        <TabsList className={transactionsOnly ? 'hidden' : 'grid w-full max-w-md grid-cols-2'}>
           <TabsTrigger value="overview">{t('adminFinancial.tabs.overview')}</TabsTrigger>
           <TabsTrigger value="transactions">{t('adminFinancial.tabs.transactions')}</TabsTrigger>
         </TabsList>

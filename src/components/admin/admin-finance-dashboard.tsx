@@ -1,0 +1,391 @@
+'use client';
+
+// Finance dashboard v2: income statement, stat cards with averages, extras, trend chart and platform expenses.
+// All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Banknote, Coins, GraduationCap, Landmark, Receipt, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus } from 'lucide-react';
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart, Cell } from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useTranslations } from '@/i18n/use-translations';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+import AdminFinancialSection from '@/components/admin/admin-financial-section';
+import type { UserProfile } from '@/lib/types';
+
+type Period = 'today' | '7d' | 'month' | 'last_month' | 'year' | 'all' | 'custom';
+type Group = 'day' | 'month' | 'year';
+type SubTab = 'overview' | 'expenses' | 'transactions';
+
+interface Overview {
+  period: { key: Period; from: string; to: string; prev: { from: string; to: string }; group: Group };
+  statement: {
+    grossCollected: number; gatewayFees: number; refunds: number; netReceived: number; teachersShare: number; platformGrossIncome: number;
+    expenses: number; netProfit: number; marginPct: number | null; check: { difference: number; ok: boolean }; noGatewayData: { orders: number; gross: number };
+  };
+  cards: {
+    courseRevenue: number; grossCollected: number; teachersShare: number; platformShare: number; gatewayFees: number;
+    registeredStudents: number; subscriptions: number; coursesSold: number; uniqueStudents: number;
+    avg: { perOrder: number; perSubscription: number; teacherPerSubscription: number; platformPerSubscription: number; feePerSubscription: number; spendPerStudent: number; subscriptionsPerStudent: number; revenuePerCourse: number };
+  };
+  extras: {
+    refunds: { count: number; amount: number }; pendingPayments: number; failedPayments: number; renewals: number; newSubscriptions: number; activeSubscriptionsNow: number;
+    byGateway: Array<{ name: string; count: number; gross: number; fees: number }>;
+    byFeeMode: Array<{ mode: string; count: number; gross: number; fees: number }>;
+    topTeachers: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
+    topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
+    payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
+  };
+  comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
+  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number }>;
+  expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
+}
+
+interface Expense { id: string; title: string; category: string; amount: number | string; expense_date: string; recurrence: 'none' | 'monthly' | 'yearly'; recurrence_end: string | null; note: string | null }
+
+const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
+const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
+const PIE = ['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#ec4899', '#22c55e', '#94a3b8'];
+
+function StatCard({ icon, title, value, avg, subtitle, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle: string; color: string }) {
+  return (
+    <div className={`rounded-xl shadow-md ${color} p-4 flex flex-col gap-2 min-w-0`}>
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/25">{icon}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium opacity-95 break-words">{title}</div>
+          <div className="text-xl font-bold leading-tight break-words">{value}</div>
+        </div>
+      </div>
+      {avg && <div className="text-xs font-semibold bg-white/20 rounded-md px-2 py-1 break-words">{avg}</div>}
+      <p className="text-xs opacity-90 leading-relaxed break-words">{subtitle}</p>
+    </div>
+  );
+}
+
+function Section({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="text-lg font-bold text-foreground break-words">{title}</h2>
+        <p className="text-sm text-muted-foreground break-words">{subtitle}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function MiniCard({ title, value, subtitle }: { title: string; value: string; subtitle: string }) {
+  return (
+    <Card className="min-w-0">
+      <CardContent className="p-4 space-y-1">
+        <div className="text-sm font-medium text-muted-foreground break-words">{title}</div>
+        <div className="text-lg font-bold text-foreground break-words">{value}</div>
+        <p className="text-xs text-muted-foreground leading-relaxed break-words">{subtitle}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+const emptyForm = { title: '', category: 'hosting', amount: '', expense_date: new Date().toISOString().slice(0, 10), recurrence: 'none', recurrence_end: '', note: '' };
+
+export default function AdminFinanceDashboard({ profile }: { profile: UserProfile }) {
+  const { t, direction, locale } = useTranslations();
+  const isRTL = direction === 'rtl';
+  const [tab, setTab] = useState<SubTab>('overview');
+  const [period, setPeriod] = useState<Period>('month');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [group, setGroup] = useState<'auto' | Group>('auto');
+  const [data, setData] = useState<Overview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [form, setForm] = useState(emptyForm);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [formMsg, setFormMsg] = useState('');
+
+  const loc = isRTL ? 'ar-EG' : 'en-US';
+  const money = useCallback((n: number) => `${(Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t('financeDash.currency')}`, [loc, t]);
+  const num = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { maximumFractionDigits: 2 }), [loc]);
+  const pct = (n: number | null) => (n === null ? t('financeDash.na') : `${n.toLocaleString(loc)}%`);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(false);
+    try {
+      const headers = await getCachedAuthHeaders();
+      const q = new URLSearchParams({ period });
+      if (period === 'custom') { if (from) q.set('from', from); if (to) q.set('to', to); }
+      if (group !== 'auto') q.set('group', group);
+      const [o, e] = await Promise.all([
+        fetch(`/api/admin/finance/overview?${q}`, { headers }).then((r) => r.json()),
+        fetch('/api/admin/finance/expenses', { headers }).then((r) => r.json()),
+      ]);
+      if (!o.success) throw new Error('overview');
+      setData(o as Overview);
+      setExpenses(e.success ? (e.data as Expense[]) : []);
+    } catch { setError(true); } finally { setLoading(false); }
+  }, [period, from, to, group]);
+
+  useEffect(() => { if (tab !== 'transactions') void load(); }, [load, tab]);
+
+  const saveExpense = async () => {
+    const amount = Number(form.amount);
+    if (!form.title.trim() || !(amount >= 0) || form.amount === '' || !form.expense_date) { setFormMsg(t('financeDash.e_invalid')); return; }
+    const headers = { ...(await getCachedAuthHeaders()), 'Content-Type': 'application/json' };
+    const body = JSON.stringify({
+      title: form.title.trim(), category: form.category, amount, expense_date: form.expense_date, recurrence: form.recurrence,
+      recurrence_end: form.recurrence !== 'none' && form.recurrence_end ? form.recurrence_end : null, note: form.note.trim() || null,
+    });
+    const res = await fetch(editId ? `/api/admin/finance/expenses/${editId}` : '/api/admin/finance/expenses', { method: editId ? 'PATCH' : 'POST', headers, body });
+    const j = await res.json().catch(() => ({ success: false }));
+    if (!j.success) { setFormMsg(j.error || t('financeDash.e_invalid')); return; }
+    setForm(emptyForm); setEditId(null); setShowForm(false); setFormMsg('');
+    await load();
+  };
+  const removeExpense = async (id: string) => {
+    if (!window.confirm(t('financeDash.e_confirmDelete'))) return;
+    const headers = await getCachedAuthHeaders();
+    await fetch(`/api/admin/finance/expenses/${id}`, { method: 'DELETE', headers });
+    await load();
+  };
+  const startEdit = (e: Expense) => {
+    setEditId(e.id); setShowForm(true); setFormMsg('');
+    setForm({ title: e.title, category: e.category, amount: String(e.amount), expense_date: e.expense_date, recurrence: e.recurrence, recurrence_end: e.recurrence_end ?? '', note: e.note ?? '' });
+  };
+
+  const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
+  const subTabs: Array<{ id: SubTab; label: string }> = [
+    { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') },
+  ];
+  const sel = 'h-9 rounded-md border border-input bg-background px-2 text-sm';
+
+  const periodBar = (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {PERIODS.map((p) => (
+          <Button key={p} size="sm" variant={period === p ? 'default' : 'outline'} onClick={() => setPeriod(p)}>{t(`financeDash.p_${p}`)}</Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        {period === 'custom' && (
+          <>
+            <div className="space-y-1"><Label className="text-xs">{t('financeDash.from')}</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-40" /></div>
+            <div className="space-y-1"><Label className="text-xs">{t('financeDash.to')}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-40" /></div>
+          </>
+        )}
+        <div className="space-y-1">
+          <Label className="text-xs">{t('financeDash.group')}</Label>
+          <select className={sel} value={group} onChange={(e) => setGroup(e.target.value as 'auto' | Group)}>
+            <option value="auto">—</option>
+            <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
+          </select>
+        </div>
+        {data && <span className="text-xs text-muted-foreground pb-2" dir="ltr">{data.period.from} → {data.period.to}</span>}
+      </div>
+    </div>
+  );
+
+  const header = (
+    <div>
+      <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
+      <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
+    </div>
+  );
+
+  const tabsBar = (
+    <div className="flex flex-wrap gap-2">
+      {subTabs.map((s) => (<Button key={s.id} variant={tab === s.id ? 'default' : 'outline'} size="sm" onClick={() => setTab(s.id)}>{s.label}</Button>))}
+    </div>
+  );
+
+  if (tab === 'transactions') {
+    return (<div className="space-y-6" dir={direction}>{header}{tabsBar}<AdminFinancialSection profile={profile} transactionsOnly /></div>);
+  }
+
+  const body = () => {
+    if (loading && !data) return <div className="text-sm text-muted-foreground py-10 text-center">{t('financeDash.loading')}</div>;
+    if (error || !data) return (<div className="py-10 text-center space-y-3"><p className="text-sm text-destructive">{t('financeDash.error')}</p><Button variant="outline" onClick={() => void load()}>{t('financeDash.retry')}</Button></div>);
+    const d = data; const s = d.statement; const c = d.cards; const x = d.extras;
+    const stmtRows: Array<{ label: string; value: number; strong?: boolean; negative?: boolean }> = [
+      { label: t('financeDash.s_gross'), value: s.grossCollected, strong: true },
+      { label: t('financeDash.s_fees'), value: s.gatewayFees, negative: true },
+      { label: t('financeDash.s_refunds'), value: s.refunds, negative: true },
+      { label: t('financeDash.s_net'), value: s.netReceived, strong: true },
+      { label: t('financeDash.s_teachers'), value: s.teachersShare, negative: true },
+      { label: t('financeDash.s_platformGross'), value: s.platformGrossIncome, strong: true },
+      { label: t('financeDash.s_expenses'), value: s.expenses, negative: true },
+      { label: t('financeDash.s_profit'), value: s.netProfit, strong: true },
+    ];
+    const cmp: Array<[keyof Overview['comparison'], string, boolean]> = [
+      ['revenue', t('financeDash.cmp_revenue'), true], ['platformShare', t('financeDash.cmp_platform'), true], ['netProfit', t('financeDash.cmp_profit'), true], ['subscriptions', t('financeDash.cmp_subs'), false],
+    ];
+    const modeLabel = (m: string) => t(`financeDash.mode_${m}`);
+    const cur = loading ? 'opacity-60' : '';
+
+    if (tab === 'expenses') {
+      return (
+        <div className={`space-y-6 ${cur}`}>
+          <Section title={t('financeDash.secExpensesSummary')} subtitle={t('financeDash.e_feeNote')}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <MiniCard title={t('financeDash.e_total')} value={money(d.expenses.total)} subtitle={`${d.period.from} → ${d.period.to}`} />
+              {d.expenses.byCategory.map((r) => (<MiniCard key={r.category} title={t(`financeDash.cat_${r.category}`)} value={money(r.amount)} subtitle={t('financeDash.e_byCategory')} />))}
+            </div>
+          </Section>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byCategory')}</CardTitle></CardHeader><CardContent>
+              {d.expenses.byCategory.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
+                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={d.expenses.byCategory.map((r) => ({ name: t(`financeDash.cat_${r.category}`), value: r.amount }))} dataKey="value" nameKey="name" outerRadius={90}>
+                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /><Legend /></PieChart></ResponsiveContainer></div>)}
+            </CardContent></Card>
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byGroup')}</CardTitle></CardHeader><CardContent>
+              {d.expenses.byGroup.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
+                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
+            </CardContent></Card>
+          </div>
+          <Section title={t('financeDash.e_list')} subtitle={t('financeDash.e_listSub')}>
+            <div className="flex">
+              <Button size="sm" onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); setFormMsg(''); }}><Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}</Button>
+            </div>
+            {showForm && (
+              <Card><CardHeader><CardTitle className="text-base">{editId ? t('financeDash.e_edit') : t('financeDash.e_add')}</CardTitle></CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    <div className="space-y-1"><Label>{t('financeDash.e_title')}</Label><Input maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+                    <div className="space-y-1"><Label>{t('financeDash.e_category')}</Label>
+                      <select className={`${sel} w-full`} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATS.map((k) => <option key={k} value={k}>{t(`financeDash.cat_${k}`)}</option>)}</select></div>
+                    <div className="space-y-1"><Label>{t('financeDash.e_amount')}</Label><Input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+                    <div className="space-y-1"><Label>{t('financeDash.e_date')}</Label><Input type="date" value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} /></div>
+                    <div className="space-y-1"><Label>{t('financeDash.e_recurrence')}</Label>
+                      <select className={`${sel} w-full`} value={form.recurrence} onChange={(e) => setForm({ ...form, recurrence: e.target.value })}>{['none', 'monthly', 'yearly'].map((k) => <option key={k} value={k}>{t(`financeDash.r_${k}`)}</option>)}</select></div>
+                    {form.recurrence !== 'none' && <div className="space-y-1"><Label>{t('financeDash.e_recEnd')}</Label><Input type="date" value={form.recurrence_end} onChange={(e) => setForm({ ...form, recurrence_end: e.target.value })} /></div>}
+                  </div>
+                  <div className="space-y-1"><Label>{t('financeDash.e_note')}</Label><Textarea maxLength={500} rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
+                  {formMsg && <p className="text-sm text-destructive break-words">{formMsg}</p>}
+                  <div className="flex gap-2"><Button size="sm" onClick={() => void saveExpense()}>{t('financeDash.e_save')}</Button><Button size="sm" variant="outline" onClick={() => { setShowForm(false); setEditId(null); }}>{t('financeDash.e_cancel')}</Button></div>
+                </CardContent></Card>
+            )}
+            {expenses.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.e_none')}</p> : (
+              <div className="space-y-2">
+                {expenses.map((e) => (
+                  <Card key={e.id}><CardContent className="p-3 flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 basis-56 space-y-1">
+                      <div className="font-semibold break-words">{e.title}</div>
+                      <div className="text-xs text-muted-foreground break-words">{t(`financeDash.cat_${e.category}`)} · <span dir="ltr">{e.expense_date}</span> · {t(`financeDash.r_${e.recurrence}`)}{e.recurrence_end ? ` → ${e.recurrence_end}` : ''}</div>
+                      {e.note && <div className="text-xs text-muted-foreground break-words">{e.note}</div>}
+                    </div>
+                    <div className="font-bold break-words">{money(Number(e.amount))}</div>
+                    <div className="flex gap-1">
+                      <Button size="icon" variant="ghost" aria-label={t('financeDash.e_edit_btn')} onClick={() => startEdit(e)}><Pencil className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={t('financeDash.e_delete')} onClick={() => void removeExpense(e.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </div>
+                  </CardContent></Card>
+                ))}
+              </div>
+            )}
+          </Section>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`space-y-8 ${cur}`}>
+        <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-5 w-5" />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
+            <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-5 w-5" />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-5 w-5" />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard color="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white" icon={<TrendingUp className="h-5 w-5" />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard color="bg-gradient-to-br from-amber-500 to-amber-600 text-white" icon={<Coins className="h-5 w-5" />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white" icon={<Users className="h-5 w-5" />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-gradient-to-br from-rose-400 to-rose-600 text-white" icon={<Receipt className="h-5 w-5" />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-gradient-to-br from-cyan-500 to-cyan-700 text-white" icon={<GraduationCap className="h-5 w-5" />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-gradient-to-br from-sky-600 to-teal-600 text-white" icon={<Users className="h-5 w-5" />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
+          </div>
+        </Section>
+
+        <Section title={t('financeDash.secStatement')} subtitle={t('financeDash.secStatementSub')}>
+          <Card><CardContent className="p-4 space-y-2">
+            {stmtRows.map((r) => (
+              <div key={r.label} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5 ${r.strong ? 'border-t font-bold' : 'text-muted-foreground'}`}>
+                <span className="break-words min-w-0 flex-1 basis-48">{r.label}</span>
+                <span className="break-words" dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+              </div>
+            ))}
+            <div className="flex flex-wrap justify-between gap-2 border-t pt-2 text-sm">
+              <span className="break-words">{t('financeDash.s_margin')}</span><span className="font-semibold" dir="ltr">{pct(s.marginPct)}</span>
+            </div>
+            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'}`}>
+              {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+              <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
+            </div>
+            {s.noGatewayData.orders > 0 && <p className="text-xs text-amber-700 dark:text-amber-300 break-words">{t('financeDash.noGateway')} {num(s.noGatewayData.orders)} ({money(s.noGatewayData.gross)})</p>}
+          </CardContent></Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} subtitle={t('financeDash.owedSub')} />
+            <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} subtitle={`${t('financeDash.p_all')} · ${t('financeDash.current')}: ${money(x.payouts.settledInPeriod)}`} />
+          </div>
+        </Section>
+
+        <Section title={t('financeDash.secExtras')} subtitle={t('financeDash.secExtrasSub')}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <MiniCard title={t('financeDash.x_refunds')} value={`${num(x.refunds.count)} · ${money(x.refunds.amount)}`} subtitle={t('financeDash.x_refunds_s')} />
+            <MiniCard title={t('financeDash.x_pending')} value={num(x.pendingPayments)} subtitle={t('financeDash.x_pending_s')} />
+            <MiniCard title={t('financeDash.x_failed')} value={num(x.failedPayments)} subtitle={t('financeDash.x_failed_s')} />
+            <MiniCard title={t('financeDash.x_active')} value={num(x.activeSubscriptionsNow)} subtitle={t('financeDash.x_active_s')} />
+            <MiniCard title={t('financeDash.x_new')} value={num(x.newSubscriptions)} subtitle={t('financeDash.x_new_s')} />
+            <MiniCard title={t('financeDash.x_renewals')} value={num(x.renewals)} subtitle={t('financeDash.x_renewals_s')} />
+          </div>
+        </Section>
+
+        <Section title={t('financeDash.secCompare')} subtitle={t('financeDash.secCompareSub')}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            {cmp.map(([k, label, isMoney]) => {
+              const v = d.comparison[k]; const f = (n: number) => (isMoney ? money(n) : num(n));
+              return <MiniCard key={k} title={label} value={f(v.current)} subtitle={`${t('financeDash.previous')}: ${f(v.previous)} · ${v.changePct === null ? t('financeDash.na') : `${v.changePct > 0 ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}`} />;
+            })}
+          </div>
+        </Section>
+
+        <Section title={t('financeDash.secTrend')} subtitle={t('financeDash.secTrendSub')}>
+          <Card><CardContent className="p-3">
+            {trendData.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
+              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} /><Tooltip formatter={(v) => money(Number(v))} /><Legend />
+                <Bar dataKey="gross" name={t('financeDash.t_gross')} fill="#0ea5e9" /><Bar dataKey="platform" name={t('financeDash.t_platform')} fill="#14b8a6" /><Bar dataKey="expenses" name={t('financeDash.t_expenses')} fill="#f59e0b" />
+                <Line type="monotone" dataKey="netProfit" name={t('financeDash.t_profit')} stroke="#6366f1" strokeWidth={2} dot={false} /></ComposedChart></ResponsiveContainer></div>)}
+          </CardContent></Card>
+        </Section>
+
+        <Section title={t('financeDash.secBreakdown')} subtitle={t('financeDash.secBreakdownSub')}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.byGateway')}</CardTitle></CardHeader><CardContent className="space-y-2">
+              {x.byGateway.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byGateway.map((g, i) => (
+                <div key={i} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0">{g.name || t('financeDash.na')} ({num(g.count)} {t('financeDash.orders')})</span><span className="break-words">{money(g.gross)} · {t('financeDash.fees')} {money(g.fees)}</span></div>))}
+            </CardContent></Card>
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.byMode')}</CardTitle></CardHeader><CardContent className="space-y-2">
+              {x.byFeeMode.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byFeeMode.map((g) => (
+                <div key={g.mode} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0">{modeLabel(g.mode)} ({num(g.count)} {t('financeDash.orders')})</span><span className="break-words">{money(g.gross)} · {t('financeDash.fees')} {money(g.fees)}</span></div>))}
+            </CardContent></Card>
+          </div>
+        </Section>
+
+        <Section title={t('financeDash.secTop')} subtitle={t('financeDash.secTopSub')}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {([['topTeachers', x.topTeachers], ['topCourses', x.topCourses]] as const).map(([k, rows]) => (
+              <Card key={k} className="min-w-0"><CardHeader><CardTitle className="text-base">{t(`financeDash.${k}`)}</CardTitle></CardHeader><CardContent className="space-y-2">
+                {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : rows.map((r, i) => (
+                  <div key={i} className="flex flex-wrap justify-between gap-x-3 text-sm"><span className="break-words min-w-0 flex-1 basis-40">{i + 1}. {r.name} ({num(r.count)})</span><span className="break-words">{money(r.revenue)}</span></div>))}
+              </CardContent></Card>
+            ))}
+          </div>
+        </Section>
+      </div>
+    );
+  };
+
+  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}</div>);
+}
