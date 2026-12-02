@@ -104,6 +104,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(true);
   const [formMsg, setFormMsg] = useState('');
+  const [stmtOpen, setStmtOpen] = useState(false);
 
   const loc = isRTL ? 'ar-EG' : 'en-US';
   const money = useCallback((n: number) => `${(Number(n) || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t('financeDash.currency')}`, [loc, t]);
@@ -293,7 +294,55 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     }
 
     return (
-      <div className={`space-y-8 ${cur}`}>
+      <div className={`flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start gap-6 ${cur}`}>
+        <aside className="order-first xl:order-last xl:sticky xl:top-4 space-y-3 min-w-0">
+          <button type="button" onClick={() => setStmtOpen(!stmtOpen)} aria-expanded={stmtOpen}
+            className="xl:hidden flex w-full items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 text-start font-semibold shadow-sm">
+            <span className="flex items-center gap-2 min-w-0"><Receipt className="h-4 w-4 shrink-0 text-sky-600" /><span className="break-words">{t('financeDash.secStatement')}</span></span>
+            <span className="text-xs text-muted-foreground shrink-0">{stmtOpen ? t('financeDash.hide') : t('financeDash.show')}</span>
+          </button>
+          <div className={`${stmtOpen ? 'block' : 'hidden'} xl:block space-y-3`}>
+            <div className="hidden xl:block"><h2 className="text-lg font-bold">{t('financeDash.secStatement')}</h2><p className="text-xs text-muted-foreground break-words">{t('financeDash.secStatementSub')}</p></div>
+          <Card className="shadow-md"><CardContent className="p-3 space-y-4">
+            <div className="divide-y rounded-xl border overflow-hidden">
+              {stmtRows.map((r) => (
+                <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
+                  <span className="min-w-0 flex-1 break-words text-sm">{r.label}</span>
+                  <span className="text-end shrink-0 max-w-[60%]">
+                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-400' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+                    <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{s.grossCollected > 0 ? `${((r.value / s.grossCollected) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2">
+              <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
+              <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted" dir="ltr">
+                {alloc.map((a) => (a.value > 0 ? <div key={a.key} style={{ width: `${(a.value / allocTotal) * 100}%`, backgroundColor: a.color }} title={`${a.label}: ${money(a.value)}`} /> : null))}
+              </div>
+              <div className="grid grid-cols-1 gap-y-1.5 text-sm">
+                {alloc.map((a) => (
+                  <div key={a.key} className="flex items-center gap-2 min-w-0">
+                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: a.color }} />
+                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
+                    <span className="tabular-nums shrink-0" dir="ltr">{allocTotal > 0 ? `${((Math.max(0, a.value) / allocTotal) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'}`}>
+              {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+              <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
+            </div>
+            {s.noGatewayData.orders > 0 && <p className="text-xs text-amber-700 dark:text-amber-300 break-words">{t('financeDash.noGateway')} {num(s.noGatewayData.orders)} ({money(s.noGatewayData.gross)})</p>}
+          </CardContent></Card>
+            <div className="grid grid-cols-1 gap-2">
+              <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} />
+              <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} />
+            </div>
+          </div>
+        </aside>
+        <div className="space-y-8 min-w-0">
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
           <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
@@ -315,46 +364,6 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <StatCard color="bg-gradient-to-br from-rose-400 to-rose-600 text-white" icon={<Receipt className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
             <StatCard color="bg-gradient-to-br from-cyan-500 to-cyan-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-gradient-to-br from-sky-600 to-teal-600 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
-          </div>
-        </Section>
-
-        <Section title={t('financeDash.secStatement')} subtitle={t('financeDash.secStatementSub')}>
-          <Card><CardContent className="p-3 sm:p-5 space-y-5">
-            <div className="divide-y rounded-xl border overflow-hidden">
-              {stmtRows.map((r) => (
-                <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
-                  <span className="min-w-0 flex-1 break-words text-sm sm:text-base">{r.label}</span>
-                  <span className="text-end shrink-0 max-w-[60%]">
-                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-400' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
-                    <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{s.grossCollected > 0 ? `${((r.value / s.grossCollected) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="space-y-2">
-              <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
-              <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted" dir="ltr">
-                {alloc.map((a) => (a.value > 0 ? <div key={a.key} style={{ width: `${(a.value / allocTotal) * 100}%`, backgroundColor: a.color }} title={`${a.label}: ${money(a.value)}`} /> : null))}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                {alloc.map((a) => (
-                  <div key={a.key} className="flex items-center gap-2 min-w-0">
-                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: a.color }} />
-                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
-                    <span className="tabular-nums shrink-0" dir="ltr">{allocTotal > 0 ? `${((Math.max(0, a.value) / allocTotal) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'}`}>
-              {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
-              <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
-            </div>
-            {s.noGatewayData.orders > 0 && <p className="text-xs text-amber-700 dark:text-amber-300 break-words">{t('financeDash.noGateway')} {num(s.noGatewayData.orders)} ({money(s.noGatewayData.gross)})</p>}
-          </CardContent></Card>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} />
-            <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} />
           </div>
         </Section>
 
@@ -410,6 +419,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             ))}
           </div>
         </Section>
+        </div>
       </div>
     );
   };

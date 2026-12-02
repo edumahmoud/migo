@@ -7217,6 +7217,8 @@
     "a_fees": "Gateway fees",
     "a_refunds": "Refunds",
     "a_expenses": "Platform expenses",
-    "a_profit": "Net profit"
+    "a_profit": "Net profit",
+    "show": "Show",
+    "hide": "Hide"
   }
 }
