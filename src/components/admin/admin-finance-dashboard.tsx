@@ -98,7 +98,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [exporting, setExporting] = useState(false);
-  const [group, setGroup] = useState<'auto' | Group>('auto');
+  const [compare, setCompare] = useState<'prev' | Group>('prev');
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -121,7 +121,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       const headers = await getCachedAuthHeaders();
       const q = new URLSearchParams({ period });
       if (period === 'custom') { if (from) q.set('from', from); if (to) q.set('to', to); }
-      if (group !== 'auto') q.set('group', group);
+      if (compare !== 'prev') q.set('compare', compare);
       const [o, e] = await Promise.all([
         fetch(`/api/admin/finance/overview?${q}`, { headers }).then((r) => r.json()),
         fetch('/api/admin/finance/expenses', { headers }).then((r) => r.json()),
@@ -130,7 +130,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       setData(o as Overview);
       setExpenses(e.success ? (e.data as Expense[]) : []);
     } catch { setError(true); } finally { setLoading(false); }
-  }, [period, from, to, group]);
+  }, [period, from, to, compare]);
 
   useEffect(() => { if (tab !== 'transactions') void load(); }, [load, tab]);
 
@@ -196,13 +196,6 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           <div className="space-y-1"><Label className="text-xs">{t('financeDash.to')}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-40" /></div>
         </>
       )}
-      <div className="space-y-1 min-w-[8rem] flex-1 sm:flex-none">
-        <Label className="text-xs">{t('financeDash.group')}</Label>
-        <select className={`${sel} w-full`} value={group} onChange={(e) => setGroup(e.target.value as 'auto' | Group)}>
-          <option value="auto">{t('financeDash.g_auto')}</option>
-          <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
-        </select>
-      </div>
       {data && <span className="text-xs text-muted-foreground pb-2 inline-flex gap-1" dir="ltr"><bdi>{data.period.from}</bdi><span>→</span><bdi>{data.period.to}</bdi></span>}
     </div>
   );
@@ -421,6 +414,13 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </Section>
 
         <Section title={t('financeDash.secCompare')} subtitle={`${t('financeDash.secCompareSub')} (${t('financeDash.inEgp')})`}>
+          <div className="space-y-1 max-w-xs">
+            <Label className="text-xs">{t('financeDash.group')}</Label>
+            <select className={`${sel} w-full`} value={compare} onChange={(e) => setCompare(e.target.value as 'prev' | Group)}>
+              <option value="prev">{t('financeDash.g_auto')}</option>
+              <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
+            </select>
+          </div>
           <Card><CardContent className="p-0">
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground">
               <span>{t('financeDash.colMetric')}</span><span className="text-end">{t('financeDash.current')}</span><span className="text-end">{t('financeDash.previous')}</span><span className="text-end">{t('financeDash.colChange')}</span>
