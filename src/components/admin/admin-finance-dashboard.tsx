@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Banknote, Coins, GraduationCap, Landmark, Receipt, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus } from 'lucide-react';
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Pie, PieChart, Cell } from 'recharts';
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,7 +48,6 @@ interface Expense { id: string; title: string; category: string; amount: number 
 
 const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
-const PIE = ['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#ec4899', '#22c55e', '#94a3b8'];
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
   return (
@@ -281,17 +280,6 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               {d.expenses.byCategory.map((r) => (<MiniCard key={r.category} title={t(`financeDash.cat_${r.category}`)} value={money(r.amount)} subtitle={t('financeDash.e_byCategory')} />))}
             </div>
           </Section>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byCategory')}</CardTitle></CardHeader><CardContent>
-              {d.expenses.byCategory.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
-                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={d.expenses.byCategory.map((r) => ({ name: t(`financeDash.cat_${r.category}`), value: r.amount }))} dataKey="value" nameKey="name" outerRadius={90}>
-                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /><Legend /></PieChart></ResponsiveContainer></div>)}
-            </CardContent></Card>
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byGroup')}</CardTitle></CardHeader><CardContent>
-              {d.expenses.byGroup.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
-                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
-            </CardContent></Card>
-          </div>
         </div>
       );
     }
