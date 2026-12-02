@@ -50,18 +50,15 @@ const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
 const PIE = ['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#ec4899', '#22c55e', '#94a3b8'];
 
-function StatCard({ icon, title, value, avg, subtitle, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle: string; color: string }) {
+function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
   return (
-    <div className={`rounded-xl shadow-md ${color} p-4 flex flex-col gap-2 min-w-0`}>
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/25">{icon}</div>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium opacity-95 break-words">{title}</div>
-          <div className="text-xl font-bold leading-tight break-words">{value}</div>
-        </div>
+    <div className={`rounded-2xl shadow-md ${color} p-4 flex flex-col gap-3 min-w-0`}>
+      <div className="flex items-center gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/25 ring-1 ring-white/40 shadow-inner">{icon}</div>
+        <div className="text-base font-semibold leading-snug break-words min-w-0 flex-1">{title}</div>
       </div>
-      {avg && <div className="text-xs font-semibold bg-white/20 rounded-md px-2 py-1 break-words">{avg}</div>}
-      <p className="text-xs opacity-90 leading-relaxed break-words">{subtitle}</p>
+      <div className="text-3xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
+      {avg && <div className="text-sm font-medium bg-white/20 rounded-lg px-2.5 py-1.5 break-words">{avg}</div>}
     </div>
   );
 }
@@ -78,13 +75,13 @@ function Section({ title, subtitle, children }: { title: string; subtitle: strin
   );
 }
 
-function MiniCard({ title, value, subtitle }: { title: string; value: string; subtitle: string }) {
+function MiniCard({ title, value, subtitle }: { title: string; value: string; subtitle?: string }) {
   return (
     <Card className="min-w-0">
       <CardContent className="p-4 space-y-1">
         <div className="text-sm font-medium text-muted-foreground break-words">{title}</div>
-        <div className="text-lg font-bold text-foreground break-words">{value}</div>
-        <p className="text-xs text-muted-foreground leading-relaxed break-words">{subtitle}</p>
+        <div className="text-xl font-bold text-foreground break-words tabular-nums">{value}</div>
+        {subtitle && <p className="text-xs text-muted-foreground leading-relaxed break-words">{subtitle}</p>}
       </CardContent>
     </Card>
   );
@@ -185,7 +182,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
           </select>
         </div>
-        {data && <span className="text-xs text-muted-foreground pb-2" dir="ltr">{data.period.from} → {data.period.to}</span>}
+        {data && <span className="text-xs text-muted-foreground pb-2 inline-flex gap-1" dir="ltr"><bdi>{data.period.from}</bdi><span>→</span><bdi>{data.period.to}</bdi></span>}
       </div>
     </div>
   );
@@ -232,7 +229,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <div className={`space-y-6 ${cur}`}>
           <Section title={t('financeDash.secExpensesSummary')} subtitle={t('financeDash.e_feeNote')}>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              <MiniCard title={t('financeDash.e_total')} value={money(d.expenses.total)} subtitle={`${d.period.from} → ${d.period.to}`} />
+              <MiniCard title={t('financeDash.e_total')} value={money(d.expenses.total)} subtitle={`${d.period.from}  /  ${d.period.to}`} />
               {d.expenses.byCategory.map((r) => (<MiniCard key={r.category} title={t(`financeDash.cat_${r.category}`)} value={money(r.amount)} subtitle={t('financeDash.e_byCategory')} />))}
             </div>
           </Section>
@@ -296,15 +293,15 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       <div className={`space-y-8 ${cur}`}>
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-5 w-5" />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
-            <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-5 w-5" />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
-            <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-5 w-5" />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
-            <StatCard color="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white" icon={<TrendingUp className="h-5 w-5" />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-gradient-to-br from-amber-500 to-amber-600 text-white" icon={<Coins className="h-5 w-5" />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
-            <StatCard color="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white" icon={<Users className="h-5 w-5" />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-gradient-to-br from-rose-400 to-rose-600 text-white" icon={<Receipt className="h-5 w-5" />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-gradient-to-br from-cyan-500 to-cyan-700 text-white" icon={<GraduationCap className="h-5 w-5" />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
-            <StatCard color="bg-gradient-to-br from-sky-600 to-teal-600 text-white" icon={<Users className="h-5 w-5" />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
+            <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
+            <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard color="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white" icon={<TrendingUp className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard color="bg-gradient-to-br from-amber-500 to-amber-600 text-white" icon={<Coins className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-gradient-to-br from-rose-400 to-rose-600 text-white" icon={<Receipt className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-gradient-to-br from-cyan-500 to-cyan-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-gradient-to-br from-sky-600 to-teal-600 text-white" icon={<Users className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
           </div>
         </Section>
 
@@ -326,19 +323,19 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             {s.noGatewayData.orders > 0 && <p className="text-xs text-amber-700 dark:text-amber-300 break-words">{t('financeDash.noGateway')} {num(s.noGatewayData.orders)} ({money(s.noGatewayData.gross)})</p>}
           </CardContent></Card>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} subtitle={t('financeDash.owedSub')} />
+            <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} />
             <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} subtitle={`${t('financeDash.p_all')} · ${t('financeDash.current')}: ${money(x.payouts.settledInPeriod)}`} />
           </div>
         </Section>
 
         <Section title={t('financeDash.secExtras')} subtitle={t('financeDash.secExtrasSub')}>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <MiniCard title={t('financeDash.x_refunds')} value={`${num(x.refunds.count)} · ${money(x.refunds.amount)}`} subtitle={t('financeDash.x_refunds_s')} />
-            <MiniCard title={t('financeDash.x_pending')} value={num(x.pendingPayments)} subtitle={t('financeDash.x_pending_s')} />
-            <MiniCard title={t('financeDash.x_failed')} value={num(x.failedPayments)} subtitle={t('financeDash.x_failed_s')} />
-            <MiniCard title={t('financeDash.x_active')} value={num(x.activeSubscriptionsNow)} subtitle={t('financeDash.x_active_s')} />
-            <MiniCard title={t('financeDash.x_new')} value={num(x.newSubscriptions)} subtitle={t('financeDash.x_new_s')} />
-            <MiniCard title={t('financeDash.x_renewals')} value={num(x.renewals)} subtitle={t('financeDash.x_renewals_s')} />
+            <MiniCard title={t('financeDash.x_refunds')} value={`${num(x.refunds.count)} · ${money(x.refunds.amount)}`} />
+            <MiniCard title={t('financeDash.x_pending')} value={num(x.pendingPayments)} />
+            <MiniCard title={t('financeDash.x_failed')} value={num(x.failedPayments)} />
+            <MiniCard title={t('financeDash.x_active')} value={num(x.activeSubscriptionsNow)} />
+            <MiniCard title={t('financeDash.x_new')} value={num(x.newSubscriptions)} />
+            <MiniCard title={t('financeDash.x_renewals')} value={num(x.renewals)} />
           </div>
         </Section>
 
