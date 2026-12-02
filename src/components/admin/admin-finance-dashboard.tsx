@@ -230,6 +230,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const cmp: Array<[keyof Overview['comparison'], string, boolean]> = [
       ['revenue', t('financeDash.cmp_revenue'), true], ['platformShare', t('financeDash.cmp_platform'), true], ['netProfit', t('financeDash.cmp_profit'), true], ['subscriptions', t('financeDash.cmp_subs'), false],
     ];
+    const alloc = [
+      { key: 'teachers', label: t('financeDash.a_teachers'), value: s.teachersShare, color: '#6366f1' },
+      { key: 'fees', label: t('financeDash.a_fees'), value: s.gatewayFees, color: '#f59e0b' },
+      { key: 'refunds', label: t('financeDash.a_refunds'), value: s.refunds, color: '#ef4444' },
+      { key: 'expenses', label: t('financeDash.a_expenses'), value: s.expenses, color: '#94a3b8' },
+      { key: 'profit', label: t('financeDash.a_profit'), value: Math.max(0, s.netProfit), color: '#14b8a6' },
+    ];
+    const allocTotal = alloc.reduce((sum, a) => sum + Math.max(0, a.value), 0);
     const modeLabel = (m: string) => t(`financeDash.mode_${m}`);
     const cur = loading ? 'opacity-60' : '';
 
@@ -287,9 +295,15 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     return (
       <div className={`space-y-8 ${cur}`}>
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
-          <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
-            <div className="rounded-lg bg-white/20 px-3 py-2 text-sm font-medium">{t('financeDash.s_margin')}: <span dir="ltr">{pct(s.marginPct)}</span></div>
+          <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
+            <div className="flex items-center gap-3">
+              <svg viewBox="0 0 72 72" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden="true">
+                <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="8" />
+                <circle cx="36" cy="36" r="30" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, s.marginPct ?? 0)) / 100) * 188.5} 188.5`} />
+              </svg>
+              <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-2xl font-extrabold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
+            </div>
           </div>
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
             <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
@@ -305,15 +319,32 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </Section>
 
         <Section title={t('financeDash.secStatement')} subtitle={t('financeDash.secStatementSub')}>
-          <Card><CardContent className="p-4 space-y-2">
-            {stmtRows.map((r) => (
-              <div key={r.label} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5 ${r.strong ? 'border-t font-bold' : 'text-muted-foreground'}`}>
-                <span className="break-words min-w-0 flex-1 basis-48">{r.label}</span>
-                <span className="break-words" dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+          <Card><CardContent className="p-3 sm:p-5 space-y-5">
+            <div className="divide-y rounded-xl border overflow-hidden">
+              {stmtRows.map((r) => (
+                <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
+                  <span className="min-w-0 flex-1 break-words text-sm sm:text-base">{r.label}</span>
+                  <span className="text-end shrink-0 max-w-[60%]">
+                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-400' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+                    <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{s.grossCollected > 0 ? `${((r.value / s.grossCollected) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2">
+              <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
+              <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted" dir="ltr">
+                {alloc.map((a) => (a.value > 0 ? <div key={a.key} style={{ width: `${(a.value / allocTotal) * 100}%`, backgroundColor: a.color }} title={`${a.label}: ${money(a.value)}`} /> : null))}
               </div>
-            ))}
-            <div className="flex flex-wrap justify-between gap-2 border-t pt-2 text-sm">
-              <span className="break-words">{t('financeDash.s_margin')}</span><span className="font-semibold" dir="ltr">{pct(s.marginPct)}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                {alloc.map((a) => (
+                  <div key={a.key} className="flex items-center gap-2 min-w-0">
+                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: a.color }} />
+                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
+                    <span className="tabular-nums shrink-0" dir="ltr">{allocTotal > 0 ? `${((Math.max(0, a.value) / allocTotal) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'}`}>
               {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
@@ -323,7 +354,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           </CardContent></Card>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} />
-            <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} subtitle={`${t('financeDash.p_all')} · ${t('financeDash.current')}: ${money(x.payouts.settledInPeriod)}`} />
+            <MiniCard title={t('financeDash.settled')} value={money(x.payouts.settledAllTime)} />
           </div>
         </Section>
 
