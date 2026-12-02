@@ -272,6 +272,10 @@ export async function POST(request: NextRequest) {
         insertPayload.subscription_total = splitResult.subscriptionTotal;
         insertPayload.tax_amount = splitResult.taxAmount;
         insertPayload.other_fees_amount = splitResult.otherFeesAmount;
+        insertPayload.gateway_fee = splitResult.gatewayFee;
+        insertPayload.gateway_fee_teacher = splitResult.gatewayFeeTeacher;
+        insertPayload.gateway_fee_platform = splitResult.gatewayFeePlatform;
+        insertPayload.gateway_fee_mode = splitResult.gatewayFeeMode;
         insertPayload.fees_breakdown = splitResult.feesBreakdown;
       }
 

@@ -27,6 +27,8 @@ const CreateSchema = z.object({
   value: z.number().min(0),
   fixed_value: z.number().min(0).optional(),
   sort_order: z.number().int().min(0).optional(),
+  charge_mode: z.enum(['on_top', 'deducted']).optional(),
+  teacher_share_percent: z.number().min(0).max(100).optional(),
 });
 
 export async function GET(request: NextRequest) {
@@ -82,6 +84,8 @@ export async function POST(request: NextRequest) {
       value: parsed.data.value,
       fixed_value: parsed.data.fixed_value ?? 0,
       sort_order: parsed.data.sort_order ?? 0,
+      charge_mode: parsed.data.charge_mode ?? 'on_top',
+      teacher_share_percent: parsed.data.teacher_share_percent ?? 0,
       is_active: true,
     })
     .select()

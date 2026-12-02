@@ -39,6 +39,8 @@ interface FeeCatalogRow {
   fee_kind: 'percentage' | 'flat';
   value: number;
   fixed_value?: number;
+  charge_mode?: 'on_top' | 'deducted';
+  teacher_share_percent?: number;
   is_active: boolean;
   sort_order: number;
   effective_from: string;
@@ -54,6 +56,8 @@ interface NewFeeForm {
   fee_kind: 'percentage' | 'flat';
   value: string;
   fixed_value: string;
+  charge_mode: 'on_top' | 'deducted';
+  teacher_share_percent: string;
   sort_order: string;
 }
 
@@ -65,6 +69,8 @@ const EMPTY_FORM: NewFeeForm = {
   fee_kind: 'percentage',
   value: '',
   fixed_value: '',
+  charge_mode: 'on_top',
+  teacher_share_percent: '0',
   sort_order: '0',
 };
 
@@ -124,6 +130,8 @@ export default function AdminFeeCatalogSection() {
           fee_kind: form.fee_kind,
           value: Number(form.value),
           fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
+          charge_mode: form.charge_mode,
+          teacher_share_percent: Math.min(Math.max(Number(form.teacher_share_percent) || 0, 0), 100),
           sort_order: Number(form.sort_order) || 0,
         }),
       });
@@ -159,6 +167,8 @@ export default function AdminFeeCatalogSection() {
           description: form.description.trim() || null,
           value: Number(form.value),
           fixed_value: form.fee_kind === 'percentage' ? Number(form.fixed_value) || 0 : 0,
+          charge_mode: form.charge_mode,
+          teacher_share_percent: Math.min(Math.max(Number(form.teacher_share_percent) || 0, 0), 100),
           sort_order: Number(form.sort_order) || 0,
         }),
       });
@@ -231,6 +241,8 @@ export default function AdminFeeCatalogSection() {
       fee_kind: fee.fee_kind,
       value: String(fee.value),
       fixed_value: fee.fixed_value ? String(fee.fixed_value) : '',
+      charge_mode: fee.charge_mode === 'deducted' ? 'deducted' : 'on_top',
+      teacher_share_percent: String(fee.teacher_share_percent ?? 0),
       sort_order: String(fee.sort_order),
     });
     setShowCreate(true);
@@ -377,6 +389,37 @@ export default function AdminFeeCatalogSection() {
                 </div>
               )}
 
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">طريقة تحصيل الرسوم</label>
+                <select
+                  value={form.charge_mode}
+                  onChange={(e) => setForm({ ...form, charge_mode: e.target.value === 'deducted' ? 'deducted' : 'on_top' })}
+                  disabled={submitting}
+                  className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+                >
+                  <option value="on_top">تُضاف فوق السعر ويدفعها الطالب</option>
+                  <option value="deducted">تُخصم من المبلغ المدفوع (الطالب يدفع السعر فقط)</option>
+                </select>
+              </div>
+
+              {form.charge_mode === 'deducted' && (
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">نسبة الرسوم التي يتحملها المعلم افتراضيًا (%)، والباقي على المنصة</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={form.teacher_share_percent}
+                    onChange={(e) => setForm({ ...form, teacher_share_percent: e.target.value })}
+                    placeholder="0"
+                    disabled={submitting}
+                    className="text-end"
+                  />
+                  <p className="text-[11px] text-muted-foreground">يمكن تغييرها لكل معلم من جدول المعلمين.</p>
+                </div>
+              )}
+
               {/* Sort order */}
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">{t('feeCatalog.sortOrder')}</label>
@@ -475,6 +518,9 @@ export default function AdminFeeCatalogSection() {
                         <span className="text-xs text-muted-foreground ms-1">
                           {fee.fee_kind === 'percentage' ? '%' : 'EGP'}
                         </span>
+                        {fee.charge_mode === 'deducted' && (
+                          <span className="block text-[11px] text-amber-600 ms-1">تُخصم من المدفوع (المعلم يتحمل {Number(fee.teacher_share_percent ?? 0)}%)</span>
+                        )}
                         {fee.fee_kind === 'percentage' && Number(fee.fixed_value) > 0 && (
                           <span className="text-xs text-muted-foreground ms-1">+ {Number(fee.fixed_value).toFixed(2)} EGP</span>
                         )}

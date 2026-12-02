@@ -556,6 +556,10 @@ export async function POST(request: NextRequest) {
                   insertPayload.subscription_total = splitResult.subscriptionTotal;
                   insertPayload.tax_amount = splitResult.taxAmount;
                   insertPayload.other_fees_amount = splitResult.otherFeesAmount;
+                  insertPayload.gateway_fee = splitResult.gatewayFee;
+                  insertPayload.gateway_fee_teacher = splitResult.gatewayFeeTeacher;
+                  insertPayload.gateway_fee_platform = splitResult.gatewayFeePlatform;
+                  insertPayload.gateway_fee_mode = splitResult.gatewayFeeMode;
                   insertPayload.fees_breakdown = splitResult.feesBreakdown;
                 }
                 await supabaseServer
@@ -1014,6 +1018,10 @@ export async function POST(request: NextRequest) {
               insertPayload.subscription_total = splitResult2.subscriptionTotal;
               insertPayload.tax_amount = splitResult2.taxAmount;
               insertPayload.other_fees_amount = splitResult2.otherFeesAmount;
+              insertPayload.gateway_fee = splitResult2.gatewayFee;
+              insertPayload.gateway_fee_teacher = splitResult2.gatewayFeeTeacher;
+              insertPayload.gateway_fee_platform = splitResult2.gatewayFeePlatform;
+              insertPayload.gateway_fee_mode = splitResult2.gatewayFeeMode;
               insertPayload.fees_breakdown = splitResult2.feesBreakdown;
             }
             const { error: ledgerErr } = await supabaseServer
@@ -1248,6 +1256,10 @@ async function activateOrder(
         insertPayload.subscription_total = splitResult3.subscriptionTotal;
         insertPayload.tax_amount = splitResult3.taxAmount;
         insertPayload.other_fees_amount = splitResult3.otherFeesAmount;
+        insertPayload.gateway_fee = splitResult3.gatewayFee;
+        insertPayload.gateway_fee_teacher = splitResult3.gatewayFeeTeacher;
+        insertPayload.gateway_fee_platform = splitResult3.gatewayFeePlatform;
+        insertPayload.gateway_fee_mode = splitResult3.gatewayFeeMode;
         insertPayload.fees_breakdown = splitResult3.feesBreakdown;
       }
       await supabaseServer

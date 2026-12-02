@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     .from('users')
     // v112: per-teacher commission column is `commission_rate` (NOT
     // `commission_percentage`). NULL = use the global platform default.
-    .select('id, name, email, phone, account_status, created_at, auto_payout_enabled, commission_rate, commission_fixed_amount', { count: 'exact' })
+    .select('id, name, email, phone, account_status, created_at, auto_payout_enabled, commission_rate, commission_fixed_amount, gateway_fee_teacher_share', { count: 'exact' })
     .eq('role', 'teacher')
     .order('created_at', { ascending: false })
     .range(from, to);
@@ -156,7 +156,7 @@ export async function GET(request: NextRequest) {
 
   // Build the response — 3 separate financial fields
   const data = (teachers ?? []).map((t) => {
-    const teacher = t as { id: string; name: string | null; email: string; phone: string | null; account_status: string; created_at: string; auto_payout_enabled: boolean | null; commission_rate: number | null; commission_fixed_amount: number | string | null };
+    const teacher = t as { id: string; name: string | null; email: string; phone: string | null; account_status: string; created_at: string; auto_payout_enabled: boolean | null; commission_rate: number | null; commission_fixed_amount: number | string | null; gateway_fee_teacher_share: number | string | null };
     return {
       id: teacher.id,
       name: teacher.name ?? '—',
@@ -167,6 +167,7 @@ export async function GET(request: NextRequest) {
       auto_payout_enabled: teacher.auto_payout_enabled ?? false,
       // v112: per-teacher platform commission rate (null = use global default).
       commission_rate: teacher.commission_rate ?? null,
+      gateway_fee_teacher_share: teacher.gateway_fee_teacher_share === null || teacher.gateway_fee_teacher_share === undefined ? null : Number(teacher.gateway_fee_teacher_share),
       commission_fixed_amount: teacher.commission_fixed_amount === null || teacher.commission_fixed_amount === undefined ? null : Number(teacher.commission_fixed_amount),
       subject_count: subjectCountMap.get(teacher.id) ?? 0,
       student_count: studentCountMap.get(teacher.id)?.size ?? 0,

@@ -36,12 +36,12 @@ import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
  * Response: { success, created_orders, skipped, message }
  */
 // fee_catalog changes rarely: keep it 30s per instance instead of one query per order.
-let feeCatalogCache: { at: number; rows: Array<{ id: string; code: string; name_ar: string; name_en: string; fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number }> } | null = null;
+let feeCatalogCache: { at: number; rows: Array<{ id: string; code: string; name_ar: string; name_en: string; fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number; charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number }> } | null = null;
 async function getActiveFeeCatalog() {
   if (feeCatalogCache && Date.now() - feeCatalogCache.at < 30_000) return feeCatalogCache.rows;
   const { data } = await supabaseServer
     .from('fee_catalog')
-    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order')
+    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order, charge_mode, teacher_share_percent')
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
   const rows = (data ?? []) as NonNullable<typeof feeCatalogCache>['rows'];
@@ -304,6 +304,7 @@ export async function POST(request: NextRequest) {
   const activeFees = { data: [...(await feesP)] as Array<{
       id: string; code: string; name_ar: string; name_en: string;
       fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number;
+      charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number;
     }> | null };
 
   if (!activeFees.data || activeFees.data.length === 0) {
@@ -537,11 +538,18 @@ export async function POST(request: NextRequest) {
       // v186: the platform commission is NOT added on top of the student's
       // price. It is taken from the teacher's share at ledger time
       // (base x users.commission_rate), so it is excluded here.
+      // v209: a fee with charge_mode 'deducted' is NOT added to the student's price: the student pays
+      // the exact price and the fee is taken out of it when the payment is split (see the SQL function).
+      // It is snapshotted in order_fees only, so it never shows up as an extra line for the student.
       const feeRows = feeRowsForAll
-        .filter((f) => f.code !== 'platform_commission')
+        .filter((f) => f.code !== 'platform_commission' && f.charge_mode !== 'deducted')
+        .map(f => ({ ...f }));
+      const deductedRows = feeRowsForAll
+        .filter((f) => f.code !== 'platform_commission' && f.charge_mode === 'deducted')
         .map(f => ({ ...f }));
 
       const breakdown = calculateFees(basePrice, feeRows);
+      const deductedBreakdown = calculateFees(basePrice, deductedRows);
 
       let { data: order, error: insertError } = await supabaseServer
         .from('orders')
@@ -605,8 +613,12 @@ export async function POST(request: NextRequest) {
       {
         const orderId = (order as { id: string }).id;
         // Snapshot each fee into order_fees (immutable)
-        if (breakdown.fees.length > 0) {
-          const orderFeesRows = breakdown.fees.map((f) => ({
+        const allSnapshots = [
+          ...breakdown.fees.map((f) => ({ f, mode: 'on_top' as const })),
+          ...deductedBreakdown.fees.map((f) => ({ f, mode: 'deducted' as const })),
+        ];
+        if (allSnapshots.length > 0) {
+          const orderFeesRows = allSnapshots.map(({ f, mode }) => ({
             order_id: orderId,
             fee_catalog_id: f.id,
             code: f.code,
@@ -618,6 +630,8 @@ export async function POST(request: NextRequest) {
             base_amount: f.base_amount,
             calculated_amount: f.calculated_amount,
             sort_order: f.sort_order,
+            charge_mode: mode,
+            teacher_share_percent: mode === 'deducted' ? Number((f as { teacher_share_percent?: number }).teacher_share_percent ?? 0) : 0,
           }));
           const { error: ofErr } = await supabaseServer
             .from('order_fees')

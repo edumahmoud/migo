@@ -22,6 +22,7 @@
  */
 
 import { TeacherFixedFeeCell } from '@/components/admin/teacher-fixed-fee-cell';
+import { TeacherGatewayShareCell } from '@/components/admin/teacher-gateway-share-cell';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -71,6 +72,8 @@ interface TeacherRow {
   commission_rate: number | null;
   // v207: fixed amount (EGP) deducted per payment on top of the percentage (null = global default).
   commission_fixed_amount?: number | null;
+  // v209: share (%) of the gateway fee this teacher bears when the fee is deducted (null = fee default).
+  gateway_fee_teacher_share?: number | null;
 }
 
 interface Pagination {
@@ -823,6 +826,7 @@ export default function AdminTeachersSection() {
                       <th className="p-3 text-center font-medium">{t('admin.students') || 'الطلاب'}</th>
                       <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colCommission')}</th>
                       <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colFixedFee')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colGwShare')}</th>
                       <th className="p-3 text-end font-medium text-emerald-600">{t('adminTeachers.colSettled')}</th>
                       <th className="p-3 text-end font-medium text-amber-600">{t('adminTeachers.colAvailable')}</th>
                       <th className="p-3 text-end font-medium">{t('adminTeachers.colTotal')}</th>
@@ -939,6 +943,14 @@ export default function AdminTeachersSection() {
                             teacherName={teacher.name}
                             value={teacher.commission_fixed_amount}
                             onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, commission_fixed_amount: v } : x))}
+                          />
+                        </td>
+                        <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                          <TeacherGatewayShareCell
+                            teacherId={teacher.id}
+                            teacherName={teacher.name}
+                            value={teacher.gateway_fee_teacher_share}
+                            onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, gateway_fee_teacher_share: v } : x))}
                           />
                         </td>
                         <td className="p-3 text-end font-mono text-xs text-emerald-600">
