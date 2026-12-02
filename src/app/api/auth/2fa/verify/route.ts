@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (!auth.success) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   const userId = auth.user.id;
   const rl = await checkRateLimitDistributed(request, { userId, maxRequests: 20, windowMs: 10 * 60_000, scope: '2fa-verify' });
-  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
 
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const code = typeof body.code === 'string' ? body.code.trim() : '';

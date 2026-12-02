@@ -360,6 +360,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     student_id: o.student_id,
     subject_id: o.subject_id,
     actions,
-    message: 'تم تفعيل الطلب بالكامل — الطالب هيتقدر يشوف المقرر في قائمته بعد ما يعمل refresh',
+    message: 'تم تفعيل الطلب بالكامل. سيظهر المقرر في قائمة الطالب بعد تحديث الصفحة',
   });
 }

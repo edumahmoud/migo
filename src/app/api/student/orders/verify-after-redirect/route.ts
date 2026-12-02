@@ -623,7 +623,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
           success: false,
           pending: true,
-          error: 'المعاملة لسه قيد المعالجة — حاول تاني بعد 30 ثانية',
+          error: 'المعاملة ما زالت قيد المعالجة. حاول مرة أخرى بعد 30 ثانية',
         });
       }
     }

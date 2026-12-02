@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   if (!auth.success) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   const userId = auth.user.id;
   const rl = await checkRateLimitDistributed(request, { userId, maxRequests: 6, windowMs: 60 * 60_000, scope: '2fa-send' });
-  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
   if (!isBotConfigured()) return NextResponse.json({ success: false, error: 'بوت تليجرام غير متاح حاليا' }, { status: 503 });
 
   const { data: chat } = await supabaseServer.from('otp_codes').select('telegram_chat_id, phone')

@@ -85,7 +85,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الكود', 'Could not send the code', locale)); return; }
       setWait(45);
     } catch {
-      toast.error(txt('مفيش اتصال بالنت', 'No internet connection', locale));
+      toast.error(txt('لا يوجد اتصال بالإنترنت', 'No internet connection', locale));
     }
   }, [locale]);
 
@@ -374,7 +374,7 @@ export function AdminMfaSettings() {
       if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الكود', 'Could not send the code', locale)); return; }
       setTgStep(true); setCode('');
     } catch {
-      toast.error(txt('مفيش اتصال بالنت', 'No internet connection', locale));
+      toast.error(txt('لا يوجد اتصال بالإنترنت', 'No internet connection', locale));
     } finally { setBusy(false); }
   };
 

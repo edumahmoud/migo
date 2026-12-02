@@ -90,7 +90,7 @@ export async function bioLogin(
   const r = await call((b, id) => b.unlock(id));
   if (!r.ok || !r.secret) {
     if (r.error === 'cancel') return { ok: false, error: null };
-    if (r.error === 'invalidated') return { ok: false, error: tr('البصمة اتغيرت. سجّل دخول بالباسورد وفعّل البصمة من جديد', 'Your fingerprints changed. Sign in with your password and enable fingerprint again') };
+    if (r.error === 'invalidated') return { ok: false, error: tr('تغيّرت البصمة. سجّل الدخول بكلمة المرور وفعّل البصمة من جديد', 'Your fingerprints changed. Sign in with your password and enable fingerprint again') };
     return { ok: false, error: tr('فشل التحقق بالبصمة', 'Fingerprint check failed') };
   }
   const res = await fetch('/api/auth/bio/login', {

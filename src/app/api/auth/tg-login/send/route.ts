@@ -11,9 +11,9 @@ import { isBotConfigured, sendOtpViaBot } from '@/lib/telegram-bot';
  * The answer is always the same ("sent if possible") so it cannot be used to find out which emails exist.
  */
 export async function POST(request: NextRequest) {
-  const generic = NextResponse.json({ success: true, message: 'لو حسابك مربوط بتليجرام هيوصلك كود على البوت' });
+  const generic = NextResponse.json({ success: true, message: 'إذا كان حسابك مربوطًا بتليجرام فسيصلك رمز على البوت' });
   const ip = await checkRateLimitDistributed(request, { maxRequests: 10, windowMs: 10 * 60_000, scope: 'tg-login-send-ip' });
-  if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
+  if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const identifier = body.identifier ?? body.email;
   if (!isBotConfigured()) return generic;

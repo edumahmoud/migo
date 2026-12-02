@@ -1888,8 +1888,8 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                     { key: 'results', icon: <EyeIcon className="h-4 w-4" />, label: t('quiz.showResults'), desc: t('quiz.showResultsDesc'), checked: quizShowResults, set: setQuizShowResults },
                     { key: 'review', icon: <Eye className="h-4 w-4" />, label: t('quiz.showReview'), desc: t('quiz.showReviewDesc'), checked: quizShowReview, set: setQuizShowReview },
                     { key: 'retake', icon: <RotateCcw className="h-4 w-4" />, label: t('quiz.allowRetake'), desc: t('quiz.allowRetakeDesc'), checked: quizAllowRetake, set: setQuizAllowRetake },
-                    { key: 'face', icon: <span className="text-sm">🙂</span>, label: tr('التحقق بالكاميرا (الوجه)', 'Camera check (face)'), desc: tr('الطالب لازم يتحقق بوشه قبل فتح الاختبار وعند التسليم. بدون تحقق مفيش دخول، ومفيش استثناء.', 'Students must verify their face before opening the quiz and when submitting. No check, no entry, no exceptions.'), checked: quizRequireFace, set: setQuizRequireFace },
-                    { key: 'bio', icon: <span className="text-sm">🔐</span>, label: tr('التأكيد بالبصمة', 'Fingerprint confirmation'), desc: tr('الطالب على التطبيق يأكّد ببصمته عند البدء وعند التسليم. لو مفيش بصمة بيتسجل غير مؤكد ومبيتمنعش.', 'Students on the app confirm with their fingerprint at start and submit. Without a fingerprint it is recorded as unconfirmed and not blocked.'), checked: quizRequireBio, set: setQuizRequireBio },
+                    { key: 'face', icon: <span className="text-sm">🙂</span>, label: tr('التحقق بالكاميرا (الوجه)', 'Camera check (face)'), desc: tr('يجب أن يتحقق الطالب من وجهه قبل فتح الاختبار وعند التسليم. بدون التحقق لا يمكن الدخول، ولا استثناء.', 'Students must verify their face before opening the quiz and when submitting. No check, no entry, no exceptions.'), checked: quizRequireFace, set: setQuizRequireFace },
+                    { key: 'bio', icon: <span className="text-sm">🔐</span>, label: tr('التأكيد بالبصمة', 'Fingerprint confirmation'), desc: tr('يؤكّد الطالب على التطبيق ببصمته عند البدء وعند التسليم. إذا لم توجد بصمة يُسجَّل الدخول كغير مؤكَّد ولا يُمنع.', 'Students on the app confirm with their fingerprint at start and submit. Without a fingerprint it is recorded as unconfirmed and not blocked.'), checked: quizRequireBio, set: setQuizRequireBio },
                     { key: 'shuffle', icon: <Shuffle className="h-4 w-4" />, label: t('quiz.shuffleQuestions'), desc: t('quiz.shuffleOptions'), checked: quizShuffleQuestions, set: setQuizShuffleQuestions },
                   ] as Array<{ key: string; icon: ReactNode; label: string; desc: string; checked: boolean; set: (v: boolean) => void }>).map((row) => (
                     <div key={row.key} className="flex items-start gap-3 rounded-lg border p-3" dir={direction}>
@@ -1928,7 +1928,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {quizQuestionsPerPage && parseInt(quizQuestionsPerPage, 10) > 1 && quizQuestions.length > 5 && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {direction === 'rtl'
-                        ? `${Math.ceil(quizQuestions.length / parseInt(quizQuestionsPerPage, 10))} صفحات. الإجابات بتتصحح عند التسليم.`
+                        ? `${Math.ceil(quizQuestions.length / parseInt(quizQuestionsPerPage, 10))} صفحات. تُصحَّح الإجابات عند التسليم.`
                         : `${Math.ceil(quizQuestions.length / parseInt(quizQuestionsPerPage, 10))} pages. Answers are graded on submit.`}
                     </p>
                   )}

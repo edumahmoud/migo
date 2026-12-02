@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
         // Also a real system notification, so the person knows even with the app closed. Tapping it opens the app, which shows the update dialog.
         if (r.fcm_token) {
-          const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'فيه تحديث جديد لازم تنزّله. افتح التطبيق وحدّث دلوقتي.', type: 'admin_update' });
+          const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'يوجد تحديث جديد. افتح التطبيق وحدّثه الآن.', type: 'admin_update' });
           if (res === 'ok') pushed++;
           else if (res === 'invalid') await supabaseServer.from('app_devices').update({ fcm_token: null }).eq('device_id', r.device_id);
         }

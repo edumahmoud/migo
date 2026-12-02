@@ -67,7 +67,7 @@ export default function AppDeviceGate() {
       <div dir="rtl" className="fixed inset-0 z-[99999] flex items-center justify-center bg-background p-6 text-center">
         <div className="max-w-sm space-y-3">
           <h1 className="text-xl font-bold text-destructive">هذا الجهاز محظور</h1>
-          <p className="text-sm text-muted-foreground">تم حظر هذا الجهاز من استخدام التطبيق. لو شايف إن ده خطأ تواصل مع الإدارة.</p>
+          <p className="text-sm text-muted-foreground">تم حظر هذا الجهاز من استخدام التطبيق. إذا كنت ترى أن هذا خطأ، فتواصل مع الإدارة.</p>
         </div>
       </div>
     );

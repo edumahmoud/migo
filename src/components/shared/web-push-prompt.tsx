@@ -69,7 +69,7 @@ export default function WebPushPrompt() {
         <div className="space-y-2">
           <p className="text-sm font-medium">{ar ? 'فعّل إشعارات المتصفح' : 'Turn on browser notifications'}</p>
           <p className="text-xs text-muted-foreground">
-            {ar ? 'استقبل الإشعارات حتى لو الموقع مش مفتوح.' : 'Get notifications even when the site is not open.'}
+            {ar ? 'استقبل الإشعارات حتى لو لم يكن الموقع مفتوحًا.' : 'Get notifications even when the site is not open.'}
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={enable}>{ar ? 'تفعيل' : 'Enable'}</Button>

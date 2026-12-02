@@ -12,7 +12,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 export async function POST(request: NextRequest) {
   const bad = NextResponse.json({ success: false, error: 'الكود غير صحيح أو انتهت صلاحيته' }, { status: 401 });
   const ip = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'tg-login-verify-ip' });
-  if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
+  if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const code = typeof body.code === 'string' ? body.code.trim() : '';
   if (!/^\d{6}$/.test(code)) return bad;
