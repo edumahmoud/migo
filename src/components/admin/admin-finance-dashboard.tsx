@@ -56,7 +56,7 @@ function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; t
         <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-white/25 ring-1 ring-white/40 shadow-inner">{icon}</div>
         <div className="text-sm sm:text-base font-semibold leading-snug break-words min-w-0 flex-1">{title}</div>
       </div>
-      <div className="text-xl sm:text-3xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
+      <div className="text-xl sm:text-2xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
       {avg && <div className="text-xs sm:text-sm font-medium bg-white/20 rounded-lg px-2 py-1.5 break-words">{avg}</div>}
     </div>
   );
@@ -354,7 +354,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               <div className="min-w-0"><div className="text-sm font-medium">{t('financeDash.s_margin')}</div><div className="text-2xl font-extrabold tabular-nums" dir="ltr">{pct(s.marginPct)}</div></div>
             </div>
           </div>
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
             <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
             <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
@@ -368,7 +368,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </Section>
 
         <Section title={t('financeDash.secExtras')} subtitle={t('financeDash.secExtrasSub')}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <MiniCard title={t('financeDash.x_refunds')} value={`${num(x.refunds.count)} · ${money(x.refunds.amount)}`} />
             <MiniCard title={t('financeDash.x_pending')} value={num(x.pendingPayments)} />
             <MiniCard title={t('financeDash.x_failed')} value={num(x.failedPayments)} />
@@ -379,7 +379,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </Section>
 
         <Section title={t('financeDash.secCompare')} subtitle={t('financeDash.secCompareSub')}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {cmp.map(([k, label, isMoney]) => {
               const v = d.comparison[k]; const f = (n: number) => (isMoney ? money(n) : num(n));
               return <MiniCard key={k} title={label} value={f(v.current)} subtitle={`${t('financeDash.previous')}: ${f(v.previous)} · ${v.changePct === null ? t('financeDash.na') : `${v.changePct > 0 ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}`} />;
