@@ -25,6 +25,8 @@ const PatchSchema = z.object({
   value: z.number().min(0).optional(),
   fixed_value: z.number().min(0).optional(),
   sort_order: z.number().int().min(0).optional(),
+  charge_mode: z.enum(['on_top', 'deducted']).optional(),
+  teacher_share_percent: z.number().min(0).max(100).optional(),
 });
 
 export async function PATCH(request: NextRequest, ctx: RouteContext) {
@@ -72,6 +74,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   if (parsed.data.value !== undefined) update.value = parsed.data.value;
   if (parsed.data.fixed_value !== undefined) update.fixed_value = parsed.data.fixed_value;
   if (parsed.data.sort_order !== undefined) update.sort_order = parsed.data.sort_order;
+  if (parsed.data.charge_mode !== undefined) update.charge_mode = parsed.data.charge_mode;
+  if (parsed.data.teacher_share_percent !== undefined) update.teacher_share_percent = parsed.data.teacher_share_percent;
 
   const { data, error } = await supabaseServer
     .from('fee_catalog')

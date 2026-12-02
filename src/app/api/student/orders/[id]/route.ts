@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       'id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, provider, status, created_at, paid_at, activated_at, fees_breakdown, ' +
         'subject:subjects!inner(id, name, level, sub_level, teacher_id), ' +
         'payments(id, provider_payment_id, amount, currency, status, created_at, confirmed_by), ' +
-        'order_fees(id, code, name_ar, name_en, fee_kind, value, base_amount, calculated_amount, sort_order)'
+        'order_fees(id, code, name_ar, name_en, fee_kind, value, base_amount, calculated_amount, sort_order, charge_mode)'
     )
     .eq('id', id)
     .single();
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   // reconstruct it from order_fees rows (the snapshot table from v88).
   const orderData = order as unknown as Record<string, unknown>;
   const existingBreakdown = orderData.fees_breakdown as Array<Record<string, unknown>> | null;
-  const orderFees = orderData.order_fees as Array<Record<string, unknown>> | null;
+  const orderFees = (orderData.order_fees as Array<Record<string, unknown>> | null)?.filter((f) => f.charge_mode !== 'deducted') ?? null;
   if ((!existingBreakdown || existingBreakdown.length === 0) && orderFees && orderFees.length > 0) {
     orderData.fees_breakdown = orderFees.map((f) => ({
       code: f.code,

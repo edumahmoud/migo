@@ -35,6 +35,7 @@
  */
 
 import { supabaseServer } from '@/lib/supabase-server';
+import { splitWithGatewayFee } from '@/lib/payment/gateway-fee-split';
 
 export interface CommissionResolution {
   /** Effective commission percentage (0-100). */
@@ -167,6 +168,11 @@ export type SharesResult =
       subscriptionTotal: number;
       taxAmount: number;
       otherFeesAmount: number;
+      /** v209: gateway fee deducted from the paid price (0 when the fee is charged on top). */
+      gatewayFee: number;
+      gatewayFeeTeacher: number;
+      gatewayFeePlatform: number;
+      gatewayFeeMode: 'deducted' | null;
       feesBreakdown: Array<{
         code: string;
         name_ar: string;
@@ -240,7 +246,7 @@ export async function calculateSharesFromOrderFees(
   // Fetch the order_fees snapshot
   const { data: feeRows, error } = await supabaseServer
     .from('order_fees')
-    .select('code, name_ar, name_en, fee_kind, value, base_amount, calculated_amount, sort_order')
+    .select('code, name_ar, name_en, fee_kind, value, base_amount, calculated_amount, sort_order, charge_mode, teacher_share_percent')
     .eq('order_id', orderId)
     .order('sort_order', { ascending: true });
 
@@ -257,6 +263,8 @@ export async function calculateSharesFromOrderFees(
     base_amount: number;
     calculated_amount: number;
     sort_order: number;
+    charge_mode?: string | null;
+    teacher_share_percent?: number | string | null;
   }>;
 
   // ── Case 1: v88+ order (order_fees snapshot and/or base_amount) ──
@@ -269,7 +277,7 @@ export async function calculateSharesFromOrderFees(
     let hasCommissionRow = false;
     let taxAmount = 0;
     let otherFeesAmount = 0;
-    const feesBreakdown = rows.map((r) => ({
+    const feesBreakdown = rows.filter((r) => r.charge_mode !== 'deducted').map((r) => ({
       code: r.code,
       name_ar: r.name_ar,
       name_en: r.name_en,
@@ -279,9 +287,14 @@ export async function calculateSharesFromOrderFees(
       calculated_amount: Number(r.calculated_amount),
     }));
 
+    let gatewayFeeTotal = 0;
+    let gatewayShareDefault = 0;
     for (const r of rows) {
       const amount = Number(r.calculated_amount);
-      if (r.code === 'platform_commission') {
+      if (r.charge_mode === 'deducted') {
+        gatewayFeeTotal += amount;
+        gatewayShareDefault = Number(r.teacher_share_percent ?? 0) || 0;
+      } else if (r.code === 'platform_commission') {
         hasCommissionRow = true;
         platformCommissionAmt += amount;
       } else if (r.code.startsWith('tax')) {
@@ -295,6 +308,59 @@ export async function calculateSharesFromOrderFees(
     const subscriptionTotal = baseAmount !== null && baseAmount !== undefined
       ? Number(baseAmount)
       : Number(grossAmount);
+    // v209: the gateway fee is deducted from the paid price (the student paid the exact price).
+    // Mirrors the SQL function: the teacher bears a share of the fee, the commission is taken on
+    // the price minus the teacher's part, and the platform absorbs the rest of the fee.
+    if (gatewayFeeTotal > 0 && !hasCommissionRow) {
+      let teacherId: string | null = null;
+      try {
+        const { data: ord } = await supabaseServer
+          .from('orders').select('subject_id').eq('id', orderId).maybeSingle();
+        const subjectId = (ord as { subject_id: string } | null)?.subject_id;
+        if (subjectId) {
+          const { data: subj } = await supabaseServer
+            .from('subjects').select('teacher_id').eq('id', subjectId).maybeSingle();
+          teacherId = (subj as { teacher_id: string | null } | null)?.teacher_id ?? null;
+        }
+      } catch (err) {
+        console.warn('[commission] teacher lookup failed for gateway fee split', {
+          orderId, error: err instanceof Error ? err.message : String(err),
+        });
+      }
+      const fixed = await getEffectiveFixedAmount(teacherId);
+      let share = gatewayShareDefault;
+      if (teacherId) {
+        const { data: t } = await supabaseServer
+          .from('users').select('gateway_fee_teacher_share').eq('id', teacherId).maybeSingle();
+        const v = (t as { gateway_fee_teacher_share: number | string | null } | null)?.gateway_fee_teacher_share;
+        if (v !== null && v !== undefined) share = Number(v) || 0;
+      }
+      const sp = splitWithGatewayFee({
+        price: subscriptionTotal,
+        ratePct: commissionRate,
+        fixed,
+        fee: gatewayFeeTotal,
+        teacherSharePct: share,
+      });
+      const tax2 = Math.round(taxAmount * 100) / 100;
+      const other2 = Math.round(otherFeesAmount * 100) / 100;
+      return {
+        kind: 'v88',
+        platformShare: Math.round((sp.platformShare + tax2 + other2) * 100) / 100,
+        teacherShare: sp.teacherShare,
+        netAmount: sp.teacherShare,
+        grossAmount: Number(grossAmount),
+        subscriptionTotal,
+        taxAmount: tax2,
+        otherFeesAmount: other2,
+        gatewayFee: sp.gatewayFee,
+        gatewayFeeTeacher: sp.gatewayFeeTeacher,
+        gatewayFeePlatform: sp.gatewayFeePlatform,
+        gatewayFeeMode: 'deducted',
+        feesBreakdown,
+      };
+    }
+
     if (!hasCommissionRow) {
       platformCommissionAmt = Math.round(subscriptionTotal * commissionRate) / 100;
       // v207: fixed amount per payment on top of the percentage, capped at the price
@@ -342,6 +408,10 @@ export async function calculateSharesFromOrderFees(
       subscriptionTotal,
       taxAmount,
       otherFeesAmount,
+      gatewayFee: 0,
+      gatewayFeeTeacher: 0,
+      gatewayFeePlatform: 0,
+      gatewayFeeMode: null,
       feesBreakdown,
     };
   }
