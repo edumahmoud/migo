@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Loader2, Calendar, Download, DollarSign, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,8 +54,8 @@ export default function AdminFinancialBreakdownSection() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const fetchData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = new URLSearchParams({ period });
       if (from) params.set('from', new Date(from).toISOString());
@@ -77,11 +78,15 @@ export default function AdminFinancialBreakdownSection() {
     } catch {
       toast.error(t('financialBreakdown.unexpected'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [period, from, to]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  // Live totals: refetch silently when the money tables change.
+  const rtRefetch = useCallback(() => { void fetchData(true); }, [fetchData]);
+  useRealtimeRefresh(['financial_ledger', 'orders', 'payments'], rtRefetch);
 
   const handleExport = async () => {
     if (breakdown.length === 0) {

@@ -4,6 +4,7 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Banknote, Coins, Gift, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
@@ -51,6 +52,8 @@ interface Overview {
 interface Expense { id: string; title: string; category: string; amount: number | string; expense_date: string; recurrence: 'none' | 'monthly' | 'yearly'; recurrence_end: string | null; note: string | null }
 
 const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
+// Tables behind the finance stat cards — a change in any silently refreshes the overview.
+const FIN_RT_TABLES = ['financial_ledger', 'orders', 'payments', 'platform_expenses', 'subject_students'] as const;
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
@@ -120,8 +123,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const num = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { maximumFractionDigits: 2 }), [loc]);
   const pct = (n: number | null) => (n === null ? t('financeDash.na') : `${n.toLocaleString(loc)}%`);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(false);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(false); }
     try {
       const headers = await getCachedAuthHeaders();
       const q = new URLSearchParams({ period });
@@ -134,10 +137,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       if (!o.success) throw new Error('overview');
       setData(o as Overview);
       setExpenses(e.success ? (e.data as Expense[]) : []);
-    } catch { setError(true); } finally { setLoading(false); }
+    } catch { setError(true); } finally { if (!silent) setLoading(false); }
   }, [period, from, to, compare]);
 
   useEffect(() => { if (tab !== 'transactions') void load(); }, [load, tab]);
+
+  // Live stat cards: refetch silently when the money tables change.
+  const rtRefetch = useCallback(() => { if (tab !== 'transactions') void load(true); }, [load, tab]);
+  useRealtimeRefresh(FIN_RT_TABLES, rtRefetch);
 
   const saveExpense = async () => {
     const amount = Number(form.amount);

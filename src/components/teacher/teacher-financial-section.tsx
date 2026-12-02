@@ -22,6 +22,7 @@
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
 import {
   DollarSign,
@@ -186,9 +187,8 @@ export default function TeacherFinancialSection() {
   // ─── Fetch data ───
   // Re-fetches whenever any filter changes. The teacher_id is appended
   // implicitly by the server (from session) — never sent from client.
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchData = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(null); }
     try {
       const params = new URLSearchParams();
       if (dateFrom) params.set('date_from', dateFrom);
@@ -208,13 +208,17 @@ export default function TeacherFinancialSection() {
     } catch (e) {
       setError(e instanceof Error ? e.message : t('financial.errors.loadFailed'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [dateFrom, dateTo, subjectFilter, statusFilter, t]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Live revenue cards: refetch silently when the money tables change.
+  const rtRefetch = useCallback(() => { void fetchData(true); }, [fetchData]);
+  useRealtimeRefresh(['financial_ledger', 'orders', 'payments'], rtRefetch);
 
   // ─── Filter active state ───
   const hasActiveFilters = useMemo(

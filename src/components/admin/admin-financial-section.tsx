@@ -30,6 +30,7 @@
 // =====================================================
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
 import {
   DollarSign,
@@ -302,9 +303,8 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   }, []);
 
   // ─── Fetch ledger data when appliedFilters change ───
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchData = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(null); }
     try {
       const params = new URLSearchParams();
       if (appliedFilters.from_date) params.set('from_date', appliedFilters.from_date);
@@ -328,13 +328,17 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
     } catch (e) {
       setError(e instanceof Error ? e.message : t('adminFinancial.errors.loadFailed'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [appliedFilters, t]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Live ledger totals: refetch silently when the ledger changes.
+  const rtRefetch = useCallback(() => { void fetchData(true); }, [fetchData]);
+  useRealtimeRefresh(['financial_ledger'], rtRefetch);
 
   // ─── Filter actions ───
   const hasActiveFilters = useMemo(() => {
