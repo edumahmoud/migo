@@ -53,7 +53,7 @@ export default function BioOfferDialog() {
           </div>
           <AlertDialogTitle>{tr('تفعيل الدخول بالبصمة؟', 'Enable fingerprint login?')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {tr('ادخل للتطبيق وأكّد حضورك بالبصمة بدل كتابة الباسورد. بصمتك تفضل على موبايلك ومش بتتخزن عندنا. تقدر توقفها أو تفعلها من الإعدادات في أي وقت.', 'Sign in and confirm attendance with your fingerprint instead of typing your password. Your fingerprint stays on your phone and is never stored by us. You can turn it off or on in Settings at any time.')}
+            {tr('ادخل إلى التطبيق وأكّد حضورك بالبصمة بدل كتابة كلمة المرور. تبقى بصمتك على هاتفك ولا تُخزَّن لدينا. يمكنك إيقافها أو تفعيلها من الإعدادات في أي وقت.', 'Sign in and confirm attendance with your fingerprint instead of typing your password. Your fingerprint stays on your phone and is never stored by us. You can turn it off or on in Settings at any time.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
@@ -97,11 +97,11 @@ function FaceGateDialog() {
           </p>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1" />
-            <span>{tr('أوافق على حفظ بصمة وجهي بالشكل ده', 'I agree to my face print being saved this way')}</span>
+            <span>{tr('أوافق على حفظ بصمة وجهي بهذه الطريقة', 'I agree to my face print being saved this way')}</span>
           </label>
           <div className="flex gap-2">
             <Button className="flex-1" disabled={!agree} onClick={() => setPhase('enroll')}>{tr('تسجيل وجهي', 'Register my face')}</Button>
-            <Button variant="outline" className="flex-1" onClick={() => finish(null, tr('لازم تتحقق بوشك عشان تفتح الاختبار', 'You must verify your face to open the exam'))}>{tr('إلغاء', 'Cancel')}</Button>
+            <Button variant="outline" className="flex-1" onClick={() => finish(null, tr('يجب التحقق من وجهك لفتح الاختبار', 'You must verify your face to open the exam'))}>{tr('إلغاء', 'Cancel')}</Button>
           </div>
         </div>
       </div>
@@ -114,7 +114,7 @@ function FaceGateDialog() {
         key="enroll"
         mode="enroll"
         onDone={async (emb, err) => {
-          if (!emb) { if (err) toast.error(err); finish(null, err || tr('لازم تسجّل وجهك عشان تفتح الاختبار', 'You must register your face to open the exam')); return; }
+          if (!emb) { if (err) toast.error(err); finish(null, err || tr('يجب تسجيل وجهك لفتح الاختبار', 'You must register your face to open the exam')); return; }
           const r = await faceEnroll(emb);
           if (!r.ok) { toast.error(r.error); finish(null, r.error); return; }
           toast.success(tr('تم تسجيل وجهك، كمّل التحقق', 'Face registered, continue the check'));
@@ -177,7 +177,7 @@ export function BioSettingsSection() {
       setEnabled(false);
       setFaceOn(false);
       if (ok) toast.success(tr('تم حذف بياناتك البيومترية (البصمة والوجه)', 'Your biometric data (fingerprint and face) was deleted'));
-      else toast.error(tr('تعذر الحذف، حاول تاني', 'Could not delete, try again'));
+      else toast.error(tr('تعذر الحذف، حاول مرة أخرى', 'Could not delete, try again'));
     } finally { setBusy(false); }
   };
 
@@ -202,7 +202,7 @@ export function BioSettingsSection() {
             <p className="text-xs text-muted-foreground">{faceOn ? tr('وجهك مسجّل (للاختبارات الرسمية)', 'Your face is registered (for official exams)') : tr('غير مسجّل', 'Not registered')}</p>
           </div>
           {faceOn ? (
-            <Button type="button" variant="outline" size="sm" onClick={async () => { setBusy(true); const ok = await faceDeleteAll(); setBusy(false); if (ok) { setFaceOn(false); toast.success(tr('تم حذف بيانات الوجه', 'Face data deleted')); } else toast.error(tr('تعذر الحذف، حاول تاني', 'Could not delete, try again')); }} disabled={busy}>
+            <Button type="button" variant="outline" size="sm" onClick={async () => { setBusy(true); const ok = await faceDeleteAll(); setBusy(false); if (ok) { setFaceOn(false); toast.success(tr('تم حذف بيانات الوجه', 'Face data deleted')); } else toast.error(tr('تعذر الحذف، حاول مرة أخرى', 'Could not delete, try again')); }} disabled={busy}>
               {tr('حذف', 'Delete')}
             </Button>
           ) : (
@@ -214,7 +214,7 @@ export function BioSettingsSection() {
         {!faceOn && (
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-            <span>{tr('أوافق على حفظ بصمة وجهي (أرقام فقط، من غير صورة) لاستخدامها في التحقق في الاختبارات الرسمية. بتتحذف تلقائياً بعد 12 شهر، وأقدر أحذفها أي وقت من هنا.', 'I agree to my face print being saved (numbers only, no photo) to verify me in official exams. It is deleted automatically after 12 months and I can delete it any time from here.')}</span>
+            <span>{tr('أوافق على حفظ بصمة وجهي (أرقام فقط، دون صورة) لاستخدامها في التحقق في الاختبارات الرسمية. تُحذف تلقائيًا بعد 12 شهرًا، ويمكنني حذفها في أي وقت من هنا.', 'I agree to my face print being saved (numbers only, no photo) to verify me in official exams. It is deleted automatically after 12 months and I can delete it any time from here.')}</span>
           </label>
         )}
       </div>

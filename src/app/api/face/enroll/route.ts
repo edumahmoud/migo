@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const shots = list as number[][];
   // The shots must be the same face
   for (let i = 1; i < shots.length; i++) {
-    if (distance(shots[0], shots[i]) > 0.5) return NextResponse.json({ success: false, error: 'الصور مش لنفس الوجه، حاول تاني' }, { status: 400 });
+    if (distance(shots[0], shots[i]) > 0.5) return NextResponse.json({ success: false, error: 'الصور ليست لنفس الوجه، حاول مرة أخرى' }, { status: 400 });
   }
   const avg = new Array(128).fill(0).map((_, k) => shots.reduce((s, e) => s + e[k], 0) / shots.length);
   const { error } = await supabaseServer.from('face_templates').upsert(

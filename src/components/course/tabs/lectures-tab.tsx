@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { bioProof, bioSupported, bioHasLogin, bioOffer } from '@/lib/native-bio';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as QRCode from 'qrcode';
@@ -332,6 +333,7 @@ function LectureTimer({ startedAt }: { startedAt: string }) {
 // Main Component
 // -------------------------------------------------------
 export default function LecturesTab({ profile, role, subjectId, subject, teacherName }: LecturesTabProps) {
+  const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
   const { t, direction } = useTranslations('course');
   const { t: tc } = useTranslations('common');
   // ─── Data state ───
@@ -1838,7 +1840,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
   // close method. This is standard UX for modals.
   // -------------------------------------------------------
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       // Close modals in priority order (top-most first)
       if (studentPreviewFile) { setStudentPreviewFile(null); return; }
@@ -1849,7 +1851,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
       if (editOpen) { if (!savingEdit) setEditOpen(false); return; }
       if (createOpen) {
         if (creating) {
-          if (confirm(t('cancelLectureCreate'))) {
+          if (await askConfirm({ title: t('cancelLectureCreate'), variant: 'destructive' })) {
             setCreating(false);
             setCreateOpen(false);
             setNewTitle('');
@@ -2387,9 +2389,9 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                   <BookOpen className="h-5 w-5 text-sky-700 dark:text-sky-400" />
                   {t('newLecture')}
                 </h3>
-                <button onClick={() => {
+                <button onClick={async () => {
                   if (creating) {
-                    if (confirm(t('cancelLectureCreate'))) {
+                    if (await askConfirm({ title: t('cancelLectureCreate'), variant: 'destructive' })) {
                       setCreating(false);
                       setCreateOpen(false);
                       setNewTitle('');
@@ -2599,9 +2601,9 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                   {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                   {t('createLecture')}
                 </button>
-                <button onClick={() => {
+                <button onClick={async () => {
                   if (creating) {
-                    if (confirm(t('cancelLectureCreate'))) {
+                    if (await askConfirm({ title: t('cancelLectureCreate'), variant: 'destructive' })) {
                       setCreating(false);
                       setCreateOpen(false);
                       setNewTitle('');
@@ -2945,6 +2947,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
           </motion.div>
         )}
       </AnimatePresence>
+      {confirmDialog}
     </motion.div>
   );
 }

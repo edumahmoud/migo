@@ -1844,8 +1844,8 @@ export const ar: TranslationDict = {
     // Chat tab
     loadingChat: 'جاري تحميل المحادثة...',
     groupChatDesc: 'محادثة جماعية لكل المسجلين في مقرر &quot;{name}&quot;',
-    chatTablesNotExist: '⚠️ جداول المحادثات لسه متعملتش',
-    chatTablesHint: 'لازم تشغّل SQL في Supabase عشان المحادثات تشتغل',
+    chatTablesNotExist: '⚠️ لم يتم إنشاء جداول المحادثات بعد',
+    chatTablesHint: 'يجب تشغيل SQL في Supabase حتى تعمل المحادثات',
     openSqlEditor: 'فتح SQL Editor في Supabase',
     retrySetup: 'إعادة المحاولة ←',
     checkingSetup: 'جاري التحقق من إعداد المحادثات...',

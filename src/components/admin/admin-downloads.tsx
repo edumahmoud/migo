@@ -44,10 +44,17 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+const COUNTER_BG = { ocean: 'bg-sky-700', teal: 'bg-teal-700', violet: 'bg-sky-800', amber: 'bg-teal-800' } as const;
 function Counter({ title, value, sub, icon, color }: { title: string; value: number; sub: string; icon: React.ReactNode; color: 'ocean' | 'teal' | 'violet' | 'amber' }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <div><StatCard icon={icon} label={title} value={value} color={color} /></div>
+    <div className="flex flex-col gap-1">
+      <div className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-white ${COUNTER_BG[color]}`}>
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20">{icon}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-medium leading-snug break-words">{title}</div>
+          <div className="text-lg font-semibold leading-tight tabular-nums">{value}</div>
+        </div>
+      </div>
       <p className="px-1 text-[11px] leading-snug text-muted-foreground">{sub}</p>
     </div>
   );
@@ -90,8 +97,8 @@ export default function AdminDownloads() {
       });
       const j = await r.json();
       setMsg(!j?.success ? 'فشل التنفيذ'
-        : action === 'notice' ? `إشعار نظام اتبعت لـ ${j.pushed} جهاز${j.inApp ? `، و${j.inApp} جهاز هيشوفه داخل التطبيق عند الفتح (${j.noToken} منهم مفيهوش توكن إشعارات)` : ''}`
-        : action === 'force_update' ? `تم طلب التحديث على ${ids.length} جهاز، وإشعار نظام اتبعت لـ ${j.pushed ?? 0} منهم`
+        : action === 'notice' ? `إشعار نظام أُرسل إلى ${j.pushed} جهاز${j.inApp ? `، و${j.inApp} جهاز سيراه داخل التطبيق عند الفتح (${j.noToken} منها بلا رمز إشعارات)` : ''}`
+        : action === 'force_update' ? `تم طلب التحديث على ${ids.length} جهاز، وأُرسل إشعار نظام إلى ${j.pushed ?? 0} منها`
         : action === 'block' ? `تم حظر ${ids.length} جهاز`
         : action === 'unblock' ? `تم فك حظر ${ids.length} جهاز`
         : `تم التنفيذ على ${ids.length} جهاز`);

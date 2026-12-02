@@ -274,7 +274,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     status: 'pending',
-    message: 'جداول المحادثات لسه متعملتش. شغّل الـ SQL في Supabase SQL Editor',
+    message: 'لم يتم إنشاء جداول المحادثات بعد. شغّل ملف SQL في Supabase SQL Editor',
     tablesExist: false,
     sql: CHAT_TABLES_SQL,
     sqlEditorUrl: `https://supabase.com/dashboard/project/${projectRef}/sql/new`,
@@ -282,7 +282,7 @@ export async function GET(request: NextRequest) {
       '1. افتح لينك الـ SQL Editor',
       '2. انسخ الـ SQL و حطه في المحرر',
       '3. دوس Run',
-      '4. ارجع افتح المحادثات تاني',
+      '4. ثم عد وافتح المحادثات مرة أخرى',
     ],
   });
 }

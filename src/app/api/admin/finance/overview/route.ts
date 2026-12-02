@@ -48,7 +48,23 @@ export async function GET(request: NextRequest) {
     const earliestLedger = ledger.length ? cairoDay(ledger[0].created_at) : today;
     const earliestExpense = expensesRaw.reduce((m, e) => (e.expense_date < m ? e.expense_date : m), today);
     const { from, to } = resolvePeriod(periodKey, today, { from: sp.get('from') ?? undefined, to: sp.get('to') ?? undefined }, earliestLedger < earliestExpense ? earliestLedger : earliestExpense);
-    const prev = previousPeriod(from, to);
+    // Comparison basis: same range one day / month / year earlier (every year stays in the database; nothing is pruned).
+    const cmpParam = sp.get('compare');
+    const shiftBack = (iso: string, unit: 'day' | 'month' | 'year'): string => {
+      const [y, m, d] = iso.split('-').map(Number);
+      const base = new Date(Date.UTC(y, m - 1, d));
+      if (unit === 'day') base.setUTCDate(base.getUTCDate() - 1);
+      else {
+        const ty = unit === 'year' ? y - 1 : (m === 1 ? y - 1 : y);
+        const tm = unit === 'year' ? m : (m === 1 ? 12 : m - 1);
+        const last = new Date(Date.UTC(ty, tm, 0)).getUTCDate();
+        return `${String(ty).padStart(4, '0')}-${String(tm).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+      }
+      return base.toISOString().slice(0, 10);
+    };
+    const prev = cmpParam === 'day' || cmpParam === 'month' || cmpParam === 'year'
+      ? { from: shiftBack(from, cmpParam), to: shiftBack(to, cmpParam) }
+      : previousPeriod(from, to);
     const groupParam = sp.get('group');
     const group: Group = groupParam === 'day' || groupParam === 'month' || groupParam === 'year' ? groupParam : defaultGroup(from, to);
 

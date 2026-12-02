@@ -270,7 +270,7 @@ export default function QuizSettingsModal({
 
             <ToggleSwitch
               label={tr('التحقق بالكاميرا (الوجه)', 'Camera check (face)')}
-              description={tr('الطالب لازم يتحقق بوشه قبل فتح الاختبار. بدون تحقق مفيش دخول، ومفيش استثناء.', 'Students must verify their face before opening the exam. No check, no entry, no exceptions.')}
+              description={tr('يجب أن يتحقق الطالب من وجهه قبل فتح الاختبار. بدون التحقق لا يمكن الدخول، ولا استثناء.', 'Students must verify their face before opening the exam. No check, no entry, no exceptions.')}
               icon={<span className="text-sm">🙂</span>}
               checked={requireFace}
               onChange={setRequireFace}
@@ -280,7 +280,7 @@ export default function QuizSettingsModal({
 
             <ToggleSwitch
               label={tr('اختبار رسمي: تأكيد بالبصمة', 'Official exam: fingerprint confirmation')}
-              description={tr('الطالب على التطبيق يأكّد ببصمته عند البدء وعند التسليم. لو مفيش بصمة بيتسجل غير مؤكد ومبيتمنعش.', 'Students on the app confirm with their fingerprint at start and submit. Without a fingerprint it is recorded as unconfirmed and not blocked.')}
+              description={tr('يؤكّد الطالب على التطبيق ببصمته عند البدء وعند التسليم. إذا لم توجد بصمة يُسجَّل الدخول كغير مؤكَّد ولا يُمنع.', 'Students on the app confirm with their fingerprint at start and submit. Without a fingerprint it is recorded as unconfirmed and not blocked.')}
               icon={<span className="text-sm">🔐</span>}
               checked={requireBio}
               onChange={setRequireBio}

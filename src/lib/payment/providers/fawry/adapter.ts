@@ -216,7 +216,7 @@ export class FawryAdapter implements PaymentGateway {
         paymentMethod: 'PAYATFAWRY',
         paymentStatus: 'UNPAID',
         // Instructions for the UI to display:
-        instructions: 'خذ كود الدفع ده لاقرب ماكينة فوري أو تطبيق فوري وادفع المبلغ خلال 24 ساعة',
+        instructions: 'خذ كود الدفع هذا إلى أقرب ماكينة فوري أو تطبيق فوري وادفع المبلغ خلال 24 ساعة',
       },
     };
   }

@@ -262,7 +262,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
             ? <Button size="sm" variant="outline" onClick={exitSelecting}><X className="me-1.5 h-4 w-4" />إنهاء التحديد</Button>
             : <Button size="sm" variant="outline" onClick={() => setSelecting(true)}><ListChecks className="me-1.5 h-4 w-4" />تحديد</Button>}
         </div>
-        {!selecting && <p className="text-xs text-muted-foreground">اضغط «تحديد» عشان تختار جهاز أو أكتر وتنفّذ عليهم إجراء (إشعار أو طلب تحديث).</p>}
+        {!selecting && <p className="text-xs text-muted-foreground">اضغط «تحديد» لاختيار جهاز أو أكثر وتنفيذ إجراء عليها (إشعار أو طلب تحديث).</p>}
         {selecting && <div className={`rounded-xl border p-3 ${chosen.length ? 'border-primary/40 bg-primary/5' : 'bg-muted/30'}`}>
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -284,7 +284,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
           </div>
           {showNotice && chosen.length > 0 && (
             <div className="mt-3 space-y-2 border-t pt-3">
-              <label className="text-xs text-muted-foreground">نص الإشعار (يصل كإشعار حقيقي على الموبايل حتى لو التطبيق مقفول. الجهاز اللي مفيهوش توكن إشعارات يظهر له داخل التطبيق عند فتحه)</label>
+              <label className="text-xs text-muted-foreground">نص الإشعار (يصل كإشعار حقيقي على الهاتف حتى لو كان التطبيق مغلقًا. الجهاز الذي لا يملك رمز إشعارات يظهر له الإشعار داخل التطبيق عند فتحه)</label>
               <textarea
                 className="min-h-20 w-full rounded-lg border bg-background p-2 text-sm"
                 maxLength={500}
@@ -372,7 +372,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
           <AlertDialogHeader>
             <AlertDialogTitle>{confirmDev?.blocked ? 'فك حظر هذا الجهاز؟' : 'حظر هذا الجهاز؟'}</AlertDialogTitle>
             <AlertDialogDescription className="space-y-2 text-start">
-              <span className="block">{confirmDev?.blocked ? 'هيقدر الجهاز يستخدم التطبيق تاني.' : 'هيتحظر الجهاز نفسه (مش حساب المستخدم): أي حساب يفتح التطبيق عليه هيشوف شاشة حظر.'}</span>
+              <span className="block">{confirmDev?.blocked ? 'سيتمكن الجهاز من استخدام التطبيق مرة أخرى.' : 'سيُحظر الجهاز نفسه (وليس حساب المستخدم): أي حساب يفتح التطبيق عليه ستظهر له شاشة الحظر.'}</span>
               {confirmDev && <span className="block font-medium text-foreground" dir="ltr">{hwName(confirmDev) || 'Unknown'} · <span className="font-mono">{confirmDev.device_id}</span></span>}
               {confirmDev && userName(confirmDev) && <span className="block text-xs">آخر مستخدم: {userName(confirmDev)}</span>}
             </AlertDialogDescription>

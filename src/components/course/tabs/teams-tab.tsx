@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users,
@@ -104,6 +105,7 @@ const itemVariants = {
 };
 
 export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
+  const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
   const { t, direction } = useTranslations('course');
   const { t: tc } = useTranslations('common');
   const [teams, setTeams] = useState<Team[]>([]);
@@ -258,7 +260,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
   };
 
   const handleDeleteTeam = async (teamId: string) => {
-    if (!confirm(t('deleteGroupConfirm'))) return;
+    if (!(await askConfirm({ title: t('deleteGroupConfirm'), variant: 'destructive' }))) return;
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token || '';
@@ -1100,6 +1102,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

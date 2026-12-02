@@ -135,7 +135,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
           Icon={ClipboardCheck}
           title="نسبة التصحيح"
           value={total.gradingRate === null ? dash : pct(total.gradingRate)}
-          sub={`${total.backlog} تسليم لسه متصححش${total.turnaround === null ? '' : ` · متوسط الرد ${total.turnaround.toFixed(1)} يوم`}`}
+          sub={`${total.backlog} تسليم لم يُصحَّح بعد${total.turnaround === null ? '' : ` · متوسط الرد ${total.turnaround.toFixed(1)} يوم`}`}
         />
       </div>
 

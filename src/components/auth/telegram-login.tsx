@@ -48,13 +48,13 @@ export default function TelegramLogin({
         body: JSON.stringify({ identifier: email.trim() }),
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(j.error || tr('تعذر الإرسال، حاول تاني', 'Could not send, try again')); return; }
+      if (!res.ok) { setError(j.error || tr('تعذر الإرسال، حاول مرة أخرى', 'Could not send, try again')); return; }
       setStep(1);
       setCode('');
       setWait(RESEND_SECONDS);
       sentRef.current = true;
     } catch {
-      setError(tr('مفيش اتصال بالنت، تأكد وحاول تاني', 'No internet connection, check and try again'));
+      setError(tr('لا يوجد اتصال بالإنترنت، تأكد وحاول مرة أخرى', 'No internet connection, check and try again'));
     } finally {
       setBusy(false);
     }
@@ -78,7 +78,7 @@ export default function TelegramLogin({
       }
       await onLoggedIn(j.email, j.tokenHash, j.proof);
     } catch {
-      setError(tr('مفيش اتصال بالنت، تأكد وحاول تاني', 'No internet connection, check and try again'));
+      setError(tr('لا يوجد اتصال بالإنترنت، تأكد وحاول مرة أخرى', 'No internet connection, check and try again'));
     } finally {
       setBusy(false);
     }
@@ -90,8 +90,8 @@ export default function TelegramLogin({
         <h3 className="text-base font-semibold">{tr('الدخول بكود تليجرام', 'Login with a Telegram code')}</h3>
         <p className="mt-1 text-xs text-muted-foreground">
           {step === 0
-            ? tr('هنبعتلك كود من بوت AttenDo على تليجرام. بيشتغل بس لو ربطت حسابك بالبوت وقت التسجيل.', 'We will send you a code from the AttenDo Telegram bot. It only works if you linked your account to the bot when you signed up.')
-            : tr('لو حسابك مربوط بالبوت هيوصلك كود من 6 أرقام خلال ثواني. افتح تليجرام وانسخه هنا.', 'If your account is linked to the bot you will get a 6-digit code in a few seconds. Open Telegram and enter it here.')}
+            ? tr('سنرسل لك رمزًا من بوت AttenDo على تليجرام. تعمل هذه الطريقة فقط إذا ربطت حسابك بالبوت وقت التسجيل.', 'We will send you a code from the AttenDo Telegram bot. It only works if you linked your account to the bot when you signed up.')
+            : tr('إذا كان حسابك مربوطًا بالبوت فسيصلك رمز من 6 أرقام خلال ثوانٍ. افتح تليجرام وانسخه هنا.', 'If your account is linked to the bot you will get a 6-digit code in a few seconds. Open Telegram and enter it here.')}
         </p>
       </div>
 
@@ -176,7 +176,7 @@ export default function TelegramLogin({
 
       {step === 0 ? (
         <Button type="button" onClick={send} disabled={!validEmail || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white">
-          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : tr('ابعت الكود', 'Send code')}
+          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : tr('أرسل الرمز', 'Send code')}
         </Button>
       ) : (
         <div className="space-y-2">

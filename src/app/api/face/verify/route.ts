@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
   const rl = await checkRateLimitDistributed(request, { userId: auth.user.id, maxRequests: 12, scope: 'face-verify' });
-  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، استنى شوية' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، انتظر قليلًا' }, { status: 429 });
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const scope = typeof body.scope === 'string' && /^exam:[0-9a-f-]{36}$/i.test(body.scope) ? body.scope : '';
   if (!scope || !validEmbedding(body.embedding)) return NextResponse.json({ success: false, error: 'invalid' }, { status: 400 });
@@ -23,6 +23,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, code: 'not_enrolled', error: 'سجّل وجهك الأول من الإعدادات' }, { status: 409 });
   }
   const d = distance(body.embedding as number[], t.embedding as number[]);
-  if (d > FACE_MATCH_MAX_DISTANCE) return NextResponse.json({ success: false, code: 'mismatch', error: 'الوجه مش متطابق، حاول تاني' }, { status: 403 });
+  if (d > FACE_MATCH_MAX_DISTANCE) return NextResponse.json({ success: false, code: 'mismatch', error: 'الوجه غير متطابق، حاول مرة أخرى' }, { status: 403 });
   return NextResponse.json({ success: true, score: Math.round(d * 1000) / 1000, pass: makeFacePass(auth.user.id, scope, 120) });
 }

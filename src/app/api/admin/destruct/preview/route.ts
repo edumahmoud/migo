@@ -72,6 +72,7 @@ export async function GET(request: NextRequest) {
         'attendance_records', 'subject_teams', 'team_members', 'scorm_packages',
         'scorm_resources', 'scorm_tracking', 'scorm_package_subjects',
         'subject_files', 'user_files', 'file_shares', 'file_requests',
+        'summary_versions', 'cheat_activity', 'cheat_alerts',
       ],
     },
     financial: {
@@ -82,6 +83,8 @@ export async function GET(request: NextRequest) {
         'teacher_payout_audit_log', 'teacher_payout_methods',
         'teacher_payout_method_audit_log', 'payment_gateways',
         'payment_gateway_audit_log', 'payment_methods', 'user_report_stats',
+        'platform_expenses', 'storage_subscriptions', 'user_storage_upgrades',
+        'user_section_unlocks', 'section_activation_requests',
       ],
     },
     communication: {
@@ -100,7 +103,11 @@ export async function GET(request: NextRequest) {
     },
     analytics: {
       label: 'بيانات التحليلات',
-      tables: ['analytics_cache', 'analytics_snapshots', 'cohort_analytics_cache', 'app_config'],
+      tables: [
+        'analytics_cache', 'analytics_snapshots', 'cohort_analytics_cache', 'app_config',
+        'app_devices', 'web_installs', 'download_events', 'usage_events',
+        'csp_violations', 'ops_alerts', 'admin_notification_log',
+      ],
     },
   };
 

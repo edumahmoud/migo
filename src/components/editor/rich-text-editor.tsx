@@ -983,17 +983,7 @@ export default function RichTextEditor({
         dir={dir}
         onUploadClick={() => fileInputRef.current?.click()}
       />
-      <ToolbarButton
-        onClick={() => {
-          const url = window.prompt('Enter YouTube URL:')
-          if (url) {
-            editor.chain().focus().setYoutubeVideo({ src: url }).run()
-          }
-        }}
-        tooltip="Embed YouTube Video"
-      >
-        <Video className="h-4 w-4" />
-      </ToolbarButton>
+      <YoutubePopover editor={editor} dir={dir} />
 
       <ToolbarDivider />
 
@@ -1440,6 +1430,60 @@ function LinkPopover({
               Remove Link
             </Button>
           )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+// ─── YouTube Popover ────────────────────────────────────────────────────────
+function YoutubePopover({ editor, dir }: { editor: Editor; dir: 'rtl' | 'ltr' }) {
+  const [open, setOpen] = useState(false)
+  const [url, setUrl] = useState('')
+  const apply = () => {
+    const v = url.trim()
+    if (v) editor.chain().focus().setYoutubeVideo({ src: v }).run()
+    setUrl('')
+    setOpen(false)
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              className="inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors hover:bg-muted"
+            >
+              <Video className="h-4 w-4" />
+            </button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="text-xs">
+          Embed YouTube Video
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent className="w-80 max-w-[90vw] p-3" align={dir === 'rtl' ? 'end' : 'start'} sideOffset={4}>
+        <div className="space-y-2">
+          <Label className="text-xs font-medium">YouTube URL</Label>
+          <div className="flex gap-2">
+            <Input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="h-8 text-sm"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  apply()
+                }
+              }}
+            />
+            <Button size="sm" className="h-8 px-3" onClick={apply}>
+              Apply
+            </Button>
+          </div>
         </div>
       </PopoverContent>
     </Popover>

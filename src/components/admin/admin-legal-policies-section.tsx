@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Loader2, Save, RotateCcw, ExternalLink, FileDown, History, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ interface Version { id: number; content_md: string; saved_at: string }
 interface Row { slug: PolicySlug; content_md: string; is_custom: boolean; updated_at: string | null }
 
 export default function AdminLegalPoliciesSection() {
+  const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
   const [rows, setRows] = useState<Row[]>([]);
   const [active, setActive] = useState<PolicySlug>('terms');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -116,7 +118,7 @@ export default function AdminLegalPoliciesSection() {
   };
 
   const reset = async () => {
-    if (!window.confirm('الرجوع للنص الافتراضي؟ هيتم مسح تعديلاتك على الصفحة دي.')) return;
+    if (!(await askConfirm({ title: 'الرجوع إلى النص الافتراضي؟', description: 'ستُحذف تعديلاتك على هذه الصفحة.', variant: 'destructive' }))) return;
     setSaving(true);
     try {
       const res = await fetch(`/api/admin/legal-documents?slug=${active}`, {
@@ -143,13 +145,13 @@ export default function AdminLegalPoliciesSection() {
         <CardHeader>
           <CardTitle className="text-lg">الصفحات القانونية</CardTitle>
           <p className="text-sm text-gray-500">
-            عدّل النص (الإيميل، أي بند، إضافة بنود) واضغط حفظ. التعديل بيظهر فوراً للمستخدمين.
+            عدّل النص (البريد الإلكتروني، أي بند، إضافة بنود) واضغط حفظ. يظهر التعديل فورًا للمستخدمين.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           {!tableReady && (
             <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              الحفظ مش شغال لسه: جدول legal_documents مش موجود (migration v140).
+              الحفظ غير متاح بعد: جدول legal_documents غير موجود (migration v140).
             </p>
           )}
 
@@ -163,7 +165,7 @@ export default function AdminLegalPoliciesSection() {
               </Button>
             </div>
             <p className="text-xs text-gray-400 leading-6">
-              في النص اكتب <code dir="ltr">{'{{contact_email}}'}</code> وهيتبدل تلقائياً بالبريد ده في الشروط والاسترجاع والخصوصية والـ PDF.
+              في النص اكتب <code dir="ltr">{'{{contact_email}}'}</code> وسيُستبدل تلقائيًا بهذا البريد في الشروط والاسترجاع والخصوصية والـ PDF.
             </p>
           </div>
 
@@ -220,10 +222,10 @@ export default function AdminLegalPoliciesSection() {
               <span>سجل النسخ القديمة</span>
             </Button>
             {versions && !versionsReady && (
-              <p className="text-sm text-amber-700">سجل النسخ مش شغال لسه (migration v141).</p>
+              <p className="text-sm text-amber-700">سجل النسخ غير متاح بعد (migration v141).</p>
             )}
             {versions && versionsReady && versions.length === 0 && (
-              <p className="text-sm text-gray-500">مفيش نسخ محفوظة لسه. كل حفظ جديد بيتسجل تلقائياً.</p>
+              <p className="text-sm text-gray-500">لا توجد نسخ محفوظة بعد. يُسجَّل كل حفظ جديد تلقائيًا.</p>
             )}
             {versions && versions.length > 0 && (
               <ul className="divide-y rounded-lg border text-sm">
@@ -239,9 +241,10 @@ export default function AdminLegalPoliciesSection() {
               </ul>
             )}
           </div>
-          {dirty && <p className="text-xs text-amber-600">فيه تعديلات لسه متحفظتش. التصدير بيطلع آخر نسخة محفوظة.</p>}
+          {dirty && <p className="text-xs text-amber-600">توجد تعديلات لم تُحفظ بعد. يُصدَّر آخر إصدار محفوظ.</p>}
         </CardContent>
       </Card>
+      {confirmDialog}
     </div>
   );
 }

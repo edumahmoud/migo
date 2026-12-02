@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   const bio = await supabaseServer.from('biometric_credentials').delete().eq('user_id', auth.user.id);
   if (face.error || bio.error) {
     console.error('[face/delete] failed', { face: face.error?.message, bio: bio.error?.message });
-    return NextResponse.json({ success: false, error: 'تعذر حذف البيانات، حاول تاني' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'تعذر حذف البيانات، حاول مرة أخرى' }, { status: 500 });
   }
   return NextResponse.json({ success: true });
 }

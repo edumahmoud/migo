@@ -64,6 +64,7 @@ const CATEGORY_TABLES: Record<string, string[]> = {
     'file_shares', 'file_requests', 'subject_files', 'user_files',
     'subject_subscription_plans',
     'subject_students', 'subject_teachers',
+    'summary_versions', 'cheat_activity', 'cheat_alerts',
     'summaries',
     'subjects', // deleted after its dependents
   ],
@@ -75,6 +76,8 @@ const CATEGORY_TABLES: Record<string, string[]> = {
     'order_fees', 'payments', 'orders',
     'financial_ledger', 'commission_rates', 'fee_catalog',
     'payment_methods', 'user_report_stats',
+    'platform_expenses', 'storage_subscriptions', 'user_storage_upgrades',
+    'user_section_unlocks', 'section_activation_requests',
   ],
   communication: [
     'report_messages', 'report_responses', 'reports',
@@ -88,7 +91,11 @@ const CATEGORY_TABLES: Record<string, string[]> = {
     'notifications',
   ],
   settings: ['institution_settings'],
-  analytics: ['analytics_cache', 'analytics_snapshots', 'cohort_analytics_cache', 'app_config'],
+  analytics: [
+    'analytics_cache', 'analytics_snapshots', 'cohort_analytics_cache', 'app_config',
+    'app_devices', 'web_installs', 'download_events', 'usage_events',
+    'csp_violations', 'ops_alerts', 'admin_notification_log',
+  ],
 };
 
 export async function POST(request: NextRequest) {

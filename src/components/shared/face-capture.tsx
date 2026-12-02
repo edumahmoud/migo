@@ -81,8 +81,8 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
             if (!r) { await wait(200); continue; }
             const y = yaw(r);
             if (!turned) {
-              if (frontal(r)) setMsg(tr('لف راسك ناحية اليمين شوية', 'Turn your head slightly to the right'));
-              if (y < 0.33 || y > 0.67) { turned = true; setMsg(tr('تمام، دلوقتي بصّ للكاميرا تاني', 'Good, now look at the camera again')); }
+              if (frontal(r)) setMsg(tr('أدر رأسك قليلًا نحو اليمين', 'Turn your head slightly to the right'));
+              if (y < 0.33 || y > 0.67) { turned = true; setMsg(tr('حسنًا، انظر الآن إلى الكاميرا مرة أخرى', 'Good, now look at the camera again')); }
             } else if (frontal(r)) {
               out.push(Array.from(r.descriptor as Float32Array));
               ok = true;
@@ -94,12 +94,12 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         }
         if (cancelled.current) return;
         stream?.getTracks().forEach((t) => t.stop());
-        if (out.length === 0) onDone(null, tr('ماقدرناش نتحقق من الوجه، حاول تاني في إضاءة أحسن', 'We could not verify your face, try again in better light'));
+        if (out.length === 0) onDone(null, tr('لم نتمكن من التحقق من الوجه، حاول مرة أخرى في إضاءة أفضل', 'We could not verify your face, try again in better light'));
         else onDone(out);
       } catch (e: any) {
         stream?.getTracks().forEach((t) => t.stop());
         const denied = e?.name === 'NotAllowedError' || e?.name === 'NotFoundError';
-        onDone(null, denied ? tr('لازم تسمح للتطبيق باستخدام الكاميرا', 'You must allow the app to use the camera') : tr('تعذر تشغيل الكاميرا أو تحميل التحقق. اتأكد من النت وحاول تاني', 'Could not start the camera or load the check. Check your internet and try again'));
+        onDone(null, denied ? tr('لازم تسمح للتطبيق باستخدام الكاميرا', 'You must allow the app to use the camera') : tr('تعذر تشغيل الكاميرا أو تحميل التحقق. تأكد من اتصالك بالإنترنت وحاول مرة أخرى', 'Could not start the camera or load the check. Check your internet and try again'));
       }
     })();
     return () => { cancelled.current = true; stream?.getTracks().forEach((t) => t.stop()); };

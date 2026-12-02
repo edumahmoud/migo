@@ -29,7 +29,7 @@ function normalizeLoginCode(raw: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  const tooMany = () => NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد شوية' }, { status: 429 });
+  const tooMany = () => NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
 
   const ip = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'code-login-ip' });
   if (!ip.allowed) return tooMany();

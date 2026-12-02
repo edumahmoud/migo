@@ -287,6 +287,7 @@ export default function AdminTeachersSection() {
   const [exportingAll, setExportingAll] = useState(false);
   // G3 — bulk settle: per-row checkbox + bulk settle action
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
   const [bulkSettling, setBulkSettling] = useState(false);
 
   // Auto-payout feature flags (read once on mount; reflects env vars)
@@ -734,8 +735,16 @@ export default function AdminTeachersSection() {
           )}
           {t('adminTeachers.exportAll')}
         </Button>
-        {/* G3 — bulk settle */}
         <Button
+          size="sm"
+          variant={selectMode ? 'secondary' : 'outline'}
+          className="h-9 gap-1"
+          onClick={() => { setSelectMode((v) => !v); setSelectedTeacherIds(new Set()); }}
+        >
+          {selectMode ? 'إلغاء التحديد' : 'تحديد'}
+        </Button>
+        {/* G3 — bulk settle (selection mode only) */}
+        {selectMode && <Button
           size="sm"
           variant="default"
           className="h-9 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -749,7 +758,7 @@ export default function AdminTeachersSection() {
             <HandCoins className="h-4 w-4" />
           )}
           {t('adminTeachers.settleSelected', { count: selectedTeacherIds.size })}
-        </Button>
+        </Button>}
         {/* Auto-payout bulk toggles */}
         <Button
           size="sm"
@@ -805,7 +814,7 @@ export default function AdminTeachersSection() {
                 <table className="w-full text-sm">
                   <thead className="border-b bg-muted/30">
                     <tr className="text-end">
-                      <th className="p-3 text-center font-medium w-10">
+                      {selectMode && <th className="p-3 text-center font-medium w-10">
                         {/* G3 — select-all checkbox */}
                         <input
                           type="checkbox"
@@ -818,7 +827,7 @@ export default function AdminTeachersSection() {
                           onClick={(e) => e.stopPropagation()}
                           className="h-4 w-4 cursor-pointer accent-emerald-600"
                         />
-                      </th>
+                      </th>}
                       <th className="p-3 text-start font-medium">{t('common.name')}</th>
                       <th className="p-3 text-start font-medium">{t('common.email')}</th>
                       <th className="p-3 text-start font-medium">{t('common.status')}</th>
@@ -841,7 +850,7 @@ export default function AdminTeachersSection() {
                         className={`border-b hover:bg-muted/20 cursor-pointer transition-colors ${selectedTeacherIds.has(teacher.id) ? 'bg-emerald-50/50 dark:bg-emerald-900/10' : ''}`}
                         onClick={() => fetchTeacherDetail(teacher.id)}
                       >
-                        <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                        {selectMode && <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
                           {/* G3 — per-row checkbox */}
                           <input
                             type="checkbox"
@@ -850,7 +859,7 @@ export default function AdminTeachersSection() {
                             onChange={() => toggleTeacherSelection(teacher.id)}
                             className="h-4 w-4 cursor-pointer accent-emerald-600"
                           />
-                        </td>
+                        </td>}
                         <td className="p-3 text-start font-medium truncate max-w-[150px]">{teacher.name}</td>
                         <td className="p-3 text-start text-xs text-muted-foreground truncate max-w-[180px]">{teacher.email}</td>
                         <td className="p-3 text-center">
