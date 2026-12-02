@@ -41,6 +41,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Gift,
 } from 'lucide-react';
 
 import { useTranslations } from '@/i18n/use-translations';
@@ -98,6 +99,7 @@ interface Summary {
   total_gateway_fee: string;
   transaction_count: number;
   active_subscriptions: number;
+  free_subscriptions: number;
   unique_students: number;
   avg_net_income: string;
   successful_count: number;
@@ -456,6 +458,13 @@ export default function TeacherFinancialSection() {
             label={t('financial.summary.activeSubscriptions')}
             value={String(summary.active_subscriptions)}
             color="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white"
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<Gift className="h-5 w-5" />}
+            label={t('financial.summary.freeSubscriptions')}
+            value={String(summary.free_subscriptions ?? 0)}
+            color="bg-gradient-to-br from-sky-500 to-sky-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard

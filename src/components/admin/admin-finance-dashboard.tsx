@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
-import { Banknote, Coins, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
+import { Banknote, Coins, Gift, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ interface Overview {
   cards: {
     courseRevenue: number; grossCollected: number; teachersShare: number; platformShare: number; gatewayFees: number;
     registeredStudents: number; subscriptions: number; coursesSold: number; uniqueStudents: number;
+    freeSubscriptions: number;
     avg: { perOrder: number; perSubscription: number; teacherPerSubscription: number; platformPerSubscription: number; feePerSubscription: number; spendPerStudent: number; subscriptionsPerStudent: number; revenuePerCourse: number };
   };
   extras: {
@@ -385,6 +386,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
             <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
+            <StatCard color="bg-teal-600 text-white" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
           </div>
         </Section>
 

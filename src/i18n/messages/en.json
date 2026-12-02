@@ -3878,7 +3878,8 @@
       "activeSubscriptions": "Active Subscriptions",
       "uniqueStudents": "Students",
       "avgStudentRevenue": "Avg Student Revenue",
-      "avgTransactionValue": "Avg Transaction Value"
+      "avgTransactionValue": "Avg Transaction Value",
+      "freeSubscriptions": "Free plans"
     },
     "filters": {
       "title": "Filter Results",
@@ -7234,7 +7235,9 @@
     "exportBtn": "Export Excel",
     "exporting": "Exporting...",
     "exportFail": "Could not export the file",
-    "tabRefunds": "Refunds"
+    "tabRefunds": "Refunds",
+    "c_free": "Free plans",
+    "c_free_s": "Students subscribed to free plans, counted only while their free plan is active."
   },
   "refunds": {
     "title": "Refunds",
