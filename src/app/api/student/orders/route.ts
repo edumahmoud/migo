@@ -35,6 +35,20 @@ import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
  *
  * Response: { success, created_orders, skipped, message }
  */
+// fee_catalog changes rarely: keep it 30s per instance instead of one query per order.
+let feeCatalogCache: { at: number; rows: Array<{ id: string; code: string; name_ar: string; name_en: string; fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number }> } | null = null;
+async function getActiveFeeCatalog() {
+  if (feeCatalogCache && Date.now() - feeCatalogCache.at < 30_000) return feeCatalogCache.rows;
+  const { data } = await supabaseServer
+    .from('fee_catalog')
+    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+  const rows = (data ?? []) as NonNullable<typeof feeCatalogCache>['rows'];
+  feeCatalogCache = { at: Date.now(), rows };
+  return rows;
+}
+
 const BodySchema = z.object({
   subjectIds: z.array(z.string().uuid()).min(1),
   // v113: optional subscription plan ID (monthly/term/yearly) — used when
@@ -48,11 +62,12 @@ const BodySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  {
-    const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'student-orders' });
-    if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
-  }
-  const auth = await requireEligibleStudent(request);
+  // Rate-limit counter and auth are independent: run them together.
+  const [rl, auth] = await Promise.all([
+    checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'student-orders' }),
+    requireEligibleStudent(request),
+  ]);
+  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.retryAfterMs / 1000) || 60) } });
   if (!auth.success) return authErrorResponse(auth);
 
   let body: unknown;
@@ -69,6 +84,26 @@ export async function POST(request: NextRequest) {
   const requestedSubjectIds = Array.from(new Set(parsed.data.subjectIds));
   const planId = parsed.data.planId;
   const planIdsMap = parsed.data.planIds ?? {};
+
+  // Start every independent read now so they run in parallel instead of one after another
+  // (about ten sequential round trips before: this was the slow part under load).
+  const subjectsP = Promise.resolve(supabaseServer
+    .from('subjects')
+    .select('id, name, teacher_id, price, currency, is_paused, subscription_open')
+    .in('id', requestedSubjectIds));
+  const existingP = Promise.resolve(supabaseServer
+    .from('orders')
+    .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, fees_breakdown')
+    .eq('student_id', studentId)
+    .in('subject_id', requestedSubjectIds)
+    .eq('status', 'pending'));
+  const enrolledP = Promise.resolve(supabaseServer
+    .from('subject_students')
+    .select('subject_id, status, current_period_end')
+    .eq('student_id', studentId)
+    .in('subject_id', requestedSubjectIds)
+    .eq('status', 'approved'));
+  const feesP = getActiveFeeCatalog();
 
   // v116: fetch ALL plans referenced in either planId (single) or planIds
   // (per-subject map) in ONE query. This replaces the old single-planId-only
@@ -167,13 +202,21 @@ export async function POST(request: NextRequest) {
   }
 
   // 1. Fetch subjects (server-side price source of truth).
-  const { data: subjectsData } = await supabaseServer
-    .from('subjects')
-    .select('id, name, teacher_id, price, currency, is_paused, subscription_open')
-    .in('id', requestedSubjectIds);
+  const { data: subjectsData } = await subjectsP;
 
   // New subscriptions to a banned teacher's courses are refused (existing students keep access).
-  const bannedTeachers = await getBannedTeacherIds(((subjectsData ?? []) as Array<{ teacher_id: string }>).map((s) => s.teacher_id));
+  const teacherIdsForLinks = [...new Set(((subjectsData ?? []) as Array<{ teacher_id: string }>).map((s) => s.teacher_id))];
+  const [bannedTeachers, linksRes] = await Promise.all([
+    getBannedTeacherIds(teacherIdsForLinks),
+    teacherIdsForLinks.length === 0
+      ? Promise.resolve({ data: [] as Array<{ teacher_id: string }> })
+      : Promise.resolve(supabaseServer
+          .from('teacher_student_links')
+          .select('teacher_id')
+          .in('teacher_id', teacherIdsForLinks)
+          .eq('student_id', studentId)
+          .in('status', ['approved', 'prospect'])),
+  ]);
 
   const subjectsMap = new Map<string, { id: string; name: string; teacher_id: string; price: number; currency: string }>(
     ((subjectsData ?? []) as Array<{ id: string; name: string; teacher_id: string; price: number; currency: string; is_paused: boolean; subscription_open: boolean }>)
@@ -203,12 +246,7 @@ export async function POST(request: NextRequest) {
   const teacherIds = new Set<string>();
   for (const s of subjectsMap.values()) teacherIds.add(s.teacher_id);
 
-  const { data: linkRows } = await supabaseServer
-    .from('teacher_student_links')
-    .select('teacher_id')
-    .in('teacher_id', [...teacherIds])
-    .eq('student_id', studentId)
-    .in('status', ['approved', 'prospect']);
+  const linkRows = (linksRes as { data: Array<{ teacher_id: string }> | null }).data;
   // v186: a student is linked to a teacher only AFTER the first successful
   // purchase. Until then the teacher is looked up by code ('prospect' row),
   // which is enough to create the order but grants nothing else.
@@ -223,12 +261,16 @@ export async function POST(request: NextRequest) {
   //    v88+ — return the existing order IDs so the UI can open the
   //    payment dialog on them (instead of silently skipping + showing
   //    a misleading "order created" toast).
-  const { data: existingOrders } = await supabaseServer
-    .from('orders')
-    .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, fees_breakdown')
-    .eq('student_id', studentId)
-    .in('subject_id', requestedSubjectIds)
-    .eq('status', 'pending');
+  const { data: existingOrders } = await existingP;
+
+  // Already subscribed (approved enrolment with a period still running, or no end date):
+  // no new order, so a student who already paid cannot pile up duplicate pending orders.
+  const { data: enrolledRows } = await enrolledP;
+  const alreadySubscribed = new Set(
+    ((enrolledRows ?? []) as Array<{ subject_id: string; current_period_end: string | null }>)
+      .filter((r) => !r.current_period_end || new Date(r.current_period_end).getTime() > Date.now())
+      .map((r) => r.subject_id),
+  );
 
   // v186: pending orders created before the commission change carry a
   // platform_commission line on top of the price. Ignore those (unpaid)
@@ -259,14 +301,10 @@ export async function POST(request: NextRequest) {
   // snapshot. This fixes the "fees show 0" bug when the admin hasn't
   // configured fee_catalog yet — the student sees a real breakdown row
   // instead of an empty placeholder.
-  let activeFees = (await supabaseServer
-    .from('fee_catalog')
-    .select('id, code, name_ar, name_en, fee_kind, value, fixed_value, sort_order')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true })) as { data: Array<{
+  const activeFees = { data: [...(await feesP)] as Array<{
       id: string; code: string; name_ar: string; name_en: string;
       fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number;
-    }> | null; };
+    }> | null };
 
   if (!activeFees.data || activeFees.data.length === 0) {
     // v117: synthesize a 0% platform_commission placeholder so the order
@@ -286,6 +324,10 @@ export async function POST(request: NextRequest) {
   const createdOrders: Array<Record<string, unknown>> = [];
   const skippedOrders: Array<{ subject_id: string; order_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }> = [];
   for (const subjectId of requestedSubjectIds) {
+    if (alreadySubscribed.has(subjectId)) {
+      notAvailableSubjects.push({ subject_id: subjectId, reason: 'أنت مشترك بالفعل في هذا المقرر' });
+      continue;
+    }
     if (existingBySubject.has(subjectId)) {
       // v88+ — include the existing order's full data so the UI can
       // open the payment dialog on it (with fees breakdown) instead
@@ -488,26 +530,6 @@ export async function POST(request: NextRequest) {
       // The synthetic 0% platform_commission fallback is already
       // applied if no rows exist.
 
-      // Look up the teacher's per-teacher commission_rate override.
-      // subject.teacher_id is already in scope from the subjectsMap.
-      let teacherCommissionRate: number | null = null;
-      try {
-        const { data: teacherRow } = await supabaseServer
-          .from('users')
-          .select('commission_rate')
-          .eq('id', subject.teacher_id)
-          .maybeSingle();
-        teacherCommissionRate = (teacherRow as { commission_rate: number | null } | null)
-          ?.commission_rate ?? null;
-      } catch (err) {
-        // If the lookup fails, preserve the existing global behavior
-        // (do not invent a rate). Log loudly.
-        console.error('[student/orders] teacher commission_rate lookup failed', {
-          teacherId: subject.teacher_id,
-          error: err instanceof Error ? err.message : String(err),
-        });
-      }
-
       // v116: use per-subject plan price override when available
       const basePrice = effectivePriceOverride !== null ? effectivePriceOverride : Number(subject.price);
       // v117: clone the shared feeRows so per-teacher override doesn't
@@ -518,16 +540,6 @@ export async function POST(request: NextRequest) {
       const feeRows = feeRowsForAll
         .filter((f) => f.code !== 'platform_commission')
         .map(f => ({ ...f }));
-
-      // Apply per-teacher override IN-PLACE on the in-memory feeRows
-      // (the DB fee_catalog row is NOT modified — we only override the
-      // value used for THIS order's snapshot).
-      if (teacherCommissionRate !== null && teacherCommissionRate !== undefined) {
-        const platformCommissionFee = feeRows.find((f) => f.code === 'platform_commission');
-        if (platformCommissionFee && platformCommissionFee.fee_kind === 'percentage') {
-          platformCommissionFee.value = teacherCommissionRate;
-        }
-      }
 
       const breakdown = calculateFees(basePrice, feeRows);
 

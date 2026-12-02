@@ -402,6 +402,32 @@ async function fetchAccountStatus(userId: string): Promise<'pending_verification
   }
 }
 
+const roleStatusCache = new Map<string, { role: string | null; status: string | null; at: number }>();
+async function fetchRoleAndStatus(userId: string): Promise<{ role: string | null; status: string | null }> {
+  const hit = roleStatusCache.get(userId);
+  if (hit && Date.now() - hit.at < 10_000) return { role: hit.role, status: hit.status };
+  try {
+    const { data, error } = await supabaseServer
+      .from('users')
+      .select('role, account_status')
+      .eq('id', userId)
+      .maybeSingle();
+    if (error || !data) {
+      if (error) console.error('[Auth] fetchRoleAndStatus DB error:', error.message);
+      return { role: null, status: null };
+    }
+    const row = data as { role?: string | null; account_status?: string | null };
+    const out = { role: row.role ?? null, status: row.account_status ?? null };
+    if (roleStatusCache.size > 5000) roleStatusCache.clear();
+    roleStatusCache.set(userId, { ...out, at: Date.now() });
+    return out;
+  } catch (err) {
+    console.error('[Auth] fetchRoleAndStatus exception:', err);
+    return { role: null, status: null };
+  }
+}
+
+
 /**
  * Authenticate + verify the user is a student with account_status='active'.
  * Use this guard on any student API route that gives access to course
@@ -464,10 +490,21 @@ export async function requirePendingStudent(
 export async function requireEligibleStudent(
   request: NextRequest
 ): Promise<AuthResponse & { role: 'student' }> {
-  const auth = await requireStudent(request);
+  const auth = await authenticateRequest(request);
   if (!auth.success) return auth as AuthResponse & { role: 'student' };
 
-  const accountStatus = await fetchAccountStatus(auth.user.id);
+  // One query for role + account status (was two), kept ~10s per instance so a burst of
+  // student requests does not hit the users table once per call. A suspension or role change
+  // therefore takes effect within ~10 seconds.
+  const profile = await fetchRoleAndStatus(auth.user.id);
+  if (profile.role !== 'student') {
+    return {
+      success: false,
+      error: 'هذا الإجراء متاح للطلاب فقط',
+      status: 403,
+    } as unknown as AuthResponse & { role: 'student' };
+  }
+  const accountStatus = profile.status;
   if (accountStatus === 'suspended') {
     return {
       success: false,

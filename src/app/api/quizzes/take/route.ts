@@ -17,21 +17,27 @@ export async function POST(request: NextRequest) {
   try {
     const bad = validateRequest(request);
     if (bad) return bad;
-    const rl = checkRateLimit(request);
-    if (!rl.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
+    // Loose per-IP guard (shared school/mobile networks must not block each other); the real limit is per student below.
+    const rlIp = checkRateLimit(request, undefined, 600);
+    if (!rlIp.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
     const auth = await authenticateRequest(request);
     if (!auth.success) return authErrorResponse(auth);
     const uid = auth.user.id;
+    const rl = checkRateLimit(request, uid, 30);
+    if (!rl.allowed) return NextResponse.json({ success: false, error: 'طلبات كثيرة جداً' }, { status: 429 });
 
     const body = await request.json().catch(() => ({}));
     const quizId = body?.quizId;
     const review = body?.review === true;
     if (typeof quizId !== 'string') return NextResponse.json({ success: false, error: 'quizId مطلوب' }, { status: 400 });
 
-    const { data: quiz, error } = await supabaseServer.from('quizzes').select('*').eq('id', quizId).single();
+    const [quizRes, role] = await Promise.all([
+      Promise.resolve(supabaseServer.from('quizzes').select('*').eq('id', quizId).single()),
+      getUserRole(uid),
+    ]);
+    const { data: quiz, error } = quizRes;
     if (error || !quiz) return NextResponse.json({ success: false, error: 'الاختبار غير موجود' }, { status: 404 });
 
-    const role = await getUserRole(uid);
     const isStaff = quiz.user_id === uid || role === 'admin' || role === 'superadmin';
     let full = isStaff;
 
