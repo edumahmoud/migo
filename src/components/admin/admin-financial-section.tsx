@@ -646,7 +646,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
           <p className="font-semibold text-foreground">{t('adminFinancial.errors.loadFailed')}</p>
           <p className="text-xs text-muted-foreground mt-1">{t('adminFinancial.errors.noSecretsLeaked')}</p>
         </div>
-        <Button onClick={fetchData} variant="outline" size="sm">
+        <Button onClick={() => fetchData()} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
           {t('adminFinancial.errors.retry')}
         </Button>
@@ -1285,7 +1285,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                 <AlertCircle className="h-3.5 w-3.5" />
                 {error}
               </p>
-              <Button onClick={fetchData} variant="ghost" size="sm" className="h-7 text-xs">
+              <Button onClick={() => fetchData()} variant="ghost" size="sm" className="h-7 text-xs">
                 <RefreshCw className="h-3 w-3 me-1" />
                 {t('adminFinancial.errors.retry')}
               </Button>

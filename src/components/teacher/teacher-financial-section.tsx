@@ -395,7 +395,7 @@ export default function TeacherFinancialSection() {
           <p className="font-semibold text-foreground">{t('financial.errors.loadFailed')}</p>
           <p className="text-xs text-muted-foreground mt-1">{error}</p>
         </div>
-        <Button onClick={fetchData} variant="outline" size="sm">
+        <Button onClick={() => fetchData()} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
           {t('financial.errors.retry')}
         </Button>
@@ -885,7 +885,7 @@ export default function TeacherFinancialSection() {
                 <AlertCircle className="h-3.5 w-3.5" />
                 {error}
               </p>
-              <Button onClick={fetchData} variant="ghost" size="sm" className="h-7 text-xs">
+              <Button onClick={() => fetchData()} variant="ghost" size="sm" className="h-7 text-xs">
                 <RefreshCw className="h-3 w-3 me-1" />
                 {t('financial.errors.retry')}
               </Button>
