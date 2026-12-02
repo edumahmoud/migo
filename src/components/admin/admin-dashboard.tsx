@@ -62,6 +62,8 @@ import {
   Send,
   Database,
   Monitor,
+  Pause,
+  Play,
 } from 'lucide-react';
 import {
   BarChart as RechartsBarChart,
@@ -577,7 +579,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [subjectTeacher, setSubjectTeacher] = useState<UserProfile | null>(null);
   const [loadingSubjectDetail, setLoadingSubjectDetail] = useState(false);
   const [deletingSubjectId, setDeletingSubjectId] = useState<string | null>(null);
-  const [confirmDeleteSubject, setConfirmDeleteSubject] = useState<string | null>(null);
+  const [togglingPauseSubjectId, setTogglingPauseSubjectId] = useState<string | null>(null);
 
   // ─── Subject search/filter state ───
   const [subjectSearch, setSubjectSearch] = useState('');
@@ -1106,7 +1108,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       if (result.success) {
         toast.success(t('course.subjectDeleted'));
         setSubjectDetailOpen(false);
-        setConfirmDeleteSubject(null);
         fetchAllData(true);
       } else {
         toast.error(result.error || t('common.unexpectedError'));
@@ -1116,6 +1117,42 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       toast.error(message);
     } finally {
       setDeletingSubjectId(null);
+    }
+  };
+
+  // Admin suspend/activate subject (reuses the shared subject-pause API)
+  const handleToggleSubjectPause = async (subject: Subject) => {
+    setTogglingPauseSubjectId(subject.id);
+    const newPaused = !subject.is_paused;
+    try {
+      const token = await getAuthToken();
+      if (!token) { toast.error(t('auth.mustLogin')); return; }
+      const res = await fetchWithTimeout('/api/subject-pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ subjectId: subject.id, isPaused: newPaused }),
+      }, 15000);
+      let result;
+      try { result = await res.json(); } catch { result = null; }
+      if (res.ok && result?.success) {
+        setAllSubjects((prev) => prev.map((x) => (x.id === subject.id ? { ...x, is_paused: newPaused } : x)));
+        setSelectedSubject((prev) => (prev && prev.id === subject.id ? { ...prev, is_paused: newPaused } : prev));
+        if (typeof window !== 'undefined') {
+          try {
+            const bc = new BroadcastChannel('subject-pause-sync');
+            bc.postMessage({ subjectId: subject.id, isPaused: newPaused });
+            bc.close();
+          } catch { /* BroadcastChannel not supported */ }
+          window.dispatchEvent(new CustomEvent('subject-pause-changed', { detail: { subjectId: subject.id, isPaused: newPaused } }));
+        }
+        toast.success(newPaused ? t('course.toastSubjectPaused') : t('course.toastSubjectActivated'));
+      } else {
+        toast.error((result && result.error) || (newPaused ? t('course.toastSubjectPauseFailed') : t('course.toastSubjectActivateFailed')));
+      }
+    } catch {
+      toast.error(t('common.unexpectedError'));
+    } finally {
+      setTogglingPauseSubjectId(null);
     }
   };
 
@@ -2616,7 +2653,14 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <BookOpen className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-foreground truncate">{subject.name}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-foreground truncate">{subject.name}</h3>
+                        {subject.is_paused && (
+                          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                            {t('course.paused')}
+                          </span>
+                        )}
+                      </div>
                       {subject.description && (
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{subject.description}</p>
                       )}
@@ -2642,6 +2686,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     )}
                   </div>
 
+                  {/* Price */}
+                  {typeof subject.price === 'number' && (
+                    <div className="mb-3 text-sm font-bold text-sky-700 dark:text-sky-400">
+                      {subject.price} {subject.currency && subject.currency !== 'EGP' ? subject.currency : t('financeDash.currency')}
+                    </div>
+                  )}
+
                   {/* Actions */}
                   <div className="flex items-center justify-between pt-2 border-t">
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -2656,35 +2707,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         <Eye className="h-3.5 w-3.5" />
                         {t('common.view')}
                       </button>
-                      {confirmDeleteSubject === subject.id ? (
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => handleDeleteSubject(subject.id)}
-                            disabled={deletingSubjectId === subject.id}
-                            className="flex items-center gap-1 rounded bg-rose-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
-                          >
-                            {deletingSubjectId === subject.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              t('common.confirm')
-                            )}
-                          </button>
-                          <button
-                            onClick={() => setConfirmDeleteSubject(null)}
-                            className="rounded border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted"
-                          >
-                            {t('common.cancel')}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setConfirmDeleteSubject(subject.id)}
-                          className="flex items-center gap-1 text-xs text-rose-600 dark:text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 font-medium"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          {t('common.delete')}
-                        </button>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -2794,18 +2816,34 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <p className="text-xs text-rose-600 dark:text-rose-500 mb-3">
                         {t('admin.deleteSubjectWarning')}
                       </p>
-                      <button
-                        onClick={() => handleDeleteSubject(selectedSubject.id)}
-                        disabled={deletingSubjectId === selectedSubject.id}
-                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
-                      >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => handleToggleSubjectPause(selectedSubject)}
+                          disabled={togglingPauseSubjectId === selectedSubject.id || deletingSubjectId === selectedSubject.id}
+                          className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-60 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                        >
+                          {togglingPauseSubjectId === selectedSubject.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : selectedSubject.is_paused ? (
+                            <Play className="h-3.5 w-3.5" />
+                          ) : (
+                            <Pause className="h-3.5 w-3.5" />
+                          )}
+                          {selectedSubject.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSubject(selectedSubject.id)}
+                          disabled={deletingSubjectId === selectedSubject.id}
+                          className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
+                        >
                         {deletingSubjectId === selectedSubject.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
                           <Trash2 className="h-3.5 w-3.5" />
                         )}
-                        {t('admin.toastDeleteSubjectBtn')}
-                      </button>
+                          {t('admin.toastDeleteSubjectBtn')}
+                        </button>
+                      </div>
                     </div>
                   </>
                 )}

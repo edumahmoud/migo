@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { authenticateRequest } from '@/lib/auth-helpers';
+import { authenticateRequest, getUserRole } from '@/lib/auth-helpers';
 
 // -------------------------------------------------------
 // POST /api/subject-pause — Toggle subject pause/activate
@@ -48,7 +48,12 @@ export async function POST(request: NextRequest) {
         .single();
 
       if (!coTeacher) {
-        return NextResponse.json({ error: 'Only the teacher can pause/activate this subject' }, { status: 403 });
+        // Platform admins can suspend/activate any subject (admin dashboard)
+        const role = await getUserRole(authResult.user.id);
+        const appRole = authResult.user.app_metadata?.role as string | undefined;
+        if (role !== 'admin' && role !== 'superadmin' && appRole !== 'superadmin') {
+          return NextResponse.json({ error: 'Only the teacher or an admin can pause/activate this subject' }, { status: 403 });
+        }
       }
     }
 
