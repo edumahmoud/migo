@@ -1,6 +1,3 @@
-import { listProviderSchemas } from '@/lib/payment/provider-schemas';
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -49,10 +46,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 
-  // v210: the gateways a fee can be linked to: configured gateways + every provider the platform supports.
+  // v210: the gateways a fee can be linked to: the configured payment gateways.
   const { data: gws } = await supabaseServer.from('payment_gateways').select('provider, display_name');
   const names = new Map<string, string>();
-  for (const sch of listProviderSchemas()) names.set(sch.provider, sch.provider === 'paymob' ? 'Paymob' : sch.provider === 'fawry' ? 'Fawry' : sch.provider);
   for (const g of (gws ?? []) as Array<{ provider: string; display_name: string }>) names.set(g.provider, g.display_name || g.provider);
   const gateways = [...names.entries()].map(([provider, display_name]) => ({ provider, display_name }));
 
