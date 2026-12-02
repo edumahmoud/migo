@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,26 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
 
 /** Inline editor for the share of the gateway fee the teacher bears (fee deducted from the paid price). */
+
+// The setting only has an effect while an active gateway fee runs in
+// 'deducted' mode. Fetch the catalog once per page to show that state.
+let feeModeCache: Promise<'deducted' | 'on_top' | null> | null = null;
+const fetchFeeMode = (): Promise<'deducted' | 'on_top' | null> => {
+  if (!feeModeCache) {
+    feeModeCache = (async () => {
+      try {
+        const res = await fetch('/api/admin/fee-catalog', { headers: await getCachedAuthHeaders() });
+        const json = await res.json();
+        const rows = (json.data ?? []) as Array<{ charge_mode?: string | null; is_active?: boolean }>;
+        const active = rows.filter((r) => r.is_active !== false);
+        return active.some((r) => r.charge_mode === 'deducted') ? 'deducted' : 'on_top';
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return feeModeCache;
+};
 export function TeacherGatewayShareCell({
   teacherId,
   teacherName,
@@ -23,6 +43,8 @@ export function TeacherGatewayShareCell({
   const { t } = useTranslations();
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [feeMode, setFeeMode] = useState<'deducted' | 'on_top' | null>(null);
+  useEffect(() => { let on = true; void fetchFeeMode().then((m) => { if (on) setFeeMode(m); }); return () => { on = false; }; }, []);
 
   const save = async () => {
     const text = (draft ?? '').trim();
@@ -59,6 +81,7 @@ export function TeacherGatewayShareCell({
 
   if (draft === null) {
     return (
+      <span className="inline-flex flex-col items-center">
       <button
         type="button"
         onClick={() => setDraft(value === null || value === undefined ? '' : String(value))}
@@ -69,6 +92,14 @@ export function TeacherGatewayShareCell({
           ? <span className="text-muted-foreground">{t('adminTeachers.generalShort')}</span>
           : `${Number(value).toFixed(0)}%`}
       </button>
+      {feeMode && (
+        <span
+          className={`mt-0.5 block max-w-[140px] text-center text-[9px] font-sans leading-tight ${feeMode === 'deducted' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}
+        >
+          {t(feeMode === 'deducted' ? 'adminTeachers.gwShareActive' : 'adminTeachers.gwShareInactive')}
+        </span>
+      )}
+      </span>
     );
   }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 
 /**
  * GET /api/admin/financial-ledger/breakdown?period=day|month|year&from=...&to=...&teacher_id=...
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
   // Build query — include student_id + subject_id for unique counts
   let query = supabaseServer
     .from('financial_ledger')
-    .select('gross_amount, platform_share, teacher_share, net_amount, created_at, status, student_id, subject_id');
+    .select('order_id, gross_amount, platform_share, teacher_share, net_amount, created_at, status, student_id, subject_id, gateway_fee, gateway_fee_mode');
 
   // Status filter — include paid + settled (exclude refunded/reversed/failed)
   query = query.in('status', ['paid', 'settled']);
@@ -79,7 +80,15 @@ export async function GET(request: NextRequest) {
     subjectIds: Set<string>;
   }>();
 
+  // Display derivation (v217): on-top gateway fees are stored inside
+  // platform_share (v209); move them out so the platform column here matches
+  // the transactions list and the finance overview.
+  const onTopFees = await fetchOnTopGatewayFees(
+    (rows as Array<{ order_id: string | null }>).map((r) => r.order_id)
+  );
+
   for (const row of rows as Array<{
+    order_id: string | null;
     gross_amount: number | string;
     platform_share: number | string;
     teacher_share: number | string;
@@ -87,6 +96,8 @@ export async function GET(request: NextRequest) {
     created_at: string;
     student_id: string;
     subject_id: string;
+    gateway_fee: number | string;
+    gateway_fee_mode: string | null;
   }>) {
     const date = new Date(row.created_at);
     let key: string;
@@ -102,10 +113,11 @@ export async function GET(request: NextRequest) {
       groups.set(key, { gross: 0, platform: 0, teacher: 0, net_platform: 0, count: 0, studentIds: new Set(), subjectIds: new Set() });
     }
     const g = groups.get(key)!;
+    const split = splitLedgerRowForDisplay(row, onTopFees);
     g.gross += Number(row.gross_amount);
-    g.platform += Number(row.platform_share);
+    g.platform += split.platform_share;
     g.teacher += Number(row.teacher_share);
-    g.net_platform += Number(row.platform_share);
+    g.net_platform += split.platform_share;
     g.count += 1;
     g.studentIds.add(row.student_id);
     g.subjectIds.add(row.subject_id);

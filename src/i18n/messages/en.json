@@ -6700,6 +6700,8 @@
     "gwShareInvalid": "The share must be a number from 0 to 100",
     "gwShareEdit": "Click to edit the share of the gateway fee this teacher bears",
     "gwShareHint": "Percent of the gateway fee the teacher bears when the fee is deducted from the paid price. The platform bears the rest. Leave empty for the fee default",
+    "gwShareActive": "Active now — the fee is deducted from the price and split by this percent",
+    "gwShareInactive": "Currently inactive — the student pays the fee on top and the platform collects it",
     "colCommission": "Commission %",
     "sheetTransactions": "Transactions",
     "exNoTx": "No transactions for this teacher",

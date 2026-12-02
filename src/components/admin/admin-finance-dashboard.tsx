@@ -46,6 +46,7 @@ interface Overview {
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
   trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number }>;
+  marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
 
@@ -189,7 +190,15 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   };
 
   const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
-  const marginTrend = useMemo(() => trendData.map((r) => ({ key: r.key, margin: r.gross > 0 ? +((r.netProfit / r.gross) * 100).toFixed(2) : null })), [trendData]);
+  // One point per money movement (purchase / refund / expense), x = actual event time.
+  const marginTrend = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    return (data?.marginEvents ?? []).map((e) => {
+      const d = new Date(e.t);
+      return { key: fmt.format(d), full: fmtFull.format(d), margin: e.margin };
+    });
+  }, [data?.marginEvents]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
     { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
@@ -507,7 +516,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <DialogTitle>{t('financeDash.m_marginTrend')}</DialogTitle>
           </DialogHeader>
           {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
-            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} unit="%" /><Tooltip formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
+            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis fontSize={11} width={55} unit="%" domain={['auto', 'auto']} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
           )}
         </DialogContent>
     </Dialog>

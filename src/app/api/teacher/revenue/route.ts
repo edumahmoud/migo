@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
+import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 
 /**
  * GET /api/teacher/revenue
@@ -84,7 +85,7 @@ export async function GET(request: NextRequest) {
       id, order_id, student_id, subject_id, teacher_id,
       gateway_id, currency,
       gross_amount, subscription_total, platform_share, teacher_share, gateway_fee, net_amount,
-      commission_rate, status, created_at
+      commission_rate, status, created_at, gateway_fee_mode
       `
     )
     .eq('teacher_id', teacherId); // CRITICAL — server-side enforced scope
@@ -226,6 +227,13 @@ export async function GET(request: NextRequest) {
   }
   const uniqueStudents = uniqueStudentIds.size;
 
+  // Display derivation (v217): on-top gateway fees are stored inside
+  // platform_share (v209); move them out so the gateway-fee column shows them
+  // and the platform share keeps only the commission.
+  const onTopMap = await fetchOnTopGatewayFees(rows.map((r: any) => r.order_id));
+  let onTopTotal = 0;
+  for (const v of onTopMap.values()) onTopTotal += v;
+
   const summary = {
     // v110: total_gross now = sum(subscription_total) — the BASE course
     // price × number of subscriptions, WITHOUT additional fees (platform
@@ -235,8 +243,8 @@ export async function GET(request: NextRequest) {
     // NOT NULL + backfilled, so this should never trigger, but just in case).
     total_gross: sumCents((r) => r.subscription_total ?? r.gross_amount) / 100,
     total_teacher_share: sumCents((r) => r.teacher_share) / 100,
-    total_platform_share: sumCents((r) => r.platform_share) / 100,
-    total_gateway_fee: sumCents((r) => r.gateway_fee) / 100,
+    total_platform_share: sumCents((r) => r.platform_share) / 100 - onTopTotal,
+    total_gateway_fee: sumCents((r) => r.gateway_fee) / 100 + onTopTotal,
     transaction_count: rows.length,
     active_subscriptions: activeSubscriptions,
     free_subscriptions: freeSubscriptions,
@@ -281,9 +289,9 @@ export async function GET(request: NextRequest) {
     payment_order_id: r.order_id ? (paymentOrderIdMap.get(r.order_id) ?? null) : null,
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
-    platform_share: Number(r.platform_share),
+    platform_share: splitLedgerRowForDisplay(r, onTopMap).platform_share,
     teacher_share: Number(r.teacher_share),
-    gateway_fee: Number(r.gateway_fee),
+    gateway_fee: splitLedgerRowForDisplay(r, onTopMap).gateway_fee,
     net_amount: Number(r.net_amount),
     commission_rate: Number(r.commission_rate),
     status: r.status,

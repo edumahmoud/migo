@@ -3,6 +3,7 @@ import ExcelJS from 'exceljs';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { cairoDay } from '@/lib/finance/statement';
+import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 import { GET as overviewGET } from '../overview/route';
 
 /**
@@ -107,12 +108,17 @@ export async function GET(request: NextRequest) {
       s4.addRow({ title: e.title, cat: CAT_AR[e.category] ?? e.category, amount: Number(e.amount), date: e.expense_date, rec: REC_AR[e.recurrence] ?? e.recurrence, end: e.recurrence_end ?? '', note: e.note ?? '' });
     }
 
+    // Display derivation (v217): on-top gateway fees move out of platform_share
+    // into the gateway-fee column — same as the transactions list.
+    const onTopMap = await fetchOnTopGatewayFees(ledger.map((r) => r.order_id));
+
     const s5 = wb.addWorksheet('العمليات');
     header(s5, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }]);
     for (const r of ledger) {
       const d = cairoDay(r.created_at);
       if (d < from || d > to) continue;
-      s5.addRow({ d, o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: Number(r.platform_share), f: Number(r.gateway_fee), m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? '') });
+      const split = splitLedgerRowForDisplay(r, onTopMap);
+      s5.addRow({ d, o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: split.platform_share, f: split.gateway_fee, m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? '') });
     }
 
     const buf = await wb.xlsx.writeBuffer();
