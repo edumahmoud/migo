@@ -92,26 +92,12 @@ export default function AdminDownloads() {
       setMsg(!j?.success ? 'فشل التنفيذ'
         : action === 'notice' ? `إشعار نظام اتبعت لـ ${j.pushed} جهاز${j.inApp ? `، و${j.inApp} جهاز هيشوفه داخل التطبيق عند الفتح (${j.noToken} منهم مفيهوش توكن إشعارات)` : ''}`
         : action === 'force_update' ? `تم طلب التحديث على ${ids.length} جهاز، وإشعار نظام اتبعت لـ ${j.pushed ?? 0} منهم`
+        : action === 'block' ? `تم حظر ${ids.length} جهاز`
+        : action === 'unblock' ? `تم فك حظر ${ids.length} جهاز`
         : `تم التنفيذ على ${ids.length} جهاز`);
       await load();
     } finally { setBusy(false); }
   };
-  const onBan = async (d: Device) => {
-    if (!d.user_id) return;
-    const who = one(d.user)?.full_name || one(d.user)?.email || 'هذا المستخدم';
-    if (!window.confirm(`حظر المستخدم ${who} نهائياً من المنصة؟`)) return;
-    const reason = window.prompt('سبب الحظر (اختياري)') || undefined;
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('/api/admin/ban-user', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
-        body: JSON.stringify({ userId: d.user_id, reason }),
-      });
-      const j = await r.json();
-      setMsg(j?.success ? 'تم حظر المستخدم' : 'فشل حظر المستخدم');
-    } finally { setBusy(false); }
-  };
-
   // One flat list for the "all" tab: an Android app row is type APK, a web app row is type PWA (iOS is the OS column).
   const rows = useMemo(() => {
     const a = (apk?.devices ?? []).map((d) => ({
@@ -171,7 +157,7 @@ export default function AdminDownloads() {
       </div>
 
       {tab === 'apk' ? (
-        <AppDevicesView data={apk} busy={busy} msg={msg} onAction={onAction} onBan={onBan} />
+        <AppDevicesView data={apk} busy={busy} msg={msg} onAction={onAction} />
       ) : (
         <section className="space-y-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">

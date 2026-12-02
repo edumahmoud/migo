@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const { data: rows, count, error: listErr } = await supabaseServer
     .from('app_devices')
     .select(
-      'device_id, first_seen, last_seen, app_version, model, os_version, manufacturer, sdk_int, ip, country, region, city, update_from_version, notice, user_id',
+      'device_id, first_seen, last_seen, app_version, model, os_version, manufacturer, sdk_int, ip, country, region, city, update_from_version, notice, user_id, blocked',
       { count: 'exact' },
     )
     .order('last_seen', { ascending: false })
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * POST { deviceIds: string[], action: 'force_update' | 'clear_update' | 'notice' | 'clear_notice', notice? }
+ * POST { deviceIds: string[], action: 'force_update' | 'clear_update' | 'notice' | 'clear_notice' | 'block' | 'unblock', notice? }
  * Applies one action to the chosen devices (a single device or a filtered group chosen in the admin page).
  */
 export async function POST(request: NextRequest) {
@@ -85,6 +85,13 @@ export async function POST(request: NextRequest) {
       if (fallback.length) await supabaseServer.from('app_devices').update({ notice: text }).in('device_id', fallback);
       return NextResponse.json({ success: true, count: ids.length, pushed: pushed.length, inApp: fallback.length, noToken });
     }
+    case 'block':
+      // Blocks the DEVICE (by its device ID), not the user. The app shows a blocked screen on its next launch.
+      await supabaseServer.from('app_devices').update({ blocked: true, blocked_at: now }).in('device_id', ids);
+      break;
+    case 'unblock':
+      await supabaseServer.from('app_devices').update({ blocked: false, blocked_at: null }).in('device_id', ids);
+      break;
     case 'clear_notice':
       await supabaseServer.from('app_devices').update({ notice: null }).in('device_id', ids);
       break;
