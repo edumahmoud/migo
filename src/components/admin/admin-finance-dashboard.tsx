@@ -297,6 +297,96 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       mGesture.current = { mode: 'pan', startX: x, s0, e0 };
     }
   };
+  // Trend chart: 5 smooth series with the same zoom/pan machinery as the margin chart,
+  // plus per-series show/hide legend chips.
+  const trendRows = useMemo(() => trendData.map((r) => ({ ...r, netBefore: r.netProfit + r.expenses })), [trendData]);
+  const TREND_SERIES: Array<{ key: 'netBefore' | 'netProfit' | 'expenses' | 'platform' | 'teachers'; labelKey: string; color: string }> = [
+    { key: 'netBefore', labelKey: 'financeDash.t_netBefore', color: '#0ea5e9' },
+    { key: 'netProfit', labelKey: 'financeDash.t_netAfter', color: '#0d9488' },
+    { key: 'expenses', labelKey: 'financeDash.t_expenses', color: '#f59e0b' },
+    { key: 'platform', labelKey: 'financeDash.t_platformIncome', color: '#6366f1' },
+    { key: 'teachers', labelKey: 'financeDash.t_teachers', color: '#475569' },
+  ];
+  const [tHidden, setTHidden] = useState<Record<string, boolean>>({});
+  const [tZoom, setTZoom] = useState<[number, number] | null>(null);
+  const tWrapRef = useRef<HTMLDivElement | null>(null);
+  const tPtrs = useRef(new Map<number, number>());
+  const tGesture = useRef<null
+    | { mode: 'pan'; startX: number; s0: number; e0: number }
+    | { mode: 'pinch'; d0: number; s0: number; e0: number; frac: number }>(null);
+  const tView = useMemo(() => (tZoom ? trendRows.slice(tZoom[0], tZoom[1] + 1) : trendRows), [trendRows, tZoom]);
+  const tZoomBy = useCallback((factor: number, frac = 0.5) => {
+    const n = trendRows.length; if (n < 3) return;
+    const [s0, e0] = tZoom ?? [0, n - 1];
+    const len = e0 - s0 + 1;
+    const nl = Math.max(3, Math.min(n, Math.round(len * factor)));
+    if (nl === len) return;
+    const c = s0 + (len - 1) * frac;
+    const ns = Math.max(0, Math.min(n - nl, Math.round(c - (nl - 1) * frac)));
+    setTZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+  }, [trendRows.length, tZoom]);
+  // Native non-passive wheel listener (React attaches wheel as passive).
+  useEffect(() => {
+    const el = tWrapRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const frac = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+      tZoomBy(e.deltaY < 0 ? 0.8 : 1.25, Math.max(0, Math.min(1, frac)));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [tZoomBy]);
+  const tOnPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    tPtrs.current.set(e.pointerId, e.clientX);
+    const [s0, e0] = tZoom ?? [0, trendRows.length - 1];
+    if (tPtrs.current.size === 1) {
+      tGesture.current = { mode: 'pan', startX: e.clientX, s0, e0 };
+    } else if (tPtrs.current.size === 2) {
+      const xs = [...tPtrs.current.values()];
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mid = (xs[0] + xs[1]) / 2;
+      tGesture.current = { mode: 'pinch', d0: Math.abs(xs[0] - xs[1]) || 1, s0, e0, frac: rect.width > 0 ? Math.max(0, Math.min(1, (mid - rect.left) / rect.width)) : 0.5 };
+    }
+  };
+  const tOnPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!tPtrs.current.has(e.pointerId)) return;
+    tPtrs.current.set(e.pointerId, e.clientX);
+    const g = tGesture.current; if (!g) return;
+    const n = trendRows.length;
+    if (g.mode === 'pan' && tPtrs.current.size === 1) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const len = g.e0 - g.s0 + 1;
+      const dIdx = Math.round(((e.clientX - g.startX) * (len - 1)) / (rect.width || 1));
+      if (dIdx !== 0) {
+        const nl = Math.min(n, len);
+        const ns = Math.max(0, Math.min(n - nl, g.s0 - dIdx));
+        setTZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+      }
+    } else if (g.mode === 'pinch' && tPtrs.current.size === 2) {
+      const xs = [...tPtrs.current.values()];
+      const d = Math.abs(xs[0] - xs[1]) || 1;
+      const len0 = g.e0 - g.s0 + 1;
+      const nl = Math.max(3, Math.min(n, Math.round(len0 * (g.d0 / d))));
+      const c = g.s0 + (len0 - 1) * g.frac;
+      const ns = Math.max(0, Math.min(n - nl, Math.round(c - (nl - 1) * g.frac)));
+      setTZoom(ns === 0 && nl === n ? null : [ns, ns + nl - 1]);
+    }
+  };
+  const tOnPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    tPtrs.current.delete(e.pointerId);
+    if (tPtrs.current.size === 0) { tGesture.current = null; return; }
+    if (tPtrs.current.size === 1) {
+      const [x] = [...tPtrs.current.values()];
+      const [s0, e0] = tZoom ?? [0, trendRows.length - 1];
+      tGesture.current = { mode: 'pan', startX: x, s0, e0 };
+    }
+  };
+  // Reset the zoom when the period (and thus the buckets) changes.
+  const trendPeriodKey = `${data?.period.from ?? ''}|${data?.period.to ?? ''}`;
+  useEffect(() => { setTZoom(null); }, [trendPeriodKey]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
     { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
@@ -512,14 +602,32 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           <Card><CardContent className="p-3">
             {trendData.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (<>
               <p className="mb-2 text-xs text-muted-foreground">{t('financeDash.t_caption')}</p>
-              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData} margin={{ top: 4, right: 12, bottom: 18, left: 8 }}><CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="key" fontSize={11} tickFormatter={trendTick} label={{ value: t(isHourly ? 'financeDash.axis_time' : 'financeDash.axis_date'), position: 'insideBottom', offset: -12, fontSize: 11 }} />
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                {TREND_SERIES.map((sdef) => {
+                  const off = !!tHidden[sdef.key];
+                  return (
+                    <button key={sdef.key} type="button" onClick={() => setTHidden((h) => ({ ...h, [sdef.key]: !h[sdef.key] }))}
+                      aria-pressed={!off}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${off ? 'opacity-40' : ''}`}>
+                      <span className="inline-block h-0.5 w-4 rounded" style={{ backgroundColor: sdef.color }} />
+                      {t(sdef.labelKey)}
+                    </button>
+                  );
+                })}
+                <span className="ms-auto inline-flex gap-1">
+                  <Button size="sm" variant="outline" onClick={() => tZoomBy(0.8)}>{t('financeDash.m_zoomIn')}</Button>
+                  <Button size="sm" variant="outline" onClick={() => tZoomBy(1.25)}>{t('financeDash.m_zoomOut')}</Button>
+                  <Button size="sm" variant="outline" onClick={() => setTZoom(null)} disabled={!tZoom}>{t('financeDash.m_reset')}</Button>
+                </span>
+              </div>
+              <p className="mb-1 text-[10px] text-muted-foreground">{t('financeDash.m_hint')}</p>
+              <div ref={tWrapRef} className="h-72 touch-none select-none" dir="ltr" onPointerDown={tOnPointerDown} onPointerMove={tOnPointerMove} onPointerUp={tOnPointerUp} onPointerCancel={tOnPointerUp}><ResponsiveContainer width="100%" height="100%"><ComposedChart data={tView} margin={{ top: 4, right: 12, bottom: 18, left: 8 }}><CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="key" fontSize={11} tickFormatter={trendTick} minTickGap={30} label={{ value: t(isHourly ? 'financeDash.axis_time' : 'financeDash.axis_date'), position: 'insideBottom', offset: -12, fontSize: 11 }} />
                 <YAxis fontSize={11} width={68} tickFormatter={(v) => mn(Number(v))} label={{ value: t('financeDash.currency'), angle: -90, position: 'insideLeft', offset: 4, fontSize: 11 }} />
                 <Tooltip formatter={(v) => money(Number(v))} labelFormatter={(k) => trendFullLabel(String(k))} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="gross" name={t('financeDash.t_gross')} fill="#0ea5e9" maxBarSize={28} />
-                <Bar dataKey="expenses" name={t('financeDash.t_expenses')} fill="#f59e0b" maxBarSize={28} />
-                <Line type="monotone" dataKey="netProfit" name={t('financeDash.t_profit')} stroke="#6366f1" strokeWidth={2} dot={false} /></ComposedChart></ResponsiveContainer></div></>)}
+                {TREND_SERIES.filter((sdef) => !tHidden[sdef.key]).map((sdef) => (
+                  <Line key={sdef.key} type="monotone" dataKey={sdef.key} name={t(sdef.labelKey)} stroke={sdef.color} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+                ))}</ComposedChart></ResponsiveContainer></div></>)}
           </CardContent></Card>
         </Section>
 
