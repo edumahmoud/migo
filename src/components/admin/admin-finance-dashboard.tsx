@@ -240,11 +240,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byCategory')}</CardTitle></CardHeader><CardContent>
               {d.expenses.byCategory.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
                 <div className="h-64"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={d.expenses.byCategory.map((r) => ({ name: t(`financeDash.cat_${r.category}`), value: r.amount }))} dataKey="value" nameKey="name" outerRadius={90}>
-                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v: number) => money(v)} /><Legend /></PieChart></ResponsiveContainer></div>)}
+                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /><Legend /></PieChart></ResponsiveContainer></div>)}
             </CardContent></Card>
             <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byGroup')}</CardTitle></CardHeader><CardContent>
               {d.expenses.byGroup.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
-                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v: number) => money(v)} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
+                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
             </CardContent></Card>
           </div>
           <Section title={t('financeDash.e_list')} subtitle={t('financeDash.e_listSub')}>
@@ -354,7 +354,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <Section title={t('financeDash.secTrend')} subtitle={t('financeDash.secTrendSub')}>
           <Card><CardContent className="p-3">
             {trendData.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
-              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} /><Tooltip formatter={(v: number) => money(v)} /><Legend />
+              <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={trendData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} /><Tooltip formatter={(v) => money(Number(v))} /><Legend />
                 <Bar dataKey="gross" name={t('financeDash.t_gross')} fill="#0ea5e9" /><Bar dataKey="platform" name={t('financeDash.t_platform')} fill="#14b8a6" /><Bar dataKey="expenses" name={t('financeDash.t_expenses')} fill="#f59e0b" />
                 <Line type="monotone" dataKey="netProfit" name={t('financeDash.t_profit')} stroke="#6366f1" strokeWidth={2} dot={false} /></ComposedChart></ResponsiveContainer></div>)}
           </CardContent></Card>
