@@ -57,6 +57,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useReceiptViewer } from '@/components/shared/receipt-viewer';
@@ -385,7 +386,9 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   // NOTE: formatAmount is defined below; using it here is safe because
   // JS closures resolve at call time, not at definition time.
   const [refundingId, setRefundingId] = useState<string | null>(null);
-  const handleRefund = async (row: LedgerRow) => {
+  const [refundTarget, setRefundTarget] = useState<LedgerRow | null>(null);
+  const [refundAmountText, setRefundAmountText] = useState('');
+  const handleRefund = async (row: LedgerRow, partialAmount?: number) => {
     if (refundingId) return;
     const doRefund = async (manual: boolean) => {
       setRefundingId(row.id);
@@ -393,7 +396,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
         const res = await fetch(`/api/admin/financial-ledger/${row.id}/refund`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-          body: JSON.stringify(manual ? { manual: true } : {}),
+          body: JSON.stringify({ ...(manual ? { manual: true } : {}), ...(partialAmount !== undefined ? { amount: partialAmount } : {}) }),
         });
         const json = await res.json();
         if (json.success) {
@@ -427,7 +430,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
         student: row.student_name,
         teacher: row.teacher_name,
         subject: row.subject_name,
-        total: formatAmount(row.gross_amount, row.currency),
+        total: formatAmount(partialAmount ?? row.gross_amount, row.currency),
       }),
       confirmLabel: t('adminFinancial.refund.actionLabel'),
       cancelLabel: t('common.back'),
@@ -1168,7 +1171,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                                 variant="ghost"
                                 className="h-7 gap-1 text-xs text-rose-600 hover:bg-rose-50"
                                 disabled={refundingId === row.id}
-                                onClick={() => handleRefund(row)}
+                                onClick={() => { setRefundAmountText(String(row.gross_amount)); setRefundTarget(row); }}
                                 title={t('adminFinancial.refund.actionLabel')}
                               >
                                 {refundingId === row.id ? (
@@ -1286,6 +1289,41 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
         </TabsContent>
       </Tabs>
       {confirmDialog}
+      <Dialog open={!!refundTarget} onOpenChange={(o) => { if (!o) setRefundTarget(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('adminFinancial.refund.amountTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('adminFinancial.refund.amountDesc', { total: refundTarget ? formatAmount(refundTarget.gross_amount, refundTarget.currency) : '' })}
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            type="number"
+            inputMode="decimal"
+            min="0.01"
+            step="0.01"
+            value={refundAmountText}
+            onChange={(e) => setRefundAmountText(e.target.value)}
+            dir="ltr"
+          />
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setRefundTarget(null)}>{t('common.back')}</Button>
+            <Button
+              variant="destructive"
+              disabled={!(Number(refundAmountText) > 0)}
+              onClick={() => {
+                const row = refundTarget;
+                const amt = Math.round(Number(refundAmountText) * 100) / 100;
+                if (!row || !(amt > 0)) return;
+                setRefundTarget(null);
+                void handleRefund(row, amt >= Number(row.gross_amount) ? undefined : amt);
+              }}
+            >
+              {t('adminFinancial.refund.actionLabel')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {receiptViewer}
     </div>
   );

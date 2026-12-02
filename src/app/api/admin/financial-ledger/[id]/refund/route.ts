@@ -34,6 +34,8 @@ interface RouteContext { params: Promise<{ id: string }> }
 const BodySchema = z.object({
   manual: z.boolean().optional(),
   reason: z.string().trim().max(500).optional(),
+  amount: z.number().positive().max(10000000).optional(), // partial refund; omit for the full remaining amount
+  revoke_access: z.boolean().optional(), // default: true on a full refund, false on a partial one
 }).strict();
 
 interface LedgerRow {
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   if (!parsed.success) {
     return NextResponse.json({ success: false, error: 'البيانات غير صالحة' }, { status: 400 });
   }
-  const { manual = false, reason } = parsed.data;
+  const { manual = false, reason, amount: requestedAmount, revoke_access: revokeOpt } = parsed.data;
 
   const { data: ledgerData, error: fetchErr } = await supabaseServer
     .from('financial_ledger')
@@ -98,8 +100,19 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, code: 'manual_required', error: 'لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). يمكن تسجيل الاسترداد يدوياً فقط.' }, { status: 409 });
   }
 
-  const amount = money(Number(ledger.gross_amount));
-  const teacherPart = money(Number(ledger.teacher_share));
+  const gross = money(Number(ledger.gross_amount));
+  const { data: prior } = await supabaseServer.from('refunds').select('amount').eq('ledger_id', ledger.id).in('status', ['completed', 'pending']);
+  const alreadyRefunded = money(((prior ?? []) as { amount: number }[]).reduce((a, r) => a + Number(r.amount), 0));
+  const remaining = money(gross - alreadyRefunded);
+  if (remaining <= 0) {
+    return NextResponse.json({ success: false, error: 'تم استرداد كامل المبلغ لهذه العملية' }, { status: 400 });
+  }
+  const amount = requestedAmount !== undefined ? money(requestedAmount) : remaining;
+  if (amount <= 0 || amount > remaining) {
+    return NextResponse.json({ success: false, error: `المبلغ يتجاوز المتبقي القابل للاسترداد (${remaining.toFixed(2)})` }, { status: 400 });
+  }
+  // The teacher and the platform each bear their own share of the refunded amount.
+  const teacherPart = money(Number(ledger.teacher_share) * amount / gross);
   const platformPart = money(amount - teacherPart);
   const mode: 'gateway' | 'manual' = gatewayAdapter ? 'gateway' : 'manual';
 
@@ -111,7 +124,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       student_id: ledger.student_id, subject_id: ledger.subject_id, teacher_id: ledger.teacher_id,
       gateway_id: ledger.gateway_id, provider_transaction_id: hasGatewayTx ? txRef : null,
       mode, amount, currency: ledger.currency,
-      teacher_part: teacherPart, platform_part: platformPart, gateway_fee: money(Number(ledger.gateway_fee)),
+      teacher_part: teacherPart, platform_part: platformPart,
+      gateway_fee: money(Number(ledger.gateway_fee) * amount / gross),
       status: 'pending', reason: reason ?? null, initiated_by: adminId,
     })
     .select('id')
@@ -167,6 +181,24 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }, { status: 500 });
   }
   const teacherWasSettled = !!(fin as { teacher_was_settled?: boolean } | null)?.teacher_was_settled;
+  const fullyRefunded = !!(fin as { fully_refunded?: boolean } | null)?.fully_refunded;
+
+  // 3b. Cancel the student's enrollment (default on a full refund). Skipped when
+  // the student still has another paid, non-refunded payment for the same course.
+  let accessRevoked = false;
+  if (revokeOpt ?? fullyRefunded) {
+    const { count: otherPaid } = await supabaseServer
+      .from('financial_ledger').select('id', { count: 'exact', head: true })
+      .eq('student_id', ledger.student_id).eq('subject_id', ledger.subject_id)
+      .in('status', ['paid', 'settled']).neq('id', ledger.id);
+    if ((otherPaid ?? 0) === 0) {
+      const { error: revErr } = await supabaseServer
+        .from('subject_students').update({ status: 'rejected' })
+        .eq('subject_id', ledger.subject_id).eq('student_id', ledger.student_id).eq('status', 'approved');
+      accessRevoked = !revErr;
+      if (revErr) console.warn('[refund] enrollment revoke failed (non-fatal):', revErr.message);
+    }
+  }
 
   // 4. Tell the teacher (best effort).
   const { data: subj } = await supabaseServer.from('subjects').select('name').eq('id', ledger.subject_id).maybeSingle();
@@ -178,7 +210,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     ledger.teacher_id,
     'payout',
     'تم استرداد عملية دفع',
-    `تم استرداد ${amount.toFixed(2)} ${ledger.currency} للطالب عن «${subjectName}». ${teacherLine}`,
+    `تم استرداد ${amount.toFixed(2)} ${ledger.currency}${fullyRefunded ? '' : ' (استرداد جزئي)'} للطالب عن «${subjectName}». ${teacherLine}`,
     'financialManagement:history',
   ).catch((e) => console.warn('[refund] notifyUser failed (non-fatal):', e?.message || e));
 
@@ -187,7 +219,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     message: mode === 'gateway' ? 'تم تنفيذ الاسترداد لدى Paymob وتسجيله.' : 'تم تسجيل الاسترداد يدوياً. أعد المبلغ للطالب خارج النظام.',
     refund_id: refundId,
     ledger_id: id,
-    new_status: 'refunded',
+    new_status: fullyRefunded ? 'refunded' : ledger.status, // ledger becomes status: 'refunded' once the full amount is returned
+    fully_refunded: fullyRefunded,
+    access_revoked: accessRevoked,
     mode,
     amount,
     teacher_part: teacherPart,

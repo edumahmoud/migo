@@ -3211,6 +3211,8 @@
     "refund": {
       "confirmTitle": "Confirm refund",
       "confirmDesc": "Refund {total} to {student} for \"{subject}\" (teacher: {teacher})? The request goes to Paymob now and returns the money to the student. The teacher bears their share, the platform bears its share, and the gateway fee stays a platform cost.",
+      "amountTitle": "Refund amount",
+      "amountDesc": "Enter the amount to return to the student. The full amount is {total}. A full refund cancels the student's enrollment; a partial refund keeps it.",
       "actionLabel": "Refund",
       "success": "Refunded and recorded",
       "failed": "Refund failed",
