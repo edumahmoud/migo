@@ -758,3 +758,44 @@ export async function refundTransaction(
     amountCents: typeof json.amount_cents === 'number' ? json.amount_cents : undefined,
   };
 }
+
+// ─── Inspect: the facts Paymob holds about one transaction (refund checks) ───
+export interface PaymobTransactionFacts {
+  id?: number;
+  success: boolean;
+  pending: boolean;
+  isRefunded: boolean;
+  isRefund: boolean;
+  amountCents?: number;
+  refundedAmountCents?: number;
+  /** Paymob's own fee on this transaction, in cents, when Paymob reports it. */
+  acceptFeesCents?: number;
+  parentTransaction?: number;
+}
+
+function numOrUndef(v: unknown): number | undefined {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
+  return undefined;
+}
+
+export async function inspectTransaction(authToken: string, transactionId: string): Promise<PaymobTransactionFacts> {
+  const res = await paymobFetch(
+    `${ACCEPT_BASE}/api/acceptance/transactions/${encodeURIComponent(transactionId)}`,
+    { method: 'GET', headers: { Authorization: `Bearer ${authToken}` } },
+    'inspect transaction',
+  );
+  const j = await parseJsonResponse(res, 'inspect transaction');
+  const parent = j.parent_transaction;
+  return {
+    id: numOrUndef(j.id),
+    success: j.success === true || j.success === 'true',
+    pending: j.pending === true || j.pending === 'true',
+    isRefunded: j.is_refunded === true || j.is_refunded === 'true',
+    isRefund: j.is_refund === true || j.is_refund === 'true',
+    amountCents: numOrUndef(j.amount_cents),
+    refundedAmountCents: numOrUndef(j.refunded_amount_cents_int) ?? numOrUndef(j.refunded_amount_cents),
+    acceptFeesCents: numOrUndef(j.accept_fees_cents_int) ?? numOrUndef(j.accept_fees),
+    parentTransaction: numOrUndef(parent && typeof parent === 'object' ? (parent as Record<string, unknown>).id : parent),
+  };
+}

@@ -110,6 +110,8 @@ interface LedgerRow {
   // that gateway's Order ID. NULL for free/unpaid orders. The UI
   // filters out internal placeholders before displaying.
   payment_order_id?: string | null;
+  // Paymob transaction id (null when the payment has no gateway transaction).
+  gateway_txn_id?: string | null;
 }
 
 interface PaginationMeta {
@@ -502,6 +504,9 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
     if (!uuid || uuid.length < 8) return uuid ?? '—';
     return uuid.slice(0, 8).toUpperCase();
   };
+  // "Operation code" column = the gateway's transaction id. Rows without one
+  // (cash, manual, fallback) show a dash.
+  const txnCode = (row: LedgerRow) => row.gateway_txn_id || '—';
 
   // payment_order_id validation — returns the real gateway Order ID
   // when the value is NOT an internal placeholder.
@@ -555,7 +560,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       result = result.filter((row: LedgerRow) => {
-        const opCode = formatOpCode(row.id).toLowerCase();
+        const opCode = `${formatOpCode(row.id)} ${row.gateway_txn_id ?? ''}`.toLowerCase();
         const order = (row.order_id ?? '').toLowerCase();
         const student = (row.student_name ?? '').toLowerCase();
         const teacher = (row.teacher_name ?? '').toLowerCase();
@@ -1090,14 +1095,15 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                             title={row.id}
                             onClick={(e) => {
                               e.stopPropagation();
-                              const shortCode = formatOpCode(row.id);
+                              const shortCode = txnCode(row);
+                              if (shortCode === '—') return;
                               try {
                                 navigator.clipboard?.writeText(shortCode);
                                 toast.success(t('adminFinancial.copy.opCode', { code: shortCode }));
                               } catch { /* ignore */ }
                             }}
                           >
-                            {formatOpCode(row.id)}
+                            {txnCode(row)}
                           </code>
                         </TableCell>
                         {/* payment_order_id cell — shows the gateway's

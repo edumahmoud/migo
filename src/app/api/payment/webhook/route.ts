@@ -279,6 +279,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ignored: 'verification_failed' });
   }
 
+  // 4b. Refund events. A refund is its own Paymob transaction; it must never
+  // be treated as a payment. Booked at most once, safe for late/duplicate callbacks.
+  {
+    const md = (webhookResult.metadata ?? {}) as { isRefund?: boolean; refundSucceeded?: boolean; parentTransactionId?: string };
+    if (webhookResult.status === 'refunded' || md.isRefund) {
+      try {
+        const { reconcileRefundEvent } = await import('@/lib/finance/refunds');
+        const r = md.isRefund
+          ? await reconcileRefundEvent({
+              refundTxnId: webhookResult.providerTransactionId,
+              parentTxnId: md.parentTransactionId,
+              succeeded: md.refundSucceeded === true,
+              amountCents: webhookResult.amount !== undefined ? Math.round(webhookResult.amount * 100) : undefined,
+            })
+          : { outcome: 'ignored' as const };
+        logPaymentEvent({
+          level: r.outcome === 'needs_review' ? 'warn' : 'info',
+          operation: 'handleWebhook',
+          provider: webhookResult.provider,
+          paymentReference: webhookResult.paymentReference,
+          success: true,
+          message: `Refund event: ${r.outcome}`,
+          durationMs: Date.now() - startTime,
+        });
+        return NextResponse.json({ ok: true, refund: r.outcome });
+      } catch (refundErr) {
+        console.error('[webhook] refund reconcile failed', refundErr instanceof Error ? refundErr.message : refundErr);
+        return NextResponse.json({ ok: true, refund: 'error' });
+      }
+    }
+  }
+
   // 5. Get the order (reuse pre-resolved if available, otherwise look up)
   let o: OrderRow | null = preResolvedOrder;
 

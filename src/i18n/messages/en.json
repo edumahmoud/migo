@@ -3172,7 +3172,7 @@
       "net": "Net",
       "status": "Status",
       "empty": "No transactions match the selected filters",
-      "opCode": "Op Code",
+      "opCode": "Transaction ID",
       "time": "Time",
       "totalFiltered": "Total transactions (filtered): {count}",
       "action": "Action"

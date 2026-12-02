@@ -524,9 +524,12 @@ export class PaymobAdapter implements PaymentGateway {
     const success = obj.success === true || obj.success === 'true';
     const pending = obj.pending === true || obj.pending === 'true';
     const isRefunded = obj.is_refunded === true || obj.is_refunded === 'true';
+    // A refund is its own Paymob transaction (is_refund) pointing at the original one.
+    // It must never be read as a new payment.
+    const isRefundTxn = obj.is_refund === true || obj.is_refund === 'true';
 
     let status: PaymentStatus;
-    if (isRefunded) {
+    if (isRefunded || isRefundTxn) {
       status = 'refunded';
     } else if (success) {
       status = 'paid';
@@ -563,6 +566,13 @@ export class PaymobAdapter implements PaymentGateway {
         callbackType: payload.type,
         merchantOrderId: orderRef,
         integrationId: obj.integration_id,
+        isRefund: isRefundTxn,
+        refundSucceeded: isRefundTxn ? success : undefined,
+        parentTransactionId: isRefundTxn
+          ? (obj.parent_transaction !== undefined && obj.parent_transaction !== null
+            ? String(typeof obj.parent_transaction === 'object' ? (obj.parent_transaction as Record<string, unknown>).id : obj.parent_transaction)
+            : undefined)
+          : undefined,
       },
     };
   }
