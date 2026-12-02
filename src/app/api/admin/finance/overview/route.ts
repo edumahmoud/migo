@@ -3,7 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
   type ExpenseInput, type Group, type LedgerInput, type OrderFeeInfo, type PeriodKey, type PerRow,
-  avgC, cairoDay, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
+  avgC, cairoDay, cairoDayHour, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
   pctChange, previousPeriod, resolvePeriod, summarize, toCents,
 } from '@/lib/finance/statement';
 
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
       ? { from: shiftBack(from, cmpParam), to: shiftBack(to, cmpParam) }
       : previousPeriod(from, to);
     const groupParam = sp.get('group');
-    const group: Group = groupParam === 'day' || groupParam === 'month' || groupParam === 'year' ? groupParam : defaultGroup(from, to);
+    const group: Group = groupParam === 'hour' || groupParam === 'day' || groupParam === 'month' || groupParam === 'year' ? groupParam : defaultGroup(from, to);
 
     const inRange = (iso: string, f: string, t: string) => { const d = cairoDay(iso); return d >= f && d <= t; };
     const curRows = ledger.filter((r) => inRange(r.created_at, from, to));
@@ -115,10 +115,10 @@ export async function GET(request: NextRequest) {
     const bucket = (k: string) => { let b = trendMap.get(k); if (!b) { b = { gross: 0, teachers: 0, platform: 0, fees: 0, expenses: 0 }; trendMap.set(k, b); } return b; };
     for (const r of cur) {
       if (r.kind !== 'paid') continue;
-      const b = bucket(groupKey(cairoDay(r.row.created_at), group));
+      const b = bucket(group === 'hour' ? cairoDayHour(r.row.created_at) : groupKey(cairoDay(r.row.created_at), group));
       b.gross += r.grossC; b.teachers += r.teacherC; b.platform += r.platformC; b.fees += r.feeC;
     }
-    for (const o of curOcc) bucket(groupKey(o.date, group)).expenses += o.amountCents;
+    for (const o of curOcc) bucket(group === 'hour' ? `${o.date} 00` : groupKey(o.date, group)).expenses += o.amountCents;
     const trend = [...trendMap.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, b]) => ({
       key, gross: fromCents(b.gross), teachers: fromCents(b.teachers), platform: fromCents(b.platform), fees: fromCents(b.fees),
       expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses),
@@ -150,7 +150,7 @@ export async function GET(request: NextRequest) {
 
     // ── expenses by category / group ──
     const byCat = new Map<string, number>(); for (const o of curOcc) byCat.set(o.category, (byCat.get(o.category) ?? 0) + o.amountCents);
-    const byGroup = new Map<string, number>(); for (const o of curOcc) { const k = groupKey(o.date, group); byGroup.set(k, (byGroup.get(k) ?? 0) + o.amountCents); }
+    const byGroup = new Map<string, number>(); for (const o of curOcc) { const k = groupKey(o.date, group === 'hour' ? 'day' : group); byGroup.set(k, (byGroup.get(k) ?? 0) + o.amountCents); }
 
     // ── by gateway / by fee mode ──
     const gwName = new Map<string, string>(((gateways.data ?? []) as Array<{ id: string; display_name: string }>).map((g) => [g.id, g.display_name]));

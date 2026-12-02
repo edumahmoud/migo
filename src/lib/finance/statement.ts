@@ -17,7 +17,7 @@
 export const toCents = (n: number | string | null | undefined): number => Math.round(Number(n ?? 0) * 100);
 export const fromCents = (c: number): number => Math.round(c) / 100;
 
-export type Group = 'day' | 'month' | 'year';
+export type Group = 'hour' | 'day' | 'month' | 'year';
 
 export interface LedgerInput {
   id: string;
@@ -182,8 +182,14 @@ export function previousPeriod(from: string, to: string): { from: string; to: st
 export function cairoDay(iso: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 }
+/** 'YYYY-MM-DD HH' in Cairo time — hour-level bucket key for short ranges. Sorts chronologically. */
+export function cairoDayHour(iso: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+  const g = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}`;
+}
 export function defaultGroup(from: string, to: string): Group {
   const n = daysBetween(from, to) + 1;
-  return n <= 62 ? 'day' : n <= 800 ? 'month' : 'year';
+  return n <= 2 ? 'hour' : n <= 62 ? 'day' : n <= 800 ? 'month' : 'year';
 }
 export const pctChange = (cur: number, prev: number): number | null => (prev === 0 ? null : Math.round(((cur - prev) / Math.abs(prev)) * 1000) / 10);

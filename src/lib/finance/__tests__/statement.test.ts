@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type LedgerInput, addDays, classifyRow, defaultGroup, expenseOccurrences, fromCents, pctChange, previousPeriod, resolvePeriod, summarize,
+  type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, pctChange, previousPeriod, resolvePeriod, summarize,
 } from '../statement';
 
 const base = { student_id: 's', subject_id: 'c', teacher_id: 't', gateway_id: 'g', status: 'paid', created_at: '2026-12-01T10:00:00Z', gateway_fee: 0 };
@@ -79,6 +79,8 @@ describe('expenses and periods', () => {
     expect(resolvePeriod('7d', '2026-12-02')).toEqual({ from: '2026-11-26', to: '2026-12-02' });
     expect(previousPeriod('2026-12-01', '2026-12-10')).toEqual({ from: '2026-11-21', to: '2026-11-30' });
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(cairoDayHour('2026-12-03T10:30:00.000Z')).toBe('2026-12-03 12');
+    expect(defaultGroup('2026-01-01', '2026-01-01')).toBe('hour');
     expect(defaultGroup('2026-01-01', '2026-01-31')).toBe('day');
     expect(defaultGroup('2026-01-01', '2026-12-31')).toBe('month');
     expect(pctChange(150, 100)).toBe(50);

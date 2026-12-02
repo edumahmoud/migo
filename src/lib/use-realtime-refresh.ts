@@ -25,21 +25,55 @@ export function useRealtimeRefresh(tables: readonly string[], onRefresh: () => v
       timer = setTimeout(() => cbRef.current(), 800);
     };
 
-    const channel = supabase.channel(`live-stats-${Math.random().toString(36).slice(2)}`);
-    for (const table of list) {
-      channel.on('postgres_changes', { event: '*', schema: 'public', table }, fire);
-    }
-    channel.subscribe();
+    // A dropped or failed channel used to stay dead silently until the next page
+    // load (a long-lived app session, e.g. the APK webview, would go stale).
+    // Re-subscribe with backoff on CHANNEL_ERROR / TIMED_OUT / unexpected CLOSED,
+    // and when the tab becomes visible again while not joined.
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let tries = 0;
+    let joined = false;
+    let disposed = false;
+
+    const subscribe = () => {
+      if (disposed) return;
+      channel = supabase.channel(`live-stats-${Math.random().toString(36).slice(2)}`);
+      for (const table of list) {
+        channel.on('postgres_changes', { event: '*', schema: 'public', table }, fire);
+      }
+      channel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') { joined = true; tries = 0; return; }
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          joined = false;
+          if (disposed || retry) return;
+          const wait = Math.min(30000, 4000 * 2 ** tries++);
+          retry = setTimeout(() => {
+            retry = null;
+            if (disposed) return;
+            if (channel) void supabase.removeChannel(channel);
+            subscribe();
+          }, wait);
+        }
+      });
+    };
+    subscribe();
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') fire();
+      if (document.visibilityState !== 'visible') return;
+      fire();
+      if (!joined && !retry && !disposed) {
+        if (channel) void supabase.removeChannel(channel);
+        subscribe();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
 
     return () => {
+      disposed = true;
       if (timer) clearTimeout(timer);
+      if (retry) clearTimeout(retry);
       document.removeEventListener('visibilitychange', onVisible);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [key]);
 }
