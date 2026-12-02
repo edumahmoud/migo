@@ -28,6 +28,7 @@ export interface LedgerInput {
   gateway_id: string | null;
   status: string;
   created_at: string;
+  updated_at?: string;
   gross_amount: number | string;
   teacher_share: number | string;
   platform_share: number | string;

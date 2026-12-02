@@ -892,9 +892,20 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       )
       .subscribe();
 
+    // Subscribe to subject_students so enrollment/subscription count cards update live
+    const enrollmentsChannel = supabase
+      .channel('admin-subject-students-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'subject_students' },
+        () => { fetchAllData(true); }
+      )
+      .subscribe();
+
     return () => {
       supabase.removeChannel(subjectsChannel);
       supabase.removeChannel(usersChannel);
+      supabase.removeChannel(enrollmentsChannel);
     };
   }, [fetchAllData]);
 

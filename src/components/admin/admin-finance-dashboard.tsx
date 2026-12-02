@@ -4,6 +4,7 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Banknote, Coins, Gift, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
@@ -45,12 +46,15 @@ interface Overview {
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
   trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number }>;
+  marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
 
 interface Expense { id: string; title: string; category: string; amount: number | string; expense_date: string; recurrence: 'none' | 'monthly' | 'yearly'; recurrence_end: string | null; note: string | null }
 
 const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
+// Tables behind the finance stat cards — a change in any silently refreshes the overview.
+const FIN_RT_TABLES = ['financial_ledger', 'orders', 'payments', 'platform_expenses', 'subject_students'] as const;
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
@@ -120,8 +124,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const num = useCallback((n: number) => (Number(n) || 0).toLocaleString(loc, { maximumFractionDigits: 2 }), [loc]);
   const pct = (n: number | null) => (n === null ? t('financeDash.na') : `${n.toLocaleString(loc)}%`);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(false);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(false); }
     try {
       const headers = await getCachedAuthHeaders();
       const q = new URLSearchParams({ period });
@@ -134,10 +138,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       if (!o.success) throw new Error('overview');
       setData(o as Overview);
       setExpenses(e.success ? (e.data as Expense[]) : []);
-    } catch { setError(true); } finally { setLoading(false); }
+    } catch { setError(true); } finally { if (!silent) setLoading(false); }
   }, [period, from, to, compare]);
 
   useEffect(() => { if (tab !== 'transactions') void load(); }, [load, tab]);
+
+  // Live stat cards: refetch silently when the money tables change.
+  const rtRefetch = useCallback(() => { if (tab !== 'transactions') void load(true); }, [load, tab]);
+  useRealtimeRefresh(FIN_RT_TABLES, rtRefetch);
 
   const saveExpense = async () => {
     const amount = Number(form.amount);
@@ -182,7 +190,15 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   };
 
   const trendData = useMemo(() => (data?.trend ?? []).map((r) => ({ ...r })), [data]);
-  const marginTrend = useMemo(() => trendData.map((r) => ({ key: r.key, margin: r.gross > 0 ? +((r.netProfit / r.gross) * 100).toFixed(2) : null })), [trendData]);
+  // One point per money movement (purchase / refund / expense), x = actual event time.
+  const marginTrend = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    return (data?.marginEvents ?? []).map((e) => {
+      const d = new Date(e.t);
+      return { key: fmt.format(d), full: fmtFull.format(d), margin: e.margin };
+    });
+  }, [data?.marginEvents]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
     { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
@@ -500,7 +516,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <DialogTitle>{t('financeDash.m_marginTrend')}</DialogTitle>
           </DialogHeader>
           {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (
-            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={55} unit="%" /><Tooltip formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
+            <div className="h-72" dir="ltr"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={marginTrend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis fontSize={11} width={55} unit="%" domain={['auto', 'auto']} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls /></ComposedChart></ResponsiveContainer></div>
           )}
         </DialogContent>
     </Dialog>

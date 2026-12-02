@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 
 /**
  * GET /api/admin/financial-ledger
@@ -269,6 +270,29 @@ export async function GET(request: NextRequest) {
     avg_transaction_value: '0',
   };
 
+  // Display derivation (v217): on-top gateway fees are stored inside
+  // platform_share (v209) with gateway_fee = 0. For display we move them out:
+  // the gateway-fee column shows them and the platform share keeps only the
+  // commission. No data changes — derived from order_fees at read time.
+  const allIds: string[] = [];
+  for (let pg = 0; pg < 50; pg++) {
+    const idQ = applyFilters(
+      supabaseServer.from('financial_ledger').select('order_id').range(pg * 1000, pg * 1000 + 999)
+    );
+    const { data: idRows } = await idQ;
+    const batch = (idRows ?? []) as Array<{ order_id: string | null }>;
+    for (const r of batch) if (r.order_id) allIds.push(r.order_id);
+    if (batch.length < 1000) break;
+  }
+  const onTopAll = await fetchOnTopGatewayFees(allIds);
+  let onTopTotal = 0;
+  for (const v of onTopAll.values()) onTopTotal += v;
+  if (onTopTotal > 0) {
+    summary.total_platform_share = (Number(summary.total_platform_share) - onTopTotal).toFixed(2);
+    summary.total_gateway_fees = (Number(summary.total_gateway_fees) + onTopTotal).toFixed(2);
+    summary.net_platform_revenue = (Number(summary.net_platform_revenue) - onTopTotal).toFixed(2);
+  }
+
   const status_breakdown: StatusBreakdown = {
     paid: Number(summaryObj.paid_count ?? 0),
     settled: Number(summaryObj.settled_count ?? 0),
@@ -349,7 +373,8 @@ export async function GET(request: NextRequest) {
       `
       id, order_id, student_id, subject_id, teacher_id, gateway_id,
       currency, gross_amount, platform_share, teacher_share, gateway_fee,
-      net_amount, commission_rate, status, created_at, updated_at, provider_payment_id
+      net_amount, commission_rate, status, created_at, updated_at, provider_payment_id,
+      gateway_fee_mode
       `
     )
     .order('created_at', { ascending: false })
@@ -369,6 +394,14 @@ export async function GET(request: NextRequest) {
 
   // ─── 4. Batch lookups: enrich ledger rows with related names ───
   const rows = (ledgerRows ?? []) as any[];
+
+  // Display split per row (on-top gateway fee moves out of platform_share).
+  const splitsById = new Map<string, { platform_share: number; gateway_fee: number }>();
+  for (const r of rows) {
+    splitsById.set(r.id, splitLedgerRowForDisplay(r, onTopAll));
+  }
+  const splitOf = (r: { id: string }) =>
+    splitsById.get(r.id) ?? { platform_share: 0, gateway_fee: 0 };
 
   // Collect unique IDs (filter out nulls — gateway_id can be null)
   const allUserIds = new Set<string>();
@@ -488,9 +521,9 @@ export async function GET(request: NextRequest) {
       : null,
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
-    platform_share: Number(r.platform_share),
+    platform_share: splitOf(r).platform_share,
     teacher_share: Number(r.teacher_share),
-    gateway_fee: Number(r.gateway_fee),
+    gateway_fee: splitOf(r).gateway_fee,
     net_amount: Number(r.net_amount),
     commission_rate: Number(r.commission_rate),
     status: r.status,

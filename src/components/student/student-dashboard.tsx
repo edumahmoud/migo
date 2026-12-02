@@ -1572,6 +1572,16 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       )
       .subscribe();
 
+    // ─── Realtime: own files count card ───
+    const filesChannel = supabase
+      .channel('student-files-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'user_files', filter: `user_id=eq.${profile.id}` },
+        () => { fetchFileCount(); }
+      )
+      .subscribe();
+
     return () => {
       supabase.removeChannel(summariesChannel);
       supabase.removeChannel(quizzesChannel);
@@ -1580,8 +1590,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       supabase.removeChannel(assignmentsChannel);
       supabase.removeChannel(submissionsChannel);
       supabase.removeChannel(attendanceChannel);
+      supabase.removeChannel(filesChannel);
     };
-  }, [profile.id, fetchSummaries, fetchQuizzes, fetchScores, fetchLinkedTeachers, fetchSubmissionsAndAssignments, fetchAttendance]);
+  }, [profile.id, fetchSummaries, fetchQuizzes, fetchScores, fetchLinkedTeachers, fetchSubmissionsAndAssignments, fetchAttendance, fetchFileCount]);
 
   // ─── FIX #8: Fallback polling for auto-update ───
   // Supabase Realtime can silently disconnect (network issues, WebSocket drops).

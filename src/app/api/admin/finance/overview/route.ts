@@ -14,7 +14,7 @@ import {
  * is taken from the same per-order figures, so the cards and the statement always match.
  */
 const PERIODS: PeriodKey[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
-const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode';
+const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode';
 
 async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = [];
@@ -124,6 +124,30 @@ export async function GET(request: NextRequest) {
       expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses),
     }));
 
+    // ── margin events: one point per money movement (purchase / refund / expense) ──
+    // A purchase adds platform+gross+fees at payment time; a refund removes them at
+    // refund time (status flip → updated_at); an expense counts on its date. The
+    // running margin uses the same formula as the margin card, so the last point
+    // always equals the card: netProfit / netReceived.
+    type MoneyEvent = { t: string; kind: 'paid' | 'refund' | 'expense'; dP?: number; dG?: number; dF?: number; dR?: number; dE?: number };
+    const events: MoneyEvent[] = [];
+    for (const r of cur) {
+      if (r.kind === 'paid') {
+        events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
+      } else if (r.kind === 'refund') {
+        events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
+        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -r.platformC, dF: -r.feeC, dR: r.grossC });
+      }
+    }
+    for (const o of curOcc) events.push({ t: `${o.date}T00:00:00`, kind: 'expense', dE: o.amountCents });
+    events.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+    let runP = 0, runG = 0, runF = 0, runR = 0, runE = 0;
+    const marginEvents = events.map((e) => {
+      runP += e.dP ?? 0; runG += e.dG ?? 0; runF += e.dF ?? 0; runR += e.dR ?? 0; runE += e.dE ?? 0;
+      const recv = runG - runF - runR;
+      return { t: e.t, kind: e.kind, margin: recv > 0 ? Math.round(((runP - runE) / recv) * 10000) / 100 : null };
+    });
+
     // ── expenses by category / group ──
     const byCat = new Map<string, number>(); for (const o of curOcc) byCat.set(o.category, (byCat.get(o.category) ?? 0) + o.amountCents);
     const byGroup = new Map<string, number>(); for (const o of curOcc) { const k = groupKey(o.date, group); byGroup.set(k, (byGroup.get(k) ?? 0) + o.amountCents); }
@@ -203,6 +227,7 @@ export async function GET(request: NextRequest) {
         subscriptions: { current: n, previous: P.paidCount, changePct: pctChange(n, P.paidCount) },
       },
       trend,
+      marginEvents,
       expenses: {
         total: m(T.expensesC),
         byCategory: [...byCat.entries()].map(([category, c]) => ({ category, amount: m(c) })).sort((a, b) => b.amount - a.amount),
