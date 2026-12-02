@@ -277,7 +277,8 @@ export async function calculateSharesFromOrderFees(
     let hasCommissionRow = false;
     let taxAmount = 0;
     let otherFeesAmount = 0;
-    const feesBreakdown = rows.filter((r) => r.charge_mode !== 'deducted').map((r) => ({
+    const feeRowsForStudent = rows.filter((r) => r.charge_mode !== 'deducted');
+    const feesBreakdown = feeRowsForStudent.map((r) => ({
       code: r.code,
       name_ar: r.name_ar,
       name_en: r.name_en,

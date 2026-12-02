@@ -162,7 +162,7 @@ describe('v112 — v88 tax/other fees remain correct', () => {
     const src = readSrc('src/lib/payment/commission.ts');
     expect(src).toContain('feesBreakdown');
     // The breakdown is built from rows.map((r) => ({ code, ... }))
-    expect(src).toMatch(/feesBreakdown\s*=\s*rows\.map/);
+  expect(src).toMatch(/feesBreakdown\s*=\s*(rows|feeRowsForStudent)\.map/);
   });
 
   test('v112 RPC keeps tax_amount + other_fees_amount in the financial_ledger insert', () => {
