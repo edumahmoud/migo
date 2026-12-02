@@ -7209,6 +7209,8 @@
     "e_byCategory": "By category",
     "e_byGroup": "By time",
     "e_total": "Total expenses in the period",
-    "e_feeNote": "Gateway fees are a separate line in the income statement and are not entered here."
+    "e_feeNote": "Gateway fees are a separate line in the income statement and are not entered here.",
+    "period": "Period",
+    "g_auto": "Auto"
   }
 }

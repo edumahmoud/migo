@@ -52,13 +52,13 @@ const PIE = ['#0ea5e9', '#14b8a6', '#6366f1', '#f59e0b', '#ec4899', '#22c55e', '
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
   return (
-    <div className={`rounded-2xl shadow-md ${color} p-4 flex flex-col gap-3 min-w-0`}>
+    <div className={`rounded-2xl shadow-md ${color} p-3 sm:p-4 flex flex-col gap-2 sm:gap-3 min-w-0`}>
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/25 ring-1 ring-white/40 shadow-inner">{icon}</div>
-        <div className="text-base font-semibold leading-snug break-words min-w-0 flex-1">{title}</div>
+        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-white/25 ring-1 ring-white/40 shadow-inner">{icon}</div>
+        <div className="text-sm sm:text-base font-semibold leading-snug break-words min-w-0 flex-1">{title}</div>
       </div>
-      <div className="text-3xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
-      {avg && <div className="text-sm font-medium bg-white/20 rounded-lg px-2.5 py-1.5 break-words">{avg}</div>}
+      <div className="text-xl sm:text-3xl font-extrabold leading-tight tracking-tight break-words tabular-nums">{value}</div>
+      {avg && <div className="text-xs sm:text-sm font-medium bg-white/20 rounded-lg px-2 py-1.5 break-words">{avg}</div>}
     </div>
   );
 }
@@ -103,7 +103,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(true);
   const [formMsg, setFormMsg] = useState('');
 
   const loc = isRTL ? 'ar-EG' : 'en-US';
@@ -141,7 +141,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const res = await fetch(editId ? `/api/admin/finance/expenses/${editId}` : '/api/admin/finance/expenses', { method: editId ? 'PATCH' : 'POST', headers, body });
     const j = await res.json().catch(() => ({ success: false }));
     if (!j.success) { setFormMsg(j.error || t('financeDash.e_invalid')); return; }
-    setForm(emptyForm); setEditId(null); setShowForm(false); setFormMsg('');
+    setForm(emptyForm); setEditId(null); setShowForm(true); setFormMsg('');
     await load();
   };
   const removeExpense = async (id: string) => {
@@ -162,28 +162,27 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const sel = 'h-9 rounded-md border border-input bg-background px-2 text-sm';
 
   const periodBar = (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        {PERIODS.map((p) => (
-          <Button key={p} size="sm" variant={period === p ? 'default' : 'outline'} onClick={() => setPeriod(p)}>{t(`financeDash.p_${p}`)}</Button>
-        ))}
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3">
+      <div className="space-y-1 min-w-[10rem] flex-1 sm:flex-none">
+        <Label className="text-xs">{t('financeDash.period')}</Label>
+        <select className={`${sel} w-full`} value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+          {PERIODS.map((p) => <option key={p} value={p}>{t(`financeDash.p_${p}`)}</option>)}
+        </select>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        {period === 'custom' && (
-          <>
-            <div className="space-y-1"><Label className="text-xs">{t('financeDash.from')}</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-40" /></div>
-            <div className="space-y-1"><Label className="text-xs">{t('financeDash.to')}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-40" /></div>
-          </>
-        )}
-        <div className="space-y-1">
-          <Label className="text-xs">{t('financeDash.group')}</Label>
-          <select className={sel} value={group} onChange={(e) => setGroup(e.target.value as 'auto' | Group)}>
-            <option value="auto">—</option>
-            <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
-          </select>
-        </div>
-        {data && <span className="text-xs text-muted-foreground pb-2 inline-flex gap-1" dir="ltr"><bdi>{data.period.from}</bdi><span>→</span><bdi>{data.period.to}</bdi></span>}
+      {period === 'custom' && (
+        <>
+          <div className="space-y-1"><Label className="text-xs">{t('financeDash.from')}</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 w-40" /></div>
+          <div className="space-y-1"><Label className="text-xs">{t('financeDash.to')}</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 w-40" /></div>
+        </>
+      )}
+      <div className="space-y-1 min-w-[8rem] flex-1 sm:flex-none">
+        <Label className="text-xs">{t('financeDash.group')}</Label>
+        <select className={`${sel} w-full`} value={group} onChange={(e) => setGroup(e.target.value as 'auto' | Group)}>
+          <option value="auto">{t('financeDash.g_auto')}</option>
+          <option value="day">{t('financeDash.g_day')}</option><option value="month">{t('financeDash.g_month')}</option><option value="year">{t('financeDash.g_year')}</option>
+        </select>
       </div>
+      {data && <span className="text-xs text-muted-foreground pb-2 inline-flex gap-1" dir="ltr"><bdi>{data.period.from}</bdi><span>→</span><bdi>{data.period.to}</bdi></span>}
     </div>
   );
 
@@ -191,12 +190,23 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     <div>
       <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
       <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
+      {tab !== 'transactions' && (
+        <Button className="mt-3 w-full sm:w-auto bg-gradient-to-br from-sky-500 to-teal-600 text-white hover:opacity-90" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
+          <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
+        </Button>
+      )}
     </div>
   );
 
+  const tabIcons: Record<SubTab, React.ReactNode> = { overview: <Landmark className="h-4 w-4" />, expenses: <Wallet className="h-4 w-4" />, transactions: <Receipt className="h-4 w-4" /> };
   const tabsBar = (
-    <div className="flex flex-wrap gap-2">
-      {subTabs.map((s) => (<Button key={s.id} variant={tab === s.id ? 'default' : 'outline'} size="sm" onClick={() => setTab(s.id)}>{s.label}</Button>))}
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1" role="tablist">
+      {subTabs.map((s) => (
+        <button key={s.id} role="tab" aria-selected={tab === s.id} onClick={() => setTab(s.id)}
+          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-gradient-to-br from-sky-500 to-teal-600 text-white shadow' : 'text-muted-foreground hover:bg-background'}`}>
+          {tabIcons[s.id]}<span className="min-w-0">{s.label}</span>
+        </button>
+      ))}
     </div>
   );
 
@@ -227,27 +237,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     if (tab === 'expenses') {
       return (
         <div className={`space-y-6 ${cur}`}>
-          <Section title={t('financeDash.secExpensesSummary')} subtitle={t('financeDash.e_feeNote')}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              <MiniCard title={t('financeDash.e_total')} value={money(d.expenses.total)} subtitle={`${d.period.from}  /  ${d.period.to}`} />
-              {d.expenses.byCategory.map((r) => (<MiniCard key={r.category} title={t(`financeDash.cat_${r.category}`)} value={money(r.amount)} subtitle={t('financeDash.e_byCategory')} />))}
-            </div>
-          </Section>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byCategory')}</CardTitle></CardHeader><CardContent>
-              {d.expenses.byCategory.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
-                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={d.expenses.byCategory.map((r) => ({ name: t(`financeDash.cat_${r.category}`), value: r.amount }))} dataKey="value" nameKey="name" outerRadius={90}>
-                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /><Legend /></PieChart></ResponsiveContainer></div>)}
-            </CardContent></Card>
-            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byGroup')}</CardTitle></CardHeader><CardContent>
-              {d.expenses.byGroup.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
-                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
-            </CardContent></Card>
-          </div>
           <Section title={t('financeDash.e_list')} subtitle={t('financeDash.e_listSub')}>
-            <div className="flex">
-              <Button size="sm" onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); setFormMsg(''); }}><Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}</Button>
-            </div>
             {showForm && (
               <Card><CardHeader><CardTitle className="text-base">{editId ? t('financeDash.e_edit') : t('financeDash.e_add')}</CardTitle></CardHeader>
                 <CardContent className="space-y-3">
@@ -263,7 +253,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                   </div>
                   <div className="space-y-1"><Label>{t('financeDash.e_note')}</Label><Textarea maxLength={500} rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
                   {formMsg && <p className="text-sm text-destructive break-words">{formMsg}</p>}
-                  <div className="flex gap-2"><Button size="sm" onClick={() => void saveExpense()}>{t('financeDash.e_save')}</Button><Button size="sm" variant="outline" onClick={() => { setShowForm(false); setEditId(null); }}>{t('financeDash.e_cancel')}</Button></div>
+                  <div className="flex gap-2"><Button size="sm" onClick={() => void saveExpense()}>{t('financeDash.e_save')}</Button><Button size="sm" variant="outline" onClick={() => { setEditId(null); setForm(emptyForm); setFormMsg(''); }}>{t('financeDash.e_cancel')}</Button></div>
                 </CardContent></Card>
             )}
             {expenses.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.e_none')}</p> : (
@@ -285,6 +275,23 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               </div>
             )}
           </Section>
+          <Section title={t('financeDash.secExpensesSummary')} subtitle={t('financeDash.e_feeNote')}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <MiniCard title={t('financeDash.e_total')} value={money(d.expenses.total)} subtitle={`${d.period.from}  /  ${d.period.to}`} />
+              {d.expenses.byCategory.map((r) => (<MiniCard key={r.category} title={t(`financeDash.cat_${r.category}`)} value={money(r.amount)} subtitle={t('financeDash.e_byCategory')} />))}
+            </div>
+          </Section>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byCategory')}</CardTitle></CardHeader><CardContent>
+              {d.expenses.byCategory.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
+                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={d.expenses.byCategory.map((r) => ({ name: t(`financeDash.cat_${r.category}`), value: r.amount }))} dataKey="value" nameKey="name" outerRadius={90}>
+                  {d.expenses.byCategory.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /><Legend /></PieChart></ResponsiveContainer></div>)}
+            </CardContent></Card>
+            <Card className="min-w-0"><CardHeader><CardTitle className="text-base">{t('financeDash.e_byGroup')}</CardTitle></CardHeader><CardContent>
+              {d.expenses.byGroup.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.noData')}</p> : (
+                <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={d.expenses.byGroup}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} /><YAxis fontSize={11} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Bar dataKey="amount" name={t('financeDash.t_expenses')} fill="#f59e0b" /></ComposedChart></ResponsiveContainer></div>)}
+            </CardContent></Card>
+          </div>
         </div>
       );
     }
@@ -292,7 +299,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     return (
       <div className={`space-y-8 ${cur}`}>
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-3xl sm:text-4xl font-extrabold tabular-nums break-words">{money(s.netProfit)}</div></div>
+            <div className="rounded-lg bg-white/20 px-3 py-2 text-sm font-medium">{t('financeDash.s_margin')}: <span dir="ltr">{pct(s.marginPct)}</span></div>
+          </div>
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">
             <StatCard color="bg-gradient-to-br from-sky-500 to-sky-700 text-white" icon={<Banknote className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
             <StatCard color="bg-gradient-to-br from-teal-500 to-teal-700 text-white" icon={<Wallet className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
             <StatCard color="bg-gradient-to-br from-violet-500 to-violet-700 text-white" icon={<GraduationCap className="h-6 w-6" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
