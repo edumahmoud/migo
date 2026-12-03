@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { bioDisable, bioEnable, bioHasLogin, bioInApp, bioSupported } from '@/lib/native-bio';
+import { bioDebug, bioDisable, bioEnable, bioHasLogin, bioInApp, bioSupported } from '@/lib/native-bio';
 import { FaceCapture } from '@/components/shared/face-capture';
 import { faceDeleteAll, faceEnroll, faceStatus, faceVerifyForExam } from '@/lib/face-client';
 
@@ -148,12 +148,14 @@ export function BioSettingsSection() {
   const [faceOn, setFaceOn] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [debug, setDebug] = useState('');
 
   useEffect(() => {
     const refresh = () => {
       setInApp(bioInApp());
       setSupported(bioSupported());
       setEnabled(bioHasLogin());
+      setDebug(bioDebug());
     };
     refresh();
     void faceStatus().then(setFaceOn).catch(() => {});
@@ -249,6 +251,12 @@ export function BioSettingsSection() {
       <Button type="button" variant="ghost" size="sm" className="text-red-600" onClick={deleteAll} disabled={busy}>
         {tr('حذف كل بياناتي البيومترية', 'Delete all my biometric data')}
       </Button>
+
+      {inApp && debug && (
+        <p className="text-[10px] leading-relaxed text-muted-foreground break-all" dir="ltr">
+          {debug}
+        </p>
+      )}
 
       {capturing && (
         <FaceCapture
