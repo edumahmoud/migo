@@ -238,7 +238,7 @@ export async function GET(request: NextRequest) {
     // v110: total_gross now = sum(subscription_total) — the BASE course
     // price × number of subscriptions, WITHOUT additional fees (platform
     // commission, tax, gateway fee). This matches the user's request:
-    // "اجمالي الايرادات = اجمالي عدد اشتراكات * سعر الكورس بدون النسب الاضافية"
+    // "اجمالي الايرادات = اجمالي عدد اشتراكات * سعر المقرر بدون النسب الاضافية"
     // Falls back to gross_amount for pre-v88 rows (subscription_total is
     // NOT NULL + backfilled, so this should never trigger, but just in case).
     total_gross: sumCents((r) => r.subscription_total ?? r.gross_amount) / 100,

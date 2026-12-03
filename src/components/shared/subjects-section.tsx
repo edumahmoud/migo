@@ -248,6 +248,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   const [subjectPlans, setSubjectPlans] = useState<Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>>>({});
   const [selectedPlanIds, setSelectedPlanIds] = useState<Record<string, string>>({});
   const [newSubjectName, setNewSubjectName] = useState('');
+  const [newSubjectTerm, setNewSubjectTerm] = useState('');
   const [newSubjectDesc, setNewSubjectDesc] = useState('');
   const [newSubjectColor, setNewSubjectColor] = useState(SUBJECT_COLORS[0]);
   const [newSubjectLevel, setNewSubjectLevel] = useState('');
@@ -984,6 +985,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
           thumbnail_url: thumbnailUrl,
           price: derivedSubjectPrice,
           currency: 'EGP',
+          term_label: newSubjectTerm.trim() || null,
         })
         .select()
         .single();
@@ -1007,6 +1009,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               thumbnail_url: thumbnailUrl,
               price: derivedSubjectPrice,
               currency: 'EGP',
+              term_label: newSubjectTerm.trim() || null,
             })
             .select()
             .single();
@@ -1056,6 +1059,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         setCreateSubjectOpen(false);
         setNewSubjectName('');
         setNewSubjectDesc('');
+        setNewSubjectTerm('');
         setNewSubjectColor(SUBJECT_COLORS[0]);
         setNewSubjectLevel('');
         setNewSubjectSubLevel('');
@@ -2607,6 +2611,24 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       if (e.key === 'Enter' && !creatingSubject) handleCreateSubject();
                     }}
                   />
+                </div>
+
+                {/* Content term (v217): the teacher's own word for what this course is — مقرر, مادة, كورس... */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">
+                    {t('course.termLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    value={newSubjectTerm}
+                    onChange={(e) => setNewSubjectTerm(e.target.value)}
+                    placeholder={t('course.termLabelPlaceholder')}
+                    className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                    dir={direction}
+                    disabled={creatingSubject}
+                    maxLength={30}
+                  />
+                  <p className="text-[11px] text-muted-foreground">{t('course.termLabelHint')}</p>
                 </div>
 
                 {/* Description */}

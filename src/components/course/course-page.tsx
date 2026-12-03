@@ -235,6 +235,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   // ─── Edit subject modal state ───
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editName, setEditName] = useState('');
+  const [editTerm, setEditTerm] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [descExpanded, setDescExpanded] = useState(false);
   const [editColor, setEditColor] = useState(SUBJECT_COLORS[0]);
@@ -520,6 +521,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   const handleOpenEditModal = () => {
     if (!subject) return;
     setEditName(subject.name);
+    setEditTerm(subject.term_label || '');
     setEditDesc(subject.description || '');
     setEditColor(subject.color || SUBJECT_COLORS[0]);
     setEditLevel(subject.level || '');
@@ -570,6 +572,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         // v69: server-side-validated price (Math.max(0, ...) is defense-in-depth
         // on top of the DB CHECK constraint added by v69_subject_price_check.sql).
         price: Math.max(0, Number(editPrice) || 0),
+        // v217: the teacher's own word for what this course is (مقرر، مادة، كورس...); empty = platform default.
+        term_label: editTerm.trim() || null,
       };
       if (newThumbnailUrl !== undefined) {
         updateData.thumbnail_url = newThumbnailUrl;
@@ -594,6 +598,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
           sub_level: editSubLevel || undefined,
           category_id: editCategory || null,
           price: Math.max(0, Number(editPrice) || 0),
+          term_label: editTerm.trim() || null,
           ...(newThumbnailUrl !== undefined ? { thumbnail_url: newThumbnailUrl } : {}),
         } : prev);
         setEditModalOpen(false);
@@ -1012,9 +1017,12 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   {subject.description}
                 </p>
               )}
-              {/* Level & Sub-level badges */}
-              {(subject.level || subject.sub_level || subject.category_id) && (
+              {/* Level & Sub-level badges (+ v217 content term chip, always shown) */}
+              {(
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
+                    {subject.term_label?.trim() || t('course.termFallback')}
+                  </span>
                   {subject.category_id && (() => {
                     const cat = categories.find(c => c.id === subject.category_id);
                     if (!cat) return null;
@@ -1233,13 +1241,31 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   />
                 </div>
 
+                {/* Content term (v217) */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">
+                    {t('course.termLabel')}
+                  </label>
+                  <input
+                    type="text"
+                    value={editTerm}
+                    onChange={(e) => setEditTerm(e.target.value)}
+                    placeholder={t('course.termLabelPlaceholder')}
+                    className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                    dir={direction}
+                    disabled={savingSubject}
+                    maxLength={30}
+                  />
+                  <p className="text-[11px] text-muted-foreground">{t('course.termLabelHint')}</p>
+                </div>
+
                 {/* Description */}
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-foreground">
                     {t('course.description')}
                   </label>
                   <textarea
-                    value={editDesc}
+                  value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
                     placeholder={t('course.subjectDescPlaceholder')}
                     rows={3}

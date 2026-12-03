@@ -119,14 +119,15 @@ export function useReceiptViewer() {
 
   const viewer = (
     <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) bufRef.current = null; }}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-3" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <DialogHeader>
+      <DialogContent className="max-w-lg h-[90vh] max-h-[90vh] overflow-hidden p-3 flex flex-col gap-2" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        {/* Fixed header; only the receipt body scrolls; the action buttons stay pinned to the bottom. */}
+        <DialogHeader className="shrink-0">
           <DialogTitle>{lang === 'en' ? 'Receipt' : 'الإيصال'}</DialogTitle>
         </DialogHeader>
         {loading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>}
-        <div ref={hostRef} className="space-y-2" />
+        <div ref={hostRef} className="space-y-2 flex-1 min-h-0 overflow-y-auto" />
         {!loading && blobUrl && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 shrink-0 border-t pt-2">
             {hasNativeSave ? (
               <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => nativeSend('saveFile')}>
                 <Download className="h-3.5 w-3.5" />{lang === 'en' ? 'Download' : 'تنزيل'}
