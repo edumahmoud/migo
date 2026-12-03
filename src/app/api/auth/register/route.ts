@@ -121,13 +121,23 @@ export async function POST(request: NextRequest) {
       // the per-IP limit and trigger still protect.
     }
 
+    // v223: one account per email — checked first so the user gets the
+    // message that matches what they entered.
+    const { count: emailCount } = await supabaseServer
+      .from('users')
+      .select('id', { count: 'exact', head: true })
+      .eq('email', email);
+    if ((emailCount ?? 0) >= 1) {
+      return err('هذا البريد الإلكتروني مسجل بالفعل بحساب آخر. يرجى تسجيل الدخول.', 409);
+    }
+
     // One account per phone number (v222; was: at most 2).
     const { count: phoneCount } = await supabaseServer
       .from('users')
       .select('id', { count: 'exact', head: true })
       .eq('phone', phone);
     if ((phoneCount ?? 0) >= 1) {
-      return err('رقم الهاتف هذا مستخدم بالفعل. يرجى تسجيل الدخول أو التواصل مع الدعم.', 409);
+      return err('لا يمكن التسجيل بهذا الرقم: رقم الهاتف مستخدم بالفعل بحساب آخر.', 409);
     }
 
     // Create the account server-side. email_confirm:false + the dashboard
@@ -148,6 +158,11 @@ export async function POST(request: NextRequest) {
 
     if (createErr || !created?.user) {
       const msg = (createErr?.message || '').toLowerCase();
+      // v222 DB gate (fires for direct Auth API signups or races past the
+      // route's own phone check) — must be matched before 'already'.
+      if (msg.includes('phone_already_in_use')) {
+        return err('لا يمكن التسجيل بهذا الرقم: رقم الهاتف مستخدم بالفعل بحساب آخر.', 409);
+      }
       if (msg.includes('already') || msg.includes('registered') || msg.includes('exists')) {
         return err('هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول.', 409);
       }
