@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
@@ -996,7 +997,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                   <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 dark:from-sky-900/40 dark:to-sky-800/40 overflow-hidden">
                     {video.thumbnail_url ? (
                       <img loading="lazy" decoding="async"
-                        src={video.thumbnail_url}
+                        src={fileServeUrl(video.thumbnail_url)}
                         alt={video.title}
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"
                       />
@@ -1095,7 +1096,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
             poster={selectedVideo.thumbnail_url || undefined}
             onPlay={() => handleVideoPlay(selectedVideo.id)}
           >
-            <source src={selectedVideo.video_url} type={selectedVideo.video_type} />
+            <source src={fileServeUrl(selectedVideo.video_url)} type={selectedVideo.video_type} />
             {t('course.videoNotSupported')}
           </video>
         </div>

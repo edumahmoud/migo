@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWALifecycle } from '@/hooks/use-pwa-lifecycle';
 import {
@@ -2275,7 +2276,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
   // -------------------------------------------------------
   const handleDownload = async (file: UserFile | SharedFileWithInfo) => {
     try {
-      const response = await fetch(file.file_url);
+      const response = await fetch(fileServeUrl(file.file_url));
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2287,7 +2288,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       URL.revokeObjectURL(url);
     } catch {
       // Fallback: open in new tab
-      window.open(file.file_url, '_blank');
+      window.open(fileServeUrl(file.file_url), '_blank');
     }
   };
 

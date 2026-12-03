@@ -1,6 +1,7 @@
 'use client';
 
 import { tr } from '@/lib/tr';
+import { fileServeUrl } from '@/lib/serve-url';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1499,9 +1500,9 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
           {selectedReport.attachments && Array.isArray(selectedReport.attachments) && selectedReport.attachments.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedReport.attachments.map((att: any, i: number) => (
-                <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block">
+                <a key={i} href={fileServeUrl(att.url)} target="_blank" rel="noopener noreferrer" className="block">
                   <div className="rounded-lg overflow-hidden border border-border h-16 w-16 hover:opacity-80 transition-opacity">
-                    <img loading="lazy" decoding="async" src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={fileServeUrl(att.url)} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
                   </div>
                 </a>
               ))}
@@ -2081,9 +2082,9 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               {msg.attachments && Array.isArray(msg.attachments) && msg.attachments.length > 0 && (
                 <div className="mt-2 ms-13 flex flex-wrap gap-2">
                   {msg.attachments.map((att: any, i: number) => (
-                    <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block">
+                    <a key={i} href={fileServeUrl(att.url)} target="_blank" rel="noopener noreferrer" className="block">
                       <div className="rounded-lg overflow-hidden border border-border h-16 w-16 hover:opacity-80 transition-opacity">
-                        <img loading="lazy" decoding="async" src={att.url} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
+                        <img loading="lazy" decoding="async" src={fileServeUrl(att.url)} alt={att.name || `${t('common.preview')} ${i+1}`} className="h-full w-full object-cover" />
                       </div>
                     </a>
                   ))}
@@ -2103,8 +2104,8 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                       {Array.isArray(rp.attachments) && rp.attachments.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {rp.attachments.map((att: any, i: number) => (
-                            <a key={i} href={att.url} target="_blank" rel="noopener noreferrer" className="block h-10 w-10 rounded overflow-hidden border border-border">
-                              <img loading="lazy" decoding="async" src={att.url} alt="" className="h-full w-full object-cover" />
+                            <a key={i} href={fileServeUrl(att.url)} target="_blank" rel="noopener noreferrer" className="block h-10 w-10 rounded overflow-hidden border border-border">
+                              <img loading="lazy" decoding="async" src={fileServeUrl(att.url)} alt="" className="h-full w-full object-cover" />
                             </a>
                           ))}
                         </div>
