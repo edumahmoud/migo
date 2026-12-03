@@ -330,3 +330,6 @@ async function syncAppMetadata(userId: string, role: string): Promise<void> {
     console.warn('[check-first-user] Failed to sync app_metadata (non-critical):', err);
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

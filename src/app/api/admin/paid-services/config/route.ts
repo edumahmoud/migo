@@ -122,3 +122,6 @@ export async function POST(request: NextRequest) {
   if (!data) return NextResponse.json({ error: 'القسم غير موجود' }, { status: 404 });
   return NextResponse.json({ success: true, config: data });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

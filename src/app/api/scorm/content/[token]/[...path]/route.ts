@@ -133,3 +133,6 @@ function injectShim(bytes: Uint8Array, version: string, cmi: Record<string, unkn
   const at = m ? m.index + m[0].length : 0;
   return Buffer.from(html.slice(0, at) + snippet + html.slice(at), 'latin1');
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

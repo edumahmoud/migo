@@ -32,3 +32,6 @@ export async function POST(request: NextRequest) {
   if (!sent.sent) return NextResponse.json({ success: false, error: 'تعذر إرسال الكود على تليجرام' }, { status: 502 });
   return NextResponse.json({ success: true });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

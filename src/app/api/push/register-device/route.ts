@@ -32,3 +32,6 @@ export async function DELETE(request: NextRequest) {
   await supabaseServer.from('device_tokens').delete().eq('token', token).eq('user_id', auth.user.id);
   return NextResponse.json({ success: true });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as HEAD, apiNotFound as OPTIONS };

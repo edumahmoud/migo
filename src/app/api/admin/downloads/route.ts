@@ -44,3 +44,6 @@ export async function GET(request: NextRequest) {
   const pwaRows = (rows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
   return NextResponse.json({ success: true, ...counters, pwaRows });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

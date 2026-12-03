@@ -117,3 +117,6 @@ export async function DELETE(request: NextRequest) {
   await logLab(request, auth.user, 'lab.deleted', id, lab.name, lab);
   return NextResponse.json({ success: true });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as OPTIONS };

@@ -21,3 +21,6 @@ export async function POST(req: NextRequest) {
   } catch { /* never fail a report */ }
   return new NextResponse(null, { status: 204 });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

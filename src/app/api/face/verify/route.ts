@@ -26,3 +26,6 @@ export async function POST(request: NextRequest) {
   if (d > FACE_MATCH_MAX_DISTANCE) return NextResponse.json({ success: false, code: 'mismatch', error: 'الوجه غير متطابق، حاول مرة أخرى' }, { status: 403 });
   return NextResponse.json({ success: true, score: Math.round(d * 1000) / 1000, pass: makeFacePass(auth.user.id, scope, 120) });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

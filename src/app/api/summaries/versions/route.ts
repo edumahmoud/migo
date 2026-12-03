@@ -158,3 +158,6 @@ export async function PUT(request: NextRequest) {
     return safeErrorResponse('حدث خطأ أثناء استعادة النسخة');
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

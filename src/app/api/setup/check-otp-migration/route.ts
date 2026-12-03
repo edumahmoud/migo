@@ -143,3 +143,6 @@ CREATE TRIGGER on_auth_user_created
 
   return NextResponse.json({ ...checks, verdict, fix_sql: fixSql });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

@@ -541,3 +541,6 @@ export async function POST(request: NextRequest) {
     alreadyEnrolled: totalAlreadyEnrolled > 0,
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

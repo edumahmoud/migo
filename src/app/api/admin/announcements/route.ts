@@ -160,3 +160,6 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as OPTIONS };

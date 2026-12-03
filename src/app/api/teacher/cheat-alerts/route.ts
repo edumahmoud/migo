@@ -83,3 +83,6 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'حدث خطأ غير متوقع' }, { status: 500 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as DELETE, apiNotFound as OPTIONS };

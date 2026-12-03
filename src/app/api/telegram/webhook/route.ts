@@ -469,3 +469,6 @@ async function handleContactMessage(
   console.log(`[tg-webhook] OTP sent successfully to chat ${chatId} (phone matched)`);
   return NextResponse.json({ ok: true, contact_handled: true });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

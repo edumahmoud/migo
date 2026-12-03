@@ -16,3 +16,6 @@ export async function GET(request: NextRequest) {
   const otpLoginPassed = !(await isAdminUser(userId)) && (await sessionRowExists(userId, await getRequestSessionId(request)));
   return NextResponse.json({ success: true, telegramEnabled, telegramVerified, telegramLinked: !!chat, otpLoginPassed });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

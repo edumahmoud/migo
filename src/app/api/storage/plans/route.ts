@@ -22,3 +22,6 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ success: true, plans: plans ?? [] });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

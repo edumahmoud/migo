@@ -16,3 +16,6 @@ export async function POST(request: NextRequest, ctx: Ctx) {
     return NextResponse.json({ success: false, error: err instanceof Error ? err.message : 'فشل إعادة المحاولة' }, { status: 400 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

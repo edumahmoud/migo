@@ -138,3 +138,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     message: 'تم إلغاء الطلب بنجاح. يمكن للطالب إنشاء طلب جديد للمقرر إذا رغب.',
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

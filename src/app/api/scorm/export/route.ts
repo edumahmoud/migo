@@ -1091,3 +1091,6 @@ const ADLCP_V1P3_XSD = '<?xml version="1.0" encoding="UTF-8"?><xsd:schema target
 const IMSSS_V1P0_XSD = '<?xml version="1.0" encoding="UTF-8"?><xsd:schema targetNamespace="http://www.imsglobal.org/xsd/imsss" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.imsglobal.org/xsd/imsss" elementFormDefault="qualified"><xsd:element name="sequencing" type="xsd:anyType" /></xsd:schema>';
 
 const ADLSEQ_V1P3_XSD = '<?xml version="1.0" encoding="UTF-8"?><xsd:schema targetNamespace="http://www.adlnet.org/xsd/adlseq_v1p3" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.adlnet.org/xsd/adlseq_v1p3" elementFormDefault="qualified"><xsd:element name="sequencing" type="xsd:anyType" /></xsd:schema>';
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

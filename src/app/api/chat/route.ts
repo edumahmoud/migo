@@ -1778,3 +1778,6 @@ ALTER TABLE conversation_participants ADD COLUMN IF NOT EXISTS is_archived BOOLE
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

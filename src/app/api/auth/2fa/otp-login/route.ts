@@ -31,3 +31,6 @@ export async function POST(request: NextRequest) {
   await supabaseServer.from('tg_2fa_sessions').upsert({ session_id: sid, user_id: auth.user.id, verified_at: new Date().toISOString() });
   return NextResponse.json({ success: true });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

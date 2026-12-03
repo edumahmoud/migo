@@ -160,3 +160,6 @@ export async function POST(request: NextRequest) {
     message: 'تم ضبط الحساب لحالة التحقق من الهاتف بنجاح.',
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

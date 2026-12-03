@@ -80,3 +80,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
   return NextResponse.json({ success: true, data });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

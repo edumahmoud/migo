@@ -64,3 +64,6 @@ export async function POST(request: NextRequest) {
 }
 
 function isValidAmount(n: number): boolean { return Number.isFinite(n) && n > 0; }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

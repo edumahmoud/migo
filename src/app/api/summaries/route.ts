@@ -534,3 +534,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as OPTIONS };

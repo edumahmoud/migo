@@ -400,3 +400,6 @@ async function ensureGroupConversations() {
     console.error('[Chat Setup] Error ensuring group conversations:', err);
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

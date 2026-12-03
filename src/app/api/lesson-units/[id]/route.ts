@@ -184,3 +184,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PATCH, apiNotFound as HEAD, apiNotFound as OPTIONS };
