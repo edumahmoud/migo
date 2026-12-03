@@ -81,6 +81,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // v218: students who have not verified their phone yet cannot link
+    // teachers (raw signups now land in this state until verification).
+    if (accountStatus === 'pending_verification') {
+      return NextResponse.json(
+        { error: 'يجب تأكيد رقم هاتفك أولاً عبر تليجرام.' },
+        { status: 403 }
+      );
+    }
+
     // 2. Find teacher by code (using service role to bypass RLS)
     const { data: teacher, error: teacherError } = await supabaseServer
       .from('users')

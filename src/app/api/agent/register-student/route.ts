@@ -250,6 +250,10 @@ export async function POST(request: NextRequest) {
         name: studentName,
         role: 'student',
         phone: studentPhone,
+        // v218: server-side registration by a vetted agent — the account is
+        // trusted to be active immediately (raw public signups without this
+        // flag now land in 'pending_verification').
+        trusted_created: true,
       },
     });
 
