@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, createContext, useContext, useRef } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, PartyPopper, Megaphone, AlertTriangle, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
@@ -445,7 +446,7 @@ function LoginBannerAnnouncement({
                 </p>
                 {announcement.image_url && (
                   <div className="mt-3 rounded-lg overflow-hidden max-w-sm border border-white/10">
-                    <img loading="lazy" decoding="async" src={announcement.image_url} alt={title} className="w-full h-auto max-h-48 object-cover" />
+                    <img loading="lazy" decoding="async" src={fileServeUrl(announcement.image_url)} alt={title} className="w-full h-auto max-h-48 object-cover" />
                   </div>
                 )}
               </motion.div>
@@ -544,7 +545,7 @@ function LoginPopupAnnouncement({
             </p>
             {announcement.image_url && (
               <div className="mt-3 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800/60">
-                <img loading="lazy" decoding="async" src={announcement.image_url} alt={title} className="w-full h-auto max-h-64 object-cover" />
+                <img loading="lazy" decoding="async" src={fileServeUrl(announcement.image_url)} alt={title} className="w-full h-auto max-h-64 object-cover" />
               </div>
             )}
           </div>
@@ -678,7 +679,7 @@ function LoginFullscreenAnnouncement({
             {announcement.image_url && (
               <div className="mt-4 sm:mt-6 rounded-xl overflow-hidden shadow-2xl max-w-md border border-white/10">
                 <img loading="lazy" decoding="async"
-                  src={announcement.image_url}
+                  src={fileServeUrl(announcement.image_url)}
                   alt={title}
                   className="w-full h-auto object-cover"
                 />
@@ -764,7 +765,7 @@ export function AnnouncementBrandingPanel() {
         {announcement.image_url && (
           <div className="mt-6 sm:mt-8 rounded-xl overflow-hidden shadow-2xl max-w-sm">
             <img loading="lazy" decoding="async"
-              src={announcement.image_url}
+              src={fileServeUrl(announcement.image_url)}
               alt={title}
               className="w-full h-auto object-cover"
             />

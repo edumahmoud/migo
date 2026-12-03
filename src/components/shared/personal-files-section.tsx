@@ -3219,7 +3219,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         {file.other_recipients.slice(0, 3).map((r) => (
                           <span key={r.id} className="inline-block h-5 w-5 rounded-full bg-muted border-2 border-background overflow-hidden">
                             {r.avatar_url ? (
-                              <img loading="lazy" decoding="async" src={r.avatar_url} alt={r.name} className="h-full w-full object-cover" />
+                              <img loading="lazy" decoding="async" src={fileServeUrl(r.avatar_url)} alt={r.name} className="h-full w-full object-cover" />
                             ) : (
                               <span className="flex h-full w-full items-center justify-center text-[8px] font-bold text-muted-foreground">
                                 {r.name?.charAt(0) || '?'}
