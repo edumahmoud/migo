@@ -114,7 +114,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(true);
+  const [showForm, setShowForm] = useState(false);
   const [formMsg, setFormMsg] = useState('');
   const [stmtOpen, setStmtOpen] = useState(false);
 
@@ -158,7 +158,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const res = await fetch(editId ? `/api/admin/finance/expenses/${editId}` : '/api/admin/finance/expenses', { method: editId ? 'PATCH' : 'POST', headers, body });
     const j = await res.json().catch(() => ({ success: false }));
     if (!j.success) { setFormMsg(j.error || t('financeDash.e_invalid')); return; }
-    setForm(emptyForm); setEditId(null); setShowForm(true); setFormMsg('');
+    setForm(emptyForm); setEditId(null); setShowForm(false); setFormMsg('');
     await load();
   };
   const exportXlsx = async () => {
@@ -388,7 +388,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const trendPeriodKey = `${data?.period.from ?? ''}|${data?.period.to ?? ''}`;
   useEffect(() => { setTZoom(null); }, [trendPeriodKey]);
   const subTabs: Array<{ id: SubTab; label: string }> = [
-    { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
+    { id: 'overview', label: t('financeDash.tabOverview') }, { id: 'transactions', label: t('financeDash.tabTransactions') }, { id: 'expenses', label: t('financeDash.tabExpenses') }, { id: 'refunds', label: t('financeDash.tabRefunds') },
   ];
   const sel = 'h-9 rounded-md border border-input bg-background px-2 text-sm';
 
@@ -410,20 +410,17 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     </div>
   );
 
+  // The Excel export stays pinned at the top corner of the header on every
+  // tab of the financial dashboard (add-expense lives inside the expenses tab).
   const header = (
-    <div>
-      <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
-      <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
-      {(tab === 'overview' || tab === 'expenses') && (
-        <Button className="mt-3 w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setTab('expenses'); setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
-          <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
-        </Button>
-      )}
-      {(tab === 'overview' || tab === 'expenses') && (
-        <Button variant="outline" className="mt-3 ms-2 w-full sm:w-auto" disabled={exporting} onClick={() => void exportXlsx()}>
-          <Download className="h-4 w-4 me-1" />{exporting ? t('financeDash.exporting') : t('financeDash.exportBtn')}
-        </Button>
-      )}
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
+      </div>
+      <Button variant="outline" className="shrink-0" disabled={exporting} onClick={() => void exportXlsx()}>
+        <Download className="h-4 w-4 me-1" />{exporting ? t('financeDash.exporting') : t('financeDash.exportBtn')}
+      </Button>
     </div>
   );
 
@@ -478,6 +475,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       return (
         <div className={`space-y-6 ${cur}`}>
           <Section title={t('financeDash.e_list')} subtitle={t('financeDash.e_listSub')}>
+            {!showForm && (
+              <Button className="w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
+                <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
+              </Button>
+            )}
             {showForm && (
               <Card><CardHeader><CardTitle className="text-base">{editId ? t('financeDash.e_edit') : t('financeDash.e_add')}</CardTitle></CardHeader>
                 <CardContent className="space-y-3">
@@ -493,7 +495,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                   </div>
                   <div className="space-y-1"><Label>{t('financeDash.e_note')}</Label><Textarea maxLength={500} rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
                   {formMsg && <p className="text-sm text-destructive break-words">{formMsg}</p>}
-                  <div className="flex gap-2"><Button size="sm" onClick={() => void saveExpense()}>{t('financeDash.e_save')}</Button><Button size="sm" variant="outline" onClick={() => { setEditId(null); setForm(emptyForm); setFormMsg(''); }}>{t('financeDash.e_cancel')}</Button></div>
+                  <div className="flex gap-2"><Button size="sm" onClick={() => void saveExpense()}>{t('financeDash.e_save')}</Button><Button size="sm" variant="outline" onClick={() => { setEditId(null); setForm(emptyForm); setFormMsg(''); setShowForm(false); }}>{t('financeDash.e_cancel')}</Button></div>
                 </CardContent></Card>
             )}
             {expenses.length === 0 ? <p className="text-sm text-muted-foreground">{t('financeDash.e_none')}</p> : (
