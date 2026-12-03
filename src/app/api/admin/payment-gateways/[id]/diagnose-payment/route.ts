@@ -298,3 +298,6 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     security: 'Admin-only. No real charge — Paymob voids the order within 1 hour if unpaid.',
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

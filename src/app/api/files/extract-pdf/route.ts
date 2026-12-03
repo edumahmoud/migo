@@ -355,3 +355,6 @@ function serverHtmlToMarkdown(html: string): string {
 function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, '');
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

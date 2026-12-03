@@ -156,3 +156,6 @@ CREATE POLICY "Users can delete messages in their conversations" ON public.messa
       : 'كل الأعمدة موجودة! تأكد من تفعيل Realtime من Dashboard أو شغّل الـ SQL',
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

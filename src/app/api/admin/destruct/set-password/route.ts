@@ -97,3 +97,6 @@ export async function GET(request: NextRequest) {
     setAt: data?.set_at ?? null,
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

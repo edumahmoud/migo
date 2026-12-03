@@ -75,3 +75,6 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   });
   return NextResponse.json({ success: true, gateway_fee_teacher_share: value });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PUT, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

@@ -101,3 +101,6 @@ export async function POST(request: NextRequest) {
   logPaymentEvent({ level: 'info', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
   return NextResponse.json({ ok: true, status: activated > 0 ? 'activated' : 'not_activated', activated });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

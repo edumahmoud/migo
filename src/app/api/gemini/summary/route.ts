@@ -435,3 +435,6 @@ export async function PUT(request: NextRequest) {
     return safeErrorResponse('حدث خطأ أثناء تنقيح النص');
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

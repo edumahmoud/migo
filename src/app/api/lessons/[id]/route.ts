@@ -364,3 +364,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     );
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PATCH, apiNotFound as HEAD, apiNotFound as OPTIONS };

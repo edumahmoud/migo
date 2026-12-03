@@ -449,3 +449,6 @@ CREATE POLICY "${policyName}" ON public.${table}
   FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());`;
   }).join('\n\n');
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

@@ -166,3 +166,6 @@ ALTER COLUMN due_date TYPE TIMESTAMPTZ
 USING due_date::TIMESTAMPTZ;
   `.trim();
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

@@ -300,3 +300,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       (refundDeduction > 0 ? ` · خُصم ${refundDeduction.toFixed(2)} مستردات، الصافي ${netTransfer.toFixed(2)}` : ''),
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

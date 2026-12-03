@@ -16,3 +16,6 @@ export async function GET(request: NextRequest, ctx: Ctx) {
   const audit = await getAuditLog(id);
   return NextResponse.json({ success: true, payout: details.payout, ledger_entries: details.ledgerEntries, audit_log: audit });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

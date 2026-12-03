@@ -15,3 +15,6 @@ export async function POST(request: NextRequest) {
   const res = await sweepAutoPayouts('auto_payout_system');
   return NextResponse.json({ success: true, ...res });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

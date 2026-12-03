@@ -193,3 +193,6 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Failed to update SCORM package' }, { status: 500 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as OPTIONS };

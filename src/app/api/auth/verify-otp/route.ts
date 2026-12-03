@@ -231,3 +231,6 @@ export async function POST(request: NextRequest) {
     message: 'تم التحقق من رقم هاتفك بنجاح. يمكنك الآن تفعيل حسابك.',
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

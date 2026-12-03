@@ -139,3 +139,6 @@ export async function fetchActiveFees(): Promise<Array<{
     sort_order: number;
   }>;
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

@@ -26,3 +26,6 @@ export async function GET(request: NextRequest) {
     pagination: { page, page_size: pageSize, total_count: total, total_pages: Math.ceil(total / pageSize) },
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

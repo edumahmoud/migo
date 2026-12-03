@@ -243,3 +243,6 @@ export async function POST(request: NextRequest) {
     message: `تم إنشاء جلسة دفع موحدة لـ ${items.length} مقرر بقيمة ${totalAmount.toFixed(2)} ${currency}. اضغط "ادفع الآن" للمتابعة.`,
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

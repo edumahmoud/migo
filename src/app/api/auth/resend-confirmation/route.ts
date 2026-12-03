@@ -76,3 +76,6 @@ export async function POST(request: NextRequest) {
     return err('حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.', 500);
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

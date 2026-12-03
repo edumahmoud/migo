@@ -129,3 +129,6 @@ export async function DELETE(request: NextRequest) {
   revalidatePath(`/${slug}`);
   return NextResponse.json({ success: true, content_md: DEFAULT_POLICY_MD[slug] });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PATCH, apiNotFound as OPTIONS };

@@ -38,3 +38,6 @@ export async function POST(request: NextRequest) {
   await supabaseServer.from('biometric_credentials').update({ last_used_at: new Date().toISOString() }).eq('id', cred.id);
   return NextResponse.json({ success: true, email, tokenHash });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

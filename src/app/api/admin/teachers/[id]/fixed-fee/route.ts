@@ -76,3 +76,6 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   });
   return NextResponse.json({ success: true, commission_fixed_amount: value });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PUT, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

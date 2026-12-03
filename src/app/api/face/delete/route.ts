@@ -23,3 +23,6 @@ export async function GET(request: NextRequest) {
   const { data } = await supabaseServer.from('face_templates').select('expires_at').eq('user_id', auth.user.id).maybeSingle();
   return NextResponse.json({ success: true, enrolled: !!data && new Date(data.expires_at).getTime() > Date.now() });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

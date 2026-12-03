@@ -1452,3 +1452,6 @@ async function handleReports(teacherId: string, limit: number, offset: number) {
     offset,
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

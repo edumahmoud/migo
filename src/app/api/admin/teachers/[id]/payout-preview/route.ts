@@ -29,3 +29,6 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const preview = await buildAutoPayoutPreview(teacherId);
   return NextResponse.json({ success: true, auto_payout: true, preview: publicPreview(preview) });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

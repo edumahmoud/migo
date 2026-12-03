@@ -563,3 +563,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'حدث خطأ غير متوقع' }, { status: 500 });
   }
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as PATCH, apiNotFound as OPTIONS };

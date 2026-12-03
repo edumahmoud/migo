@@ -222,3 +222,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       : `تمت إزالة الطلب. تبقى ${items.length} مقرر بقيمة ${totalAmount.toFixed(2)} ${currency}.`,
   });
 }
+
+import { apiNotFound } from '@/lib/api-not-found';
+export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };
