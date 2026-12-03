@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, BookOpen, CheckCircle2, BrainCircuit, Users, Shield, LayoutDashboard, Settings, TrendingUp, MessageCircle, FileText, FolderOpen, FileSpreadsheet, Bell, Activity, AlertTriangle, RefreshCw, LogOut, Search, Clock, UserCircle, Layers, DollarSign, ShieldAlert } from 'lucide-react';
+import { Loader2, BookOpen, BrainCircuit, Users, Shield, LayoutDashboard, Settings, TrendingUp, MessageCircle, FileText, FolderOpen, FileSpreadsheet, Bell, Activity, AlertTriangle, RefreshCw, LogOut, Search, Clock, UserCircle, Layers, DollarSign, ShieldAlert } from 'lucide-react';
 import SettingsSection from '@/components/shared/settings-section';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
@@ -1554,16 +1554,6 @@ function AuthPageContent({
           </div>
         )}
 
-        {/* Persistent email-confirmation notice (landing from the confirm link) */}
-        {emailConfirmedNotice && (
-          <div className="relative z-10 mx-auto mb-3 mt-3 flex w-full max-w-md items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start max-lg:mx-4 max-lg:w-auto max-lg:rounded-2xl lg:mt-0">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600" />
-            <p className="text-sm font-semibold text-teal-800">
-              {isRTL ? 'تم تأكيد بريدك الإلكتروني بنجاح. سجّل دخولك الآن.' : 'Your email is confirmed. Sign in now.'}
-            </p>
-          </div>
-        )}
-
         {/* Auth form with mode toggle */}
         <div data-mode={authMode} className={`auth-sheet relative z-10 w-full max-w-md mx-auto max-lg:max-w-none max-lg:flex-1 max-lg:flex max-lg:flex-col max-lg:bg-white max-lg:dark:bg-card max-lg:rounded-t-[2rem] max-lg:shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] max-lg:px-0 max-lg:pt-2 max-lg:pb-4 max-lg:[&_[data-slot=card]]:bg-transparent max-lg:[&_[data-slot=card]]:shadow-none max-lg:[&_[data-slot=card]]:rounded-none ${hasFullscreenAnnouncement ? 'max-lg:mt-4' : 'max-lg:-mt-8'}`}>
           <AnimatePresence mode="wait">
@@ -1578,6 +1568,7 @@ function AuthPageContent({
                 <LoginForm
                   onSwitchToRegister={() => setAuthMode('register')}
                   onForgotPassword={() => setAuthMode('forgot-password')}
+                  emailConfirmedNotice={emailConfirmedNotice}
                 />
               </motion.div>
             ) : authMode === 'register' ? (
