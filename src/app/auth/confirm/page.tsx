@@ -5,8 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 
+// ?email_confirmed=1 makes the landing page show the login form with a
+// persistent "email confirmed" notice (signup flow only).
 const APP_INTENT_URL =
   'intent://lms-attendo.vercel.app/#Intent;scheme=https;package=app.attendo.lms;end';
+const APP_INTENT_CONFIRMED_URL =
+  'intent://lms-attendo.vercel.app/?email_confirmed=1#Intent;scheme=https;package=app.attendo.lms;end';
 
 const VALID_TYPES = new Set(['signup', 'recovery', 'magiclink', 'email_change', 'invite']);
 
@@ -16,6 +20,8 @@ function ConfirmInner() {
   const params = useSearchParams();
   const [status, setStatus] = useState<Status>('verifying');
   const [flowType, setFlowType] = useState<string>('signup');
+  const appIntentUrl = flowType === 'signup' ? APP_INTENT_CONFIRMED_URL : APP_INTENT_URL;
+  const browserContinueUrl = flowType === 'signup' ? '/?email_confirmed=1' : '/';
 
   useEffect(() => {
     const tokenHash = params.get('token_hash');
@@ -57,11 +63,11 @@ function ConfirmInner() {
     if (status !== 'success') return;
     if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) {
       const t = setTimeout(() => {
-        window.location.href = APP_INTENT_URL;
+        window.location.href = appIntentUrl;
       }, 1500);
       return () => clearTimeout(t);
     }
-  }, [status]);
+  }, [status, appIntentUrl]);
 
   return (
     <div
@@ -70,7 +76,7 @@ function ConfirmInner() {
     >
       <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white p-8 text-center shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-192x192.png" alt="AttenDo" className="mx-auto mb-4 h-16 w-16 rounded-2xl" />
+        <img src="/api/icon/192" alt="AttenDo" className="mx-auto mb-4 h-16 w-16 rounded-2xl" />
         {status === 'verifying' && (
           <>
             <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-sky-500" />
@@ -94,13 +100,13 @@ function ConfirmInner() {
                 : 'يمكنك الآن تسجيل الدخول واستخدام المنصة.'}
             </p>
             <a
-              href={APP_INTENT_URL}
+              href={appIntentUrl}
               className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90"
             >
               فتح في تطبيق AttenDo
             </a>
             <a
-              href="/login"
+              href={browserContinueUrl}
               className="mt-3 block w-full rounded-xl border border-sky-200 px-4 py-3 font-semibold text-sky-700 transition hover:bg-sky-50"
             >
               متابعة على المتصفح
@@ -115,7 +121,7 @@ function ConfirmInner() {
               سجّل الدخول واطلب إرسال رابط تأكيد جديد إذا لم يتم تأكيد بريدك بعد.
             </p>
             <a
-              href="/login"
+              href="/"
               className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90"
             >
               الانتقال إلى تسجيل الدخول

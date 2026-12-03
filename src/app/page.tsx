@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, BookOpen, BrainCircuit, Users, Shield, LayoutDashboard, Settings, TrendingUp, MessageCircle, FileText, FolderOpen, FileSpreadsheet, Bell, Activity, AlertTriangle, RefreshCw, LogOut, Search, Clock, UserCircle, Layers, DollarSign, ShieldAlert } from 'lucide-react';
+import { Loader2, BookOpen, CheckCircle2, BrainCircuit, Users, Shield, LayoutDashboard, Settings, TrendingUp, MessageCircle, FileText, FolderOpen, FileSpreadsheet, Bell, Activity, AlertTriangle, RefreshCw, LogOut, Search, Clock, UserCircle, Layers, DollarSign, ShieldAlert } from 'lucide-react';
 import SettingsSection from '@/components/shared/settings-section';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
@@ -237,6 +237,9 @@ function HomeContent() {
   const { cleanup: cleanupNotifications } = useNotificationStore();
   const profileBannerHeight = useAnnouncementBannerStore((s) => s.bannerHeight);
   const [authMode, setAuthMode] = useState<AuthMode>('login');
+  // Shown after the email-confirmation link lands here (?email_confirmed=1):
+  // a persistent notice on the login page that the email is confirmed.
+  const [emailConfirmedNotice, setEmailConfirmedNotice] = useState(false);
   const searchParams = useSearchParams();
   const { t, isRTL, direction } = useTranslations();
 
@@ -479,6 +482,16 @@ function HomeContent() {
   useEffect(() => {
     checkSetupStatus();
   }, [checkSetupStatus]);
+
+  // Landing from the email-confirmation link: force the login form and show
+  // a persistent confirmation notice (stays until the user signs in).
+  useEffect(() => {
+    if (searchParams.get('email_confirmed') === '1') {
+      setEmailConfirmedNotice(true);
+      setAuthMode('login');
+      window.history.replaceState({}, '', '/');
+    }
+  }, [searchParams]);
 
   // Handle OAuth callback parameters
   useEffect(() => {
@@ -1048,6 +1061,7 @@ function HomeContent() {
           authMode={authMode}
           setAuthMode={setAuthMode}
           clearPasswordRecovery={clearPasswordRecovery}
+          emailConfirmedNotice={emailConfirmedNotice}
           t={t}
         />
       </PlatformAnnouncementOverlay>
@@ -1437,6 +1451,7 @@ function AuthPageContent({
   authMode,
   setAuthMode,
   clearPasswordRecovery,
+  emailConfirmedNotice,
   t,
 }: {
   direction: string;
@@ -1444,6 +1459,7 @@ function AuthPageContent({
   authMode: 'login' | 'register' | 'forgot-password' | 'update-password';
   setAuthMode: (mode: 'login' | 'register' | 'forgot-password' | 'update-password') => void;
   clearPasswordRecovery: () => void;
+  emailConfirmedNotice?: boolean;
   t: (key: string) => string;
 }) {
   const { announcement } = useLoginAnnouncement();
@@ -1535,6 +1551,16 @@ function AuthPageContent({
         {hasFullscreenAnnouncement && (
           <div className="auth-mobile-intro lg:hidden w-full max-w-md mx-auto mt-4 px-4">
             <AnnouncementBrandingPanel />
+          </div>
+        )}
+
+        {/* Persistent email-confirmation notice (landing from the confirm link) */}
+        {emailConfirmedNotice && (
+          <div className="relative z-10 mx-auto mb-3 mt-3 flex w-full max-w-md items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start max-lg:mx-4 max-lg:w-auto max-lg:rounded-2xl lg:mt-0">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600" />
+            <p className="text-sm font-semibold text-teal-800">
+              {isRTL ? 'تم تأكيد بريدك الإلكتروني بنجاح. سجّل دخولك الآن.' : 'Your email is confirmed. Sign in now.'}
+            </p>
           </div>
         )}
 
