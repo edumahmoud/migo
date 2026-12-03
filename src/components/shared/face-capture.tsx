@@ -42,7 +42,7 @@ type FaceState = 'none' | 'found' | 'ok';
 
 export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDone: (embeddings: number[][] | null, error?: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [msg, setMsg] = useState(tr('بنجهز الكاميرا...', 'Starting the camera...'));
+  const [msg, setMsg] = useState(tr('جارٍ تجهيز الكاميرا...', 'Starting the camera...'));
   const [busy, setBusy] = useState(true);
   const [phase, setPhase] = useState<Phase>('starting');
   const [face, setFace] = useState<FaceState>('none');
@@ -64,7 +64,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
     setProgress(0);
     setBusy(true);
     setPhase('starting');
-    setMsg(tr('بنجهز الكاميرا...', 'Starting the camera...'));
+    setMsg(tr('جارٍ تجهيز الكاميرا...', 'Starting the camera...'));
 
     const fail = (text: string, retry: boolean) => {
       stream?.getTracks().forEach((t) => t.stop());
@@ -94,7 +94,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         const out: number[][] = [];
 
         if (mode === 'enroll') {
-          setMsg(tr('بصّ للكاميرا وخلي وشك جوه الإطار', 'Look at the camera and keep your face inside the frame'));
+          setMsg(tr('انظر إلى الكاميرا وأبقِ وجهك داخل الإطار', 'Look at the camera and keep your face inside the frame'));
           const t0 = Date.now();
           while (out.length < 3 && Date.now() - t0 < 60000 && !cancelled.current) {
             const r = await detect();
@@ -102,7 +102,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
               out.push(Array.from(r.descriptor as Float32Array));
               setProgress(out.length);
               setFace('ok');
-              setMsg(tr(`تمام ${out.length}/3، ثبّت وشك`, `Good ${out.length}/3, hold still`));
+              setMsg(tr(`جيد ${out.length}/3، أبقِ وجهك ثابتًا`, `Good ${out.length}/3, hold still`));
               await wait(900);
             } else {
               setFace(r ? 'found' : 'none');
@@ -110,7 +110,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
             }
           }
         } else {
-          setMsg(tr('بصّ للكاميرا', 'Look at the camera'));
+          setMsg(tr('انظر إلى الكاميرا', 'Look at the camera'));
           const t0 = Date.now();
           let turned = false;
           let ok = false;
@@ -135,20 +135,20 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
         if (out.length === 0) {
-          fail(tr('الوجه مش واضح. قرّب من الكاميرا وحسّن الإضاءة وحاول تاني', 'Your face is not clear. Move closer, improve the light and try again'), true);
+          fail(tr('الوجه غير واضح. اقترب من الكاميرا وحسّن الإضاءة وحاول مرة أخرى', 'Your face is not clear. Move closer, improve the light and try again'), true);
           return;
         }
         onDone(out);
       } catch (e: any) {
         const name = e?.name;
         if (name === 'NotAllowedError' || name === 'SecurityError') {
-          fail(tr('صلاحية الكاميرا مرفوضة. اسمح للتطبيق باستخدام الكاميرا من إعدادات الموبايل وحاول تاني', 'Camera permission is denied. Allow the camera from your phone settings and try again'), true);
+          fail(tr('صلاحية الكاميرا مرفوضة. اسمح للتطبيق باستخدام الكاميرا من إعدادات الهاتف وحاول مرة أخرى', 'Camera permission is denied. Allow the camera from your phone settings and try again'), true);
         } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-          fail(tr('مفيش كاميرا متاحة على الجهاز', 'No camera is available on this device'), false);
+          fail(tr('لا توجد كاميرا متاحة على هذا الجهاز', 'No camera is available on this device'), false);
         } else if (name === 'NotReadableError') {
-          fail(tr('الكاميرا مشغولة بتطبيق تاني. اقفله وحاول تاني', 'The camera is used by another app. Close it and try again'), true);
+          fail(tr('الكاميرا قيد الاستخدام في تطبيق آخر. أغلقه وحاول مرة أخرى', 'The camera is used by another app. Close it and try again'), true);
         } else {
-          fail(tr('تعذر تشغيل الكاميرا أو تحميل التحقق. اتأكد من الإنترنت وحاول تاني', 'Could not start the camera or load the check. Check your internet and try again'), true);
+          fail(tr('تعذر تشغيل الكاميرا أو تحميل التحقق. تحقق من اتصال الإنترنت وحاول مرة أخرى', 'Could not start the camera or load the check. Check your internet and try again'), true);
         }
       }
     })();
@@ -175,7 +175,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
             </span>
             <div>
               <h3 className="text-sm font-bold text-foreground">{mode === 'enroll' ? tr('تسجيل الوجه', 'Register face') : tr('التحقق بالوجه', 'Face check')}</h3>
-              <p className="text-[11px] text-muted-foreground">{tr('الصورة بتتشال على جهازك، بيتبعت أرقام فقط', 'The photo stays on your phone; only numbers are sent')}</p>
+              <p className="text-[11px] text-muted-foreground">{tr('تُعالَج الصورة على جهازك، ويُرسَل الترميز الرقمي فقط', 'The photo stays on your phone; only numbers are sent')}</p>
             </div>
           </div>
           <button
@@ -208,9 +208,9 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
                 : phase === 'error'
                   ? tr('متوقف', 'Stopped')
                   : face === 'ok'
-                    ? tr('تمام، ثبّت', 'Good, hold still')
+                    ? tr('جيد، ابقَ ثابتًا', 'Good, hold still')
                     : face === 'found'
-                      ? tr('قرّب شوية وحسّن الإضاءة', 'Move a bit closer')
+                      ? tr('اقترب قليلًا وحسّن الإضاءة', 'Move a bit closer')
                       : tr('جاري البحث عن الوجه...', 'Looking for your face...')}
             </span>
           </div>
@@ -234,7 +234,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
                   className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97]"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  {tr('حاول تاني', 'Try again')}
+                  {tr('حاول مرة أخرى', 'Try again')}
                 </button>
               )}
             </div>
@@ -244,7 +244,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         {/* Footer */}
         <div className="space-y-3 px-4 pb-4 pt-3">
           <p className="min-h-[2.5rem] text-center text-sm font-medium leading-relaxed text-foreground">
-            {phase === 'error' ? tr('تقدر تقفل أو تحاول تاني', 'You can close or try again') : msg}
+            {phase === 'error' ? tr('يمكنك الإغلاق أو المحاولة مرة أخرى', 'You can close or try again') : msg}
           </p>
           <div className="flex items-center gap-2">
             <button

@@ -21,7 +21,7 @@ interface UserRow { id: string; name: string; email: string; role: string }
 
 const TEXT = {
   ar: {
-    title: 'إرسال إشعار', desc: 'أرسل إشعارًا (داخل التطبيق + إشعار على الموبايل) لكل المستخدمين أو لفئة محددة.',
+    title: 'إرسال إشعار', desc: 'أرسل إشعارًا (داخل التطبيق + إشعار على الهاتف) لكل المستخدمين أو لفئة محددة.',
     audience: 'المستلمون', all: 'كل المستخدمين', teachers: 'المعلمون', students: 'الطلاب', admins: 'الأدمن',
     subject: 'طلاب مادة', users: 'مستخدمون محددون', pickSubject: 'اختر المادة', search: 'ابحث بالاسم أو الإيميل أو الكود',
     ttl: 'العنوان', msg: 'الرسالة', recipients: 'عدد المستلمين', send: 'إرسال', confirm: 'تأكيد الإرسال', cancel: 'إلغاء',

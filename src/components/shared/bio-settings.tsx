@@ -53,7 +53,7 @@ export default function BioOfferDialog() {
           </div>
           <AlertDialogTitle>{tr('تفعيل الدخول بالبصمة؟', 'Enable fingerprint login?')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {tr('ادخل إلى التطبيق وأكّد حضورك بالبصمة بدل كتابة كلمة المرور. تبقى بصمتك على هاتفك ولا تُخزَّن لدينا. يمكنك إيقافها أو تفعيلها من الإعدادات في أي وقت.', 'Sign in and confirm attendance with your fingerprint instead of typing your password. Your fingerprint stays on your phone and is never stored by us. You can turn it off or on in Settings at any time.')}
+            {tr('سجّل الدخول إلى التطبيق وأكّد حضورك بالبصمة بدلًا من كتابة كلمة المرور. تبقى بصمتك على هاتفك ولا تُخزَّن لدينا. يمكنك إيقافها أو تفعيلها من الإعدادات في أي وقت.', 'Sign in and confirm attendance with your fingerprint instead of typing your password. Your fingerprint stays on your phone and is never stored by us. You can turn it off or on in Settings at any time.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
@@ -93,7 +93,7 @@ function FaceGateDialog() {
         <div className="w-full max-w-sm space-y-3 rounded-2xl bg-card p-5 shadow-xl">
           <h3 className="font-semibold">{tr('هذا اختبار رسمي بالتحقق من الوجه', 'This official exam requires a face check')}</h3>
           <p className="text-sm text-muted-foreground">
-            {tr('لازم تسجّل وجهك مرة واحدة. بنحفظ أرقام بس (من غير صورة)، بنستخدمها للتحقق في الاختبارات الرسمية، وبتتحذف تلقائياً بعد 12 شهر. تقدر تحذفها أي وقت من الإعدادات.', 'You need to register your face once. We only store numbers (no photo), used to verify you in official exams, and deleted automatically after 12 months. You can delete them any time in Settings.')}
+            {tr('يجب تسجيل وجهك مرة واحدة. نحفظ أرقامًا فقط (دون صورة)، ونستخدمها للتحقق في الاختبارات الرسمية، وتُحذف تلقائيًا بعد 12 شهرًا. يمكنك حذفها في أي وقت من الإعدادات.', 'You need to register your face once. We only store numbers (no photo), used to verify you in official exams, and deleted automatically after 12 months. You can delete them any time in Settings.')}
           </p>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1" />
@@ -117,7 +117,7 @@ function FaceGateDialog() {
           if (!emb) { if (err) toast.error(err); finish(null, err || tr('يجب تسجيل وجهك لفتح الاختبار', 'You must register your face to open the exam')); return; }
           const r = await faceEnroll(emb);
           if (!r.ok) { toast.error(r.error); finish(null, r.error); return; }
-          toast.success(tr('تم تسجيل وجهك، كمّل التحقق', 'Face registered, continue the check'));
+          toast.success(tr('تم تسجيل وجهك، أكمل التحقق', 'Face registered, continue the check'));
           setPhase('verify');
         }}
       />
@@ -190,11 +190,11 @@ export function BioSettingsSection() {
           <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
           <p className="text-xs text-muted-foreground">
             {enabled
-              ? tr('مفعّلة على هذا الموبايل', 'Enabled on this phone')
+              ? tr('مفعّلة على هذا الهاتف', 'Enabled on this phone')
               : !inApp
-                ? tr('متاحة جوه تطبيق الأندرويد فقط', 'Available inside the Android app only')
+                ? tr('متاحة داخل تطبيق الأندرويد فقط', 'Available inside the Android app only')
                 : !supported
-                  ? tr('جهازك مش بيدعم البصمة أو مش مسجّلة في إعدادات الموبايل', 'No usable fingerprint is enrolled in your phone settings')
+                  ? tr('جهازك لا يدعم البصمة أو لا توجد بصمة مسجّلة في إعدادات الهاتف', 'No usable fingerprint is enrolled in your phone settings')
                   : tr('غير مفعّلة', 'Not enabled')}
           </p>
         </div>
@@ -221,7 +221,7 @@ export function BioSettingsSection() {
               {tr('حذف', 'Delete')}
             </Button>
           ) : (
-            <Button type="button" size="sm" onClick={() => { if (consent) setCapturing(true); else toast.message(tr('وافق على الشرط تحت الأول', 'Accept the condition below first')); }} disabled={busy}>
+            <Button type="button" size="sm" onClick={() => { if (consent) setCapturing(true); else toast.message(tr('وافق على الإقرار أدناه أولًا', 'Accept the condition below first')); }} disabled={busy}>
               {tr('تسجيل', 'Register')}
             </Button>
           )}
