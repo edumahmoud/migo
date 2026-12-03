@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Database,
@@ -783,7 +784,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         if (!content || content.trim().length < 50 || looksGarbled(content)) {
           try {
             console.log('[QB AI] Attempting client-side extraction fallback...');
-            const downloadRes = await fetchWithRetry(capturedFile.file_url, {
+            const downloadRes = await fetchWithRetry(fileServeUrl(capturedFile.file_url), {
               timeoutMs: 30000,
               signal,
             });

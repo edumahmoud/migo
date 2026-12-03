@@ -1,6 +1,7 @@
 'use client';
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
+import { fileServeUrl } from '@/lib/serve-url';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -2082,7 +2083,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         {hasCover ? (
                           <div className="relative h-36 sm:h-40 overflow-hidden">
                             <img loading="lazy" decoding="async"
-                              src={subject.thumbnail_url!}
+                              src={fileServeUrl(subject.thumbnail_url!)}
                               alt={subject.name}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />

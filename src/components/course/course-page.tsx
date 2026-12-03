@@ -1,6 +1,7 @@
 'use client';
 
 import { dedupedGet } from '@/lib/dedupe-fetch';
+import { fileServeUrl } from '@/lib/serve-url';
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { SectionErrorBoundary } from '@/components/shared/section-error-boundary';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1417,7 +1418,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                         <img loading="lazy" decoding="async"
-                          src={editThumb ? URL.createObjectURL(editThumb) : subject!.thumbnail_url!}
+                          src={editThumb ? URL.createObjectURL(editThumb) : fileServeUrl(subject!.thumbnail_url!)}
                           alt={t('course.coursePage')}
                           className="h-full w-full object-cover"
                         />

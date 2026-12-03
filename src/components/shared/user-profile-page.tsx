@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -862,7 +863,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                             variant="outline"
                                             size="sm"
                                             className="shrink-0 gap-1.5 text-xs h-7"
-                                            onClick={() => window.open(file.file_url, '_blank')}
+                                            onClick={() => window.open(fileServeUrl(file.file_url), '_blank')}
                                           >
                                             <ZoomIn className="h-3.5 w-3.5" />
                                             {tc('preview')}

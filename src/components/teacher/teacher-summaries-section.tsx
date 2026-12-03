@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText,
@@ -895,7 +896,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
           // Fallback: Client-side extraction
           if (!extractionSucceeded) {
             try {
-              const fileRes = await fetch(capturedExistingFile.file_url, { signal: abortController.signal });
+              const fileRes = await fetch(fileServeUrl(capturedExistingFile.file_url), { signal: abortController.signal });
               if (!fileRes.ok) throw new Error(t('fileDownloadFailed'));
               const arrayBuffer = await fileRes.arrayBuffer();
 
