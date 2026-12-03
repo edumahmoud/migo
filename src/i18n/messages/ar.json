@@ -4899,6 +4899,9 @@
     "submissions": "{count} تسليمات"
   },
   "subjects": {
+    "activeFilters": "تصفية نشطة",
+    "clearFilters": "مسح الكل",
+    "filters": "التصفيات",
     "autoJoinCode": "كود الانضمام التلقائي",
     "changeCode": "تغيير الكود",
     "confirmJoin": "هل أنت متأكد من الانضمام إلى هذا المقرر؟",

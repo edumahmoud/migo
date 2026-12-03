@@ -33,6 +33,7 @@ import {
   FolderTree,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Gift,
   AlertCircle,
   CheckCircle2,
@@ -299,6 +300,42 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   const [filterSubLevel, setFilterSubLevel] = useState<string>('');
   const [filterPaused, setFilterPaused] = useState<'all' | 'active' | 'paused'>('all');
   const [filterCategory, setFilterCategory] = useState<string>('');
+
+  // Filters block collapsed/expanded. Closed by default on phones, open on
+  // desktop, and the user's last choice is remembered.
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const saved = window.localStorage.getItem('attendo-subjects-filters-open');
+      if (saved !== null) return saved === '1';
+    } catch {
+      // storage unavailable
+    }
+    return window.matchMedia('(min-width: 640px)').matches;
+  });
+  const toggleFilters = () => {
+    setFiltersOpen((open) => {
+      const next = !open;
+      try {
+        window.localStorage.setItem('attendo-subjects-filters-open', next ? '1' : '0');
+      } catch {
+        // storage unavailable
+      }
+      return next;
+    });
+  };
+  const activeFilterCount =
+    role === 'teacher'
+      ? (filterLevel ? 1 : 0) + (filterSubLevel ? 1 : 0) + (filterPaused !== 'all' ? 1 : 0) + (filterCategory ? 1 : 0)
+      : filterPaused !== 'all'
+        ? 1
+        : 0;
+  const clearAllFilters = () => {
+    setFilterLevel('');
+    setFilterSubLevel('');
+    setFilterPaused('all');
+    setFilterCategory('');
+  };
 
   // v130: Student per-course suspension state
   // Set of subject IDs the student is suspended from
@@ -1636,15 +1673,47 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
       {!loadingSubjects && subjects.length > 0 && !categoriesView && (
         <motion.div
           variants={cardVariants}
-          className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm"
+          className="rounded-xl border bg-card shadow-sm overflow-hidden"
         >
+          <button
+            type="button"
+            onClick={toggleFilters}
+            aria-expanded={filtersOpen}
+            className="flex w-full items-center justify-between gap-2 p-3 sm:p-4 text-start transition-colors hover:bg-muted/40"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span>{t('subjects.filters')}</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[11px] font-bold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </span>
+            <span className="flex items-center gap-1.5">
+              {!filtersOpen && activeFilterCount > 0 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => { e.stopPropagation(); clearAllFilters(); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); clearAllFilters(); }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted transition-colors"
+                >
+                  <X className="h-3 w-3" />
+                  {t('subjects.clearFilters')}
+                </span>
+              )}
+              <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
+            </span>
+          </button>
+
+          {filtersOpen && (
+          <div className="px-3 pb-3 sm:px-4 sm:pb-4">
           {role === 'teacher' ? (
             // ─── Teacher filter (full original: level + sub-level + status + category + clear) ───
             <>
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground shrink-0 mb-3">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <span>{t('common.search')}</span>
-              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 sm:gap-3">
                 {/* الفرقة filter */}
                 <div className="flex items-center gap-2">
@@ -1719,7 +1788,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 {/* Clear filters button */}
                 {(filterLevel || filterSubLevel || filterPaused !== 'all' || filterCategory) && (
                   <button
-                    onClick={() => { setFilterLevel(''); setFilterSubLevel(''); setFilterPaused('all'); setFilterCategory(''); }}
+                    onClick={clearAllFilters}
                     className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-muted transition-colors"
                   >
                     <X className="h-3 w-3" />
@@ -1758,6 +1827,8 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 {t('course.filterPaused') || 'غير نشط'}
               </Button>
             </div>
+          )}
+          </div>
           )}
         </motion.div>
       )}
