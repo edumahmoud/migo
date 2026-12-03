@@ -25,6 +25,7 @@ export interface RefundRow {
   student_name: string | null;
   teacher_name: string | null;
   subject_name: string | null;
+  order_id: string | null;
   order_code: string | null;
   error_message: string | null;
 }
@@ -84,6 +85,7 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
       student_name: uName.get(r.student_id) ?? null,
       teacher_name: uName.get(r.teacher_id) ?? null,
       subject_name: sName.get(r.subject_id) ?? null,
+      order_id: (r.order_id as string | null) ?? null,
       order_code: r.order_id ? oCode.get(r.order_id) ?? null : null,
       error_message: (r.error_message as string | null) ?? null,
     };

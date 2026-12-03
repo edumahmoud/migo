@@ -613,7 +613,17 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   }, [subjects, filters.teacher_id]);
 
   // ─── Render: Loading (initial) ───
+  // transactionsOnly: never flash the overview header/skeleton — the parent
+  // dashboard already renders its own header; show only the spinner.
   if (loading && !data) {
+    if (transactionsOnly) {
+      return (
+        <div className="flex items-center justify-center py-12 gap-2" dir={direction}>
+          <Loader2 className="h-5 w-5 animate-spin text-sky-500" />
+          <span className="text-sm text-muted-foreground">{t('adminFinancial.loading')}</span>
+        </div>
+      );
+    }
     return (
       <div className="space-y-6" dir={direction}>
         <div>
