@@ -56,6 +56,9 @@ export async function canAccessFile(userId: string, bucket: PrivateBucket, path:
     // every signed-in user by design; the caller is already authenticated.
     if (/^[^/]+\/avatar_\d+\.[a-z0-9]+$/i.test(path)) return true;
     if (path.startsWith('platform-announcements/')) return true;
+    // Institution logo: the platform's own branding, shown to every visitor
+    // who reaches an authenticated page.
+    if (path.startsWith('institution/')) return true;
     if (folder1 === userId) return true;
     if (await isAdmin(userId)) return true;
     // Shared directly with the caller?
