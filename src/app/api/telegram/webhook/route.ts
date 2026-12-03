@@ -69,15 +69,20 @@ export async function POST(request: NextRequest) {
 
   // 1. Verify secret token header (set via Telegram setWebhook)
   //    Telegram sends this in `X-Telegram-Bot-Api-Secret-Token`.
-  if (WEBHOOK_SECRET) {
-    const incoming = request.headers.get('x-telegram-bot-api-secret-token');
-    if (incoming !== WEBHOOK_SECRET) {
+  if (!WEBHOOK_SECRET) {
+    // Fail closed: an unconfigured secret must never open the webhook.
+    console.error('[tg-webhook] TELEGRAM_WEBHOOK_SECRET not set — rejecting request');
+    return NextResponse.json({ ok: true, ignored: 'not_configured' });
+  }
+  {
+    const incoming = request.headers.get('x-telegram-bot-api-secret-token') ?? '';
+    const a = Buffer.from(incoming);
+    const b = Buffer.from(WEBHOOK_SECRET);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       console.warn('[tg-webhook] invalid secret token — ignoring');
       // Return 200 to avoid Telegram retries + don't reveal the reason
       return NextResponse.json({ ok: true, ignored: 'invalid_secret' });
     }
-  } else {
-    console.warn('[tg-webhook] TELEGRAM_WEBHOOK_SECRET not set — accepting all requests (insecure!)');
   }
 
   // 2. Parse the Update body

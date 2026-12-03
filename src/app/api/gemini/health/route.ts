@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { checkAllProvidersHealth } from '@/lib/ai';
+import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 // Quick health check — must complete fast
 export const maxDuration = 15;
@@ -12,7 +13,11 @@ export const runtime = 'nodejs';
  * Tests all providers and reports their status.
  * Returns immediately (under 15s) with diagnostic information.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Admin only: provider diagnostics leak infrastructure details and each call
+  // pokes upstream AI providers.
+  const auth = await requireAdmin(request);
+  if (!auth.success) return authErrorResponse(auth);
   try {
     const health = await checkAllProvidersHealth();
 
