@@ -4899,6 +4899,9 @@
     "submissions": "{count} submissions"
   },
   "subjects": {
+    "activeFilters": "active filters",
+    "clearFilters": "Clear all",
+    "filters": "Filters",
     "autoJoinCode": "Auto Join Code",
     "changeCode": "Change Code",
     "confirmJoin": "Are you sure you want to join this course?",
