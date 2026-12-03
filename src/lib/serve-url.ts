@@ -1,4 +1,4 @@
-import { PRIVATE_BUCKETS, parsePublicStorageUrl } from '@/lib/file-access';
+import { PRIVATE_BUCKETS, parsePublicStorageUrl } from '@/lib/file-paths';
 
 /**
  * Client-side: convert a stored (legacy public) storage URL into the
