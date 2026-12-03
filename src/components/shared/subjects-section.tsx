@@ -423,8 +423,10 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             .eq('role', 'co_teacher'),
         ]);
 
-        // Process owned subjects
-        let ownedSubjects: Subject[] = [];
+        // Process owned subjects. ownedSubjects stays null when the fetch
+        // failed: keep the list already on screen instead of flashing an
+        // empty state on a transient error.
+        let ownedSubjects: Subject[] | null = null;
         if (ownedResult.error) {
           console.error('Error fetching owned subjects:', ownedResult.error.message, ownedResult.error.code, ownedResult.error.details);
           if (isAuthError(ownedResult.error)) {
@@ -440,6 +442,11 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
           }
         } else {
           ownedSubjects = (ownedResult.data as Subject[]) || [];
+        }
+        if (ownedSubjects === null) {
+          // Fetch failed — do not wipe the current list.
+          setLoadingSubjects(false);
+          return;
         }
 
         // Mark owned subjects
@@ -1070,9 +1077,21 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         setNewSubjectThumb(null);
         if (newSubjectThumbRef.current) newSubjectThumbRef.current.value = '';
 
-        // Optimistic update — real-time subscription will sync if needed
+        // Optimistic update — the real-time INSERT event for this same row
+        // usually arrives before the insert response resolves, so dedupe by
+        // id or the new subject would render twice until the next fetch.
         if (data) {
-          setSubjects((prev) => [data as Subject, ...prev]);
+          const created = data as Subject;
+          setSubjects((prev) =>
+            prev.some((s) => s.id === created.id) ? prev : [created, ...prev]
+          );
+          // Keep the module cache coherent so a non-forced read within the
+          // TTL does not serve the pre-creation list.
+          const ck = `${profile.id}-${role}`;
+          const cached = subjectsCache.get(ck);
+          if (cached && !cached.data.some((s) => s.id === created.id)) {
+            subjectsCache.set(ck, { ...cached, data: [created, ...cached.data], timestamp: Date.now() });
+          }
         }
       }
     } catch (err) {
