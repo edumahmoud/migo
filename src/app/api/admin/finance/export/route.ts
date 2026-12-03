@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
 
     const s2 = wb.addWorksheet('ملخص الفترة');
     header(s2, [{ header: 'المؤشر', key: 'a', width: 30 }, { header: 'الحالية', key: 'b', width: 16 }, { header: 'السابقة', key: 'c', width: 16 }, { header: 'التغيير %', key: 'd', width: 12 }]);
-    const CMP: Record<string, string> = { revenue: 'إيرادات الدورات', platformShare: 'نصيب المنصة', netProfit: 'صافي الربح', subscriptions: 'الاشتراكات' };
+    const CMP: Record<string, string> = { revenue: 'إيرادات المقررات', platformShare: 'نصيب المنصة', netProfit: 'صافي الربح', subscriptions: 'الاشتراكات' };
     for (const [k, v] of Object.entries(ov.comparison)) s2.addRow([CMP[k] ?? k, v.current, v.previous, v.changePct ?? '']);
     s2.addRow([]);
     const dRow = s2.addRow(['حسب بوابة الدفع', 'الطلبات', 'المحصّل', 'الرسوم']); dRow.font = { bold: true };
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
     const tRow = s2.addRow(['أعلى المعلمين', 'الطلبات', 'الإيراد', 'نصيب المنصة']); tRow.font = { bold: true };
     for (const g of ov.extras.topTeachers) s2.addRow([g.name, g.count, g.revenue, g.platformShare]);
     s2.addRow([]);
-    const cRow = s2.addRow(['أعلى الدورات', 'الطلبات', 'الإيراد', 'نصيب المنصة']); cRow.font = { bold: true };
+    const cRow = s2.addRow(['أعلى المقررات', 'الطلبات', 'الإيراد', 'نصيب المنصة']); cRow.font = { bold: true };
     for (const g of ov.extras.topCourses) s2.addRow([g.name, g.count, g.revenue, g.platformShare]);
 
     const s3 = wb.addWorksheet('الاتجاه');

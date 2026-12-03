@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     return NextResponse.json(
-      { success: false, error: 'فشل تحميل قائمة الدورات' },
+      { success: false, error: 'فشل تحميل قائمة المقررات' },
       { status: 500 }
     );
   }
