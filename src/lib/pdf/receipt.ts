@@ -145,9 +145,18 @@ function splitRuns(text: string, baseRtl: boolean): Run[] {
     while (j < chars.length && cls[j] === 'N') j++;
     const prev = i > 0 ? cls[i - 1] : null;
     const next = j < chars.length ? cls[j] : null;
-    const fill = prev && next && prev === next ? prev : baseRtl ? 'A' : 'L';
+    // Neutrals (spaces, brackets) keep the class of their surrounding run. With only
+    // one neighbour they follow it — a trailing ")" after Latin text stays Latin, so
+    // RTL mirroring no longer turns "Name (CODE)" into "(Name (CODE".
+    const fill = prev && next && prev === next ? prev : (prev ?? next) ?? (baseRtl ? 'A' : 'L');
     for (let k = i; k < j; k++) cls[k] = fill;
     i = j - 1;
+  }
+  // Brackets stick to adjacent Latin text so "(CODE)" keeps its pair inside the Latin
+  // run instead of being mirrored apart by RTL shaping ("Name (CODE)" stayed "(Name (CODE").
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === '(') { let j = i + 1; while (j < chars.length && chars[j] === ' ') j++; if (j < chars.length && isLatinChar(chars[j])) cls[i] = 'L'; }
+    else if (chars[i] === ')') { let j = i - 1; while (j >= 0 && chars[j] === ' ') j--; if (j >= 0 && isLatinChar(chars[j])) cls[i] = 'L'; }
   }
   const runs: Run[] = [];
   chars.forEach((c, i) => {
