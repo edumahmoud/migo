@@ -63,6 +63,14 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   // instead of claiming the email was sent.
   const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(null);
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  // v224: countdown matching Supabase's 60s minimum interval between emails
+  // to the same user, so the button only activates when a resend can work.
+  const [resendCountdown, setResendCountdown] = useState(0);
+  useEffect(() => {
+    if (resendCountdown <= 0) return;
+    const timer = setTimeout(() => setResendCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCountdown]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -135,6 +143,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           // Honest state: the email was NOT sent (SMTP cap). Show the resend panel.
           setPendingConfirmEmail(email);
           setResendState('failed');
+          setResendCountdown(60);
           toast.error('لم نتمكن من إرسال بريد التأكيد الآن. استخدم زر إعادة الإرسال بعد قليل.', { duration: 8000 });
         } else {
           toast.success(t('auth.confirmationSent'), {
@@ -143,6 +152,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           // Even on success, offer the resend panel in case the email never arrives.
           setPendingConfirmEmail(email);
           setResendState('sent');
+          setResendCountdown(60);
         }
       } else {
         toast.success(t('auth.accountCreated'));
@@ -188,9 +198,11 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       }
       if (body?.emailSent) {
         setResendState('sent');
+        setResendCountdown(60);
         toast.success(t('auth.confirmationSent'), { duration: 8000 });
       } else {
         setResendState('failed');
+        setResendCountdown(60);
         toast.error('تعذر إرسال البريد الآن (تم تجاوز الحد المؤقت). حاول مرة أخرى بعد ساعة.');
       }
     } catch {
@@ -477,7 +489,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   variant="outline"
                   size="sm"
                   onClick={handleResendConfirmation}
-                  disabled={resendState === 'sending'}
+                  disabled={resendState === 'sending' || resendCountdown > 0}
                   className="mt-2 border-sky-300 text-sky-700 hover:bg-sky-100"
                 >
                   {resendState === 'sending' ? (
@@ -485,6 +497,8 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                       جارٍ الإرسال...
                     </>
+                  ) : resendCountdown > 0 ? (
+                    `إعادة إرسال بريد التأكيد (${resendCountdown})`
                   ) : (
                     'إعادة إرسال بريد التأكيد'
                   )}
