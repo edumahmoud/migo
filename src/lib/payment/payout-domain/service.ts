@@ -378,7 +378,7 @@ export async function executePayout(
       payout.teacher_id,
       'payout',
       'تم تنفيذ دفعتك',
-      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(payout.amount).toFixed(2)} ${payout.currency}. كود العملية: ${result.providerReference || payout.internal_reference || payoutId.slice(0, 8)}.`,
+      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(payout.amount).toFixed(2)} ${payout.currency}. رمز العملية: ${result.providerReference || payout.internal_reference || payoutId.slice(0, 8)}.`,
       'financialManagement:history',
     ).catch((err) => {
       console.warn('[payout-domain] notifyUser failed (non-fatal):', err?.message || err);
@@ -513,7 +513,7 @@ export async function processPayoutWebhook(input: {
       found.teacher_id,
       'payout',
       'تم تنفيذ دفعتك',
-      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(found.amount).toFixed(2)} ${found.currency}. كود العملية: ${input.providerReference}.`,
+      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(found.amount).toFixed(2)} ${found.currency}. رمز العملية: ${input.providerReference}.`,
       'financialManagement:history',
     ).catch((err) => {
       console.warn('[payout-domain:webhook] notifyUser failed (non-fatal):', err?.message || err);
@@ -579,7 +579,7 @@ export async function syncPayoutStatus(
       payout.teacher_id,
       'payout',
       'تم تنفيذ دفعتك',
-      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(payout.amount).toFixed(2)} ${payout.currency}. كود العملية: ${result.providerReference || payout.internal_reference}.`,
+      `تم تنفيذ دفعتك بنجاح بمبلغ ${Number(payout.amount).toFixed(2)} ${payout.currency}. رمز العملية: ${result.providerReference || payout.internal_reference}.`,
       'financialManagement:history',
     ).catch(() => {});
     return { status: 'completed' };

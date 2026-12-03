@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
     // Unique violation on code
     if (error.code === '23505') {
       return NextResponse.json(
-        { success: false, error: `الكود '${parsed.data.code}' موجود بالفعل` },
+        { success: false, error: `الرمز '${parsed.data.code}' موجود بالفعل` },
         { status: 409 },
       );
     }

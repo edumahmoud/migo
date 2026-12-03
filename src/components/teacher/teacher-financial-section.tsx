@@ -736,7 +736,7 @@ export default function TeacherFinancialSection() {
                   <TableHeader>
                     <TableRow>
                       {/* v112: op code column (NEW) */}
-                      <TableHead>{t('financial.table.opCode') || 'كود العملية'}</TableHead>
+                      <TableHead>{t('financial.table.opCode') || 'رمز العملية'}</TableHead>
                       {/* Generic payment_order_id column — sourced from
                           orders.provider_order_ref. Shows the gateway's
                           Order ID (Paymob, Fawry, etc.) next to the

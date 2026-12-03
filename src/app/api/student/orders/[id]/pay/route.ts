@@ -304,10 +304,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     payment_reference: paymentReference,
     provider: requestedPaymentMethod === 'fawry' ? 'fawry' : 'paymob',
     metadata: requestedPaymentMethod === 'fawry' && paymentReference
-      ? { referenceCode: paymentReference, instructions: 'خذ الكود لأقرب ماكينة فوري' }
+      ? { referenceCode: paymentReference, instructions: 'خذ الرمز لأقرب ماكينة فوري' }
       : undefined,
     message: requestedPaymentMethod === 'fawry'
-      ? 'تم إنشاء كود فوري — خذه لأقرب ماكينة'
+      ? 'تم إنشاء رمز فوري — خذه لأقرب ماكينة'
       : 'تم إنشاء دفعة. سيتم تحويلك لبوابة الدفع.',
   });
 }

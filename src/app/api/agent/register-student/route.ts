@@ -183,7 +183,7 @@ export async function POST(request: NextRequest) {
 
     if (codeErr || !studentByCode) {
       return NextResponse.json(
-        { success: false, error: 'لا يوجد طالب بهذا الكود' },
+        { success: false, error: 'لا يوجد طالب بهذا الرمز' },
         { status: 404 }
       );
     }

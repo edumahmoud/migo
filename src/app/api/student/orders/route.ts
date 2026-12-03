@@ -255,7 +255,7 @@ export async function POST(request: NextRequest) {
   const linkedTeachers = new Set((linkRows || []).map((r: { teacher_id: string }) => r.teacher_id));
   for (const teacherId of teacherIds) {
     if (!linkedTeachers.has(teacherId)) {
-      return NextResponse.json({ success: false, error: 'ابحث عن المعلم بكوده أولاً للاطلاع على مقرراته' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'ابحث عن المعلم برمزه أولاً للاطلاع على مقرراته' }, { status: 403 });
     }
   }
 

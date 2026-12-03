@@ -121,7 +121,7 @@ export function buildRecipient(
     if (bankCardNumber.length < 6) return { ok: false, reason: 'رقم الحساب أو الـ IBAN ناقص' };
     const bankCode = resolveBankCode(str(d.bank_name));
     if (!bankCode) {
-      return { ok: false, reason: 'تعذّر تحديد كود البنك من اسم البنك المسجّل، التسوية لهذا المعلم يدوية' };
+      return { ok: false, reason: 'تعذّر تحديد رمز البنك من اسم البنك المسجّل، التسوية لهذا المعلم يدوية' };
     }
     return { ok: true, recipient: { issuer: 'instant_bank', fullName, bankCardNumber, bankCode, nationalId } };
   }

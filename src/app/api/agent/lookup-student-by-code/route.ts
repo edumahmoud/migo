@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ success: false, error: 'الكود غير صالح' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'الرمز غير صالح' }, { status: 400 });
   }
 
   // Find the student by code.
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
   if (!student) {
     return NextResponse.json(
-      { success: false, error: 'لا يوجد طالب بهذا الكود' },
+      { success: false, error: 'لا يوجد طالب بهذا الرمز' },
       { status: 404 }
     );
   }

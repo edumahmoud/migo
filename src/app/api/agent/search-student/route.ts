@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = BodySchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ success: false, error: 'الكود غير صالح' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ success: false, error: 'الرمز غير صالح' }, { status: 400 });
 
   const { sourceTeacherId } = auth;
 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (studentErr) return NextResponse.json({ success: false, error: 'تعذّر البحث' }, { status: 500 });
-  if (!student) return NextResponse.json({ success: false, error: 'لا يوجد طالب بهذا الكود' }, { status: 404 });
+  if (!student) return NextResponse.json({ success: false, error: 'لا يوجد طالب بهذا الرمز' }, { status: 404 });
 
   const s = student as { id: string; email: string; name: string | null; username: string | null; role: string; student_code: string | null; account_status: string | null; created_at: string };
 

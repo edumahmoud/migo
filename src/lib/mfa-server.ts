@@ -56,7 +56,7 @@ export async function checkAdminMfa(
     } catch { /* treated as aal1 */ }
   }
   if (aal === 'aal2') return null;
-  return { success: false, error: 'يلزم تأكيد كود المصادقة (MFA) أولاً', status: 401 };
+  return { success: false, error: 'يلزم تأكيد رمز المصادقة (MFA) أولاً', status: 401 };
 }
 
 // ───────────────────────── Second factor for every role ─────────────────────────
@@ -129,7 +129,7 @@ export async function checkSecondFactor(
   if (await hasTelegramTwoFactor(userId)) {
     const sid = await getRequestSessionId(request);
     if (!(await isTelegramSessionVerified(userId, sid))) {
-      return { success: false, error: 'يلزم تأكيد كود تليجرام أولاً', status: 401 };
+      return { success: false, error: 'يلزم تأكيد رمز تليجرام أولاً', status: 401 };
     }
   }
   return null;

@@ -53,7 +53,7 @@ export default function GlobalError({
       refreshPage: 'تحديث الصفحة',
       exitApp: 'الخروج من التطبيق',
       brandTagline: 'أتيندو — منصة تعليمية ذكية',
-      referenceCode: 'كود المرجع: {code}',
+      referenceCode: 'رمز المرجع: {code}',
       logoAlt: 'شعار المؤسسة',
     },
     en: {

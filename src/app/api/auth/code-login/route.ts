@@ -15,7 +15,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
  * accounts exist. On success it returns a one-time token the client trades for a
  * normal session, the same way fingerprint and Telegram login do.
  */
-const FAIL_MSG = 'الكود أو كلمة المرور غير صحيحة';
+const FAIL_MSG = 'الرمز أو كلمة المرور غير صحيحة';
 const fail = () => NextResponse.json({ success: false, error: FAIL_MSG }, { status: 401 });
 
 function normalizeLoginCode(raw: string): string {

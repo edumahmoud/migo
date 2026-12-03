@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'صيغة الكود غير صالحة — المطلوب SUB- متبوع بـ 8 أحرف (مثال: SUB-73998EA0)',
+        error: 'صيغة الرمز غير صالحة — المطلوب SUB- متبوع بـ 8 أحرف (مثال: SUB-73998EA0)',
       },
       { status: 400 },
     );
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
 
   if (!orderData) {
     return NextResponse.json(
-      { success: false, error: `لا يوجد طلب بالكود ${code}` },
+      { success: false, error: `لا يوجد طلب بالرمز ${code}` },
       { status: 404 },
     );
   }

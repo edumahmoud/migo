@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
   const normalized = parseTransactionCode(code);
   if (!normalized) {
     return NextResponse.json(
-      { success: false, error: 'صيغة الكود غير صالحة — المطلوب TX-XXXX أو STL-XXXX أو PAY-XXXX' },
+      { success: false, error: 'صيغة الرمز غير صالحة — المطلوب TX-XXXX أو STL-XXXX أو PAY-XXXX' },
       { status: 400 },
     );
   }
@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
 
   if (!payout) {
     return NextResponse.json(
-      { success: false, error: `لا توجد معاملة بالكود ${code}` },
+      { success: false, error: `لا توجد معاملة بالرمز ${code}` },
       { status: 404 },
     );
   }
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
   // Students are denied immediately (no DB lookup needed → no enumeration).
   if (role !== 'admin' && role !== 'superadmin' && role !== 'teacher' && role !== 'registration_agent') {
     return NextResponse.json(
-      { success: false, error: 'لا توجد معاملة بالكود المحدد' },
+      { success: false, error: 'لا توجد معاملة بالرمز المحدد' },
       { status: 404 }, // Return 404 (not 403) to prevent enumeration
     );
   }
@@ -142,7 +142,7 @@ export async function GET(request: NextRequest) {
   if (!authorized) {
     // Return 404 (not 403) to prevent code enumeration
     return NextResponse.json(
-      { success: false, error: 'لا توجد معاملة بالكود المحدد' },
+      { success: false, error: 'لا توجد معاملة بالرمز المحدد' },
       { status: 404 },
     );
   }
