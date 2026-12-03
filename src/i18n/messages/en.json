@@ -7078,6 +7078,7 @@
     "export": "Download my data",
     "exporting": "Preparing...",
     "exportFailed": "Could not download the data",
+    "exportSaveFailed": "Could not save the file on this device. Please try again.",
     "exportHint": "A ZIP with an HTML page you can open offline, plus a data.json file with the same data."
   },
   "financeDash": {
