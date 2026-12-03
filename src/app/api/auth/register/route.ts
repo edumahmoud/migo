@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
  * Protections (defense in depth, see v219):
  *  - per-IP rate limit: 10 signups per hour (shared Postgres counter)
  *  - disposable / test email domain blocklist
- *  - phone number required, at most 2 accounts per phone number
+ *  - phone number required, one account per phone number
  *  - global circuit breaker: while signup_guard is locked (engaged by
  *    the signup_burst_watch trigger at >= 15 signups / 10 min) every
  *    registration is refused and the superadmin gets an ops alert
@@ -121,12 +121,12 @@ export async function POST(request: NextRequest) {
       // the per-IP limit and trigger still protect.
     }
 
-    // At most 2 accounts per phone number (siblings may share one).
+    // One account per phone number (v222; was: at most 2).
     const { count: phoneCount } = await supabaseServer
       .from('users')
       .select('id', { count: 'exact', head: true })
       .eq('phone', phone);
-    if ((phoneCount ?? 0) >= 2) {
+    if ((phoneCount ?? 0) >= 1) {
       return err('رقم الهاتف هذا مستخدم بالفعل. يرجى تسجيل الدخول أو التواصل مع الدعم.', 409);
     }
 

@@ -126,8 +126,8 @@ describe('POST /api/auth/register', () => {
     expect(state.createCalls.length).toBe(1);
   });
 
-  it('caps accounts per phone number at 2', async () => {
-    state.phoneCount = 2;
+  it('caps accounts per phone number at 1', async () => {
+    state.phoneCount = 1;
     const res = await call(validBody);
     expect(res.status).toBe(409);
     expect(state.createCalls.length).toBe(0);
