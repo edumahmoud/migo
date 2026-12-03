@@ -31,19 +31,27 @@ export function bioHasLogin(): boolean {
   try { return !!bridge()?.hasLogin(); } catch { return false; }
 }
 
-function call(start: (b: Bridge, id: string) => void): Promise<BioResult> {
+function call(start: (b: Bridge, id: string) => void, timeoutMs = 25000): Promise<BioResult> {
   const b = bridge();
   if (!b) return Promise.resolve({ ok: false, error: 'none' });
   const id = Math.random().toString(36).slice(2);
   return new Promise((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const done = (r: BioResult) => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('attendo-bio', h);
+      resolve(r);
+    };
     const h = (e: Event) => {
       const d = (e as CustomEvent<BioResult & { id: string }>).detail;
       if (!d || d.id !== id) return;
-      window.removeEventListener('attendo-bio', h);
-      resolve(d);
+      done(d);
     };
     window.addEventListener('attendo-bio', h);
-    try { start(b, id); } catch { window.removeEventListener('attendo-bio', h); resolve({ ok: false, error: 'fail' }); }
+    // The phone must always answer; if it never does, the caller must not wait forever
+    // (a stuck promise leaves the button disabled with no message).
+    timer = setTimeout(() => done({ ok: false, error: 'timeout' }), timeoutMs);
+    try { start(b, id); } catch { done({ ok: false, error: 'fail' }); }
   });
 }
 
@@ -80,6 +88,7 @@ export async function bioEnable(): Promise<{ ok: boolean; error?: string }> {
     await fetch('/api/auth/bio/revoke', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
     if (r.error === 'cancel') return { ok: false, error: tr('تم إلغاء الطلب. يمكنك المحاولة في أي وقت.', 'Cancelled. You can try again any time.') };
     if (r.error === 'invalidated') return { ok: false, error: tr('تغيّرت بصمات هذا الهاتف. أعد المحاولة.', 'This phone\'s fingerprints changed. Please try again.') };
+    if (r.error === 'timeout') return { ok: false, error: tr('لم يستجب الهاتف لطلب البصمة. أغلق التطبيق وافتحه ثم أعد المحاولة.', 'The phone did not answer the fingerprint request. Reopen the app and try again.') };
     return { ok: false, error: tr('تعذر إتمام التحقق بالبصمة. حاول مرة أخرى.', 'The fingerprint check did not complete. Please try again.') };
   }
   return { ok: true };
