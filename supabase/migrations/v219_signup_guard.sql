@@ -10,9 +10,12 @@
 --   1. signup_guard: a single-row table holding an optional global
 --      signup lock (circuit breaker). Readable/writable only by the
 --      service role (RLS on, no policies for anon/authenticated).
---   2. signup_burst_watch(): on a signup burst (>= 15 accounts in
---      10 minutes) it now ENGAGES a 30-minute lock in addition to
---      recording the ops alert. The lock extends an active one.
+--   2. signup_burst_watch(): keeps the v218 alert at >= 15 accounts in
+--      10 minutes, and additionally ENGAGES a 30-minute lock at >= 40
+--      accounts in 10 minutes (a classroom registering together must not
+--      lock the platform; a scripted burst is far faster). The lock
+--      extends an active one, expires on its own, and the superadmin can
+--      clear it any time via /api/admin/signup-guard.
 --   3. handle_new_user(): while the lock is engaged, any student signup
 --      that is not trusted_created (server-side agent/teacher
 --      registration) is rejected outright, so even a path that bypasses
@@ -51,7 +54,7 @@ DECLARE
 BEGIN
   SELECT count(*) INTO v_recent FROM auth.users
   WHERE created_at > now() - interval '10 minutes';
-  IF v_recent >= 15 THEN
+  IF v_recent >= 40 THEN
     -- Engage (or extend) the global signup lock for 30 minutes.
     UPDATE public.signup_guard
     SET locked_until = greatest(coalesce(locked_until, now()), now() + interval '30 minutes'),
@@ -59,9 +62,16 @@ BEGIN
         updated_at = now()
     WHERE id = 1;
     PERFORM public.ops_alert_should_send(
+      'signup_burst_lock',
+      'security',
+      'هجوم إنشاء حسابات: ' || v_recent || ' حساب خلال 10 دقائق. تم إيقاف التسجيل مؤقتاً لمدة 30 دقيقة.'
+    );
+  ELSIF v_recent >= 15 THEN
+    -- v218 behavior, unchanged: alert only at the lower threshold.
+    PERFORM public.ops_alert_should_send(
       'signup_burst',
       'security',
-      'محاولات إنشاء حسابات متسارعة: ' || v_recent || ' حساب خلال 10 دقائق. تم إيقاف التسجيل مؤقتاً لمدة 30 دقيقة.'
+      'محاولات إنشاء حسابات متسارعة: ' || v_recent || ' حساب خلال 10 دقائق.'
     );
   END IF;
   RETURN NEW;

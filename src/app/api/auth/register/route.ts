@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
  * (register form) calls this endpoint instead of supabase.auth.signUp.
  *
  * Protections (defense in depth, see v219):
- *  - per-IP rate limit: 3 signups per hour (shared Postgres counter)
+ *  - per-IP rate limit: 10 signups per hour (shared Postgres counter)
  *  - disposable / test email domain blocklist
  *  - phone number required, at most 2 accounts per phone number
  *  - global circuit breaker: while signup_guard is locked (engaged by
@@ -88,10 +88,12 @@ export async function POST(request: NextRequest) {
       return err('هذا البريد الإلكتروني غير مدعوم. يرجى استخدام بريد إلكتروني حقيقي.', 400);
     }
 
-    // Per-IP rate limit: 3 signups per hour.
+    // Per-IP rate limit: 10 signups per hour. Tolerates a classroom on one
+    // school/NAT IP while still capping scripted mass creation (the global
+    // circuit breaker below trips far earlier for a real burst).
     const rl = await checkRateLimitDistributed(request, {
       scope: 'register',
-      maxRequests: 3,
+      maxRequests: 10,
       windowMs: 60 * 60 * 1000,
     });
     if (!rl.allowed) {
