@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { parsePublicStorageUrl } from '@/lib/file-paths';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
@@ -64,6 +65,14 @@ async function getInstitutionLogoUrl(): Promise<string | null> {
  */
 async function fetchImage(url: string): Promise<ArrayBuffer | null> {
   try {
+    // Storage URLs point at a private bucket now: read the bytes with the
+    // service client instead of fetching the (no longer public) URL.
+    const stored = parsePublicStorageUrl(url);
+    if (stored) {
+      const { data, error } = await supabaseServer.storage.from(stored.bucket).download(stored.path);
+      if (error || !data) return null;
+      return await data.arrayBuffer();
+    }
     const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) return null;
     return await res.arrayBuffer();

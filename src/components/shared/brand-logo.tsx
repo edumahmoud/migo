@@ -34,6 +34,7 @@ import { useState, useEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { useInstitutionStore } from '@/stores/institution-store';
 import { useTranslations } from '@/i18n/use-translations';
+import { fileServeUrl } from '@/lib/serve-url';
 
 // Cache key for localStorage — must match the key used in
 // institution-store.ts / institution-head.tsx.
@@ -81,7 +82,9 @@ export function BrandLogo({
     }
   }, [storeLogo]);
 
-  const logoUrl = storeLogo || cachedLogo;
+  // Stored logo URLs are legacy public bucket URLs; serve them through the
+  // authorized endpoint now that user-files is private.
+  const logoUrl = fileServeUrl(storeLogo || cachedLogo);
 
   // Size mapping for the container + icon.
   const sizeMap = {
