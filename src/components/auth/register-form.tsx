@@ -62,7 +62,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   // (built-in SMTP hourly cap), show an honest state + a resend button
   // instead of claiming the email was sent.
   const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(null);
-  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed' | 'confirmed'>('idle');
   // v224: countdown matching Supabase's 60s minimum interval between emails
   // to the same user, so the button only activates when a resend can work.
   const [resendCountdown, setResendCountdown] = useState(0);
@@ -190,10 +190,14 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: pendingConfirmEmail }),
       });
-      const body = (await res.json().catch(() => null)) as { success?: boolean; emailSent?: boolean; error?: string } | null;
+      const body = (await res.json().catch(() => null)) as { success?: boolean; emailSent?: boolean; alreadyConfirmed?: boolean; error?: string } | null;
       if (!res.ok) {
         toast.error(body?.error || 'تعذر إعادة الإرسال الآن. حاول لاحقاً.');
         setResendState('failed');
+        return;
+      }
+      if (body?.alreadyConfirmed) {
+        setResendState('confirmed');
         return;
       }
       if (body?.emailSent) {
@@ -475,34 +479,42 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 animate={{ opacity: 1 }}
                 className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center"
               >
-                {resendState === 'sent' ? (
+                {resendState === 'confirmed' ? (
                   <p className="text-sm text-teal-700">
-                    تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
+                    بريدك الإلكتروني مؤكد بالفعل. يمكنك تسجيل الدخول الآن.
                   </p>
                 ) : (
-                  <p className="text-sm text-amber-700">
-                    لم يتم إرسال بريد التأكيد بعد (تم تجاوز الحد المؤقت للإرسال).
-                  </p>
+                  <>
+                    {resendState === 'sent' ? (
+                      <p className="text-sm text-teal-700">
+                        تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
+                      </p>
+                    ) : (
+                      <p className="text-sm text-amber-700">
+                        لم يتم إرسال بريد التأكيد بعد (تم تجاوز الحد المؤقت للإرسال).
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResendConfirmation}
+                      disabled={resendState === 'sending' || resendCountdown > 0}
+                      className="mt-2 border-sky-300 text-sky-700 hover:bg-sky-100"
+                    >
+                      {resendState === 'sending' ? (
+                        <>
+                          <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                          جارٍ الإرسال...
+                        </>
+                      ) : resendCountdown > 0 ? (
+                        `إعادة إرسال بريد التأكيد (${resendCountdown})`
+                      ) : (
+                        'إعادة إرسال بريد التأكيد'
+                      )}
+                    </Button>
+                  </>
                 )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResendConfirmation}
-                  disabled={resendState === 'sending' || resendCountdown > 0}
-                  className="mt-2 border-sky-300 text-sky-700 hover:bg-sky-100"
-                >
-                  {resendState === 'sending' ? (
-                    <>
-                      <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                      جارٍ الإرسال...
-                    </>
-                  ) : resendCountdown > 0 ? (
-                    `إعادة إرسال بريد التأكيد (${resendCountdown})`
-                  ) : (
-                    'إعادة إرسال بريد التأكيد'
-                  )}
-                </Button>
               </motion.div>
             )}
 
