@@ -279,10 +279,10 @@ export async function GET(request: NextRequest) {
     sql: CHAT_TABLES_SQL,
     sqlEditorUrl: `https://supabase.com/dashboard/project/${projectRef}/sql/new`,
     steps: [
-      '1. افتح لينك الـ SQL Editor',
-      '2. انسخ الـ SQL و حطه في المحرر',
-      '3. دوس Run',
-      '4. ثم عد وافتح المحادثات مرة أخرى',
+      '1. افتح رابط محرر SQL',
+      '2. انسخ عبارات SQL والصقها في المحرر',
+      '3. اضغط Run',
+      '4. ثم عُد وافتح المحادثات مرة أخرى',
     ],
   });
 }

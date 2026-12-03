@@ -170,7 +170,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
             <AlertDialogTitle>{tr('الدخول بالبصمة غير مفعّل', 'Fingerprint login is not set up')}</AlertDialogTitle>
             <AlertDialogDescription>
               {tr(
-                'لم يتم تفعيل الدخول بالبصمة على هذا الجهاز بعد. سجّل الدخول بالبريد وكلمة المرور، ثم فعّلها من الإعدادات ثم الأمان. بعدها تقدر تدخل بلمسة واحدة.',
+                'لم يتم تفعيل الدخول بالبصمة على هذا الجهاز بعد. سجّل الدخول بالبريد وكلمة المرور، ثم فعّلها من الإعدادات ثم الأمان. بعد ذلك يمكنك الدخول بلمسة واحدة.',
                 'Fingerprint login has not been set up on this device yet. Sign in with your email and password, then turn it on under Settings, then Security. After that you can sign in with one touch.',
               )}
             </AlertDialogDescription>
@@ -437,7 +437,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 disabled={isLoading}
                 className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 disabled:opacity-50"
               >
-                {tr('نسيت الباسورد؟ ادخل بكود على تليجرام', 'Forgot your password? Log in with a Telegram code')}
+                {tr('نسيت كلمة المرور؟ ادخل برمز عبر تليجرام', 'Forgot your password? Log in with a Telegram code')}
               </button>
             )}
 

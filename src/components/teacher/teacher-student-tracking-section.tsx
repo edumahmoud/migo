@@ -1267,7 +1267,7 @@ export default function TeacherStudentTrackingSection({
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
                 {locale === 'ar'
-                  ? 'داخل مودال تفاصيل الطالب، يعرض النظام لكل سبب خطر إجراءً تعليمياً مقترحاً مصنّفاً حسب نوعه:'
+                  ? 'داخل نافذة تفاصيل الطالب، يعرض النظام لكل سبب خطر إجراءً تعليمياً مقترحاً مصنّفاً حسب نوعه:'
                   : 'Inside the student detail modal, the system shows a suggested pedagogical action for each risk reason, categorized by type:'}
               </p>
               <div className="space-y-1.5 mb-2">
@@ -1348,7 +1348,7 @@ export default function TeacherStudentTrackingSection({
               <p className="text-xs font-medium text-sky-700 dark:text-sky-400 mb-1">💡 {locale === 'ar' ? 'نصيحة للمعلم' : 'Teacher Tip'}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {locale === 'ar'
-                  ? 'استخدم الفلترة حسب مستوى الخطورة لتحديد الطلاب الذين يحتاجون تدخلاً عاجلاً. الطلاب "في خطر" (≥ 6 نقاط) يجب التواصل معهم فوراً. راقب المقررات "في خطر" لكل طالب لمعرفة أين يحتاج الدعم. افتح مودال تفاصيل الطالب لرؤية الإجراء التعليمي المقترح لكل سبب. لاحظ أن الطلاب الجدد يظهرون بتنبيه "بيانات غير كافية" — لا يعني ذلك أنهم في خطر، بل أن النظام بحاجة لمزيد من الوقت لتقييمهم.'
+                  ? 'استخدم التصفية حسب مستوى الخطورة لتحديد الطلاب الذين يحتاجون تدخلاً عاجلاً. الطلاب "في خطر" (≥ 6 نقاط) يجب التواصل معهم فوراً. راقب المقررات "في خطر" لكل طالب لمعرفة أين يحتاج الدعم. افتح نافذة تفاصيل الطالب لرؤية الإجراء التعليمي المقترح لكل سبب. لاحظ أن الطلاب الجدد يظهرون بتنبيه "بيانات غير كافية" — لا يعني ذلك أنهم في خطر، بل أن النظام بحاجة لمزيد من الوقت لتقييمهم.'
                   : 'Use risk level filters to identify students needing urgent intervention. "At Risk" students (≥ 6 pts) should be contacted immediately. Monitor per-course "At Risk" indicators to pinpoint where each student needs support. Open the student detail modal to see the suggested pedagogical action for each reason. Note that new students show an "Insufficient data" notice — this does NOT mean they are at risk; it means the system needs more time to assess them.'}
               </p>
             </div>

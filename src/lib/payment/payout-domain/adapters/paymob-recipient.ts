@@ -108,7 +108,7 @@ export function buildRecipient(
 
   if (methodType === 'wallet') {
     const msisdn = normalizeEgyptMobile(str(d.wallet_number));
-    if (!msisdn) return { ok: false, reason: 'رقم المحفظة غير صالح (يجب أن يكون رقم موبايل مصري 11 رقم)' };
+    if (!msisdn) return { ok: false, reason: 'رقم المحفظة غير صالح (يجب أن يكون رقم هاتف مصريًا مكوّنًا من 11 رقمًا)' };
     const issuer = walletIssuerFromMobile(msisdn);
     if (!issuer) {
       return { ok: false, reason: 'محافظ WE غير مدعومة في التحويل التلقائي (المدعوم: فودافون كاش، اتصالات كاش، أورنج كاش)' };
@@ -126,7 +126,7 @@ export function buildRecipient(
     return { ok: true, recipient: { issuer: 'instant_bank', fullName, bankCardNumber, bankCode, nationalId } };
   }
 
-  return { ok: false, reason: 'نوع طريقة الاستلام غير مدعوم في التحويل التلقائي (المدعوم: محفظة موبايل، حساب بنكي)' };
+  return { ok: false, reason: 'نوع طريقة الاستلام غير مدعوم في التحويل التلقائي (المدعوم: محفظة الهاتف المحمول، حساب بنكي)' };
 }
 
 export function validateAmountForIssuer(issuer: PaymobIssuer, amount: number): string | null {

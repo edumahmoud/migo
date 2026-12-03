@@ -101,7 +101,7 @@ export async function bioLogin(
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.tokenHash || !j.email) {
     if (res.status === 401) bridge()?.clear();
-    return { ok: false, error: tr('البصمة لم تعد صالحة. سجّل دخول بالباسورد وفعّلها من جديد', 'Fingerprint login is no longer valid. Sign in with your password and enable it again') };
+    return { ok: false, error: tr('البصمة لم تعد صالحة. سجّل الدخول بكلمة المرور وفعّلها من جديد', 'Fingerprint login is no longer valid. Sign in with your password and enable it again') };
   }
   const out = await signIn(j.email, '', { tokenHash: j.tokenHash });
   return out.error ? { ok: false, error: out.error } : { ok: true, error: null };

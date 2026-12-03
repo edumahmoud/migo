@@ -4305,7 +4305,7 @@
       "paymentMethodValue": "بوابة الدفع الإلكتروني (Paymob)",
       "payWithCard": "كارت",
       "payWithCardDesc": "Visa / Mastercard",
-      "payWithWallet": "محفظة موبايل",
+      "payWithWallet": "محفظة الهاتف المحمول",
       "payWithWalletDesc": "فودافون كاش / اتصالات كاش",
       "payNow": "ادفع الآن",
       "initializingPayment": "جارٍ تهيئة الدفع...",

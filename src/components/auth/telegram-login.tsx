@@ -195,7 +195,7 @@ export default function TelegramLogin({
       )}
 
       <button type="button" onClick={onBack} disabled={busy} className="w-full text-center text-sm text-muted-foreground hover:text-foreground">
-        {tr('الرجوع للدخول بالباسورد', 'Back to password login')}
+        {tr('الرجوع إلى الدخول بكلمة المرور', 'Back to password login')}
       </button>
     </div>
   );
