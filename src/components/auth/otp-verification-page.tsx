@@ -44,20 +44,72 @@ export default function OtpVerificationPage() {
 
   const phone = (user as { phone?: string } | null)?.phone ?? null;
 
-  // 1. Initiate verification session on mount
-  const init = useCallback(async () => {
+  // sessionStorage keys let a page reload (e.g. after the user followed the
+  // Telegram link inside the in-app webview and pressed back) resume the SAME
+  // session instead of starting a new one and invalidating the code that was
+  // already sent to Telegram.
+  const TG_LINK_KEY = 'tg_verify_deep_link';
+  const TG_BOT_KEY = 'tg_verify_bot';
+  const saveSessionLink = (link: string | null, bot: string | null) => {
+    try {
+      if (link) sessionStorage.setItem(TG_LINK_KEY, link); else sessionStorage.removeItem(TG_LINK_KEY);
+      if (bot) sessionStorage.setItem(TG_BOT_KEY, bot); else sessionStorage.removeItem(TG_BOT_KEY);
+    } catch { /* storage unavailable — resume after reload just won't work */ }
+  };
+  const clearSessionLink = () => {
+    try { sessionStorage.removeItem(TG_LINK_KEY); sessionStorage.removeItem(TG_BOT_KEY); } catch {}
+  };
+
+  // 1. Open a verification session on mount. If one is already in progress
+  //    (page reloaded after following the Telegram link), resume it: landing
+  //    back on the code-entry step when the code was already sent, instead of
+  //    restarting the flow and invalidating that code.
+  const init = useCallback(async (forceNew = false) => {
     setInitiating(true);
     setStatus('loading');
     setErrorMessage(null);
     try {
+      const headers = await getCachedAuthHeaders();
+
+      if (!forceNew) {
+        const stRes = await fetch('/api/auth/verification-status', { headers });
+        const st = await stRes.json();
+        if (st.status === 'otp_sent') {
+          clearSessionLink();
+          setStatus('otp_sent');
+          return;
+        }
+        if (st.status === 'verified') {
+          clearSessionLink();
+          setStatus('verified');
+          return;
+        }
+        if (st.status === 'pending_start') {
+          let savedLink: string | null = null;
+          let savedBot: string | null = null;
+          try {
+            savedLink = sessionStorage.getItem(TG_LINK_KEY);
+            savedBot = sessionStorage.getItem(TG_BOT_KEY);
+          } catch {}
+          if (savedLink) {
+            setDeepLink(savedLink);
+            setBotUsername(savedBot);
+            setStatus('pending_start');
+            return;
+          }
+          // No saved link (app was killed) — fall through to a fresh session.
+        }
+      }
+
       const res = await fetch('/api/auth/initiate-telegram-verification', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        headers: { 'Content-Type': 'application/json', ...headers },
       });
       const json = await res.json();
       if (json.success) {
         setDeepLink(json.deep_link);
         setBotUsername(json.bot_username);
+        saveSessionLink(json.deep_link, json.bot_username ?? null);
         setStatus('pending_start');
         setCooldown(60);
       } else {
@@ -92,6 +144,7 @@ export default function OtpVerificationPage() {
         });
         const json = await res.json();
         if (json.status === 'otp_sent') {
+          clearSessionLink();
           setStatus('otp_sent');
           toast.success(t('otp.codeSentToast'));
         } else if (json.status === 'verified') {
@@ -115,6 +168,7 @@ export default function OtpVerificationPage() {
           }
           setTimeout(() => router.push('/'), 1000);
         } else if (json.status === 'expired') {
+          clearSessionLink();
           setStatus('expired');
         }
       } catch {
@@ -136,6 +190,7 @@ export default function OtpVerificationPage() {
       });
       const json = await res.json();
       if (json.success) {
+        clearSessionLink();
         setStatus('verified');
         toast.success(t('otp.phoneVerifiedSuccess'));
         // CRITICAL: refresh auth-store user before redirecting, so
@@ -166,7 +221,8 @@ export default function OtpVerificationPage() {
   // 5. Resend (restart the verification flow)
   const handleResend = async () => {
     setOtpCode('');
-    await init();
+    clearSessionLink();
+    await init(true);
   };
 
   // 6. Update phone (when stored phone is wrong/missing)
@@ -192,6 +248,7 @@ export default function OtpVerificationPage() {
         setNewPhone('');
         setDeepLink(json.deep_link);
         setBotUsername(json.bot_username);
+        saveSessionLink(json.deep_link, json.bot_username ?? null);
         setStatus('pending_start');
       } else {
         toast.error(json.error || t('otp.phoneUpdateFailed'));
