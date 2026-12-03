@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 
 /**
@@ -32,6 +33,25 @@ export async function POST(request: NextRequest) {
     });
     if (!rl.allowed) {
       return err('محاولات كثيرة. يرجى المحاولة بعد ساعة.', 429);
+    }
+
+    // Already-confirmed accounts: Supabase silently sends nothing for them,
+    // which looks like a broken resend. Say so plainly instead (registration
+    // already reveals a taken email with a 409, so this leaks nothing new).
+    try {
+      const { data: profile } = await supabaseServer
+        .from('users')
+        .select('id')
+        .eq('email', email)
+        .maybeSingle();
+      if (profile?.id) {
+        const { data: userData } = await supabaseServer.auth.admin.getUserById(profile.id);
+        if (userData?.user?.email_confirmed_at) {
+          return NextResponse.json({ success: true, alreadyConfirmed: true });
+        }
+      }
+    } catch (e) {
+      console.warn('[resend-confirmation] confirmed-check failed:', e instanceof Error ? e.message : e);
     }
 
     let emailSent = false;
