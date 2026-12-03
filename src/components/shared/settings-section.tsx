@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { fileServeUrl } from '@/lib/serve-url';
 import { motion } from 'framer-motion';
 import {
   User,
@@ -1696,7 +1697,7 @@ export default function SettingsSection({
           <DialogTitle className="sr-only">{t('settings.profile.avatarPreviewTitle')}</DialogTitle>
           <div className="relative flex items-center justify-center min-h-[300px]">
             <img loading="lazy" decoding="async"
-              src={profile.avatar_url || ''}
+              src={fileServeUrl(profile.avatar_url || '')}
               alt={profile.name}
               className="max-h-[70vh] max-w-full object-contain"
             />

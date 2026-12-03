@@ -1102,7 +1102,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
         <DialogContent className="max-w-lg p-0 border-0 bg-transparent shadow-none" dir={direction}>
           <div className="relative">
             <img loading="lazy" decoding="async"
-              src={profile.avatar_url || ''}
+              src={fileServeUrl(profile.avatar_url || '')}
               alt={profile.name}
               className="w-full h-auto rounded-2xl object-contain"
             />
