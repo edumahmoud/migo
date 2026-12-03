@@ -1060,7 +1060,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                   <TableHeader>
                     <TableRow>
                       {/* v112: op code column (NEW) */}
-                      <TableHead>{t('adminFinancial.table.opCode') || 'كود العملية'}</TableHead>
+                      <TableHead>{t('adminFinancial.table.opCode') || 'رمز العملية'}</TableHead>
                       {/* Generic payment_order_id column — sourced from
                           orders.provider_order_ref. Shows the gateway's
                           Order ID (Paymob, Fawry, etc.) next to the

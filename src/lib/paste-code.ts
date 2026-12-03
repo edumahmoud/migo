@@ -28,6 +28,6 @@ export async function pasteCodeFromClipboard(): Promise<PasteResult> {
 }
 
 export function pasteErrorMessage(error: 'unreadable' | 'no-code', ar: boolean): string {
-  if (error === 'no-code') return ar ? 'لا يوجد كود مكوّن من 6 أرقام في الحافظة' : 'No 6-digit code in the clipboard';
-  return ar ? 'تعذّرت قراءة الحافظة. الصق الكود في الخانات مباشرة.' : 'Could not read the clipboard. Paste into the boxes directly.';
+  if (error === 'no-code') return ar ? 'لا يوجد رمز مكوّن من 6 أرقام في الحافظة' : 'No 6-digit code in the clipboard';
+  return ar ? 'تعذّرت قراءة الحافظة. الصق الرمز في الخانات مباشرة.' : 'Could not read the clipboard. Paste into the boxes directly.';
 }

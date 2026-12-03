@@ -250,7 +250,7 @@ export async function POST(request: NextRequest) {
     deep_link: deepLink,
     bot_username: botUsername,
     verify_expires_at: verifyExpiresAt,
-    message: 'افتح Telegram واضغط Start لإرسال كود التحقق إليك.',
+    message: 'افتح Telegram واضغط Start لإرسال رمز التحقق إليك.',
   });
 }
 

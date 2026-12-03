@@ -27,9 +27,9 @@ export async function POST(request: NextRequest) {
     code_hash: scryptSync(code, salt, 64).toString('hex'), code_salt: salt,
     expires_at: new Date(Date.now() + 5 * 60_000).toISOString(), telegram_chat_id: chat.telegram_chat_id,
   });
-  if (error) return NextResponse.json({ success: false, error: 'تعذر إرسال الكود' }, { status: 500 });
+  if (error) return NextResponse.json({ success: false, error: 'تعذر إرسال الرمز' }, { status: 500 });
   const sent = await sendOtpViaBot(Number(chat.telegram_chat_id), code);
-  if (!sent.sent) return NextResponse.json({ success: false, error: 'تعذر إرسال الكود على تليجرام' }, { status: 502 });
+  if (!sent.sent) return NextResponse.json({ success: false, error: 'تعذر إرسال الرمز على تليجرام' }, { status: 502 });
   return NextResponse.json({ success: true });
 }
 

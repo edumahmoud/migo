@@ -12,7 +12,7 @@ import { getRequestSessionId, hasTelegramTwoFactor, invalidateTgCache } from '@/
  * authenticator is enrolled.
  */
 export async function POST(request: NextRequest) {
-  const bad = NextResponse.json({ success: false, error: 'الكود غير صحيح أو انتهت صلاحيته' }, { status: 401 });
+  const bad = NextResponse.json({ success: false, error: 'الرمز غير صحيح أو انتهت صلاحيته' }, { status: 401 });
   const auth = await authenticateRequest(request);
   if (!auth.success) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
   const userId = auth.user.id;
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   if (enable) {
     const { data: f } = await supabaseServer.auth.admin.mfa.listFactors({ userId });
     if ((f?.factors ?? []).some((x) => x.factor_type === 'totp' && x.status === 'verified')) {
-      return NextResponse.json({ success: false, error: 'عطّل كود المصادقة (Authenticator) أولا ثم فعّل تليجرام' }, { status: 409 });
+      return NextResponse.json({ success: false, error: 'عطّل رمز المصادقة (Authenticator) أولا ثم فعّل تليجرام' }, { status: 409 });
     }
   } else if (!(await hasTelegramTwoFactor(userId))) {
     return NextResponse.json({ success: false, error: 'المصادقة عبر تليجرام غير مفعلة' }, { status: 400 });

@@ -82,7 +82,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       const headers = await getCachedAuthHeaders();
       const res = await fetch('/api/auth/2fa/send', { method: 'POST', headers });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الكود', 'Could not send the code', locale)); return; }
+      if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الرمز', 'Could not send the code', locale)); return; }
       setWait(45);
     } catch {
       toast.error(txt('لا يوجد اتصال بالإنترنت', 'No internet connection', locale));
@@ -125,7 +125,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
   const submit = async (override?: string) => {
     const c = override ?? code;
     if (busy) return;
-    if (!/^\d{6}$/.test(c)) { toast.error(txt('اكتب الكود المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
+    if (!/^\d{6}$/.test(c)) { toast.error(txt('اكتب الرمز المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
     setBusy(true);
     try {
       if (state === 'telegram') {
@@ -145,7 +145,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
       await finish('password+totp');
     } catch {
       setCode('');
-      toast.error(txt('الكود غير صحيح', 'Incorrect code', locale));
+      toast.error(txt('الرمز غير صحيح', 'Incorrect code', locale));
     } finally {
       setBusy(false);
     }
@@ -229,8 +229,8 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
     : txt('تأكيد الدخول', 'Confirm sign-in', locale);
   const desc = phase === 'success' ? txt('تم التحقق وتأمين الدخول. جارٍ فتح حسابك.', 'Verified and secure. Opening your dashboard.', locale)
     : phase === 'verifying' ? txt('نعالج المصادقة الأمنية', 'Processing security authentication', locale)
-    : method === 'telegram' ? txt('أرسلنا كودًا من 6 أرقام إلى بوت AttenDo على تليجرام. اكتبه هنا.', 'We sent a 6-digit code to the AttenDo Telegram bot. Enter it here.', locale)
-    : txt('اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale);
+    : method === 'telegram' ? txt('أرسلنا رمزًا من 6 أرقام إلى بوت AttenDo على تليجرام. اكتبه هنا.', 'We sent a 6-digit code to the AttenDo Telegram bot. Enter it here.', locale)
+    : txt('اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة (Google Authenticator أو ما يماثله).', 'Enter the 6-digit code from your authenticator app.', locale);
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-md">
@@ -262,7 +262,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                     onSubmit(r.code);
                   }}
                 >
-                  <ClipboardPaste className="h-4 w-4" />{txt('لصق الكود', 'Paste code', locale)}
+                  <ClipboardPaste className="h-4 w-4" />{txt('لصق الرمز', 'Paste code', locale)}
                 </Button>
                 <Button
                   onClick={() => onSubmit()}
@@ -273,7 +273,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                 </Button>
                 {method === 'telegram' && onResend && (
                   <Button variant="outline" className="w-full" disabled={resendWait > 0} onClick={onResend}>
-                    {resendWait > 0 ? txt(`إعادة الإرسال بعد ${resendWait} ثانية`, `Resend in ${resendWait}s`, locale) : txt('إعادة إرسال الكود', 'Resend code', locale)}
+                    {resendWait > 0 ? txt(`إعادة الإرسال بعد ${resendWait} ثانية`, `Resend in ${resendWait}s`, locale) : txt('إعادة إرسال الرمز', 'Resend code', locale)}
                   </Button>
                 )}
                 {onSignOut && (
@@ -335,7 +335,7 @@ export function AdminMfaSettings() {
   };
 
   const confirm = async () => {
-    if (!enroll || !/^\d{6}$/.test(code)) { toast.error(txt('اكتب الكود المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
+    if (!enroll || !/^\d{6}$/.test(code)) { toast.error(txt('اكتب الرمز المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
     setBusy(true);
     try {
       const ch = await supabase.auth.mfa.challenge({ factorId: enroll.id });
@@ -345,10 +345,10 @@ export function AdminMfaSettings() {
       const id = enroll.id;
       setEnroll(null); setCode('');
       setFactorId(id); // update the card at once; do not wait for a re-read
-      toast.success(txt('تم تفعيل كود المصادقة', 'Authenticator enabled', locale));
+      toast.success(txt('تم تفعيل رمز المصادقة', 'Authenticator enabled', locale));
       void supabase.auth.refreshSession().catch(() => {});
     } catch {
-      toast.error(txt('الكود غير صحيح', 'Incorrect code', locale));
+      toast.error(txt('الرمز غير صحيح', 'Incorrect code', locale));
     } finally { setBusy(false); }
   };
 
@@ -359,10 +359,10 @@ export function AdminMfaSettings() {
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
       setFactorId(null);
-      toast.success(txt('تم إيقاف كود المصادقة', 'Authenticator disabled', locale));
+      toast.success(txt('تم إيقاف رمز المصادقة', 'Authenticator disabled', locale));
       void supabase.auth.refreshSession().catch(() => {});
     } catch {
-      toast.error(txt('تعذّر الإيقاف. سجّل الدخول بالكود أولاً ثم أعد المحاولة', 'Could not disable. Sign in with the code first and retry', locale));
+      toast.error(txt('تعذّر الإيقاف. سجّل الدخول بالرمز أولاً ثم أعد المحاولة', 'Could not disable. Sign in with the code first and retry', locale));
     } finally { setBusy(false); }
   };
 
@@ -371,7 +371,7 @@ export function AdminMfaSettings() {
     try {
       const res = await fetch('/api/auth/2fa/send', { method: 'POST', headers: await getCachedAuthHeaders() });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الكود', 'Could not send the code', locale)); return; }
+      if (!res.ok) { toast.error(j.error || txt('تعذر إرسال الرمز', 'Could not send the code', locale)); return; }
       setTgStep(true); setCode('');
     } catch {
       toast.error(txt('لا يوجد اتصال بالإنترنت', 'No internet connection', locale));
@@ -379,7 +379,7 @@ export function AdminMfaSettings() {
   };
 
   const tgConfirm = async () => {
-    if (!/^\d{6}$/.test(code)) { toast.error(txt('اكتب الكود المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
+    if (!/^\d{6}$/.test(code)) { toast.error(txt('اكتب الرمز المكوّن من 6 أرقام', 'Enter the 6-digit code', locale)); return; }
     setBusy(true);
     try {
       const res = await fetch('/api/auth/2fa/verify', { method: 'POST', headers: { ...(await getCachedAuthHeaders()), 'Content-Type': 'application/json' }, body: JSON.stringify({ code, enable: true }) });
@@ -390,7 +390,7 @@ export function AdminMfaSettings() {
       toast.success(txt('تم تفعيل المصادقة عبر تليجرام', 'Telegram verification enabled', locale));
     } catch (e) {
       setCode('');
-      toast.error(e instanceof Error && e.message !== 'bad' ? e.message : txt('الكود غير صحيح', 'Incorrect code', locale));
+      toast.error(e instanceof Error && e.message !== 'bad' ? e.message : txt('الرمز غير صحيح', 'Incorrect code', locale));
     } finally { setBusy(false); }
   };
 
@@ -415,17 +415,17 @@ export function AdminMfaSettings() {
       <div className="space-y-3 p-4 text-sm">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : factorId ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر Google Authenticator: يُطلب كود عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر Google Authenticator: يُطلب رمز عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={disable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : tg.enabled ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر كود تليجرام: يصلك كود على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر رمز تليجرام: يصلك رمز على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={tgDisable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : enroll ? (
           <>
-            <p className="text-muted-foreground">{txt('امسح الـQR بتطبيق المصادقة ثم اكتب الكود.', 'Scan the QR with your authenticator app, then enter the code.', locale)}</p>
+            <p className="text-muted-foreground">{txt('امسح الـQR بتطبيق المصادقة ثم اكتب الرمز.', 'Scan the QR with your authenticator app, then enter the code.', locale)}</p>
             <img loading="lazy" decoding="async" src={enroll.qr} alt="QR" className="mx-auto h-44 w-44 rounded bg-white p-2" />
             <p className="break-all text-center font-mono text-xs" dir="ltr">{enroll.secret}</p>
             <TotpCodeInput value={code} onChange={setCode} disabled={busy} />
@@ -436,7 +436,7 @@ export function AdminMfaSettings() {
           </>
         ) : tgStep ? (
           <>
-            <p className="text-muted-foreground">{txt('أرسلنا كودًا إلى بوت AttenDo على تليجرام. اكتبه لتأكيد التفعيل.', 'We sent a code to the AttenDo Telegram bot. Enter it to confirm.', locale)}</p>
+            <p className="text-muted-foreground">{txt('أرسلنا رمزًا إلى بوت AttenDo على تليجرام. اكتبه لتأكيد التفعيل.', 'We sent a code to the AttenDo Telegram bot. Enter it to confirm.', locale)}</p>
             <TotpCodeInput value={code} onChange={setCode} disabled={busy} autoFocus />
             <div className="flex gap-2">
               <Button size="sm" onClick={tgConfirm} disabled={busy}>{txt('تأكيد وتفعيل', 'Verify and enable', locale)}</Button>
@@ -448,9 +448,9 @@ export function AdminMfaSettings() {
             <p className="text-muted-foreground">{txt('اختياري: يضيف خطوة تأكيد بعد كلمة المرور. اختر الطريقة:', 'Optional: adds a confirmation step after your password. Choose a method:', locale)}</p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={start} disabled={busy}>{txt('Google Authenticator', 'Authenticator app', locale)}</Button>
-              <Button size="sm" variant="outline" onClick={tgStart} disabled={busy || !tg.linked}>{txt('كود تليجرام', 'Telegram code', locale)}</Button>
+              <Button size="sm" variant="outline" onClick={tgStart} disabled={busy || !tg.linked}>{txt('رمز تليجرام', 'Telegram code', locale)}</Button>
             </div>
-            {!tg.linked && <p className="text-xs text-muted-foreground">{txt('كود تليجرام يتطلب توثيق رقم هاتفك عبر بوت AttenDo أولًا.', 'A Telegram code needs your phone verified through the AttenDo bot first.', locale)}</p>}
+            {!tg.linked && <p className="text-xs text-muted-foreground">{txt('رمز تليجرام يتطلب توثيق رقم هاتفك عبر بوت AttenDo أولًا.', 'A Telegram code needs your phone verified through the AttenDo bot first.', locale)}</p>}
           </>
         )}
       </div>

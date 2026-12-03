@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     }
 
     if (!teacherCode) {
-      return NextResponse.json({ error: 'كود المعلم مطلوب' }, { status: 400 });
+      return NextResponse.json({ error: 'رمز المعلم مطلوب' }, { status: 400 });
     }
 
     // 1. Authenticate user
@@ -146,11 +146,11 @@ export async function POST(request: Request) {
       .single();
 
     if (targetError || !targetTeacher) {
-      return NextResponse.json({ error: 'لم يتم العثور على معلم بهذا الكود' }, { status: 404 });
+      return NextResponse.json({ error: 'لم يتم العثور على معلم بهذا الرمز' }, { status: 404 });
     }
 
     if (targetTeacher.role !== 'teacher') {
-      return NextResponse.json({ error: 'الكود المحدد لا ينتمي لمعلم' }, { status: 400 });
+      return NextResponse.json({ error: 'الرمز المحدد لا ينتمي لمعلم' }, { status: 400 });
     }
 
     // Can't add yourself

@@ -188,7 +188,7 @@ export class FawryAdapter implements PaymentGateway {
       return {
         success: false,
         provider: 'fawry',
-        metadata: { errorCode: `FAWRY_${response.statusCode}`, message: `فشل في إنشاء كود فوري: ${response.statusDescription ?? 'خطأ غير معروف'}` },
+        metadata: { errorCode: `FAWRY_${response.statusCode}`, message: `فشل في إنشاء رمز فوري: ${response.statusDescription ?? 'خطأ غير معروف'}` },
       };
     }
 
@@ -216,7 +216,7 @@ export class FawryAdapter implements PaymentGateway {
         paymentMethod: 'PAYATFAWRY',
         paymentStatus: 'UNPAID',
         // Instructions for the UI to display:
-        instructions: 'خذ كود الدفع هذا إلى أقرب ماكينة فوري أو تطبيق فوري وادفع المبلغ خلال 24 ساعة',
+        instructions: 'خذ رمز الدفع هذا إلى أقرب ماكينة فوري أو تطبيق فوري وادفع المبلغ خلال 24 ساعة',
       },
     };
   }

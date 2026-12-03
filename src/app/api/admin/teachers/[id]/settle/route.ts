@@ -280,7 +280,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     teacherId,
     'payout',
     'تمت تسوية دفعتك',
-    `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. كود العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
+    `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. رمز العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
     (refundDeduction > 0 ? ` خُصم ${refundDeduction.toFixed(2)} ${currency} مستردات، والصافي المحوَّل ${netTransfer.toFixed(2)} ${currency}.` : ''),
     'financialManagement:history',
   ).catch((err) => {

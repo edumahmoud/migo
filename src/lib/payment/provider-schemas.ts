@@ -50,7 +50,7 @@ schemas.set('paymob', {
 // ─── Fawry schema (Reference Code) ───
 schemas.set('fawry', {
   provider: 'fawry',
-  displayName: 'Fawry (كود مرجعي)',
+  displayName: 'Fawry (رمز مرجعي)',
   credentialFields: [
     { name: 'merchantCode', label: 'Merchant Code', type: 'text', required: true, placeholder: '123456', helpText: 'معرّف التاجر من Fawry Dashboard — Settings → Merchant Info' },
     { name: 'securityKey', label: 'Security Key', type: 'password', required: true, placeholder: '...', helpText: 'مفتاح توقيع SHA-256 لطلبات charge + webhook. سري جداً — لا تشاركه.' },
@@ -58,7 +58,7 @@ schemas.set('fawry', {
   configurationFields: [
     { name: 'webhookUrl', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://your-domain.com/api/payment/webhook?provider=fawry', helpText: 'رابط استقبال Fawry callback — لاستلام إشعار الدفع عند إتمام الطالب العملية. يضيف النظام gateway_id تلقائياً.' },
     { name: 'sandbox', label: 'Sandbox (true/false)', type: 'text', required: false, placeholder: 'false', helpText: 'اكتب true لاستخدام بيئة الاختبار الخاصة بفوري (atfawry.fawrystaging.com). اتركه فارغاً للإنتاج.' },
-    { name: 'redirectUrl', label: 'Redirect URL', type: 'text', required: false, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'اختياري: رابط تحويل الطالب بعد الدفع (لتجربة المستخدم فقط — كود Fawry لا يحوّل الطالب أصلاً)' },
+    { name: 'redirectUrl', label: 'Redirect URL', type: 'text', required: false, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'اختياري: رابط تحويل الطالب بعد الدفع (لتجربة المستخدم فقط — رمز Fawry لا يحوّل الطالب أصلاً)' },
   ],
 });
 

@@ -72,7 +72,7 @@ export default function TelegramLogin({
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.tokenHash) {
-        setError(j.error || tr('الكود غير صحيح', 'Incorrect code'));
+        setError(j.error || tr('الرمز غير صحيح', 'Incorrect code'));
         setCode('');
         return;
       }
@@ -87,7 +87,7 @@ export default function TelegramLogin({
   return (
     <div className="space-y-4" dir="rtl">
       <div>
-        <h3 className="text-base font-semibold">{tr('الدخول بكود تليجرام', 'Login with a Telegram code')}</h3>
+        <h3 className="text-base font-semibold">{tr('الدخول برمز تليجرام', 'Login with a Telegram code')}</h3>
         <p className="mt-1 text-xs text-muted-foreground">
           {step === 0
             ? tr('سنرسل لك رمزًا من بوت AttenDo على تليجرام. تعمل هذه الطريقة فقط إذا ربطت حسابك بالبوت وقت التسجيل.', 'We will send you a code from the AttenDo Telegram bot. It only works if you linked your account to the bot when you signed up.')
@@ -97,7 +97,7 @@ export default function TelegramLogin({
 
       {step === 0 ? (
         <div className="space-y-2">
-          <Label htmlFor="tg-email" className="text-xs sm:text-sm">{tr('الإيميل أو كود المستخدم أو رقم الهاتف المسجل', 'Email, user code or registered phone number')}</Label>
+          <Label htmlFor="tg-email" className="text-xs sm:text-sm">{tr('الإيميل أو رمز المستخدم أو رقم الهاتف المسجل', 'Email, user code or registered phone number')}</Label>
           <Input
             id="tg-email"
             type="text"
@@ -144,7 +144,7 @@ export default function TelegramLogin({
               autoFocus
               inputMode="numeric"
               autoComplete="one-time-code"
-              aria-label={tr('كود التحقق', 'Verification code')}
+              aria-label={tr('رمز التحقق', 'Verification code')}
               value={code}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '').slice(0, 6);
@@ -167,7 +167,7 @@ export default function TelegramLogin({
             }}
             className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 hover:bg-sky-50"
           >
-            <ClipboardPaste className="h-4 w-4" />{tr('لصق الكود', 'Paste code')}
+            <ClipboardPaste className="h-4 w-4" />{tr('لصق الرمز', 'Paste code')}
           </button>
         </div>
       )}
@@ -185,7 +185,7 @@ export default function TelegramLogin({
           </Button>
           <div className="flex items-center justify-between text-sm">
             <button type="button" onClick={send} disabled={wait > 0 || busy} className="font-medium text-sky-700 disabled:text-muted-foreground">
-              {wait > 0 ? tr(`إعادة الإرسال بعد ${wait} ثانية`, `Resend in ${wait}s`) : tr('إعادة إرسال الكود', 'Resend code')}
+              {wait > 0 ? tr(`إعادة الإرسال بعد ${wait} ثانية`, `Resend in ${wait}s`) : tr('إعادة إرسال الرمز', 'Resend code')}
             </button>
             <button type="button" onClick={() => { setStep(0); setError(null); setCode(''); }} disabled={busy} className="text-muted-foreground">
               {tr('تغيير البيانات', 'Change details')}

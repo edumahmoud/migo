@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { success: false, error: 'الكود غير صالح' },
+      { success: false, error: 'الرمز غير صالح' },
       { status: 400 }
     );
   }
@@ -55,14 +55,14 @@ export async function POST(request: NextRequest) {
   }
 
   if (!teacher) {
-    return NextResponse.json({ success: false, error: 'كود المعلم غير صحيح' }, { status: 404 });
+    return NextResponse.json({ success: false, error: 'رمز المعلم غير صحيح' }, { status: 404 });
   }
 
   const teacherRow = teacher as { id: string; name: string | null; email: string; role: string; teacher_code: string };
 
   if (teacherRow.role !== 'teacher') {
     return NextResponse.json(
-      { success: false, error: 'هذا الكود لا ينتمي إلى معلم' },
+      { success: false, error: 'هذا الرمز لا ينتمي إلى معلم' },
       { status: 400 }
     );
   }

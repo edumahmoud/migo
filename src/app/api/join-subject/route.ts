@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
     if (!joinCode || typeof joinCode !== 'string') {
       return NextResponse.json(
-        { error: 'يرجى إدخال كود الانضمام' },
+        { error: 'يرجى إدخال رمز الانضمام' },
         { status: 400 }
       );
     }
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
 
     if (subjectError || !subject) {
       return NextResponse.json(
-        { error: 'لم يتم العثور على مقرر بهذا الكود' },
+        { error: 'لم يتم العثور على مقرر بهذا الرمز' },
         { status: 404 }
       );
     }

@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ success: false, error: 'الكود غير صالح' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'الرمز غير صالح' }, { status: 400 });
   }
 
   // 1. Fetch user profile
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
 
   if (!session) {
     return NextResponse.json(
-      { success: false, error: 'لا يوجد كود تحقق نشط. افتح Telegram واضغط Start أولاً.' },
+      { success: false, error: 'لا يوجد رمز تحقق نشط. افتح Telegram واضغط Start أولاً.' },
       { status: 404 }
     );
   }
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
       .update({ status: 'expired', updated_at: new Date().toISOString() })
       .eq('id', s.id);
     return NextResponse.json(
-      { success: false, error: 'انتهت صلاحية الكود. اطلب كوداً جديداً.' },
+      { success: false, error: 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.' },
       { status: 410 }
     );
   }
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
       .update({ status: 'expired', updated_at: new Date().toISOString() })
       .eq('id', s.id);
     return NextResponse.json(
-      { success: false, error: 'تجاوزت الحد الأقصى من المحاولات. اطلب كوداً جديداً.' },
+      { success: false, error: 'تجاوزت الحد الأقصى من المحاولات. اطلب رمزاً جديداً.' },
       { status: 429 }
     );
   }
@@ -146,21 +146,21 @@ export async function POST(request: NextRequest) {
   const { data: claimedAttempt } = await supabaseServer.rpc('claim_otp_attempt', { p_id: s.id });
   if (claimedAttempt === null || claimedAttempt === undefined) {
     return NextResponse.json(
-      { success: false, error: 'تجاوزت الحد الأقصى من المحاولات. اطلب كوداً جديداً.' },
+      { success: false, error: 'تجاوزت الحد الأقصى من المحاولات. اطلب رمزاً جديداً.' },
       { status: 429 }
     );
   }
 
   // 7. Verify OTP hash (constant-time)
   if (!s.code_hash || !s.code_salt) {
-    return NextResponse.json({ success: false, error: 'الكود غير متاح' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'الرمز غير متاح' }, { status: 400 });
   }
   const expectedHash = Buffer.from(s.code_hash, 'hex');
   const actualHash = scryptSync(parsed.data.code, s.code_salt, 64);
   const isMatch = expectedHash.length === actualHash.length && timingSafeEqual(expectedHash, actualHash);
 
   if (!isMatch) {
-    return NextResponse.json({ success: false, error: 'الكود غير صحيح' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'الرمز غير صحيح' }, { status: 400 });
   }
 
   // 8. Success — atomic transition status='otp_sent' → 'verified'
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
   if (!claimed) {
     // Race condition — another verify call already processed this
     return NextResponse.json(
-      { success: false, error: 'تم التحقق من هذا الكود بالفعل.' },
+      { success: false, error: 'تم التحقق من هذا الرمز بالفعل.' },
       { status: 409 }
     );
   }

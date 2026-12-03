@@ -133,8 +133,8 @@ export async function POST(request: NextRequest) {
         'لاستخدامه:',
         '1. سجّل في الموقع وستنتقل تلقائياً لصفحة التحقق.',
         '2. اضغط زر "فتح Telegram" — سيفتح محادثتنا هنا مع زر Start.',
-        '3. اضغط Start — سيصلك كود التحقيق فوراً.',
-        '4. أدخل الكود في الموقع لإكمال التسجيل.',
+        '3. اضغط Start — سيصلك رمز التحقق فوراً.',
+        '4. أدخل الرمز في الموقع لإكمال التسجيل.',
       ].join('\n')
     );
     return NextResponse.json({ ok: true });
@@ -242,7 +242,7 @@ export async function POST(request: NextRequest) {
     console.warn('[tg-webhook] atomic claim failed (race condition or already claimed)');
     await sendBotMessage(
       chatId,
-      '⏳ تم إرسال الكود بالفعل. تحقق من رسائلي السابقة في هذه المحادثة.'
+      '⏳ تم إرسال الرمز بالفعل. تحقق من رسائلي السابقة في هذه المحادثة.'
     );
     return NextResponse.json({ ok: true });
   }
@@ -453,7 +453,7 @@ async function handleContactMessage(
     console.warn(`[tg-webhook] atomic transition failed for session ${session.id} (already transitioned?)`);
     await sendBotMessage(
       chatId,
-      '⏳ تم إرسال الكود بالفعل. تحقق من رسائلي السابقة في هذه المحادثة.',
+      '⏳ تم إرسال الرمز بالفعل. تحقق من رسائلي السابقة في هذه المحادثة.',
     );
     return NextResponse.json({ ok: true, contact_handled: false, reason: 'already_transitioned' });
   }
@@ -466,7 +466,7 @@ async function handleContactMessage(
     // can retry by reopening the website's "فتح Telegram" button.
     await sendBotMessage(
       chatId,
-      '❌ تعذّر إرسال الكود الآن. حاول مرة أخرى بفتح الموقع والضغط على زر "فتح Telegram" من جديد.',
+      '❌ تعذّر إرسال الرمز الآن. حاول مرة أخرى بفتح الموقع والضغط على زر "فتح Telegram" من جديد.',
     );
     return NextResponse.json({ ok: true, contact_handled: false, reason: 'otp_send_failed' });
   }
