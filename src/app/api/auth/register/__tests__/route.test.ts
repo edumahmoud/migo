@@ -1,0 +1,174 @@
+import { describe, it, expect, mock, beforeEach } from 'bun:test';
+
+const state = {
+  rateAllowed: true,
+  lockedUntil: null as string | null,
+  phoneCount: 0,
+  createError: null as null | { message: string },
+  createCalls: [] as Array<Record<string, unknown>>,
+  resendError: null as null | { message: string },
+  alerts: [] as string[],
+};
+
+mock.module('@/lib/supabase-server', () => ({
+  supabaseServer: {
+    from(table: string) {
+      if (table === 'signup_guard') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: state.lockedUntil ? { locked_until: state.lockedUntil } : null }),
+            }),
+          }),
+        };
+      }
+      // users phone count
+      return {
+        select: () => ({ eq: async () => ({ count: state.phoneCount }) }),
+      };
+    },
+    auth: {
+      admin: {
+        createUser: async (args: Record<string, unknown>) => {
+          state.createCalls.push(args);
+          if (state.createError) return { data: null, error: state.createError };
+          return { data: { user: { id: 'new-user-1' } }, error: null };
+        },
+      },
+    },
+  },
+}));
+mock.module('@/lib/rate-limit-server', () => ({
+  checkRateLimitDistributed: async () => ({
+    allowed: state.rateAllowed,
+    remaining: 0,
+    retryAfterMs: 3600_000,
+    backend: 'distributed',
+  }),
+}));
+mock.module('@/lib/ops-alert', () => ({
+  raiseOpsAlert: async (_cat: string, _key: string, msg: string) => { state.alerts.push(msg); return true; },
+}));
+mock.module('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    auth: { resend: async () => ({ error: state.resendError }) },
+  }),
+}));
+
+const { POST } = await import('../route');
+
+const call = (body: unknown) =>
+  POST({ json: async () => body } as never);
+
+const validBody = {
+  email: 'student@realmail.com',
+  password: 'secret123',
+  name: 'طالب جديد',
+  phone: '+201012345678',
+};
+
+beforeEach(() => {
+  state.rateAllowed = true;
+  state.lockedUntil = null;
+  state.phoneCount = 0;
+  state.createError = null;
+  state.createCalls = [];
+  state.resendError = null;
+  state.alerts = [];
+});
+
+describe('POST /api/auth/register', () => {
+  it('rejects an invalid email', async () => {
+    const res = await call({ ...validBody, email: 'not-an-email' });
+    expect(res.status).toBe(400);
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('rejects a missing/short password', async () => {
+    const res = await call({ ...validBody, password: '123' });
+    expect(res.status).toBe(400);
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('rejects a missing phone', async () => {
+    const res = await call({ ...validBody, phone: '' });
+    expect(res.status).toBe(400);
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('rejects disposable email domains', async () => {
+    for (const email of ['a@mailinator.com', 'b@yopmail.com', 'c@test.example', 'd@x.test', 'e@example.com']) {
+      const res = await call({ ...validBody, email });
+      expect(res.status).toBe(400);
+    }
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('returns 429 when the per-IP rate limit trips', async () => {
+    state.rateAllowed = false;
+    const res = await call(validBody);
+    expect(res.status).toBe(429);
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('returns 503 and alerts while the global signup lock is engaged', async () => {
+    state.lockedUntil = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const res = await call(validBody);
+    expect(res.status).toBe(503);
+    expect(state.createCalls.length).toBe(0);
+    expect(state.alerts.length).toBe(1);
+  });
+
+  it('ignores an expired lock', async () => {
+    state.lockedUntil = new Date(Date.now() - 60 * 1000).toISOString();
+    const res = await call(validBody);
+    expect(res.status).toBe(200);
+    expect(state.createCalls.length).toBe(1);
+  });
+
+  it('caps accounts per phone number at 2', async () => {
+    state.phoneCount = 2;
+    const res = await call(validBody);
+    expect(res.status).toBe(409);
+    expect(state.createCalls.length).toBe(0);
+  });
+
+  it('creates a self-registered student and asks for email confirmation', async () => {
+    const res = await call(validBody);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.success).toBe(true);
+    expect(json.needsConfirmation).toBe(true);
+    expect(state.createCalls.length).toBe(1);
+    const args = state.createCalls[0] as {
+      email: string; email_confirm: boolean;
+      user_metadata: { role: string; self_registered: boolean; phone: string };
+    };
+    expect(args.email).toBe('student@realmail.com');
+    expect(args.email_confirm).toBe(false);
+    expect(args.user_metadata.role).toBe('student');
+    expect(args.user_metadata.self_registered).toBe(true);
+    expect(args.user_metadata.phone).toBe('+201012345678');
+  });
+
+  it('maps an already-registered email to 409', async () => {
+    state.createError = { message: 'User already registered' };
+    const res = await call(validBody);
+    expect(res.status).toBe(409);
+  });
+
+  it('maps the DB circuit-breaker exception to 503', async () => {
+    state.createError = { message: 'signup_temporarily_locked' };
+    const res = await call(validBody);
+    expect(res.status).toBe(503);
+  });
+
+  it('still succeeds when the confirmation email cannot be sent', async () => {
+    state.resendError = { message: 'email rate limit exceeded' };
+    const res = await call(validBody);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.success).toBe(true);
+    expect(json.emailSent).toBe(false);
+  });
+});

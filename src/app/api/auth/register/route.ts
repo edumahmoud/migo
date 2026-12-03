@@ -1,0 +1,186 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import { supabaseServer } from '@/lib/supabase-server';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+import { raiseOpsAlert } from '@/lib/ops-alert';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * POST /api/auth/register
+ *
+ * The ONLY way to create a self-registered account. The Supabase Auth
+ * public signup endpoint is disabled in the dashboard, so the client
+ * (register form) calls this endpoint instead of supabase.auth.signUp.
+ *
+ * Protections (defense in depth, see v219):
+ *  - per-IP rate limit: 3 signups per hour (shared Postgres counter)
+ *  - disposable / test email domain blocklist
+ *  - phone number required, at most 2 accounts per phone number
+ *  - global circuit breaker: while signup_guard is locked (engaged by
+ *    the signup_burst_watch trigger at >= 15 signups / 10 min) every
+ *    registration is refused and the superadmin gets an ops alert
+ *  - the created account always lands in 'pending_verification' (v218/
+ *    v219 handle_new_user) and must verify its phone over Telegram
+ *    before requireEligibleStudent lets it buy or enroll
+ *
+ * Never throws outward; safe Arabic messages only.
+ */
+
+// Disposable / throwaway providers and RFC 2606 reserved test domains.
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  'mailinator.com', 'mailinator.net', 'yopmail.com', 'guerrillamail.com',
+  'guerrillamail.net', 'guerrillamail.org', 'tempmail.com', 'temp-mail.org',
+  'temp-mail.io', '10minutemail.com', '10minutemail.net', 'throwawaymail.com',
+  'fakeinbox.com', 'sharklasers.com', 'getnada.com', 'maildrop.cc',
+  'dispostable.com', 'trashmail.com', 'trashmail.net', 'mohmal.com',
+  'example.com', 'example.net', 'example.org', 'test.com',
+]);
+const BLOCKED_EMAIL_TLDS = ['.test', '.example', '.invalid', '.localhost'];
+
+function sanitize(input: unknown): string {
+  return typeof input === 'string' ? input.trim().replace(/[<>]/g, '') : '';
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+}
+
+function isValidPhone(phone: string): boolean {
+  return /^\+?[0-9][0-9\s-]{6,18}$/.test(phone);
+}
+
+function err(message: string, status: number) {
+  return NextResponse.json({ success: false, error: message }, { status });
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return err('طلب غير صالح', 400);
+    }
+
+    const email = sanitize((body as Record<string, unknown>).email).toLowerCase();
+    const name = sanitize((body as Record<string, unknown>).name);
+    const password = (body as Record<string, unknown>).password;
+    const phone = sanitize((body as Record<string, unknown>).phone).replace(/[\s-]/g, '');
+
+    if (!isValidEmail(email)) {
+      return err('صيغة البريد الإلكتروني غير صالحة', 400);
+    }
+    if (!name || name.length > 100) {
+      return err('يرجى إدخال اسم صالح (1-100 حرف)', 400);
+    }
+    if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
+      return err('يجب أن تكون كلمة المرور 6 أحرف على الأقل', 400);
+    }
+    if (!isValidPhone(phone)) {
+      return err('يرجى إدخال رقم هاتف صالح', 400);
+    }
+
+    // Disposable / test email domains are never accepted.
+    const domain = email.split('@')[1] || '';
+    if (
+      BLOCKED_EMAIL_DOMAINS.has(domain) ||
+      BLOCKED_EMAIL_TLDS.some((tld) => domain.endsWith(tld))
+    ) {
+      return err('هذا البريد الإلكتروني غير مدعوم. يرجى استخدام بريد إلكتروني حقيقي.', 400);
+    }
+
+    // Per-IP rate limit: 3 signups per hour.
+    const rl = await checkRateLimitDistributed(request, {
+      scope: 'register',
+      maxRequests: 3,
+      windowMs: 60 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return err('محاولات تسجيل كثيرة من هذا الجهاز. يرجى المحاولة بعد ساعة.', 429);
+    }
+
+    // Global circuit breaker (engaged by the signup_burst_watch trigger).
+    try {
+      const { data: guard } = await supabaseServer
+        .from('signup_guard')
+        .select('locked_until')
+        .eq('id', 1)
+        .maybeSingle();
+      const lockedUntil = guard?.locked_until ? new Date(guard.locked_until as string) : null;
+      if (lockedUntil && lockedUntil.getTime() > Date.now()) {
+        await raiseOpsAlert(
+          'security',
+          'signup_locked_attempt',
+          'محاولة تسجيل أثناء تفعيل قفل التسجيل المؤقت (هجوم محتمل).'
+        );
+        return err('التسجيل متوقف مؤقتاً لأسباب أمنية. يرجى المحاولة لاحقاً.', 503);
+      }
+    } catch {
+      // signup_guard may not exist before v219 is applied: fail open,
+      // the per-IP limit and trigger still protect.
+    }
+
+    // At most 2 accounts per phone number (siblings may share one).
+    const { count: phoneCount } = await supabaseServer
+      .from('users')
+      .select('id', { count: 'exact', head: true })
+      .eq('phone', phone);
+    if ((phoneCount ?? 0) >= 2) {
+      return err('رقم الهاتف هذا مستخدم بالفعل. يرجى تسجيل الدخول أو التواصل مع الدعم.', 409);
+    }
+
+    // Create the account server-side. email_confirm:false + the dashboard
+    // "Confirm email" setting means the user must confirm via the email we
+    // send below before logging in; handle_new_user (v218/v219) sets
+    // account_status='pending_verification'.
+    const { data: created, error: createErr } = await supabaseServer.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: false,
+      user_metadata: {
+        name,
+        role: 'student',
+        self_registered: true,
+        phone,
+      },
+    });
+
+    if (createErr || !created?.user) {
+      const msg = (createErr?.message || '').toLowerCase();
+      if (msg.includes('already') || msg.includes('registered') || msg.includes('exists')) {
+        return err('هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول.', 409);
+      }
+      if (msg.includes('signup_temporarily_locked')) {
+        return err('التسجيل متوقف مؤقتاً لأسباب أمنية. يرجى المحاولة لاحقاً.', 503);
+      }
+      if (msg.includes('password')) {
+        return err('كلمة المرور ضعيفة، يرجى اختيار كلمة مرور أقوى', 400);
+      }
+      console.error('[register] createUser failed:', createErr?.message);
+      return err('فشل في إنشاء الحساب. يرجى المحاولة مرة أخرى.', 500);
+    }
+
+    // Send the confirmation email through the public resend endpoint
+    // (works with public signup disabled; the user must confirm before
+    // logging in because "Confirm email" is ON).
+    let emailSent = false;
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (url && anon) {
+        const anonClient = createClient(url, anon, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { error: resendErr } = await anonClient.auth.resend({ type: 'signup', email });
+        emailSent = !resendErr;
+        if (resendErr) console.warn('[register] confirmation resend failed:', resendErr.message);
+      }
+    } catch (e) {
+      console.warn('[register] confirmation resend exception:', e instanceof Error ? e.message : e);
+    }
+
+    return NextResponse.json({ success: true, needsConfirmation: true, emailSent });
+  } catch (e) {
+    console.error('[register] unexpected error:', e instanceof Error ? e.message : e);
+    return err('حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.', 500);
+  }
+}

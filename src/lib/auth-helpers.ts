@@ -10,6 +10,7 @@ import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import type { UserRole } from '@/lib/types';
 import { checkAdminMfa, checkSecondFactor } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
+import { shouldBlockPendingVerification } from '@/lib/pending-verification-guard';
 
 // ─── Types ───
 
@@ -35,22 +36,21 @@ export type AuthResponse = AuthResult | AuthError;
 
 const SECOND_FACTOR_EXEMPT_PATHS = ['/api/auth/2fa/status', '/api/auth/2fa/send', '/api/auth/2fa/verify', '/api/auth/2fa/otp-login', '/api/audit/login'];
 const BAN_EXEMPT_PATHS = ['/api/auth/me', '/api/check-ban', '/api/auth/logout', '/api/auth/signout'];
-function isSecondFactorExemptPath(request: NextRequest): boolean {
+function requestPathname(request: NextRequest): string {
   try {
-    const p = new URL(request.url).pathname;
-    return SECOND_FACTOR_EXEMPT_PATHS.includes(p) || isBanExemptPath(request);
+    return new URL(request.url).pathname;
   } catch {
-    return true;
+    return '';
   }
+}
+function isSecondFactorExemptPath(request: NextRequest): boolean {
+  const p = requestPathname(request);
+  return SECOND_FACTOR_EXEMPT_PATHS.includes(p) || isBanExemptPath(request);
 }
 
 function isBanExemptPath(request: NextRequest): boolean {
-  try {
-    const p = new URL(request.url).pathname;
-    return BAN_EXEMPT_PATHS.some((x) => p === x || p.startsWith(x + '/'));
-  } catch {
-    return true;
-  }
+  const p = requestPathname(request);
+  return BAN_EXEMPT_PATHS.some((x) => p === x || p.startsWith(x + '/'));
 }
 
 // Short cache so a ban or unban takes effect within ~20 seconds without a query per request.
@@ -135,6 +135,21 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
       return {
         success: false,
         error: 'تم حظر حسابك من استخدام المنصة',
+        status: 403,
+      };
+    }
+  }
+
+  // v219: unverified (pending_verification) students are limited to the auth
+  // endpoints until they verify their phone over Telegram. This is the global
+  // net behind requireEligibleStudent, which only protects the routes that
+  // remember to call it.
+  {
+    const { role, status } = await fetchRoleAndStatus(authUser.id);
+    if (shouldBlockPendingVerification(role, status, requestPathname(request))) {
+      return {
+        success: false,
+        error: 'يجب تأكيد رقم هاتفك أولاً عبر تليجرام.',
         status: 403,
       };
     }
