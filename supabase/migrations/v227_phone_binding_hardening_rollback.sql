@@ -89,3 +89,5 @@ BEGIN
   END;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
+ALTER TABLE public.users DROP COLUMN IF EXISTS phone_change_token;
+ALTER TABLE public.users DROP COLUMN IF EXISTS phone_confirmed_at;

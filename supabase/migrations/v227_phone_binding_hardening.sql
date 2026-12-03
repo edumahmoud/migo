@@ -105,6 +105,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+-- Columns used by the verified-binding path (verify-otp writes
+-- phone_confirmed_at; the guard below watches both).
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS phone_confirmed_at timestamptz;
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS phone_change_token text;
+
 -- Client-side writes to the phone columns are never legitimate: every write
 -- goes through server routes using the service role. Reject the rest.
 CREATE OR REPLACE FUNCTION public.users_phone_guard()
