@@ -1,4 +1,5 @@
 import { supabaseServer } from '@/lib/supabase-server';
+import { PRIVATE_BUCKETS, type PrivateBucket } from '@/lib/file-paths';
 
 /**
  * Authorization for /api/files/serve: decides whether `userId` may read
@@ -7,26 +8,8 @@ import { supabaseServer } from '@/lib/supabase-server';
  * not served through here at all.
  */
 
-export type PrivateBucket = 'user-files' | 'video-files' | 'subject-files' | 'report-evidence';
-
-export const PRIVATE_BUCKETS: ReadonlySet<string> = new Set<PrivateBucket>([
-  'user-files',
-  'video-files',
-  'subject-files',
-  'report-evidence',
-]);
-
-/** Parse a legacy public storage URL into {bucket, path}; null when it is not one. */
-export function parsePublicStorageUrl(raw: string): { bucket: string; path: string } | null {
-  try {
-    const u = new URL(raw);
-    const m = u.pathname.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
-    if (!m) return null;
-    return { bucket: m[1], path: decodeURIComponent(m[2]) };
-  } catch {
-    return null;
-  }
-}
+export type { PrivateBucket } from '@/lib/file-paths';
+export { PRIVATE_BUCKETS, parsePublicStorageUrl } from '@/lib/file-paths';
 
 async function isAdmin(userId: string): Promise<boolean> {
   const { data } = await supabaseServer.from('users').select('role').eq('id', userId).maybeSingle();
