@@ -15,6 +15,7 @@ type Status = 'verifying' | 'success' | 'error';
 function ConfirmInner() {
   const params = useSearchParams();
   const [status, setStatus] = useState<Status>('verifying');
+  const [flowType, setFlowType] = useState<string>('signup');
 
   useEffect(() => {
     const tokenHash = params.get('token_hash');
@@ -23,6 +24,7 @@ function ConfirmInner() {
       setStatus('error');
       return;
     }
+    setFlowType(type);
     let cancelled = false;
     supabase.auth
       .verifyOtp({ token_hash: tokenHash, type: type as never })
@@ -38,6 +40,15 @@ function ConfirmInner() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Password recovery continues on the reset-password page (the verifyOtp
+  // session is already set by the time we redirect).
+  useEffect(() => {
+    if (status === 'success' && flowType === 'recovery') {
+      const t = setTimeout(() => window.location.replace('/auth/reset-password'), 800);
+      return () => clearTimeout(t);
+    }
+  }, [status, flowType]);
 
   // On Android, offer the app automatically once confirmation succeeds.
   // The https://lms-attendo.vercel.app intent filter already exists in the
@@ -70,8 +81,18 @@ function ConfirmInner() {
         {status === 'success' && (
           <>
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-teal-500" />
-            <h1 className="text-xl font-bold text-gray-800">تم تأكيد بريدك الإلكتروني بنجاح</h1>
-            <p className="mt-2 text-sm text-gray-500">يمكنك الآن تسجيل الدخول واستخدام المنصة.</p>
+            <h1 className="text-xl font-bold text-gray-800">
+              {flowType === 'email_change'
+                ? 'تم تأكيد بريدك الإلكتروني الجديد بنجاح'
+                : flowType === 'recovery'
+                  ? 'تم التحقق بنجاح'
+                  : 'تم تأكيد بريدك الإلكتروني بنجاح'}
+            </h1>
+            <p className="mt-2 text-sm text-gray-500">
+              {flowType === 'recovery'
+                ? 'جارٍ تحويلك لإعادة تعيين كلمة المرور...'
+                : 'يمكنك الآن تسجيل الدخول واستخدام المنصة.'}
+            </p>
             <a
               href={APP_INTENT_URL}
               className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90"
@@ -89,7 +110,7 @@ function ConfirmInner() {
         {status === 'error' && (
           <>
             <XCircle className="mx-auto mb-4 h-12 w-12 text-rose-400" />
-            <h1 className="text-xl font-bold text-gray-800">رابط التأكيد غير صالح أو منتهي</h1>
+            <h1 className="text-xl font-bold text-gray-800">الرابط غير صالح أو منتهي</h1>
             <p className="mt-2 text-sm text-gray-500">
               سجّل الدخول واطلب إرسال رابط تأكيد جديد إذا لم يتم تأكيد بريدك بعد.
             </p>
