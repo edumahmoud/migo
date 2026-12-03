@@ -34,6 +34,7 @@ export interface LedgerInput {
   platform_share: number | string;
   gateway_fee: number | string;
   gateway_fee_mode: string | null;
+  gateway_fee_platform?: number | string | null;
 }
 
 export interface OrderFeeInfo {

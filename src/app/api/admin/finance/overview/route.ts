@@ -14,7 +14,7 @@ import {
  * is taken from the same per-order figures, so the cards and the statement always match.
  */
 const PERIODS: PeriodKey[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
-const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode';
+const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, gateway_fee_platform';
 
 async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = [];
@@ -111,17 +111,19 @@ export async function GET(request: NextRequest) {
     const P = summarize(prv, sum(prevOcc));
 
     // ── trend (per day / month / year) ──
-    const trendMap = new Map<string, { gross: number; teachers: number; platform: number; fees: number; expenses: number }>();
-    const bucket = (k: string) => { let b = trendMap.get(k); if (!b) { b = { gross: 0, teachers: 0, platform: 0, fees: 0, expenses: 0 }; trendMap.set(k, b); } return b; };
+    const trendMap = new Map<string, { gross: number; teachers: number; platform: number; fees: number; expenses: number; gwPlatform: number }>();
+    const bucket = (k: string) => { let b = trendMap.get(k); if (!b) { b = { gross: 0, teachers: 0, platform: 0, fees: 0, expenses: 0, gwPlatform: 0 }; trendMap.set(k, b); } return b; };
     for (const r of cur) {
       if (r.kind !== 'paid') continue;
       const b = bucket(group === 'hour' ? cairoDayHour(r.row.created_at) : groupKey(cairoDay(r.row.created_at), group));
       b.gross += r.grossC; b.teachers += r.teacherC; b.platform += r.platformC; b.fees += r.feeC;
+      // Platform income gross of its own gateway-fee share (deducted mode): commission before fee netting.
+      if (r.feeMode === 'deducted') b.gwPlatform += toCents(r.row.gateway_fee_platform ?? 0);
     }
     for (const o of curOcc) bucket(group === 'hour' ? `${o.date} 00` : groupKey(o.date, group)).expenses += o.amountCents;
     const trend = [...trendMap.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, b]) => ({
       key, gross: fromCents(b.gross), teachers: fromCents(b.teachers), platform: fromCents(b.platform), fees: fromCents(b.fees),
-      expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses),
+      expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses), platformGross: fromCents(b.platform + b.gwPlatform),
     }));
 
     // ── margin events: one point per money movement (purchase / refund / expense) ──
