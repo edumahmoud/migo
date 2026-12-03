@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { tr } from '@/lib/tr';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, Loader2, KeyRound, User, Fingerprint } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, KeyRound, User, Fingerprint, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,11 +21,12 @@ import TelegramLogin from '@/components/auth/telegram-login';
 interface LoginFormProps {
   onSwitchToRegister?: () => void;
   onForgotPassword?: () => void;
+  emailConfirmedNotice?: boolean;
 }
 
 type LoginMode = 'email' | 'code';
 
-export default function LoginForm({ onSwitchToRegister, onForgotPassword }: LoginFormProps) {
+export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailConfirmedNotice }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [studentCode, setStudentCode] = useState('');
   const [password, setPassword] = useState('');
@@ -203,6 +204,14 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword }: Logi
             <CardDescription className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm">
               {t('auth.loginToContinue')}
             </CardDescription>
+            {emailConfirmedNotice && (
+              <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600" />
+                <p className="text-sm font-semibold text-teal-800">
+                  {isRTL ? 'تم تأكيد بريدك الإلكتروني بنجاح. سجّل دخولك الآن.' : 'Your email is confirmed. Sign in now.'}
+                </p>
+              </div>
+            )}
           </CardHeader>
 
           <CardContent className="pt-2 sm:pt-4 px-4 sm:px-6 pb-4 sm:pb-6">
