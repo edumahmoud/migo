@@ -11,3 +11,9 @@ for (let attempt = 0; attempt < 3; attempt++) {
 }
 if (!healthy) { console.error('Production health check failed after three attempts. Inspect Vercel and Supabase status.'); process.exitCode = 1; }
 else console.log('Production health check passed.');
+
+// Best-effort signup-burst check: raises an ops alert for the owner when
+// account creation spikes. Failure here must not fail the health job.
+try {
+  await fetch('https://lms-attendo.vercel.app/api/cron/signup-burst-check', { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+} catch { /* ignore */ }
