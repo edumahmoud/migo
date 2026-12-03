@@ -799,145 +799,37 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return { error: 'يجب أن تكون كلمة المرور 6 أحرف على الأقل' };
       }
 
-      // All new users register as 'student' by default
-      const defaultRole = 'student';
-
-      const { data: signUpData, error: authError } = await supabase.auth.signUp({ 
-        email: sanitizedEmail, 
-        password,
-        options: {
-          // self_registered=true tells handle_new_user() trigger to set
-          // account_status='pending' (v68). The student must complete
-          // the activation flow (link teacher + pay for a course) before
-          // gaining platform access. Agent-created students do NOT pass
-          // this flag and remain 'active' — their flow is unchanged.
-          data: { name: sanitizedName, role: defaultRole, self_registered: true, phone: phone || undefined }
-        }
-      });
-      
-      if (authError) return { error: getSafeErrorMessage(authError) };
-
-      // Check if email confirmation is required
-      // If signUpData.user exists but session is null, user needs to confirm email
-      const needsConfirmation = !!signUpData.user && !signUpData.session;
-      
-      if (needsConfirmation) {
-        // The auth trigger (if set up) will auto-create the profile.
-        // If no trigger, the profile will be created on first login.
-        return { error: null, needsConfirmation: true };
-      }
-
-      // Auto-confirmed: session is available immediately
-      const authUser = signUpData.user;
-      if (!authUser) return { error: 'فشل في إنشاء الحساب' };
-
-      // v73 safety-net: if the trigger set account_status='pending'
-      // (because the CHECK widening or function update didn't take),
-      // call the ensure-pending-verification endpoint to set it back
-      // to 'pending_verification' + store phone from auth metadata.
-      // This is a no-op if the trigger already did the right thing.
+      // v219: signup goes through the server endpoint only. Public direct
+      // Supabase Auth signup is disabled in the dashboard; the endpoint
+      // enforces per-IP limits, blocks disposable email domains, caps
+      // accounts per phone number, and honors the global signup lock.
+      let res: Response;
       try {
-        const session = await supabase.auth.getSession();
-        const accessToken = session.data.session?.access_token;
-        if (accessToken) {
-          await fetch('/api/auth/ensure-pending-verification', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({ phone: phone || undefined }),
-          });
-        }
-      } catch {
-        // Non-critical: if this fails, the trigger may have already
-        // done the right thing. The resilient page.tsx routing handles
-        // both 'pending_verification' and 'pending+phone+!verified'.
-      }
-
-      // Re-fetch the session (the ensure call may have updated app_metadata)
-      await supabase.auth.refreshSession();
-
-      // Try to fetch existing profile first (may have been created by auth trigger)
-      let { data: profile } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', authUser.id)
-        .single();
-
-      if (profile) {
-        // Profile already exists (created by auth trigger)
-        // Check if this is the first user (promote to superadmin)
-        const promotedProfile = await checkAndPromoteFirstUser(authUser.id);
-        const finalProfile = promotedProfile || profile;
-        set({ user: (finalProfile || profile) as UserProfile, loading: false });
-        return { error: null, needsConfirmation: false };
-      }
-
-      // Profile doesn't exist yet - create it manually
-      // This handles the case where the auth trigger hasn't been set up
-      const { error: profileError } = await supabase
-        .from('users')
-        .insert({
-          id: authUser.id,
-          email: sanitizedEmail,
-          name: sanitizedName,
-          username: generateUsername(sanitizedName, authUser.id),
-          role: defaultRole,
+        res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: sanitizedEmail,
+            password,
+            name: sanitizedName,
+            phone: phone || undefined,
+          }),
         });
-      
-      if (profileError) {
-        // If duplicate key error, the profile was created by the trigger
-        // after our select but before our insert - just fetch it
-        const err = profileError as { code?: string; message?: string };
-        if (err.code === '23505' || (err.message || '').includes('duplicate key')) {
-          const { data: retryProfile } = await supabase
-            .from('users')
-            .select('*')
-            .eq('id', authUser.id)
-            .single();
-          
-          if (retryProfile) {
-            // Check if first user
-            const promotedProfile = await checkAndPromoteFirstUser(authUser.id);
-            const finalProfile = promotedProfile || retryProfile;
-            set({ user: (finalProfile || retryProfile) as UserProfile, loading: false });
-            return { error: null, needsConfirmation: false };
-          }
-        }
-        // Profile operations failed but auth signup succeeded - create fallback profile from auth data
-        // The real profile exists in DB (created by trigger) but RLS may prevent client from reading it yet
-        const fallbackProfile: UserProfile = {
-          id: authUser.id,
-          email: sanitizedEmail,
-          name: sanitizedName,
-          username: generateUsername(sanitizedName, authUser.id),
-          role: defaultRole as UserRole,
-          avatar_url: null,
-          created_at: authUser.created_at || new Date().toISOString(),
-          updated_at: authUser.updated_at || new Date().toISOString(),
-        };
-        const promotedProfile = await checkAndPromoteFirstUser(authUser.id);
-        const finalProfile = promotedProfile || fallbackProfile;
-        set({ user: (finalProfile || fallbackProfile) as UserProfile, loading: false });
-        return { error: null, needsConfirmation: false };
+      } catch {
+        return { error: 'خطأ في الاتصال بالشبكة' };
       }
-      
-      // Fetch the created profile (with teacher_code if teacher)
-      const { data: newProfile } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', authUser.id)
-        .single();
-      
-      if (newProfile) {
-        // Check if this is the first user (promote to superadmin)
-        const promotedProfile = await checkAndPromoteFirstUser(authUser.id);
-        const finalProfile = promotedProfile || newProfile;
-        set({ user: (finalProfile || newProfile) as UserProfile, loading: false });
+
+      const body = (await res.json().catch(() => null)) as
+        | { success?: boolean; error?: string; needsConfirmation?: boolean }
+        | null;
+      if (!res.ok || !body?.success) {
+        return { error: body?.error || 'حدث خطأ غير متوقع أثناء التسجيل' };
       }
-      
-      return { error: null, needsConfirmation: false };
+
+      // The account is created unconfirmed; handle_new_user (v218/v219)
+      // sets account_status='pending_verification'. The user confirms the
+      // email, logs in, then verifies the phone over Telegram.
+      return { error: null, needsConfirmation: true };
     } catch {
       return { error: 'حدث خطأ غير متوقع أثناء التسجيل' };
     } finally {
