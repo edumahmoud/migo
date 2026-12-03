@@ -4,6 +4,7 @@ const state = {
   rateAllowed: true,
   lockedUntil: null as string | null,
   phoneCount: 0,
+  emailCount: 0,
   createError: null as null | { message: string },
   createCalls: [] as Array<Record<string, unknown>>,
   resendError: null as null | { message: string },
@@ -22,9 +23,11 @@ mock.module('@/lib/supabase-server', () => ({
           }),
         };
       }
-      // users phone count
+      // users email/phone counts (distinguished by the filtered column)
       return {
-        select: () => ({ eq: async () => ({ count: state.phoneCount }) }),
+        select: () => ({
+          eq: async (col: string) => ({ count: col === 'email' ? state.emailCount : state.phoneCount }),
+        }),
       };
     },
     auth: {
@@ -71,6 +74,7 @@ beforeEach(() => {
   state.rateAllowed = true;
   state.lockedUntil = null;
   state.phoneCount = 0;
+  state.emailCount = 0;
   state.createError = null;
   state.createCalls = [];
   state.resendError = null;
@@ -131,6 +135,25 @@ describe('POST /api/auth/register', () => {
     const res = await call(validBody);
     expect(res.status).toBe(409);
     expect(state.createCalls.length).toBe(0);
+    const json = await res.json();
+    expect(json.error).toContain('رقم الهاتف');
+  });
+
+  it('rejects an email that already belongs to another account', async () => {
+    state.emailCount = 1;
+    const res = await call(validBody);
+    expect(res.status).toBe(409);
+    expect(state.createCalls.length).toBe(0);
+    const json = await res.json();
+    expect(json.error).toContain('البريد الإلكتروني');
+  });
+
+  it('maps the DB phone gate to the phone message', async () => {
+    state.createError = { message: 'phone_already_in_use' };
+    const res = await call(validBody);
+    expect(res.status).toBe(409);
+    const json = await res.json();
+    expect(json.error).toContain('رقم الهاتف');
   });
 
   it('creates a self-registered student and asks for email confirmation', async () => {

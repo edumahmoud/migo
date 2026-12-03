@@ -58,6 +58,11 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  // v223: after signup, if the confirmation email could not be sent
+  // (built-in SMTP hourly cap), show an honest state + a resend button
+  // instead of claiming the email was sent.
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(null);
+  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -119,16 +124,26 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
     setIsLoading(true);
     try {
-      const { error, needsConfirmation } = await signUpWithEmail(email, password, name, normalizedPhone);
+      const { error, needsConfirmation, emailSent } = await signUpWithEmail(email, password, name, normalizedPhone);
       if (error) {
         toast.error(error);
         return;
       }
 
       if (needsConfirmation) {
-        toast.success(t('auth.confirmationSent'), {
-          duration: 8000,
-        });
+        if (emailSent === false) {
+          // Honest state: the email was NOT sent (SMTP cap). Show the resend panel.
+          setPendingConfirmEmail(email);
+          setResendState('failed');
+          toast.error('لم نتمكن من إرسال بريد التأكيد الآن. استخدم زر إعادة الإرسال بعد قليل.', { duration: 8000 });
+        } else {
+          toast.success(t('auth.confirmationSent'), {
+            duration: 8000,
+          });
+          // Even on success, offer the resend panel in case the email never arrives.
+          setPendingConfirmEmail(email);
+          setResendState('sent');
+        }
       } else {
         toast.success(t('auth.accountCreated'));
         // Check the user's role after signup (might be superadmin if first user)
@@ -153,6 +168,34 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       toast.error(t('common.unexpectedError'));
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!pendingConfirmEmail || resendState === 'sending') return;
+    setResendState('sending');
+    try {
+      const res = await fetch('/api/auth/resend-confirmation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingConfirmEmail }),
+      });
+      const body = (await res.json().catch(() => null)) as { success?: boolean; emailSent?: boolean; error?: string } | null;
+      if (!res.ok) {
+        toast.error(body?.error || 'تعذر إعادة الإرسال الآن. حاول لاحقاً.');
+        setResendState('failed');
+        return;
+      }
+      if (body?.emailSent) {
+        setResendState('sent');
+        toast.success(t('auth.confirmationSent'), { duration: 8000 });
+      } else {
+        setResendState('failed');
+        toast.error('تعذر إرسال البريد الآن (تم تجاوز الحد المؤقت). حاول مرة أخرى بعد ساعة.');
+      }
+    } catch {
+      setResendState('failed');
+      toast.error(t('common.unexpectedError'));
     }
   };
 
@@ -412,6 +455,42 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 </Button>
               </motion.div>
             </form>
+
+            {/* v223: confirmation-email status + resend (honest about SMTP cap) */}
+            {pendingConfirmEmail && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center"
+              >
+                {resendState === 'sent' ? (
+                  <p className="text-sm text-teal-700">
+                    تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
+                  </p>
+                ) : (
+                  <p className="text-sm text-amber-700">
+                    لم يتم إرسال بريد التأكيد بعد (تم تجاوز الحد المؤقت للإرسال).
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResendConfirmation}
+                  disabled={resendState === 'sending'}
+                  className="mt-2 border-sky-300 text-sky-700 hover:bg-sky-100"
+                >
+                  {resendState === 'sending' ? (
+                    <>
+                      <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                      جارٍ الإرسال...
+                    </>
+                  ) : (
+                    'إعادة إرسال بريد التأكيد'
+                  )}
+                </Button>
+              </motion.div>
+            )}
 
             {/* Login Link - uses onSwitchToLogin prop */}
             {onSwitchToLogin && (
