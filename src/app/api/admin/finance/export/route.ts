@@ -99,7 +99,11 @@ export async function GET(request: NextRequest) {
     wb.creator = 'AttenDo';
     const st = ov.statement as Record<string, number>;
 
-    // ── Sheet: سجل العمليات (built first so refund rows can link to it) ──
+    // Sheets are CREATED in the dashboard tab order (creation order = tab
+    // order in the file); filling happens in dependency order below.
+    const s1 = wb.addWorksheet(SHEET_OVERVIEW, { views: [{ rightToLeft: true }] });
+
+    // ── Sheet: سجل العمليات (filled first so refund rows can link to it) ──
     const sLog = wb.addWorksheet(SHEET_LOG);
     header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }]);
     // order id (and op id) → worksheet row, so other sheets can deep-link to it.
@@ -172,7 +176,6 @@ export async function GET(request: NextRequest) {
     }
 
     // ── Sheet: نظرة عامة (statement + summary, linked to the detail sheets) ──
-    const s1 = wb.addWorksheet(SHEET_OVERVIEW, { views: [{ rightToLeft: true }] });
     s1.columns = [{ width: 36 }, { width: 20 }, { width: 16 }, { width: 16 }, { width: 12 }];
     sectionTitle(s1, `قائمة الدخل — الفترة ${from} → ${to}`);
     const stmtRows: Array<[string, number | string, string?]> = [
@@ -223,12 +226,6 @@ export async function GET(request: NextRequest) {
     sectionTitle(s1, 'الاتجاه الزمني');
     const trHead = s1.addRow(['الفترة', 'المحصّل', 'المعلمون', 'المنصة', 'الرسوم', 'المصروفات', 'صافي الربح']); trHead.font = { bold: true };
     for (const r of ov.trend) s1.addRow([r.key, r.gross, r.teachers, r.platform, r.fees, r.expenses, r.netProfit]);
-
-    // Put the sheets in the dashboard tab order: overview first.
-    s1.orderNo = 0;
-    sLog.orderNo = 1;
-    sExp.orderNo = 2;
-    sRef.orderNo = 3;
 
     const buf = await wb.xlsx.writeBuffer();
     return new NextResponse(buf as ArrayBuffer, {
