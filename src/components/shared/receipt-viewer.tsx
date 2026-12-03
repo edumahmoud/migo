@@ -37,7 +37,10 @@ export function useReceiptViewer() {
     host.innerHTML = '';
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)), disableFontFace: true, useSystemFonts: false }).promise;
+    // disableFontFace: FontFace API is unreliable in the Android WebView.
+    // standardFontDataUrl: real metrics for non-embedded standard fonts (the Helvetica
+    // wordmark), otherwise pdf.js substitutes garbage advances ("A ttenD o" stretched).
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: '/standard_fonts/' }).promise;
     const width = Math.max(host.clientWidth, 280);
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i);

@@ -329,7 +329,11 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
       // unreadable logo: text-only header
     }
   }
-  page.drawText('AttenDo', { x: brandX, y: topY - 20, size: 17, font: helvBold, color: INK });
+  // Wordmark uses the embedded Noto font (not standard Helvetica): the APK receipt viewer
+  // renders with pdf.js disableFontFace, which cannot fall back to system fonts — non-embedded
+  // standard fonts render with broken metrics there (stretched "A ttenD o").
+  const wordmarkFont = await getArabic(true);
+  page.drawText('AttenDo', { x: brandX, y: topY - 20, size: 17, font: wordmarkFont, color: INK });
   y = topY - (data.logo && brandX > M ? 30 : 24);
   rule(1.2);
   gap(3);
@@ -339,7 +343,8 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   gap(4);
 
   // ── Metadata (stacked) ──
-  await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB'));
+  // Pin Cairo time: the server runs in UTC, but every user-facing surface shows Africa/Cairo.
+  await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' }));
   await field(T.txId, data.transactionCode);
   if (data.status) await field(T.status, T[data.status] ?? data.status);
 
