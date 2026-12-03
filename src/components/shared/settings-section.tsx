@@ -235,10 +235,13 @@ export default function SettingsSection({
     setIsVerifyingPhone(true);
     try {
       const headers = await getCachedAuthHeaders();
-      const res = await fetch('/api/auth/update-phone', {
+      // v227: the code is verified by the server, which binds the phone from
+      // the verified session. (update-phone used to take the code but ignored
+      // it and wrote the number unverified — that endpoint is closed.)
+      const res = await fetch('/api/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify({ phone: phone.trim(), code: phoneOtp.trim(), mode: 'phone_change' }),
+        body: JSON.stringify({ code: phoneOtp.trim() }),
       });
       const json = await res.json();
       if (json.success) {

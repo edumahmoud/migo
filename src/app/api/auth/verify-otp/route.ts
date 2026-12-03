@@ -1,4 +1,5 @@
 import { isPhoneBlocked, BLOCKED_PHONE_MESSAGE } from '@/lib/blocked-phone';
+import { normalizePhoneToE164 } from '@/lib/phone-utils';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { scryptSync, timingSafeEqual } from 'crypto';
@@ -77,10 +78,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: BLOCKED_PHONE_MESSAGE }, { status: 403 });
   }
 
-  // 2. Resilient OTP gate
+  // 2. Resilient OTP gate. v227: an active user changing their phone from
+  // settings also lands here — they pass when a live otp_sent session exists
+  // (checked below), because initiating a session IS the intent to verify.
   const needsOtp =
     p.account_status === 'pending_verification' ||
-    (p.account_status === 'pending' && !!p.phone && p.phone_verified === false);
+    (p.account_status === 'pending' && !p.phone_verified) ||
+    p.account_status === 'active';
 
   if (!needsOtp) {
     return NextResponse.json({ success: false, error: 'حسابك لا يحتاج إلى التحقق من الهاتف' }, { status: 400 });
@@ -89,7 +93,7 @@ export async function POST(request: NextRequest) {
   // 3. Find the latest otp_sent session for this user
   const { data: session } = await supabaseServer
     .from('otp_codes')
-    .select('id, code_hash, code_salt, expires_at, attempts, max_attempts, status')
+    .select('id, code_hash, code_salt, expires_at, attempts, max_attempts, status, phone')
     .eq('user_id', p.id)
     .eq('status', 'otp_sent')
     .order('created_at', { ascending: false })
@@ -111,6 +115,7 @@ export async function POST(request: NextRequest) {
     attempts: number;
     max_attempts: number;
     status: string;
+    phone: string | null;
   };
 
   // 4. Check expiry
@@ -180,13 +185,43 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 9. Mark phone as verified + transition account_status → 'pending'
-  //    (so the activation page can take over)
+  // 9. v227: the phone is bound to the account ONLY here, after the code is
+  //    proven — from the verified session row, never from the request body.
+  const sessionPhone = s.phone ? normalizePhoneToE164(s.phone) || s.phone : null;
+  if (!sessionPhone) {
+    return NextResponse.json(
+      { success: false, error: 'جلسة التحقق لا تحمل رقماً. ابدأ التحقق من جديد.' },
+      { status: 400 }
+    );
+  }
+
+  // Re-check uniqueness at bind time: another account may have verified the
+  // same number while this session was open.
+  const { data: phoneHolders } = await supabaseServer
+    .from('users')
+    .select('id, phone')
+    .not('phone', 'is', null)
+    .neq('id', p.id);
+  const clash = (phoneHolders || []).some(
+    (u: { id: string; phone: string | null }) =>
+      u.phone && (normalizePhoneToE164(u.phone) || u.phone) === sessionPhone
+  );
+  if (clash) {
+    return NextResponse.json(
+      { success: false, error: 'هذا الرقم أصبح مرتبطاً بحساب آخر. استخدم رقماً آخر وتحقق منه.' },
+      { status: 409 }
+    );
+  }
+
+  const wasPending =
+    p.account_status === 'pending_verification' || p.account_status === 'pending';
   await supabaseServer
     .from('users')
     .update({
+      phone: sessionPhone,
       phone_verified: true,
-      account_status: 'pending',
+      phone_confirmed_at: new Date().toISOString(),
+      ...(wasPending ? { account_status: 'pending' } : {}),
       updated_at: new Date().toISOString(),
     })
     .eq('id', p.id);

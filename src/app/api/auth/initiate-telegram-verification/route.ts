@@ -117,8 +117,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 3. Resolve phone (body > DB). If body phone provided, normalize + persist.
+  // 3. Resolve phone (body > signup metadata > profile). v227: the number is
+  // NEVER written to public.users here — it lives only in this verification
+  // session (otp_codes.phone) and is bound to the account by verify-otp
+  // after the code is proven.
   let phoneToUse = p.phone;
+  if (!phoneToUse) {
+    // Self-registered accounts keep their signup phone in auth metadata
+    // until it is verified (v227: the profile row stays phoneless until then).
+    try {
+      const { data: authUserData } = await supabaseServer.auth.admin.getUserById(p.id);
+      const metaPhone = (authUserData?.user?.user_metadata as Record<string, unknown> | undefined)?.phone;
+      if (typeof metaPhone === 'string' && metaPhone.trim()) {
+        phoneToUse = normalizePhoneToE164(metaPhone) || metaPhone.trim();
+      }
+    } catch (e) {
+      console.warn('[initiate-telegram-verification] metadata phone read failed:', e instanceof Error ? e.message : e);
+    }
+  }
   if (bodyPhone) {
     const normalized = normalizePhoneToE164(bodyPhone);
     if (normalized) {
@@ -126,10 +142,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: BLOCKED_PHONE_MESSAGE }, { status: 403 });
       }
       phoneToUse = normalized;
-      await supabaseServer
-        .from('users')
-        .update({ phone: normalized, updated_at: new Date().toISOString() })
-        .eq('id', p.id);
     } else {
       return NextResponse.json(
         { success: false, error: 'صيغة رقم الهاتف غير صالحة. مثال: +201555614624 أو 01555614624' },

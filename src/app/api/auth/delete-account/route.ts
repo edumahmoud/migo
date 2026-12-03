@@ -59,6 +59,9 @@ export async function POST(request: NextRequest) {
     // Personal rows that carry no accounting value are removed in both cases.
     await supabaseServer.from('notifications').delete().eq('user_id', userId);
     await supabaseServer.from('push_subscriptions').delete().eq('user_id', userId);
+    // v227: verification sessions hold the phone number too — drop them so a
+    // deleted account never keeps its number reserved anywhere.
+    await supabaseServer.from('otp_codes').delete().eq('user_id', userId);
 
     if (hasFinancialRecords) {
       const { error: anonError } = await supabaseServer
