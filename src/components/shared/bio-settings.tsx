@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { bioDisable, bioEnable, bioHasLogin, bioSupported } from '@/lib/native-bio';
+import { bioDisable, bioEnable, bioHasLogin, bioInApp, bioSupported } from '@/lib/native-bio';
 import { FaceCapture } from '@/components/shared/face-capture';
 import { faceDeleteAll, faceEnroll, faceStatus, faceVerifyForExam } from '@/lib/face-client';
 
@@ -142,6 +142,7 @@ function FaceGateDialog() {
 /** Settings: fingerprint login (app only), face data (enroll / delete), and delete all biometric data. */
 export function BioSettingsSection() {
   const [supported, setSupported] = useState(false);
+  const [inApp, setInApp] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [faceOn, setFaceOn] = useState(false);
@@ -149,6 +150,7 @@ export function BioSettingsSection() {
   const [consent, setConsent] = useState(false);
 
   useEffect(() => {
+    setInApp(bioInApp());
     setSupported(bioSupported());
     setEnabled(bioHasLogin());
     void faceStatus().then(setFaceOn).catch(() => {});
@@ -183,17 +185,30 @@ export function BioSettingsSection() {
 
   return (
     <div className="space-y-4">
-      {supported && (
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
-            <p className="text-xs text-muted-foreground">{enabled ? tr('مفعّلة على هذا الموبايل', 'Enabled on this phone') : tr('غير مفعّلة', 'Not enabled')}</p>
-          </div>
-          <Button type="button" variant={enabled ? 'outline' : 'default'} size="sm" onClick={toggle} disabled={busy}>
-            {enabled ? tr('إيقاف', 'Turn off') : tr('تفعيل', 'Enable')}
-          </Button>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
+          <p className="text-xs text-muted-foreground">
+            {enabled
+              ? tr('مفعّلة على هذا الموبايل', 'Enabled on this phone')
+              : !inApp
+                ? tr('متاحة جوه تطبيق الأندرويد فقط', 'Available inside the Android app only')
+                : !supported
+                  ? tr('جهازك مش بيدعم البصمة أو مش مسجّلة في إعدادات الموبايل', 'No usable fingerprint is enrolled in your phone settings')
+                  : tr('غير مفعّلة', 'Not enabled')}
+          </p>
         </div>
-      )}
+        <Button
+          type="button"
+          variant={enabled ? 'outline' : 'default'}
+          size="sm"
+          onClick={toggle}
+          disabled={busy || !supported}
+          title={!inApp ? tr('افتح التطبيق لتفعيل البصمة', 'Open the app to enable fingerprint login') : undefined}
+        >
+          {enabled ? tr('إيقاف', 'Turn off') : tr('تفعيل', 'Enable')}
+        </Button>
+      </div>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
