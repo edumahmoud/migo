@@ -150,10 +150,22 @@ export function BioSettingsSection() {
   const [consent, setConsent] = useState(false);
 
   useEffect(() => {
-    setInApp(bioInApp());
-    setSupported(bioSupported());
-    setEnabled(bioHasLogin());
+    const refresh = () => {
+      setInApp(bioInApp());
+      setSupported(bioSupported());
+      setEnabled(bioHasLogin());
+    };
+    refresh();
     void faceStatus().then(setFaceOn).catch(() => {});
+    // The bridge answers differently once the app shell is ready, so re-read the
+    // real state when the user comes back to the page instead of trusting mount.
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
   }, []);
 
   const toggle = async () => {

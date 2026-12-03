@@ -78,7 +78,9 @@ export async function bioEnable(): Promise<{ ok: boolean; error?: string }> {
   const r = await call((b, id) => b.enable(j.secret, id));
   if (!r.ok) {
     await fetch('/api/auth/bio/revoke', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
-    return { ok: false, error: r.error === 'cancel' ? undefined : tr('تعذر تفعيل البصمة', 'Could not enable fingerprint') };
+    if (r.error === 'cancel') return { ok: false, error: tr('تم إلغاء الطلب. يمكنك المحاولة في أي وقت.', 'Cancelled. You can try again any time.') };
+    if (r.error === 'invalidated') return { ok: false, error: tr('تغيّرت بصمات هذا الهاتف. أعد المحاولة.', 'This phone\'s fingerprints changed. Please try again.') };
+    return { ok: false, error: tr('تعذر إتمام التحقق بالبصمة. حاول مرة أخرى.', 'The fingerprint check did not complete. Please try again.') };
   }
   return { ok: true };
 }
