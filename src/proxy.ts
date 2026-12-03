@@ -69,7 +69,17 @@ export async function proxy(request: NextRequest) {
   });
 
   // ── Protected API route checks ──
-  const isProtectedApi = protectedApiRoutes.some(route => pathname.startsWith(route));
+  // Institution branding (the logo in the header, landing and login pages) is
+  // shown to signed-out visitors, so it must reach the serve route without a
+  // session. The route itself only signs user-files/institution/* this way.
+  const brandingPath = request.nextUrl.searchParams.get('path') ?? '';
+  const brandingLegacy = request.nextUrl.searchParams.get('u') ?? '';
+  const isPublicBranding =
+    pathname === '/api/files/serve' &&
+    ((request.nextUrl.searchParams.get('bucket') === 'user-files' && brandingPath.startsWith('institution/')) ||
+      brandingLegacy.includes('/object/public/user-files/institution/'));
+
+  const isProtectedApi = !isPublicBranding && protectedApiRoutes.some(route => pathname.startsWith(route));
 
   if (!isProtectedApi) {
     // Pages and ordinary API routes: only keep the auth cookies fresh. getSession()
