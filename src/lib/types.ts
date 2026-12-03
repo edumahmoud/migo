@@ -140,6 +140,7 @@ export interface Subject {
   sub_level?: string;  // المستوى الدراسي (المستوى الأول، المستوى الثاني)
   category_id?: string | null;
   thumbnail_url?: string | null;
+  term_label?: string | null;  // v217: teacher's own word for the course (مقرر/مادة/كورس...); null = platform default
   is_paused?: boolean;
   price?: number;       // v69: course price in EGP (server-side source of truth)
   currency?: string;    // v69: ISO 4217 currency code (default 'EGP')
