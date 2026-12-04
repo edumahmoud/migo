@@ -14,6 +14,8 @@ export interface PurchaseReceiptInput {
   orderCode: string | null;
   paidAt: string;
   baseUrl: string;
+  /** Absolute https URL of the institution logo; falls back to the platform icon. */
+  logoUrl?: string | null;
 }
 
 export interface RefundReceiptInput {
@@ -29,6 +31,7 @@ export interface RefundReceiptInput {
   paidAt: string | null;
   refundedAt: string;
   baseUrl: string;
+  logoUrl?: string | null;
 }
 
 export function esc(s: string): string {
@@ -45,7 +48,8 @@ export function formatDateTime(iso: string): string {
   });
 }
 
-function shell(title: string, intro: string, rows: Array<[string, string]>, notes: string[], baseUrl: string): string {
+function shell(title: string, intro: string, rows: Array<[string, string]>, notes: string[], baseUrl: string, logoUrl?: string | null): string {
+  const logoSrc = logoUrl || `${baseUrl}/icon-192x192.png`;
   const rowsHtml = rows
     .map(([k, v]) => `<tr><td style="padding:10px 0;color:#64748b;font-size:14px;border-bottom:1px solid #e2e8f0;">${esc(k)}</td><td style="padding:10px 0;color:#0f172a;font-size:14px;font-weight:600;text-align:left;border-bottom:1px solid #e2e8f0;" dir="auto">${esc(v)}</td></tr>`)
     .join('');
@@ -53,7 +57,7 @@ function shell(title: string, intro: string, rows: Array<[string, string]>, note
   return `<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:0;background:#f0f9ff;font-family:Tahoma,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f9ff;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #bae6fd;">
-<tr><td style="background:#0369a1;background:linear-gradient(135deg,#0369a1,#0d9488);padding:16px 24px;color:#ffffff;font-size:20px;font-weight:700;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(baseUrl)}/icon-192x192.png" width="48" height="48" alt="AttenDo" style="display:block;border:0;outline:none;width:48px;height:48px;border-radius:8px;" /></td><td style="padding:0 12px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr></table></td></tr>
+<tr><td style="background:#0369a1;background:linear-gradient(135deg,#0369a1,#0d9488);padding:16px 24px;color:#ffffff;font-size:20px;font-weight:700;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(logoSrc)}" width="48" height="48" alt="AttenDo" style="display:block;border:0;outline:none;width:48px;height:48px;border-radius:8px;" /></td><td style="padding:0 12px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr></table></td></tr>
 <tr><td style="padding:24px;">
 <h1 style="margin:0 0 8px;font-size:18px;color:#0c4a6e;">${esc(title)}</h1>
 <p style="margin:0 0 18px;color:#334155;font-size:14px;line-height:1.9;">${esc(intro)}</p>
@@ -73,20 +77,25 @@ export function buildPurchaseReceipt(i: PurchaseReceiptInput): MailContent {
   const title = 'إيصال اشتراك';
   const intro = `مرحبًا ${i.studentName}، تم استلام دفعتك وتفعيل اشتراكك بنجاح.`;
   const rows: Array<[string, string]> = [];
-  i.courses.forEach((c, idx) => rows.push([i.courses.length > 1 ? `المقرر ${idx + 1}` : 'المقرر', c.code ? `${c.name} (${c.code})` : c.name]));
+  i.courses.forEach((c, idx) => {
+    const n = i.courses.length > 1 ? ` ${idx + 1}` : '';
+    rows.push([`المقرر${n}`, c.name]);
+    if (c.code) rows.push([`رمز المقرر${n}`, c.code]);
+  });
   rows.push(['المبلغ المدفوع', formatMoney(i.total, i.currency)]);
   if (i.transactionId) rows.push(['رقم العملية', i.transactionId]);
   if (i.orderCode) rows.push(['رقم الطلب', i.orderCode]);
   rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
   const notes = [REFUND_WINDOW_TEXT + '.', 'احتفظ بهذه الرسالة كإثبات للدفع.'];
-  return { subject: 'إيصال اشتراكك في AttenDo', html: shell(title, intro, rows, notes, i.baseUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
+  return { subject: 'إيصال اشتراكك في AttenDo', html: shell(title, intro, rows, notes, i.baseUrl, i.logoUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
 }
 
 export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
   const title = 'إيصال استرداد';
   const intro = `مرحبًا ${i.studentName}، تم استرداد قيمة اشتراكك في المقرر «${i.courseName}».`;
   const rows: Array<[string, string]> = [
-    ['المقرر', i.courseCode ? `${i.courseName} (${i.courseCode})` : i.courseName],
+    ['المقرر', i.courseName],
+    ...(i.courseCode ? [['رمز المقرر', i.courseCode] as [string, string]] : []),
     ['المبلغ المسترد', formatMoney(i.amount, i.currency)],
   ];
   if (i.transactionId) rows.push(['رقم العملية الأصلية', i.transactionId]);
@@ -100,5 +109,5 @@ export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
     'تم إغلاق المقرر لديك بعد الاسترداد.',
     REFUND_WINDOW_TEXT + '.',
   ];
-  return { subject: 'إيصال استرداد من AttenDo', html: shell(title, intro, rows, notes, i.baseUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
+  return { subject: 'إيصال استرداد من AttenDo', html: shell(title, intro, rows, notes, i.baseUrl, i.logoUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
 }

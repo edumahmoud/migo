@@ -50,8 +50,12 @@ describe('receipt emails', () => {
       studentName: 'a', courses: [{ name: 'ICT', amount: 400, code: 'RWDQ4F' }], total: 400, currency: 'EGP',
       transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
     });
-    expect(m.html).toContain('ICT (RWDQ4F)');
-    expect(m.text).toContain('ICT (RWDQ4F)');
-    expect(m.text).not.toContain('(400.00 EGP)');
+    expect(m.text).toContain('المقرر: ICT\nرمز المقرر: RWDQ4F');
+    expect(m.text).not.toContain('(RWDQ4F)');
+    const lg = buildPurchaseReceipt({
+      studentName: 'a', courses: [{ name: 'ICT', amount: 400 }], total: 400, currency: 'EGP',
+      transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base, logoUrl: 'https://x.test/l.png',
+    });
+    expect(lg.html).toContain('src="https://x.test/l.png"');
   });
 });
