@@ -38,7 +38,7 @@
       '</div>';
   }
 
-  function build(host) {
+  function build(host, options) {
     host.innerHTML = '';
     host.style.direction = 'rtl';
     host.innerHTML =
@@ -50,7 +50,14 @@
       '<div style="flex:1">' + field('CVV', '•••', true) + '</div>' +
       '</div>' +
       field('اسم حامل البطاقة', 'الاسم كما هو على البطاقة', false) +
-      '<button id="mock-pay" type="button" style="margin-top:14px;width:100%;height:' + (LOGIN ? '44px' : '46px') + ';border:0;border-radius:' + radius + ';background:' + t.cta + ';color:' + t.ctaText + (LOGIN ? ';box-shadow:0 10px 20px -8px rgba(2,132,199,.55)' : '') + ';font:600 ' + (LOGIN ? '15px' : '14px') + ' system-ui;cursor:pointer">ادفع الآن</button>' +
+      (options && options.showSaveCard
+        ? '<label style="display:flex;align-items:center;gap:7px;margin-top:12px;font:500 12px system-ui;color:' + t.label + ';direction:rtl;cursor:pointer">' +
+          '<span style="display:flex;height:16px;width:16px;align-items:center;justify-content:center;border-radius:4px;background:#0d9488;color:#fff;font:700 11px system-ui">✓</span>' +
+          'حفظ البطاقة للمرة القادمة</label>'
+        : '') +
+      (options && options.disablePay
+        ? ''
+        : '<button id="mock-pay" type="button" style="margin-top:14px;width:100%;height:' + (LOGIN ? '44px' : '46px') + ';border:0;border-radius:' + radius + ';background:' + t.cta + ';color:' + t.ctaText + (LOGIN ? ';box-shadow:0 10px 20px -8px rgba(2,132,199,.55)' : '') + ';font:600 ' + (LOGIN ? '15px' : '14px') + ' system-ui;cursor:pointer">ادفع الآن</button>') +
       '</div>';
     return host.querySelector('#mock-pay');
   }
@@ -58,10 +65,15 @@
   function definePixel() {
     window.Pixel = function Pixel(options) {
       var host = document.getElementById(options.elementId);
+      var self = this;
+      // Mirrors Pixel's outside-pay path: our own CTA triggers the payment.
+      self.pay = function () {
+        if (options.afterPaymentComplete) options.afterPaymentComplete({ mock: true });
+      };
       if (!host) return;
       var delay = Number(window.__MOCK_PIXEL_DELAY__ || 0);
       var start = function () {
-        var btn = build(host);
+        var btn = build(host, options);
         if (btn && options.afterPaymentComplete) {
           btn.addEventListener('click', function () { options.afterPaymentComplete({ mock: true }); });
         }

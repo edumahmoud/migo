@@ -5956,7 +5956,15 @@
       "confirming": "Waiting for the bank to confirm… activation happens on its own once it does.",
       "paid": "Paid. Activating your subscription…",
       "close": "Close",
-      "securityNote": "Card details are entered at Paymob directly and never reach us. Payment is secured with 3D Secure."
+      "securityNote": "Card details are entered at Paymob directly and never reach us. Payment is secured with 3D Secure.",
+      "orderSummary": "Order summary",
+      "method": "Payment method",
+      "cardMethod": "Bank card",
+      "total": "Total",
+      "confirmPay": "Confirm payment",
+      "illustrative": "Illustration",
+      "cardHint": "The card above is an illustration only — it does not mirror what you type.",
+      "payOutsideUnavailable": "Use the pay button in the form."
     },
     "paidSuccessActivating": "Payment successful! Activating the subscription...",
     "waitingFawry": "Waiting for payment via Fawry",
