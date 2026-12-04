@@ -712,6 +712,33 @@ function HomeContent() {
     ];
   }, [agentAllowedSections, t]);
 
+  // ─── Back from the payment browser (Android app) ───
+  // The app keeps its WebView on our own site during payment and fires this event
+  // when the student returns from the browser. Re-check the pending orders so the
+  // screen shows the truth instead of whatever it showed before the payment.
+  useEffect(() => {
+    const onPaymentReturn = () => {
+      if (user?.role !== 'student') return;
+      void (async () => {
+        try {
+          const { getCachedAuthHeaders } = await import('@/lib/client-auth');
+          const res = await fetch('/api/student/orders/verify-after-redirect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+            body: JSON.stringify({}),
+          });
+          const json = await res.json().catch(() => null);
+          const activated = Array.isArray(json?.activated_orders) ? json.activated_orders.length : 0;
+          if (json?.success && activated > 0) window.location.reload();
+        } catch {
+          // silent: reopening the page still shows the current state
+        }
+      })();
+    };
+    window.addEventListener('attendo-payment-return', onPaymentReturn);
+    return () => window.removeEventListener('attendo-payment-return', onPaymentReturn);
+  }, [user?.role]);
+
   // ─── Payment callback (UX only) ───
   // When the student returns from Paymob's hosted checkout, the backend
   // constructs the URL with `?payment_callback=success` (or `=cancelled`)

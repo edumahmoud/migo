@@ -273,9 +273,22 @@ export function redirectToCheckout(checkoutUrl: string): boolean {
   if (typeof window === 'undefined' || !window.location) {
     return false;
   }
+  // Inside the Android app the checkout goes to the system browser through the
+  // native bridge, so the WebView stays on our own site for the whole payment.
+  // Navigating the WebView itself to Paymob used to strand the app on Paymob's
+  // page as soon as the bank's 3-D Secure step handed over to the browser.
+  // The app fires `attendo-payment-return` when the student comes back.
+  const nat = (window as unknown as { AttendoNative?: { openCheckout?: (url: string) => boolean } }).AttendoNative;
+  if (nat && typeof nat.openCheckout === 'function') {
+    try {
+      if (nat.openCheckout(checkoutUrl)) return true;
+    } catch {
+      // fall through to the plain navigation below
+    }
+  }
   // window.location.href triggers a full browser navigation, leaving the
   // app entirely. This is the correct mechanism for external hosted
-  // checkout (Paymob).
+  // checkout (Paymob) on the web.
   window.location.href = checkoutUrl;
   return true;
 }
