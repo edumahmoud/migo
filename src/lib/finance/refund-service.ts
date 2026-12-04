@@ -182,17 +182,36 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // 4. Tell the teacher (best effort).
   const { data: subj } = await supabaseServer.from('subjects').select('name').eq('id', ledger.subject_id).maybeSingle();
   const subjectName = (subj as { name?: string } | null)?.name ?? '';
+  const { data: stuRow } = await supabaseServer.from('users').select('name').eq('id', ledger.student_id).maybeSingle();
+  const studentName = (stuRow as { name?: string } | null)?.name?.trim() || 'طالب';
+  const cairo = (d: Date | string) => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' }).format(new Date(d));
+  const { data: paidRow } = await supabaseServer.from('financial_ledger').select('created_at').eq('id', ledger.id).maybeSingle();
+  const paidAt = (paidRow as { created_at?: string } | null)?.created_at;
+  const cur = ledger.currency;
   const teacherLine = teacherWasSettled
-    ? `ستُخصم حصتك (${teacherPart.toFixed(2)} ${ledger.currency}) من تسويتك القادمة.`
-    : `لم تكن حصتك (${teacherPart.toFixed(2)} ${ledger.currency}) قد سُوّيت، فأُزيلت من مستحقاتك.`;
+    ? `كانت حصتك قد سُوّيت لك من قبل، لذلك سيُخصم مبلغها (${teacherPart.toFixed(2)} ${cur}) تلقائيًا من تسويتك القادمة.`
+    : `لم تكن حصتك قد سُوّيت لك بعد، لذلك أُزيلت (${teacherPart.toFixed(2)} ${cur}) من مستحقاتك المعلّقة ولن تُدفع لك.`;
+  const teacherMsg = [
+    `الطالب: ${studentName}`,
+    `المقرر: «${subjectName}»`,
+    `رقم عملية البوابة: ${txRef || 'لا يوجد (دفع نقدي أو تفعيل يدوي)'}`,
+    ...(paidAt ? [`تاريخ الدفع: ${cairo(paidAt)}`] : []),
+    `تاريخ الاسترداد: ${cairo(new Date())}`,
+    `المبلغ الذي دفعه الطالب: ${gross.toFixed(2)} ${cur}`,
+    `المبلغ المسترد للطالب: ${amount.toFixed(2)} ${cur}${fullyRefunded ? '' : ' (استرداد جزئي)'}`,
+    `حصتك من هذه العملية: ${teacherPart.toFixed(2)} ${cur}`,
+    '',
+    `ما حدث لحصتك: ${teacherLine}`,
+    'المطلوب منك: لا شيء. وللاستفسار تواصل مع إدارة المنصة.',
+  ].join('\n');
   // Awaited on purpose: a promise left running after the response is cut off on serverless,
   // which is why these notices used to go missing.
   try {
     await notifyUser(
       ledger.teacher_id,
       'payout',
-      'تم استرداد عملية دفع',
-      `تم استرداد ${amount.toFixed(2)} ${ledger.currency}${fullyRefunded ? '' : ' (استرداد جزئي)'} للطالب عن «${subjectName}». ${teacherLine}`,
+      'تم استرداد اشتراك أحد طلابك',
+      teacherMsg,
       'financialManagement:history',
     );
   } catch (e) { console.warn('[refund] teacher notify failed (non-fatal):', e instanceof Error ? e.message : e); }
