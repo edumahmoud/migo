@@ -14,10 +14,21 @@ function RichText({ text }: { text: string }) {
             {part.slice(2, -2)}
           </strong>
         ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
+          <React.Fragment key={i}>{withEmails(part)}</React.Fragment>
         ),
       )}
     </>
+  );
+}
+
+/** Email addresses are kept whole (left-to-right, never broken mid-address); the line may wrap before them. */
+function withEmails(text: string) {
+  return text.split(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g).map((seg, i) =>
+    i % 2 === 1 ? (
+      <bdi key={i} dir="ltr" className="inline-block whitespace-nowrap">{seg}</bdi>
+    ) : (
+      <React.Fragment key={i}>{seg}</React.Fragment>
+    ),
   );
 }
 
