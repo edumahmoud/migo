@@ -20,6 +20,7 @@
 // =====================================================
 
 import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
+import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -661,6 +662,14 @@ export default function TeacherFinancialSection() {
           <p className="text-[11px] leading-relaxed text-muted-foreground">{t('financial.monthly.note')}</p>
         </CardContent>
       </Card>
+
+      {/* v233: monthly statement — the same month row by row (sales, refunds,
+          payouts, running balance) with a CSV export. Display only. */}
+      <TeacherStatementCard
+        month={month}
+        monthOptions={monthOptions}
+        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+      />
 
       {/* v113: Commission rate card — shows the teacher's CURRENT
           commission rate (per-teacher override OR global fallback).
