@@ -31,11 +31,19 @@ import {
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 
-const PIXEL_SCRIPT = 'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/main.js';
-const PIXEL_STYLES = [
-  'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/styles.css',
-  'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/main.css',
-];
+// Paymob's sample loads `@latest` from jsDelivr. The env override exists so the
+// dev preview (/dev/in-app-preview) can point at a local mock instead; in
+// production it is unset and the real SDK is used.
+const PIXEL_SCRIPT =
+  (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() ||
+  'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/main.js';
+const USING_MOCK_PIXEL = Boolean((process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim());
+const PIXEL_STYLES = USING_MOCK_PIXEL
+  ? []
+  : [
+      'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/styles.css',
+      'https://cdn.jsdelivr.net/npm/paymob-pixel@latest/main.css',
+    ];
 
 /** AttenDo teal, matching the app's identity. */
 const BRAND = '#0d9488';
@@ -235,7 +243,7 @@ export default function InAppCheckoutSheet({
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
             <span className="text-xs text-muted-foreground">{t('paymentSummary.inApp.amount')}</span>
-            <span className="font-mono text-sm font-semibold">{amountLabel}</span>
+            <span dir="ltr" className="font-mono text-sm font-semibold">{amountLabel}</span>
           </div>
 
           {phase === 'failed' ? (
