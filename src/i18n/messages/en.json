@@ -7353,6 +7353,11 @@
     "tDeducted": "Fully deducted",
     "remaining": "Remaining",
     "note": "A refund is split between teacher and platform, each by their own share. The gateway fee is a platform cost.",
-    "failedLoad": "Could not load refunds"
+    "failedLoad": "Could not load refunds",
+    "groupCourses": "courses",
+    "details": "Details",
+    "groupTitle": "Refund details",
+    "groupClose": "Close",
+    "groupCoursesList": "Refunded courses"
   }
 }
