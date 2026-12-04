@@ -23,7 +23,7 @@ export async function GET() {
         sha256: String(j.sha256 || ''),
         notes: parseNotes(j.notes),
       },
-      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } },
     );
   } catch {
     return NextResponse.json({ error: 'unavailable' }, { status: 502 });
