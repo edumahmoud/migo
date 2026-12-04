@@ -393,10 +393,10 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
             playsInline
             preload="metadata"
             className="w-full max-h-[70vh] aspect-video"
-            poster={selectedVideo.thumbnail_url || undefined}
+            poster={fileServeUrl(selectedVideo.thumbnail_url) || undefined}
             onPlay={() => handleVideoPlay(selectedVideo.id)}
           >
-            <source src={selectedVideo.video_url} type={selectedVideo.video_type} />
+            <source src={fileServeUrl(selectedVideo.video_url)} type={selectedVideo.video_type} />
             {t('videos.videoNotSupported')}
           </video>
         </div>
