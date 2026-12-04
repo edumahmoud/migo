@@ -7,6 +7,7 @@ import '@/lib/payment/providers/paymob';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -83,8 +84,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   // Is there a real Paymob transaction to refund?
-  const txRef = ledger.provider_payment_id ?? '';
-  const hasGatewayTx = !!ledger.gateway_id && /^\d+$/.test(txRef);
+  // provider_payment_id may be "<txId>" or "<txId>:<orderUuid>"; Paymob needs the bare txId.
+  const txRef = paymobTransactionIdFromReference(ledger.provider_payment_id) ?? '';
+  const hasGatewayTx = !!ledger.gateway_id && txRef !== '';
   let gatewayAdapter: Awaited<ReturnType<typeof resolveGatewayById>> | null = null;
   if (hasGatewayTx && !manual) {
     try {
