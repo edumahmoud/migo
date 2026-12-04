@@ -3154,6 +3154,7 @@
       "clear": "Clear Filters"
     },
     "status": {
+      "partial": "Partially refunded",
       "paid": "Paid",
       "settled": "Settled",
       "refunded": "Refunded",
@@ -3902,6 +3903,7 @@
       "year": "This year"
     },
     "status": {
+      "partial": "Partially refunded",
       "paid": "Paid",
       "refunded": "Refunded",
       "reversed": "Reversed",
@@ -4293,6 +4295,7 @@
     "trackingLevelGood": "Good",
     "trackingLevelExcellent": "Excellent",
     "payment": {
+      "openApp": "Back to the app",
       "paymentSummary": "Payment Summary",
       "paymentSummaryDesc": "Review your order details before completing payment",
       "course": "Course",
@@ -5793,6 +5796,8 @@
     "paidBadge": "Paid",
     "paymentPendingTitle": "Waiting for payment approval",
     "paymentPendingDesc": "Subscription request sent. It will be activated after payment.",
+    "statusRefunded": "Refunded",
+    "closedCourses": "Closed courses",
     "statusPermanent": "Permanent",
     "statusFree": "Free",
     "statusExpired": "Expired",
