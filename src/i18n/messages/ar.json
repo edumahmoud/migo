@@ -10,6 +10,7 @@
     "edit": "تعديل",
     "save": "حفظ",
     "confirm": "تأكيد",
+    "typeToConfirm": "اكتب {word} للتأكيد",
     "close": "إغلاق",
     "back": "رجوع",
     "pressBackAgainToExit": "اضغط رجوع مرة أخرى للخروج",
