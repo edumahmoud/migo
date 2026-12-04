@@ -22,7 +22,7 @@ import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
  *    settled: recovered from the teacher's next payouts).
  *  - platform_part = the rest. The gateway fee stays a platform cost.
  */
-export interface RefundActor { id: string; role: 'admin' | 'superadmin' | 'teacher' }
+export interface RefundActor { id: string; role: 'admin' | 'superadmin' | 'teacher' | 'agent'; /** For role 'agent': the teacher the agent works under. Scope = that teacher's courses. */ scopeTeacherId?: string }
 export interface RefundOptions { actor: RefundActor; manual?: boolean; reason?: string; revokeAccess?: boolean }
 export interface RefundOutcome { status: number; body: Record<string, unknown> }
 
@@ -48,7 +48,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     return { status: 404, body: { success: false, error: 'السجل المالي غير موجود' } };
   }
   const ledger = ledgerData as LedgerRow;
-  if (opts.actor.role === 'teacher' && ledger.teacher_id !== opts.actor.id) {
+  if ((opts.actor.role === 'teacher' && ledger.teacher_id !== opts.actor.id) || (opts.actor.role === 'agent' && (!opts.actor.scopeTeacherId || ledger.teacher_id !== opts.actor.scopeTeacherId))) {
     return { status: 404, body: { success: false, error: 'السجل المالي غير موجود' } };
   }
 
@@ -202,7 +202,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       ledger.student_id,
       'enrollment',
       'تم استرداد مبلغ اشتراكك',
-      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' سيُعاد لك المبلغ خارج التطبيق.'}`,
+      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' يُعاد المبلغ إلى وسيلة الدفع نفسها التي استُخدمت في عملية الشراء.'}`,
     );
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
   // 4. Read Paymob's own record (Transaction Inquiry) instead of trusting the call reply or the

@@ -10,12 +10,13 @@ import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
  * for cash / manual payments). Prices come from the database.
  *  - admin / superadmin: every course of the purchase.
  *  - teacher: only their own courses (never other teachers' rows).
+ *  - registration agent: only the courses of the teacher the agent works under.
  */
 export async function GET(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
   const role = await getUserRole(auth.user.id);
-  if (role !== 'admin' && role !== 'superadmin' && role !== 'teacher') {
+  if (role !== 'admin' && role !== 'superadmin' && role !== 'teacher' && role !== 'registration_agent') {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
   }
   const sp = request.nextUrl.searchParams;
@@ -36,7 +37,12 @@ export async function GET(request: NextRequest) {
     platform_share: number; gateway_fee: number; created_at: string;
   };
   const all = (data ?? []) as L[];
-  const rows = role === 'teacher' ? all.filter((r) => r.teacher_id === auth.user.id) : all;
+  let scopeTeacher: string | null = role === 'teacher' ? auth.user.id : null;
+  if (role === 'registration_agent') {
+    const { data: ag } = await supabaseServer.from('registration_agents').select('teacher_id').eq('user_id', auth.user.id).eq('is_active', true).maybeSingle();
+    scopeTeacher = (ag as { teacher_id?: string } | null)?.teacher_id ?? '';
+  }
+  const rows = scopeTeacher !== null ? all.filter((r) => !!scopeTeacher && r.teacher_id === scopeTeacher) : all;
   if (rows.length === 0) return NextResponse.json({ success: false, error: 'العملية غير موجودة' }, { status: 404 });
 
   const subjectIds = [...new Set(rows.map((r) => r.subject_id))];

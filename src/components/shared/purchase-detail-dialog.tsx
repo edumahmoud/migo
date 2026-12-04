@@ -36,7 +36,7 @@ const when = (iso: string) => { try { return new Date(iso).toLocaleString('ar-EG
  * and a refund by course. Prices are read from the database; a course is refunded in full.
  */
 export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund, onChanged }: {
-  open: boolean; onClose: () => void; purchase: PurchaseRef | null; role: 'admin' | 'teacher';
+  open: boolean; onClose: () => void; purchase: PurchaseRef | null; role: 'admin' | 'teacher' | 'agent';
   canRefund: boolean; onChanged?: () => void;
 }) {
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -78,7 +78,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
     if (!detail || chosen.length === 0 || busy) return;
     setBusy(true);
     try {
-      const url = role === 'admin' ? '/api/admin/financial-ledger/refund-batch' : '/api/teacher/refunds';
+      const url = role === 'admin' ? '/api/admin/financial-ledger/refund-batch' : role === 'agent' ? '/api/agent/refunds' : '/api/teacher/refunds';
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },

@@ -25,6 +25,7 @@ export async function refundSelectedCourses(opts: BatchOptions): Promise<RefundO
   const { data: selData } = await supabaseServer.from('financial_ledger').select(cols).in('id', ids);
   let selected = (selData ?? []) as Row[];
   if (opts.actor.role === 'teacher') selected = selected.filter((r) => r.teacher_id === opts.actor.id);
+  if (opts.actor.role === 'agent') selected = selected.filter((r) => !!opts.actor.scopeTeacherId && r.teacher_id === opts.actor.scopeTeacherId);
   if (selected.length !== ids.length) return fail(404, 'بعض المقررات المختارة غير موجودة');
   if (selected.some((r) => r.status !== 'paid' && r.status !== 'settled')) {
     return fail(400, 'بعض المقررات المختارة غير قابلة للاسترداد (مستردة بالفعل أو غير مدفوعة)');
