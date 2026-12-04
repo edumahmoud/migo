@@ -67,6 +67,19 @@ mock.module('@/lib/payment/payout-methods-repository', () => ({
   })),
 }));
 
+// ─── Mock the debit layer (refund fees a teacher owes) ───
+// Default: no open debits, so these tests keep testing the eligible balance.
+const mockGetOpenDebitCents = mock(async (_teacherId: string, _currency?: string) => 0);
+mock.module('@/lib/finance/teacher-debits', () => ({
+  getOpenDebitCents: mockGetOpenDebitCents,
+  toCents: (n: number | string | null | undefined) => Math.round(Number(n ?? 0) * 100),
+  fromCents: (c: number) => Math.round(c) / 100,
+  feeBorneByTeacher: () => 0,
+  applyDebitsFifo: () => [],
+  recordRefundDebit: async () => ({ created: false }),
+  applyDebitsFromPayout: async () => ({ appliedCents: 0, cleared: 0 }),
+}));
+
 const { initiatePayout, processPayoutWebhook, executePayout } = await import('@/lib/payment/payout-domain/service');
 const { PayoutExecutionRejectedError } = await import('@/lib/payment/payout-domain/errors');
 
@@ -84,6 +97,8 @@ function resetMocks() {
   mockWriteAuditLog.mockReset();
   mockClaim.mockReset();
   mockClaim.mockImplementation(async () => true);
+  mockGetOpenDebitCents.mockReset();
+  mockGetOpenDebitCents.mockImplementation(async () => 0);
   // Re-default the no-op stubs (bun:test uses mockImplementation)
   mockCreatePayout.mockImplementation(async () => ({ id: 'payout-uuid-001' }));
   mockGetPayoutById.mockImplementation(async () => null);
@@ -145,6 +160,48 @@ describe('Fix #2 — initiatePayout enforces amount ≤ eligible balance', () =>
     });
     expect(result.payoutId).toBe('payout-uuid-001');
     expect(mockCreatePayout).toHaveBeenCalledTimes(1);
+  });
+
+  it('open refund-fee debits come off the top of the payable balance', async () => {
+    mockGetEligibleLedgerEntries.mockImplementation(async () => [eligibleEntry('l-1', 500)]);
+    mockGetOpenDebitCents.mockImplementation(async () => 20000); // 200.00 owed
+
+    // 500 eligible - 200 owed = 300 payable
+    await expect(initiatePayout({
+      teacherId: 'teacher-1',
+      payoutMethodId: 'method-1',
+      amount: 400,
+      currency: 'EGP',
+      idempotencyKey: 'idem-debit-1',
+      internalReference: 'PO-DEBIT-1',
+      initiatedBy: 'admin-1',
+    })).rejects.toThrow(PayoutExecutionRejectedError);
+
+    const ok = await initiatePayout({
+      teacherId: 'teacher-1',
+      payoutMethodId: 'method-1',
+      amount: 300,
+      currency: 'EGP',
+      idempotencyKey: 'idem-debit-2',
+      internalReference: 'PO-DEBIT-2',
+      initiatedBy: 'admin-1',
+    });
+    expect(ok.payoutId).toBe('payout-uuid-001');
+  });
+
+  it('a debt that swallows the whole balance blocks any payout', async () => {
+    mockGetEligibleLedgerEntries.mockImplementation(async () => [eligibleEntry('l-1', 10)]);
+    mockGetOpenDebitCents.mockImplementation(async () => 1400); // 14.00 owed
+
+    await expect(initiatePayout({
+      teacherId: 'teacher-1',
+      payoutMethodId: 'method-1',
+      amount: 10,
+      currency: 'EGP',
+      idempotencyKey: 'idem-debit-3',
+      internalReference: 'PO-DEBIT-3',
+      initiatedBy: 'admin-1',
+    })).rejects.toThrow(PayoutExecutionRejectedError);
   });
 
   it('amount exactly equals eligible balance → accepted', async () => {
