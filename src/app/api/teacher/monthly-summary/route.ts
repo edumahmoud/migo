@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       .limit(5000),
     supabaseServer
       .from('refunds')
-      .select('created_at, amount, teacher_part, status')
+      .select('created_at, completed_at, amount, teacher_part, status')
       .eq('teacher_id', teacherId)
       .gte('created_at', fromIso)
       .lte('created_at', toIso)

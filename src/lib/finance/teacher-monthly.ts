@@ -23,6 +23,9 @@ export interface MonthlyLedgerRow {
 
 export interface MonthlyRefundRow {
   created_at: string;
+  /** When the money actually moved. A refund started on the 31st and finished
+   *  on the 1st belongs to the month it finished in. */
+  completed_at?: string | null;
   amount: number | string | null;
   teacher_part: number | string | null;
   status: string;
@@ -99,7 +102,10 @@ export function reconcileMonth(input: {
   let pendingC = 0;
   let refundCount = 0;
   for (const row of input.refunds) {
-    if (cairoMonth(new Date(row.created_at)) !== month) continue;
+    // Completed refunds are dated by completion (when the money moved); a
+    // still-pending one has no completion date and is dated by creation.
+    const when = row.status === 'completed' ? (row.completed_at ?? row.created_at) : row.created_at;
+    if (cairoMonth(new Date(when)) !== month) continue;
     if (row.status === 'completed') {
       refundsC += toCents(row.teacher_part);
       refundsGrossC += toCents(row.amount);

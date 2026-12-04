@@ -95,6 +95,42 @@ describe('teacher-monthly', () => {
     expect(out.net).toBe(0.3);
   });
 
+  it('a refund started in December and completed in January lands in January', () => {
+    const out = reconcileMonth({
+      month: '2027-01',
+      ledger: [{ created_at: '2026-12-31T20:00:00Z', teacher_share: 304.4, gross_amount: 400, status: 'refunded' }],
+      refunds: [{
+        created_at: '2026-12-31T21:30:00Z',   // 23:30 Cairo, Dec 31
+        completed_at: '2027-01-01T00:20:00Z', // 02:20 Cairo, Jan 1
+        amount: 400, teacher_part: 318.4, status: 'completed',
+      }],
+    });
+    expect(out.refundCount).toBe(1);
+    expect(out.refunds).toBe(318.4);
+    expect(out.net).toBe(-318.4); // December's earnings are not restated by January's refund
+
+    const december = reconcileMonth({
+      month: '2026-12',
+      ledger: [{ created_at: '2026-12-31T20:00:00Z', teacher_share: 304.4, gross_amount: 400, status: 'refunded' }],
+      refunds: [{
+        created_at: '2026-12-31T21:30:00Z',
+        completed_at: '2027-01-01T00:20:00Z',
+        amount: 400, teacher_part: 318.4, status: 'completed',
+      }],
+    });
+    expect(december.refundCount).toBe(0);
+    expect(december.earned).toBe(304.4);
+  });
+
+  it('a completed refund without a completion date falls back to creation', () => {
+    const out = reconcileMonth({
+      month: '2026-12',
+      ledger: [],
+      refunds: [{ created_at: '2026-12-04T17:57:07Z', amount: 400, teacher_part: 318.4, status: 'completed' }],
+    });
+    expect(out.refunds).toBe(318.4);
+  });
+
   it('empty month is all zeros', () => {
     const out = reconcileMonth({ month: '2026-12', ledger: [], refunds: [] });
     expect(out).toEqual({
