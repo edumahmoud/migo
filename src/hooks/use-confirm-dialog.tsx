@@ -38,12 +38,20 @@ import {
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { isConfirmTextValid } from '@/lib/confirm-text';
 
 interface ConfirmOptions {
   title: string;
   description?: string;
   /** Optional key/value rows shown in a box under the description. */
   details?: Array<{ label: string; value: string; strong?: boolean }>;
+  /**
+   * When set, the dialog shows an input and the confirm button stays disabled
+   * until the user types this exact word. Use it for destructive actions.
+   */
+  requireText?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: 'default' | 'destructive';
@@ -56,9 +64,11 @@ export function useConfirmDialog() {
     title: '',
   });
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
+  const [typed, setTyped] = useState('');
 
   const confirm = useCallback((opts: ConfirmOptions): Promise<boolean> => {
     setOptions(opts);
+    setTyped('');
     setOpen(true);
     return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
@@ -102,13 +112,40 @@ export function useConfirmDialog() {
               ))}
             </div>
           )}
+          {options.requireText && (
+            <div className="mt-3 space-y-1.5">
+              <Label htmlFor="confirm-typed-text" className="text-xs text-muted-foreground">
+                {t('common.typeToConfirm', { word: options.requireText })}
+              </Label>
+              <Input
+                id="confirm-typed-text"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isConfirmTextValid(typed, options.requireText)) handleConfirm();
+                }}
+                placeholder={options.requireText}
+                dir="ltr"
+                autoFocus
+                autoComplete="off"
+                className="font-mono"
+              />
+            </div>
+          )}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={handleCancel}>
             {options.cancelLabel || t('common.back')}
           </AlertDialogCancel>
           <AlertDialogAction
-            onClick={handleConfirm}
+            onClick={(e) => {
+              if (!isConfirmTextValid(typed, options.requireText)) {
+                e.preventDefault();
+                return;
+              }
+              handleConfirm();
+            }}
+            disabled={!isConfirmTextValid(typed, options.requireText)}
             className={options.variant === 'destructive'
               ? 'bg-red-600 text-white hover:bg-red-700'
               : undefined

@@ -129,6 +129,7 @@ export default function AdminDataManagementSection() {
     const ok = await confirm({
       title: t('dataManagement.deleteConfirmTitle'),
       description: `${t('dataManagement.deleteConfirmDesc', { count: selectedCategories.size })} ${deleteSelf ? t('dataManagement.alsoDeleteAccount') : t('dataManagement.keepAccount')} ${t('dataManagement.noUndo')}`,
+      requireText: 'DELETE',
       confirmLabel: t('dataManagement.proceed'),
       cancelLabel: t('common.cancel'),
       variant: 'destructive',

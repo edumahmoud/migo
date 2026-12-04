@@ -10,6 +10,7 @@
     "edit": "Edit",
     "save": "Save",
     "confirm": "Confirm",
+    "typeToConfirm": "Type {word} to confirm",
     "close": "Close",
     "back": "Back",
     "pressBackAgainToExit": "Press back again to exit",
