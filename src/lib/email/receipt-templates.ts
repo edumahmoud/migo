@@ -1,0 +1,103 @@
+/** Receipt emails (purchase + refund). Modern Standard Arabic, RTL, AttenDo sky/teal look. */
+
+export const REFUND_WINDOW_TEXT =
+  'المدة المعتادة لطلب استرداد قيمة المقرر 48 ساعة من وقت تفعيل الاشتراك، دون الإخلال بحقوق المستهلك المقررة وفق القانون المعمول به';
+
+export interface MailContent { subject: string; html: string; text: string }
+
+export interface PurchaseReceiptInput {
+  studentName: string;
+  courses: Array<{ name: string; amount: number }>;
+  total: number;
+  currency: string;
+  transactionId: string | null;
+  orderCode: string | null;
+  paidAt: string;
+  baseUrl: string;
+}
+
+export interface RefundReceiptInput {
+  studentName: string;
+  courseName: string;
+  amount: number;
+  currency: string;
+  /** Gateway refund = back to the same payment method; manual = recorded by the platform. */
+  mode: 'gateway' | 'manual';
+  transactionId: string | null;
+  refundTransactionId: string | null;
+  paidAt: string | null;
+  refundedAt: string;
+  baseUrl: string;
+}
+
+export function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function formatMoney(n: number, cur: string): string {
+  return `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
+}
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('ar-EG-u-nu-latn', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+}
+
+function shell(title: string, intro: string, rows: Array<[string, string]>, notes: string[], baseUrl: string): string {
+  const rowsHtml = rows
+    .map(([k, v]) => `<tr><td style="padding:10px 0;color:#64748b;font-size:14px;border-bottom:1px solid #e2e8f0;">${esc(k)}</td><td style="padding:10px 0;color:#0f172a;font-size:14px;font-weight:600;text-align:left;border-bottom:1px solid #e2e8f0;" dir="auto">${esc(v)}</td></tr>`)
+    .join('');
+  const notesHtml = notes.map((n) => `<p style="margin:0 0 10px;color:#475569;font-size:13px;line-height:1.9;">${esc(n)}</p>`).join('');
+  return `<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:0;background:#f0f9ff;font-family:Tahoma,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f9ff;padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #bae6fd;">
+<tr><td style="background:linear-gradient(135deg,#0369a1,#0d9488);padding:22px 24px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr>
+<tr><td style="padding:24px;">
+<h1 style="margin:0 0 8px;font-size:18px;color:#0c4a6e;">${esc(title)}</h1>
+<p style="margin:0 0 18px;color:#334155;font-size:14px;line-height:1.9;">${esc(intro)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">${rowsHtml}</table>
+${notesHtml}
+<p style="margin:14px 0 0;font-size:13px;"><a href="${esc(baseUrl)}/refund" style="color:#0369a1;">سياسة الاسترجاع</a></p>
+</td></tr>
+<tr><td style="background:#f8fafc;padding:14px 24px;color:#94a3b8;font-size:12px;">هذه رسالة آلية من منصة AttenDo. للاستفسار تواصل مع إدارة المنصة.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function plain(title: string, intro: string, rows: Array<[string, string]>, notes: string[], baseUrl: string): string {
+  return [title, '', intro, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', ...notes, '', `سياسة الاسترجاع: ${baseUrl}/refund`].join('\n');
+}
+
+export function buildPurchaseReceipt(i: PurchaseReceiptInput): MailContent {
+  const title = 'إيصال اشتراك';
+  const intro = `مرحبًا ${i.studentName}، تم استلام دفعتك وتفعيل اشتراكك بنجاح.`;
+  const rows: Array<[string, string]> = [];
+  i.courses.forEach((c, idx) => rows.push([i.courses.length > 1 ? `المقرر ${idx + 1}` : 'المقرر', `${c.name} (${formatMoney(c.amount, i.currency)})`]));
+  rows.push(['المبلغ المدفوع', formatMoney(i.total, i.currency)]);
+  if (i.transactionId) rows.push(['رقم العملية', i.transactionId]);
+  if (i.orderCode) rows.push(['رقم الطلب', i.orderCode]);
+  rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
+  const notes = [REFUND_WINDOW_TEXT + '.', 'احتفظ بهذه الرسالة كإثبات للدفع.'];
+  return { subject: 'إيصال اشتراكك في AttenDo', html: shell(title, intro, rows, notes, i.baseUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
+}
+
+export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
+  const title = 'إيصال استرداد';
+  const intro = `مرحبًا ${i.studentName}، تم استرداد قيمة اشتراكك في المقرر «${i.courseName}».`;
+  const rows: Array<[string, string]> = [
+    ['المقرر', i.courseName],
+    ['المبلغ المسترد', formatMoney(i.amount, i.currency)],
+  ];
+  if (i.transactionId) rows.push(['رقم العملية الأصلية', i.transactionId]);
+  if (i.refundTransactionId) rows.push(['رقم عملية الاسترداد', i.refundTransactionId]);
+  if (i.paidAt) rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
+  rows.push(['تاريخ الاسترداد', formatDateTime(i.refundedAt)]);
+  const notes = [
+    i.mode === 'gateway'
+      ? 'يعود المبلغ إلى وسيلة الدفع نفسها التي استخدمتها في الشراء، وقد يستغرق ظهوره عدة أيام عمل حسب البنك أو مُصدر البطاقة.'
+      : 'سُجّل الاسترداد في المنصة، وستتواصل معك الإدارة لتسليم المبلغ بالوسيلة المتفق عليها.',
+    'تم إغلاق المقرر لديك بعد الاسترداد.',
+    REFUND_WINDOW_TEXT + '.',
+  ];
+  return { subject: 'إيصال استرداد من AttenDo', html: shell(title, intro, rows, notes, i.baseUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
+}

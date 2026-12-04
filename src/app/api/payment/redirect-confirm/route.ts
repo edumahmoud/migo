@@ -5,6 +5,7 @@ import { resolveDefaultGateway, resolveGatewayById } from '@/lib/payment/resolve
 import { verifyRedirectHmacFromUrlParams } from '@/lib/payment/providers/paymob/hmac';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+import { triggerReceiptSweep } from '@/lib/email/receipts';
 
 /**
  * POST /api/payment/redirect-confirm   (no login required)
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
   const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'payment-redirect-confirm' });
   if (!rl.allowed) return NextResponse.json({ ok: false, error: 'too_many_requests' }, { status: 429 });
 
+  triggerReceiptSweep();
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const raw = (body && typeof body === 'object' ? (body as { urlParams?: unknown }).urlParams : null) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object') return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 });
