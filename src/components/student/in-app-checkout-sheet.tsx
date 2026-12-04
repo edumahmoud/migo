@@ -151,7 +151,7 @@ const SURFACE: Record<InAppSheetVariant, { content: string; title: string; sub: 
   full: {
     content:
       'inset-0 h-[100dvh] max-h-none! w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
-      'sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[88dvh]! sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95',
+      'sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[93dvh]! sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95',
     title: 'text-lg font-bold text-gray-900 dark:text-foreground',
     sub: 'text-xs text-gray-500 dark:text-muted-foreground',
     muted: 'text-gray-500 dark:text-muted-foreground',
@@ -308,8 +308,8 @@ export default function InAppCheckoutSheet({
             </div>
 
             {/* Hero — the login card's gradient chip, the amount as the hero. */}
-            <div className="relative shrink-0 overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white px-5 pb-1 pt-5 text-center dark:from-sky-950/25 dark:via-card dark:to-card">
-              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/25 sm:h-14 sm:w-14">
+            <div className="relative shrink-0 overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white px-5 pb-1 pt-5 text-center sm:pt-3 dark:from-sky-950/25 dark:via-card dark:to-card">
+              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/25 sm:mb-2 sm:h-12 sm:w-12">
                 <CreditCard className="h-7 w-7 text-white sm:h-6 sm:w-6" />
               </div>
               <p className="text-[11px] font-medium text-gray-400 dark:text-muted-foreground">
