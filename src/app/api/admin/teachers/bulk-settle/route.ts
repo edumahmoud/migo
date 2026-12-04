@@ -1,3 +1,4 @@
+import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
         .select('id, teacher_share, order_id, student_id, subject_id, currency, gross_amount, platform_share, gateway_fee, net_amount, commission_rate, gateway_id, provider_payment_id')
         .eq('teacher_id', teacherId)
         .eq('status', 'paid')
+        .lte('created_at', await refundWindowCutoffIso()) // pending until the refund window passes
         .order('created_at', { ascending: true });
 
       if (eligibleErr) {

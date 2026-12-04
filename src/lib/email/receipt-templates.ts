@@ -16,6 +16,8 @@ export interface PurchaseReceiptInput {
   baseUrl: string;
   /** Absolute https URL of the institution logo; falls back to the platform icon. */
   logoUrl?: string | null;
+  /** Payment method rows (type + masked number); empty or absent when not stored. */
+  methodRows?: Array<[string, string]>;
 }
 
 export interface RefundReceiptInput {
@@ -32,6 +34,8 @@ export interface RefundReceiptInput {
   refundedAt: string;
   baseUrl: string;
   logoUrl?: string | null;
+  /** Payment method rows (type + masked number); empty or absent when not stored. */
+  methodRows?: Array<[string, string]>;
 }
 
 export function esc(s: string): string {
@@ -83,6 +87,7 @@ export function buildPurchaseReceipt(i: PurchaseReceiptInput): MailContent {
     if (c.code) rows.push([`رمز المقرر${n}`, c.code]);
   });
   rows.push(['المبلغ المدفوع', formatMoney(i.total, i.currency)]);
+  rows.push(...(i.methodRows ?? []));
   if (i.transactionId) rows.push(['رقم العملية', i.transactionId]);
   if (i.orderCode) rows.push(['رقم الطلب', i.orderCode]);
   rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
@@ -100,6 +105,7 @@ export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
   ];
   if (i.transactionId) rows.push(['رقم العملية الأصلية', i.transactionId]);
   if (i.refundTransactionId) rows.push(['رقم عملية الاسترداد', i.refundTransactionId]);
+  rows.push(...(i.methodRows ?? []));
   if (i.paidAt) rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
   rows.push(['تاريخ الاسترداد', formatDateTime(i.refundedAt)]);
   const notes = [

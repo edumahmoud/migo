@@ -1,3 +1,4 @@
+import { splitRefund } from '@/lib/finance/refund-split';
 import { supabaseServer } from '@/lib/supabase-server';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
 import '@/lib/payment/providers/paymob';
@@ -19,9 +20,9 @@ import { triggerReceiptSweep } from '@/lib/email/receipts';
  *    must send manual = true. Nothing is sent to a gateway; the refund is only recorded.
  *
  * Who bears the refund:
- *  - teacher_part = ledger.teacher_share (unsettled: drops out of what the teacher is owed;
- *    settled: recovered from the teacher's next payouts).
- *  - platform_part = the rest. The gateway fee stays a platform cost.
+ *  - See refund-split.ts. Platform refund: teacher_part = ledger.teacher_share (unsettled: drops
+ *    out of what the teacher is owed; settled: recovered from the teacher's next payouts); the
+ *    platform bears the gateway fee. Teacher/agent refund: teacher_part = share + gateway fee.
  */
 export interface RefundActor { id: string; role: 'admin' | 'superadmin' | 'teacher' | 'agent'; /** For role 'agent': the teacher the agent works under. Scope = that teacher's courses. */ scopeTeacherId?: string }
 export interface RefundOptions { actor: RefundActor; manual?: boolean; reason?: string; revokeAccess?: boolean }
@@ -92,8 +93,10 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // A course is refunded in full: the whole amount still unrefunded on this row, never a part of it.
   const amount = remaining;
   // The teacher and the platform each bear their own share of the refunded amount.
-  const teacherPart = money(Number(ledger.teacher_share) * amount / gross);
-  const platformPart = money(amount - teacherPart);
+  // Platform refund: the platform bears the gateway fee. Teacher/agent refund: the teacher bears it.
+  const split = splitRefund({ role: opts.actor.role, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
+  const teacherPart = split.teacherPart;
+  const platformPart = split.platformPart;
   const mode: 'gateway' | 'manual' = gatewayAdapter ? 'gateway' : 'manual';
 
   // 1. Reserve the refund (the unique index blocks a second live refund).
@@ -105,7 +108,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       gateway_id: ledger.gateway_id, provider_transaction_id: hasGatewayTx ? txRef : null,
       mode, amount, currency: ledger.currency,
       teacher_part: teacherPart, platform_part: platformPart,
-      gateway_fee: money(Number(ledger.gateway_fee) * amount / gross),
+      gateway_fee: split.gatewayFee,
       status: 'pending', reason: reason ?? null, initiated_by: adminId,
     })
     .select('id')
@@ -163,6 +166,18 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const teacherWasSettled = !!(fin as { teacher_was_settled?: boolean } | null)?.teacher_was_settled;
   const fullyRefunded = !!(fin as { fully_refunded?: boolean } | null)?.fully_refunded;
 
+  // Teacher-borne gateway fee: the share is cancelled with the sale (never paid, or recovered
+  // from the next payouts when already settled); the fee is always taken from the teacher's
+  // next payouts. The existing recovery job takes teacher_part - teacher_recovered, so mark the
+  // row as owing and pre-credit the share that is cancelled by the refund itself.
+  if (split.teacherFee > 0) {
+    await supabaseServer.from('refunds').update({
+      teacher_was_settled: true,
+      teacher_recovered: teacherWasSettled ? 0 : split.teacherShare,
+      updated_at: new Date().toISOString(),
+    }).eq('id', refundId);
+  }
+
   // 3b. Cancel the student's enrollment (default on a full refund). Skipped when
   // the student still has another paid, non-refunded payment for the same course.
   let accessRevoked = false;
@@ -191,7 +206,10 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const cur = ledger.currency;
   const teacherLine = teacherWasSettled
     ? `كانت حصتك قد سُوّيت لك من قبل، لذلك سيُخصم مبلغها (${teacherPart.toFixed(2)} ${cur}) تلقائيًا من تسويتك القادمة.`
-    : `لم تكن حصتك قد سُوّيت لك بعد، لذلك أُزيلت (${teacherPart.toFixed(2)} ${cur}) من مستحقاتك المعلّقة ولن تُدفع لك.`;
+    : `لم تكن حصتك قد سُوّيت لك بعد، لذلك أُزيلت (${split.teacherShare.toFixed(2)} ${cur}) من مستحقاتك المعلّقة ولن تُدفع لك.`;
+  const feeLine = split.feeBearer === 'teacher'
+    ? `رسوم بوابة الدفع (${split.teacherFee.toFixed(2)} ${cur}) يتحملها من نفّذ الاسترداد، وتُخصم من تسوياتك القادمة.`
+    : `رسوم بوابة الدفع (${split.gatewayFee.toFixed(2)} ${cur}) تتحملها المنصة ولا تُخصم منك.`;
   const teacherMsg = [
     `الطالب: ${studentName}`,
     `المقرر: «${subjectName}»`,
@@ -200,7 +218,8 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     `تاريخ الاسترداد: ${cairo(new Date())}`,
     `المبلغ الذي دفعه الطالب: ${gross.toFixed(2)} ${cur}`,
     `المبلغ المسترد للطالب: ${amount.toFixed(2)} ${cur}${fullyRefunded ? '' : ' (استرداد جزئي)'}`,
-    `حصتك من هذه العملية: ${teacherPart.toFixed(2)} ${cur}`,
+    `حصتك من هذه العملية: ${split.teacherShare.toFixed(2)} ${cur}`,
+    feeLine,
     '',
     `ما حدث لحصتك: ${teacherLine}`,
     'المطلوب منك: لا شيء. وللاستفسار تواصل مع إدارة المنصة.',

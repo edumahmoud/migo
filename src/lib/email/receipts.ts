@@ -7,6 +7,7 @@
  * sweep (at most 3 attempts). Never throws and never blocks a payment or a refund:
  * callers run it after the response with triggerReceiptSweep().
  */
+import { paymentMethodRows } from '@/lib/payment/payment-method';
 import { fileServeUrl } from '@/lib/serve-url';
 import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -39,6 +40,18 @@ async function institutionLogoUrl(): Promise<string | null> {
   }
 }
 
+/** Payment method rows from the stored payment (set by the Paymob callback); [] when not stored. */
+async function methodRowsFor(paymentId: string | null | undefined): Promise<Array<[string, string]>> {
+  if (!paymentId) return [];
+  try {
+    const { data } = await supabaseServer.from('payments').select('raw_payload').eq('id', paymentId).maybeSingle();
+    const raw = (data as { raw_payload?: Record<string, unknown> | null } | null)?.raw_payload;
+    return paymentMethodRows(raw?.paymentMethod);
+  } catch {
+    return [];
+  }
+}
+
 function validEmail(e: unknown): e is string {
   return typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 }
@@ -67,7 +80,7 @@ async function finish(kind: Kind, refKey: string, ok: boolean, error?: string): 
 }
 
 interface LedgerLite {
-  id: string; order_id: string | null; student_id: string; subject_id: string;
+  id: string; order_id: string | null; payment_id: string | null; student_id: string; subject_id: string;
   provider_payment_id: string | null; gross_amount: number | string; currency: string; created_at: string; status: string;
 }
 
@@ -75,7 +88,7 @@ async function sweepPurchases(): Promise<number> {
   const since = new Date(Date.now() - PURCHASE_WINDOW_HOURS * 3600_000).toISOString();
   const { data } = await supabaseServer
     .from('financial_ledger')
-    .select('id, order_id, student_id, subject_id, provider_payment_id, gross_amount, currency, created_at, status')
+    .select('id, order_id, payment_id, student_id, subject_id, provider_payment_id, gross_amount, currency, created_at, status')
     .gte('created_at', since).in('status', ['paid', 'settled']).order('created_at', { ascending: true }).limit(100);
   const rows = ((data ?? []) as LedgerLite[]).filter((r) => Number(r.gross_amount) > 0);
   if (rows.length === 0) return 0;
@@ -114,6 +127,7 @@ async function sweepPurchases(): Promise<number> {
       paidAt: list[0].created_at,
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
+      methodRows: await methodRowsFor(list[0].payment_id),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('purchase', key, res.ok, res.ok ? undefined : res.error);
@@ -123,7 +137,7 @@ async function sweepPurchases(): Promise<number> {
 }
 
 interface RefundLite {
-  id: string; ledger_id: string; student_id: string; subject_id: string; amount: number | string; currency: string;
+  id: string; ledger_id: string; payment_id: string | null; student_id: string; subject_id: string; amount: number | string; currency: string;
   mode: string; provider_transaction_id: string | null; provider_refund_id: string | null; completed_at: string | null; created_at: string;
 }
 
@@ -131,7 +145,7 @@ async function sweepRefunds(): Promise<number> {
   const since = new Date(Date.now() - REFUND_WINDOW_HOURS * 3600_000).toISOString();
   const { data } = await supabaseServer
     .from('refunds')
-    .select('id, ledger_id, student_id, subject_id, amount, currency, mode, provider_transaction_id, provider_refund_id, completed_at, created_at')
+    .select('id, ledger_id, payment_id, student_id, subject_id, amount, currency, mode, provider_transaction_id, provider_refund_id, completed_at, created_at')
     .eq('status', 'completed').gte('created_at', since).order('created_at', { ascending: true }).limit(50);
   const rows = (data ?? []) as RefundLite[];
   if (rows.length === 0) return 0;
@@ -167,6 +181,7 @@ async function sweepRefunds(): Promise<number> {
       refundedAt: r.completed_at ?? r.created_at,
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
+      methodRows: await methodRowsFor(r.payment_id),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('refund', r.id, res.ok, res.ok ? undefined : res.error);

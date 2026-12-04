@@ -58,4 +58,13 @@ describe('receipt emails', () => {
     });
     expect(lg.html).toContain('src="https://x.test/l.png"');
   });
+  it('shows payment method rows only when given', () => {
+    const base0 = { studentName: 'a', courses: [{ name: 'c', amount: 1 }], total: 1, currency: 'EGP', transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base };
+    const withM = buildPurchaseReceipt({ ...base0, methodRows: [['وسيلة الدفع', 'بطاقة'], ['رقم البطاقة', '•••• 2346']] });
+    expect(withM.text).toContain('وسيلة الدفع: بطاقة');
+    expect(withM.text).toContain('رقم البطاقة: •••• 2346');
+    expect(buildPurchaseReceipt(base0).text).not.toContain('وسيلة الدفع');
+    const r = buildRefundReceipt({ studentName: 'a', courseName: 'c', amount: 1, currency: 'EGP', mode: 'gateway', transactionId: null, refundTransactionId: null, paidAt: null, refundedAt: '2026-12-04T13:01:00Z', baseUrl: base, methodRows: [['وسيلة الدفع', 'محفظة إلكترونية'], ['رقم المحفظة', '01•••••5678']] });
+    expect(r.text).toContain('رقم المحفظة: 01•••••5678');
+  });
 });
