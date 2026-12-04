@@ -202,7 +202,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       ledger.student_id,
       'enrollment',
       'تم استرداد مبلغ اشتراكك',
-      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' سيُعاد لك المبلغ خارج التطبيق.'}`,
+      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' يُعاد المبلغ إلى وسيلة الدفع نفسها التي استُخدمت في عملية الشراء.'}`,
     );
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
   // 4. Read Paymob's own record (Transaction Inquiry) instead of trusting the call reply or the
