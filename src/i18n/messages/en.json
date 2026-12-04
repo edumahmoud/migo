@@ -5761,6 +5761,7 @@
     "contactAdmin": "Please contact the administration."
   },
   "paymentSummary": {
+    "refundWindowNote": "The course fee is not refundable after 48 hours from the purchase date.",
     "walletLabel": "Mobile wallet",
     "walletDesc": "Vodafone Cash and others",
     "cardLabel": "Card",

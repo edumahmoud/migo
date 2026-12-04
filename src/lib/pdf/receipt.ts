@@ -110,6 +110,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
     gatewayFee: 'Gateway fee', feeTeacher: 'of it borne by the teacher', feePlatform: 'of it borne by the platform',
     commission: 'Platform commission', platformNet: 'Platform net', teacherNet: 'Teacher net',
+    refundNote: 'The course fee is not refundable after 48 hours from the purchase date.',
     footer1: 'This receipt was generated automatically by AttenDo.',
     footer2: 'For questions, contact support@attendo.local',
   },
@@ -124,6 +125,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
     gatewayFee: 'رسوم بوابة الدفع', feeTeacher: 'منها يتحملها المعلم', feePlatform: 'منها تتحملها المنصة',
     commission: 'عمولة المنصة', platformNet: 'صافي المنصة', teacherNet: 'صافي المعلم',
+    refundNote: 'لا يحق استرداد قيمة المقرر بعد مرور 48 ساعة من تاريخ الشراء.',
     footer1: 'تم إنشاء هذا الإيصال تلقائياً بواسطة AttenDo.',
     footer2: 'للاستفسار تواصل معنا على support@attendo.local',
   },
@@ -404,6 +406,7 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
 
   // ── Footer ──
   gap(6);
+  if (data.receiptType === 'student_payment') await block(T.refundNote, 7, false, SOFT);
   await block(T.footer1, 6.5, false, SOFT);
   await block(T.footer2, 6.5, false, SOFT);
 
