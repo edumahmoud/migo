@@ -63,6 +63,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
 import RefundsList from '@/components/shared/refunds-list';
 import {
   Select,
@@ -103,9 +104,12 @@ interface LedgerRow {
   gateway_fee: number;
   net_amount: number;
   commission_rate: number;
-  status: 'paid' | 'settled' | 'refunded' | 'reversed' | 'pending' | 'failed';
+  status: 'paid' | 'settled' | 'refunded' | 'reversed' | 'pending' | 'failed' | 'partial';
   created_at: string;
   updated_at: string;
+  // Set on aggregated rows (several courses, one gateway transaction).
+  _count?: number;
+  _canRefund?: boolean;
   // Generic payment_order_id — sourced from orders.provider_order_ref.
   // For Paymob: the numeric Paymob Order ID. For future gateways:
   // that gateway's Order ID. NULL for free/unpaid orders. The UI
@@ -178,6 +182,7 @@ const STATUS_COLOR: Record<LedgerRow['status'], string> = {
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
   failed: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  partial: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
 };
 
 const STATUS_OPTIONS: LedgerRow['status'][] = [
@@ -386,65 +391,8 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
     setAppliedFilters(next);
   };
 
-  // ─── Refund handler (G2) ───
-  // Calls /api/admin/financial-ledger/[id]/refund which changes ONLY the
-  // status to 'refunded' (financial values stay immutable).
-  // NOTE: formatAmount is defined below; using it here is safe because
-  // JS closures resolve at call time, not at definition time.
-  const [refundingId, setRefundingId] = useState<string | null>(null);
-  const [refundTarget, setRefundTarget] = useState<LedgerRow | null>(null);
-  const [refundAmountText, setRefundAmountText] = useState('');
-  const handleRefund = async (row: LedgerRow, partialAmount?: number) => {
-    if (refundingId) return;
-    const doRefund = async (manual: boolean) => {
-      setRefundingId(row.id);
-      try {
-        const res = await fetch(`/api/admin/financial-ledger/${row.id}/refund`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-          body: JSON.stringify({ ...(manual ? { manual: true } : {}), ...(partialAmount !== undefined ? { amount: partialAmount } : {}) }),
-        });
-        const json = await res.json();
-        if (json.success) {
-          toast.success(json.mode === 'manual' ? t('adminFinancial.refund.successManual') : t('adminFinancial.refund.success'));
-          await fetchData(); // refresh table
-          return;
-        }
-        if (json.code === 'manual_required' && !manual) {
-          setRefundingId(null);
-          const ok = await confirm({
-            title: t('adminFinancial.refund.confirmTitle'),
-            description: t('adminFinancial.refund.confirmDescManual', { student: row.student_name, total: formatAmount(row.gross_amount, row.currency) }),
-            confirmLabel: t('adminFinancial.refund.actionLabel'),
-            cancelLabel: t('common.back'),
-            variant: 'destructive',
-          });
-          if (ok) await doRefund(true);
-          return;
-        }
-        toast.error(json.error || t('adminFinancial.refund.failed'));
-      } catch (err) {
-        console.error('[refund] failed', err);
-        toast.error(t('adminFinancial.refund.unexpected'));
-      } finally {
-        setRefundingId(null);
-      }
-    };
-    const confirmed = await confirm({
-      title: t('adminFinancial.refund.confirmTitle'),
-      description: t('adminFinancial.refund.confirmDesc', {
-        student: row.student_name,
-        teacher: row.teacher_name,
-        subject: row.subject_name,
-        total: formatAmount(partialAmount ?? row.gross_amount, row.currency),
-      }),
-      confirmLabel: t('adminFinancial.refund.actionLabel'),
-      cancelLabel: t('common.back'),
-      variant: 'destructive',
-    });
-    if (!confirmed) return;
-    await doRefund(false);
-  };
+  // Refund is done from the purchase dialog, by course.
+  const [detailTarget, setDetailTarget] = useState<LedgerRow | null>(null);
 
   // ─── Format helpers ───
   const formatAmount = (val: string | number, currency = 'EGP') => {
@@ -603,7 +551,33 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
       const bT = new Date(b.created_at).getTime() || 0;
       return sortDir === 'asc' ? aT - bT : bT - aT;
     });
-    return result;
+    // One aggregated row per gateway transaction (same student).
+    const groups = new Map<string, LedgerRow[]>();
+    const out: LedgerRow[] = [];
+    for (const r of result) {
+      if (!r.gateway_txn_id) { out.push({ ...r, _count: 1, _canRefund: r.status === 'paid' || r.status === 'settled' }); continue; }
+      const k = `${r.gateway_txn_id}|${r.student_id}`;
+      const g = groups.get(k);
+      if (g) g.push(r); else { groups.set(k, [r]); out.push(null as unknown as LedgerRow); out[out.length - 1] = r; }
+    }
+    return out.map((r) => {
+      if (!r.gateway_txn_id) return r;
+      const g = groups.get(`${r.gateway_txn_id}|${r.student_id}`) ?? [r];
+      const sum = (f: (x: LedgerRow) => number) => g.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+      const statuses = new Set(g.map((x) => x.status));
+      return {
+        ...r,
+        subject_name: g.map((x) => x.subject_name).join('، '),
+        gross_amount: sum((x) => x.gross_amount),
+        platform_share: sum((x) => x.platform_share),
+        teacher_share: sum((x) => x.teacher_share),
+        gateway_fee: sum((x) => x.gateway_fee),
+        net_amount: sum((x) => x.net_amount),
+        status: statuses.size === 1 ? r.status : 'partial',
+        _count: g.length,
+        _canRefund: g.some((x) => x.status === 'paid' || x.status === 'settled'),
+      } as LedgerRow;
+    });
   }, [rows, searchQuery, periodFilter, sortDir]);
 
   // Filtered subject options (when teacher is selected, show only that teacher's subjects)
@@ -1098,7 +1072,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                   </TableHeader>
                   <TableBody>
                     {filteredAndSortedRows.map((row) => (
-                      <TableRow key={row.id}>
+                      <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTarget(row)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
@@ -1157,7 +1131,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                         {/* v113: removed order_id cell per user request */}
                         <TableCell className="font-medium">{row.student_name}</TableCell>
                         <TableCell className="text-sm">{row.teacher_name}</TableCell>
-                        <TableCell className="text-sm">{row.subject_name}</TableCell>
+                        <TableCell className="text-sm">{row.subject_name}{(row._count ?? 1) > 1 ? <span className="ms-1 text-[10px] text-muted-foreground">({row._count})</span> : null}</TableCell>
                         <TableCell className="text-sm">{row.gateway_display_name}</TableCell>
                         <TableCell className="text-end font-semibold whitespace-nowrap">
                           {formatAmount(row.gross_amount, row.currency)}
@@ -1184,21 +1158,16 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                         </TableCell>
                         <TableCell className="text-center">
                           {/* Refund button (G2) — only for paid/settled rows */}
-                          {(row.status === 'paid' || row.status === 'settled') ? (
+                          {(row._canRefund) ? (
                             <div className="flex items-center gap-1 justify-center">
                               <Button
                                 size="sm"
                                 variant="ghost"
                                 className="h-7 gap-1 text-xs text-rose-600 hover:bg-rose-50"
-                                disabled={refundingId === row.id}
-                                onClick={() => { setRefundAmountText(String(row.gross_amount)); setRefundTarget(row); }}
+                                onClick={(e) => { e.stopPropagation(); setDetailTarget(row); }}
                                 title={t('adminFinancial.refund.actionLabel')}
                               >
-                                {refundingId === row.id ? (
-                                  <Loader2 className="h-3 w-3 animate-spin" />
-                                ) : (
-                                  <RotateCcw className="h-3 w-3" />
-                                )}
+                                <RotateCcw className="h-3 w-3" />
                                 {t('adminFinancial.refund.actionLabel')}
                               </Button>
                               {/* G5 — download PDF receipt */}
@@ -1309,41 +1278,14 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
         </TabsContent>
       </Tabs>
       {confirmDialog}
-      <Dialog open={!!refundTarget} onOpenChange={(o) => { if (!o) setRefundTarget(null); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('adminFinancial.refund.amountTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('adminFinancial.refund.amountDesc', { total: refundTarget ? formatAmount(refundTarget.gross_amount, refundTarget.currency) : '' })}
-            </DialogDescription>
-          </DialogHeader>
-          <Input
-            type="number"
-            inputMode="decimal"
-            min="0.01"
-            step="0.01"
-            value={refundAmountText}
-            onChange={(e) => setRefundAmountText(e.target.value)}
-            dir="ltr"
-          />
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setRefundTarget(null)}>{t('common.back')}</Button>
-            <Button
-              variant="destructive"
-              disabled={!(Number(refundAmountText) > 0)}
-              onClick={() => {
-                const row = refundTarget;
-                const amt = Math.round(Number(refundAmountText) * 100) / 100;
-                if (!row || !(amt > 0)) return;
-                setRefundTarget(null);
-                void handleRefund(row, amt >= Number(row.gross_amount) ? undefined : amt);
-              }}
-            >
-              {t('adminFinancial.refund.actionLabel')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PurchaseDetailDialog
+        open={!!detailTarget}
+        onClose={() => setDetailTarget(null)}
+        purchase={detailTarget ? { txn: detailTarget.gateway_txn_id, ledgerId: detailTarget.id } : null}
+        role="admin"
+        canRefund
+        onChanged={() => { void fetchData(); }}
+      />
       {receiptViewer}
     </div>
   );

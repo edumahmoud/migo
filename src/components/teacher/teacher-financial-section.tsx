@@ -19,6 +19,7 @@
 //     future will not retroactively change rows in this view — they are snapshots.
 // =====================================================
 
+import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -84,8 +85,9 @@ interface TransactionRow {
   gateway_fee: number;
   net_amount: number;
   commission_rate: number;
-  status: 'paid' | 'refunded' | 'reversed' | 'settled' | 'pending' | 'failed';
+  status: 'paid' | 'refunded' | 'reversed' | 'settled' | 'pending' | 'failed' | 'partial';
   created_at: string;
+  _count?: number;
   // Generic payment_order_id — sourced from orders.provider_order_ref.
   // For Paymob: the numeric Paymob Order ID. For future gateways:
   // that gateway's Order ID. NULL for free/unpaid orders. The UI
@@ -147,6 +149,7 @@ const STATUS_COLOR: Record<TransactionRow['status'], string> = {
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
   failed: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  partial: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
 };
 
 const STATUS_OPTIONS: TransactionRow['status'][] = [
@@ -376,8 +379,35 @@ export default function TeacherFinancialSection() {
       const bT = new Date(b.created_at).getTime() || 0;
       return sortDir === 'asc' ? aT - bT : bT - aT;
     });
-    return result;
+    // One aggregated row per gateway transaction (same student).
+    const groups = new Map<string, TransactionRow[]>();
+    const firsts: TransactionRow[] = [];
+    for (const r of result) {
+      if (!r.gateway_txn_id) { firsts.push({ ...r, _count: 1 }); continue; }
+      const k = `${r.gateway_txn_id}|${r.student_name}`;
+      const g = groups.get(k);
+      if (g) g.push(r); else { groups.set(k, [r]); firsts.push(r); }
+    }
+    return firsts.map((r) => {
+      if (!r.gateway_txn_id) return r;
+      const g = groups.get(`${r.gateway_txn_id}|${r.student_name}`) ?? [r];
+      const sum = (f: (x: TransactionRow) => number) => g.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+      const statuses = new Set(g.map((x) => x.status));
+      return {
+        ...r,
+        subject_name: g.map((x) => x.subject_name).join('، '),
+        gross_amount: sum((x) => x.gross_amount),
+        platform_share: sum((x) => x.platform_share),
+        teacher_share: sum((x) => x.teacher_share),
+        gateway_fee: sum((x) => x.gateway_fee),
+        net_amount: sum((x) => x.net_amount),
+        status: statuses.size === 1 ? r.status : 'partial',
+        _count: g.length,
+      } as TransactionRow;
+    });
   }, [transactions, searchQuery, periodFilter, sortDir]);
+
+  const [detailTx, setDetailTx] = useState<TransactionRow | null>(null);
 
   // ─── Loading state ───
   if (loading && !data) {
@@ -771,7 +801,7 @@ export default function TeacherFinancialSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredAndSorted.map((tx) => (
-                      <TableRow key={tx.id}>
+                      <TableRow key={tx.id} className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTx(tx)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
@@ -852,7 +882,8 @@ export default function TeacherFinancialSection() {
                     key={tx.id}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-4 space-y-2"
+                    className="p-4 space-y-2 cursor-pointer"
+                    onClick={() => setDetailTx(tx)}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -883,6 +914,14 @@ export default function TeacherFinancialSection() {
             </>
           )}
 
+          <PurchaseDetailDialog
+            open={!!detailTx}
+            onClose={() => setDetailTx(null)}
+            purchase={detailTx ? { txn: detailTx.gateway_txn_id, ledgerId: detailTx.id } : null}
+            role="teacher"
+            canRefund
+            onChanged={() => { void fetchData(); }}
+          />
           {/* Inline error with previous data still visible */}
           {error && data && (
             <div className="border-t border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3 flex items-center justify-between gap-2">

@@ -3154,6 +3154,7 @@
       "clear": "Clear Filters"
     },
     "status": {
+      "partial": "Partially refunded",
       "paid": "Paid",
       "settled": "Settled",
       "refunded": "Refunded",
@@ -3902,6 +3903,7 @@
       "year": "This year"
     },
     "status": {
+      "partial": "Partially refunded",
       "paid": "Paid",
       "refunded": "Refunded",
       "reversed": "Reversed",
