@@ -16,10 +16,14 @@
  *     checkout instead.
  *   - The secret key never reaches this file; only the public key and the
  *     per-order client secret.
+ *
+ * `variant` only skins OUR chrome (header, spacing, surface). The card fields
+ * themselves are drawn by Paymob inside the container — see the note next to
+ * the container for what is actually ours to style.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CreditCard, Loader2, ShieldCheck } from 'lucide-react';
+import { CreditCard, Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -48,6 +52,8 @@ const PIXEL_STYLES = USING_MOCK_PIXEL
 /** AttenDo teal, matching the app's identity. */
 const BRAND = '#0d9488';
 
+export type InAppSheetVariant = 'sheet' | 'summary' | 'focus';
+
 interface PixelOptions {
   publicKey: string;
   clientSecret: string;
@@ -75,6 +81,9 @@ export interface InAppCheckoutSheetProps {
   /** Order being paid — used to confirm the payment server-side. */
   orderId?: string;
   amountLabel: string;
+  /** What the student is paying for (course name), when known. */
+  courseLabel?: string;
+  variant?: InAppSheetVariant;
   onPaid: () => void;
   onClose: () => void;
   /** Offered when the embedded form cannot load: the hosted checkout. */
@@ -108,12 +117,36 @@ function loadOnce(tag: 'script' | 'link', url: string): Promise<void> {
   });
 }
 
+const SURFACE: Record<InAppSheetVariant, { content: string; title: string; sub: string; muted: string }> = {
+  sheet: {
+    content:
+      'sm:max-w-md border-0 p-0 overflow-hidden rounded-t-[28px] sm:rounded-3xl top-auto bottom-0 translate-y-0 sm:top-[50%] sm:bottom-auto sm:-translate-y-1/2',
+    title: 'text-xs font-medium text-muted-foreground',
+    sub: 'text-[13px] text-muted-foreground',
+    muted: 'text-muted-foreground',
+  },
+  summary: {
+    content: 'sm:max-w-md rounded-2xl border border-border/70 p-0 overflow-hidden',
+    title: 'text-base font-semibold',
+    sub: 'text-[13px] text-muted-foreground',
+    muted: 'text-muted-foreground',
+  },
+  focus: {
+    content: 'sm:max-w-md rounded-[28px] border-0 p-0 overflow-hidden bg-teal-950 text-white',
+    title: 'text-[13px] font-medium text-teal-200/80',
+    sub: 'text-[13px] text-teal-100/70',
+    muted: 'text-teal-100/60',
+  },
+};
+
 export default function InAppCheckoutSheet({
   open,
   clientSecret,
   publicKey,
   orderId,
   amountLabel,
+  courseLabel,
+  variant = 'sheet',
   onPaid,
   onClose,
   onUseHostedCheckout,
@@ -223,6 +256,8 @@ export default function InAppCheckoutSheet({
   }, [open, clientSecret, publicKey, isRTL, startConfirming, stopPolling]);
 
   const busy = phase === 'loading' || phase === 'confirming' || phase === 'paid';
+  const skin = SURFACE[variant];
+  const dark = variant === 'focus';
 
   return (
     <Dialog
@@ -231,60 +266,149 @@ export default function InAppCheckoutSheet({
         if (!next && phase !== 'paid') onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md" dir={isRTL ? 'rtl' : 'ltr'}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <CreditCard className="h-4 w-4 text-teal-600" />
-            {t('paymentSummary.inApp.title')}
-          </DialogTitle>
-          <DialogDescription>{t('paymentSummary.inApp.subtitle')}</DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/40 px-3 py-2">
-            <span className="text-xs text-muted-foreground">{t('paymentSummary.inApp.amount')}</span>
-            <span dir="ltr" className="font-mono text-sm font-semibold">{amountLabel}</span>
+      <DialogContent
+        className={`${skin.content} ${dark ? '[&_[data-slot=dialog-close]]:text-white/70 [&_[data-slot=dialog-close]]:hover:text-white' : ''}`}
+        dir={isRTL ? 'rtl' : 'ltr'}
+      >
+        {variant === 'sheet' && (
+          <div className="flex justify-center pt-2.5">
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/25" aria-hidden />
           </div>
+        )}
 
-          {phase === 'failed' ? (
-            <div className="space-y-3">
-              <p className="text-sm text-rose-700 dark:text-rose-400">{t('paymentSummary.inApp.loadFailed')}</p>
-              <Button variant="outline" className="w-full" onClick={onUseHostedCheckout}>
-                {t('paymentSummary.inApp.openHosted')}
+        <div className={variant === 'summary' ? 'px-5 pt-5' : 'px-5 pt-4'}>
+          <DialogHeader
+            className={`gap-1.5 border-0 bg-transparent p-0 ${variant === 'focus' ? 'text-center' : 'text-start'}`}
+          >
+            <DialogTitle className={`flex items-center gap-2 ${skin.title} ${variant === 'focus' ? 'justify-center' : ''}`}>
+              {variant === 'sheet' ? (
+                <>
+                  <CreditCard className="h-3.5 w-3.5 text-teal-600" />
+                  {t('paymentSummary.inApp.title')}
+                </>
+              ) : variant === 'summary' ? (
+                <>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+                    <CreditCard className="h-4 w-4" />
+                  </span>
+                  {t('paymentSummary.inApp.title')}
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {t('paymentSummary.inApp.title')}
+                </>
+              )}
+            </DialogTitle>
+
+            {/* Amount is the hero on the two focused variants. */}
+            {variant !== 'summary' ? (
+              <div className={variant === 'focus' ? 'pt-2' : 'pt-1'}>
+                <p
+                  dir="ltr"
+                  className={`font-mono font-bold tracking-tight ${
+                    variant === 'focus' ? 'text-center text-[34px] leading-tight text-white' : 'text-right text-[30px] leading-tight'
+                  }`}
+                >
+                  {amountLabel}
+                </p>
+                {courseLabel && (
+                  <p className={`mt-0.5 ${skin.sub} ${variant === 'focus' ? 'text-center' : 'text-right'}`}>{courseLabel}</p>
+                )}
+              </div>
+            ) : (
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium">{courseLabel ?? t('paymentSummary.inApp.amount')}</p>
+                  <p className={`truncate text-[11px] ${skin.muted}`}>{t('paymentSummary.inApp.amount')}</p>
+                </div>
+                <p dir="ltr" className="shrink-0 whitespace-nowrap font-mono text-sm font-bold">{amountLabel}</p>
+              </div>
+            )}
+
+            <DialogDescription className={`mt-1.5 ${skin.sub}`}>
+              {t('paymentSummary.inApp.subtitle')}
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+
+        <div className={variant === 'summary' ? 'px-5 pb-5 pt-3' : 'px-5 pb-4 pt-2'}>
+          <div className="space-y-3">
+            {phase === 'failed' ? (
+              <div className="space-y-3">
+                <p className={`text-sm ${dark ? 'text-rose-300' : 'text-rose-700 dark:text-rose-400'}`}>
+                  {t('paymentSummary.inApp.loadFailed')}
+                </p>
+                <Button
+                  variant="outline"
+                  className={`w-full ${dark ? 'border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white' : ''}`}
+                  onClick={onUseHostedCheckout}
+                >
+                  {t('paymentSummary.inApp.openHosted')}
+                </Button>
+              </div>
+            ) : (
+              <>
+                {/* The card fields below are Paymob's. Ours is the container. */}
+                <div
+                  id={containerId}
+                  className={
+                    variant === 'summary'
+                      ? 'min-h-[190px] rounded-xl border border-border/70 p-3'
+                      : dark
+                        ? 'min-h-[190px] rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10'
+                        : 'mt-1 min-h-[190px]'
+                  }
+                />
+                {phase === 'loading' && (
+                  <p className={`flex items-center justify-center gap-2 py-2 text-xs ${skin.muted}`}>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t('paymentSummary.inApp.loading')}
+                  </p>
+                )}
+                {phase === 'confirming' && (
+                  <p
+                    className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs ${
+                      dark ? 'bg-amber-400/15 text-amber-200' : 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300'
+                    }`}
+                  >
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t('paymentSummary.inApp.confirming')}
+                  </p>
+                )}
+                {phase === 'paid' && (
+                  <p
+                    className={`rounded-xl px-3 py-2 text-xs ${
+                      dark ? 'bg-emerald-400/15 text-emerald-200' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'
+                    }`}
+                  >
+                    {t('paymentSummary.inApp.paid')}
+                  </p>
+                )}
+              </>
+            )}
+
+            <p className={`flex items-start gap-1.5 text-[11px] leading-relaxed ${skin.muted}`}>
+              {dark ? (
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+              )}
+              {t('paymentSummary.inApp.securityNote')}
+            </p>
+
+            {phase !== 'paid' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className={`w-full ${dark ? 'text-teal-100 hover:bg-white/10 hover:text-white' : ''}`}
+                onClick={onClose}
+                disabled={busy && phase === 'confirming'}
+              >
+                {t('paymentSummary.inApp.close')}
               </Button>
-            </div>
-          ) : (
-            <>
-              <div id={containerId} className="min-h-[180px]" />
-              {phase === 'loading' && (
-                <p className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  {t('paymentSummary.inApp.loading')}
-                </p>
-              )}
-              {phase === 'confirming' && (
-                <p className="flex items-center justify-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  {t('paymentSummary.inApp.confirming')}
-                </p>
-              )}
-              {phase === 'paid' && (
-                <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
-                  {t('paymentSummary.inApp.paid')}
-                </p>
-              )}
-            </>
-          )}
-
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
-            {t('paymentSummary.inApp.securityNote')}
-          </p>
-          {phase !== 'paid' && (
-            <Button variant="ghost" size="sm" className="w-full" onClick={onClose} disabled={busy && phase === 'confirming'}>
-              {t('paymentSummary.inApp.close')}
-            </Button>
-          )}
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

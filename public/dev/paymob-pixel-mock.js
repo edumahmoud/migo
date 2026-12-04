@@ -6,51 +6,67 @@
  * placeholder card form with a visible MOCK badge and never calls Paymob.
  *
  * Flags read from the page (set by /dev/in-app-preview):
- *   window.__MOCK_PIXEL_DELAY__  ms to wait before the form appears (loading state)
- *   window.__MOCK_PIXEL_FAIL__   true = pretend the script could not load
+ *   window.__MOCK_PIXEL_DELAY__   ms before window.Pixel is defined (loading state)
+ *   window.__MOCK_PIXEL_FAIL__    true = pretend the script could not load
  *   window.__MOCK_PIXEL_AUTOPAY__ ms after render to fire afterPaymentComplete
+ *   window.__MOCK_PIXEL_VARIANT__ 'sheet' | 'summary' | 'focus' (field styling)
  */
 (function () {
   if (window.__MOCK_PIXEL_FAIL__) {
     throw new Error('mock pixel: simulated load failure');
   }
 
+  var V = window.__MOCK_PIXEL_VARIANT__ || 'sheet';
+  var DARK = V === 'focus';
+
+  var t = DARK
+    ? { label: 'rgba(204,251,241,.75)', value: 'rgba(255,255,255,.35)', border: 'rgba(255,255,255,.18)', bg: 'rgba(255,255,255,.07)', badge: 'rgba(251,113,133,.18)', badgeText: '#fda4af', cta: '#14b8a6', ctaText: '#04211f' }
+    : V === 'summary'
+      ? { label: '#64748b', value: '#94a3b8', border: 'transparent', bg: '#f1f5f9', badge: '#fee2e2', badgeText: '#b91c1c', cta: '#0d9488', ctaText: '#ffffff' }
+      : { label: '#475569', value: '#94a3b8', border: '#cbd5e1', bg: '#ffffff', badge: '#fee2e2', badgeText: '#b91c1c', cta: '#0d9488', ctaText: '#ffffff' };
+
+  var radius = V === 'summary' ? '10px' : '12px';
+
+  function field(label, placeholder, mono) {
+    return '<div style="margin-top:10px">' +
+      '<label style="display:block;font:500 11px system-ui;color:' + t.label + ';margin-bottom:5px;text-align:right">' + label + '</label>' +
+      '<div style="height:42px;border:1px solid ' + t.border + ';border-radius:' + radius + ';background:' + t.bg + ';display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:400 13px ' + (mono ? 'ui-monospace' : 'system-ui') + ';color:' + t.value + '">' + placeholder + '</div>' +
+      '</div>';
+  }
+
   function build(host) {
     host.innerHTML = '';
     host.style.direction = 'rtl';
     host.innerHTML =
-      '<div style="position:relative;border:1px dashed #94a3b8;border-radius:12px;padding:14px;background:#f8fafc">' +
-      '<div style="position:absolute;top:8px;left:8px;font:600 10px/1 system-ui;color:#b91c1c;background:#fee2e2;border-radius:6px;padding:3px 6px">MOCK</div>' +
-      '<div style="font:600 12px/1.6 system-ui;color:#0f172a;margin-bottom:8px;text-align:right">بيانات البطاقة (واجهة وهمية للمعاينة)</div>' +
-      '<label style="display:block;font:400 11px system-ui;color:#475569;margin-bottom:4px;text-align:right">رقم البطاقة</label>' +
-      '<div style="height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:400 13px ui-monospace;color:#94a3b8">•••• •••• •••• ••••</div>' +
-      '<div style="display:flex;gap:8px;margin-top:10px;direction:rtl">' +
-      '<div style="flex:1"><label style="display:block;font:400 11px system-ui;color:#475569;margin-bottom:4px;text-align:right">تاريخ الانتهاء</label><div style="height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:400 13px ui-monospace;color:#94a3b8">MM/YY</div></div>' +
-      '<div style="flex:1"><label style="display:block;font:400 11px system-ui;color:#475569;margin-bottom:4px;text-align:right">CVV</label><div style="height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:400 13px ui-monospace;color:#94a3b8">•••</div></div>' +
+      '<div style="position:relative;' + (V === 'summary' ? '' : 'padding-top:14px') + '">' +
+      '<div style="position:absolute;top:' + (V === 'summary' ? '-6px' : '0') + ';left:0;font:700 9px/1 system-ui;letter-spacing:.04em;color:' + t.badgeText + ';background:' + t.badge + ';border-radius:5px;padding:3px 5px">MOCK</div>' +
+      field('رقم البطاقة', '•••• •••• •••• ••••', true) +
+      '<div style="display:flex;gap:10px;direction:rtl">' +
+      '<div style="flex:1">' + field('تاريخ الانتهاء', 'MM/YY', true) + '</div>' +
+      '<div style="flex:1">' + field('CVV', '•••', true) + '</div>' +
       '</div>' +
-      '<label style="display:block;font:400 11px system-ui;color:#475569;margin:10px 0 4px;text-align:right">اسم حامل البطاقة</label>' +
-      '<div style="height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:400 13px system-ui;color:#94a3b8">الاسم كما هو على البطاقة</div>' +
-      '<button id="mock-pay" type="button" style="margin-top:12px;width:100%;height:40px;border:0;border-radius:10px;background:#0d9488;color:#fff;font:600 13px system-ui;cursor:pointer">ادفع الآن</button>' +
+      field('اسم حامل البطاقة', 'الاسم كما هو على البطاقة', false) +
+      '<button id="mock-pay" type="button" style="margin-top:14px;width:100%;height:46px;border:0;border-radius:' + radius + ';background:' + t.cta + ';color:' + t.ctaText + ';font:700 14px system-ui;cursor:pointer">ادفع الآن</button>' +
       '</div>';
     return host.querySelector('#mock-pay');
   }
 
   function definePixel() {
-  window.Pixel = function Pixel(options) {
-    var host = document.getElementById(options.elementId);
-    if (!host) return;
-    var delay = Number(window.__MOCK_PIXEL_DELAY__ || 0);
-    var start = function () {
-      var btn = build(host);
-      if (btn && options.afterPaymentComplete) {
-        btn.addEventListener('click', function () { options.afterPaymentComplete({ mock: true }); });
-      }
-      if (options.afterPaymentComplete && window.__MOCK_PIXEL_AUTOPAY__) {
-        setTimeout(function () { options.afterPaymentComplete({ mock: true }); }, Number(window.__MOCK_PIXEL_AUTOPAY__));
-      }
+    window.Pixel = function Pixel(options) {
+      var host = document.getElementById(options.elementId);
+      if (!host) return;
+      var delay = Number(window.__MOCK_PIXEL_DELAY__ || 0);
+      var start = function () {
+        var btn = build(host);
+        if (btn && options.afterPaymentComplete) {
+          btn.addEventListener('click', function () { options.afterPaymentComplete({ mock: true }); });
+        }
+        if (options.afterPaymentComplete && window.__MOCK_PIXEL_AUTOPAY__) {
+          setTimeout(function () { options.afterPaymentComplete({ mock: true }); }, Number(window.__MOCK_PIXEL_AUTOPAY__));
+        }
+      };
+      if (delay > 0) setTimeout(start, delay); else start();
     };
-    if (delay > 0) setTimeout(start, delay); else start();
-  };
   }
 
   // A delayed definition keeps the sheet in its real "loading" state.
