@@ -116,23 +116,9 @@ export async function initiatePayout(input: {
       'No eligible balance — teacher has no paid, unsettled ledger entries in this currency',
     );
   }
-
-  // Open debits (gateway fees the teacher bore on refunds) come off the top:
-  // the teacher can only be paid what is left after them.
-  // Imported lazily: this module is unit-tested with the repository mocked, and a
-  // top-level import would load the debit layer before the test can stub it.
-  const { getOpenDebitCents, fromCents } = await import('@/lib/finance/teacher-debits');
-  const openDebitCents = await getOpenDebitCents(input.teacherId, input.currency);
-  const payable = Math.max(0, Math.round(totalEligible * 100) - openDebitCents);
-  if (openDebitCents > 0 && payable <= 0) {
+  if (input.amount > totalEligible) {
     throw new PayoutExecutionRejectedError(
-      `Teacher's balance is fully consumed by ${fromCents(openDebitCents).toFixed(2)} ${input.currency} of refund fees`,
-    );
-  }
-  if (Math.round(input.amount * 100) > payable) {
-    throw new PayoutExecutionRejectedError(
-      `Payout amount ${input.amount} exceeds the payable balance ${fromCents(payable).toFixed(2)} ${input.currency}` +
-        (openDebitCents > 0 ? ` (eligible ${totalEligible.toFixed(2)} minus ${fromCents(openDebitCents).toFixed(2)} of refund fees)` : ''),
+      `Payout amount ${input.amount} exceeds teacher's eligible balance ${totalEligible.toFixed(2)} ${input.currency}`,
     );
   }
 
