@@ -5,7 +5,7 @@ import type { ComponentType } from 'react';
 import { tr } from '@/lib/tr';
 import { ArrowDownToLine, CheckCircle2, Gauge, Sparkles, Smartphone, Wrench } from 'lucide-react';
 
-type Notes = { fixes: string[]; features: string[]; improvements: string[] };
+type Notes = { fixes: string[]; features: string[]; improvements: string[]; other: string[] };
 type Latest = { versionCode: number; versionName: string; apkUrl: string; notes: Notes };
 
 interface CapacitorLike {
@@ -13,7 +13,7 @@ interface CapacitorLike {
   nativePromise?: (plugin: string, method: string) => Promise<{ version?: string; build?: string }>;
 }
 
-const EMPTY: Notes = { fixes: [], features: [], improvements: [] };
+const EMPTY: Notes = { fixes: [], features: [], improvements: [], other: [] };
 
 /**
  * "تحديث التطبيق" card: what changed in the newest published APK, grouped into fixes / new / improvements.
@@ -64,6 +64,7 @@ export default function AppUpdateCard() {
     { key: 'features', title: tr('إضافات جديدة', 'New'), icon: Sparkles, tint: 'text-sky-600 dark:text-sky-400' },
     { key: 'fixes', title: tr('إصلاحات', 'Fixes'), icon: Wrench, tint: 'text-teal-600 dark:text-teal-400' },
     { key: 'improvements', title: tr('تحسينات', 'Improvements'), icon: Gauge, tint: 'text-indigo-600 dark:text-indigo-400' },
+    { key: 'other', title: tr('ما الجديد', 'What is new'), icon: Sparkles, tint: 'text-muted-foreground' },
   ];
   const visible = groups.filter((g) => latest.notes[g.key].length > 0);
   const total = visible.reduce((n, g) => n + latest.notes[g.key].length, 0);
