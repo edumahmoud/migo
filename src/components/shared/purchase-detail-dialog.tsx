@@ -102,7 +102,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+      <DialogContent className="max-w-2xl max-h-[78dvh] overflow-y-auto pb-0" dir="rtl">
         <DialogHeader>
           <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
           <DialogDescription>
@@ -177,10 +177,6 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
               <div className="space-y-2 rounded-lg border border-rose-200 p-3">
                 <p className="font-medium">{tr('استرداد مقررات', 'Refund courses')}</p>
                 <p className="text-xs text-muted-foreground">{tr('اختر المقرر أو المقررات. يُسترد سعر المقرر كاملًا ولا يمكن استرداد جزء منه.', 'Pick the courses. A course is refunded in full, never in part.')}</p>
-                <div className="flex items-center justify-between">
-                  <span>{tr('إجمالي الاسترداد', 'Refund total')}</span>
-                  <span className="text-lg font-bold">{money(chosenTotal, cur)}</span>
-                </div>
                 {overCap && <p className="text-xs text-rose-600">{tr('الإجمالي يتجاوز المتبقي من المدفوع لهذه العملية.', 'The total is above what is left of this purchase.')}</p>}
                 {needManual && (
                   <p className="rounded bg-amber-50 p-2 text-xs text-amber-800">
@@ -192,7 +188,13 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
           </div>
         ) : null}
 
-        <DialogFooter className="gap-2 sm:justify-start">
+        <DialogFooter className="sticky bottom-0 -mx-6 gap-2 border-t bg-background px-6 pb-4 pt-3 sm:justify-start">
+          {canRefund && detail && refundable.length > 0 && (
+            <div className="flex w-full items-center justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm dark:bg-rose-950/30">
+              <span className="font-medium">{tr('إجمالي الاسترداد المختار', 'Selected refund total')}</span>
+              <span className="text-lg font-bold" dir="ltr">{money(chosenTotal, cur)}</span>
+            </div>
+          )}
           {canRefund && detail && refundable.length > 0 && (
             confirming || needManual ? (
               <>
