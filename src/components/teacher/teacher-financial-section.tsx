@@ -45,6 +45,7 @@ import {
   ArrowDown,
   Gift,
   ChevronLeft,
+  Undo2,
 } from 'lucide-react';
 
 import { useTranslations } from '@/i18n/use-translations';
@@ -71,6 +72,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { FinancialCharts, ChartViewToggle, ChartView } from '@/components/shared/financial-charts';
+import { cairoMonth, isValidMonth, type MonthlyReconcile } from '@/lib/finance/teacher-monthly';
 
 // ─── Types matching API response shape ───
 interface TransactionRow {
@@ -190,6 +192,13 @@ export default function TeacherFinancialSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // v230: monthly refunds card — one Cairo calendar month, display only.
+  // The cards above sum every ledger row (refunds included), so this is the
+  // other half of the picture: what came back, and the net that remains.
+  const [month, setMonth] = useState<string>(() => cairoMonth());
+  const [monthly, setMonthly] = useState<MonthlyReconcile | null>(null);
+  const [monthlyLoading, setMonthlyLoading] = useState(true);
+
   // ─── Fetch data ───
   // Re-fetches whenever any filter changes. The teacher_id is appended
   // implicitly by the server (from session) — never sent from client.
@@ -222,9 +231,49 @@ export default function TeacherFinancialSection() {
     fetchData();
   }, [fetchData]);
 
+  // ─── Fetch the month's reconciliation ───
+  const fetchMonthly = useCallback(async (silent = false) => {
+    if (!silent) setMonthlyLoading(true);
+    try {
+      const res = await fetch(
+        `/api/teacher/monthly-summary?month=${encodeURIComponent(month)}`,
+        { headers: await getCachedAuthHeaders() }
+      );
+      const json = await res.json() as { success?: boolean; monthly?: MonthlyReconcile };
+      if (json.success && json.monthly) setMonthly(json.monthly);
+    } catch {
+      // Non-fatal: the card simply keeps its last numbers.
+    } finally {
+      if (!silent) setMonthlyLoading(false);
+    }
+  }, [month]);
+
+  useEffect(() => {
+    void fetchMonthly();
+  }, [fetchMonthly]);
+
   // Live revenue cards: refetch silently when the money tables change.
-  const rtRefetch = useCallback(() => { void fetchData(true); }, [fetchData]);
-  useRealtimeRefresh(['financial_ledger', 'orders', 'payments'], rtRefetch);
+  const rtRefetch = useCallback(() => { void fetchData(true); void fetchMonthly(true); }, [fetchData, fetchMonthly]);
+  useRealtimeRefresh(['financial_ledger', 'orders', 'payments', 'refunds'], rtRefetch);
+
+  // Last 12 months for the card's selector, newest first.
+  const monthOptions = useMemo(() => {
+    const out: { value: string; label: string }[] = [];
+    const [y0, m0] = cairoMonth().split('-').map(Number);
+    for (let i = 0; i < 12; i += 1) {
+      const d = new Date(Date.UTC(y0, m0 - 1 - i, 1));
+      const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      out.push({
+        value,
+        label: new Intl.DateTimeFormat(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(d),
+      });
+    }
+    return out;
+  }, [isRTL]);
 
   // ─── Filter active state ───
   const hasActiveFilters = useMemo(
@@ -530,6 +579,72 @@ export default function TeacherFinancialSection() {
           />
         </div>
       )}
+
+      {/* v230: monthly refunds card — what came back this month, deducted
+          from the same month's earnings, with the reconciliation shown inline.
+          Display only: nothing here feeds a payout or changes a ledger row. */}
+      <Card className="border-2 border-rose-100 dark:border-rose-900/40 bg-gradient-to-br from-rose-50/70 to-white dark:from-rose-900/10 dark:to-transparent">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Undo2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                {t('financial.monthly.title')}
+              </CardTitle>
+              <CardDescription className="mt-1">{t('financial.monthly.subtitle')}</CardDescription>
+            </div>
+            <Select value={month} onValueChange={(v) => { if (isValidMonth(v)) setMonth(v); }}>
+              <SelectTrigger className="h-9 w-[11.5rem]" aria-label={t('financial.monthly.month')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {monthOptions.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs text-muted-foreground">{t('financial.monthly.refundsLabel')}</p>
+              <p className={`text-2xl font-bold font-mono ${(monthly?.refunds ?? 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'}`}>
+                {monthlyLoading && !monthly ? '…' : formatAmount(monthly?.refunds ?? 0)}
+              </p>
+            </div>
+            <Badge variant="secondary" className="text-xs">
+              {t('financial.monthly.refundCount', { count: monthly?.refundCount ?? 0 })}
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 rounded-lg border border-border/60 bg-background/60 p-3">
+            <div>
+              <p className="text-[11px] text-muted-foreground">{t('financial.monthly.earned')}</p>
+              <p className="text-sm font-semibold font-mono">{formatAmount(monthly?.earned ?? 0)}</p>
+            </div>
+            <span className="text-center font-mono text-muted-foreground">−</span>
+            <div>
+              <p className="text-[11px] text-muted-foreground">{t('financial.monthly.refunds')}</p>
+              <p className="text-sm font-semibold font-mono text-rose-600 dark:text-rose-400">{formatAmount(monthly?.refunds ?? 0)}</p>
+            </div>
+            <span className="text-center font-mono text-muted-foreground">=</span>
+            <div>
+              <p className="text-[11px] text-muted-foreground">{t('financial.monthly.net')}</p>
+              <p className={`text-sm font-bold font-mono ${(monthly?.net ?? 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                {formatAmount(monthly?.net ?? 0)}
+              </p>
+            </div>
+          </div>
+
+          {(monthly?.pendingRefunds ?? 0) > 0 && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              {t('financial.monthly.pending', { amount: formatAmount(monthly?.pendingRefunds ?? 0) })}
+            </p>
+          )}
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{t('financial.monthly.note')}</p>
+        </CardContent>
+      </Card>
 
       {/* v113: Commission rate card — shows the teacher's CURRENT
           commission rate (per-teacher override OR global fallback).

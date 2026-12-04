@@ -3951,6 +3951,18 @@
       "byDate": "By date"
     },
     "commissionRate": "Commission rate",
+    "monthly": {
+      "title": "Refunds this month",
+      "subtitle": "What went back to students in the selected month, deducted from the same month's earnings.",
+      "month": "Month",
+      "refundsLabel": "Total refunds (teacher share)",
+      "refundCount": "{count} refunded",
+      "earned": "Earnings this month",
+      "refunds": "Refunds",
+      "net": "Net this month",
+      "pending": "In progress: {amount}, not deducted yet",
+      "note": "Refunds are deducted from the month's earnings, including the teacher's share of each refund and any gateway fee the teacher bears. Display only — no calculation or payout is changed."
+    },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",
     "clearSearch": "Clear search",
