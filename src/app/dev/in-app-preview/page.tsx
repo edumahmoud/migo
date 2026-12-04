@@ -45,12 +45,15 @@ export default function InAppPreviewPage() {
     const inner = new URLSearchParams(window.location.search);
     inner.delete('frame');
     inner.set('embedded', '1');
+    const [fw, fh] = flags.frame.split('x');
+    const frameW = Number(fw) || 390;
+    const frameH = Number(fh) || 844;
     return (
-      <div dir="ltr" style={{ position: 'fixed', top: 0, left: 0, width: Number(flags.frame), height: 844, overflow: 'hidden' }}>
+      <div dir="ltr" style={{ position: 'fixed', top: 0, left: 0, width: frameW, height: frameH, overflow: 'hidden' }}>
         <iframe
           src={`/dev/in-app-preview?${inner.toString()}`}
           title="preview"
-          style={{ width: Number(flags.frame), height: 844, border: 0, display: 'block' }}
+          style={{ width: frameW, height: frameH, border: 0, display: 'block' }}
         />
       </div>
     );
