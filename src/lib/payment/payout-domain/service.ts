@@ -119,6 +119,9 @@ export async function initiatePayout(input: {
 
   // Open debits (gateway fees the teacher bore on refunds) come off the top:
   // the teacher can only be paid what is left after them.
+  // Imported lazily: this module is unit-tested with the repository mocked, and a
+  // top-level import would load the debit layer before the test can stub it.
+  const { getOpenDebitCents, fromCents } = await import('@/lib/finance/teacher-debits');
   const openDebitCents = await getOpenDebitCents(input.teacherId, input.currency);
   const payable = Math.max(0, Math.round(totalEligible * 100) - openDebitCents);
   if (openDebitCents > 0 && payable <= 0) {
