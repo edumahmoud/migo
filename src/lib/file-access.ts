@@ -83,6 +83,13 @@ export async function canAccessFile(userId: string, bucket: PrivateBucket, path:
     if (/^[0-9a-f-]{36}$/i.test(pathSubject) && (await canAccessSubject(userId, pathSubject))) return true;
     const subjectId = await subjectIdForStoredUrl('subject_videos', 'video_url', path);
     if (subjectId && (await canAccessSubject(userId, subjectId))) return true;
+    // Course cover image (<uploader>/thumbnails/<file>): shown on the course
+    // cards and catalog to any signed-in user, like the institution logo.
+    if (path.split('/')[1] === 'thumbnails') {
+      const { data: cover } = await supabaseServer
+        .from('subjects').select('id').ilike('thumbnail_url', `%/${path}`).limit(1).maybeSingle();
+      if (cover) return true;
+    }
     return false;
   }
 
