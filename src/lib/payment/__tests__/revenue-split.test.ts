@@ -124,7 +124,7 @@ describe('Phase 9 — Refund Endpoint', () => {
     const fs = require('fs');
     const path = require('path');
     const source = fs.readFileSync(
-      path.join(__dirname, '..', '..', '..', 'app', 'api', 'admin', 'financial-ledger', '[id]', 'refund', 'route.ts'),
+      path.join(__dirname, '..', '..', '..', 'lib', 'finance', 'refund-service.ts'),
       'utf8',
     );
     expect(source).toContain('status: \'refunded\'');
@@ -145,7 +145,7 @@ describe('Phase 9 — Refund Endpoint', () => {
     const fs = require('fs');
     const path = require('path');
     const source = fs.readFileSync(
-      path.join(__dirname, '..', '..', '..', 'app', 'api', 'admin', 'financial-ledger', '[id]', 'refund', 'route.ts'),
+      path.join(__dirname, '..', '..', '..', 'lib', 'finance', 'refund-service.ts'),
       'utf8',
     );
     expect(source).toContain('مُسترد بالفعل');
@@ -155,7 +155,7 @@ describe('Phase 9 — Refund Endpoint', () => {
     const fs = require('fs');
     const path = require('path');
     const source = fs.readFileSync(
-      path.join(__dirname, '..', '..', '..', 'app', 'api', 'admin', 'financial-ledger', '[id]', 'refund', 'route.ts'),
+      path.join(__dirname, '..', '..', '..', 'lib', 'finance', 'refund-service.ts'),
       'utf8',
     );
     expect(source).not.toContain('.delete()');

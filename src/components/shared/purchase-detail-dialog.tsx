@@ -1,0 +1,213 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { Loader2, RotateCcw } from 'lucide-react';
+import { tr } from '@/lib/tr';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+interface Course {
+  ledger_id: string; subject_name: string; student_name: string; teacher_name: string;
+  price: number; teacher_share: number; platform_share: number; gateway_fee: number;
+  status: string; created_at: string; currency: string; refunded_amount: number; refundable: boolean;
+  refunds: Array<{ amount: number; mode: string; status: string; created_at: string }>;
+}
+interface Detail {
+  success: boolean; error?: string;
+  gateway_txn_id: string | null; created_at: string; currency: string; student_name: string; manual: boolean;
+  paid_total: number; refunded_total: number; refundable_total: number;
+  courses: Course[];
+  totals: { price: number; teacher_share: number; platform_share: number; gateway_fee: number };
+}
+
+export interface PurchaseRef { txn?: string | null; ledgerId?: string }
+
+const STATUS_AR: Record<string, string> = { paid: 'مدفوعة', settled: 'مسوّاة', refunded: 'مستردة', reversed: 'معكوسة', pending: 'معلقة', failed: 'فاشلة' };
+const STATUS_EN: Record<string, string> = { paid: 'Paid', settled: 'Settled', refunded: 'Refunded', reversed: 'Reversed', pending: 'Pending', failed: 'Failed' };
+const money = (n: number, c: string) => `${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
+const when = (iso: string) => { try { return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); } catch { return '—'; } };
+
+/**
+ * One purchase (all courses paid with the same gateway transaction): details, refunds so far,
+ * and a refund by course. Prices are read from the database; a course is refunded in full.
+ */
+export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund, onChanged }: {
+  open: boolean; onClose: () => void; purchase: PurchaseRef | null; role: 'admin' | 'teacher';
+  canRefund: boolean; onChanged?: () => void;
+}) {
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [needManual, setNeedManual] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!purchase) return;
+    setLoading(true);
+    try {
+      const qs = purchase.txn ? `txn=${encodeURIComponent(purchase.txn)}` : `ledger=${encodeURIComponent(purchase.ledgerId ?? '')}`;
+      const res = await fetch(`/api/finance/purchase-detail?${qs}`, { headers: await getCachedAuthHeaders() });
+      const json = (await res.json()) as Detail;
+      if (!json.success) { toast.error(json.error || tr('تعذّر تحميل العملية', 'Could not load the purchase')); setDetail(null); }
+      else setDetail(json);
+    } catch { toast.error(tr('تعذّر تحميل العملية', 'Could not load the purchase')); }
+    finally { setLoading(false); }
+  }, [purchase]);
+
+  useEffect(() => {
+    if (open) { setPicked(new Set()); setNeedManual(false); setConfirming(false); void load(); } else { setDetail(null); }
+  }, [open, load]);
+
+  const chosen = useMemo(() => (detail?.courses ?? []).filter((c) => picked.has(c.ledger_id)), [detail, picked]);
+  const chosenTotal = Math.round(chosen.reduce((s, c) => s + (c.price - c.refunded_amount), 0) * 100) / 100;
+  const cur = detail?.currency ?? 'EGP';
+  const overCap = !!detail && chosenTotal > detail.refundable_total + 0.001;
+  const refundable = (detail?.courses ?? []).filter((c) => c.refundable);
+
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  const run = async (manual: boolean) => {
+    if (!detail || chosen.length === 0 || busy) return;
+    setBusy(true);
+    try {
+      const url = role === 'admin' ? '/api/admin/financial-ledger/refund-batch' : '/api/teacher/refunds';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ ledger_ids: chosen.map((c) => c.ledger_id), ...(manual ? { manual: true } : {}) }),
+      });
+      const json = await res.json();
+      if (json.code === 'manual_required' && !manual) { setNeedManual(true); setConfirming(false); return; }
+      if (json.success) {
+        toast.success(tr('تم الاسترداد', 'Refund done'));
+        setPicked(new Set()); setNeedManual(false); setConfirming(false);
+        onChanged?.(); await load();
+      } else {
+        toast.error(json.message || json.error || tr('تعذّر الاسترداد', 'Refund failed'));
+        if (json.partial) { onChanged?.(); await load(); }
+      }
+    } catch { toast.error(tr('تعذّر الاسترداد', 'Refund failed')); }
+    finally { setBusy(false); }
+  };
+
+  const statusLabel = (s: string) => tr(STATUS_AR[s] ?? s, STATUS_EN[s] ?? s);
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+        <DialogHeader>
+          <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
+          <DialogDescription>
+            {tr('رقم عملية البوابة', 'Gateway transaction')}:{' '}
+            <span className="font-mono" dir="ltr">{detail?.gateway_txn_id || (detail?.manual ? tr('دفع نقدي أو يدوي', 'Cash or manual') : '—')}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        {loading && !detail ? (
+          <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        ) : detail ? (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border p-3">
+              <div><p className="text-xs text-muted-foreground">{tr('التاريخ', 'Date')}</p><p>{when(detail.created_at)}</p></div>
+              <div><p className="text-xs text-muted-foreground">{tr('الطالب', 'Student')}</p><p>{detail.student_name}</p></div>
+              <div><p className="text-xs text-muted-foreground">{tr('إجمالي المدفوع لهذه العملية', 'Paid in this purchase')}</p><p className="font-semibold">{money(detail.paid_total, cur)}</p></div>
+              <div><p className="text-xs text-muted-foreground">{tr('المسترد حتى الآن', 'Refunded so far')}</p><p className="font-semibold">{money(detail.refunded_total, cur)}</p></div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-medium">{tr('المقررات', 'Courses')}</p>
+              {detail.courses.map((c) => (
+                <div key={c.ledger_id} className="rounded-lg border p-3 space-y-2">
+                  <div className="flex items-start gap-3">
+                    {canRefund && (
+                      <Checkbox
+                        className="mt-1"
+                        checked={picked.has(c.ledger_id)}
+                        disabled={!c.refundable || busy}
+                        onCheckedChange={() => toggle(c.ledger_id)}
+                        aria-label={tr('اختيار المقرر للاسترداد', 'Select course for refund')}
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-semibold">{c.subject_name}</p>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">{statusLabel(c.status)}</Badge>
+                          <span className="font-semibold">{money(c.price, c.currency)}</span>
+                        </div>
+                      </div>
+                      <div className="mt-1 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                        <span>{tr('حصة المعلم', 'Teacher')}: {money(c.teacher_share, c.currency)}</span>
+                        <span>{tr('حصة المنصة', 'Platform')}: {money(c.platform_share, c.currency)}</span>
+                        <span>{tr('الرسوم', 'Fees')}: {money(c.gateway_fee, c.currency)}</span>
+                      </div>
+                      {role === 'admin' && <p className="mt-1 text-xs text-muted-foreground">{tr('المعلم', 'Teacher')}: {c.teacher_name}</p>}
+                      {c.refunds.length > 0 && (
+                        <ul className="mt-2 space-y-1 text-xs">
+                          {c.refunds.map((f, i) => (
+                            <li key={i} className="flex justify-between rounded bg-rose-50 px-2 py-1 text-rose-700">
+                              <span>{tr('استرداد', 'Refund')} {f.mode === 'gateway' ? tr('عبر البوابة', 'via gateway') : tr('يدوي', 'manual')} ({f.status === 'completed' ? tr('مكتمل', 'done') : f.status === 'pending' ? tr('قيد المعالجة', 'processing') : tr('فشل', 'failed')}) · {when(f.created_at)}</span>
+                              <span className="font-medium">{money(f.amount, c.currency)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-4 gap-2 rounded-lg bg-muted/40 p-3 text-xs">
+              <div><p className="text-muted-foreground">{tr('الإجمالي', 'Total')}</p><p className="font-semibold">{money(detail.totals.price, cur)}</p></div>
+              <div><p className="text-muted-foreground">{tr('حصة المعلم', 'Teacher')}</p><p className="font-semibold">{money(detail.totals.teacher_share, cur)}</p></div>
+              <div><p className="text-muted-foreground">{tr('حصة المنصة', 'Platform')}</p><p className="font-semibold">{money(detail.totals.platform_share, cur)}</p></div>
+              <div><p className="text-muted-foreground">{tr('الرسوم', 'Fees')}</p><p className="font-semibold">{money(detail.totals.gateway_fee, cur)}</p></div>
+            </div>
+
+            {canRefund && refundable.length > 0 && (
+              <div className="space-y-2 rounded-lg border border-rose-200 p-3">
+                <p className="font-medium">{tr('استرداد مقررات', 'Refund courses')}</p>
+                <p className="text-xs text-muted-foreground">{tr('اختر المقرر أو المقررات. يُسترد سعر المقرر كاملًا ولا يمكن استرداد جزء منه.', 'Pick the courses. A course is refunded in full, never in part.')}</p>
+                <div className="flex items-center justify-between">
+                  <span>{tr('إجمالي الاسترداد', 'Refund total')}</span>
+                  <span className="text-lg font-bold">{money(chosenTotal, cur)}</span>
+                </div>
+                {overCap && <p className="text-xs text-rose-600">{tr('الإجمالي يتجاوز المتبقي من المدفوع لهذه العملية.', 'The total is above what is left of this purchase.')}</p>}
+                {needManual && (
+                  <p className="rounded bg-amber-50 p-2 text-xs text-amber-800">
+                    {tr('لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). سيُسجَّل الاسترداد في النظام فقط، وعليك إعادة المبلغ للطالب بنفسك.', 'No electronic transaction (cash or manual activation). The refund is only recorded; return the money to the student yourself.')}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        ) : null}
+
+        <DialogFooter className="gap-2 sm:justify-start">
+          {canRefund && detail && refundable.length > 0 && (
+            confirming || needManual ? (
+              <>
+                <Button variant="destructive" disabled={busy || chosen.length === 0 || overCap} onClick={() => void run(needManual)}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+                  {tr(`تأكيد استرداد ${money(chosenTotal, cur)}`, `Confirm refund of ${money(chosenTotal, cur)}`)}
+                </Button>
+                <Button variant="outline" disabled={busy} onClick={() => { setConfirming(false); setNeedManual(false); }}>{tr('رجوع', 'Back')}</Button>
+              </>
+            ) : (
+              <Button variant="destructive" disabled={chosen.length === 0 || overCap || busy} onClick={() => setConfirming(true)}>
+                <RotateCcw className="h-4 w-4" />{tr('استرداد المقررات المختارة', 'Refund selected courses')}
+              </Button>
+            )
+          )}
+          <Button variant="outline" disabled={busy} onClick={onClose}>{tr('إغلاق', 'Close')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
