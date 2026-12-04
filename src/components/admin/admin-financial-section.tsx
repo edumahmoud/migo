@@ -185,7 +185,7 @@ const STATUS_COLOR: Record<LedgerRow['status'], string> = {
   partial: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
 };
 
-const STATUS_OPTIONS: LedgerRow['status'][] = [
+const STATUS_OPTIONS: Exclude<LedgerRow['status'], 'partial'>[] = [
   'paid',
   'settled',
   'refunded',
