@@ -9,6 +9,7 @@ import '@/lib/payment/providers/fawry';
 import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { triggerReceiptSweep } from '@/lib/email/receipts';
 
 /**
  * POST /api/payment/webhook?provider=paymob&gateway_id={gatewayId}
@@ -278,6 +279,9 @@ export async function POST(request: NextRequest) {
     // Return 200 to prevent retries on verification failure
     return NextResponse.json({ ok: true, ignored: 'verification_failed' });
   }
+
+  // Receipt emails (purchase / refund), sent after the response; a no-op unless mail is configured.
+  if (webhookResult.status === 'paid' || webhookResult.status === 'refunded') triggerReceiptSweep();
 
   // 4b. Refund events. A refund is its own Paymob transaction; it must never
   // be treated as a payment. Booked at most once, safe for late/duplicate callbacks.

@@ -7,6 +7,7 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
 import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
+import { triggerReceiptSweep } from '@/lib/email/receipts';
 
 /**
  * Refund of ONE ledger row (= one course of one purchase), always for the full amount
@@ -224,6 +225,8 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' يُعاد المبلغ إلى وسيلة الدفع نفسها التي استُخدمت في عملية الشراء.'}`,
     );
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
+  // Receipt email to the student (after the response; never blocks or fails the refund).
+  triggerReceiptSweep();
   // 4. Read Paymob's own record (Transaction Inquiry) instead of trusting the call reply or the
   //    webhook alone. Best effort: needs the optional legacy API key; never blocks the refund.
   let paymobCheck: { refunded_cents: number | null; is_refunded: boolean | null; checked: boolean } = { refunded_cents: null, is_refunded: null, checked: false };

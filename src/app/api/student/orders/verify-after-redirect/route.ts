@@ -20,6 +20,7 @@ import { verifyRedirectHmacFromUrlParams } from '@/lib/payment/providers/paymob/
 // v126: Strategy 2 may only activate on POSITIVE proof of capture
 // (Paymob API success tx or valid signed redirect) — never on age alone.
 import { evaluateTimeBasedVerification } from '@/lib/payment/time-based-verification';
+import { triggerReceiptSweep } from '@/lib/email/receipts';
 
 /**
  * POST /api/student/orders/verify-after-redirect
@@ -77,6 +78,7 @@ interface OrderRow {
 export async function POST(request: NextRequest) {
   const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
+  triggerReceiptSweep();
 
   let body: RequestBody;
   try { body = await request.json() as RequestBody; } catch {
