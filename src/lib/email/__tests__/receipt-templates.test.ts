@@ -37,4 +37,12 @@ describe('receipt emails', () => {
     });
     expect(m.html).not.toContain('<script>');
   });
+  it('header carries the hosted logo with alt text', () => {
+    const m = buildPurchaseReceipt({
+      studentName: 'a', courses: [{ name: 'c', amount: 1 }], total: 1, currency: 'EGP',
+      transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
+    });
+    expect(m.html).toContain(`src="${base}/icon-192x192.png"`);
+    expect(m.html).toContain('alt="AttenDo"');
+  });
 });
