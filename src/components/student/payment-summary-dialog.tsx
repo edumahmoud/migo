@@ -790,6 +790,10 @@ export function PaymentSummaryDialog({
             </span>
           </div>
 
+          <p className="text-xs text-center text-muted-foreground" data-testid="refund-window-note">
+            {t('paymentSummary.refundWindowNote')}
+          </p>
+
           {/* State label */}
           {state !== 'ready' && state !== 'error' && (
             <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/30 rounded-md p-2">
