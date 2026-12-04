@@ -19,19 +19,6 @@ function bridge(): Bridge | null {
   return ((window as unknown as { AttendoBio?: Bridge }).AttendoBio) ?? null;
 }
 
-/** Temporary diagnostics line for the fingerprint card: what the app shell reports about itself. */
-export function bioDebug(): string {
-  if (typeof window === 'undefined') return '';
-  const w = window as unknown as {
-    AttendoNative?: { debugInfo?: () => string };
-    AttendoBio?: { debugState?: () => string };
-  };
-  const parts: string[] = [];
-  try { const i = w.AttendoNative?.debugInfo?.(); if (i) parts.push(i); } catch { /* ignore */ }
-  try { const s = w.AttendoBio?.debugState?.(); if (s) parts.push(s); } catch { /* ignore */ }
-  return parts.join(' ');
-}
-
 /** True only inside the app, on a phone with an enrolled fingerprint. */
 export function bioSupported(): boolean {
   try { return bridge()?.isAvailable() === 'yes'; } catch { return false; }
