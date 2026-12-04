@@ -52,7 +52,7 @@ const PIXEL_STYLES = USING_MOCK_PIXEL
 /** AttenDo teal, matching the app's identity. */
 const BRAND = '#0d9488';
 
-export type InAppSheetVariant = 'sheet' | 'summary' | 'focus';
+export type InAppSheetVariant = 'sheet' | 'summary' | 'focus' | 'login';
 
 interface PixelOptions {
   publicKey: string;
@@ -136,6 +136,15 @@ const SURFACE: Record<InAppSheetVariant, { content: string; title: string; sub: 
     title: 'text-[13px] font-medium text-teal-200/80',
     sub: 'text-[13px] text-teal-100/70',
     muted: 'text-teal-100/60',
+  },
+  // Same language as the platform's login card: white/95 + backdrop blur,
+  // shadow-2xl, rounded-xl, centered header over a sky→teal gradient chip,
+  // gray-50 inputs with a sky focus ring, and the gradient sky→teal button.
+  login: {
+    content: 'sm:max-w-md rounded-xl border-0 bg-white/95 dark:bg-card/95 shadow-2xl backdrop-blur-sm p-0 overflow-hidden',
+    title: 'text-xl font-bold text-gray-900 dark:text-foreground',
+    sub: 'text-xs sm:text-sm text-gray-500 dark:text-muted-foreground',
+    muted: 'text-gray-500 dark:text-muted-foreground',
   },
 };
 
@@ -278,14 +287,23 @@ export default function InAppCheckoutSheet({
 
         <div className={variant === 'summary' ? 'px-5 pt-5' : 'px-5 pt-4'}>
           <DialogHeader
-            className={`gap-1.5 border-0 bg-transparent p-0 ${variant === 'focus' ? 'text-center' : 'text-start'}`}
+            className={`gap-1.5 border-0 bg-transparent p-0 ${
+              variant === 'focus' || variant === 'login' ? 'text-center' : 'text-start'
+            }`}
           >
-            <DialogTitle className={`flex items-center gap-2 ${skin.title} ${variant === 'focus' ? 'justify-center' : ''}`}>
+            {variant === 'login' && (
+              <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg">
+                <CreditCard className="h-6 w-6 text-white" />
+              </div>
+            )}
+            <DialogTitle className={`flex items-center gap-2 ${skin.title} ${variant === 'focus' || variant === 'login' ? 'justify-center' : ''}`}>
               {variant === 'sheet' ? (
                 <>
                   <CreditCard className="h-3.5 w-3.5 text-teal-600" />
                   {t('paymentSummary.inApp.title')}
                 </>
+              ) : variant === 'login' ? (
+                <>{t('paymentSummary.inApp.title')}</>
               ) : variant === 'summary' ? (
                 <>
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-50 text-teal-700">
@@ -307,13 +325,19 @@ export default function InAppCheckoutSheet({
                 <p
                   dir="ltr"
                   className={`font-mono font-bold tracking-tight ${
-                    variant === 'focus' ? 'text-center text-[34px] leading-tight text-white' : 'text-right text-[30px] leading-tight'
+                    variant === 'focus'
+                      ? 'text-center text-[34px] leading-tight text-white'
+                      : variant === 'login'
+                        ? 'text-center text-[28px] leading-tight text-gray-900 dark:text-foreground'
+                        : 'text-right text-[30px] leading-tight'
                   }`}
                 >
                   {amountLabel}
                 </p>
                 {courseLabel && (
-                  <p className={`mt-0.5 ${skin.sub} ${variant === 'focus' ? 'text-center' : 'text-right'}`}>{courseLabel}</p>
+                  <p className={`mt-0.5 ${skin.sub} ${variant === 'focus' || variant === 'login' ? 'text-center' : 'text-right'}`}>
+                    {courseLabel}
+                  </p>
                 )}
               </div>
             ) : (
@@ -355,6 +379,8 @@ export default function InAppCheckoutSheet({
                   className={
                     variant === 'summary'
                       ? 'min-h-[190px] rounded-xl border border-border/70 p-3'
+                      : variant === 'login'
+                        ? 'mt-2 min-h-[190px]'
                       : dark
                         ? 'min-h-[190px] rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10'
                         : 'mt-1 min-h-[190px]'
@@ -397,17 +423,33 @@ export default function InAppCheckoutSheet({
               {t('paymentSummary.inApp.securityNote')}
             </p>
 
-            {phase !== 'paid' && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className={`w-full ${dark ? 'text-teal-100 hover:bg-white/10 hover:text-white' : ''}`}
-                onClick={onClose}
-                disabled={busy && phase === 'confirming'}
-              >
-                {t('paymentSummary.inApp.close')}
-              </Button>
-            )}
+            {phase !== 'paid' &&
+              (variant === 'login' ? (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-disabled={busy && phase === 'confirming'}
+                  onClick={() => {
+                    if (!(busy && phase === 'confirming')) onClose();
+                  }}
+                  onKeyDown={(e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !(busy && phase === 'confirming')) onClose();
+                  }}
+                  className="block w-full cursor-pointer text-center text-sm font-medium text-sky-600 outline-none transition-colors hover:text-sky-700 focus-visible:outline-none"
+                >
+                  {t('paymentSummary.inApp.close')}
+                </span>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`w-full outline-none focus-visible:ring-0 focus-visible:outline-none ${dark ? 'text-teal-100 hover:bg-white/10 hover:text-white' : ''}`}
+                  onClick={onClose}
+                  disabled={busy && phase === 'confirming'}
+                >
+                  {t('paymentSummary.inApp.close')}
+                </Button>
+              ))}
           </div>
         </div>
       </DialogContent>
