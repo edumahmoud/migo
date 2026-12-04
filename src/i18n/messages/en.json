@@ -5644,6 +5644,7 @@
     "copiedLabel": "Copied {label}",
     "copyFailed": "Copy failed",
     "loadingPage": "Loading the activation page...",
+    "reloadPage": "Reload page",
     "pageTitle": "Account activation",
     "pendingTitle": "Your account is being activated",
     "pendingDesc": "Link yourself to a teacher ← choose courses ← transfer their fees ← the center will activate your subscription after payment proof.",
