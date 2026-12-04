@@ -40,7 +40,7 @@ export default function AppUpdateCard() {
         })
         .catch(() => {});
     }
-    fetch('/api/app/latest')
+    fetch('/api/app/latest', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: Latest | null) => {
         if (cancelled || !j || !j.versionName) return;
