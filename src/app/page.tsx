@@ -765,19 +765,30 @@ function HomeContent() {
         }).catch(() => {});
       }
 
+      // Payment runs in the phone's browser, so the return lands there. On Android, offer a
+      // button that opens the app (the app handles this site's links).
+      const ua = navigator.userAgent || '';
+      const inBrowserOnAndroid = /Android/i.test(ua) && !/; wv\)/.test(ua) && !/AttenDo/i.test(ua);
+      const openAppAction = inBrowserOnAndroid ? {
+        label: t('student.payment.openApp'),
+        onClick: () => { window.location.href = 'intent://lms-attendo.vercel.app/#Intent;scheme=https;package=app.attendo.lms;end'; },
+      } : undefined;
+
       import('sonner').then(({ toast }) => {
         if (paymentCallback === 'success') {
           // Informational message — NOT a success claim. The actual
           // confirmation happens asynchronously via the webhook.
           toast.info(t('student.payment.callbackReturningTitle'), {
             description: t('student.payment.callbackReturningDesc'),
-            duration: 6000,
+            duration: openAppAction ? 30000 : 6000,
+            action: openAppAction,
           });
         } else {
           // cancelled
           toast.info(t('student.payment.cancel'), {
             description: t('student.payment.paymentCancelledDesc'),
-            duration: 5000,
+            duration: openAppAction ? 30000 : 5000,
+            action: openAppAction,
           });
         }
       });

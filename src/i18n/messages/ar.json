@@ -4295,6 +4295,7 @@
     "trackingLevelGood": "جيد",
     "trackingLevelExcellent": "ممتاز",
     "payment": {
+      "openApp": "العودة إلى التطبيق",
       "paymentSummary": "ملخص الدفع",
       "paymentSummaryDesc": "راجع تفاصيل الطلب قبل إتمام الدفع",
       "course": "المقرر",

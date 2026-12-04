@@ -4295,6 +4295,7 @@
     "trackingLevelGood": "Good",
     "trackingLevelExcellent": "Excellent",
     "payment": {
+      "openApp": "Back to the app",
       "paymentSummary": "Payment Summary",
       "paymentSummaryDesc": "Review your order details before completing payment",
       "course": "Course",
