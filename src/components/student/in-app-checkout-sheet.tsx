@@ -302,7 +302,7 @@ export default function InAppCheckoutSheet({
       <DialogContent
         className={`${skin.content} ${dark ? '[&_[data-slot=dialog-close]]:text-white/70 [&_[data-slot=dialog-close]]:hover:text-white' : ''}`}
         dir={isRTL ? 'rtl' : 'ltr'}
-        showCloseButton={variant !== 'full'}
+        showCloseButton={variant !== 'full' && variant !== 'bank'}
       >
         {variant === 'bank' && (
           <div className="flex h-full min-h-0 flex-col bg-white dark:bg-card">
@@ -401,31 +401,29 @@ export default function InAppCheckoutSheet({
                   <div className="mt-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-border dark:bg-card">
                     <div id={containerId} className="min-h-[212px]" />
                   </div>
-                  <div className="mt-2 space-y-2">
-                    {phase === 'loading' && (
-                      <p className="flex items-center justify-center gap-2 py-1 text-xs text-gray-500 dark:text-muted-foreground">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        {t('paymentSummary.inApp.loading')}
-                      </p>
-                    )}
-                    {phase === 'confirming' && (
-                      <p className="flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        {t('paymentSummary.inApp.confirming')}
-                      </p>
-                    )}
-                    {phase === 'paid' && (
-                      <p className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
-                        {t('paymentSummary.inApp.paid')}
-                      </p>
-                    )}
-                  </div>
                 </>
               )}
             </div>
 
             {/* CTA with the amount, like the reference. */}
             <div className="shrink-0 border-t border-gray-100 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-border">
+              {phase === 'loading' && (
+                <p className="mb-2 flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {t('paymentSummary.inApp.loading')}
+                </p>
+              )}
+              {phase === 'confirming' && (
+                <p className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {t('paymentSummary.inApp.confirming')}
+                </p>
+              )}
+              {phase === 'paid' && (
+                <p className="mb-2 rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                  {t('paymentSummary.inApp.paid')}
+                </p>
+              )}
               <button
                 type="button"
                 disabled={phase !== 'ready' && phase !== 'confirming'}
