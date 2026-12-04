@@ -5964,7 +5964,8 @@
       "confirmPay": "تأكيد الدفع",
       "illustrative": "نموذج توضيحي",
       "cardHint": "البطاقة فوق دي شكل توضيحي بس — مش بتتحدّث بأرقامك.",
-      "payOutsideUnavailable": "اضغط ادفع جوه الفورم."
+      "payOutsideUnavailable": "اضغط ادفع جوه الفورم.",
+      "cardReady": "بيانات البطاقة مكتملة"
     },
     "paidSuccessActivating": "تم الدفع بنجاح! تفعيل الاشتراك...",
     "waitingFawry": "في انتظار الدفع عبر فوري",
