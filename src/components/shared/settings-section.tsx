@@ -64,6 +64,7 @@ import { useStatusStore, getStatusColor } from '@/stores/status-store';
 import type { UserProfile, UserStatus } from '@/lib/types';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import { BioSettingsSection } from '@/components/shared/bio-settings';
+import AppUpdateCard from '@/components/shared/app-update-card';
 import { SupportDataCard } from '@/components/shared/support-data-card';
 import { useTranslations } from '@/i18n/use-translations';
 import { useLocaleStore } from '@/i18n/locale-store';
@@ -1568,6 +1569,17 @@ export default function SettingsSection({
                 )}
               </Button>
             </div>
+          </motion.div>
+
+          {/* App update: what changed in the newest published APK (release notes) */}
+          <motion.div
+            className="overflow-hidden"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+          >
+            <AppUpdateCard />
           </motion.div>
 
           {/* Fingerprint / camera login and biometric data (Android app) */}
