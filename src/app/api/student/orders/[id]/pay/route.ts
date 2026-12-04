@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { buildInAppCheckout, isInAppCheckoutEnabled, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/paymob';
@@ -151,6 +152,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   //    the `paymentMethod` query param. Default: 'card'.
   let checkoutUrl: string | null = null;
   let paymentReference: string | null = null;
+  // v234: in-app checkout payload (embedded Pixel). Null unless the flag is on
+  // and the gateway returned what the browser needs — the client falls back to
+  // the hosted checkout URL when this is null.
+  let inAppCheckout: InAppCheckout | null = null;
 
   // Parse the requested payment method from the query string
   // (sent by the client-side payment method picker)
@@ -227,6 +232,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     if (result.success) {
       checkoutUrl = result.checkoutUrl ?? null;
       paymentReference = result.paymentReference ?? null;
+      inAppCheckout = buildInAppCheckout({
+        enabled: isInAppCheckoutEnabled(),
+        provider: requestedPaymentMethod,
+        clientSecret: result.clientSecret,
+        publicKey: publicKeyFromResult(result),
+      });
 
       // Update the order with the new payment reference + gateway snapshot.
       // This is only saved AFTER the gateway accepted the request — the
@@ -303,6 +314,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     checkout_url: checkoutUrl,
     payment_reference: paymentReference,
     provider: requestedPaymentMethod === 'fawry' ? 'fawry' : 'paymob',
+    // v234: when present, the client renders the payment form in place instead
+    // of navigating away. Absent = hosted checkout exactly as before.
+    in_app: inAppCheckout,
     metadata: requestedPaymentMethod === 'fawry' && paymentReference
       ? { referenceCode: paymentReference, instructions: 'خذ الرمز لأقرب ماكينة فوري' }
       : undefined,
