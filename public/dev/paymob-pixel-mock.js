@@ -70,12 +70,18 @@
       self.pay = function () {
         if (options.afterPaymentComplete) options.afterPaymentComplete({ mock: true });
       };
+      // Documented outside-pay path: window.dispatchEvent(new Event('payFromOutside')).
+      window.addEventListener('payFromOutside', function () { self.pay(); });
       if (!host) return;
       var delay = Number(window.__MOCK_PIXEL_DELAY__ || 0);
       var start = function () {
         var btn = build(host, options);
         if (btn && options.afterPaymentComplete) {
           btn.addEventListener('click', function () { options.afterPaymentComplete({ mock: true }); });
+        }
+        // Pretend the student finished typing, so the sheet's validity state shows.
+        if (options.cardValidationChanged && window.__MOCK_PIXEL_CARD_VALID__) {
+          setTimeout(function () { options.cardValidationChanged(true); }, 250);
         }
         if (options.afterPaymentComplete && window.__MOCK_PIXEL_AUTOPAY__) {
           setTimeout(function () { options.afterPaymentComplete({ mock: true }); }, Number(window.__MOCK_PIXEL_AUTOPAY__));

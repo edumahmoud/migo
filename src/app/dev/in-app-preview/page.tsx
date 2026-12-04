@@ -30,6 +30,7 @@ export default function InAppPreviewPage() {
     if (state === 'loading') w.__MOCK_PIXEL_DELAY__ = 60000;
     if (state === 'failed') w.__MOCK_PIXEL_FAIL__ = true;
     if (state === 'confirming') w.__MOCK_PIXEL_AUTOPAY__ = 400;
+    if (state === 'valid') w.__MOCK_PIXEL_CARD_VALID__ = true;
     w.__MOCK_PIXEL_VARIANT__ = variant;
     setFlags({ state, variant, frame });
   }, []);

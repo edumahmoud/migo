@@ -182,6 +182,9 @@ export default function InAppCheckoutSheet({
 }: InAppCheckoutSheetProps) {
   const { t, isRTL } = useTranslations();
   const [phase, setPhase] = useState<Phase>('loading');
+  // The only card signal Pixel exposes: whether the fields pass its own
+  // validation. No brand, no digits, no name — by design.
+  const [cardValid, setCardValid] = useState(false);
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const paidRef = useRef(false);
@@ -232,6 +235,7 @@ export default function InAppCheckoutSheet({
       return;
     }
     paidRef.current = false;
+    setCardValid(false);
     setPhase('loading');
     let cancelled = false;
 
@@ -258,6 +262,7 @@ export default function InAppCheckoutSheet({
           showSaveCard: variant === 'bank',
           forceSaveCard: false,
           disablePay: variant === 'bank',
+          cardValidationChanged: (isValid: boolean) => setCardValid(Boolean(isValid)),
           afterPaymentComplete: () => {
             startConfirming();
           },
@@ -360,11 +365,23 @@ export default function InAppCheckoutSheet({
               </div>
 
               {/* Illustrative card — decorative, never filled with real digits. */}
-              <div className="relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-sky-700 via-sky-600 to-teal-500 p-4 text-white shadow-xl shadow-sky-500/25">
+              <div
+                className={`relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-sky-700 via-sky-600 to-teal-500 p-4 text-white shadow-xl transition-all duration-300 ${
+                  cardValid ? 'ring-2 ring-teal-300 ring-offset-2 ring-offset-white shadow-teal-500/30' : 'shadow-sky-500/25'
+                }`}
+              >
                 <div className="flex items-start justify-between">
                   <span className="text-[15px] font-bold tracking-tight">AttenDo</span>
-                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-medium">
-                    {t('paymentSummary.inApp.illustrative')}
+                  <span className="flex items-center gap-1.5">
+                    {cardValid && (
+                      <span className="flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[9px] font-semibold">
+                        <Check className="h-2.5 w-2.5" />
+                        {t('paymentSummary.inApp.cardReady')}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-medium">
+                      {t('paymentSummary.inApp.illustrative')}
+                    </span>
                   </span>
                 </div>
                 <div className="mt-3.5 h-6 w-9 rounded-[4px] bg-gradient-to-br from-amber-200 to-amber-400/80" />
@@ -427,7 +444,7 @@ export default function InAppCheckoutSheet({
               <button
                 type="button"
                 disabled={phase !== 'ready' && phase !== 'confirming'}
-                onClick={() => pixelRef.current?.pay?.()}
+                onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 text-[15px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50"
               >
                 <Check className="h-4 w-4" />
