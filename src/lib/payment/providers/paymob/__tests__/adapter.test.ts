@@ -789,6 +789,20 @@ describe('PaymobAdapter.refundPayment (mocked, no real Paymob call)', () => {
     ).rejects.toThrow();
   });
 
+  test('accepts the stored "<txId>:<orderUuid>" form and sends only the numeric txId', async () => {
+    const fetchMock = mockFetch({
+      'void_refund/refund': { status: 200, body: { id: 1002, success: true, pending: false } },
+    });
+    const result = await adapter.refundPayment!(
+      { paymentReference: '587497310:faa3ed74-72f2-4a2d-961f-989485f66c43', amount: 400 },
+      TEST_CREDENTIALS,
+      TEST_CONFIG,
+    );
+    expect(result.success).toBe(true);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ transaction_id: 587497310, amount_cents: 40000 });
+  });
+
   test('rejects a non-numeric transaction id without calling Paymob', async () => {
     const fetchMock = mockFetch({});
     await expect(

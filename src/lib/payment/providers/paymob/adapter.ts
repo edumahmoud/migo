@@ -57,7 +57,7 @@ import {
 } from './client';
 import { verifyPaymobHmac } from './hmac';
 import { buildAttemptReference, stripAttemptSuffix } from './reference';
-import { appendGatewayIdToUrl } from '../../utils';
+import { appendGatewayIdToUrl, paymobTransactionIdFromReference } from '../../utils';
 import type {
   PaymentGateway,
   GatewayCapabilities,
@@ -447,7 +447,7 @@ export class PaymobAdapter implements PaymentGateway {
     _configuration?: GatewayConfiguration,
   ): Promise<RefundResult> {
     const creds = castCredentials(credentials);
-    const txId = Number(input.paymentReference);
+    const txId = Number(paymobTransactionIdFromReference(input.paymentReference));
     if (!Number.isInteger(txId) || txId <= 0) {
       throw new PaymentVerificationFailedError('paymob', 'Invalid Paymob transaction id for refund');
     }

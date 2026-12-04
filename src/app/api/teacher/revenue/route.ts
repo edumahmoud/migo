@@ -1,3 +1,4 @@
+import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
       id, order_id, student_id, subject_id, teacher_id,
       gateway_id, currency,
       gross_amount, subscription_total, platform_share, teacher_share, gateway_fee, net_amount,
-      commission_rate, status, created_at, gateway_fee_mode
+      commission_rate, status, created_at, gateway_fee_mode, provider_payment_id
       `
     )
     .eq('teacher_id', teacherId); // CRITICAL — server-side enforced scope
@@ -287,6 +288,9 @@ export async function GET(request: NextRequest) {
     // NULL for orders that haven't initiated payment or are free.
     // The UI filters out placeholders before displaying.
     payment_order_id: r.order_id ? (paymentOrderIdMap.get(r.order_id) ?? null) : null,
+    // Real gateway transaction number only (digits before the colon). The stored
+    // provider_payment_id itself is never returned.
+    gateway_txn_id: paymobTransactionIdFromReference(r.provider_payment_id),
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
     platform_share: splitLedgerRowForDisplay(r, onTopMap).platform_share,

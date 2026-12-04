@@ -122,3 +122,19 @@ export function parseTransactionCode(code: string): string | null {
   return null;
 }
 
+
+/**
+ * Real Paymob transaction id from a stored provider_payment_id.
+ *
+ * The payment flows store either the bare numeric id ("587497310") or, when one
+ * checkout pays several orders or comes from the webhook, "<txId>:<orderUuid>".
+ * Manual and fallback ids ("manual_…", "force_…", "gateway_…", "verify_…",
+ * "timefallback_…") are NOT gateway transactions. Returns null for those, so
+ * a refund of such a payment is recorded manually and never sent to Paymob.
+ */
+export function paymobTransactionIdFromReference(ref: string | null | undefined): string | null {
+  const m = /^(\d+)(?::[0-9a-fA-F-]{8,64})?$/.exec((ref ?? '').trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isSafeInteger(n) && n > 0 ? String(n) : null;
+}
