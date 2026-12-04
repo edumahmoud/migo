@@ -45,4 +45,13 @@ describe('receipt emails', () => {
     expect(m.html).toContain(`src="${base}/icon-192x192.png"`);
     expect(m.html).toContain('alt="AttenDo"');
   });
+  it('course row shows the course code instead of the price', () => {
+    const m = buildPurchaseReceipt({
+      studentName: 'a', courses: [{ name: 'ICT', amount: 400, code: 'RWDQ4F' }], total: 400, currency: 'EGP',
+      transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
+    });
+    expect(m.html).toContain('ICT (RWDQ4F)');
+    expect(m.text).toContain('ICT (RWDQ4F)');
+    expect(m.text).not.toContain('(400.00 EGP)');
+  });
 });

@@ -7,7 +7,7 @@ export interface MailContent { subject: string; html: string; text: string }
 
 export interface PurchaseReceiptInput {
   studentName: string;
-  courses: Array<{ name: string; amount: number }>;
+  courses: Array<{ name: string; amount: number; code?: string | null }>;
   total: number;
   currency: string;
   transactionId: string | null;
@@ -19,6 +19,7 @@ export interface PurchaseReceiptInput {
 export interface RefundReceiptInput {
   studentName: string;
   courseName: string;
+  courseCode?: string | null;
   amount: number;
   currency: string;
   /** Gateway refund = back to the same payment method; manual = recorded by the platform. */
@@ -72,7 +73,7 @@ export function buildPurchaseReceipt(i: PurchaseReceiptInput): MailContent {
   const title = 'إيصال اشتراك';
   const intro = `مرحبًا ${i.studentName}، تم استلام دفعتك وتفعيل اشتراكك بنجاح.`;
   const rows: Array<[string, string]> = [];
-  i.courses.forEach((c, idx) => rows.push([i.courses.length > 1 ? `المقرر ${idx + 1}` : 'المقرر', `${c.name} (${formatMoney(c.amount, i.currency)})`]));
+  i.courses.forEach((c, idx) => rows.push([i.courses.length > 1 ? `المقرر ${idx + 1}` : 'المقرر', c.code ? `${c.name} (${c.code})` : c.name]));
   rows.push(['المبلغ المدفوع', formatMoney(i.total, i.currency)]);
   if (i.transactionId) rows.push(['رقم العملية', i.transactionId]);
   if (i.orderCode) rows.push(['رقم الطلب', i.orderCode]);
@@ -85,7 +86,7 @@ export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
   const title = 'إيصال استرداد';
   const intro = `مرحبًا ${i.studentName}، تم استرداد قيمة اشتراكك في المقرر «${i.courseName}».`;
   const rows: Array<[string, string]> = [
-    ['المقرر', i.courseName],
+    ['المقرر', i.courseCode ? `${i.courseName} (${i.courseCode})` : i.courseName],
     ['المبلغ المسترد', formatMoney(i.amount, i.currency)],
   ];
   if (i.transactionId) rows.push(['رقم العملية الأصلية', i.transactionId]);
