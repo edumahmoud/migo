@@ -5,6 +5,8 @@ import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
+import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
+import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
 
 /**
  * Refund of ONE ledger row (= one course of one purchase), always for the full amount
@@ -203,6 +205,27 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' سيُعاد لك المبلغ خارج التطبيق.'}`,
     );
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
+  // 4. Read Paymob's own record (Transaction Inquiry) instead of trusting the call reply or the
+  //    webhook alone. Best effort: needs the optional legacy API key; never blocks the refund.
+  let paymobCheck: { refunded_cents: number | null; is_refunded: boolean | null; checked: boolean } = { refunded_cents: null, is_refunded: null, checked: false };
+  if (gatewayAdapter) {
+    try {
+      const creds = gatewayAdapter.gateway.credentials as unknown as PaymobCredentials;
+      if (creds.apiKey) {
+        const token = await getAuthToken(creds.apiKey);
+        const facts = await inspectTransaction(token, txRef);
+        paymobCheck = { refunded_cents: facts.refundedAmountCents ?? 0, is_refunded: !!facts.isRefunded, checked: true };
+        await supabaseServer.from('refunds').update({
+          verified_at: new Date().toISOString(),
+          verified_paymob_refunded_cents: facts.refundedAmountCents ?? 0,
+          updated_at: new Date().toISOString(),
+        }).eq('id', refundId);
+      }
+    } catch (e) { console.warn('[refund] inquiry failed (non-fatal):', e instanceof Error ? e.message : e); }
+    logPaymentEvent({ level: paymobCheck.checked ? 'info' : 'warn', operation: 'refundPayment', provider: 'paymob', orderId: ledger.order_id, paymentReference: txRef, success: paymobCheck.checked, message: paymobCheck.checked
+      ? `inquiry after refund: Paymob cumulative refunded ${(paymobCheck.refunded_cents ?? 0) / 100} ${ledger.currency}, is_refunded ${paymobCheck.is_refunded}, this refund ${amount.toFixed(2)}`
+      : 'inquiry after refund not available (no legacy API key or Paymob unreachable)' });
+  }
   logPaymentEvent({ level: 'info', operation: 'refundPayment', provider: mode === 'gateway' ? 'paymob' : 'manual', orderId: ledger.order_id, paymentReference: txRef || undefined, success: true, message: `refund completed: ${amount.toFixed(2)} ${ledger.currency}, ledger ${ledger.id}, mode ${mode}, by ${opts.actor.role}` });
 
   return { status: 200, body: {
@@ -215,6 +238,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     access_revoked: accessRevoked,
     mode,
     amount,
+    paymob_check: paymobCheck,
     teacher_part: teacherPart,
     platform_part: platformPart,
     teacher_was_settled: teacherWasSettled,
