@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { buildInAppCheckout, isInAppCheckoutEnabled, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -153,6 +154,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // Filled from the adapter's own result: the gateway that served this payment.
   let servedProvider: string | null = null;
   let paymentMetadata: Record<string, unknown> | undefined;
+  // v234: in-app checkout payload (embedded Pixel). Null unless the flag is on
+  // and the gateway returned what the browser needs — the client falls back to
+  // the hosted checkout URL when this is null.
+  let inAppCheckout: InAppCheckout | null = null;
 
   // Parse the requested payment method from the query string
   // (sent by the client-side payment method picker)
@@ -242,6 +247,15 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       } else {
         paymentMetadata = md;
       }
+      // v234: the embedded form is offered only by the gateway that actually
+      // served this payment, and only for a card attempt.
+      inAppCheckout = buildInAppCheckout({
+        enabled: isInAppCheckoutEnabled(),
+        provider: servedProvider ?? '',
+        paymentMethod: requestedPaymentMethod,
+        clientSecret: result.clientSecret,
+        publicKey: publicKeyFromResult(result),
+      });
 
       // Update the order with the new payment reference + gateway snapshot.
       // This is only saved AFTER the gateway accepted the request — the
@@ -322,6 +336,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     payment_reference: paymentReference,
     provider: providerLabel,
     metadata: paymentMetadata,
+    // v234: when present, the client renders the payment form in place instead
+    // of navigating away. Absent = hosted checkout exactly as before.
+    in_app: inAppCheckout,
     message: providerLabel === 'fawry'
       ? 'تم إنشاء رمز فوري — خذه لأقرب ماكينة'
       : 'تم إنشاء دفعة. سيتم تحويلك لبوابة الدفع.',

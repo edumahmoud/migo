@@ -5946,6 +5946,18 @@
     "walletLabel": "Mobile wallet",
     "walletDesc": "Vodafone Cash and others",
     "cardLabel": "Card",
+    "inApp": {
+      "title": "Complete payment",
+      "subtitle": "Enter your card details here — without leaving the app.",
+      "amount": "Amount due",
+      "loading": "Loading the payment form…",
+      "loadFailed": "Could not load the payment form inside the app.",
+      "openHosted": "Open the payment page",
+      "confirming": "Waiting for the bank to confirm… activation happens on its own once it does.",
+      "paid": "Paid. Activating your subscription…",
+      "close": "Close",
+      "securityNote": "Card details are entered at Paymob directly and never reach us. Payment is secured with 3D Secure."
+    },
     "paidSuccessActivating": "Payment successful! Activating the subscription...",
     "waitingFawry": "Waiting for payment via Fawry",
     "originalPrice": "Original course price",
