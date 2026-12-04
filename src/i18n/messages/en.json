@@ -3957,9 +3957,10 @@
       "month": "Month",
       "refundsLabel": "Total refunds (teacher share)",
       "refundCount": "{count} refunded",
-      "earned": "Earnings this month",
+      "earned": "Earnings before refunds",
       "refunds": "Refunds",
-      "net": "Net this month",
+      "net": "Net earnings",
+      "deducted": "after {amount} of refunds",
       "pending": "In progress: {amount}, not deducted yet",
       "note": "Refunds are deducted from the month's earnings, including the teacher's share of each refund and any gateway fee the teacher bears. Display only — no calculation or payout is changed."
     },

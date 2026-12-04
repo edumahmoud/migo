@@ -122,6 +122,11 @@ interface Summary {
   // resolved_commission_rate = per-teacher rate OR global fallback.
   commission_rate?: number | null;
   resolved_commission_rate?: number;
+  // v230: completed refunds inside the same filter window, and the net that
+  // remains after deducting the teacher's part of them.
+  total_refunds?: string;
+  refund_count?: number;
+  net_teacher_share?: string;
 }
 
 interface SubjectFilter {
@@ -531,7 +536,10 @@ export default function TeacherFinancialSection() {
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
             label={t('financial.summary.teacherShare')}
-            value={formatAmount(summary.total_teacher_share)}
+            value={formatAmount(summary.net_teacher_share ?? summary.total_teacher_share)}
+            sub={Number(summary.total_refunds ?? 0) > 0
+              ? t('financial.monthly.deducted', { amount: formatAmount(summary.total_refunds) })
+              : undefined}
             color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
             iconBg="bg-white/25"
           />
@@ -1071,12 +1079,14 @@ function SummaryCard({
   icon,
   label,
   value,
+  sub,
   color,
   iconBg,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  sub?: string;
   color: string;
   iconBg: string;
 }) {
@@ -1093,6 +1103,7 @@ function SummaryCard({
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="text-xs sm:text-sm font-medium opacity-90 truncate">{label}</span>
           <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
+          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
         </div>
       </div>
     </motion.div>
