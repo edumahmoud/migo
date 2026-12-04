@@ -18,19 +18,23 @@
 
   var V = window.__MOCK_PIXEL_VARIANT__ || 'sheet';
   var DARK = V === 'focus';
+  var LOGIN = V === 'login';
 
-  var t = DARK
+  var t = LOGIN
+    ? { label: '#374151', value: '#9ca3af', border: '#e5e7eb', bg: 'rgba(249,250,251,.5)', badge: '#fee2e2', badgeText: '#b91c1c', cta: 'linear-gradient(to left, #0369a1, #0d9488)', ctaText: '#ffffff' }
+    : DARK
     ? { label: 'rgba(204,251,241,.75)', value: 'rgba(255,255,255,.35)', border: 'rgba(255,255,255,.18)', bg: 'rgba(255,255,255,.07)', badge: 'rgba(251,113,133,.18)', badgeText: '#fda4af', cta: '#14b8a6', ctaText: '#04211f' }
     : V === 'summary'
       ? { label: '#64748b', value: '#94a3b8', border: 'transparent', bg: '#f1f5f9', badge: '#fee2e2', badgeText: '#b91c1c', cta: '#0d9488', ctaText: '#ffffff' }
       : { label: '#475569', value: '#94a3b8', border: '#cbd5e1', bg: '#ffffff', badge: '#fee2e2', badgeText: '#b91c1c', cta: '#0d9488', ctaText: '#ffffff' };
 
-  var radius = V === 'summary' ? '10px' : '12px';
+  var radius = LOGIN ? '6px' : V === 'summary' ? '10px' : '12px';
+  var fieldH = LOGIN ? '44px' : '42px';
 
   function field(label, placeholder, mono) {
     return '<div style="margin-top:10px">' +
-      '<label style="display:block;font:500 11px system-ui;color:' + t.label + ';margin-bottom:5px;text-align:right">' + label + '</label>' +
-      '<div style="height:42px;border:1px solid ' + t.border + ';border-radius:' + radius + ';background:' + t.bg + ';display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:400 13px ' + (mono ? 'ui-monospace' : 'system-ui') + ';color:' + t.value + '">' + placeholder + '</div>' +
+      '<label style="display:block;font:500 ' + (LOGIN ? '12px' : '11px') + ' system-ui;color:' + t.label + ';margin-bottom:5px;text-align:right">' + label + '</label>' +
+      '<div style="height:' + fieldH + ';border:1px solid ' + t.border + ';border-radius:' + radius + ';background:' + t.bg + ';display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:400 13px ' + (mono ? 'ui-monospace' : 'system-ui') + ';color:' + t.value + '">' + placeholder + '</div>' +
       '</div>';
   }
 
@@ -46,7 +50,7 @@
       '<div style="flex:1">' + field('CVV', '•••', true) + '</div>' +
       '</div>' +
       field('اسم حامل البطاقة', 'الاسم كما هو على البطاقة', false) +
-      '<button id="mock-pay" type="button" style="margin-top:14px;width:100%;height:46px;border:0;border-radius:' + radius + ';background:' + t.cta + ';color:' + t.ctaText + ';font:700 14px system-ui;cursor:pointer">ادفع الآن</button>' +
+      '<button id="mock-pay" type="button" style="margin-top:14px;width:100%;height:' + (LOGIN ? '44px' : '46px') + ';border:0;border-radius:' + radius + ';background:' + t.cta + ';color:' + t.ctaText + (LOGIN ? ';box-shadow:0 10px 20px -8px rgba(2,132,199,.55)' : '') + ';font:600 ' + (LOGIN ? '15px' : '14px') + ' system-ui;cursor:pointer">ادفع الآن</button>' +
       '</div>';
     return host.querySelector('#mock-pay');
   }
