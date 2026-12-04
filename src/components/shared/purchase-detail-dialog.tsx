@@ -46,18 +46,21 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
   const [needManual, setNeedManual] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
+  const pTxn = purchase?.txn ?? null;
+  const pLedger = purchase?.ledgerId ?? '';
+  const hasPurchase = !!purchase;
   const load = useCallback(async () => {
-    if (!purchase) return;
+    if (!hasPurchase) return;
     setLoading(true);
     try {
-      const qs = purchase.txn ? `txn=${encodeURIComponent(purchase.txn)}` : `ledger=${encodeURIComponent(purchase.ledgerId ?? '')}`;
+      const qs = pTxn ? `txn=${encodeURIComponent(pTxn)}` : `ledger=${encodeURIComponent(pLedger)}`;
       const res = await fetch(`/api/finance/purchase-detail?${qs}`, { headers: await getCachedAuthHeaders() });
       const json = (await res.json()) as Detail;
       if (!json.success) { toast.error(json.error || tr('تعذّر تحميل العملية', 'Could not load the purchase')); setDetail(null); }
       else setDetail(json);
     } catch { toast.error(tr('تعذّر تحميل العملية', 'Could not load the purchase')); }
     finally { setLoading(false); }
-  }, [purchase]);
+  }, [hasPurchase, pTxn, pLedger]);
 
   useEffect(() => {
     if (open) { setPicked(new Set()); setNeedManual(false); setConfirming(false); void load(); } else { setDetail(null); }
@@ -201,7 +204,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
               </>
             ) : (
               <Button variant="destructive" disabled={chosen.length === 0 || overCap || busy} onClick={() => setConfirming(true)}>
-                <RotateCcw className="h-4 w-4" />{tr('استرداد المقررات المختارة', 'Refund selected courses')}
+                <RotateCcw className="h-4 w-4" />{chosen.length > 0 ? tr(`استرداد المختار (${money(chosenTotal, cur)})`, `Refund selected (${money(chosenTotal, cur)})`) : tr('استرداد المقررات المختارة', 'Refund selected courses')}
               </Button>
             )
           )}
