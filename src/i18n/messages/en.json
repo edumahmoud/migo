@@ -5761,7 +5761,7 @@
     "contactAdmin": "Please contact the administration."
   },
   "paymentSummary": {
-    "refundWindowNote": "The course fee is not refundable after 48 hours from the time the subscription is activated.",
+    "refundWindowNote": "The standard window to request a refund of the course fee is 48 hours from subscription activation, without prejudice to consumer rights under applicable law.",
     "walletLabel": "Mobile wallet",
     "walletDesc": "Vodafone Cash and others",
     "cardLabel": "Card",
