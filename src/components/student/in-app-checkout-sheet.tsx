@@ -52,7 +52,7 @@ const PIXEL_STYLES = USING_MOCK_PIXEL
 /** AttenDo teal, matching the app's identity. */
 const BRAND = '#0d9488';
 
-export type InAppSheetVariant = 'sheet' | 'summary' | 'focus' | 'login';
+export type InAppSheetVariant = 'sheet' | 'summary' | 'focus' | 'login' | 'full';
 
 interface PixelOptions {
   publicKey: string;
@@ -144,6 +144,16 @@ const SURFACE: Record<InAppSheetVariant, { content: string; title: string; sub: 
     content: 'sm:max-w-md rounded-xl border-0 bg-white/95 dark:bg-card/95 shadow-2xl backdrop-blur-sm p-0 overflow-hidden',
     title: 'text-xl font-bold text-gray-900 dark:text-foreground',
     sub: 'text-xs sm:text-sm text-gray-500 dark:text-muted-foreground',
+    muted: 'text-gray-500 dark:text-muted-foreground',
+  },
+  // Full-screen on the phone (the sheet IS the screen), the same login-card
+  // language inside, and a centered medium card from `sm` up.
+  full: {
+    content:
+      'inset-0 h-[100dvh] max-h-none! w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
+      'sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[88dvh]! sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95',
+    title: 'text-lg font-bold text-gray-900 dark:text-foreground',
+    sub: 'text-xs text-gray-500 dark:text-muted-foreground',
     muted: 'text-gray-500 dark:text-muted-foreground',
   },
 };
@@ -278,7 +288,107 @@ export default function InAppCheckoutSheet({
       <DialogContent
         className={`${skin.content} ${dark ? '[&_[data-slot=dialog-close]]:text-white/70 [&_[data-slot=dialog-close]]:hover:text-white' : ''}`}
         dir={isRTL ? 'rtl' : 'ltr'}
+        showCloseButton={variant !== 'full'}
       >
+        {variant === 'full' && (
+          <div className="flex h-full min-h-0 flex-col bg-white dark:bg-card">
+            {/* Top bar: title centered, close at the leading edge. */}
+            <div className="relative flex shrink-0 items-center justify-center border-b border-gray-100 px-4 pb-2.5 pt-[max(0.6rem,env(safe-area-inset-top))] dark:border-border">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t('paymentSummary.inApp.close')}
+                className="absolute start-3 flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 outline-none transition-colors hover:bg-gray-200 hover:text-gray-700 focus-visible:outline-none dark:bg-muted dark:text-muted-foreground"
+              >
+                <span aria-hidden className="text-lg leading-none">×</span>
+              </button>
+              <span className="text-[13px] font-semibold text-gray-900 dark:text-foreground">
+                {t('paymentSummary.inApp.title')}
+              </span>
+            </div>
+
+            {/* Hero — the login card's gradient chip, the amount as the hero. */}
+            <div className="relative shrink-0 overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white px-5 pb-1 pt-5 text-center dark:from-sky-950/25 dark:via-card dark:to-card">
+              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/25 sm:h-14 sm:w-14">
+                <CreditCard className="h-7 w-7 text-white sm:h-6 sm:w-6" />
+              </div>
+              <p className="text-[11px] font-medium text-gray-400 dark:text-muted-foreground">
+                {t('paymentSummary.inApp.amount')}
+              </p>
+              <p
+                dir="ltr"
+                className="mt-0.5 font-mono text-[36px] font-bold leading-tight tracking-tight text-gray-900 sm:text-[30px] dark:text-foreground"
+              >
+                {amountLabel}
+              </p>
+              {courseLabel && (
+                <p className="mt-1 text-[13px] font-medium text-gray-600 dark:text-muted-foreground">{courseLabel}</p>
+              )}
+              <p className="mt-1.5 text-[11px] leading-relaxed text-gray-400 dark:text-muted-foreground">
+                {t('paymentSummary.inApp.subtitle')}
+              </p>
+            </div>
+
+            {/* Body — the card fields live inside Paymob's container. */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 pt-4">
+              {phase === 'failed' ? (
+                <div className="space-y-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 dark:border-rose-900/30 dark:bg-rose-950/20">
+                  <p className="text-sm text-rose-700 dark:text-rose-300">
+                    {t('paymentSummary.inApp.loadFailed')}
+                  </p>
+                  <Button variant="outline" className="h-11 w-full bg-white" onClick={onUseHostedCheckout}>
+                    {t('paymentSummary.inApp.openHosted')}
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-3 dark:border-border dark:bg-muted/30">
+                    <div id={containerId} className="min-h-[212px]" />
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {phase === 'loading' && (
+                      <p className="flex items-center justify-center gap-2 py-1 text-xs text-gray-500 dark:text-muted-foreground">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        {t('paymentSummary.inApp.loading')}
+                      </p>
+                    )}
+                    {phase === 'confirming' && (
+                      <p className="flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        {t('paymentSummary.inApp.confirming')}
+                      </p>
+                    )}
+                    {phase === 'paid' && (
+                      <p className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                        {t('paymentSummary.inApp.paid')}
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Footer — trust line, plus the login card's quiet secondary link. */}
+            <div className="shrink-0 border-t border-gray-100 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-border">
+              <p className="flex items-start justify-center gap-1.5 text-center text-[11px] leading-relaxed text-gray-500 dark:text-muted-foreground">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+                <span>{t('paymentSummary.inApp.securityNote')}</span>
+              </p>
+              {phase !== 'paid' && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={phase === 'confirming'}
+                  className="mx-auto mt-1.5 block text-[13px] font-medium text-sky-600 outline-none transition-colors hover:text-sky-700 disabled:opacity-50 focus-visible:outline-none"
+                >
+                  {t('paymentSummary.inApp.close')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        {variant !== 'full' && (
+          <>
         {variant === 'sheet' && (
           <div className="flex justify-center pt-2.5">
             <span className="h-1.5 w-10 rounded-full bg-muted-foreground/25" aria-hidden />
@@ -452,6 +562,8 @@ export default function InAppCheckoutSheet({
               ))}
           </div>
         </div>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

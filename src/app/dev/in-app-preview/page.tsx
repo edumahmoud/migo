@@ -40,7 +40,7 @@ export default function InAppPreviewPage() {
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Hide Next's dev overlay/badge so previews are clean. */}
-      <style>{`nextjs-portal{display:none!important}`}</style>
+      <style>{`nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button],[data-nextjs-dialog]{display:none!important}`}</style>
       <InAppCheckoutSheet
         open
         clientSecret="cs_mock_preview"
@@ -48,7 +48,7 @@ export default function InAppPreviewPage() {
         orderId={undefined}
         amountLabel="400.00 EGP"
         courseLabel="دورة ICT — الصف الثالث"
-        variant={(flags.variant as 'sheet' | 'summary' | 'focus')}
+        variant={(flags.variant as 'sheet' | 'summary' | 'focus' | 'login' | 'full')}
         onPaid={() => undefined}
         onClose={() => undefined}
         onUseHostedCheckout={() => undefined}
