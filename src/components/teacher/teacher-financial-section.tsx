@@ -44,6 +44,7 @@ import {
   ArrowUp,
   ArrowDown,
   Gift,
+  ChevronLeft,
 } from 'lucide-react';
 
 import { useTranslations } from '@/i18n/use-translations';
@@ -801,7 +802,7 @@ export default function TeacherFinancialSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredAndSorted.map((tx) => (
-                      <TableRow key={tx.id} className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTx(tx)}>
+                      <TableRow key={tx.id} title="تفاصيل العملية" className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTx(tx)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
@@ -907,6 +908,10 @@ export default function TeacherFinancialSection() {
                     </div>
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed">
                       <MobileRow label={t('financial.table.teacherShare')} value={formatAmount(tx.teacher_share, tx.currency)} valueClass="text-emerald-700 dark:text-emerald-400" />
+                    </div>
+                    <div className="flex items-center justify-end gap-1 pt-1 text-xs font-medium text-sky-700 dark:text-sky-300">
+                      {(tx._count ?? 1) > 1 ? `${tx._count} مقررات · ` : ''}تفاصيل العملية
+                      <ChevronLeft className="h-4 w-4" />
                     </div>
                   </motion.div>
                 ))}
