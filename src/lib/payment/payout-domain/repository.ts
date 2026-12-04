@@ -14,7 +14,7 @@
  */
 
 import { supabaseServer } from '@/lib/supabase-server';
-import { applyDebitsFromPayout, toCents } from '@/lib/finance/teacher-debits';
+import { applyDebitsFromPayout, getOpenDebitCents, toCents } from '@/lib/finance/teacher-debits';
 import type { PayoutRecord, PayoutLedgerEntry, PayoutAuditEvent } from './types';
 
 // ─── Types ───
@@ -106,6 +106,11 @@ export async function linkLedgerEntry(
     }
     throw new Error(`link_ledger_failed: ${error.message}`);
   }
+}
+
+// ─── Read: what the teacher still owes in refund fees ───
+export async function getTeacherOpenDebitCents(teacherId: string, currency: string): Promise<number> {
+  return getOpenDebitCents(teacherId, currency);
 }
 
 // ─── Write: Update Payout Status ───
