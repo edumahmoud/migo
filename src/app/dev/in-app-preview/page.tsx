@@ -1,0 +1,53 @@
+'use client';
+
+/**
+ * DEV ONLY — visual preview of the in-app payment sheet.
+ *
+ * Renders the real `InAppCheckoutSheet` with a MOCK Paymob Pixel script
+ * (`/dev/paymob-pixel-mock.js`), so the sheet's layout and states can be
+ * screenshotted without a real public key and without any Paymob call.
+ *
+ * Query params:
+ *   state=ready (default) | loading | failed | confirming
+ * Not reachable in production builds (404).
+ */
+
+import { useEffect, useState } from 'react';
+import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
+import { useLocaleStore } from '@/i18n/locale-store';
+
+export default function InAppPreviewPage() {
+  const [flags, setFlags] = useState<null | { state: string }>(null);
+
+  useEffect(() => {
+    // The app is Arabic-first; pin it so previews match what students see.
+    useLocaleStore.getState().setLocale('ar');
+    const state = new URLSearchParams(window.location.search).get('state') ?? 'ready';
+    const w = window as unknown as Record<string, unknown>;
+    if (state === 'loading') w.__MOCK_PIXEL_DELAY__ = 60000;
+    if (state === 'failed') w.__MOCK_PIXEL_FAIL__ = true;
+    if (state === 'confirming') w.__MOCK_PIXEL_AUTOPAY__ = 400;
+    setFlags({ state });
+  }, []);
+
+  // Never shipped: the route renders nothing in a production build.
+  if (process.env.NODE_ENV === 'production') return null;
+  if (!flags) return <div className="min-h-screen bg-slate-100" />;
+
+  return (
+    <div className="min-h-screen bg-slate-100">
+      {/* Hide Next's dev overlay/badge so previews are clean. */}
+      <style>{`nextjs-portal{display:none!important}`}</style>
+      <InAppCheckoutSheet
+        open
+        clientSecret="cs_mock_preview"
+        publicKey="pk_mock_preview"
+        orderId={undefined}
+        amountLabel="400.00 EGP"
+        onPaid={() => undefined}
+        onClose={() => undefined}
+        onUseHostedCheckout={() => undefined}
+      />
+    </div>
+  );
+}
