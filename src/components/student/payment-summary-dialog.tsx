@@ -59,6 +59,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
 import { toast } from 'sonner';
 import {
   initiatePayment,
@@ -126,6 +127,9 @@ export function PaymentSummaryDialog({
   const [methodsLoading, setMethodsLoading] = useState(true);
   // v88+ — Fawry Code display: the reference code returned by the adapter
   const [fawryReferenceCode, setFawryReferenceCode] = useState<string | null>(null);
+  // v234: when the server offers the in-app (embedded) form, this holds what
+  // the sheet needs plus the hosted URL kept as a fallback.
+  const [inAppCheckout, setInAppCheckout] = useState<{ clientSecret: string; publicKey: string; checkoutUrl: string } | null>(null);
   const [fawryPollCount, setFawryPollCount] = useState(0);
 
   // Determine mode + items to display
@@ -449,6 +453,20 @@ export function PaymentSummaryDialog({
         return; // don't redirect — stay on the dialog
       }
 
+      // v234: in-app checkout — render Paymob's embedded card form in place,
+      // so the student pays without leaving the app. Single-order mode only:
+      // the sheet confirms by polling that order. Anything else keeps the
+      // hosted redirect below.
+      if (result.inApp && !isMultiMode) {
+        setInAppCheckout({
+          clientSecret: result.inApp.clientSecret,
+          publicKey: result.inApp.publicKey,
+          checkoutUrl: result.checkoutUrl,
+        });
+        setState('ready');
+        return;
+      }
+
       // Successfully received a checkout URL — begin the redirect state.
       // The browser is about to navigate away; the dialog stays open
       // in the "redirecting" state until the page actually unloads.
@@ -518,6 +536,7 @@ export function PaymentSummaryDialog({
       setState('ready');
       setErrorMessage(null);
       setFawryReferenceCode(null);
+      setInAppCheckout(null);
       setFawryPollCount(0);
     }
     onOpenChange(next);
@@ -571,6 +590,7 @@ export function PaymentSummaryDialog({
     : t('student.payment.readyToPay');
 
   return (
+    <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className={isMultiMode ? "sm:max-w-lg max-h-[90vh] overflow-y-auto" : "sm:max-w-md max-h-[90vh] overflow-y-auto"}
@@ -891,6 +911,30 @@ export function PaymentSummaryDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {/* v234: the embedded form. Its own dialog, so the summary stays behind it. */}
+    {inAppCheckout && (
+      <InAppCheckoutSheet
+        open={Boolean(inAppCheckout)}
+        clientSecret={inAppCheckout.clientSecret}
+        publicKey={inAppCheckout.publicKey}
+        orderId={(order as PaymentSummaryOrder | null)?.orderId}
+        amountLabel={`${totalAmount.toFixed(2)} ${currency}`}
+        onPaid={() => {
+          toast.success(t('paymentSummary.paidSuccessActivating'));
+          setTimeout(() => {
+            if (typeof window !== 'undefined') window.location.reload();
+          }, 900);
+        }}
+        onClose={() => setInAppCheckout(null)}
+        onUseHostedCheckout={() => {
+          const url = inAppCheckout.checkoutUrl;
+          setInAppCheckout(null);
+          redirectToCheckout(url);
+        }}
+      />
+    )}
+    </>
   );
 }
 

@@ -46,6 +46,9 @@ export interface PaymentActionResult {
   paymentReference: string | null;
   /** v88+ — Provider name (e.g. 'paymob', 'fawry'). Used to branch the UI. */
   provider?: string;
+  /** v234 — In-app (embedded Pixel) checkout. When present, render it in place
+   *  instead of navigating to checkoutUrl. */
+  inApp?: { clientSecret: string; publicKey: string };
   /** v88+ — Provider-specific non-secret metadata (e.g. Fawry referenceCode). */
   metadata?: {
     referenceCode?: string;
@@ -109,6 +112,16 @@ export interface PaymentSummaryOrder {
     base_amount: number;
     calculated_amount: number;
   }>;
+}
+
+/** Read the in-app checkout payload from a /pay response body, if the server sent one. */
+function parseInApp(raw: unknown): PaymentActionResult['inApp'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const clientSecret = typeof r.client_secret === 'string' ? r.client_secret.trim() : '';
+  const publicKey = typeof r.public_key === 'string' ? r.public_key.trim() : '';
+  if (!clientSecret || !publicKey) return undefined;
+  return { clientSecret, publicKey };
 }
 
 export class PaymentActionError extends Error {
@@ -240,6 +253,7 @@ export async function initiatePayment(
     obj.metadata && typeof obj.metadata === 'object'
       ? obj.metadata as PaymentActionResult['metadata']
       : undefined;
+  const inApp = parseInApp(obj.in_app);
 
   // v88+ — Fawry Code path: no checkoutUrl (the student doesn't get
   // redirected — they get a referenceCode). Don't throw if provider
@@ -256,7 +270,7 @@ export async function initiatePayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp };
 }
 
 /**
@@ -520,6 +534,7 @@ export async function initiateSessionPayment(
     obj.metadata && typeof obj.metadata === 'object'
       ? obj.metadata as PaymentActionResult['metadata']
       : undefined;
+  const inApp = parseInApp(obj.in_app);
   // v88+ — Fawry Code path: no checkoutUrl (the student doesn't get
   // redirected — they get a referenceCode). Don't throw if provider
   // is Fawry or if metadata.referenceCode is present.
@@ -533,7 +548,7 @@ export async function initiateSessionPayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp };
 }
 
 // ============================================================

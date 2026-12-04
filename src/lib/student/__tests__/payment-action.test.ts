@@ -55,6 +55,48 @@ function resetMockFetch() {
   ));
 }
 
+describe('payment-action — in-app checkout payload', () => {
+  beforeEach(() => {
+    resetMockFetch();
+  });
+
+  it('parses in_app when the server offers the embedded form', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        checkout_url: 'https://accept.paymob.com/unifiedcheckout/?publicKey=pk_1&clientSecret=cs_1',
+        payment_reference: 'pi_1',
+        provider: 'paymob',
+        in_app: { client_secret: 'cs_1', public_key: 'pk_1' },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toEqual({ clientSecret: 'cs_1', publicKey: 'pk_1' });
+    // the hosted URL stays available as the fallback
+    expect(result.checkoutUrl).toContain('unifiedcheckout');
+  });
+
+  it('leaves inApp undefined when the server does not send it', async () => {
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toBeUndefined();
+  });
+
+  it('ignores a half-filled in_app payload', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        checkout_url: 'https://paymob.example/checkout/abc',
+        in_app: { public_key: 'pk_1' },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toBeUndefined();
+  });
+});
+
 describe('payment-action — initiatePayment (POST /api/student/orders/[id]/pay)', () => {
   beforeEach(() => {
     resetMockFetch();

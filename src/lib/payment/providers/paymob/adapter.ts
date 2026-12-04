@@ -322,6 +322,9 @@ export class PaymobAdapter implements PaymentGateway {
           notificationUrl,
           redirectionUrl,
           apiFlow: 'intention',
+          // Safe client-side by design: the browser needs it to render the
+          // embedded Pixel form. The secret key never leaves the server.
+          publicKey: creds.publicKey,
         },
       };
     }
