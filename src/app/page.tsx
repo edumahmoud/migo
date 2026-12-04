@@ -33,6 +33,8 @@ import DashboardErrorBoundary from '@/components/shared/dashboard-error-boundary
 import PlatformAnnouncementOverlay, { useLoginAnnouncement, AnnouncementBrandingPanel } from '@/components/shared/platform-announcement-overlay';
 import PlatformAnnouncementPopup from '@/components/shared/platform-announcement-popup';
 import { useNavigationHistory } from '@/hooks/use-navigation-history';
+import AppReturnBanner, { APP_RETURN_EVENT } from '@/components/payment/app-return-banner';
+import { shouldOfferAppReturn, appReturnIntentUrl } from '@/lib/app-return';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
 
@@ -768,10 +770,15 @@ function HomeContent() {
       // Payment runs in the phone's browser, so the return lands there. On Android, offer a
       // button that opens the app (the app handles this site's links).
       const ua = navigator.userAgent || '';
-      const inBrowserOnAndroid = /Android/i.test(ua) && !/; wv\)/.test(ua) && !/AttenDo/i.test(ua);
+      const inBrowserOnAndroid = shouldOfferAppReturn(ua);
+      // Raise the persistent banner as well: the toast action below expires after
+      // 30s, and after that the student had no way back into the app.
+      if (inBrowserOnAndroid) {
+        try { window.dispatchEvent(new Event(APP_RETURN_EVENT)); } catch { /* banner is best effort */ }
+      }
       const openAppAction = inBrowserOnAndroid ? {
         label: t('student.payment.openApp'),
-        onClick: () => { window.location.href = 'intent://lms-attendo.vercel.app/#Intent;scheme=https;package=app.attendo.lms;end'; },
+        onClick: () => { window.location.href = appReturnIntentUrl(window.location.host); },
       } : undefined;
 
       import('sonner').then(({ toast }) => {
@@ -1649,6 +1656,7 @@ function LoadingFallback() {
 export default function Home() {
   return (
     <Suspense fallback={<LoadingFallback />}>
+      <AppReturnBanner />
       <HomeContent />
     </Suspense>
   );
