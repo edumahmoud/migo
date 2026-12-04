@@ -231,6 +231,8 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
   // ─── Enrollment status map (student only) ───
   const [enrollmentStatuses, setEnrollmentStatuses] = useState<Record<string, string>>({});
+  // Courses of this student that were refunded in full (their enrollment is closed).
+  const [refundedSubjectIds, setRefundedSubjectIds] = useState<Set<string>>(new Set());
   const [subscriptions, setSubscriptions] = useState<Record<string, SubscriptionInfo>>({});
 
   // ─── Create subject modal ───
@@ -377,6 +379,14 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   useEffect(() => {
     if (role !== 'student') return;
     let cancelled = false;
+    const fetchRefunded = async () => {
+      try {
+        const res = await dedupedGet('/api/student/refunded-subjects', await getCachedAuthHeaders());
+        const json = await res.json();
+        if (cancelled) return;
+        if (json.success && Array.isArray(json.subject_ids)) setRefundedSubjectIds(new Set<string>(json.subject_ids));
+      } catch { /* non-fatal */ }
+    };
     const fetchSuspensions = async () => {
       try {
         const res = await dedupedGet('/api/student/suspensions', await getCachedAuthHeaders());
@@ -391,6 +401,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
       } catch { /* non-fatal */ }
     };
     fetchSuspensions();
+    fetchRefunded();
     const interval = setInterval(fetchSuspensions, 60000);
     return () => { cancelled = true; clearInterval(interval); };
   }, [role]);
@@ -2480,7 +2491,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <motion.div variants={cardVariants} className="space-y-4">
                 <div className="flex items-center gap-2 pt-2">
                   <div className="h-px flex-1 bg-border" />
-                  <span className="text-xs font-medium text-muted-foreground">{t('pendingRequests')}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{pendingSubjects.length > 0 ? t('pendingRequests') : t('subjectsSection.closedCourses')}</span>
                   <div className="h-px flex-1 bg-border" />
                 </div>
 
@@ -2594,7 +2605,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             <div className="mt-3 flex items-center gap-2">
                               <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-xs text-rose-700">
                                 <XCircle className="h-3 w-3 shrink-0" />
-                                <span className="font-medium">{t('reports.statuses.dismissed')}</span>
+                                <span className="font-medium">{refundedSubjectIds.has(subject.id) ? t('subjectsSection.statusRefunded') : t('reports.statuses.dismissed')}</span>
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleSubjectAction(subject.id, 'dismiss'); }}

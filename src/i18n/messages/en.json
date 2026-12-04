@@ -5793,6 +5793,8 @@
     "paidBadge": "Paid",
     "paymentPendingTitle": "Waiting for payment approval",
     "paymentPendingDesc": "Subscription request sent. It will be activated after payment.",
+    "statusRefunded": "Refunded",
+    "closedCourses": "Closed courses",
     "statusPermanent": "Permanent",
     "statusFree": "Free",
     "statusExpired": "Expired",

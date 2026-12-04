@@ -84,12 +84,10 @@ export function logPaymentEvent(entry: Omit<PaymentLogEntry, 'timestamp'>): void
       break;
   }
 
-  // Failed payment operations alert the owner (throttled to 1 per issue per hour, never throws).
-  if (entry.level === 'error' && !entry.success && process.env.NODE_ENV !== 'test') {
-    const key = `payment:${entry.operation}:${entry.provider || 'na'}:${entry.errorCode || 'error'}`;
-    void import('@/lib/ops-alert')
-      .then((m) => m.raiseOpsAlert('payment', key, `${entry.operation} فشلت${entry.provider ? ` (${entry.provider})` : ''}${entry.errorCode ? ` - ${entry.errorCode}` : ''}`))
-      .catch(() => {});
+  // Every payment operation, successful or failed, goes to the audit log with enough detail to trace it.
+  // (The old detail-less "operation failed" notice to the owner is gone: the audit log replaces it.)
+  if (process.env.NODE_ENV !== 'test') {
+    void recordPaymentAudit(fullEntry).catch(() => {});
   }
 
   // Also emit the structured entry as a second console.info call
@@ -99,4 +97,28 @@ export function logPaymentEvent(entry: Omit<PaymentLogEntry, 'timestamp'>): void
   if (entry.level === 'error' || entry.level === 'warn') {
     console.info(JSON.stringify(fullEntry));
   }
+}
+
+/** Writes one append-only audit row for a payment operation. Never throws, never stores secrets. */
+async function recordPaymentAudit(e: PaymentLogEntry): Promise<void> {
+  const { supabaseServer } = await import('@/lib/supabase-server');
+  await supabaseServer.from('audit_events').insert({
+    category: 'payment',
+    action: `payment.${e.operation}`,
+    outcome: e.success ? 'success' : 'failure',
+    severity: e.success ? 'info' : e.level === 'error' ? 'warning' : 'notice',
+    target_type: e.orderId ? 'order' : 'payment',
+    target_id: e.orderId ?? e.paymentReference ?? null,
+    reason: e.success ? null : (e.errorCode ?? null),
+    metadata: {
+      provider: e.provider ?? null,
+      order_id: e.orderId ?? null,
+      payment_reference: e.paymentReference ?? null,
+      provider_order_reference: e.providerOrderReference ?? null,
+      error_code: e.errorCode ?? null,
+      message: e.message ? e.message.slice(0, 500) : null,
+      duration_ms: e.durationMs ?? null,
+    },
+    source: 'api',
+  });
 }

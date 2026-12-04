@@ -5793,6 +5793,8 @@
     "paidBadge": "مدفوع",
     "paymentPendingTitle": "بانتظار اعتماد الدفع",
     "paymentPendingDesc": "تم إرسال طلب الاشتراك — سيتم تفعيله بعد الدفع.",
+    "statusRefunded": "مستردة",
+    "closedCourses": "مقررات مغلقة",
     "statusPermanent": "دائم",
     "statusFree": "مجاني",
     "statusExpired": "منتهي",

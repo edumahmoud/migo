@@ -3022,7 +3022,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         supabase
           .from('subject_students')
           .select('subject_id')
-          .eq('student_id', profile.id),
+          .eq('student_id', profile.id)
+          .neq('status', 'rejected'), // a refunded (closed) course is not "enrolled"
         supabase
           .from('orders')
           .select('subject_id')
