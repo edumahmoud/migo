@@ -190,7 +190,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
         ) : null}
         </div>
 
-        <DialogFooter className="shrink-0 gap-2 border-t bg-background px-6 pb-4 pt-3 sm:justify-start">
+        <DialogFooter className="shrink-0 !flex-col gap-2 border-t bg-background px-6 pb-4 pt-3 sm:!flex-col sm:space-x-0">
           {canRefund && detail && refundable.length > 0 && (
             <div className="flex w-full items-center justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm dark:bg-rose-950/30">
               <span className="font-medium">{tr('إجمالي الاسترداد المختار', 'Selected refund total')}</span>
