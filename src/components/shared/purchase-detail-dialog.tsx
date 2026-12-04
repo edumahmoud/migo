@@ -102,7 +102,8 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
-      <DialogContent className="max-w-2xl max-h-[78dvh] overflow-y-auto pb-0" dir="rtl">
+      <DialogContent className="flex max-h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0" dir="rtl">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4 pt-6">
         <DialogHeader>
           <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
           <DialogDescription>
@@ -187,8 +188,9 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
             )}
           </div>
         ) : null}
+        </div>
 
-        <DialogFooter className="sticky bottom-0 -mx-6 gap-2 border-t bg-background px-6 pb-4 pt-3 sm:justify-start">
+        <DialogFooter className="shrink-0 gap-2 border-t bg-background px-6 pb-4 pt-3 sm:justify-start">
           {canRefund && detail && refundable.length > 0 && (
             <div className="flex w-full items-center justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm dark:bg-rose-950/30">
               <span className="font-medium">{tr('إجمالي الاسترداد المختار', 'Selected refund total')}</span>
