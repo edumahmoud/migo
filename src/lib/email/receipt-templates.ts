@@ -52,7 +52,7 @@ function shell(title: string, intro: string, rows: Array<[string, string]>, note
   return `<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:0;background:#f0f9ff;font-family:Tahoma,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f9ff;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #bae6fd;">
-<tr><td style="background:linear-gradient(135deg,#0369a1,#0d9488);padding:22px 24px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr>
+<tr><td style="background:#0369a1;background:linear-gradient(135deg,#0369a1,#0d9488);padding:16px 24px;color:#ffffff;font-size:20px;font-weight:700;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(baseUrl)}/icon-192x192.png" width="48" height="48" alt="AttenDo" style="display:block;border:0;outline:none;width:48px;height:48px;border-radius:8px;" /></td><td style="padding:0 12px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr></table></td></tr>
 <tr><td style="padding:24px;">
 <h1 style="margin:0 0 8px;font-size:18px;color:#0c4a6e;">${esc(title)}</h1>
 <p style="margin:0 0 18px;color:#334155;font-size:14px;line-height:1.9;">${esc(intro)}</p>
