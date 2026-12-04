@@ -82,16 +82,16 @@ async function sweepPurchases(): Promise<number> {
     const studentId = list[0].student_id;
     const [{ data: u }, { data: subs }, { data: ord }] = await Promise.all([
       supabaseServer.from('users').select('name, email').eq('id', studentId).maybeSingle(),
-      supabaseServer.from('subjects').select('id, name').in('id', list.map((l) => l.subject_id)),
+      supabaseServer.from('subjects').select('id, name, join_code').in('id', list.map((l) => l.subject_id)),
       list[0].order_id ? supabaseServer.from('orders').select('provider_order_ref').eq('id', list[0].order_id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     const user = u as { name?: string; email?: string } | null;
     if (!validEmail(user?.email)) continue;
     if (!(await claim('purchase', key, studentId))) continue;
-    const names = new Map(((subs ?? []) as Array<{ id: string; name: string }>).map((s) => [s.id, s.name]));
+    const names = new Map(((subs ?? []) as Array<{ id: string; name: string; join_code: string | null }>).map((s) => [s.id, s]));
     const mail = buildPurchaseReceipt({
       studentName: user?.name?.trim() || 'الطالب',
-      courses: list.map((l) => ({ name: names.get(l.subject_id) ?? 'مقرر', amount: Number(l.gross_amount) })),
+      courses: list.map((l) => ({ name: names.get(l.subject_id)?.name ?? 'مقرر', code: names.get(l.subject_id)?.join_code ?? null, amount: Number(l.gross_amount) })),
       total: list.reduce((s, l) => s + Number(l.gross_amount), 0),
       currency: list[0].currency || 'EGP',
       transactionId: list[0].provider_payment_id ? list[0].provider_payment_id.split(':')[0] : null,
@@ -130,7 +130,7 @@ async function sweepRefunds(): Promise<number> {
     if (settled.has(r.id)) continue;
     const [{ data: u }, { data: sub }, { data: led }] = await Promise.all([
       supabaseServer.from('users').select('name, email').eq('id', r.student_id).maybeSingle(),
-      supabaseServer.from('subjects').select('name').eq('id', r.subject_id).maybeSingle(),
+      supabaseServer.from('subjects').select('name, join_code').eq('id', r.subject_id).maybeSingle(),
       supabaseServer.from('financial_ledger').select('created_at, provider_payment_id').eq('id', r.ledger_id).maybeSingle(),
     ]);
     const user = u as { name?: string; email?: string } | null;
@@ -141,6 +141,7 @@ async function sweepRefunds(): Promise<number> {
     const mail = buildRefundReceipt({
       studentName: user?.name?.trim() || 'الطالب',
       courseName: (sub as { name?: string } | null)?.name ?? 'المقرر',
+      courseCode: (sub as { join_code?: string | null } | null)?.join_code ?? null,
       amount: Number(r.amount),
       currency: r.currency || 'EGP',
       mode: r.mode === 'gateway' ? 'gateway' : 'manual',
