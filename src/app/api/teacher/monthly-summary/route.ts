@@ -9,6 +9,7 @@ import {
   type MonthlyLedgerRow,
   type MonthlyRefundRow,
 } from '@/lib/finance/teacher-monthly';
+import { getOpenDebitCents, fromCents } from '@/lib/finance/teacher-debits';
 
 /**
  * GET /api/teacher/monthly-summary?month=YYYY-MM
@@ -75,5 +76,9 @@ export async function GET(request: NextRequest) {
     refunds: (refundsRes.data ?? []) as MonthlyRefundRow[],
   });
 
-  return NextResponse.json({ success: true, monthly });
+  // What the teacher still owes from refund fees — deducted from later payouts,
+  // shown next to the month's net so the card and the payout agree.
+  const openDebitCents = await getOpenDebitCents(teacherId, 'EGP');
+
+  return NextResponse.json({ success: true, monthly, open_debits: fromCents(openDebitCents) });
 }

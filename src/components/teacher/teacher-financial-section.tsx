@@ -202,6 +202,7 @@ export default function TeacherFinancialSection() {
   // other half of the picture: what came back, and the net that remains.
   const [month, setMonth] = useState<string>(() => cairoMonth());
   const [monthly, setMonthly] = useState<MonthlyReconcile | null>(null);
+  const [openDebits, setOpenDebits] = useState(0);
   const [monthlyLoading, setMonthlyLoading] = useState(true);
 
   // ─── Fetch data ───
@@ -244,8 +245,9 @@ export default function TeacherFinancialSection() {
         `/api/teacher/monthly-summary?month=${encodeURIComponent(month)}`,
         { headers: await getCachedAuthHeaders() }
       );
-      const json = await res.json() as { success?: boolean; monthly?: MonthlyReconcile };
+      const json = await res.json() as { success?: boolean; monthly?: MonthlyReconcile; open_debits?: number };
       if (json.success && json.monthly) setMonthly(json.monthly);
+      if (json.success) setOpenDebits(Number(json.open_debits ?? 0));
     } catch {
       // Non-fatal: the card simply keeps its last numbers.
     } finally {
@@ -644,6 +646,12 @@ export default function TeacherFinancialSection() {
               </p>
             </div>
           </div>
+
+          {openDebits > 0 && (
+            <p className="text-xs text-rose-700 dark:text-rose-400">
+              {t('financial.monthly.debt', { amount: formatAmount(openDebits) })}
+            </p>
+          )}
 
           {(monthly?.pendingRefunds ?? 0) > 0 && (
             <p className="text-xs text-amber-700 dark:text-amber-400">

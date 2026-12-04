@@ -14,6 +14,7 @@
  */
 
 import { supabaseServer } from '@/lib/supabase-server';
+import { applyDebitsFromPayout, toCents } from '@/lib/finance/teacher-debits';
 import type { PayoutRecord, PayoutLedgerEntry, PayoutAuditEvent } from './types';
 
 // ─── Types ───
@@ -124,6 +125,28 @@ export async function updatePayoutStatus(
 
   if (error) {
     throw new Error(`update_status_failed: ${error.message}`);
+  }
+
+  // A completed payout clears the teacher's open refund-fee debits, oldest
+  // first. The remainder (if the payout is smaller) stays open for the next one.
+  if (newStatus === 'completed') {
+    try {
+      const { data: payout } = await supabaseServer
+        .from('teacher_payouts')
+        .select('teacher_id, currency, amount')
+        .eq('id', payoutId)
+        .maybeSingle();
+      const p = payout as { teacher_id: string; currency: string | null; amount: number | string } | null;
+      if (p) {
+        await applyDebitsFromPayout({
+          teacherId: p.teacher_id,
+          currency: p.currency ?? 'EGP',
+          payoutCents: toCents(p.amount),
+        });
+      }
+    } catch (e) {
+      console.warn('[payout] debit settlement failed (non-fatal):', e instanceof Error ? e.message : e);
+    }
   }
 
   return true;

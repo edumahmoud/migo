@@ -17,6 +17,7 @@
  *    already carries the partial amount and its split.
  */
 import { supabaseServer } from '@/lib/supabase-server';
+import { recordRefundDebit } from '@/lib/finance/teacher-debits';
 
 export type RefundStatusTarget = 'refunded' | 'paid';
 
@@ -129,6 +130,12 @@ export async function syncRefundStatusByRefund(refundId: string): Promise<Refund
   if (error || !refund) {
     if (error) console.warn('[refund-status] refund lookup failed:', error.message);
     return { order_ids: [] };
+  }
+  // The gateway fee a teacher bears becomes a real debit (idempotent by refund).
+  try {
+    await recordRefundDebit(refundId);
+  } catch (e) {
+    console.warn('[refund-status] debit booking failed (non-fatal):', e instanceof Error ? e.message : e);
   }
   return syncRefundStatusForPayment((refund as { payment_id: string | null }).payment_id);
 }
