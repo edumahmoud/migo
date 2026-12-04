@@ -60,6 +60,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
+import { isNativeApp } from '@/lib/platform/native-shell';
 import { toast } from 'sonner';
 import {
   initiatePayment,
@@ -471,7 +472,8 @@ export function PaymentSummaryDialog({
       // so the student pays without leaving the app. Single-order mode only:
       // the sheet confirms by polling that order. Anything else keeps the
       // hosted redirect below.
-      if (result.inApp && !isMultiMode) {
+      // App-only: on the web we keep the hosted redirect below untouched.
+      if (result.inApp && !isMultiMode && isNativeApp()) {
         setInAppCheckout({
           clientSecret: result.inApp.clientSecret,
           publicKey: result.inApp.publicKey,
@@ -934,6 +936,7 @@ export function PaymentSummaryDialog({
         publicKey={inAppCheckout.publicKey}
         orderId={(order as PaymentSummaryOrder | null)?.orderId}
         amountLabel={`${totalAmount.toFixed(2)} ${currency}`}
+        variant="bank"
         onPaid={() => {
           toast.success(t('paymentSummary.paidSuccessActivating'));
           setTimeout(() => {
