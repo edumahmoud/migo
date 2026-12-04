@@ -103,15 +103,14 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent className="flex max-h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0" dir="rtl">
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4 pt-6">
-        <DialogHeader>
+        <DialogHeader className="shrink-0 border-b bg-background px-6 pb-3 pt-5">
           <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
           <DialogDescription>
             {tr('رقم عملية البوابة', 'Gateway transaction')}:{' '}
             <span className="font-mono" dir="ltr">{detail?.gateway_txn_id || (detail?.manual ? tr('دفع نقدي أو يدوي', 'Cash or manual') : '—')}</span>
           </DialogDescription>
         </DialogHeader>
-
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4 pt-4">
         {loading && !detail ? (
           <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
         ) : detail ? (
