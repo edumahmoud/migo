@@ -31,6 +31,7 @@
  *   categorized Arabic message is returned.
  */
 
+import { paymentMethodFromSourceData, type StoredPaymentMethod } from '@/lib/payment/payment-method';
 import {
   PaymentCreationFailedError,
   PaymentVerificationFailedError,
@@ -771,6 +772,8 @@ export interface PaymobTransactionFacts {
   /** Paymob's own fee on this transaction, in cents, when Paymob reports it. */
   acceptFeesCents?: number;
   parentTransaction?: number;
+  /** Payment method from Paymob's source_data, already masked (last 4 only). The full number is never returned. */
+  paymentMethod?: StoredPaymentMethod;
 }
 
 function numOrUndef(v: unknown): number | undefined {
@@ -797,5 +800,6 @@ export async function inspectTransaction(authToken: string, transactionId: strin
     refundedAmountCents: numOrUndef(j.refunded_amount_cents_int) ?? numOrUndef(j.refunded_amount_cents),
     acceptFeesCents: numOrUndef(j.accept_fees_cents_int) ?? numOrUndef(j.accept_fees),
     parentTransaction: numOrUndef(parent && typeof parent === 'object' ? (parent as Record<string, unknown>).id : parent),
+    paymentMethod: paymentMethodFromSourceData(j.source_data),
   };
 }
