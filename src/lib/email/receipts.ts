@@ -7,6 +7,7 @@
  * sweep (at most 3 attempts). Never throws and never blocks a payment or a refund:
  * callers run it after the response with triggerReceiptSweep().
  */
+import { fileServeUrl } from '@/lib/serve-url';
 import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { isMailConfigured, sendMail } from './mailer';
@@ -22,6 +23,20 @@ type Kind = 'purchase' | 'refund';
 
 function baseUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || 'https://lms-attendo.vercel.app').replace(/\/+$/, '');
+}
+
+/** Current institution logo as an absolute URL an email client can load (public branding route). */
+async function institutionLogoUrl(): Promise<string | null> {
+  try {
+    const { data } = await supabaseServer.from('institution_settings').select('logo_url').limit(1).maybeSingle();
+    const stored = (data as { logo_url?: string | null } | null)?.logo_url;
+    if (!stored) return null;
+    const served = fileServeUrl(stored);
+    if (!served) return null;
+    return /^https?:\/\//i.test(served) ? served : `${baseUrl()}${served}`;
+  } catch {
+    return null;
+  }
 }
 
 function validEmail(e: unknown): e is string {
@@ -98,6 +113,7 @@ async function sweepPurchases(): Promise<number> {
       orderCode: (ord as { provider_order_ref?: string } | null)?.provider_order_ref ?? null,
       paidAt: list[0].created_at,
       baseUrl: baseUrl(),
+      logoUrl: await institutionLogoUrl(),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('purchase', key, res.ok, res.ok ? undefined : res.error);
@@ -150,6 +166,7 @@ async function sweepRefunds(): Promise<number> {
       paidAt: ledger?.created_at ?? null,
       refundedAt: r.completed_at ?? r.created_at,
       baseUrl: baseUrl(),
+      logoUrl: await institutionLogoUrl(),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('refund', r.id, res.ok, res.ok ? undefined : res.error);
