@@ -1,3 +1,4 @@
+import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { supabaseServer } from '@/lib/supabase-server';
 
 export type RefundTeacherState =
@@ -143,10 +144,13 @@ export async function reconcileRefundEvent(evt: {
   }
 
   // 3. A refund we did not start (made from the Paymob dashboard). Book it if it maps to exactly one ledger row.
+  const txId = paymobTransactionIdFromReference(evt.parentTxnId);
+  if (!txId) return { outcome: 'needs_review' };
   const { data: ledgers } = await supabaseServer
     .from('financial_ledger')
     .select('id, status, payment_id, order_id, student_id, subject_id, teacher_id, gateway_id, currency, gross_amount, teacher_share, gateway_fee')
-    .eq('provider_payment_id', evt.parentTxnId).limit(2);
+    // stored as "<txId>" or "<txId>:<orderUuid>"; several orders of one checkout share a txId
+    .or(`provider_payment_id.eq.${txId},provider_payment_id.like.${txId}:%`).limit(2);
   if (!ledgers || ledgers.length !== 1) return { outcome: 'needs_review' };
   const l = ledgers[0] as {
     id: string; status: string; payment_id: string; order_id: string; student_id: string; subject_id: string;

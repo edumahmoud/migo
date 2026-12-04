@@ -91,6 +91,8 @@ interface TransactionRow {
   // that gateway's Order ID. NULL for free/unpaid orders. The UI
   // filters out internal placeholders before displaying.
   payment_order_id?: string | null;
+  // Real gateway transaction number (digits). Null for cash/manual payments.
+  gateway_txn_id?: string | null;
 }
 
 interface Summary {
@@ -295,6 +297,9 @@ export default function TeacherFinancialSection() {
     if (!uuid || uuid.length < 8) return uuid ?? '—';
     return uuid.slice(0, 8).toUpperCase();
   };
+  // What the teacher sees as the operation number: the gateway transaction number
+  // when there is one, else the short internal code (cash / manual activation).
+  const displayCode = (tx: TransactionRow) => tx.gateway_txn_id || formatOpCode(tx.id);
 
   // payment_order_id validation — returns the real gateway Order ID
   // when the value is NOT an internal placeholder.
@@ -340,7 +345,7 @@ export default function TeacherFinancialSection() {
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       result = result.filter((tx: TransactionRow) => {
-        const opCode = formatOpCode(tx.id).toLowerCase();
+        const opCode = displayCode(tx).toLowerCase();
         const orderId = (tx.order_id ?? '').toLowerCase();
         const student = (tx.student_name ?? '').toLowerCase();
         const subject = (tx.subject_name ?? '').toLowerCase();
@@ -777,14 +782,14 @@ export default function TeacherFinancialSection() {
                             title={tx.id}
                             onClick={(e) => {
                               e.stopPropagation();
-                              const shortCode = formatOpCode(tx.id);
+                              const shortCode = displayCode(tx);
                               try {
                                 navigator.clipboard?.writeText(shortCode);
                                 toast.success(t('financial.opCodeCopied', { code: shortCode }));
                               } catch { /* ignore — clipboard may not be available */ }
                             }}
                           >
-                            {formatOpCode(tx.id)}
+                            {displayCode(tx)}
                           </code>
                         </TableCell>
                         {/* payment_order_id cell — shows the gateway's
@@ -855,7 +860,7 @@ export default function TeacherFinancialSection() {
                         <p className="text-xs text-muted-foreground truncate">{tx.subject_name}</p>
                         {/* v112: op code on mobile */}
                         <code className="font-mono text-[10px] text-sky-700 dark:text-sky-300 mt-0.5 inline-block">
-                          {formatOpCode(tx.id)}
+                          {displayCode(tx)}
                         </code>
                       </div>
                       <Badge

@@ -1,3 +1,4 @@
+import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { NextRequest, NextResponse } from 'next/server';
 import ExcelJS from 'exceljs';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -84,8 +85,8 @@ export async function GET(request: NextRequest) {
     const { from, to } = ov.period;
 
     const [ledger, expenses, refunds] = await Promise.all([
-      pageAll<{ id: string; order_id: string | null; status: string; created_at: string; gross_amount: number | string; teacher_share: number | string; platform_share: number | string; gateway_fee: number | string; gateway_fee_mode: string | null }>((a, b) =>
-        supabaseServer.from('financial_ledger').select('id, order_id, status, created_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode').order('created_at', { ascending: true }).range(a, b)),
+      pageAll<{ id: string; order_id: string | null; status: string; created_at: string; gross_amount: number | string; teacher_share: number | string; platform_share: number | string; gateway_fee: number | string; gateway_fee_mode: string | null; provider_payment_id: string | null }>((a, b) =>
+        supabaseServer.from('financial_ledger').select('id, order_id, status, created_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, provider_payment_id').order('created_at', { ascending: true }).range(a, b)),
       pageAll<{ title: string; category: string; amount: number | string; expense_date: string; recurrence: string; recurrence_end: string | null; note: string | null }>((a, b) =>
         supabaseServer.from('platform_expenses').select('title, category, amount, expense_date, recurrence, recurrence_end, note').order('expense_date', { ascending: true }).range(a, b)),
       listRefunds({ limit: 5000 }),
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest) {
 
     // ── Sheet: سجل العمليات (filled first so refund rows can link to it) ──
     const sLog = wb.addWorksheet(SHEET_LOG);
-    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }]);
+    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }, { header: 'رقم عملية البوابة', key: 'x', width: 18 }]);
     // order id (and op id) → worksheet row, so other sheets can deep-link to it.
     const logRowOf = new Map<string, number>();
     let logCount = 0;
@@ -114,7 +115,7 @@ export async function GET(request: NextRequest) {
       const d = cairoDay(r.created_at);
       if (d < from || d > to) continue;
       const split = splitLedgerRowForDisplay(r, onTopMap);
-      const row = sLog.addRow({ d, o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: split.platform_share, f: split.gateway_fee, m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? '') });
+      const row = sLog.addRow({ d, o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: split.platform_share, f: split.gateway_fee, m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? ''), x: paymobTransactionIdFromReference(r.provider_payment_id) ?? '' });
       if (r.order_id && !logRowOf.has(r.order_id)) logRowOf.set(r.order_id, row.number);
       logSum.g += Number(r.gross_amount); logSum.t += Number(r.teacher_share); logSum.p += split.platform_share; logSum.f += split.gateway_fee;
       logCount++;
