@@ -76,8 +76,8 @@ export function useReceiptViewer() {
     setLang(l);
     if (native) { setLoading(true); setDialogOpen(true); }
     try {
-      const url = opts?.appendLang === false ? path : `${path}?lang=${l}`;
-      const res = await fetch(url, { headers: await getCachedAuthHeaders() });
+      const reqUrl = opts?.appendLang === false ? path : `${path}?lang=${l}`;
+      const res = await fetch(reqUrl, { headers: await getCachedAuthHeaders() });
       if (!res.ok) {
         let msg: string | undefined;
         try { msg = (await res.json())?.error; } catch { /* ignore */ }
