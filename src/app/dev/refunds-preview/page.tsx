@@ -16,13 +16,23 @@ import { useEffect, useState } from 'react';
 import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import RefundsList from '@/components/shared/refunds-list';
+import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
+import { SummaryCard } from '@/components/teacher/teacher-financial-section';
+import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
+import { DollarSign } from 'lucide-react';
 import { useLocaleStore } from '@/i18n/locale-store';
 
 const MONTH = '2026-12';
 
 const monthly = {
-  month: MONTH, earned: 4820, gross: 6400, refunds: 640, refundsGross: 800,
-  refundCount: 2, payouts: 3000, pendingRefunds: 160, net: 4180,
+  month: MONTH, earned: 304.4, gross: 400, refunds: 318.4, refundShare: 304.4, refundFees: 14,
+  refundsGross: 318.4, refundCount: 1, payouts: 0, pendingRefunds: 0, net: -14,
+};
+
+/** A normal month: sales left over after a refund that the platform performed. */
+const monthlyPositive = {
+  month: MONTH, earned: 4820, gross: 6400, refunds: 640, refundShare: 640, refundFees: 0,
+  refundsGross: 800, refundCount: 2, payouts: 3000, pendingRefunds: 160, net: 4180,
 };
 
 const statement = {
@@ -41,9 +51,10 @@ const statement = {
   check: { ok: true, diff: 0, reason: null },
 };
 
-const refundRow = (id: string, subject: string, amount: number, teacherPart: number, platformPart: number, orderId: string, created: string) => ({
+const refundRow = (id: string, subject: string, amount: number, teacherPart: number, platformPart: number, orderId: string, created: string, teacherFee = 0) => ({
   id, created_at: created, completed_at: created, status: 'completed', mode: 'gateway',
-  amount, currency: 'EGP', teacher_part: teacherPart, platform_part: platformPart, gateway_fee: 0,
+  amount, currency: 'EGP', teacher_part: teacherPart, platform_part: platformPart, gateway_fee: teacherFee,
+  teacher_fee: teacherFee, teacher_fee_remaining: teacherFee,
   teacher_was_settled: false, teacher_recovered: 0, teacher_remaining: teacherPart,
   teacher_state: 'not_paid_yet', reason: null, student_name: 'طالب تجريبي',
   teacher_name: 'معلّم تجريبي', subject_name: subject, order_id: orderId, order_code: 'ORD-1042',
@@ -51,7 +62,7 @@ const refundRow = (id: string, subject: string, amount: number, teacherPart: num
 });
 
 const refunds = [
-  refundRow('f1', 'دورة ICT — الصف الثالث', 400, 280, 120, 'o1', `${MONTH}-09T11:05:00Z`),
+  refundRow('f1', 'دورة ICT — الصف الثالث', 400, 294.4, 105.6, 'o1', `${MONTH}-09T11:05:00Z`, 14),
   refundRow('f2', 'مراجعة الفيزياء — نهائي', 350, 245, 105, 'o1', `${MONTH}-09T11:06:00Z`),
   refundRow('f3', 'كيمياء — الوحدة الأولى', 250, 175, 75, 'o1', `${MONTH}-09T11:07:00Z`),
   refundRow('f4', 'أحياء — مراجعة ليلة الامتحان', 300, 210, 90, 'o2', `${MONTH}-21T16:20:00Z`),
@@ -71,7 +82,10 @@ if (typeof window !== 'undefined') {
       if (url.includes('/api/teacher/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, teacher_recovered: 0, teacher_pending_deduction: 910 } });
       if (url.includes('/api/admin/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, platform_part: 390, teacher_pending_deduction: 910 } });
       if (url.includes('/api/teacher/statement')) return ok({ success: true, statement });
-      if (url.includes('/api/teacher/monthly-summary')) return ok({ success: true, monthly, open_debits: 96 });
+      if (url.includes('/api/teacher/monthly-summary')) {
+        const positive = url.includes('month=2026-11');
+        return ok({ success: true, monthly: positive ? monthlyPositive : monthly, open_debits: positive ? 0 : 14 });
+      }
       return realFetch(input as RequestInfo, init);
     }) as typeof window.fetch;
   }
@@ -133,7 +147,42 @@ export default function RefundsPreviewPage() {
         *,*::before,*::after{animation:none!important;transition:none!important}`}</style>
       <div className="mx-auto max-w-3xl">
         {flags.screen === 'monthly' && (
-          <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={96} />
+          <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
+        )}
+        {flags.screen === 'refunds-tab' && (
+          <div className="space-y-4">
+            <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
+            <RefundsList role="teacher" />
+          </div>
+        )}
+        {flags.screen === 'due-tile' && (
+          <div className="grid grid-cols-2 gap-3">
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="رسوم مستحقة عليك" value="14.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="مستحقاتي" value="1,240.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
+          </div>
+        )}
+        {flags.screen === 'fee-toggle' && (
+          <div className="rounded-lg border bg-card p-4">
+            <p className="mb-3 text-xs text-muted-foreground">عمود «رسوم البوابة عند الاسترجاع» في جدول حسابات المعلمين</p>
+            <div className="flex items-center justify-around gap-6">
+              <TeacherRefundFeeCell teacherId="t1" value={true} onSaved={() => undefined} />
+              <TeacherRefundFeeCell teacherId="t2" value={false} onSaved={() => undefined} />
+            </div>
+          </div>
+        )}
+        {(flags.screen === 'filters' || flags.screen === 'filters-open') && (
+          <TeacherFinanceFilters
+            dateFrom="" dateTo="" subjectFilter="all" statusFilter="all"
+            onDateFrom={() => undefined} onDateTo={() => undefined}
+            onSubject={() => undefined} onStatus={() => undefined}
+            subjectOptions={[{ subject_id: 's1', subject_name: 'دورة ICT' }, { subject_id: 's2', subject_name: 'فيزياء' }]}
+            statusOptions={['paid', 'pending']}
+            hasActiveFilters={false} activeCount={0} onClear={() => undefined}
+            defaultOpen={flags.screen === 'filters-open'}
+          />
+        )}
+        {flags.screen === 'monthly-positive' && (
+          <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthlyPositive} loading={false} openDebits={0} />
         )}
         {flags.screen === 'statement' && (
           <TeacherStatementCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} />

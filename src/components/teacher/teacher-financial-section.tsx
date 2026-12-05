@@ -22,6 +22,7 @@
 import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
+import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -182,8 +183,6 @@ export default function TeacherFinancialSection() {
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  // Filter UI visibility (mobile)
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // v112: summary view toggle (cards / bar / line)
   const [summaryView, setSummaryView] = useState<ChartView>('cards');
@@ -289,6 +288,9 @@ export default function TeacherFinancialSection() {
     () => Boolean(dateFrom || dateTo || subjectFilter !== 'all' || statusFilter !== 'all'),
     [dateFrom, dateTo, subjectFilter, statusFilter]
   );
+
+  const activeFilterCount = [dateFrom, dateTo, subjectFilter !== 'all', statusFilter !== 'all']
+    .filter(Boolean).length;
 
   const clearFilters = () => {
     setDateFrom('');
@@ -539,11 +541,13 @@ export default function TeacherFinancialSection() {
           />
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.teacherShare')}
-            value={formatAmount(summary.net_teacher_share ?? summary.total_teacher_share)}
-            sub={Number(summary.total_refunds ?? 0) > 0
-              ? t('financial.monthly.deducted', { amount: formatAmount(summary.total_refunds ?? 0) })
-              : undefined}
+            /* A negative balance is not money owed TO the teacher: it is the
+               gateway fee that comes off the next payouts, so it is titled and
+               shown as a due amount instead of a bare minus. */
+            label={Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0) < 0
+              ? t('financial.summary.refundFeeDue')
+              : t('financial.summary.teacherShare')}
+            value={formatAmount(Math.abs(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0)))}
             color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
             iconBg="bg-white/25"
           />
@@ -592,26 +596,6 @@ export default function TeacherFinancialSection() {
         </div>
       )}
 
-      {/* v230: monthly refunds card — what came back this month, deducted
-          from the same month's earnings, with the reconciliation shown inline.
-          Display only: nothing here feeds a payout or changes a ledger row. */}
-      <TeacherMonthlyRefundsCard
-        month={month}
-        monthOptions={monthOptions}
-        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
-        monthly={monthly}
-        loading={monthlyLoading}
-        openDebits={openDebits}
-      />
-
-      {/* v233: monthly statement — the same month row by row (sales, refunds,
-          payouts, running balance) with a CSV export. Display only. */}
-      <TeacherStatementCard
-        month={month}
-        monthOptions={monthOptions}
-        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
-      />
-
       {/* v113: Commission rate card — shows the teacher's CURRENT
           commission rate (per-teacher override OR global fallback).
           No "عام" label — shows the resolved rate directly.
@@ -635,6 +619,25 @@ export default function TeacherFinancialSection() {
           </div>
         </div>
       )}
+
+
+      {/* v234: the filter card and the commission card sit directly under the
+          summary, and the filter card opens and closes. */}
+      <TeacherFinanceFilters
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        subjectFilter={subjectFilter}
+        statusFilter={statusFilter}
+        onDateFrom={setDateFrom}
+        onDateTo={setDateTo}
+        onSubject={setSubjectFilter}
+        onStatus={setStatusFilter}
+        subjectOptions={subjectOptions}
+        statusOptions={STATUS_OPTIONS}
+        hasActiveFilters={hasActiveFilters}
+        activeCount={activeFilterCount}
+        onClear={clearFilters}
+      />
 
       {summaryView !== 'cards' && (
         <Card>
@@ -660,86 +663,20 @@ export default function TeacherFinancialSection() {
         </Card>
       )}
 
-      {/* Filters */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-base">{t('financial.filters.title')}</CardTitle>
-            </div>
-            {hasActiveFilters && (
-              <Button onClick={clearFilters} variant="ghost" size="sm" className="h-8">
-                <X className="h-3.5 w-3.5 me-1" />
-                {t('financial.filters.clear')}
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {/* Desktop grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('financial.filters.dateFrom')}
-              </label>
-              <Input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('financial.filters.dateTo')}
-              </label>
-              <Input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('financial.filters.subject')}
-              </label>
-              <Select value={subjectFilter} onValueChange={setSubjectFilter}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder={t('financial.filters.allSubjects')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('financial.filters.allSubjects')}</SelectItem>
-                  {subjectOptions.map((s) => (
-                    <SelectItem key={s.subject_id} value={s.subject_id}>
-                      {s.subject_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('financial.filters.status')}
-              </label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder={t('financial.filters.allStatuses')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('financial.filters.allStatuses')}</SelectItem>
-                  {STATUS_OPTIONS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {t(`financial.status.${s}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {/* v235: one line in the summary; the full month reconciliation lives in
+          the refunds tab, where the refunds themselves are. */}
+      <p className="text-xs text-muted-foreground">
+        {t('financial.monthly.summaryLine', { amount: formatAmount(monthly?.refunds ?? 0) })}
+      </p>
+
+      {/* v233: monthly statement — the same month row by row (sales, refunds,
+          payouts, running balance) with a CSV export. Display only. */}
+      <TeacherStatementCard
+        month={month}
+        monthOptions={monthOptions}
+        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+      />
+
         </TabsContent>
 
         {/* ─── Tab 2: Transactions (العمليات المسجلة) ─── */}
@@ -1025,6 +962,16 @@ export default function TeacherFinancialSection() {
       </Card>
         </TabsContent>
       <TabsContent value="refunds" className="space-y-6">
+          {/* v235: the month reconciliation sits at the top of the refunds tab,
+              next to the refunds it explains. */}
+          <TeacherMonthlyRefundsCard
+            month={month}
+            monthOptions={monthOptions}
+            onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+            monthly={monthly}
+            loading={monthlyLoading}
+            openDebits={openDebits}
+          />
           <RefundsList role="teacher" />
         </TabsContent>
       </Tabs>
@@ -1033,7 +980,7 @@ export default function TeacherFinancialSection() {
 }
 
 // ─── Sub-components ───
-function SummaryCard({
+export function SummaryCard({
   icon,
   label,
   value,
@@ -1059,7 +1006,7 @@ function SummaryCard({
           {icon}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs sm:text-sm font-medium opacity-90 truncate">{label}</span>
+          <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight">{label}</span>
           <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
           {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
         </div>

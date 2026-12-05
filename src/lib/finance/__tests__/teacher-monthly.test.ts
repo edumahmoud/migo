@@ -52,6 +52,45 @@ describe('teacher-monthly', () => {
     expect(out.net).toBe(-14);
   });
 
+  it('splits a refund into the teacher share and the gateway fee the teacher bears', () => {
+    const out = reconcileMonth({
+      month: '2026-12',
+      ledger: [{ created_at: '2026-12-04T17:52:42Z', teacher_share: 304.4, gross_amount: 400, status: 'refunded' }],
+      refunds: [{
+        created_at: '2026-12-04T17:57:07Z', amount: 400, teacher_part: 318.4,
+        teacher_fee: 14, status: 'completed',
+      }],
+    });
+    expect(out.refunds).toBe(318.4);
+    expect(out.refundShare).toBe(304.4);
+    expect(out.refundFees).toBe(14);
+    // The fee is inside teacher_part, never a second charge.
+    expect(out.refundShare + out.refundFees).toBe(out.refunds);
+    expect(out.net).toBe(-14);
+  });
+
+  it('a refund the platform performed carries no fee for the teacher', () => {
+    const out = reconcileMonth({
+      month: '2026-12',
+      ledger: [{ created_at: '2026-12-04T17:52:42Z', teacher_share: 304.4, gross_amount: 400, status: 'refunded' }],
+      refunds: [{ created_at: '2026-12-04T17:57:07Z', amount: 400, teacher_part: 304.4, teacher_fee: 0, status: 'completed' }],
+    });
+    expect(out.refundFees).toBe(0);
+    expect(out.refundShare).toBe(304.4);
+    expect(out.net).toBe(0);
+  });
+
+  it('pending refunds do not contribute a fee to the month', () => {
+    const out = reconcileMonth({
+      month: '2026-12',
+      ledger: [],
+      refunds: [{ created_at: '2026-12-03T09:00:00Z', amount: 150, teacher_part: 114, teacher_fee: 14, status: 'pending' }],
+    });
+    expect(out.refundFees).toBe(0);
+    expect(out.refundShare).toBe(0);
+    expect(out.pendingRefunds).toBe(114);
+  });
+
   it('pending refunds are reported but not deducted', () => {
     const out = reconcileMonth({
       month: '2026-12',
@@ -134,7 +173,7 @@ describe('teacher-monthly', () => {
   it('empty month is all zeros', () => {
     const out = reconcileMonth({ month: '2026-12', ledger: [], refunds: [] });
     expect(out).toEqual({
-      month: '2026-12', earned: 0, gross: 0, refunds: 0, refundsGross: 0, refundCount: 0, pendingRefunds: 0, net: 0,
+      month: '2026-12', earned: 0, gross: 0, refunds: 0, refundShare: 0, refundFees: 0, refundsGross: 0, refundCount: 0, pendingRefunds: 0, net: 0,
     });
   });
 });

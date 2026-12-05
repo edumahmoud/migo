@@ -28,6 +28,8 @@ export interface MonthlyRefundRow {
   completed_at?: string | null;
   amount: number | string | null;
   teacher_part: number | string | null;
+  /** The gateway fee part of teacher_part (0 when the platform bore it). */
+  teacher_fee?: number | string | null;
   status: string;
 }
 
@@ -40,6 +42,10 @@ export interface MonthlyReconcile {
   gross: number;
   /** Sum of teacher_part over completed refunds of the month. */
   refunds: number;
+  /** The share part of `refunds` (earnings cancelled, no gateway fee). */
+  refundShare: number;
+  /** The gateway-fee part of `refunds`: fees the teacher bore on refunds this month. */
+  refundFees: number;
   /** Sum of the full refunded amount over completed refunds of the month. */
   refundsGross: number;
   /** Number of completed refunds of the month. */
@@ -98,6 +104,7 @@ export function reconcileMonth(input: {
   }
 
   let refundsC = 0;
+  let feesC = 0;
   let refundsGrossC = 0;
   let pendingC = 0;
   let refundCount = 0;
@@ -108,6 +115,7 @@ export function reconcileMonth(input: {
     if (cairoMonth(new Date(when)) !== month) continue;
     if (row.status === 'completed') {
       refundsC += toCents(row.teacher_part);
+      feesC += toCents(row.teacher_fee);
       refundsGrossC += toCents(row.amount);
       refundCount += 1;
     } else if (row.status === 'pending') {
@@ -120,6 +128,8 @@ export function reconcileMonth(input: {
     earned: fromCents(earnedC),
     gross: fromCents(grossC),
     refunds: fromCents(refundsC),
+    refundShare: fromCents(refundsC - feesC),
+    refundFees: fromCents(feesC),
     refundsGross: fromCents(refundsGrossC),
     refundCount,
     pendingRefunds: fromCents(pendingC),
