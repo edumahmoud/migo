@@ -225,15 +225,15 @@ function getRoleLabel(role: string, translate: (key: string) => string): string 
 function getRoleBadgeClass(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60';
+      return 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-white/10 dark:text-foreground dark:border-border';
     case 'admin':
-      return 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60';
+      return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-white/10 dark:text-foreground dark:border-border';
     case 'teacher':
-      return 'bg-teal-100 dark:bg-teal-800/40 text-teal-700 dark:text-teal-500 border-teal-200 dark:border-teal-900/60';
+      return 'bg-teal-100 text-teal-700 border-teal-200 dark:bg-white/10 dark:text-foreground dark:border-border';
     case 'student':
-      return 'bg-blue-100 dark:bg-blue-800/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-sky-900/60';
+      return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-white/10 dark:text-foreground dark:border-border';
     case 'registration_agent':
-      return 'bg-violet-100 dark:bg-violet-800/40 text-violet-700 dark:text-violet-400 border-violet-200 dark:border-violet-900/60';
+      return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-white/10 dark:text-foreground dark:border-border';
     default:
       return 'bg-gray-100 dark:bg-gray-800/40 text-gray-700 dark:text-gray-500 border-gray-200 dark:border-gray-800/60';
   }
@@ -243,15 +243,15 @@ function getRoleBadgeClass(role: string): string {
 function getRoleCardClass(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'border-amber-200 dark:border-amber-900/60 hover:border-amber-400';
+      return 'border-amber-200 hover:border-amber-400 dark:border-border dark:hover:border-white/25';
     case 'admin':
-      return 'border-sky-200 dark:border-sky-900/60 hover:border-sky-400';
+      return 'border-sky-200 hover:border-sky-400 dark:border-border dark:hover:border-white/25';
     case 'teacher':
-      return 'border-teal-200 dark:border-teal-900/60 hover:border-teal-400';
+      return 'border-teal-200 hover:border-teal-400 dark:border-border dark:hover:border-white/25';
     case 'student':
-      return 'border-sky-200 dark:border-sky-900/60 hover:border-sky-400';
+      return 'border-sky-200 hover:border-sky-400 dark:border-border dark:hover:border-white/25';
     case 'registration_agent':
-      return 'border-violet-200 dark:border-violet-900/60 hover:border-violet-400';
+      return 'border-violet-200 hover:border-violet-400 dark:border-border dark:hover:border-white/25';
     default:
       return 'border-border';
   }
@@ -261,15 +261,15 @@ function getRoleCardClass(role: string): string {
 function getRoleAccentClass(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'bg-amber-500';
+      return 'bg-amber dark:bg-white/15';
     case 'admin':
-      return 'bg-sky-600';
+      return 'bg-sky dark:bg-white/15';
     case 'teacher':
-      return 'bg-teal-500';
+      return 'bg-teal dark:bg-white/15';
     case 'student':
-      return 'bg-sky-500';
+      return 'bg-sky dark:bg-white/15';
     case 'registration_agent':
-      return 'bg-violet-500';
+      return 'bg-violet dark:bg-white/15';
     default:
       return 'bg-gray-400';
   }
@@ -1965,7 +1965,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         {getRoleLabel(user.role, t)}
                       </span>
                       {bannedUsers.some(b => b.email === user.email && b.is_active !== false && (!b.ban_until || new Date(b.ban_until) > new Date())) && (
-                        <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500 border-rose-200 dark:border-rose-900/60">
+                        <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                           {t('admin.bannedLabel')}
                         </span>
                       )}
@@ -1981,11 +1981,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <div className="flex items-center gap-2 pt-2 border-t border-border/50">
                       {user.role === 'teacher' && (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 dark:text-teal-500 bg-teal-50 dark:bg-teal-900/20 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
                             <BookOpen className="h-3 w-3" />
                             {t('admin.subjectCount', { count: user.subjectCount ?? 0 })}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-600 dark:text-teal-500 bg-teal-50 dark:bg-teal-900/20 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-600 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
                             <Users className="h-3 w-3" />
                             {t('admin.studentCount', { count: user.studentCount ?? 0 })}
                           </span>
@@ -1993,11 +1993,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       )}
                       {user.role === 'student' && (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 dark:text-teal-500 bg-teal-50 dark:bg-teal-900/20 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
                             <BookOpen className="h-3 w-3" />
                             {t('admin.subjectCount', { count: user.subjectCount ?? 0 })}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-sky-700 bg-sky-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
                             <GraduationCap className="h-3 w-3" />
                             {t('admin.teacherCount', { count: user.teacherCount ?? 0 })}
                           </span>
@@ -2278,7 +2278,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                           <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border ${
                             userBan.ban_until
                               ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60'
-                              : 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500 border-rose-200 dark:border-rose-900/60'
+                              : 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
                           }`}>
                             {userBan.ban_until ? t('admin.temporaryBan') : t('admin.permanentBan')}
                           </span>
@@ -3172,7 +3172,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold border ${
                       isActive
                         ? isPermanent
-                          ? 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500 border-rose-200 dark:border-rose-900/60'
+                          ? 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
                           : 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60'
                         : 'bg-gray-100 dark:bg-gray-800/40 text-gray-500 dark:text-gray-500 border-gray-200 dark:border-gray-800/60'
                     }`}>
@@ -3248,7 +3248,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     };
     const priorityClass = (p: string) => {
       switch (p) {
-        case 'urgent': return 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500 border-rose-200 dark:border-rose-900/60';
+        case 'urgent': return 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30';
         case 'high': return 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60';
         case 'normal': return 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60';
         case 'low': return 'bg-gray-100 dark:bg-gray-800/40 text-gray-700 dark:text-gray-500 border-gray-200 dark:border-gray-800/60';
