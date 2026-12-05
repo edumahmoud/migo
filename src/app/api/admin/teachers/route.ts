@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     .from('users')
     // v112: per-teacher commission column is `commission_rate` (NOT
     // `commission_percentage`). NULL = use the global platform default.
-    .select('id, name, email, phone, account_status, created_at, auto_payout_enabled, commission_rate, commission_fixed_amount, gateway_fee_teacher_share', { count: 'exact' })
+    .select('id, name, email, phone, account_status, created_at, auto_payout_enabled, commission_rate, commission_fixed_amount, gateway_fee_teacher_share, bears_refund_gateway_fee', { count: 'exact' })
     .eq('role', 'teacher')
     .order('created_at', { ascending: false })
     .range(from, to);

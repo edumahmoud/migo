@@ -541,8 +541,13 @@ export default function TeacherFinancialSection() {
           />
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.teacherShare')}
-            value={formatAmount(summary.net_teacher_share ?? summary.total_teacher_share)}
+            /* A negative balance is not money owed TO the teacher: it is the
+               gateway fee that comes off the next payouts, so it is titled and
+               shown as a due amount instead of a bare minus. */
+            label={Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0) < 0
+              ? t('financial.summary.refundFeeDue')
+              : t('financial.summary.teacherShare')}
+            value={formatAmount(Math.abs(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0)))}
             color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
             iconBg="bg-white/25"
           />
@@ -658,17 +663,11 @@ export default function TeacherFinancialSection() {
         </Card>
       )}
 
-      {/* v230: monthly refunds card — what came back this month, deducted
-          from the same month's earnings, with the reconciliation shown inline.
-          Display only: nothing here feeds a payout or changes a ledger row. */}
-      <TeacherMonthlyRefundsCard
-        month={month}
-        monthOptions={monthOptions}
-        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
-        monthly={monthly}
-        loading={monthlyLoading}
-        openDebits={openDebits}
-      />
+      {/* v235: one line in the summary; the full month reconciliation lives in
+          the refunds tab, where the refunds themselves are. */}
+      <p className="text-xs text-muted-foreground">
+        {t('financial.monthly.summaryLine', { amount: formatAmount(monthly?.refunds ?? 0) })}
+      </p>
 
       {/* v233: monthly statement — the same month row by row (sales, refunds,
           payouts, running balance) with a CSV export. Display only. */}
@@ -963,6 +962,16 @@ export default function TeacherFinancialSection() {
       </Card>
         </TabsContent>
       <TabsContent value="refunds" className="space-y-6">
+          {/* v235: the month reconciliation sits at the top of the refunds tab,
+              next to the refunds it explains. */}
+          <TeacherMonthlyRefundsCard
+            month={month}
+            monthOptions={monthOptions}
+            onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+            monthly={monthly}
+            loading={monthlyLoading}
+            openDebits={openDebits}
+          />
           <RefundsList role="teacher" />
         </TabsContent>
       </Tabs>
@@ -971,7 +980,7 @@ export default function TeacherFinancialSection() {
 }
 
 // ─── Sub-components ───
-function SummaryCard({
+export function SummaryCard({
   icon,
   label,
   value,

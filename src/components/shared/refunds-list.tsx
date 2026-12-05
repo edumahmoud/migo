@@ -85,7 +85,9 @@ export default function RefundsList({ role }: { role: Role }) {
 
   const cards: Array<[string, string]> = summary
     ? teacher
-      ? [[t('refunds.sumCount'), String(summary.count)], [t('refunds.tSumTotal'), money(summary.total)], [t('refunds.tSumTeacher'), money(summary.teacher_part)], [t('refunds.tSumRecovered'), money(summary.teacher_recovered ?? 0)], [t('refunds.tSumPending'), money(summary.teacher_pending_deduction)]]
+      // The month's refund total and the teacher's share are shown by the monthly
+      // reconciliation card above this list; these tiles only add what it does not say.
+      ? [[t('refunds.sumCount'), String(summary.count)], [t('refunds.tSumRecovered'), money(summary.teacher_recovered ?? 0)], [t('refunds.tSumPending'), money(summary.teacher_pending_deduction)]]
       : [[t('refunds.sumCount'), String(summary.count)], [t('refunds.sumTotal'), money(summary.total)], [t('refunds.sumTeacher'), money(summary.teacher_part)], [t('refunds.sumPlatform'), money(summary.platform_part ?? 0)], [t('refunds.sumPending'), money(summary.teacher_pending_deduction)]]
     : [];
 
@@ -100,7 +102,7 @@ export default function RefundsList({ role }: { role: Role }) {
       </div>
 
       {cards.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className={`grid grid-cols-2 gap-2 ${teacher ? 'lg:grid-cols-3' : 'lg:grid-cols-5'}`}>
           {cards.map(([label, value]) => (
             <div key={label} className="rounded-lg border bg-card px-3 py-2">
               <div className="text-[11px] text-muted-foreground leading-tight">{label}</div>

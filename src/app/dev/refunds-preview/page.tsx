@@ -17,6 +17,9 @@ import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refu
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import RefundsList from '@/components/shared/refunds-list';
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
+import { SummaryCard } from '@/components/teacher/teacher-financial-section';
+import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
+import { DollarSign } from 'lucide-react';
 import { useLocaleStore } from '@/i18n/locale-store';
 
 const MONTH = '2026-12';
@@ -145,6 +148,27 @@ export default function RefundsPreviewPage() {
       <div className="mx-auto max-w-3xl">
         {flags.screen === 'monthly' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
+        )}
+        {flags.screen === 'refunds-tab' && (
+          <div className="space-y-4">
+            <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
+            <RefundsList role="teacher" />
+          </div>
+        )}
+        {flags.screen === 'due-tile' && (
+          <div className="grid grid-cols-2 gap-3">
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="رسوم مستحقة عليك" value="14.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="مستحقاتي" value="1,240.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
+          </div>
+        )}
+        {flags.screen === 'fee-toggle' && (
+          <div className="rounded-lg border bg-card p-4">
+            <p className="mb-3 text-xs text-muted-foreground">عمود «رسوم البوابة عند الاسترجاع» في جدول حسابات المعلمين</p>
+            <div className="flex items-center justify-around gap-6">
+              <TeacherRefundFeeCell teacherId="t1" value={true} onSaved={() => undefined} />
+              <TeacherRefundFeeCell teacherId="t2" value={false} onSaved={() => undefined} />
+            </div>
+          </div>
         )}
         {(flags.screen === 'filters' || flags.screen === 'filters-open') && (
           <TeacherFinanceFilters

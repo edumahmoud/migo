@@ -95,7 +95,16 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const amount = remaining;
   // The teacher and the platform each bear their own share of the refunded amount.
   // Platform refund: the platform bears the gateway fee. Teacher/agent refund: the teacher bears it.
-  const split = splitRefund({ role: opts.actor.role, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
+  // Who bears the gateway fee is the teacher's own agreement (v235), not who
+  // pressed the button: on = the teacher bears it whoever performs the refund,
+  // off (default) = the platform bears it in both cases.
+  const { data: teacherRow } = await supabaseServer
+    .from('users')
+    .select('bears_refund_gateway_fee')
+    .eq('id', ledger.teacher_id)
+    .maybeSingle();
+  const teacherBearsFee = Boolean((teacherRow as { bears_refund_gateway_fee?: boolean | null } | null)?.bears_refund_gateway_fee);
+  const split = splitRefund({ teacherBearsFee, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
   const teacherPart = split.teacherPart;
   const platformPart = split.platformPart;
   const mode: 'gateway' | 'manual' = gatewayAdapter ? 'gateway' : 'manual';

@@ -1,10 +1,12 @@
 /**
  * Who bears what when a course is refunded.
  *
- *  - Platform (admin / superadmin): the student gets the full amount, the teacher's
- *    share of that sale is reversed, the platform bears the gateway fee.
- *  - Teacher, or an agent acting for a teacher: that teacher also bears the gateway fee.
- *    The teacher returns share + gateway fee; the platform returns its commission only.
+ *  - The student always gets the full refunded amount; the teacher's share of that
+ *    sale is reversed and the platform returns its commission.
+ *  - The gateway fee is an agreement per teacher (`users.bears_refund_gateway_fee`,
+ *    v235): when it is on, that teacher returns share + gateway fee whoever performs
+ *    the refund; when it is off (the default) the platform bears the fee in both
+ *    cases. Who pressed the button no longer decides.
  *
  * "Fee" is the payment gateway fee only. Amounts are for the refunded amount (pro rata
  * when only part of a row is refunded).
@@ -27,11 +29,18 @@ export interface RefundSplit {
 
 function money(n: number): number { return Math.round(n * 100) / 100; }
 
-export function splitRefund(i: { role: RefundRole; gross: number; amount: number; teacherShare: number; gatewayFee: number }): RefundSplit {
+export function splitRefund(i: {
+  /** The teacher's per-teacher setting (users.bears_refund_gateway_fee). */
+  teacherBearsFee: boolean;
+  gross: number;
+  amount: number;
+  teacherShare: number;
+  gatewayFee: number;
+}): RefundSplit {
   const ratio = i.gross > 0 ? i.amount / i.gross : 0;
   const teacherShare = money(i.teacherShare * ratio);
   const gatewayFee = money(i.gatewayFee * ratio);
-  const feeBearer: FeeBearer = i.role === 'teacher' || i.role === 'agent' ? 'teacher' : 'platform';
+  const feeBearer: FeeBearer = i.teacherBearsFee ? 'teacher' : 'platform';
   const teacherFee = feeBearer === 'teacher' ? gatewayFee : 0;
   const teacherPart = money(teacherShare + teacherFee);
   return { feeBearer, teacherPart, teacherShare, teacherFee, platformPart: money(i.amount - teacherPart), gatewayFee };

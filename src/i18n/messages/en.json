@@ -3885,7 +3885,8 @@
       "uniqueStudents": "Students",
       "avgStudentRevenue": "Avg Student Revenue",
       "avgTransactionValue": "Avg Transaction Value",
-      "freeSubscriptions": "Free plans"
+      "freeSubscriptions": "Free plans",
+      "refundFeeDue": "Fees due from you"
     },
     "filters": {
       "title": "Filter Results",
@@ -3971,7 +3972,8 @@
       "deducted": "after {amount} of refunds",
       "pending": "In progress: {amount}, not deducted yet",
       "debt": "Gateway fee you owe: {amount}",
-      "note": "Refunds are deducted from the month's earnings: your share of each refund, plus any gateway fee you bear. Display only — no calculation or payout is changed."
+      "note": "Refunds are deducted from the month's earnings: your share of each refund, plus any gateway fee you bear. Display only — no calculation or payout is changed.",
+      "summaryLine": "This month's refunds: {amount} — details in the Refunds tab."
     },
     "statement": {
       "title": "Monthly statement",
@@ -6825,7 +6827,14 @@
     "verifyMethodBtn": "Verify",
     "verifyMethodTitle": "Verify payout method",
     "verifyMethodDesc": "Account holder: {name}. Make sure it matches the teacher. After verification, automatic transfers go to this account.",
-    "verifyMethodDone": "Payout method verified"
+    "verifyMethodDone": "Payout method verified",
+    "colRefundFee": "Refund gateway fee",
+    "refundFee": "Bears the gateway fee on refunds",
+    "refundFeeOn": "Teacher bears it",
+    "refundFeeOff": "Platform bears it",
+    "refundFeeUpdateFailed": "Could not save the refund-fee setting",
+    "refundFeeOnToast": "This teacher now bears the refund gateway fee",
+    "refundFeeOffToast": "The platform now bears the refund gateway fee"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",
@@ -7364,7 +7373,7 @@
     "tPartlyDeducted": "Partly deducted, rest on your next payout",
     "tDeducted": "Fully deducted",
     "remaining": "Remaining",
-    "note": "A refund is split between teacher and platform, each by their own share. When the teacher or their agent performs the refund, the teacher bears the gateway fee; when the platform does, the platform bears it.",
+    "note": "A refund is split between teacher and platform, each by their own share. The teacher bears the gateway fee only when that is agreed on their account; otherwise the platform bears it.",
     "failedLoad": "Could not load refunds",
     "groupCourses": "courses",
     "details": "Details",
