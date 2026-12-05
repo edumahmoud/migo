@@ -105,51 +105,57 @@ const STATUS_OPTIONS: {
   textColor: string;   // Tailwind text class for label
   borderColor: string; // Tailwind border class when selected
   bgColor: string;     // Tailwind bg class when selected
+  haloColor: string;   // Tailwind border class for the halo around the current-status dot
   descriptionKey: string;
 }[] = [
   {
     value: 'online',
     labelKey: 'settings.status.online',
-    color: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    textColor: 'text-sky-800 dark:text-foreground',
-    borderColor: 'border-sky-600',
+    color: 'bg-sky-600 dark:bg-emerald-400',
+    textColor: 'text-sky-800 dark:text-emerald-300',
+    borderColor: 'border-sky-600 dark:border-emerald-400/60',
     bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-emerald-400/25',
     descriptionKey: 'settings.status.onlineDesc',
   },
   {
     value: 'busy',
     labelKey: 'settings.status.busy',
-    color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    textColor: 'text-amber-700 dark:text-foreground',
-    borderColor: 'border-amber-500',
-    bgColor: 'bg-amber-50 dark:bg-amber-500/15',
+    color: 'bg-amber-500 dark:bg-rose-400',
+    textColor: 'text-amber-700 dark:text-rose-300',
+    borderColor: 'border-amber-500 dark:border-rose-400/60',
+    bgColor: 'bg-amber-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-rose-400/25',
     descriptionKey: 'settings.status.busyDesc',
   },
   {
     value: 'away',
     labelKey: 'settings.status.away',
-    color: 'bg-orange-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    textColor: 'text-orange-700',
-    borderColor: 'border-orange-500',
-    bgColor: 'bg-orange-50',
+    color: 'bg-orange-500 dark:bg-amber-400',
+    textColor: 'text-orange-700 dark:text-amber-300',
+    borderColor: 'border-orange-500 dark:border-amber-400/60',
+    bgColor: 'bg-orange-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-amber-400/25',
     descriptionKey: 'settings.status.awayDesc',
   },
   {
     value: 'invisible',
     labelKey: 'settings.status.invisible',
-    color: 'bg-gray-400',
-    textColor: 'text-gray-600 dark:text-gray-500',
-    borderColor: 'border-gray-400',
-    bgColor: 'bg-gray-50 dark:bg-gray-800/40',
+    color: 'bg-gray-400 dark:bg-slate-400',
+    textColor: 'text-gray-600 dark:text-slate-300',
+    borderColor: 'border-gray-400 dark:border-slate-400/60',
+    bgColor: 'bg-gray-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-slate-400/25',
     descriptionKey: 'settings.status.invisibleDesc',
   },
   {
     value: 'offline',
     labelKey: 'settings.status.offline',
-    color: 'bg-gray-400',
-    textColor: 'text-gray-500 dark:text-gray-500',
-    borderColor: 'border-gray-400',
-    bgColor: 'bg-gray-50 dark:bg-gray-800/40',
+    color: 'bg-gray-400 dark:bg-slate-600',
+    textColor: 'text-gray-500 dark:text-slate-400',
+    borderColor: 'border-gray-400 dark:border-slate-600/60',
+    bgColor: 'bg-gray-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-slate-600/25',
     descriptionKey: 'settings.status.offlineDesc',
   },
 ];
@@ -1189,7 +1195,7 @@ export default function SettingsSection({
               {/* Current status display - clean and prominent */}
               <div className="flex items-center gap-3">
                 <div className="relative shrink-0">
-                  <div className={`h-10 w-10 rounded-full flex items-center justify-center ${currentStatusInfo.bgColor} ${currentStatusInfo.borderColor}/20`}>
+                  <div className={`h-10 w-10 rounded-full flex items-center justify-center ${currentStatusInfo.bgColor} ${currentStatusInfo.haloColor}`}>
                     <div className={`h-4 w-4 rounded-full ${currentStatusInfo.color}`} />
                   </div>
                   {userStatus === 'online' && isConnected && (
@@ -1206,14 +1212,14 @@ export default function SettingsSection({
                         : t('settings.status.disconnectedFromServer')
                     }>
                       <div className={`h-1.5 w-1.5 rounded-full ${
-                        isConnected ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' 
-                          : socketStatus === 'connecting' ? 'bg-amber-400 animate-pulse dark:bg-white/10 dark:border dark:border-border' 
-                          : 'bg-red-400'
+                        isConnected ? 'bg-sky-600 dark:bg-emerald-400' 
+                          : socketStatus === 'connecting' ? 'bg-amber-400 animate-pulse dark:bg-amber-400' 
+                          : 'bg-red-400 dark:bg-rose-400'
                       }`} />
                       <span className={`text-[10px] ${
-                        isConnected ? 'text-sky-700 dark:text-foreground' 
-                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-foreground' 
-                          : 'text-red-500'
+                        isConnected ? 'text-sky-700 dark:text-emerald-300' 
+                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-amber-300' 
+                          : 'text-red-500 dark:text-rose-300'
                       }`}>
                         {isConnected ? t('settings.status.connectedShort') 
                           : socketStatus === 'connecting' ? t('settings.status.connectingShort') 
