@@ -42,6 +42,12 @@ export default function RefundsList({ role }: { role: Role }) {
 
   useEffect(() => { load(); }, [load]);
 
+  const courseLabel = (name?: string | null, code?: string | null) => {
+    const n = (name ?? '').trim();
+    const c = (code ?? '').trim();
+    if (n && c) return `${n} (${c})`;
+    return n || (c ? `(${c})` : '—');
+  };
   const money = (n: number, cur = 'EGP') => `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
   const date = (iso: string) => new Date(iso).toLocaleString(direction === 'rtl' ? 'ar-EG-u-nu-latn' : 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
@@ -154,7 +160,7 @@ export default function RefundsList({ role }: { role: Role }) {
                                 <span className="text-[11px] text-sky-600">{t('refunds.details')}</span>
                               </span>
                             ) : (
-                              first.subject_name ?? '—'
+                              courseLabel(first.subject_name, first.subject_code)
                             )}
                           </td>
                           {!teacher && <td className="p-3">{first.teacher_name ?? '—'}</td>}
@@ -188,7 +194,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-sm font-medium break-words">
-                            {many ? `${g.rows.length} ${t('refunds.groupCourses')} · ${t('refunds.details')}` : first.subject_name ?? '—'}
+                            {many ? `${g.rows.length} ${t('refunds.groupCourses')} · ${t('refunds.details')}` : courseLabel(first.subject_name, first.subject_code)}
                           </div>
                           <div className="text-xs text-muted-foreground break-words">{first.student_name ?? '—'}{!teacher && first.teacher_name ? ` · ${first.teacher_name}` : ''}</div>
                         </div>
@@ -225,7 +231,7 @@ export default function RefundsList({ role }: { role: Role }) {
                 {openGroup.rows.map((r) => (
                   <div key={r.id} className="flex items-start justify-between gap-2 p-2.5">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium break-words">{r.subject_name ?? '—'}</div>
+                      <div className="text-sm font-medium break-words">{courseLabel(r.subject_name, r.subject_code)}</div>
                       <div className="text-[11px] text-muted-foreground">
                         {t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span>
                         {' · '}{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${r.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{money(r.teacher_fee, r.currency)}</span>

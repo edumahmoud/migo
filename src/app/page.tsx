@@ -19,6 +19,7 @@ import SupabaseConfigError from '@/components/shared/supabase-config-error';
 import LoginForm from '@/components/auth/login-form';
 import AppVersionLabel from '@/components/auth/app-version-label';
 import LearningLoader from '@/components/shared/learning-loader';
+import CloudBackdrop from '@/components/shared/cloud-backdrop';
 import LoginLottie from '@/components/auth/login-lottie';
 import BrandingPointerZone from '@/components/auth/branding-pointer-zone';
 import FloatingLoginFeatures from '@/components/auth/floating-login-features';
@@ -1015,11 +1016,13 @@ function HomeContent() {
   const showFullLoading = (loading || !initialized) && !hasPersistedSession;
   if (showFullLoading || !setupCheckDone) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
+      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
+        {/* Clouds drift behind the book: decorative, CSS only, never blocks the load. */}
+        <CloudBackdrop />
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
+          className="relative flex flex-col items-center gap-4"
         >
           <div className="relative">
             <LearningLoader />

@@ -47,6 +47,8 @@ export interface StatementSaleRow {
   subject_id?: string | null;
   /** Resolved course name, filled by the caller. */
   subject_title?: string | null;
+  /** The course's join code, filled by the caller. */
+  subject_code?: string | null;
 }
 
 export interface StatementRefundRow {
@@ -56,6 +58,11 @@ export interface StatementRefundRow {
   amount: number | string | null;
   teacher_part: number | string | null;
   status: string;
+  subject_id?: string | null;
+  /** Resolved course name, filled by the caller. */
+  subject_title?: string | null;
+  /** The course's join code, filled by the caller. */
+  subject_code?: string | null;
 }
 
 export interface StatementPayoutRow {
@@ -71,7 +78,7 @@ export interface StatementRow {
   kind: StatementKind;
   /** ISO instant the row belongs to. */
   date: string;
-  /** Course name for a sale; null for refunds and payouts. */
+  /** Course name (with its code) for a sale or refund; null for payouts. */
   label: string | null;
   /** Student paid (sale), refunded amount (refund), payout amount (payout). */
   gross: number;
@@ -128,6 +135,14 @@ const monthOf = (iso: string): string => {
   }
 };
 
+/** "Course name (CODE)" — the code is what the student and the teacher recognise. */
+export function courseLabel(name?: string | null, code?: string | null): string | null {
+  const n = (name ?? '').trim();
+  const c = (code ?? '').trim();
+  if (n && c) return `${n} (${c})`;
+  return n || (c ? `(${c})` : null);
+}
+
 /** When a refund belongs to the books: completion if it completed, else creation. */
 function refundDate(r: StatementRefundRow): string {
   return r.status === 'completed' ? (r.completed_at ?? r.created_at) : r.created_at;
@@ -156,7 +171,7 @@ function collect(input: {
         id: s.id,
         kind: 'sale',
         date: s.created_at,
-        label: s.subject_title ?? null,
+        label: courseLabel(s.subject_title, s.subject_code),
         gross: fromCents(toCents(s.gross_amount)),
         teacher: fromCents(cents),
         change: fromCents(cents),
@@ -175,7 +190,7 @@ function collect(input: {
         id: r.id,
         kind: 'refund',
         date: refundDate(r),
-        label: null,
+        label: courseLabel(r.subject_title, r.subject_code),
         gross: fromCents(toCents(r.amount)),
         teacher: 0,
         change: fromCents(cents),
