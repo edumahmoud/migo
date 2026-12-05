@@ -173,8 +173,8 @@ function BottomNavItemButton({
         <span
           className={`absolute -top-6 z-10 flex items-center justify-center h-12 w-12 rounded-full shadow-lg transition-colors duration-200 ${
             isActive
-              ? 'bg-primary text-primary-foreground shadow-primary/30 dark:bg-card/70 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground dark:shadow-none'
-              : 'bg-muted text-muted-foreground shadow-black/10'
+              ? 'bg-primary text-primary-foreground shadow-primary/30 dark:bg-white/15 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground dark:shadow-none'
+              : 'bg-muted text-muted-foreground shadow-black/10 dark:bg-white/5 dark:backdrop-blur-md dark:border dark:border-border dark:text-muted-foreground'
           }`}
         >
           {item.icon}
@@ -185,7 +185,7 @@ function BottomNavItemButton({
       {!isCenter && (
         <span
           className={`relative z-10 transition-colors duration-200 ${
-            isActive ? 'text-primary' : 'text-muted-foreground'
+            isActive ? 'text-primary dark:text-foreground' : 'text-muted-foreground'
           }`}
         >
           {item.icon}
@@ -196,7 +196,7 @@ function BottomNavItemButton({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
             >
               {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
             </motion.span>
@@ -221,7 +221,7 @@ function BottomNavItemButton({
       {/* Label */}
       <span
         className={`relative z-10 text-[10px] font-medium leading-tight transition-colors duration-200 ${
-          isActive ? 'text-primary' : 'text-muted-foreground'
+          isActive ? 'text-primary dark:text-foreground' : 'text-muted-foreground'
         }`}
       >
         {t(item.labelKey)}
@@ -233,7 +233,7 @@ function BottomNavItemButton({
           {isActive && (
             <motion.div
               layoutId="bottomNavIndicator"
-              className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-primary"
+              className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-primary dark:bg-foreground/60"
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0 }}

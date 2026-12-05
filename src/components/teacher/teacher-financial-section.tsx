@@ -594,7 +594,7 @@ export default function TeacherFinancialSection() {
       {summary && (
         <div className="rounded-xl border-2 border-violet-200 dark:border-border bg-gradient-to-br from-violet-50/80 to-fuchsia-50/60 p-4 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground shrink-0">
               <Receipt className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">

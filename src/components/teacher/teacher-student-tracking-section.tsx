@@ -1068,7 +1068,7 @@ export default function TeacherStudentTrackingSection({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setShowInstructions(true)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-foreground dark:ring-white/10"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-white/15 dark:border dark:border-border ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-foreground dark:ring-white/10"
           >
             <Info className="h-4 w-4" />
           </motion.button>
@@ -1097,7 +1097,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 1: How Student Performance is Calculated ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground text-xs font-bold">1</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-700 dark:text-foreground text-xs font-bold">1</span>
                 {locale === 'ar' ? 'كيف يُحسب أداء الطالب؟' : 'How is Student Performance Calculated?'}
               </h3>
               <p className="text-xs text-muted-foreground mb-3">
@@ -1163,7 +1163,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 2: Data Sufficiency Protection (NEW — Phase 2A) ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">2</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700 dark:text-foreground text-xs font-bold">2</span>
                 {locale === 'ar' ? 'حماية البيانات غير الكافية' : 'Data Sufficiency Protection'}
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
@@ -1208,7 +1208,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 3: Section Health Indicator ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">3</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border text-emerald-700 dark:text-foreground text-xs font-bold">3</span>
                 {locale === 'ar' ? 'مؤشر صحة القسم' : 'Section Health Indicator'}
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
@@ -1227,7 +1227,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 4: Risk Point System (with evidence + sufficiency) ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold">4</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-700 dark:text-foreground text-xs font-bold">4</span>
                 {locale === 'ar' ? 'نظام نقاط الخطورة' : 'Risk Point System'}
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
@@ -1262,7 +1262,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 5: Suggested Pedagogical Actions (NEW — Phase 2A) ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground text-xs font-bold">5</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground text-xs font-bold">5</span>
                 {locale === 'ar' ? 'الإجراءات التعليمية المقترحة' : 'Suggested Pedagogical Actions'}
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
@@ -1288,7 +1288,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 6: Per-Course Indicator ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-amber-300 text-xs font-bold">6</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 dark:bg-white/15 dark:border dark:border-border text-orange-700 dark:text-foreground text-xs font-bold">6</span>
                 {locale === 'ar' ? 'مؤشر المقرر لكل طالب' : 'Per-Course Student Indicator'}
               </h3>
               <p className="text-xs text-muted-foreground mb-2">
@@ -1307,7 +1307,7 @@ export default function TeacherStudentTrackingSection({
             {/* ── Section 7: Additional Metrics (with growth null case) ── */}
             <div>
               <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">7</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700 dark:text-foreground text-xs font-bold">7</span>
                 {locale === 'ar' ? 'المقاييس الإضافية' : 'Additional Metrics'}
               </h3>
               <div className="space-y-2">
@@ -1397,7 +1397,7 @@ export default function TeacherStudentTrackingSection({
               <Card className="border-sky-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-white/15 dark:border dark:border-border">
                       <Users className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -1410,7 +1410,7 @@ export default function TeacherStudentTrackingSection({
               <Card className="border-amber-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-white/15 dark:border dark:border-border">
                       <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -1423,7 +1423,7 @@ export default function TeacherStudentTrackingSection({
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-white/15 dark:border dark:border-border">
                       <Clock className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -1436,7 +1436,7 @@ export default function TeacherStudentTrackingSection({
               <Card className="border-rose-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-white/15 dark:border dark:border-border">
                       <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                     </div>
                     <div>
@@ -1609,7 +1609,7 @@ export default function TeacherStudentTrackingSection({
           {overviewStats.atRiskStudents > 0 && (
             <motion.div variants={itemVariants}>
               <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/60 dark:bg-rose-500/15 p-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                   <AlertOctagon className="h-5 w-5 text-rose-600 dark:text-rose-300" />
                 </div>
                 <div className="flex-1">
@@ -1723,7 +1723,7 @@ export default function TeacherStudentTrackingSection({
                   return (
                     <button key={course.subjectId} onClick={() => setCourseDrillDown(course.subjectId)} className="w-full text-start rounded-xl border border-violet-100/60 dark:border-border bg-card hover:bg-violet-50/30 dark:hover:bg-violet-900/5 p-4 transition-colors shadow-sm">
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                           <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -2389,7 +2389,7 @@ export default function TeacherStudentTrackingSection({
                           onClick={() => toggleExpand(student.id)}
                           className="w-full flex items-center gap-2.5 p-2 rounded-lg bg-gradient-to-l from-rose-50/80 to-transparent border border-rose-100/60 dark:border-rose-500/30 hover:shadow-sm transition-shadow text-start dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                         >
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[10px] font-bold shrink-0">
+                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-600 dark:text-foreground text-[10px] font-bold shrink-0">
                             {idx + 1}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -3582,7 +3582,7 @@ function StudentCard({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                 {/* Exam Performance */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <BarChart3 className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
                   <span className="text-lg font-bold text-sky-800 dark:text-foreground">{Math.round(metrics.examPerformance)}%</span>
@@ -3594,7 +3594,7 @@ function StudentCard({
 
                 {/* Attendance Score */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                     <CheckCircle2 className="h-4 w-4 text-teal-700 dark:text-foreground" />
                   </div>
                   <span className="text-lg font-bold text-teal-700 dark:text-foreground">{Math.round(metrics.attendanceScore)}%</span>
@@ -3606,7 +3606,7 @@ function StudentCard({
 
                 {/* Assignment Compliance */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                     <ClipboardList className="h-4 w-4 text-amber-700 dark:text-foreground" />
                   </div>
                   <span className="text-lg font-bold text-amber-700 dark:text-amber-300">{Math.round(metrics.assignmentCompliance)}%</span>
@@ -3618,7 +3618,7 @@ function StudentCard({
 
                 {/* Assignment Quality */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-amber-500/15">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-white/15 dark:border dark:border-border">
                     <FileText className="h-4 w-4 text-orange-700 dark:text-foreground" />
                   </div>
                   <span className="text-lg font-bold text-orange-700 dark:text-amber-300">{Math.round(metrics.assignmentQuality)}%</span>

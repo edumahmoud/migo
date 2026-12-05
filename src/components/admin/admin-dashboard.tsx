@@ -1722,7 +1722,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             <div className="p-5 space-y-4">
               {/* Total quizzes */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                   <ClipboardList className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 </div>
                 <div className="flex-1">
@@ -1733,7 +1733,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Total lessons */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-500/15">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
                   <BookOpen className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                 </div>
                 <div className="flex-1">
@@ -1744,7 +1744,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Total submissions */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                   <Award className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 </div>
                 <div className="flex-1">
@@ -1755,7 +1755,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Active subjects */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                   <BookOpen className="h-4 w-4 text-teal-600 dark:text-foreground" />
                 </div>
                 <div className="flex-1">
@@ -1766,7 +1766,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Average score */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                   <TrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 </div>
                 <div className="flex-1">
@@ -1924,7 +1924,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16 dark:border-border"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">
@@ -2391,7 +2391,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {/* Header */}
               <div className="flex items-center justify-between border-b p-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                     <Gavel className="h-5 w-5 text-amber-600 dark:text-amber-300" />
                   </div>
                   <div>
@@ -2622,7 +2622,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <BookOpen className="h-8 w-8 text-teal-600 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('admin.noSubjectsYet')}</p>
@@ -2633,7 +2633,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Search className="h-8 w-8 text-teal-600 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('admin.noSubjectResults')}</p>
@@ -2964,7 +2964,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <MessageSquare className="h-8 w-8 text-amber-600 dark:text-amber-300" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('admin.noFlaggedComments')}</p>
@@ -3129,7 +3129,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-rose-300 bg-rose-50/30 py-16 dark:border-rose-500/30 dark:bg-rose-500/15"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Ban className="h-8 w-8 text-rose-600 dark:text-rose-300" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('admin.noBannedUsers')}</p>
@@ -3278,7 +3278,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             variants={itemVariants}
             className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16 dark:border-border"
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
               <Megaphone className="h-8 w-8 text-sky-700 dark:text-foreground" />
             </div>
             <p className="text-lg font-semibold text-foreground mb-1">{t('admin.noAnnouncements')}</p>
@@ -3297,7 +3297,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               <motion.div key={ann.id} variants={itemVariants}>
                 <div className={`group rounded-xl border bg-card p-5 shadow-sm hover:shadow-md transition-shadow ${!ann.is_active ? 'opacity-60' : ''}`}>
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm transition-transform group-hover:scale-110">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border transition-transform group-hover:scale-110">
                       <Megaphone className="h-5 w-5 text-sky-700 dark:text-foreground" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -3493,7 +3493,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-sky-700 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <Radio className="h-4 w-4 sm:h-5 sm:w-5 text-sky-700 dark:text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3517,7 +3517,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-teal-600 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                 <Activity className="h-4 w-4 sm:h-5 sm:w-5 text-teal-600 dark:text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3543,7 +3543,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-amber-600 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/15">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                 <Users className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600 dark:text-amber-300" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3569,7 +3569,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-sky-700 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5 text-sky-700 dark:text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3595,7 +3595,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-500/15">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                 <Award className="h-4 w-4 sm:h-5 sm:w-5 text-rose-600 dark:text-rose-300" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3621,7 +3621,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5 text-sky-600 dark:text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3647,7 +3647,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
             <div className="absolute top-0 start-0 w-full h-1 bg-orange-600 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-500/15 dark:bg-white/10 dark:border dark:border-border">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                 <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5 text-orange-600 dark:text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -3995,7 +3995,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <tr className="hover:bg-muted/30 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                             <Activity className="h-3.5 w-3.5 text-teal-600 dark:text-foreground" />
                           </div>
                           <span className="text-sm font-medium text-foreground">{t('admin.activeUsers')}</span>
@@ -4019,7 +4019,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <tr className="hover:bg-muted/30 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                             <Users className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
                           </div>
                           <span className="text-sm font-medium text-foreground">{t('admin.newRegistrations')}</span>
@@ -4043,7 +4043,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <tr className="hover:bg-muted/30 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                             <ClipboardList className="h-3.5 w-3.5 text-sky-700 dark:text-foreground" />
                           </div>
                           <span className="text-sm font-medium text-foreground">{t('admin.attendanceSessions')}</span>
@@ -4067,7 +4067,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <tr className="hover:bg-muted/30 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                             <Award className="h-3.5 w-3.5 text-sky-700 dark:text-foreground" />
                           </div>
                           <span className="text-sm font-medium text-foreground">{t('admin.completedQuizzes')}</span>
@@ -4091,7 +4091,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <tr className="hover:bg-muted/30 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-500/15">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                             <Radio className="h-3.5 w-3.5 text-rose-600 dark:text-rose-300" />
                           </div>
                           <span className="text-sm font-medium text-foreground">{t('admin.currentlyActiveLectures')}</span>
@@ -4171,7 +4171,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <motion.div variants={itemVariants}>
           <div className="rounded-xl border bg-card p-2 sm:p-5 shadow-sm">
             <div className="flex items-center gap-1.5 sm:gap-3 mb-1 sm:mb-3">
-              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <Shield className="h-3.5 w-3.5 sm:h-5 sm:w-5 text-sky-700 dark:text-foreground" />
               </div>
               <div className="min-w-0">
@@ -4185,7 +4185,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <motion.div variants={itemVariants}>
           <div className="rounded-xl border bg-card p-2 sm:p-5 shadow-sm">
             <div className="flex items-center gap-1.5 sm:gap-3 mb-1 sm:mb-3">
-              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <GraduationCap className="h-3.5 w-3.5 sm:h-5 sm:w-5 text-sky-700 dark:text-foreground" />
               </div>
               <div className="min-w-0">
@@ -4199,7 +4199,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <motion.div variants={itemVariants}>
           <div className="rounded-xl border bg-card p-2 sm:p-5 shadow-sm">
             <div className="flex items-center gap-1.5 sm:gap-3 mb-1 sm:mb-3">
-              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                 <Users className="h-3.5 w-3.5 sm:h-5 sm:w-5 text-teal-600 dark:text-foreground" />
               </div>
               <div className="min-w-0">

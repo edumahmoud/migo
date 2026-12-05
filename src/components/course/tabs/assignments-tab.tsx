@@ -961,7 +961,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     <div className="absolute top-3 start-3 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEditModal(assignment); }}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-500/15 dark:hover:text-sky-300 dark:bg-white/10 dark:border dark:border-border"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-500/15 dark:hover:text-sky-300 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
                         title={tc('edit')}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -1061,7 +1061,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
               className="w-full max-w-sm rounded-2xl border bg-background shadow-xl p-6 text-center"
               dir={direction}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mx-auto mb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mx-auto mb-4">
                 <Trash2 className="h-6 w-6 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t('deleteAssignmentTitle')}</h3>

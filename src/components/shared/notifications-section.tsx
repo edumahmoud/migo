@@ -229,7 +229,7 @@ export default function NotificationsSection() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
               <Bell className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <div>
@@ -265,7 +265,7 @@ export default function NotificationsSection() {
         {bellNotifications.length === 0 ? (
           <motion.div variants={itemVariants}>
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                 <BellOff className="h-8 w-8 text-sky-400" />
               </div>
               <p className="text-sm font-medium text-muted-foreground">{t('notifications.noNotifications')}</p>

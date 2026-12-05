@@ -1056,7 +1056,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <ClipboardList className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">
@@ -1198,7 +1198,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
               className="w-full max-w-sm rounded-2xl border bg-background shadow-xl p-6 text-center"
               dir={direction}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 mx-auto mb-4 dark:bg-rose-500/15">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 mx-auto mb-4 dark:bg-white/15 dark:border dark:border-border">
                 <Trash2 className="h-6 w-6 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t('deleteAssignmentTitle')}</h3>
@@ -1317,7 +1317,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
           </div>
         ) : submissions.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-12">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-3">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-3">
               <Users className="h-7 w-7 text-sky-700 dark:text-foreground" />
             </div>
             <p className="text-base font-semibold text-foreground mb-1">{t('noSubmissionsYet')}</p>

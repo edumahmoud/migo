@@ -646,7 +646,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <DialogContent className="sm:max-w-lg" dir={direction}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
               <BarChart3 className="h-4 w-4 text-sky-700 dark:text-foreground" />
             </div>
             {t('create')}
@@ -868,7 +868,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <DialogContent className="sm:max-w-sm" dir={direction}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-500/15">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
               <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-300" />
             </div>
             {t('deleteConfirm') || 'Delete Poll?'}
@@ -1516,7 +1516,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <BarChart3 className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('noPolls')}</p>

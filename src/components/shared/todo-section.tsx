@@ -1616,7 +1616,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       variants={itemVariants}
       className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
         <ListTodo className="h-8 w-8 text-sky-700 dark:text-foreground" />
       </div>
       <p className="text-lg font-semibold text-foreground mb-1">
@@ -1643,7 +1643,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
             <ListTodo className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div>

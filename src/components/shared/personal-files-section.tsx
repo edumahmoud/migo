@@ -2851,7 +2851,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     </button>
                   </div>
                 )}
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/15">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                   <FolderIcon className="h-7 w-7 text-amber-600 dark:text-amber-300" />
                 </div>
                 <div className="text-center min-w-0 w-full">
@@ -2921,7 +2921,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <FolderIcon className="h-8 w-8 text-amber-600 dark:text-amber-300" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noFoldersYet')}</p>
@@ -2939,7 +2939,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <FileText className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noFilesYet')}</p>
@@ -3152,7 +3152,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Share2 className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noSharedFiles')}</p>
@@ -3937,7 +3937,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {/* File info */}
               {bulkAssignMode ? (
                 <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <FolderPlus className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
                   <p className="text-sm font-medium text-foreground">
@@ -4171,7 +4171,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar min-h-0">
               {/* Selected files info */}
               <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                   <Users className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -4526,7 +4526,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <AlertDialogContent dir={direction}>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                 <FolderPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />
               </div>
               {t('files.createFolder')}
@@ -4567,7 +4567,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <AlertDialogContent dir={direction}>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                 <Pencil className="h-5 w-5 text-amber-600 dark:text-amber-300" />
               </div>
               {t('files.renameFolder')}
@@ -4738,7 +4738,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 disabled={folderPickerProgress !== null}
                 className="w-full flex items-center gap-3 rounded-lg border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15 px-3 py-2.5 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors mb-2 disabled:opacity-50"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                   <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 </div>
                 {folderPickerMode === 'move' ? t('files.moveHere') : t('files.copyHere')}
@@ -4762,7 +4762,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       onClick={() => setFolderPickerCurrentParentId(folder.id)}
                       className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted cursor-pointer"
                     >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15 shrink-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border shrink-0">
                         <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                       </div>
                       <span className="truncate flex-1 text-start">{folder.name}</span>

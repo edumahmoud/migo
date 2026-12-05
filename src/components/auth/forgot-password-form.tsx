@@ -258,7 +258,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center space-y-3 sm:space-y-4"
               >
-                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                   <CheckCircle2 className="h-8 w-8 text-sky-600 dark:text-foreground" />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">

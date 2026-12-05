@@ -48,7 +48,7 @@ export default function BioOfferDialog() {
     <AlertDialog open={open} onOpenChange={(v) => { if (!busy) setOpen(v); }}>
       <AlertDialogContent dir="rtl" className="max-w-sm text-center">
         <AlertDialogHeader className="items-center text-center sm:text-center">
-          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-white/15 dark:border dark:border-border dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
             <Fingerprint className="h-7 w-7" />
           </div>
           <AlertDialogTitle>{tr('تفعيل الدخول بالبصمة؟', 'Enable fingerprint login?')}</AlertDialogTitle>

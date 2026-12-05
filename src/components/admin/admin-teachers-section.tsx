@@ -1146,7 +1146,7 @@ export default function AdminTeachersSection() {
                   {/* Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700 font-bold dark:bg-sky-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700 font-bold dark:bg-white/15 dark:border dark:border-border dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                         {(teacherDetail.teacher?.name ?? '?').charAt(0)}
                       </div>
                       <div>

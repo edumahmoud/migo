@@ -178,7 +178,7 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15"
+        className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border"
       >
         <Clock className="h-10 w-10 text-amber-600 dark:text-amber-300" />
       </motion.div>
@@ -1431,7 +1431,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (!loading && (error || !quiz)) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
           <XCircle className="h-8 w-8 text-rose-600 dark:text-rose-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{error || t('quiz.unexpectedError')}</p>
@@ -1464,7 +1464,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (alreadyTaken && reviewMode && quiz?.show_review === false) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
           <Eye className="h-8 w-8 text-amber-600 dark:text-amber-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.reviewNotAvailable')}</p>
@@ -1484,7 +1484,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (alreadyTaken && !reviewMode) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
           <CheckCircle2 className="h-8 w-8 text-amber-600 dark:text-amber-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.quizCompleted')}</p>
@@ -1570,7 +1570,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
+              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
             >
               <CheckCircle2 className="h-12 w-12 text-sky-700 dark:text-foreground" />
             </motion.div>
@@ -1829,7 +1829,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
+            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
           >
             <Eye className="h-12 w-12 text-sky-700 dark:text-foreground" />
           </motion.div>
@@ -2785,7 +2785,7 @@ function MatchingQuestion({
                   {!answered && (
                     <button
                       onClick={() => onRemovePair(key)}
-                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-rose-200 dark:hover:bg-rose-900/50 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-300 transition-colors"
+                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-rose-200 dark:hover:bg-rose-900/50 hover:text-rose-700 dark:hover:text-rose-300 dark:text-foreground transition-colors"
                     >
                       <XCircle className="h-3 w-3" />
                     </button>
