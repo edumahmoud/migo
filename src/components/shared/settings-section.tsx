@@ -55,6 +55,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { isConfirmTextValid } from '@/lib/confirm-text';
 import { supabase } from '@/lib/supabase';
 import { AdminMfaSettings } from '@/components/auth/admin-mfa';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
@@ -639,8 +640,8 @@ export default function SettingsSection({
 
   // ─── Delete account ───
   const handleDeleteAccount = async () => {
-    if (deleteConfirmText !== t('common.delete')) {
-      toast.error(t('settings.errorDeleteConfirm'));
+    if (!isConfirmTextValid(deleteConfirmText, t('common.delete'))) {
+      toast.error(t('settings.errorDeleteConfirm', { word: t('common.delete') }));
       return;
     }
 
@@ -1674,7 +1675,7 @@ export default function SettingsSection({
                     <AlertDialogAction
                       onClick={handleDeleteAccount}
                       className="bg-rose-600 hover:bg-rose-700 text-white"
-                      disabled={isDeleting || deleteConfirmText !== t('common.delete')}
+                      disabled={isDeleting || !isConfirmTextValid(deleteConfirmText, t('common.delete'))}
                     >
                       {isDeleting ? (
                         <span className="flex items-center gap-2">

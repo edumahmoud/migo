@@ -1842,7 +1842,7 @@
     },
     "errorAvatarUpload": "فشل رفع الصورة الشخصية",
     "errorDeleteAccount": "فشل حذف الحساب",
-    "errorDeleteConfirm": "يرجى كتابة DELETE للتأكيد",
+    "errorDeleteConfirm": "يرجى كتابة «{word}» للتأكيد",
     "errorImageOnly": "يرجى رفع ملف صورة",
     "errorImageSize": "حجم الصورة يجب أن يكون أقل من 2 ميجابايت",
     "errorNameRequired": "الاسم مطلوب",
