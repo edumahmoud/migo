@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   LayoutDashboard,
   BookOpen,
@@ -135,6 +135,7 @@ function BottomNavItemButton({
   role?: string;
 }) {
   const { t } = useTranslations();
+  const reduceMotion = useReducedMotion();
 
   const handleClick = () => {
     if (item.isMore) {
@@ -148,45 +149,44 @@ function BottomNavItemButton({
     <motion.button
       onClick={handleClick}
       className={`relative flex flex-col items-center flex-1 min-w-0 rounded-xl transition-colors duration-200 gap-0.5 py-1.5`}
-      whileTap={{ scale: 0.9 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+      transition={{ type: 'spring', stiffness: 620, damping: 28, mass: 0.6 }}
       aria-label={t(item.labelKey)}
       aria-current={isActive ? 'page' : undefined}
     >
-      {/* Active background highlight — skip for center item (has its own circle) */}
-      {!isCenter && (
-        <AnimatePresence mode="wait">
-          {isActive && (
-            <motion.div
-              layoutId="bottomNavActiveBg"
-              className="absolute inset-0 rounded-xl bg-primary/10"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            />
-          )}
-        </AnimatePresence>
+      {/* Active background highlight — skip for center item (has its own circle).
+          Shared layoutId so the pill slides between items instead of jumping. */}
+      {!isCenter && isActive && (
+        <motion.div
+          layoutId="bottomNavActiveBg"
+          className="absolute inset-0 rounded-xl bg-primary/10"
+          transition={{ type: 'spring', stiffness: 430, damping: 34, mass: 0.7 }}
+        />
       )}
 
       {/* Center: floating circle icon (absolute, raised above bar) */}
       {isCenter && (
-        <span
+        <motion.span
           className={`absolute -top-6 z-10 flex items-center justify-center h-12 w-12 rounded-full shadow-lg transition-colors duration-200 ${
             isActive
               ? 'bg-primary text-primary-foreground shadow-primary/30 dark:bg-white/15 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground dark:shadow-none'
               : 'bg-muted text-muted-foreground shadow-black/10 dark:bg-white/5 dark:backdrop-blur-md dark:border dark:border-border dark:text-muted-foreground'
           }`}
+          whileTap={reduceMotion ? undefined : { scale: 0.86, y: 2 }}
+          transition={{ type: 'spring', stiffness: 560, damping: 24, mass: 0.6 }}
         >
           {item.icon}
-        </span>
+        </motion.span>
       )}
 
       {/* Icon container for non-center items */}
       {!isCenter && (
-        <span
+        <motion.span
           className={`relative z-10 transition-colors duration-200 ${
             isActive ? 'text-primary dark:text-foreground' : 'text-muted-foreground'
           }`}
+          animate={isActive && !reduceMotion ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+          transition={{ duration: 0.32, ease: 'easeOut' }}
         >
           {item.icon}
 
@@ -212,7 +212,7 @@ function BottomNavItemButton({
               {reportsUnreadCount > 99 ? '99+' : reportsUnreadCount}
             </motion.span>
           )}
-        </span>
+        </motion.span>
       )}
 
       {/* Center: invisible spacer to keep label aligned with other items' labels */}
@@ -227,20 +227,13 @@ function BottomNavItemButton({
         {t(item.labelKey)}
       </span>
 
-      {/* Active indicator dot — skip for center item */}
-      {!isCenter && (
-        <AnimatePresence mode="wait">
-          {isActive && (
-            <motion.div
-              layoutId="bottomNavIndicator"
-              className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-primary dark:bg-foreground/60"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-            />
-          )}
-        </AnimatePresence>
+      {/* Active indicator dot — skip for center item. Same shared-layout slide as the pill. */}
+      {!isCenter && isActive && (
+        <motion.div
+          layoutId="bottomNavIndicator"
+          className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-primary dark:bg-foreground/60"
+          transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+        />
       )}
     </motion.button>
   );
