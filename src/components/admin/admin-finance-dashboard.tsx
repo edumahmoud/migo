@@ -61,7 +61,7 @@ function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; t
   return (
     <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}>
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 dark:bg-white/10 dark:text-foreground">{icon}</div>
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 dark:bg-white/15 dark:border dark:border-border dark:text-foreground">{icon}</div>
         <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1 dark:text-muted-foreground">{title}</div>
       </div>
       <div className="text-base sm:text-lg font-semibold leading-tight break-words tabular-nums" dir="ltr">{value}</div>

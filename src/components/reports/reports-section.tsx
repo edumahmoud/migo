@@ -1975,7 +1975,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               <div className="flex items-start gap-3">
                 <div className="shrink-0">
                   {isWarning ? (
-                    <div className="h-8 w-8 rounded-full bg-orange-200 dark:bg-amber-500/15 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-full bg-orange-200 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center">
                       <AlertTriangle className="h-5 w-5 text-orange-600 dark:text-foreground" />
                     </div>
                   ) : msg.sender ? (
@@ -2384,7 +2384,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             >
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
-                  <div className="h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-500/15 flex items-center justify-center">
+                  <div className="h-12 w-12 rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center">
                     <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-foreground" />
                   </div>
                 </div>

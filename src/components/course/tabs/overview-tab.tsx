@@ -338,7 +338,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                 <div className="divide-y">
                   {recentLectures.map((lecture) => (
                     <div key={lecture.id} className="flex items-center gap-3 p-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                         <BookOpen className="h-4 w-4 text-sky-700 dark:text-foreground" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -392,7 +392,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                 <div className="divide-y">
                   {recentFiles.map((file) => (
                     <div key={file.id} className="flex items-center gap-3 p-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                         <File className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -573,7 +573,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
             dir={direction}
           >
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                 <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t('leaveCourseTitle')}</h3>
@@ -638,7 +638,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
             {/* Header */}
             <div className="flex items-center justify-between border-b px-6 pt-5 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-700 dark:text-foreground">
                   <UserPlus className="h-5 w-5" />
                 </div>
                 <div>

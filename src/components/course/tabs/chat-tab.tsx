@@ -902,7 +902,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleSaveEdit(msg.id)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
@@ -1079,7 +1079,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
       {/* Header */}
       <motion.div variants={itemVariants} className="shrink-0 flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
             <Hash className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div>
@@ -1177,7 +1177,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         <button
           onClick={handleSend}
           disabled={!newMessage.trim() || sending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white shadow-sm hover:bg-sky-800 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white shadow-sm hover:bg-sky-800 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
         </button>

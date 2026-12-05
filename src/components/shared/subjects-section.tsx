@@ -1696,7 +1696,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <Filter className="h-4 w-4 text-muted-foreground" />
               <span>{t('subjects.filters')}</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[11px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[11px] font-bold text-white dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                   {activeFilterCount}
                 </span>
               )}
@@ -1879,7 +1879,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   <div className="h-1 bg-sky-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
                   <div className="p-3 flex flex-col justify-between flex-1 min-h-0">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white shrink-0 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                         <BookOpen className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -3086,7 +3086,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <div className="shrink-0 px-6 pt-6 pb-4 border-b">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-700 dark:text-foreground">
                       <Tag className="h-5 w-5" />
                     </div>
                     <div>
@@ -3266,7 +3266,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('subjects.deleteCategory')}</h3>
@@ -3740,7 +3740,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white font-bold shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white font-bold shadow-sm dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                       <BookOpen className="h-5 w-5" />
                     </div>
                     <div>
@@ -4044,7 +4044,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 mb-4 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 mb-4 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                   <LogOut className="h-7 w-7 text-amber-600 dark:text-foreground" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('subjects.leaveCourse')}</h3>

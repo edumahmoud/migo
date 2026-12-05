@@ -736,7 +736,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   if (!subject) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
           <BookOpen className="h-8 w-8 text-sky-700 dark:text-foreground" />
         </div>
         <p className="text-lg font-semibold text-foreground mb-1">{t('course.subjectNotFound')}</p>
@@ -917,11 +917,11 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     {togglingPause ? (
                       <Loader2 className="h-5 w-5 animate-spin shrink-0" />
                     ) : subject?.is_paused ? (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                         <Play className="h-3 w-3 fill-white text-white ml-0.5" />
                       </div>
                     ) : (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                         <Pause className="h-3 w-3 fill-white text-white" />
                       </div>
                     )}
@@ -1496,7 +1496,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('course.deleteSubject')}</h3>
@@ -1560,7 +1560,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                   <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('course.leaveSubject')}</h3>

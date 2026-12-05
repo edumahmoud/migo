@@ -591,7 +591,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-sky-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-white/15 dark:border dark:border-border">
                       <Users className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -604,7 +604,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-teal-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 dark:bg-white/15 dark:border dark:border-border">
                       <GraduationCap className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -617,7 +617,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-violet-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 dark:bg-white/15 dark:border dark:border-border">
                       <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -630,7 +630,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-amber-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-white/15 dark:border dark:border-border">
                       <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -643,7 +643,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-rose-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-white/15 dark:border dark:border-border">
                       <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                     </div>
                     <div>
@@ -656,7 +656,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-white/15 dark:border dark:border-border">
                       <Award className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -774,7 +774,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                   <div className="space-y-2">
                     {topStudents.map(({ student, metrics }, idx) => (
                       <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-500/15">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">{idx + 1}</span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border text-emerald-700 dark:text-foreground text-[10px] font-bold">{idx + 1}</span>
                         <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{student.name}</span>
                         <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{Math.round(metrics.overallPerformance)}%</span>
@@ -797,7 +797,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                   <div className="space-y-2">
                     {bottomStudents.map(({ student, metrics }, idx) => (
                       <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-rose-50/50 dark:bg-rose-500/15">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[10px] font-bold">{idx + 1}</span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-700 dark:text-foreground text-[10px] font-bold">{idx + 1}</span>
                         <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{student.name}</span>
                         <span className="text-xs font-bold text-rose-700 dark:text-rose-300">{Math.round(metrics.overallPerformance)}%</span>
@@ -944,7 +944,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                           const perfConfig = getPerformanceLevelConfig(metrics.performanceLevel);
                           return (
                             <div key={student.id} className="flex items-center gap-3 p-2 rounded-lg border border-gray-100 dark:border-gray-800/60">
-                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground text-[10px] font-bold shrink-0">{idx + 1}</span>
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground text-[10px] font-bold shrink-0">{idx + 1}</span>
                               <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                               <div className="flex-1 min-w-0">
                                 <span className="text-xs font-medium truncate block">{student.name}</span>
@@ -1191,7 +1191,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                   <div className="space-y-2 max-h-[400px] overflow-y-auto custom-scrollbar">
                     {engagementData.map((d, idx) => (
                       <div key={d.studentId} className="flex items-center gap-2 p-2 rounded-lg border border-gray-100 dark:border-gray-800/60">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-bold shrink-0">{idx + 1}</span>
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700 dark:text-foreground text-[9px] font-bold shrink-0">{idx + 1}</span>
                         <UserAvatar name={d.studentName} avatarUrl={d.avatarUrl} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{d.studentName}</span>
                         <div className="flex items-center gap-3 text-[10px] text-muted-foreground">

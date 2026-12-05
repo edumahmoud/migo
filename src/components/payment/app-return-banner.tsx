@@ -58,7 +58,7 @@ export default function AppReturnBanner() {
   return (
     <div dir={direction} className="fixed inset-x-0 top-0 z-[120] px-3 pt-3">
       <div className="mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-sky-200 bg-white/95 p-3 shadow-lg dark:border-border dark:bg-card">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-white/15 dark:border dark:border-border dark:text-foreground">
           <Smartphone className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">

@@ -706,11 +706,11 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
               <UserPlus className="h-4 w-4" />
               <span>{t('studentsTab.joinRequests')}</span>
               {pendingRequests.length > 0 ? (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                   {pendingRequests.length}
                 </span>
               ) : (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                   0
                 </span>
               )}
@@ -833,7 +833,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('studentsTab.noStudentsEnrolled')}</p>
@@ -969,7 +969,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
             dir={direction}
           >
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground">
                 <span className="text-xs font-bold">{selectedStudentIds.size}</span>
               </div>
               <span className="text-sm font-semibold text-foreground">{t('studentsTab.selectedStudents')}</span>
@@ -1107,7 +1107,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                   <>
                     {/* Average Grade */}
                     <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/50">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                         <Award className="h-6 w-6 text-sky-700 dark:text-foreground" />
                       </div>
                       <div className="flex-1">
@@ -1120,7 +1120,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
 
                     {/* Attendance */}
                     <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/50">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                         <UserCheck className="h-6 w-6 text-teal-600 dark:text-foreground" />
                       </div>
                       <div className="flex-1">

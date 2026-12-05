@@ -1350,7 +1350,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
               <Database className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <div>
@@ -1361,7 +1361,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
               <ListChecks className="h-5 w-5 text-teal-700 dark:text-foreground" />
             </div>
             <div>
@@ -1372,7 +1372,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         </div>
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
               <BookOpen className="h-5 w-5 text-amber-700 dark:text-amber-300" />
             </div>
             <div>
@@ -1496,7 +1496,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             {/* Primary actions (always visible) */}
             <button
               onClick={() => { setAiModalOpen(true); loadCourseFiles(selectedBank.subject_id); }}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground px-2.5 text-xs font-medium hover:bg-violet-200 dark:hover:bg-violet-900/50 transition-colors"
+              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-violet-100 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground px-2.5 text-xs font-medium hover:bg-violet-200 dark:hover:bg-violet-900/50 transition-colors"
               title={t('questionBank.generateFromFileTitle')}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -1504,7 +1504,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             </button>
             <button
               onClick={() => setAddQuestionModalOpen(true)}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-sky-700 text-white px-2.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-sky-700 text-white px-2.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('questionBank.addQuestion')}
@@ -1535,7 +1535,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               </label>
               <button
                 onClick={() => setGoogleFormsModalOpen(true)}
-                className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2.5 text-xs font-medium hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-emerald-50 dark:bg-white/15 dark:border dark:border-border text-emerald-700 dark:text-foreground px-2.5 text-xs font-medium hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
                 title={t('questionBank.googleFormsExportBtn') || 'Export to Google Forms'}
               >
                 <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#34A853"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.57-3.57C18.46 2.09 15.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
@@ -1745,7 +1745,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             {filteredQuestions.map((q, idx) => (
               <div key={q.id} className="rounded-lg border bg-card p-4 shadow-sm group hover:border-sky-200 dark:hover:border-sky-900/60 transition-all">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-xs font-bold">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground text-xs font-bold">
                     {idx + 1}
                   </span>
                   <div className="min-w-0 flex-1 space-y-2">
@@ -2177,7 +2177,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                 {/* Row 1: Title + Subject + Cancel */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                       <Sparkles className="h-4 w-4 text-violet-600 dark:text-foreground animate-pulse" />
                     </div>
                     <div className="min-w-0">
@@ -2193,7 +2193,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                   </div>
                   <button
                     onClick={handleCancelAiGeneration}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-violet-200/60 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground hover:bg-rose-200 dark:hover:bg-rose-800/40 hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-violet-200/60 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground hover:bg-rose-200 dark:hover:bg-rose-800/40 hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
                     title={t('questionBank.cancelGeneration')}
                   >
                     <X className="h-3.5 w-3.5" />

@@ -1179,7 +1179,7 @@ export default function SettingsSection({
           >
             {/* Header */}
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                 <div className={`h-2.5 w-2.5 rounded-full ${currentStatusInfo.color} ${userStatus === 'online' && isConnected ? 'animate-pulse' : ''}`} />
               </div>
               <h3 className="font-semibold text-foreground text-sm">{t('settings.status.presenceTitle')}</h3>
@@ -1419,7 +1419,7 @@ export default function SettingsSection({
               {/* Language Switcher */}
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <Globe className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
                   <div>

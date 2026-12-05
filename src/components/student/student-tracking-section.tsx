@@ -583,7 +583,7 @@ export default function StudentTrackingSection({
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => setShowInstructions(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-foreground dark:ring-white/10"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-white/15 dark:border dark:border-border ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-foreground dark:ring-white/10"
         >
           <Info className="h-4 w-4" />
         </motion.button>
@@ -599,7 +599,7 @@ export default function StudentTrackingSection({
               {/* ── Section 1: How Overall Performance is Calculated ── */}
               <div>
                 <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground text-xs font-bold">1</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-700 dark:text-foreground text-xs font-bold">1</span>
                   {locale === 'ar' ? 'كيف يُحسب الأداء العام؟' : 'How is Overall Performance Calculated?'}
                 </h3>
                 <p className="text-xs text-muted-foreground mb-3">
@@ -677,7 +677,7 @@ export default function StudentTrackingSection({
               {/* ── Section 2: Performance Levels ── */}
               <div>
                 <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground text-xs font-bold">2</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-700 dark:text-foreground text-xs font-bold">2</span>
                   {locale === 'ar' ? 'مستويات الأداء' : 'Performance Levels'}
                 </h3>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -692,7 +692,7 @@ export default function StudentTrackingSection({
               {/* ── Section 3: Risk Level & Point System ── */}
               <div>
                 <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold">3</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-700 dark:text-foreground text-xs font-bold">3</span>
                   {locale === 'ar' ? 'مستوى الخطورة ونظام النقاط' : 'Risk Level & Point System'}
                 </h3>
                 <p className="text-xs text-muted-foreground mb-2">
@@ -720,7 +720,7 @@ export default function StudentTrackingSection({
               {/* ── Section 4: Growth, Efficiency, Discipline ── */}
               <div>
                 <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">4</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700 dark:text-foreground text-xs font-bold">4</span>
                   {locale === 'ar' ? 'المؤشرات الإضافية' : 'Additional Indicators'}
                 </h3>
                 <div className="space-y-2">
@@ -754,7 +754,7 @@ export default function StudentTrackingSection({
               {/* ── Section 5: Course Status ── */}
               <div>
                 <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground text-xs font-bold">5</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-white/15 dark:border dark:border-border text-violet-700 dark:text-foreground text-xs font-bold">5</span>
                   {locale === 'ar' ? 'حالة المقرر' : 'Course Status'}
                 </h3>
                 <p className="text-xs text-muted-foreground mb-2">
@@ -856,7 +856,7 @@ export default function StudentTrackingSection({
               <TrendingUp className="h-8 w-8 text-teal-600 dark:text-foreground" />
             </div>
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-200/60 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-200/60 dark:bg-white/15 dark:border dark:border-border">
                 <TrendingUp className="h-3.5 w-3.5 text-teal-700 dark:text-foreground" />
               </div>
               <p className="text-[10px] font-medium text-teal-600 dark:text-foreground">{t('student.trackingOverallProgress')}</p>
@@ -873,7 +873,7 @@ export default function StudentTrackingSection({
               <Zap className="h-8 w-8 text-sky-600 dark:text-foreground" />
             </div>
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-200/60 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-200/60 dark:bg-white/15 dark:border dark:border-border">
                 <Zap className="h-3.5 w-3.5 text-sky-700 dark:text-foreground" />
               </div>
               <p className="text-[10px] font-medium text-sky-600 dark:text-foreground">{t('student.trackingEfficiency')}</p>
@@ -899,7 +899,7 @@ export default function StudentTrackingSection({
               <ShieldCheck className="h-8 w-8 text-violet-600 dark:text-foreground" />
             </div>
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-200/60 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-200/60 dark:bg-white/15 dark:border dark:border-border">
                 <ShieldCheck className="h-3.5 w-3.5 text-violet-700 dark:text-foreground" />
               </div>
               <p className="text-[10px] font-medium text-violet-600 dark:text-foreground">{t('student.trackingDisciplineScore')}</p>

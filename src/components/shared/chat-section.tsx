@@ -1697,7 +1697,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleSaveEdit(msg.id)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
@@ -1851,7 +1851,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
           <div className="shrink-0 p-4 border-b bg-card">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                   <MessageCircle className="h-4 w-4 text-sky-800 dark:text-foreground" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">{t('chat.title')}</h2>
@@ -1890,7 +1890,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {/* New DM button */}
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
                   title={t('chat.newConversation')}
                 >
                   <Plus className="h-4 w-4" />
@@ -2066,7 +2066,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                               );
                             }
                             return (
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground">
                                 <Hash className="h-5 w-5" />
                               </div>
                             );
@@ -2138,7 +2138,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                               : t('chat.noMessages')}
                           </p>
                           {unread > 0 && (
-                            <span className="shrink-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 text-white text-[10px] font-bold px-1.5 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                            <span className="shrink-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 text-white text-[10px] font-bold px-1.5 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                               {unread > 99 ? '99+' : unread}
                             </span>
                           )}
@@ -2188,7 +2188,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                         >
                           <div className="shrink-0">
                             {isGroup ? (
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground">
                                 <Hash className="h-5 w-5" />
                               </div>
                             ) : (
@@ -2277,7 +2277,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                           );
                         }
                         return (
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground">
                             <Hash className="h-4 w-4" />
                           </div>
                         );
@@ -2428,7 +2428,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                   <button
                     onClick={handleSend}
                     disabled={!newMessage.trim() || sending}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:hover:bg-sky-700 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:hover:bg-sky-700 transition-colors dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
                   >
                     {sending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

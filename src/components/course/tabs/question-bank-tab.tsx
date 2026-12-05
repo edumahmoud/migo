@@ -768,7 +768,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200 }}
         >
-          <div className="h-20 w-20 rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
+          <div className="h-20 w-20 rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center">
             <Trophy className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
         </motion.div>
@@ -1262,7 +1262,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         {role === 'student' && questions.length > 0 && (
           <Card className="border rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border">
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center flex-shrink-0">
                 <Play className="h-5 w-5 text-sky-700 dark:text-foreground" />
               </div>
               <div className="flex-1">
@@ -1408,7 +1408,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <div className="h-9 w-9 rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                        <div className="h-9 w-9 rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center flex-shrink-0">
                           <BookOpen className="h-5 w-5 text-sky-700 dark:text-foreground" />
                         </div>
                         <h4 className="text-sm font-bold text-sky-800 dark:text-foreground truncate">{bank.name}</h4>

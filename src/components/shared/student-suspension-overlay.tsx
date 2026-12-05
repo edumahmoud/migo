@@ -115,7 +115,7 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
-          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15"
+          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border"
         >
           <Ban className="h-9 w-9 text-amber-700 dark:text-foreground" />
         </motion.div>

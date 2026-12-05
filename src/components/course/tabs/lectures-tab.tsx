@@ -2723,7 +2723,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                   <div className="relative rounded-2xl border-2 border-sky-200 dark:border-border bg-white dark:bg-card p-4 shadow-lg">
                     <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="w-64 h-64 rounded-lg" />
                     {/* Refresh countdown ring */}
-                    <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                    <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                       <QrRefreshTimer key={qrRefreshVersion} />
                     </div>
                   </div>
@@ -2786,7 +2786,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               dir={direction}
             >
               <div className="flex justify-center mb-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                   <AlertTriangle className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
               </div>
@@ -2838,7 +2838,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               {/* Header */}
               <div className="flex items-center justify-between border-b px-5 py-4 shrink-0 sticky top-0 z-10 bg-background">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <Scan className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   </div>
                   <div>
@@ -2896,7 +2896,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               {/* Header */}
               <div className="flex items-center justify-between border-b px-5 py-4 shrink-0 sticky top-0 z-10 bg-background">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <FileText className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   </div>
                   <h3 className="text-sm font-bold text-foreground truncate">{stripFileExtension(studentPreviewFile.name)}</h3>

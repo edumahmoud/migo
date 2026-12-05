@@ -527,7 +527,7 @@ function ScrollToTopButton() {
   return (
     <motion.button
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-20 start-4 z-50 h-11 w-11 rounded-full bg-sky-600 text-white shadow-lg shadow-sky-600/30 flex items-center justify-center hover:bg-sky-700 active:scale-95 transition-all print:hidden sm:bottom-6 sm:start-6 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+      className="fixed bottom-20 start-4 z-50 h-11 w-11 rounded-full bg-sky-600 text-white shadow-lg shadow-sky-600/30 flex items-center justify-center hover:bg-sky-700 active:scale-95 transition-all print:hidden sm:bottom-6 sm:start-6 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
       initial={{ opacity: 0, scale: 0.5, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.5, y: 20 }}
@@ -1601,7 +1601,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
   if (error && !loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
           <XCircle className="h-8 w-8 text-rose-600 dark:text-rose-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{error || t('common.unexpectedError')}</p>
@@ -1817,7 +1817,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                 )}
                 <span className="hidden sm:inline">{t('summary.versions')}</span>
                 {versions.length > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                     {versions.length}
                   </span>
                 )}
@@ -1855,7 +1855,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     disabled={refining || translating || regenerating}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                       <Wand2 className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </span>
                     <div className="flex flex-col">
@@ -1869,7 +1869,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     disabled={refining || translating || regenerating}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                       <Sparkles className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     </span>
                     <div className="flex flex-col">
@@ -1883,7 +1883,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       disabled={refining || translating || regenerating}
                       className="gap-2.5 cursor-pointer py-2.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                         <Languages className="h-4 w-4 text-violet-600 dark:text-foreground" />
                       </span>
                       <div className="flex flex-col items-start">
@@ -1928,7 +1928,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       onClick={openAssignDialog}
                       className="gap-2.5 cursor-pointer py-2.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-500/15">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
                         <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                       </span>
                       <div className="flex flex-col">
@@ -1942,7 +1942,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={openVersionsDialog}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                       <History className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                     </span>
                     <div className="flex flex-col">
@@ -2020,7 +2020,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                   <ClipboardList className="h-5 w-5 text-teal-600 dark:text-foreground" />
                 </div>
                 <div>
@@ -2202,7 +2202,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-6 gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                   <ClipboardList className="h-6 w-6 text-teal-400" />
                 </div>
                 <p className="text-sm text-muted-foreground">{t('quiz.noQuizzesDesc')}</p>
@@ -2235,7 +2235,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         <Card className="border-violet-200 bg-white shadow-sm print:hidden dark:bg-card">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-500/15 dark:bg-white/10 dark:border dark:border-border">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                 <CheckCircle2 className="h-5 w-5 text-violet-600 dark:text-foreground" />
               </div>
               <div>
@@ -2252,7 +2252,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
               <div className="space-y-3">
                 <div className="flex items-center justify-between rounded-lg border border-violet-100 bg-violet-50/30 p-3 dark:border-border dark:bg-violet-500/15 dark:bg-white/10 dark:border dark:border-border">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-700 text-xs font-bold dark:bg-violet-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-700 text-xs font-bold dark:bg-white/15 dark:border dark:border-border dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                       <CheckCircle2 className="h-4 w-4" />
                     </div>
                     <div>
@@ -2309,12 +2309,12 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         <DialogContent dir={direction} className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-violet-800 dark:text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                 <History className="h-4.5 w-4.5 text-violet-600 dark:text-foreground" />
               </span>
               <span>{t('summary.versions')}</span>
               {versions.length > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-600 px-1.5 text-[11px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-600 px-1.5 text-[11px] font-bold text-white dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
                   {versions.length}
                 </span>
               )}
@@ -2438,7 +2438,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         <DialogContent showCloseButton={false} dir={direction} className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-emerald-800 dark:text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-500/15">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
                 <GraduationCap className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-300" />
               </span>
               <span>{t('summary.assignAsLesson')}</span>

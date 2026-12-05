@@ -334,7 +334,7 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
         <ShieldCheck className="h-8 w-8 text-sky-700 dark:text-foreground" />
       </div>
       <div className="space-y-2 max-w-sm">
@@ -622,7 +622,7 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-6"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
         <Rocket className="h-8 w-8 text-sky-700 dark:text-foreground animate-pulse" />
       </div>
       <div className="space-y-2 max-w-sm">
@@ -652,7 +652,7 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-6 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
         <CheckCircle2 className="h-8 w-8 text-emerald-700 dark:text-emerald-300" />
       </div>
       <div className="space-y-2 max-w-sm">
@@ -764,7 +764,7 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
         <AlertCircle className="h-8 w-8 text-rose-700 dark:text-rose-300" />
       </div>
       <div className="space-y-2 max-w-sm">

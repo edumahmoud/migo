@@ -942,7 +942,7 @@ export default function LectureModal({
               <div className="sticky top-0 z-10 bg-background border-b p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                       <BookOpen className="h-5 w-5 text-sky-700 dark:text-foreground" />
                     </div>
                     <div className="min-w-0">
@@ -1333,7 +1333,7 @@ export default function LectureModal({
                                   </button>
                                   <button
                                     onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
                                     title={t('lecture.download')}
                                   >
                                     <Download className="h-4 w-4" />
@@ -1382,7 +1382,7 @@ export default function LectureModal({
                               </button>
                               <button
                                 onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
                                 title={t('lecture.download')}
                               >
                                 <Download className="h-3.5 w-3.5" />
@@ -1445,7 +1445,7 @@ export default function LectureModal({
                           <button
                             onClick={handleAddNote}
                             disabled={savingNote || !newNote.trim()}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
                           >
                             {savingNote ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           </button>
@@ -1585,7 +1585,7 @@ export default function LectureModal({
               {/* Header */}
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                     <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />
                   </div>
                   <div>
@@ -1623,7 +1623,7 @@ export default function LectureModal({
                   <div className="flex items-center justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-amber-500" /></div>
                 ) : absentStudents.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-3">
                       <CheckCircle2 className="h-6 w-6 text-sky-700 dark:text-foreground" />
                     </div>
                     <p className="text-sm font-medium text-foreground">{t('lecture.allStudentsRegistered')}</p>
@@ -1704,7 +1704,7 @@ export default function LectureModal({
               {/* Header */}
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <FileText className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   </div>
                   <h3 className="text-sm font-bold text-foreground truncate">{stripFileExtension(previewFile.name)}</h3>

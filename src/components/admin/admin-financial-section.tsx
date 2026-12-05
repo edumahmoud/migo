@@ -1310,7 +1310,7 @@ function SummaryCard({
       className={`rounded-xl shadow-md ${color} border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
     >
       <div className="flex items-center gap-3 p-3 sm:p-4">
-        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-white/25 backdrop-blur-sm dark:bg-white/10 dark:text-foreground">
+        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-white/25 backdrop-blur-sm dark:bg-white/15 dark:border dark:border-border dark:text-foreground">
           {icon}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">

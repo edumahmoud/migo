@@ -1728,7 +1728,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         <div className="space-y-2 max-h-60 overflow-y-auto custom-scrollbar">
           {quizQuestions.map((q, idx) => (
             <div key={idx} className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-xs font-bold">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-800 dark:text-foreground text-xs font-bold">
                 {idx + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -1893,7 +1893,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                     { key: 'shuffle', icon: <Shuffle className="h-4 w-4" />, label: t('quiz.shuffleQuestions'), desc: t('quiz.shuffleOptions'), checked: quizShuffleQuestions, set: setQuizShuffleQuestions },
                   ] as Array<{ key: string; icon: ReactNode; label: string; desc: string; checked: boolean; set: (v: boolean) => void }>).map((row) => (
                     <div key={row.key} className="flex items-start gap-3 rounded-lg border p-3" dir={direction}>
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground">{row.icon}</span>
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-white/15 dark:border dark:border-border text-teal-700 dark:text-foreground">{row.icon}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-foreground leading-snug">{row.label}</p>
                         <p className="mt-0.5 text-xs text-muted-foreground leading-snug">{row.desc}</p>
@@ -1991,7 +1991,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                 <div className="space-y-4 rounded-xl border border-teal-200 dark:border-border bg-teal-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4">
                   {/* Section header */}
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                       <Sparkles className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -2128,7 +2128,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                 <div className="space-y-4 rounded-xl border border-violet-200 dark:border-border bg-violet-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4">
                   {/* Section header */}
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                       <Database className="h-4 w-4 text-violet-600 dark:text-foreground" />
                     </div>
                     <div>
@@ -2160,7 +2160,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                             'border-border hover:bg-violet-50 dark:hover:bg-violet-900/15'
                           }`}
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
                             <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -2363,7 +2363,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             {/* Edit */}
             <button
               onClick={() => handleEditQuiz(quiz)}
-              className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/25 transition-colors md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-sky-50 md:dark:hover:bg-sky-50 md:hover:text-sky-700 md:text-sm md:font-normal md:dark:hover:bg-sky-500/15 md:dark:hover:text-sky-300 dark:bg-white/10 dark:border dark:border-border"
+              className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-white/15 dark:border dark:border-border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/25 transition-colors md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-sky-50 md:dark:hover:bg-sky-50 md:hover:text-sky-700 md:text-sm md:font-normal md:dark:hover:bg-sky-500/15 md:dark:hover:text-sky-300 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
               title={t('exams.edit')}
             >
               <Pencil className="h-4 w-4 md:h-3.5 md:w-3.5" />
@@ -2373,7 +2373,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             <button
               onClick={() => handleDuplicateQuiz(quiz)}
               disabled={duplicatingId === quiz.id}
-              className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-border bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-violet-700 dark:text-foreground hover:bg-violet-100 dark:hover:bg-violet-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-violet-50 md:dark:hover:bg-violet-50 md:hover:text-violet-700 md:text-sm md:font-normal md:dark:hover:bg-violet-500/15 md:dark:hover:text-violet-300 dark:bg-white/10 dark:border dark:border-border"
+              className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-border bg-violet-50 dark:bg-white/15 dark:border dark:border-border px-3 py-1.5 text-xs font-medium text-violet-700 dark:text-foreground hover:bg-violet-100 dark:hover:bg-violet-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-violet-50 md:dark:hover:bg-violet-50 md:hover:text-violet-700 md:text-sm md:font-normal md:dark:hover:bg-violet-500/15 md:dark:hover:text-violet-300 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
               title={t('exams.duplicate')}
             >
               {duplicatingId === quiz.id ? (
@@ -2387,7 +2387,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             <button
               onClick={() => setDeleteQuizConfirmId(quiz.id)}
               disabled={deletingId === quiz.id}
-              className="flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-rose-50 md:dark:hover:bg-rose-50 md:hover:text-rose-600 md:text-sm md:font-normal md:dark:hover:bg-rose-500/15 md:dark:hover:text-rose-300"
+              className="flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-white/15 dark:border dark:border-border px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-foreground hover:bg-rose-100 dark:hover:bg-rose-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-rose-50 md:dark:hover:bg-rose-50 md:hover:text-rose-600 md:text-sm md:font-normal md:dark:hover:bg-rose-500/15 md:dark:hover:text-rose-300"
               title={t('exams.delete')}
             >
               {deletingId === quiz.id ? (
@@ -2400,7 +2400,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
           </div>
 
           <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
               <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <div className="min-w-0 flex-1">
@@ -2493,7 +2493,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
       <motion.div key={quiz.id} variants={itemVariants} exit={{ opacity: 0, scale: 0.95, y: 10 }} layout>
         <div className="group relative rounded-xl border bg-card p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
               <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <div className="min-w-0 flex-1">
@@ -2653,7 +2653,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             variants={itemVariants}
             className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-8"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-2">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-2">
               <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <p className="text-base font-semibold text-foreground mb-1">{t('exams.noActiveQuizzes')}</p>
@@ -2679,7 +2679,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             variants={itemVariants}
             className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-8"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 mb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border mb-4">
               <Clock className="h-8 w-8 text-amber-600 dark:text-amber-300" />
             </div>
             <p className="text-lg font-semibold text-foreground mb-1">{t('exams.noScheduledQuizzes')}</p>
