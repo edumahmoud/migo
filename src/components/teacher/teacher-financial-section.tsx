@@ -538,7 +538,7 @@ export default function TeacherFinancialSection() {
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('financial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
-            color="bg-gradient-to-br from-sky-500 to-sky-700 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
@@ -546,42 +546,42 @@ export default function TeacherFinancialSection() {
             label={t('financial.summary.transactions')}
             value={String(summary.transaction_count)}
             sub={(summary.refund_count ?? 0) > 0 ? t('financial.summary.ofWhichRefunded', { count: String(summary.refund_count) }) : undefined}
-            color="bg-gradient-to-br from-rose-400 to-rose-500 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-rose-400 to-rose-500 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('financial.summary.activeSubscriptions')}
             value={String(summary.active_subscriptions)}
-            color="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Gift className="h-5 w-5" />}
             label={t('financial.summary.freeSubscriptions')}
             value={String(summary.free_subscriptions ?? 0)}
-            color="bg-gradient-to-br from-sky-500 to-sky-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-sky-500 to-sky-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('financial.summary.uniqueStudents')}
             value={String(summary.unique_students)}
-            color="bg-gradient-to-br from-purple-500 to-purple-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-purple-500 to-purple-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgStudentRevenue')}
             value={formatAmount(Number(summary.avg_net_per_student ?? summary.avg_net_income))}
-            color="bg-gradient-to-br from-teal-500 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-teal-500 to-teal-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgTransactionValue')}
             value={formatAmount(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}
-            color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white"
             iconBg="bg-white/25"
           />
         </div>
@@ -995,16 +995,16 @@ export function SummaryCard({
     <motion.div
       whileHover={{ scale: 1.03, y: -2 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`rounded-xl shadow-md ${color} border-0`}
+      className={`rounded-xl shadow-md ${color} border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
     >
       <div className="flex items-center gap-3 p-3 sm:p-4">
-        <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${iconBg} backdrop-blur-sm`}>
+        <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${iconBg} backdrop-blur-sm dark:bg-white/10 dark:text-foreground`}>
           {icon}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight">{label}</span>
-          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight whitespace-nowrap">{value}</span>
-          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 leading-tight">{sub}</span>}
+          <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight dark:text-muted-foreground dark:opacity-100">{label}</span>
+          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight whitespace-nowrap dark:text-foreground">{value}</span>
+          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 leading-tight dark:text-muted-foreground dark:opacity-100">{sub}</span>}
         </div>
       </div>
     </motion.div>

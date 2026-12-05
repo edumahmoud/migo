@@ -59,13 +59,13 @@ const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', '
 
 function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
   return (
-    <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0`}>
+    <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}>
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">{icon}</div>
-        <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1">{title}</div>
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 dark:bg-white/10 dark:text-foreground">{icon}</div>
+        <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1 dark:text-muted-foreground">{title}</div>
       </div>
       <div className="text-base sm:text-lg font-semibold leading-tight break-words tabular-nums" dir="ltr">{value}</div>
-      {avg && <div className="text-[11px] sm:text-xs opacity-90 break-words">{avg}</div>}
+      {avg && <div className="text-[11px] sm:text-xs opacity-90 break-words dark:text-muted-foreground dark:opacity-100">{avg}</div>}
     </div>
   );
 }
@@ -587,16 +587,16 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <StatCard color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Banknote className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
-            <StatCard color="bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
-            <StatCard color="bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
-            <StatCard color="bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-sky-800 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
-            <StatCard color="bg-teal-800 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
-            <StatCard color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
-            <StatCard color="bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
+            <StatCard color="bg-teal-600 text-white" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
           </div>
         </Section>
 

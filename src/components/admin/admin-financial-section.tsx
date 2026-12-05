@@ -668,43 +668,43 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('adminFinancial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
-            color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-sky-700 text-white"
           />
           <SummaryCard
             icon={<Banknote className="h-5 w-5" />}
             label={t('adminFinancial.summary.platformShare')}
             value={formatAmount(summary.total_platform_share)}
-            color="bg-violet-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-violet-600 text-white"
           />
           <SummaryCard
             icon={<Receipt className="h-5 w-5" />}
             label={t('adminFinancial.summary.transactionCount')}
             value={String(summary.transaction_count)}
-            color="bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+            color="bg-rose-500 text-white"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('adminFinancial.summary.activeSubscriptions')}
             value={String(summary.active_subscriptions)}
-            color="bg-indigo-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-indigo-600 text-white"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('adminFinancial.summary.uniqueStudents')}
             value={String(summary.unique_students)}
-            color="bg-purple-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-purple-600 text-white"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('adminFinancial.summary.avgStudentRevenue')}
             value={formatAmount(summary.avg_student_revenue)}
-            color="bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-teal-600 text-white"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('adminFinancial.summary.avgTransactionValue')}
             value={formatAmount(summary.avg_transaction_value)}
-            color="bg-cyan-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            color="bg-cyan-600 text-white"
           />
         </div>
       )}
@@ -1307,15 +1307,15 @@ function SummaryCard({
     <motion.div
       whileHover={{ scale: 1.03, y: -2 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`rounded-xl shadow-md ${color} border-0`}
+      className={`rounded-xl shadow-md ${color} border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
     >
       <div className="flex items-center gap-3 p-3 sm:p-4">
-        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-white/25 backdrop-blur-sm">
+        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-white/25 backdrop-blur-sm dark:bg-white/10 dark:text-foreground">
           {icon}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs sm:text-sm font-medium opacity-90 truncate">{label}</span>
-          <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
+          <span className="text-xs sm:text-sm font-medium opacity-90 truncate dark:text-muted-foreground dark:opacity-100">{label}</span>
+          <span className="text-base sm:text-lg font-bold leading-tight dark:text-foreground">{value}</span>
         </div>
       </div>
     </motion.div>
