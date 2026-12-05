@@ -1192,7 +1192,7 @@ export default function RegistrationAgentsSection() {
                         title={`${m.month}: ${m.count}`}
                       >
                         <div
-                          className="w-full bg-gradient-to-t from-sky-600 to-teal-400 rounded-t-sm transition-all"
+                          className="w-full bg-gradient-to-t from-sky-600 to-teal-400 rounded-t-sm transition-all dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                           style={{ height: `${height}%` }}
                         />
                         <span className="text-[8px] text-muted-foreground rotate-0 truncate w-full text-center">

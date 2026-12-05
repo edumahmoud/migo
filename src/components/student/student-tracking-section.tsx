@@ -572,7 +572,7 @@ export default function StudentTrackingSection({
           Section 1: Header
           ════════════════════════════════════════════════════════════ */}
       <motion.div variants={itemVariants} className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 shadow-lg shadow-sky-600/25">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 shadow-lg shadow-sky-600/25 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <Activity className="h-5 w-5 text-white" />
         </div>
         <div>
@@ -830,7 +830,7 @@ export default function StudentTrackingSection({
       <motion.div variants={itemVariants}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-600 to-teal-600 shadow-sm">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-600 to-teal-600 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
               <Activity className="h-3.5 w-3.5 text-white" />
             </div>
             <p className="text-sm font-bold text-foreground">{locale === 'ar' ? 'مؤشرات الأداء' : 'Performance Indicators'}</p>
@@ -1300,7 +1300,7 @@ export default function StudentTrackingSection({
                           <div className="flex items-center gap-2">
                             <div className="w-20 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-l from-sky-500 to-teal-500 transition-all duration-500"
+                                className="h-full rounded-full bg-gradient-to-l from-sky-500 to-teal-500 transition-all duration-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                                 style={{ width: `${Math.min(100, Math.max(0, subject.overallPerformance))}%` }}
                               />
                             </div>

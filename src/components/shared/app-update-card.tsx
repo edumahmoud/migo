@@ -122,7 +122,7 @@ export default function AppUpdateCard() {
       {(hasUpdate || !upToDate) && (
         <a
           href="/download/apk"
-          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
           <ArrowDownToLine className="h-3.5 w-3.5" />
           {hasUpdate ? tr('تحديث الآن', 'Update now') : tr('تنزيل التطبيق', 'Download the app')}

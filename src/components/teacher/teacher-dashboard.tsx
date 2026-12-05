@@ -1375,7 +1375,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           <div className="rounded-xl border bg-card shadow-sm overflow-hidden flex-1">
             <div className="flex items-center justify-between border-b p-4">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-600 to-teal-600 shadow-sm">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-600 to-teal-600 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                   <TrendingUp className="h-3.5 w-3.5 text-white" />
                 </div>
                 {t('teacher.performanceOverview')}
@@ -1384,7 +1384,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => handleSectionChange('tracking')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-l from-sky-600 to-teal-600 text-white text-xs font-medium shadow-md shadow-sky-600/20 hover:shadow-lg hover:shadow-sky-600/30 transition-shadow"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-l from-sky-600 to-teal-600 text-white text-xs font-medium shadow-md shadow-sky-600/20 hover:shadow-lg hover:shadow-sky-600/30 transition-shadow dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <Activity className="h-3.5 w-3.5" />
                 {t('teacher.detailedAnalysis')}

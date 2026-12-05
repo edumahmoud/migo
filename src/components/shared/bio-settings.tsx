@@ -57,7 +57,7 @@ export default function BioOfferDialog() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button onClick={enable} disabled={busy} className="bg-gradient-to-l from-sky-700 to-teal-600 text-white">
+          <Button onClick={enable} disabled={busy} className="bg-gradient-to-l from-sky-700 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             {tr('تفعيل', 'Enable')}
           </Button>
           <Button variant="ghost" onClick={() => { try { localStorage.setItem('attendo_bio_offer_dismissed', '1'); } catch { /* ignore */ } setOpen(false); }} disabled={busy}>

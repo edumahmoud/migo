@@ -297,7 +297,7 @@ export default function StoragePlansView() {
         <DialogContent className="max-w-3xl">
           <DialogHeader className="pb-2">
             <DialogTitle className="flex items-center gap-2 text-base">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-violet-500 text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-violet-500 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                 <Sparkles className="h-4 w-4" />
               </div>
               {t('storagePlans.upgradeTitle')}

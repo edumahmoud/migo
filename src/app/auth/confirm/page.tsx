@@ -101,7 +101,7 @@ function ConfirmInner() {
             </p>
             <a
               href={appIntentUrl}
-              className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90"
+              className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               فتح في تطبيق AttenDo
             </a>
@@ -122,7 +122,7 @@ function ConfirmInner() {
             </p>
             <a
               href="/"
-              className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90"
+              className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               الانتقال إلى تسجيل الدخول
             </a>

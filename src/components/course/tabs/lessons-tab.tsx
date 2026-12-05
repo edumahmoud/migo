@@ -1523,7 +1523,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           {role === 'student' && visibleLessons.length > 0 && (
             <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden max-w-md">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500"
+                className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 style={{ width: `${Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%` }}
               />
             </div>

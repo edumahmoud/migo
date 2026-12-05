@@ -2252,7 +2252,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                   {aiBackgroundTask.status && (
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-200 dark:bg-violet-900/50">
                       <motion.div
-                        className="h-full rounded-full bg-gradient-to-l from-violet-500 to-violet-400"
+                        className="h-full rounded-full bg-gradient-to-l from-violet-500 to-violet-400 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                         initial={{ width: aiBackgroundTask.status === 'extracting' ? '5%' : aiBackgroundTask.status === 'generating' ? '40%' : '80%' }}
                         animate={{
                           width: aiBackgroundTask.status === 'extracting'
