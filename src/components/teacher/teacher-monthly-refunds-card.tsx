@@ -37,6 +37,25 @@ interface Props {
 
 const cents = (n: number) => Math.round(n * 100);
 
+const money = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`;
+
+/** One line of the month's arithmetic: a label on one side, a signed amount on the other. */
+function MoneyRow({ label, amount, tone = 'default' }: { label: string; amount: number; tone?: 'default' | 'rose' }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 px-3 py-2">
+      <span className="text-[11px] text-muted-foreground">{label}</span>
+      <span
+        dir="ltr"
+        className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${
+          tone === 'rose' ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
+        }`}
+      >
+        {amount < 0 ? '\u2212' : ''}{money(Math.abs(amount))}
+      </span>
+    </div>
+  );
+}
+
 export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonthChange, monthly, loading = false, openDebits }: Props) {
   const { t } = useTranslations();
   const formatAmount = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`;
@@ -51,20 +70,6 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
   // The running fee balance is its own fact only when the month's own fee does
   // not already explain it — otherwise the total row above says the same thing.
   const showFeeBalance = openDebits > 0 && (net >= 0 || cents(openDebits) > cents(fee));
-
-  const Row = ({ label, amount, tone = 'default' }: { label: string; amount: number; tone?: 'default' | 'rose' }) => (
-    <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span
-        dir="ltr"
-        className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${
-          tone === 'rose' ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
-        }`}
-      >
-        {amount < 0 ? '−' : ''}{formatAmount(Math.abs(amount))}
-      </span>
-    </div>
-  );
 
   return (
     <Card className="border-2 border-rose-100 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/10">
@@ -103,9 +108,9 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
         </div>
 
         <div className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-background/80">
-          <Row label={t('financial.monthly.earned')} amount={earned} />
-          <Row label={t('financial.monthly.shareRow')} amount={-share} tone="rose" />
-          {cents(fee) > 0 && <Row label={t('financial.monthly.feeRow')} amount={-fee} tone="rose" />}
+          <MoneyRow label={t('financial.monthly.earned')} amount={earned} />
+          <MoneyRow label={t('financial.monthly.shareRow')} amount={-share} tone="rose" />
+          {cents(fee) > 0 && <MoneyRow label={t('financial.monthly.feeRow')} amount={-fee} tone="rose" />}
           {net >= 0 ? (
             <div className="flex items-baseline justify-between gap-3 bg-muted/50 px-3 py-2.5">
               <span className="text-xs font-medium text-foreground">{t('financial.monthly.netLabel')}</span>

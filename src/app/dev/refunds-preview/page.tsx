@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import RefundsList from '@/components/shared/refunds-list';
+import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import { useLocaleStore } from '@/i18n/locale-store';
 
 const MONTH = '2026-12';
@@ -144,6 +145,17 @@ export default function RefundsPreviewPage() {
       <div className="mx-auto max-w-3xl">
         {flags.screen === 'monthly' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
+        )}
+        {(flags.screen === 'filters' || flags.screen === 'filters-open') && (
+          <TeacherFinanceFilters
+            dateFrom="" dateTo="" subjectFilter="all" statusFilter="all"
+            onDateFrom={() => undefined} onDateTo={() => undefined}
+            onSubject={() => undefined} onStatus={() => undefined}
+            subjectOptions={[{ subject_id: 's1', subject_name: 'دورة ICT' }, { subject_id: 's2', subject_name: 'فيزياء' }]}
+            statusOptions={['paid', 'pending']}
+            hasActiveFilters={false} activeCount={0} onClear={() => undefined}
+            defaultOpen={flags.screen === 'filters-open'}
+          />
         )}
         {flags.screen === 'monthly-positive' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthlyPositive} loading={false} openDebits={0} />

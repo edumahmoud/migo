@@ -3898,6 +3898,7 @@
       "apply": "Apply",
       "clear": "Clear Filters",
       "noFilters": "No filters applied",
+      "activeCount": "{count} filter(s) applied",
       "all": "All",
       "day": "Today",
       "month": "This month",
