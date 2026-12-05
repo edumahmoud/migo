@@ -156,6 +156,65 @@ describe('teacher-statement', () => {
     expect(st.check.diff).toBe(0);
   });
 
+  it('shows held as what is left of the balance, so the two cards add up to it', () => {
+    // 225.50 held, a 14.00 fee owed, balance 211.50: the card must not claim more
+    // than the teacher has.
+    const st = buildStatement({
+      month: '2026-12',
+      sales: [
+        sale({ id: 'sale-1', teacher_share: 304.4, created_at: D('2026-12-04', '09:15:00') }),
+        sale({ id: 'sale-2', teacher_share: 225.5, created_at: D('2026-12-05', '11:05:00') }),
+      ],
+      refunds: [refund({ created_at: D('2026-12-04', '18:20:00'), completed_at: D('2026-12-04', '18:20:00') })],
+      payouts: [],
+      eligible: 0,
+      openDebits: 14,
+      heldInWindow: 225.5,
+    });
+    expect(st.totals.closing).toBe(211.5);
+    expect(st.totals.payable).toBe(-14);
+    expect(st.totals.heldNet).toBe(211.5);
+    expect(Math.max(0, st.totals.payable) + st.totals.heldNet).toBe(st.totals.closing);
+  });
+
+  it('keeps available + held equal to the closing balance across the cases', () => {
+    const cases = [
+      // [closing pieces], held, eligible, debits
+      { sales: [500], held: 0, eligible: 500, debits: 0, closing: 500 },
+      { sales: [500], held: 200, eligible: 300, debits: 0, closing: 500 },
+      { sales: [500], held: 700, eligible: -200, debits: 0, closing: 500 },
+      { sales: [100], held: 0, eligible: 100, debits: 150, closing: 100 },
+    ];
+    for (const c of cases) {
+      const st = buildStatement({
+        month: '2026-12',
+        sales: c.sales.map((v, i) => sale({ id: `s${i}`, teacher_share: v, created_at: D(`2026-12-0${i + 1}`) })),
+        refunds: [],
+        payouts: [],
+        eligible: c.eligible,
+        openDebits: c.debits,
+        heldInWindow: c.held,
+      });
+      expect(st.totals.closing).toBe(c.closing);
+      expect(Math.max(0, st.totals.payable) + st.totals.heldNet).toBe(c.closing);
+    }
+  });
+
+  it('never shows held above zero when the balance is negative', () => {
+    const st = buildStatement({
+      month: '2026-12',
+      sales: [sale({ teacher_share: 100 })],
+      refunds: [refund({ teacher_part: 250 })],
+      payouts: [],
+      eligible: -150,
+      openDebits: 0,
+      heldInWindow: 0,
+    });
+    expect(st.totals.closing).toBe(-150);
+    expect(Math.max(0, st.totals.payable)).toBe(0);
+    expect(st.totals.heldNet).toBe(0);
+  });
+
   it('still reports a real mismatch once held shares are excluded', () => {
     const st = buildStatement({
       month: '2026-12',

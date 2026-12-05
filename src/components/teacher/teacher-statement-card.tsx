@@ -145,8 +145,8 @@ export default function TeacherStatementCard({
   const closingValue = viewTotals ? viewTotals.net : (totals?.closing ?? 0);
   // What a payout would actually pay now. Negative never shows: nothing to withdraw.
   const availableValue = Math.max(0, totals?.payable ?? 0);
-  // Shares of sales still inside the refund window: in the balance, not withdrawable yet.
-  const heldValue = totals?.heldInWindow ?? 0;
+  // The part of the balance that cannot be withdrawn yet: available + held = closing.
+  const heldValue = totals?.heldNet ?? 0;
   // Sum of the balance movements shown, in cents so long decimals never drift.
   const viewMovement = viewRows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
   /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets; a payout has no course. */
