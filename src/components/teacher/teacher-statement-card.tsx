@@ -373,21 +373,7 @@ export default function TeacherStatementCard({
           </div>
         )}
 
-        {!isFiltered && (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {t('financial.statement.closingNote', {
-              movement: money(viewMovement),
-              opening: money(totals?.opening ?? 0),
-              closing: money(closingValue),
-            })}
-          </p>
-        )}
-
-        {!isFiltered && (totals?.openDebits ?? 0) > 0 && (
-          <p className="text-xs text-rose-700 dark:text-rose-400">
-            {t('financial.statement.debtMemo', { amount: money(totals?.openDebits ?? 0) })}
-          </p>
-        )}
+        {/* One line under the table, and only while it is true: refunds in flight. */}
         {!isFiltered && (totals?.pendingRefunds ?? 0) > 0 && (
           <p className="text-xs text-amber-700 dark:text-amber-400">
             {t('financial.statement.pending', { amount: money(totals?.pendingRefunds ?? 0) })}
@@ -399,7 +385,6 @@ export default function TeacherStatementCard({
           </p>
         )}
         {exportError && <p className="text-xs text-rose-700 dark:text-rose-400">{exportError}</p>}
-        <p className="text-[11px] leading-relaxed text-muted-foreground">{t('financial.statement.note')}</p>
       </CardContent>
     </Card>
   );
