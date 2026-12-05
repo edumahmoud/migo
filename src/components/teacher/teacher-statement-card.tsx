@@ -172,21 +172,25 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
           <p className="py-6 text-center text-xs text-muted-foreground">{t('financial.statement.empty')}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border/60">
-            <Table className="min-w-[560px]">
+            <Table className="min-w-0 sm:min-w-[560px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-center w-[110px]">{t('financial.statement.columns.date')}</TableHead>
-                  <TableHead className="text-center w-[90px]">{t('financial.statement.columns.kind')}</TableHead>
+                  <TableHead className="p-1.5 text-center w-[50px] sm:w-[110px] sm:p-2">{t('financial.statement.columns.date')}</TableHead>
+                  <TableHead className="p-1.5 text-center w-[54px] sm:w-[90px] sm:p-2">{t('financial.statement.columns.kind')}</TableHead>
                   <TableHead className="text-start">{t('financial.statement.columns.label')}</TableHead>
-                  <TableHead className="text-center w-[120px]">{t('financial.statement.columns.change')}</TableHead>
-                  <TableHead className="text-center w-[120px]">{t('financial.statement.columns.balance')}</TableHead>
+                  <TableHead className="p-1.5 text-center w-[70px] sm:w-[120px] sm:p-2">{t('financial.statement.columns.change')}</TableHead>
+                  <TableHead className="hidden text-center w-[78px] sm:table-cell sm:w-[120px]">{t('financial.statement.columns.balance')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
                   <TableRow key={`${r.kind}-${r.id}`}>
-                    <TableCell className="text-center font-mono text-[11px] whitespace-nowrap">{day(r.date)}</TableCell>
-                    <TableCell className="text-center">
+                    <TableCell className="p-1.5 text-center font-mono text-[10px] whitespace-nowrap sm:p-2 sm:text-[11px]">
+                      {/* Phones: dd/MM without the year — the month is chosen in the header. */}
+                      <span className="sm:hidden">{r.date.length >= 10 ? `${r.date.slice(8, 10)}/${r.date.slice(5, 7)}` : day(r.date)}</span>
+                      <span className="hidden sm:inline">{day(r.date)}</span>
+                    </TableCell>
+                    <TableCell className="p-1.5 text-center sm:p-2">
                       <Badge
                         variant="secondary"
                         className={`text-[10px] ${
@@ -200,11 +204,13 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
                         {t(`financial.statement.kinds.${r.kind}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-start text-xs">{r.label ?? '—'}</TableCell>
-                    <TableCell className={`text-center font-mono text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-                      {money(r.change)}
+                    <TableCell className="min-w-[84px] p-1.5 text-start text-[11px] leading-snug whitespace-normal break-words sm:min-w-[110px] sm:p-2 sm:text-xs">{r.label ?? '—'}</TableCell>
+                    <TableCell className={`p-1.5 text-center font-mono text-[10px] sm:p-2 sm:text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                      {/* Phones: the number alone — the currency is in the totals above. */}
+                      <span className="whitespace-nowrap sm:hidden">{money(r.change).replace(' EGP', '')}</span>
+                      <span className="hidden sm:inline">{money(r.change)}</span>
                     </TableCell>
-                    <TableCell className="text-center font-mono text-xs">{money(r.balance)}</TableCell>
+                    <TableCell className="hidden text-center font-mono text-[11px] sm:table-cell sm:text-xs">{money(r.balance)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

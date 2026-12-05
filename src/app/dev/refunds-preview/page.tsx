@@ -86,12 +86,24 @@ export default function RefundsPreviewPage() {
     const screen = params.get('screen') ?? 'monthly';
     const frame = params.get('frame');
     setFlags({ screen, frame });
-    if (screen === 'grouped') {
-      // Open the details sheet on the grouped purchase so it can be captured.
-      setTimeout(() => {
-        const row = document.querySelector('tr.cursor-pointer, .cursor-pointer');
-        (row as HTMLElement | null)?.click();
-      }, 900);
+    if (screen === 'grouped' || screen === 'admin-grouped') {
+      // Open the details dialog on the grouped purchase so it can be captured.
+      // When framed, the rows live inside the iframe, so click in there.
+      const doc = () => {
+        const f = document.querySelector('iframe') as HTMLIFrameElement | null;
+        return f?.contentDocument ?? document;
+      };
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        const row = doc().querySelector('tr.cursor-pointer, div.cursor-pointer') as HTMLElement | null;
+        if (row) {
+          row.click();
+          clearInterval(timer);
+        } else if (tries > 25) {
+          clearInterval(timer);
+        }
+      }, 300);
     }
   }, []);
 
@@ -116,7 +128,9 @@ export default function RefundsPreviewPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 p-4" dir="rtl">
-      <style>{`nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button]{display:none!important}`}</style>
+      <style>{`nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button]{display:none!important}
+        /* Static captures: no enter animations, so the dialog is fully opaque. */
+        *,*::before,*::after{animation:none!important;transition:none!important}`}</style>
       <div className="mx-auto max-w-3xl">
         {flags.screen === 'monthly' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={96} />
@@ -125,6 +139,7 @@ export default function RefundsPreviewPage() {
           <TeacherStatementCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} />
         )}
         {(flags.screen === 'refunds' || flags.screen === 'grouped') && <RefundsList role="teacher" />}
+        {(flags.screen === 'admin' || flags.screen === 'admin-grouped') && <RefundsList role="admin" />}
       </div>
     </div>
   );

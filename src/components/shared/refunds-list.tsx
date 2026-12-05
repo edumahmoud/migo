@@ -204,12 +204,13 @@ export default function RefundsList({ role }: { role: Role }) {
 
       {/* One purchase, several courses: every line with its own split. */}
       <Dialog open={Boolean(openGroup)} onOpenChange={(next) => { if (!next) setOpenGroup(null); }}>
-        <DialogContent className="sm:max-w-lg" dir={direction}>
-          <DialogHeader>
-            <DialogTitle className="text-base">{t('refunds.groupTitle')}</DialogTitle>
-          </DialogHeader>
-          {openGroup && (
-            <div className="space-y-2">
+        <DialogContent className="p-0 sm:max-w-lg" dir={direction}>
+          <div className="flex max-h-[80dvh] flex-col">
+            <DialogHeader className="p-4 pb-2 pe-12">
+              <DialogTitle className="text-base">{t('refunds.groupTitle')}</DialogTitle>
+            </DialogHeader>
+            {openGroup && (
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-2">
               <p className="text-xs text-muted-foreground">
                 {openGroup.rows[0].student_name ?? '—'} · {date(openGroup.latest)}
               </p>
@@ -231,9 +232,14 @@ export default function RefundsList({ role }: { role: Role }) {
                 <span className="font-medium">{t('refunds.colAmount')}</span>
                 <span className="font-semibold tabular-nums" dir="ltr">{money(openGroup.amount, openGroup.currency)}</span>
               </div>
-              <Button variant="outline" className="w-full" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
             </div>
-          )}
+            )}
+            {openGroup && (
+              <div className="p-4 pt-2">
+                <Button variant="outline" className="w-full" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
