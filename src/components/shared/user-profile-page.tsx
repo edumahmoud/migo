@@ -891,7 +891,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                         <Button
                                           onClick={handleSendRequest}
                                           disabled={sendingRequest}
-                                          className="w-full gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+                                          className="ms-auto flex w-fit gap-2 bg-sky-700 hover:bg-sky-800 text-white"
                                         >
                                           {sendingRequest ? (
                                             <>

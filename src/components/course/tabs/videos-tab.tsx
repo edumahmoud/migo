@@ -1573,7 +1573,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 <Button
                   onClick={handleUpload}
                   disabled={!videoFiles.length || !title.trim()}
-                  className="flex items-center justify-center gap-2 w-full bg-sky-700 hover:bg-sky-800 text-white"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
                 >
                   <Upload className="h-4 w-4" />
                   {t('course.uploadCount', { count: videoFiles.length })}
@@ -1678,7 +1678,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 <Button
                   onClick={handleSaveEdit}
                   disabled={!editTitle.trim() || saving}
-                  className="flex items-center justify-center gap-2 w-full bg-sky-700 hover:bg-sky-800 text-white"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
                 >
                   {saving ? (
                     <>

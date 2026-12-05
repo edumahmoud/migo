@@ -3621,7 +3621,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {/* Download button */}
               <button
                 onClick={() => handleDownload(detailsFile)}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors"
+                className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors"
               >
                 <Download className="h-4 w-4" />
                 {t('files.downloadFile')}
@@ -3805,7 +3805,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={handleShareByEmail}
                   disabled={shareByEmailLoading || !shareByEmail.trim()}
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
                 >
                   {shareByEmailLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3840,7 +3840,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <button
                     onClick={handleShareWithSelected}
                     disabled={sharingUsers}
-                    className="mt-3 flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                    className="mt-3 ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
                   >
                     {sharingUsers ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -3999,7 +3999,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               <button
                 onClick={handleAssignToCourse}
                 disabled={assigning || assignSubjectIds.size === 0}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
               >
                 {assigning ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -4274,7 +4274,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               <button
                 onClick={handleBulkShare}
                 disabled={bulkShareLoading || bulkShareSelectedUsers.length === 0}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
               >
                 {bulkShareLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -4338,7 +4338,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={handleBulkShareByEmail}
                   disabled={bulkShareByEmailLoading || !bulkShareByEmail.trim()}
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
                 >
                   {bulkShareByEmailLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
