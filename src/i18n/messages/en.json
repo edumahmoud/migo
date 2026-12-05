@@ -3876,16 +3876,17 @@
       "payouts": "Payouts"
     },
     "summary": {
-      "totalGross": "Total Revenue",
+      "totalGross": "Total Sales",
       "teacherShare": "My Earnings",
       "platformShare": "Platform Share",
       "gatewayFee": "Gateway Fee",
-      "transactions": "Transactions",
+      "transactions": "Sales",
       "activeSubscriptions": "Active Subscriptions",
       "uniqueStudents": "Students",
-      "avgStudentRevenue": "Avg Student Revenue",
-      "avgTransactionValue": "Avg Transaction Value",
+      "avgStudentRevenue": "Avg your share per student",
+      "avgTransactionValue": "Avg sale price",
       "freeSubscriptions": "Free plans",
+      "ofWhichRefunded": "{count} refunded",
       "refundFeeDue": "Fees due from you"
     },
     "filters": {
