@@ -357,7 +357,7 @@ export default function ExportGoogleFormModal({
       ) : (
         <Button
           onClick={startIncrementalAuth}
-          className="gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+          className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <GoogleIcon className="h-4 w-4" />
           {t('questionBank.googleFormsAuthorize') || 'Authorize Google Forms'}
@@ -689,7 +689,7 @@ export default function ExportGoogleFormModal({
               <div key={`${q.questionId}-${idx}`} className="text-xs flex items-start gap-1.5">
                 <span className="text-muted-foreground min-w-[16px]">{idx + 1}.</span>
                 <div className="flex-1 min-w-0">
-                  <span className="font-bold text-sky-800 dark:text-sky-300 truncate block">
+                  <span className="font-bold text-sky-800 dark:text-foreground truncate block">
                     {q.questionTitle || 'Untitled'}
                   </span>
                   <span className="text-muted-foreground">
@@ -779,7 +779,7 @@ export default function ExportGoogleFormModal({
         {authStatus?.needsIncrementalAuth && (
           <Button
             onClick={startIncrementalAuth}
-            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <GoogleIcon className="h-4 w-4" />
             {t('questionBank.googleFormsAuthorize') || 'Authorize Google Forms'}
@@ -852,7 +852,7 @@ export default function ExportGoogleFormModal({
           <Button
             onClick={handleExport}
             disabled={!formTitle.trim() || isExporting || enabledQuestionTypes.length === 0 || (formMode === 'appendToExisting' && !existingFormId)}
-            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <GoogleIcon className="h-4 w-4" />
             {t('questionBank.googleFormsExportBtn') || 'Export to Google Forms'}

@@ -268,7 +268,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           <button
                             type="button"
                             onClick={() => copyCode(o.transaction_id as string)}
-                            className="font-mono text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1 break-all text-start"
+                            className="font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1 break-all text-start"
                             title={t('subscriptionHistory.copyTitle')}
                           >
                             {o.transaction_id}

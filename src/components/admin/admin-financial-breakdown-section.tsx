@@ -148,7 +148,7 @@ export default function AdminFinancialBreakdownSection() {
       {/* Header + period selector + date range filter */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h2 className="text-xl font-bold flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-sky-600 dark:text-sky-300" />
+          <Calendar className="h-5 w-5 text-sky-600 dark:text-foreground" />
           {t('financialBreakdown.title')}
         </h2>
         <div className="flex items-center gap-2 flex-wrap">
@@ -197,7 +197,7 @@ export default function AdminFinancialBreakdownSection() {
           <Button
             size="sm"
             variant="outline"
-            className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
+            className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
             onClick={handleExport}
             disabled={exporting || breakdown.length === 0}
           >
@@ -218,25 +218,25 @@ export default function AdminFinancialBreakdownSection() {
         <Card>
           <CardContent className="p-3">
             <div className="text-xs text-muted-foreground">{t('financialBreakdown.platformShare')}</div>
-            <div className="text-lg font-bold font-mono text-sky-600 dark:text-sky-300">{summary.total_platform.toFixed(2)}</div>
+            <div className="text-lg font-bold font-mono text-sky-600 dark:text-foreground">{summary.total_platform.toFixed(2)}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
             <div className="text-xs text-muted-foreground">{t('financialBreakdown.teachersShare')}</div>
-            <div className="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-300">{summary.total_teacher.toFixed(2)}</div>
+            <div className="text-lg font-bold font-mono text-emerald-600 dark:text-foreground">{summary.total_teacher.toFixed(2)}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
             <div className="text-xs text-muted-foreground">{t('financialBreakdown.uniqueStudents')}</div>
-            <div className="text-lg font-bold text-indigo-600 dark:text-indigo-300">{summary.total_unique_students ?? 0}</div>
+            <div className="text-lg font-bold text-indigo-600 dark:text-foreground">{summary.total_unique_students ?? 0}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3">
             <div className="text-xs text-muted-foreground">{t('financialBreakdown.soldCourses')}</div>
-            <div className="text-lg font-bold text-amber-600 dark:text-amber-300">{summary.total_unique_subjects ?? 0}</div>
+            <div className="text-lg font-bold text-amber-600 dark:text-foreground">{summary.total_unique_subjects ?? 0}</div>
           </CardContent>
         </Card>
         <Card>
@@ -269,10 +269,10 @@ export default function AdminFinancialBreakdownSection() {
                   <tr className="border-b">
                     <th className="p-3 text-start font-medium">{t('financialBreakdown.colPeriod')}</th>
                     <th className="p-3 text-end font-medium">{t('financialBreakdown.colTotal')}</th>
-                    <th className="p-3 text-end font-medium text-sky-600 dark:text-sky-300">{t('financialBreakdown.platform')}</th>
-                    <th className="p-3 text-end font-medium text-emerald-600 dark:text-emerald-300">{t('financialBreakdown.teachers')}</th>
-                    <th className="p-3 text-center font-medium text-indigo-600 dark:text-indigo-300">{t('financialBreakdown.students')}</th>
-                    <th className="p-3 text-center font-medium text-amber-600 dark:text-amber-300">{t('financialBreakdown.courses')}</th>
+                    <th className="p-3 text-end font-medium text-sky-600 dark:text-foreground">{t('financialBreakdown.platform')}</th>
+                    <th className="p-3 text-end font-medium text-emerald-600 dark:text-foreground">{t('financialBreakdown.teachers')}</th>
+                    <th className="p-3 text-center font-medium text-indigo-600 dark:text-foreground">{t('financialBreakdown.students')}</th>
+                    <th className="p-3 text-center font-medium text-amber-600 dark:text-foreground">{t('financialBreakdown.courses')}</th>
                     <th className="p-3 text-center font-medium">{t('financialBreakdown.transactions')}</th>
                   </tr>
                 </thead>
@@ -281,10 +281,10 @@ export default function AdminFinancialBreakdownSection() {
                     <tr key={i} className="border-b hover:bg-muted/20">
                       <td className="p-3 text-start font-medium">{periodLabel(row.period)}</td>
                       <td className="p-3 text-end font-mono font-bold">{row.gross_amount.toFixed(2)}</td>
-                      <td className="p-3 text-end font-mono text-sky-600 dark:text-sky-300">{row.platform_share.toFixed(2)}</td>
-                      <td className="p-3 text-end font-mono text-emerald-600 dark:text-emerald-300">{row.teacher_share.toFixed(2)}</td>
-                      <td className="p-3 text-center text-indigo-600 font-medium dark:text-indigo-300">{row.unique_students ?? 0}</td>
-                      <td className="p-3 text-center text-amber-600 font-medium dark:text-amber-300">{row.unique_subjects ?? 0}</td>
+                      <td className="p-3 text-end font-mono text-sky-600 dark:text-foreground">{row.platform_share.toFixed(2)}</td>
+                      <td className="p-3 text-end font-mono text-emerald-600 dark:text-foreground">{row.teacher_share.toFixed(2)}</td>
+                      <td className="p-3 text-center text-indigo-600 font-medium dark:text-foreground">{row.unique_students ?? 0}</td>
+                      <td className="p-3 text-center text-amber-600 font-medium dark:text-foreground">{row.unique_subjects ?? 0}</td>
                       <td className="p-3 text-center">
                         <Badge variant="secondary" className="text-xs">{row.transaction_count}</Badge>
                       </td>
@@ -294,10 +294,10 @@ export default function AdminFinancialBreakdownSection() {
                   <tr className="border-t-2 border-sky-200 bg-sky-50/30 dark:bg-sky-900/10 dark:border-sky-500/30">
                     <td className="p-3 text-start font-bold">{t('financialBreakdown.total')}</td>
                     <td className="p-3 text-end font-mono font-bold">{summary.total_gross.toFixed(2)}</td>
-                    <td className="p-3 text-end font-mono font-bold text-sky-600 dark:text-sky-300">{summary.total_platform.toFixed(2)}</td>
-                    <td className="p-3 text-end font-mono font-bold text-emerald-600 dark:text-emerald-300">{summary.total_teacher.toFixed(2)}</td>
-                    <td className="p-3 text-center font-bold text-indigo-600 dark:text-indigo-300">{summary.total_unique_students ?? 0}</td>
-                    <td className="p-3 text-center font-bold text-amber-600 dark:text-amber-300">{summary.total_unique_subjects ?? 0}</td>
+                    <td className="p-3 text-end font-mono font-bold text-sky-600 dark:text-foreground">{summary.total_platform.toFixed(2)}</td>
+                    <td className="p-3 text-end font-mono font-bold text-emerald-600 dark:text-foreground">{summary.total_teacher.toFixed(2)}</td>
+                    <td className="p-3 text-center font-bold text-indigo-600 dark:text-foreground">{summary.total_unique_students ?? 0}</td>
+                    <td className="p-3 text-center font-bold text-amber-600 dark:text-foreground">{summary.total_unique_subjects ?? 0}</td>
                     <td className="p-3 text-center font-bold">{summary.total_count}</td>
                   </tr>
                 </tbody>

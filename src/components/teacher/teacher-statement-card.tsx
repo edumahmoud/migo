@@ -178,7 +178,7 @@ export default function TeacherStatementCard({
     isFiltered && refundsValue === 0 ? 'text-muted-foreground' : 'text-rose-600 dark:text-rose-400';
 
   return (
-    <Card className="border-2 border-sky-100 dark:border-sky-900/40 bg-gradient-to-br from-sky-50/70 to-white dark:from-sky-900/10 dark:to-transparent">
+    <Card className="border-2 border-sky-100 dark:border-sky-900/40 bg-gradient-to-br from-sky-50/70 to-white dark:to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -217,7 +217,7 @@ export default function TeacherStatementCard({
                   {t('financial.statement.exportMenu.csv')}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('xlsx')}>
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-foreground" />
                   {t('financial.statement.exportMenu.xlsx')}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('pdf')}>
@@ -244,7 +244,7 @@ export default function TeacherStatementCard({
                 aria-pressed={filter === f}
                 className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   filter === f
-                    ? 'bg-sky-600 text-white'
+                    ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -253,7 +253,7 @@ export default function TeacherStatementCard({
             ))}
           </div>
           {isFiltered && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-foreground">
               {t('financial.statement.filter.badge')}
               <span className="font-mono">·</span>
               <span className="font-mono">{t('financial.statement.filter.count', { count: viewTotals?.count ?? 0 })}</span>
@@ -272,7 +272,7 @@ export default function TeacherStatementCard({
           </div>
           <div className="rounded-lg border border-sky-200/70 bg-sky-50/50 p-2.5 dark:border-sky-900/40 dark:bg-sky-900/10">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.teacherShare')}</p>
-            <p className="text-sm font-semibold font-mono text-sky-700 dark:text-sky-300">{money(teacherShareValue)}</p>
+            <p className="text-sm font-semibold font-mono text-sky-700 dark:text-foreground">{money(teacherShareValue)}</p>
           </div>
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.refunds')}</p>
@@ -360,8 +360,8 @@ export default function TeacherStatementCard({
                           r.kind === 'refund'
                             ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
                             : r.kind === 'payout'
-                              ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'
-                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                              ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground'
+                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-foreground'
                         }`}
                       >
                         {t(`financial.statement.kinds.${r.kind}`)}
@@ -387,8 +387,8 @@ export default function TeacherStatementCard({
                   );
                 })}
                 {/* Closing row: the month's net movement and the closing balance. */}
-                <TableRow className="bg-sky-50/70 hover:bg-sky-50/70 dark:bg-sky-900/20 dark:hover:bg-sky-500/15">
-                  <TableCell colSpan={2} className="p-1.5 text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-sky-300">
+                <TableRow className="bg-sky-50/70 hover:bg-sky-50/70 dark:bg-sky-900/20 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                  <TableCell colSpan={2} className="p-1.5 text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-foreground">
                     {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.netMovement')}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell" />
@@ -397,7 +397,7 @@ export default function TeacherStatementCard({
                     <span className="hidden sm:inline">{money(viewMovement)}</span>
                   </TableCell>
                   {!isFiltered && (
-                    <TableCell className="p-1.5 text-center font-mono text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-sky-300">
+                    <TableCell className="p-1.5 text-center font-mono text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-foreground">
                       <span className="whitespace-nowrap sm:hidden">{moneyNum(closingValue)}</span>
                       <span className="hidden sm:inline">{money(closingValue)}</span>
                     </TableCell>

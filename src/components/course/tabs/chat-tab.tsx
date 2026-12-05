@@ -902,7 +902,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleSaveEdit(msg.id)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
@@ -920,7 +920,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
                 isDeleted
                   ? 'bg-muted/50 text-muted-foreground italic rounded-bl-md rounded-br-md'
                   : isOwn
-                    ? 'bg-sky-700 text-white rounded-bl-md'
+                    ? 'bg-sky-700 text-white rounded-bl-md dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : 'bg-muted text-foreground rounded-br-md'
               }`}
             >
@@ -1043,7 +1043,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
                     href={setupInfo.sqlEditorUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {t('chat.openSqlEditor')}
                   </a>
@@ -1098,8 +1098,8 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
             <WifiOff className="h-3 w-3 text-rose-400" />
           )}
           <div className={`h-2 w-2 rounded-full ${
-            status === 'connected' || status === 'realtime' ? 'bg-sky-600'
-              : status === 'connecting' ? 'bg-amber-400 animate-pulse'
+            status === 'connected' || status === 'realtime' ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
+              : status === 'connecting' ? 'bg-amber-400 animate-pulse dark:bg-white/10 dark:border dark:border-border'
               : 'bg-rose-400'
           }`} />
           <span className="text-[10px] text-muted-foreground">
@@ -1114,7 +1114,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border bg-card/50 p-4 space-y-3 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-10">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/50 mb-5 shadow-sm dark:from-sky-500/10 dark:to-sky-500/10">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/50 mb-5 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
               <MessageCircle className="h-10 w-10 text-sky-600 dark:text-sky-400" />
             </div>
             <h4 className="text-base font-bold text-foreground mb-1.5">{t('chat.startConversation')}</h4>
@@ -1143,9 +1143,9 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-500/30"
             >
               <div className="flex gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '300ms' }} />
               </div>
               <span className="text-xs text-sky-800 dark:text-sky-400 font-medium">
                 {t('chat.typingNow', { names: Array.from(typingUsers.values()).join(t('common.listSeparator')) })}
@@ -1177,7 +1177,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         <button
           onClick={handleSend}
           disabled={!newMessage.trim() || sending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white shadow-sm hover:bg-sky-800 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white shadow-sm hover:bg-sky-800 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
         </button>

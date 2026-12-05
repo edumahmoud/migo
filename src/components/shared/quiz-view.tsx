@@ -1599,7 +1599,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500"
+              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1668,7 +1668,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500"
+              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1742,7 +1742,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           )}
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500"
+            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
             {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1763,7 +1763,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                 {/* v135i: review header with optional "wrong answers only" filter */}
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                    <Eye className="h-5 w-5 text-sky-700 dark:text-sky-300" />
+                    <Eye className="h-5 w-5 text-sky-700 dark:text-foreground" />
                     {t('quiz.reviewMode')}
                   </h3>
                   {wrongAnswerCount > 0 && (
@@ -1849,7 +1849,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         {/* Questions with correct answers */}
         <div className="border-t pt-4">
           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Eye className="h-5 w-5 text-sky-700 dark:text-sky-300" />
+            <Eye className="h-5 w-5 text-sky-700 dark:text-foreground" />
             {t('quiz.reviewMode')}
           </h3>
           {quiz.questions?.map((q, idx) => (
@@ -1866,7 +1866,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         <motion.div variants={fadeInUp} className="flex justify-center">
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500"
+            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
             {t('common.back')}
@@ -2189,7 +2189,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                     >
                       <Button
                         onClick={handleNext}
-                        className="gap-1.5 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm"
+                        className="gap-1.5 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         {currentIdx < totalQuestions - 1 ? (
                           <>
@@ -2291,11 +2291,11 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                 showCorrectness && answered && isCorrectOption
-                  ? 'bg-sky-700 text-white'
+                  ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : showCorrectness && answered && isSelected && !isCorrect
                     ? 'bg-rose-600 text-white'
                     : answered && isSelected
-                      ? 'bg-teal-600 text-white'
+                      ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
               }`}
             >
@@ -2466,7 +2466,7 @@ function CompletionQuestion({
         <Button
           onClick={onCheck}
           disabled={evaluating || !inputValue.trim()}
-          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500"
+          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           {evaluating ? (
             <>
@@ -2598,8 +2598,8 @@ function MatchingQuestion({
         {/* Keys column (القائمة أ) */}
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-1.5 mb-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-sky-600" />
-            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">{t('quiz.matchingLeft')}</p>
+            <div className="h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
+            <p className="text-xs font-bold text-sky-800 dark:text-foreground">{t('quiz.matchingLeft')}</p>
           </div>
           {keys.map((key) => {
             const isMatched = matchedKeysSet.has(key);
@@ -2641,11 +2641,11 @@ function MatchingQuestion({
                 <span className={`absolute -top-1.5 -end-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ${
                   answered
                     ? matchedPairs[key] === question.pairs?.find((p) => p.key === key)?.value
-                      ? 'bg-sky-600'
+                      ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                       : 'bg-rose-500'
                     : isMatched && color
                       ? color.badge
-                      : 'bg-sky-400'
+                      : 'bg-sky-400 dark:bg-white/10 dark:border dark:border-border'
                 }`}>
                   {pairNum}
                 </span>
@@ -2684,8 +2684,8 @@ function MatchingQuestion({
         {/* Values column (القائمة ب) */}
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-1.5 mb-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-            <p className="text-xs font-bold text-teal-700 dark:text-teal-300">{t('quiz.matchingRight')}</p>
+            <div className="h-1.5 w-1.5 rounded-full bg-teal-500 dark:bg-white/10 dark:border dark:border-border" />
+            <p className="text-xs font-bold text-teal-700 dark:text-foreground">{t('quiz.matchingRight')}</p>
           </div>
           {values.map((value) => {
             const isMatched = matchedValuesSet.has(value);
@@ -2733,8 +2733,8 @@ function MatchingQuestion({
                       ? (() => {
                           const correctKey = question.pairs?.find((p) => p.value === value)?.key;
                           const userKey = Object.entries(matchedPairs).find(([, v]) => v === value)?.[0];
-                          return userKey === correctKey ? 'bg-sky-600' : 'bg-rose-500';
-                        })() : color ? color.badge : 'bg-teal-400' }`}>
+                          return userKey === correctKey ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500';
+                        })() : color ? color.badge : 'bg-teal-400' } dark:bg-white/10 dark:border dark:border-border`}>
                     {pairNum}
                   </span>
                 )}
@@ -2751,7 +2751,7 @@ function MatchingQuestion({
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-muted-foreground">{t('quiz.matchingLeft')} ({Object.keys(matchedPairs).length}/{question.pairs?.length || 0})</p>
             {!answered && allPairsMatched && (
-              <span className="text-[10px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full dark:text-sky-300 dark:bg-sky-500/15">{t('quiz.matchingLeft')} ✓</span>
+              <span className="text-[10px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full dark:text-foreground dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">{t('quiz.matchingLeft')} ✓</span>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -2775,7 +2775,7 @@ function MatchingQuestion({
                   }`}
                 >
                   <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                    isPairCorrect ? 'bg-sky-600' : isPairWrong ? 'bg-rose-500' : color.badge
+                    isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : isPairWrong ? 'bg-rose-500' : color.badge
                   }`}>
                     {pairNum}
                   </span>
@@ -2790,7 +2790,7 @@ function MatchingQuestion({
                       <XCircle className="h-3 w-3" />
                     </button>
                   )}
-                  {answered && (isPairCorrect ? <CheckCircle2 className="h-3 w-3 text-sky-600 dark:text-sky-300" /> : isPairWrong ? <XCircle className="h-3 w-3 text-rose-500" /> : null)}
+                  {answered && (isPairCorrect ? <CheckCircle2 className="h-3 w-3 text-sky-600 dark:text-foreground" /> : isPairWrong ? <XCircle className="h-3 w-3 text-rose-500" /> : null)}
                 </motion.div>
               );
             })}
@@ -2803,7 +2803,7 @@ function MatchingQuestion({
         <Button
           onClick={onCheck}
           disabled={!allPairsMatched}
-          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold"
+          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <ArrowLeftRight className="h-4 w-4" />
           {allPairsMatched ? t('common.confirm') : `${t('quiz.matchingLeft')} (${Object.keys(matchedPairs).length}/${question.pairs?.length || 0})`}
@@ -2831,7 +2831,7 @@ function MatchingQuestion({
                   {idx + 1}
                 </span>
                 <span className="text-xs font-medium text-foreground">{pair.key}</span>
-                <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-sky-300" />
+                <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-foreground" />
                 <span className="text-xs font-medium text-sky-800 dark:text-sky-400">{pair.value}</span>
               </div>
             ))}
@@ -2889,7 +2889,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs text-muted-foreground">{t('quiz.question')} {index + 1}</span>
-            <Badge variant="outline" className="text-[10px] border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+            <Badge variant="outline" className="text-[10px] border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
               {typeLabels[question.type]}
             </Badge>
           </div>
@@ -2910,14 +2910,14 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                           isPairCorrect ? 'bg-sky-50 border border-sky-200' : 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60'
                         }`}>
                           <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                            isPairCorrect ? 'bg-sky-600' : 'bg-rose-500'
+                            isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'
                           }`}>
                             {idx + 1}
                           </span>
                           <span className="font-medium" dir={rd}>{k}</span>
                           <Link2 className="h-3 w-3 shrink-0" />
                           <span className={isPairCorrect ? 'text-sky-800 dark:text-sky-400 font-medium' : 'text-rose-700 dark:text-rose-500 font-medium'} dir={rd}>{v}</span>
-                          {isPairCorrect ? <CheckCircle2 className="h-3 w-3 text-sky-600 ms-auto dark:text-sky-300" /> : <XCircle className="h-3 w-3 text-rose-500 ms-auto" />}
+                          {isPairCorrect ? <CheckCircle2 className="h-3 w-3 text-sky-600 ms-auto dark:text-foreground" /> : <XCircle className="h-3 w-3 text-rose-500 ms-auto" />}
                         </div>
                       );
                     }
@@ -2927,7 +2927,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
               {/* Correct matching */}
               {!userAnswer?.isCorrect && (
                 <div>
-                  <p className="text-xs font-medium text-sky-800 dark:text-sky-300 mb-1.5">{t('quiz.correctAnswer')}:</p>
+                  <p className="text-xs font-medium text-sky-800 dark:text-foreground mb-1.5">{t('quiz.correctAnswer')}:</p>
                   <div className="space-y-1.5">
                     {question.pairs.map((p, idx) => (
                       <div key={p.key} className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-sky-900/60 px-2.5 py-1.5 text-xs">
@@ -2935,7 +2935,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                           {idx + 1}
                         </span>
                         <span className="font-medium" dir={rd}>{p.key}</span>
-                        <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-sky-300" />
+                        <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-foreground" />
                         <span className="text-sky-800 dark:text-sky-400 font-medium" dir={rd}>{p.value}</span>
                       </div>
                     ))}
@@ -2949,7 +2949,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                 {t('quiz.yourAnswer')}: <span className="font-medium" dir={rd}>{String(userAnswer?.answer || '—')}</span>
               </p>
               {question.correctAnswer && (
-                <p className="text-xs text-sky-800 dark:text-sky-300">
+                <p className="text-xs text-sky-800 dark:text-foreground">
                   {t('quiz.correctAnswer')}: <span className="font-medium" dir={rd}>{question.correctAnswer}</span>
                 </p>
               )}

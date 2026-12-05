@@ -139,7 +139,7 @@ export default function DraggableStickyNote({
     return (
       <button
         onClick={() => setMinimized(false)}
-        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-amber-600 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-amber-100 text-xs font-medium border border-amber-400 dark:border-amber-500"
+        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-amber-600 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-amber-100 text-xs font-medium border border-amber-400 dark:border-amber-500 dark:bg-white/10 dark:border dark:border-border"
         style={{ left: position.x, top: position.y }}
         dir={direction}
       >
@@ -173,7 +173,7 @@ export default function DraggableStickyNote({
         <div className="flex items-center gap-0.5">
           <button
             onClick={(e) => { e.stopPropagation(); setMinimized(true); }}
-            className="flex h-5 w-5 items-center justify-center rounded hover:bg-amber-300/50 dark:hover:bg-amber-700/50 transition-colors"
+            className="flex h-5 w-5 items-center justify-center rounded hover:bg-amber-300/50 dark:hover:bg-amber-700/50 transition-colors dark:bg-white/10 dark:border dark:border-border"
             aria-label="Minimize"
           >
             <Minus className="h-3 w-3" />

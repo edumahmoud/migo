@@ -164,9 +164,9 @@ export default function SectionLockedView({
   const statusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"><Clock className="h-3 w-3 me-1" />{t('lockedSection.statusPending')}</Badge>;
+        return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3 me-1" />{t('lockedSection.statusPending')}</Badge>;
       case 'approved':
-        return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"><CheckCircle2 className="h-3 w-3 me-1" />{t('lockedSection.statusApproved')}</Badge>;
+        return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3 me-1" />{t('lockedSection.statusApproved')}</Badge>;
       case 'rejected':
         return <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30"><XCircle className="h-3 w-3 me-1" />{t('lockedSection.statusRejected')}</Badge>;
       default:
@@ -248,7 +248,7 @@ export default function SectionLockedView({
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <HardDrive className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+                    <HardDrive className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     {t('lockedSection.increaseStorage')}
                   </CardTitle>
                 </CardHeader>
@@ -297,7 +297,7 @@ export default function SectionLockedView({
                       {Number(yearlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
-                  <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-sky-300">
+                  <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-foreground">
                     {t('lockedSection.storageIncludesNote')}
                   </div>
                 </CardContent>
@@ -308,7 +308,7 @@ export default function SectionLockedView({
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                      <Sparkles className="h-4 w-4 text-amber-600 dark:text-foreground" />
                       {t('lockedSection.choosePlan')}
                     </CardTitle>
                   </CardHeader>
@@ -362,7 +362,7 @@ export default function SectionLockedView({
                 <CardTitle className="text-sm">{t('lockedSection.requestFormTitle')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-sky-300">
+                <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-foreground">
                   {t('lockedSection.requestFormDesc')}
                 </div>
                 <div className="space-y-1">
@@ -378,7 +378,7 @@ export default function SectionLockedView({
                 <Button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                  className="w-full bg-amber-600 hover:bg-amber-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Lock className="h-4 w-4 me-1" />}
                   {isStorage

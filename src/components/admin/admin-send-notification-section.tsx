@@ -264,7 +264,7 @@ export default function AdminSendNotificationSection() {
               <Send className="h-4 w-4 me-2" /> {L.send}
             </Button>
           ) : (
-            <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
+            <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 dark:bg-white/10 dark:border dark:border-border">
               <p className="text-sm">{L.confirmText(count ?? 0)}</p>
               <div className="flex gap-2">
                 <Button type="button" disabled={busy} onClick={send}>
@@ -298,7 +298,7 @@ export default function AdminSendNotificationSection() {
                 {L.aud[r.audience] ?? r.audience} · {L.recipients}: {r.recipient_count} · {new Date(r.created_at).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn')}{r.sender_name ? ` · ${L.by} ${r.sender_name}` : ''}
               </p>
               {resendId === r.id && (
-                <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
+                <div className="space-y-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 dark:bg-white/10 dark:border dark:border-border">
                   <p className="text-sm">{resendCount === null ? '...' : resendCount === 0 ? L.none : L.resendConfirm(resendCount)}</p>
                   <div className="flex gap-2">
                     <Button type="button" size="sm" disabled={busy || !resendCount} onClick={doResend}>

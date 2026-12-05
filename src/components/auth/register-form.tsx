@@ -235,7 +235,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden"
+                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
@@ -458,7 +458,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 hover:shadow-sky-500/40 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20"
+                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 hover:shadow-sky-500/40 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 >
                   {isLoading ? (
                     <>
@@ -477,20 +477,20 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center dark:border-sky-500/30 dark:bg-sky-500/15"
+                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
               >
                 {resendState === 'confirmed' ? (
-                  <p className="text-sm text-teal-700 dark:text-teal-300">
+                  <p className="text-sm text-teal-700 dark:text-foreground">
                     بريدك الإلكتروني مؤكد بالفعل. يمكنك تسجيل الدخول الآن.
                   </p>
                 ) : (
                   <>
                     {resendState === 'sent' ? (
-                      <p className="text-sm text-teal-700 dark:text-teal-300">
+                      <p className="text-sm text-teal-700 dark:text-foreground">
                         تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
                       </p>
                     ) : (
-                      <p className="text-sm text-amber-700 dark:text-amber-300">
+                      <p className="text-sm text-amber-700 dark:text-foreground">
                         لم يتم إرسال بريد التأكيد بعد (تم تجاوز الحد المؤقت للإرسال).
                       </p>
                     )}
@@ -500,7 +500,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       size="sm"
                       onClick={handleResendConfirmation}
                       disabled={resendState === 'sending' || resendCountdown > 0}
-                      className="mt-2 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                      className="mt-2 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                     >
                       {resendState === 'sending' ? (
                         <>
@@ -531,7 +531,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   <button
                     type="button"
                     onClick={handleSwitchToLogin}
-                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 transition-colors hover:underline"
                   >
                     {t('auth.loginYourAccount')}
                   </button>

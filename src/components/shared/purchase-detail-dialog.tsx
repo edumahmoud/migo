@@ -179,7 +179,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
                 <p className="text-xs text-muted-foreground">{tr('اختر المقرر أو المقررات. يُسترد سعر المقرر كاملًا ولا يمكن استرداد جزء منه.', 'Pick the courses. A course is refunded in full, never in part.')}</p>
                 {overCap && <p className="text-xs text-rose-600 dark:text-rose-300">{tr('الإجمالي يتجاوز المتبقي من المدفوع لهذه العملية.', 'The total is above what is left of this purchase.')}</p>}
                 {needManual && (
-                  <p className="rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                  <p className="rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                     {tr('لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). سيُسجَّل الاسترداد في النظام فقط، وعليك إعادة المبلغ للطالب بنفسك.', 'No electronic transaction (cash or manual activation). The refund is only recorded; return the money to the student yourself.')}
                   </p>
                 )}

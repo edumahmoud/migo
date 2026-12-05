@@ -48,7 +48,7 @@ export default function BioOfferDialog() {
     <AlertDialog open={open} onOpenChange={(v) => { if (!busy) setOpen(v); }}>
       <AlertDialogContent dir="rtl" className="max-w-sm text-center">
         <AlertDialogHeader className="items-center text-center sm:text-center">
-          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300">
+          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
             <Fingerprint className="h-7 w-7" />
           </div>
           <AlertDialogTitle>{tr('تفعيل الدخول بالبصمة؟', 'Enable fingerprint login?')}</AlertDialogTitle>
@@ -199,7 +199,7 @@ export function BioSettingsSection() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600 dark:text-teal-300" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
+          <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600 dark:text-foreground" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
           <p className="text-xs text-muted-foreground">
             {enabled
               ? tr('مفعّلة على هذا الهاتف', 'Enabled on this phone')

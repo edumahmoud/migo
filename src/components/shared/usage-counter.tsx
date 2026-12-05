@@ -137,7 +137,7 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
           className="w-full flex items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-1.5 text-xs hover:bg-muted/30 transition-colors"
         >
           <div className="flex items-center gap-1.5">
-            <HardDrive className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" />
+            <HardDrive className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />
             <span className="text-muted-foreground">
               {used_mb} / {total_quota} {t('usageCounter.unitMb')} · {pct}%
             </span>
@@ -193,11 +193,11 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] text-muted-foreground">{t('usageCounter.pctUsed', { pct })}</span>
-              <Badge variant="outline" className="text-[8px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+              <Badge variant="outline" className="text-[8px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                 {t('usageCounter.freeLabel', { size: formatSize(free_quota, sizeUnits) })}
               </Badge>
               {upgrade_size > 0 && (
-                <Badge variant="outline" className="text-[8px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
+                <Badge variant="outline" className="text-[8px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                   <Sparkles className="h-2 w-2 me-0.5" />
                   +{formatSize(upgrade_size, sizeUnits)}
                 </Badge>
@@ -213,7 +213,7 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-6 text-[10px] px-2 border-amber-300 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30 dark:border-amber-500/30"
+                    className="h-6 text-[10px] px-2 border-amber-300 text-amber-700 dark:text-foreground hover:bg-amber-50 dark:hover:bg-amber-900/30 dark:border-amber-500/30"
                     onClick={onUpgradeClick}
                   >
                     <ArrowUpCircle className="h-3 w-3 me-1" />

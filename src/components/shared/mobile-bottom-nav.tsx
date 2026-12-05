@@ -196,7 +196,7 @@ function BottomNavItemButton({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm"
+              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
             </motion.span>

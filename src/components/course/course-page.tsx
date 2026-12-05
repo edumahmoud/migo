@@ -743,7 +743,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         <p className="text-sm text-muted-foreground mb-4">{t('course.subjectNotFoundDesc')}</p>
         <button
           onClick={handleBack}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" />
           {t('course.backToSubjects')}
@@ -903,25 +903,25 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     disabled={togglingPause}
                     className={`group relative flex items-center gap-2.5 rounded-full px-4 py-2 backdrop-blur-md text-white text-xs font-semibold transition-all duration-300 active:scale-95 overflow-hidden border ${
                       subject?.is_paused
-                        ? 'bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30 hover:border-emerald-400/50 shadow-[0_0_24px_rgba(16,185,129,0.12)]'
-                        : 'bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30 hover:border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.12)]'
+                        ? 'bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30 hover:border-emerald-400/50 shadow-[0_0_24px_rgba(16,185,129,0.12)] dark:bg-white/10 dark:border dark:border-border'
+                        : 'bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30 hover:border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.12)] dark:bg-white/10 dark:border dark:border-border'
                     }`}
                     title={subject?.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}
                   >
                     {/* Shimmer effect on hover */}
                     <span className={`absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ${
                       subject?.is_paused
-                        ? 'bg-gradient-to-r from-transparent via-emerald-400/10 to-transparent'
-                        : 'bg-gradient-to-r from-transparent via-amber-400/10 to-transparent'
+                        ? 'bg-gradient-to-r from-transparent via-emerald-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
+                        : 'bg-gradient-to-r from-transparent via-amber-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
                     }`} />
                     {togglingPause ? (
                       <Loader2 className="h-5 w-5 animate-spin shrink-0" />
                     ) : subject?.is_paused ? (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border">
                         <Play className="h-3 w-3 fill-white text-white ml-0.5" />
                       </div>
                     ) : (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border">
                         <Pause className="h-3 w-3 fill-white text-white" />
                       </div>
                     )}
@@ -1048,7 +1048,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     </span>
                   )}
                   {subject.is_paused && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-amber-500/30">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
                       <Pause className="h-3 w-3" />
                       {t('course.paused')}
                     </span>

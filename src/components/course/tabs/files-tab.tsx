@@ -847,7 +847,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 <>
                   <DropdownMenu dir={direction}>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors">
+                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                         {t('course.actions')}
                       </button>
                     </DropdownMenuTrigger>
@@ -1034,7 +1034,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 <button
                   onClick={handleAssignToOtherCourses}
                   disabled={assigning || assignSubjectIds.size === 0}
-                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {assigning ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

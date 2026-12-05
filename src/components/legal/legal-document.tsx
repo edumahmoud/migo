@@ -58,7 +58,7 @@ export default function LegalDocument({ doc, slug }: { doc: LegalDoc; slug: Poli
 
           {doc.sections.map((section, si) => (
             <section key={si} className="mb-8 last:mb-0">
-              <h2 className="text-lg font-bold text-sky-800 dark:text-sky-300 mb-3 pb-2 border-b border-sky-100 dark:border-border">
+              <h2 className="text-lg font-bold text-sky-800 dark:text-foreground mb-3 pb-2 border-b border-sky-100 dark:border-border">
                 {section.heading}
               </h2>
               {section.blocks.map((block, bi) =>

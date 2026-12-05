@@ -192,7 +192,7 @@ export default function TeacherPayoutsSection() {
                 {/* v112: total count badge in the header */}
                 <Badge
                   variant="secondary"
-                  className="ms-2 bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
+                  className="ms-2 bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground"
                 >
                   {filteredPayouts.length} {isRTL ? 'عملية' : 'payouts'}
                 </Badge>
@@ -279,7 +279,7 @@ export default function TeacherPayoutsSection() {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference || p.internal_reference); }}
-                            className="font-mono text-xs text-sky-700 dark:text-sky-300 hover:underline text-center break-all inline-block max-w-full"
+                            className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
                             title={p.provider_reference || p.internal_reference}
                             dir="ltr"
                           >

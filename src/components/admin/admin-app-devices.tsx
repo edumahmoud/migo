@@ -304,7 +304,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
             «طلب تحديث» يعرض للمستخدم شاشة تحديث إجبارية حتى يحدّث التطبيق. لحظر شخص بالكامل استخدم «حظر المستخدم» في صف الجهاز.
           </p>
         </div>}
-        {msg && <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{msg}</p>}
+        {msg && <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-foreground">{msg}</p>}
       </section>
 
       {/* 3. List */}

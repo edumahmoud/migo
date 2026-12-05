@@ -193,7 +193,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 data-login-logo
-                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden"
+                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
@@ -205,9 +205,9 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
               {t('auth.loginToContinue')}
             </CardDescription>
             {emailConfirmedNotice && (
-              <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start dark:border-teal-500/30 dark:bg-teal-500/15">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-300" />
-                <p className="text-sm font-semibold text-teal-800 dark:text-teal-300">
+              <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start dark:border-teal-500/30 dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600 dark:text-foreground" />
+                <p className="text-sm font-semibold text-teal-800 dark:text-foreground">
                   {isRTL ? 'تم تأكيد بريدك الإلكتروني بنجاح. سجّل دخولك الآن.' : 'Your email is confirmed. Sign in now.'}
                 </p>
               </div>
@@ -227,7 +227,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   type="button"
                   onClick={() => setMode(key)}
                   className={`relative py-1.5 px-2 rounded-md flex items-center justify-center gap-1.5 transition-colors duration-300 ${
-                    mode === key ? 'font-semibold text-sky-700 dark:text-sky-300' : 'text-muted-foreground hover:text-foreground'
+                    mode === key ? 'font-semibold text-sky-700 dark:text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {mode === key && (
@@ -386,7 +386,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   <button
                     type="button"
                     onClick={onForgotPassword}
-                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 font-medium transition-colors"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 font-medium transition-colors"
                   >
                     {t('auth.forgotPassword')}
                   </button>
@@ -404,7 +404,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 hover:shadow-sky-500/40 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20"
+                  className="flex-1 h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 hover:shadow-sky-500/40 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 >
                   {isLoading ? (
                     <>
@@ -421,7 +421,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                     onClick={runBio}
                     disabled={isLoading}
                     aria-label={tr('الدخول بالبصمة', 'Fingerprint login')}
-                    className="h-11 w-11 shrink-0 flex items-center justify-center rounded-md border border-teal-600 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-900/30 disabled:opacity-50 transition-colors"
+                    className="h-11 w-11 shrink-0 flex items-center justify-center rounded-md border border-teal-600 text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/30 disabled:opacity-50 transition-colors"
                   >
                     <Fingerprint className="h-6 w-6" />
                   </button>
@@ -435,7 +435,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 type="button"
                 onClick={() => setTgOpen(true)}
                 disabled={isLoading}
-                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-sky-300 dark:hover:text-sky-200 disabled:opacity-50"
+                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-sky-200 disabled:opacity-50"
               >
                 {tr('نسيت كلمة المرور؟ ادخل برمز عبر تليجرام', 'Forgot your password? Log in with a Telegram code')}
               </button>
@@ -455,7 +455,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   <button
                     type="button"
                     onClick={handleSwitchToRegister}
-                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 transition-colors hover:underline"
                   >
                     {t('auth.createAccount')}
                   </button>

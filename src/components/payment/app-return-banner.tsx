@@ -58,16 +58,16 @@ export default function AppReturnBanner() {
   return (
     <div dir={direction} className="fixed inset-x-0 top-0 z-[120] px-3 pt-3">
       <div className="mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-sky-200 bg-white/95 p-3 shadow-lg dark:border-border dark:bg-card">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-foreground">
           <Smartphone className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-sky-800 dark:text-sky-300">{t('student.payment.openAppTitle')}</p>
+          <p className="text-sm font-semibold text-sky-800 dark:text-foreground">{t('student.payment.openAppTitle')}</p>
           <p className="text-xs text-muted-foreground">{t('student.payment.openAppDesc')}</p>
         </div>
         <a
           href={href}
-          className="shrink-0 rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800"
+          className="shrink-0 rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           {t('student.payment.openApp')}
         </a>

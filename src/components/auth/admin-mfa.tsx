@@ -153,7 +153,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   if (state === 'ok') return <>{children}</>;
   if (state === 'checking') {
-    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background"><Loader2 className="h-6 w-6 animate-spin text-sky-700 dark:text-sky-300" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background"><Loader2 className="h-6 w-6 animate-spin text-sky-700 dark:text-foreground" /></div>;
   }
   return <MfaChallengeCard code={code} setCode={setCode} busy={busy} success={success} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale}
     method={state === 'telegram' ? 'telegram' : 'totp'} resendWait={wait} onResend={sendTelegram} />;
@@ -173,7 +173,7 @@ function VerifyingOrbit({ code }: { code: string }) {
           return (
             <motion.div
               key={i}
-              className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-500/80 bg-white text-lg font-mono font-semibold text-sky-800 shadow-md dark:text-sky-300"
+              className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-500/80 bg-white text-lg font-mono font-semibold text-sky-800 shadow-md dark:text-foreground"
               style={{ left: `calc(50% + ${Math.cos(a) * 66}px - 20px)`, top: `calc(50% + ${Math.sin(a) * 66}px - 20px)` }}
               animate={{ rotate: -360 }}
               transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
@@ -183,7 +183,7 @@ function VerifyingOrbit({ code }: { code: string }) {
           );
         })}
       </motion.div>
-      <motion.div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500"
+      <motion.div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500 dark:bg-white/10 dark:border dark:border-border"
         animate={{ scale: [1, 1.6, 1], opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} />
     </div>
   );
@@ -210,7 +210,7 @@ function VerifiedBurst() {
         );
       })}
       <motion.div
-        className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-lg"
+        className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-lg dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.5, delay: 0.1 }}
       >
         <CheckCircle2 className="h-9 w-9 text-white" />
@@ -239,7 +239,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             <motion.div
               initial={{ scale: 0 }} animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg ${phase === 'success' ? 'bg-gradient-to-br from-emerald-500 to-teal-500' : 'bg-gradient-to-br from-sky-600 to-teal-500'}`}
+              className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg ${phase === 'success' ? 'bg-gradient-to-br from-emerald-500 to-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-gradient-to-br from-sky-600 to-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'}`}
             >
               <ShieldCheck className="h-7 w-7 text-white" />
             </motion.div>
@@ -254,7 +254,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                   onClick={async () => {
                     const r = await pasteCodeFromClipboard();
                     if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
@@ -267,7 +267,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                 <Button
                   onClick={() => onSubmit()}
                   disabled={busy || code.length !== 6}
-                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
+                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 >
                   <CheckCircle2 className="h-5 w-5 me-2" />{txt('تأكيد', 'Confirm', locale)}
                 </Button>
@@ -285,7 +285,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             {phase === 'success' && (
               <>
                 <VerifiedBurst />
-                <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-foreground">
                   <ShieldCheck className="h-3.5 w-3.5" />{txt('تم التحقق وتأمين الدخول', 'Verified and secure', locale)}
                 </p>
               </>
@@ -409,7 +409,7 @@ export function AdminMfaSettings() {
   return (
     <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-foreground" />
         <h3 className="font-semibold text-foreground text-sm">{txt('المصادقة الثنائية', 'Two-factor authentication', locale)}</h3>
       </div>
       <div className="space-y-3 p-4 text-sm">

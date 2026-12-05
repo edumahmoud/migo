@@ -628,7 +628,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             <Button variant="outline" onClick={() => { setCreateOpen(false); setEditTeam(null); }}>
               {tc('cancel')}
             </Button>
-            <Button onClick={isEdit ? handleUpdateTeam : handleCreateTeam} disabled={saving || !formName.trim()} className="bg-sky-700 hover:bg-sky-800">
+            <Button onClick={isEdit ? handleUpdateTeam : handleCreateTeam} disabled={saving || !formName.trim()} className="bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border">
               {saving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : null}
               {isEdit ? t('saveChanges') : tc('create')}
             </Button>
@@ -666,7 +666,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => setAutoAssignOpen(false)}>{tc('cancel')}</Button>
-          <Button onClick={handleAutoAssign} disabled={saving} className="bg-sky-700 hover:bg-sky-800">
+          <Button onClick={handleAutoAssign} disabled={saving} className="bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border">
             {saving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : <Shuffle className="h-4 w-4 me-2" />}
             {t('autoDistributeLabel')}
           </Button>
@@ -880,7 +880,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
               setFormColor(TEAM_COLORS[teams.length % TEAM_COLORS.length]);
               setCreateOpen(true);
             }}
-            className="bg-sky-700 hover:bg-sky-800 gap-2"
+            className="bg-sky-700 hover:bg-sky-800 gap-2 dark:bg-white/10 dark:border dark:border-border"
           >
             <Plus className="h-4 w-4" />
             {t('newGroup')}
@@ -915,7 +915,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             </Button>
             <Button
               onClick={() => setCreateOpen(true)}
-              className="bg-sky-700 hover:bg-sky-800 gap-2"
+              className="bg-sky-700 hover:bg-sky-800 gap-2 dark:bg-white/10 dark:border dark:border-border"
             >
               <Plus className="h-4 w-4" />
               {t('createGroup')}
@@ -1012,7 +1012,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             <Button
               onClick={handleExportSelected}
               disabled={selectedTeamIds.size === 0}
-              className="bg-sky-700 hover:bg-sky-800 gap-2"
+              className="bg-sky-700 hover:bg-sky-800 gap-2 dark:bg-white/10 dark:border dark:border-border"
             >
               <Download className="h-4 w-4" />
               {t('downloadCount', { count: selectedTeamIds.size })}
@@ -1056,7 +1056,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setPerfAssignOpen(false)}>{tc('cancel')}</Button>
-            <Button onClick={handlePerformanceAssign} disabled={saving} className="bg-sky-700 hover:bg-sky-800">
+            <Button onClick={handlePerformanceAssign} disabled={saving} className="bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border">
               {saving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : <BarChart3 className="h-4 w-4 me-2" />}
               {t('splitByPerformance')}
             </Button>
@@ -1069,7 +1069,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         <DialogContent className="sm:max-w-md" dir={direction}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-teal-600 dark:text-teal-300" />
+              <MessageSquare className="h-5 w-5 text-teal-600 dark:text-foreground" />
               {t('sendGroupNoteTitle')}
             </DialogTitle>
           </DialogHeader>
@@ -1094,7 +1094,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             <Button
               onClick={handleSendGroupMessage}
               disabled={msgSending || !msgText.trim()}
-              className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
+              className="bg-teal-600 hover:bg-teal-700 text-white gap-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {msgSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {tc('submit')}

@@ -321,8 +321,8 @@ function LectureTimer({ startedAt }: { startedAt: string }) {
   return (
     <span className="flex items-center gap-1 font-mono font-bold text-sky-800 dark:text-sky-400 tabular-nums" dir="ltr">
       <span className="relative flex h-2 w-2 me-1">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600" />
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
+        <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
       </span>
       {hours > 0 ? `${pad(hours)}:` : ''}{pad(minutes)}:{pad(seconds)}
     </span>
@@ -2032,7 +2032,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
           <p className="text-muted-foreground text-sm mt-1">{t('lectureCount', { count: lectures.length })}</p>
         </div>
         {role === 'teacher' && (
-          <button onClick={() => { setCreateOpen(true); setCreatedLectureId(null); fetchExistingSubjectFileNames(); }} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97]">
+          <button onClick={() => { setCreateOpen(true); setCreatedLectureId(null); fetchExistingSubjectFileNames(); }} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
             <Plus className="h-4 w-4" />
             {t('newLecture')}
           </button>
@@ -2063,12 +2063,12 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               <motion.div key={lecture.id} variants={itemVariants}>
                 <div
                   className={`group relative rounded-2xl border bg-card shadow-sm hover:shadow-md transition-all overflow-hidden ${
-                    isActive ? 'ring-2 ring-sky-600/30' : ''
+                    isActive ? 'ring-2 ring-sky-600/30 dark:ring-white/10' : ''
                   } cursor-pointer`}
                   onClick={() => handleLectureClick(lecture)}
                 >
                   {/* Active top bar */}
-                  {isActive && <div className="h-1.5 bg-sky-600" />}
+                  {isActive && <div className="h-1.5 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />}
 
                   <div className="p-5">
                     {/* ─── Teacher Card Layout ─── */}
@@ -2085,8 +2085,8 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               {isActive ? (
                                 <Badge className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 text-[10px] shrink-0">
                                   <span className="relative flex h-2 w-2 me-1">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600" />
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
                                   </span>
                                   {t('inProgress')}
                                 </Badge>
@@ -2105,7 +2105,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                             {isActive && (
                               <button
                                 onClick={(e) => handleOpenQrModal(lecture, e)}
-                                className="touch-target flex items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15"
+                                className="touch-target flex items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                 title={t('viewQrCode')}
                               >
                                 <QrCode className="h-4 w-4" />
@@ -2160,7 +2160,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                             <button
                               onClick={(e) => handleStartAttendance(lecture.id, e)}
                               disabled={!!startingAttendance}
-                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                             >
                               {startingAttendance === lecture.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
                               {t('startLecture')}
@@ -2197,8 +2197,8 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               {isActive ? (
                                 <Badge className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 text-[10px] shrink-0">
                                   <span className="relative flex h-2 w-2 me-1">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600" />
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
                                   </span>
                                   {t('inProgress')}
                                 </Badge>
@@ -2240,7 +2240,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleStartScan(lecture.attendance_session!.id); }}
                                 disabled={checkingIn}
-                                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                               >
                                 <Scan className="h-4 w-4" />
                                 {t('scanQrCode')}
@@ -2248,7 +2248,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleGpsCheckIn(lecture.attendance_session!.id); }}
                                 disabled={checkingIn || gpsCheckingIn === lecture.attendance_session!.id || lecture.attendance_session!.teacher_accuracy == null}
-                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15"
+                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                               >
                                 {(gpsCheckingIn === lecture.attendance_session!.id || checkingIn) ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -2321,7 +2321,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                                         </button>
                                         <button
                                           onClick={(e) => { e.stopPropagation(); downloadWithCustomName(fileRef.url, fileRef.name); }}
-                                          className="touch-target shrink-0 flex items-center justify-center rounded-md text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
+                                          className="touch-target shrink-0 flex items-center justify-center rounded-md text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                           title={tc('download')}
                                         >
                                           <Download className="h-3.5 w-3.5" />
@@ -2565,7 +2565,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                             <button
                               onClick={() => retryFileUpload(idx)}
                               disabled={creating}
-                              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                             >
                               <RefreshCw className="h-3 w-3" />
                               {tc('retry')}
@@ -2576,7 +2576,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                             <div className="space-y-1">
                               <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
                                 <div
-                                  className={`h-full rounded-full transition-all duration-300 ${pf.status === 'done' ? 'bg-sky-600' : 'bg-amber-500'}`}
+                                  className={`h-full rounded-full transition-all duration-300 ${pf.status === 'done' ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border'}`}
                                   style={{ width: `${pf.progress}%` }}
                                 />
                               </div>
@@ -2597,7 +2597,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                 </div>
               </div>
               <div className="flex items-center gap-3 border-t p-5 shrink-0 sticky bottom-0 z-10 bg-background">
-                <button type="button" onClick={handleCreateLecture} disabled={creating || !newTitle.trim()} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60">
+                <button type="button" onClick={handleCreateLecture} disabled={creating || !newTitle.trim()} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                   {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                   {t('createLecture')}
                 </button>
@@ -2676,7 +2676,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                 </div>
               </div>
               <div className="flex items-center gap-3 border-t p-5 shrink-0 sticky bottom-0 z-10 bg-background">
-                <button onClick={handleSaveEdit} disabled={savingEdit || !editTitle.trim()} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60">
+                <button onClick={handleSaveEdit} disabled={savingEdit || !editTitle.trim()} className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                   {savingEdit ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   {t('saveChanges')}
                 </button>
@@ -2715,7 +2715,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               {/* Title */}
               <h3 className="text-xl font-bold text-foreground mb-1">{qrLecture.title}</h3>
               <p className="text-sm text-muted-foreground mb-6">{t('qrForAttendance')}</p>
-              {!qrLecture.attendance_session?.teacher_accuracy && <p className="text-xs text-amber-700 dark:text-amber-300 mb-4">{t('attendanceStartedQrOnly')}</p>}
+              {!qrLecture.attendance_session?.teacher_accuracy && <p className="text-xs text-amber-700 dark:text-foreground mb-4">{t('attendanceStartedQrOnly')}</p>}
 
               {/* QR Code with auto-refresh */}
               <div className="flex justify-center mb-4">
@@ -2723,7 +2723,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                   <div className="relative rounded-2xl border-2 border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card p-4 shadow-lg">
                     <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="w-64 h-64 rounded-lg" />
                     {/* Refresh countdown ring */}
-                    <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg">
+                    <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                       <QrRefreshTimer key={qrRefreshVersion} />
                     </div>
                   </div>
@@ -2934,7 +2934,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                       <p className="text-sm text-muted-foreground mb-4">{t('fileCannotBePreviewed')}</p>
                       <button
                         onClick={() => downloadWithCustomName(studentPreviewFile.url, studentPreviewFile.name)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors"
+                        className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         <Download className="h-4 w-4" />
                         {t('downloadFile')}

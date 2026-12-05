@@ -72,22 +72,22 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
 function getNotifIcon(type: string, title?: string, t?: (key: string) => string) {
   // Detect link_request notifications by title (works even before DB migration)
   if (type === 'link_request' || (t && (title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))))) {
-    return <UserPlus className="h-4 w-4 text-amber-600 dark:text-amber-300" />;
+    return <UserPlus className="h-4 w-4 text-amber-600 dark:text-foreground" />;
   }
   switch (type) {
-    case 'assignment': return <ClipboardList className="h-4 w-4 text-amber-600 dark:text-amber-300" />;
-    case 'grade': return <Award className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
-    case 'enrollment': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
-    case 'file_request': return <FileText className="h-4 w-4 text-orange-600 dark:text-orange-300" />;
-    case 'file': return <FileText className="h-4 w-4 text-blue-600 dark:text-blue-300" />;
-    case 'attendance': return <UserCheck className="h-4 w-4 text-violet-600 dark:text-violet-300" />;
-    case 'lecture': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
-    case 'chat': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-sky-300" />;
-    case 'report': return <ShieldAlert className="h-4 w-4 text-orange-600 dark:text-orange-300" />;
-    case 'poll': return <Vote className="h-4 w-4 text-violet-600 dark:text-violet-300" />;
+    case 'assignment': return <ClipboardList className="h-4 w-4 text-amber-600 dark:text-foreground" />;
+    case 'grade': return <Award className="h-4 w-4 text-teal-600 dark:text-foreground" />;
+    case 'enrollment': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-foreground" />;
+    case 'file_request': return <FileText className="h-4 w-4 text-orange-600 dark:text-foreground" />;
+    case 'file': return <FileText className="h-4 w-4 text-blue-600 dark:text-foreground" />;
+    case 'attendance': return <UserCheck className="h-4 w-4 text-violet-600 dark:text-foreground" />;
+    case 'lecture': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-foreground" />;
+    case 'chat': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-foreground" />;
+    case 'report': return <ShieldAlert className="h-4 w-4 text-orange-600 dark:text-foreground" />;
+    case 'poll': return <Vote className="h-4 w-4 text-violet-600 dark:text-foreground" />;
     case 'quiz': return <ClipboardList className="h-4 w-4 text-rose-600 dark:text-rose-300" />;
-    case 'payout': return <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />;
-    case 'team_message': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-sky-300" />;
+    case 'payout': return <Wallet className="h-4 w-4 text-emerald-600 dark:text-foreground" />;
+    case 'team_message': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-foreground" />;
     default: return <Info className="h-4 w-4 text-sky-700 dark:text-sky-400" />;
   }
 }
@@ -460,7 +460,7 @@ export default function NotificationBell() {
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         {!notif.read && (
-                          <div className="h-2 w-2 rounded-full bg-teal-500" />
+                          <div className="h-2 w-2 rounded-full bg-teal-500 dark:bg-white/10 dark:border dark:border-border" />
                         )}
                         <button
                           onClick={(e) => {
@@ -527,7 +527,7 @@ export default function NotificationBell() {
                       <button
                         onClick={handleAcceptLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         {t('notifications.acceptBtn')}

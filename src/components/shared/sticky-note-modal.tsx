@@ -116,8 +116,8 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 bg-amber-200/60 dark:bg-amber-800/60 border-b border-amber-300/50 dark:border-amber-700/50">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-300/50 dark:bg-amber-700/50">
-                    <StickyNote className="h-4.5 w-4.5 text-amber-700 dark:text-amber-300" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-300/50 dark:bg-amber-700/50 dark:bg-white/10 dark:border dark:border-border">
+                    <StickyNote className="h-4.5 w-4.5 text-amber-700 dark:text-foreground" />
                   </div>
                   <h3 className="text-sm font-bold text-amber-900 dark:text-amber-100">
                     {t('todos.addStickyNote')}
@@ -126,7 +126,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                 <button
                   onClick={handleClose}
                   disabled={creating}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-amber-300/50 dark:hover:bg-amber-700/50 transition-colors text-amber-700 dark:text-amber-300"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-amber-300/50 dark:hover:bg-amber-700/50 transition-colors text-amber-700 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4" />
@@ -189,7 +189,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                   <button
                     onClick={handleCreate}
                     disabled={creating || !content.trim()}
-                    className="flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {creating ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -201,7 +201,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                   <button
                     onClick={handleClose}
                     disabled={creating}
-                    className="rounded-xl bg-white/60 dark:bg-amber-800/40 px-4 py-2.5 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-white/80 dark:hover:bg-amber-800/60 transition-colors border border-amber-200 dark:border-amber-700/50"
+                    className="rounded-xl bg-white/60 dark:bg-amber-800/40 px-4 py-2.5 text-sm font-medium text-amber-700 dark:text-foreground hover:bg-white/80 dark:hover:bg-amber-800/60 transition-colors border border-amber-200 dark:border-amber-700/50"
                   >
                     {t('common.cancel')}
                   </button>

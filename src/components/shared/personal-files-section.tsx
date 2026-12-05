@@ -2367,7 +2367,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={() => handleRenameFile(file.id)}
                   disabled={renaming}
-                  className="flex items-center gap-1.5 rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+                  className="flex items-center gap-1.5 rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {renaming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                   {t('common.confirm')}
@@ -2536,7 +2536,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         setCurrentFolderId(deepestFolder.id);
                         setCategoryFilter('all');
                       }}
-                      className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 flex items-center gap-0.5 hover:bg-amber-200 dark:hover:bg-amber-700/50 transition-colors cursor-pointer"
+                      className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 flex items-center gap-0.5 hover:bg-amber-200 dark:hover:bg-amber-700/50 transition-colors cursor-pointer dark:bg-white/10 dark:border dark:border-border"
                     >
                       <FolderIcon className="h-2.5 w-2.5" />
                       {deepestFolder.name}
@@ -2558,7 +2558,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               </span>
             )}
             {courseCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-orange-300 px-2 py-0.5 text-[10px] font-medium">
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
                 <FolderPlus className="h-3 w-3" />
                 {courseCount}
               </span>
@@ -2619,7 +2619,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           </button>
           <button
             onClick={openUploadModal}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:bg-sky-900 touch-manipulation"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:bg-sky-900 touch-manipulation dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Upload className="h-4 w-4" />
             {t('files.uploadFile')}
@@ -2752,7 +2752,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <span key={f.id} className="flex items-center gap-1.5 shrink-0">
                   <ChevronRight className={`h-3.5 w-3.5 text-muted-foreground/50 ${direction === 'rtl' ? 'rotate-180' : ''}`} />
                   {idx === path.length - 1 ? (
-                    <div className="flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 text-sm font-medium text-amber-800 dark:text-amber-300">
+                    <div className="flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 text-sm font-medium text-amber-800 dark:text-foreground">
                       <FolderIcon className="h-3.5 w-3.5" />
                       <span>{f.name}</span>
                       <span className="text-[10px] text-amber-600/70 dark:text-amber-400/70">({filteredFiles.length})</span>
@@ -2833,7 +2833,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   }
                 }}
                 className={`group relative flex flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 shadow-sm hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800/60 cursor-pointer transition-all ${
-                  selectionMode && isInFolderTab && selectedFolderIds.has(folder.id) ? 'border-sky-400 dark:border-sky-600 ring-1 ring-sky-400/30' : ''
+                  selectionMode && isInFolderTab && selectedFolderIds.has(folder.id) ? 'border-sky-400 dark:border-sky-600 ring-1 ring-sky-400/30 dark:ring-white/10' : ''
                 }`}
               >
                 {/* Checkbox for multi-select in folder tab — only visible in selection mode */}
@@ -3035,7 +3035,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <>
                   <DropdownMenu dir={direction}>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors">
+                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                         {t('files.bulkActions')}
                       </button>
                     </DropdownMenuTrigger>
@@ -3470,7 +3470,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     <button
                       type="button"
                       onClick={handleUploadAll}
-                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 active:bg-sky-900 transition-colors touch-manipulation min-h-[44px]"
+                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 active:bg-sky-900 transition-colors touch-manipulation min-h-[44px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       <Upload className="h-4 w-4" />
                       {pendingUploads.some((p) => p.progress === -1) ? t('files.retryAll') : t('files.uploadAll')}
@@ -3621,7 +3621,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {/* Download button */}
               <button
                 onClick={() => handleDownload(detailsFile)}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors"
+                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 <Download className="h-4 w-4" />
                 {t('files.downloadFile')}
@@ -3805,7 +3805,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={handleShareByEmail}
                   disabled={shareByEmailLoading || !shareByEmail.trim()}
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {shareByEmailLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3840,7 +3840,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <button
                     onClick={handleShareWithSelected}
                     disabled={sharingUsers}
-                    className="mt-3 flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                    className="mt-3 flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {sharingUsers ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -3999,7 +3999,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               <button
                 onClick={handleAssignToCourse}
                 disabled={assigning || assignSubjectIds.size === 0}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {assigning ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -4117,7 +4117,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <p className="text-sm text-muted-foreground">{t('files.toastCannotPreview')}</p>
                   <button
                     onClick={() => handleDownload(previewFile)}
-                    className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 transition-colors"
+                    className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     <Download className="h-4 w-4" />
                     {t('files.downloadFile')}
@@ -4274,7 +4274,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               <button
                 onClick={handleBulkShare}
                 disabled={bulkShareLoading || bulkShareSelectedUsers.length === 0}
-                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {bulkShareLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -4338,7 +4338,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={handleBulkShareByEmail}
                   disabled={bulkShareByEmailLoading || !bulkShareByEmail.trim()}
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {bulkShareByEmailLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -4472,7 +4472,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           onClick={() => setActiveTab('my-files')}
           className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
             activeTab === 'my-files'
-              ? 'bg-sky-700 text-white shadow-sm'
+              ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'
           }`}
         >
@@ -4482,7 +4482,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           onClick={() => setActiveTab('shared')}
           className={`rounded-full px-4 py-2 text-sm font-medium transition-all flex items-center gap-1.5 ${
             activeTab === 'shared'
-              ? 'bg-sky-700 text-white shadow-sm'
+              ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'
           }`}
         >
@@ -4554,7 +4554,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 handleCreateFolder();
               }}
               disabled={creatingFolder || !newFolderName.trim()}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-amber-600 hover:bg-amber-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {creatingFolder ? <Loader2 className="h-4 w-4 animate-spin" /> : t('files.createFolder')}
             </AlertDialogAction>
@@ -4823,7 +4823,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <button
               onClick={() => { if (newFolderName.trim()) handleCreateFolder(folderPickerCurrentParentId); }}
               disabled={creatingFolder || !newFolderName.trim()}
-              className="flex items-center gap-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white px-3 h-8 text-xs font-medium disabled:opacity-50 transition-colors shrink-0"
+              className="flex items-center gap-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white px-3 h-8 text-xs font-medium disabled:opacity-50 transition-colors shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {creatingFolder ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderPlus className="h-3.5 w-3.5" />}
               {t('files.createFolder')}

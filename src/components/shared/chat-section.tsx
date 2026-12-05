@@ -128,9 +128,9 @@ function TypingIndicator({ names, t }: { names: string[]; t: (key: string, param
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 border border-sky-100 dark:bg-sky-900/15 dark:border-sky-900/60">
       <div className="flex items-center gap-1">
-        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '0ms' }} />
-        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '150ms' }} />
-        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '300ms' }} />
+        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '0ms' }} />
+        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '150ms' }} />
+        <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '300ms' }} />
       </div>
       <span className="text-xs text-sky-800 dark:text-sky-400 font-medium">{label}...</span>
     </div>
@@ -1697,7 +1697,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleSaveEdit(msg.id)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
@@ -1716,7 +1716,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                   isDeleted
                     ? 'bg-muted/50 text-muted-foreground italic'
                     : isOwn
-                      ? 'bg-sky-700 text-white'
+                      ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-muted text-foreground'
                 }`}
               >
@@ -1865,7 +1865,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     : t('chat.disconnected')
                 }>
                   {status === 'connected' || status === 'realtime' ? (
-                    <Wifi className="h-3 w-3 text-sky-600 dark:text-sky-300" />
+                    <Wifi className="h-3 w-3 text-sky-600 dark:text-foreground" />
                   ) : status === 'connecting' ? (
                     <RefreshCw className="h-3 w-3 text-amber-500 animate-spin" />
                   ) : (
@@ -1890,7 +1890,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {/* New DM button */}
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   title={t('chat.newConversation')}
                 >
                   <Plus className="h-4 w-4" />
@@ -1930,7 +1930,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 <p className="text-xs text-muted-foreground mb-3">{convFetchError}</p>
                 <button
                   onClick={() => { setConvFetchError(null); fetchConversations(); }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <RefreshCw className="h-3 w-3" />
                   {t('common.retry')}
@@ -1938,7 +1938,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               </div>
             ) : setupInfo ? (
               <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3 dark:bg-amber-500/15 dark:border-amber-500/30">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3 dark:bg-amber-500/15 dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
                   <MessageCircle className="h-7 w-7 text-amber-500" />
                 </div>
                 <p className="text-sm font-semibold text-foreground mb-1">{t('chat.chatTablesNotExist')}</p>
@@ -1955,7 +1955,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     href={setupInfo.sqlEditorUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors mb-2"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors mb-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {t('chat.openSqlEditor')}
                   </a>
@@ -1976,7 +1976,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 <p className="text-xs text-muted-foreground mb-4">{t('chat.startNewConversationDesc')}</p>
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {t('chat.newConversation')}
@@ -2138,7 +2138,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                               : t('chat.noMessages')}
                           </p>
                           {unread > 0 && (
-                            <span className="shrink-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 text-white text-[10px] font-bold px-1.5">
+                            <span className="shrink-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-700 text-white text-[10px] font-bold px-1.5 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                               {unread > 99 ? '99+' : unread}
                             </span>
                           )}
@@ -2311,7 +2311,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {/* Connection status in header */}
                 <div className="flex items-center gap-1">
                   {status === 'connected' || status === 'realtime' ? (
-                    <Wifi className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" />
+                    <Wifi className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />
                   ) : status === 'connecting' ? (
                     <RefreshCw className="h-3.5 w-3.5 text-amber-500 animate-spin" />
                   ) : (
@@ -2428,7 +2428,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                   <button
                     onClick={handleSend}
                     disabled={!newMessage.trim() || sending}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:hover:bg-sky-700 transition-colors"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:hover:bg-sky-700 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {sending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -2452,7 +2452,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 </p>
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Plus className="h-4 w-4" />
                   {t('chat.newConversation')}
@@ -2541,7 +2541,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                         <div className="shrink-0 relative">
                           <UserAvatar name={user.name} avatarUrl={user.avatar_url} size="md" />
                           <div className={`absolute -bottom-0.5 -start-0.5 h-3 w-3 rounded-full border-2 border-card ${
-                            getUserStatus(user.id) === 'online' ? 'bg-sky-600' : 'bg-gray-300 dark:bg-gray-600'
+                            getUserStatus(user.id) === 'online' ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-gray-300 dark:bg-gray-600'
                           }`} />
                         </div>
                         <div className="flex-1 min-w-0">

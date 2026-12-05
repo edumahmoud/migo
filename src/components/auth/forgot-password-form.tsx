@@ -235,7 +235,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden"
+                className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
@@ -258,8 +258,8 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center space-y-3 sm:space-y-4"
               >
-                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto dark:bg-sky-500/15">
-                  <CheckCircle2 className="h-8 w-8 text-sky-600 dark:text-sky-300" />
+                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                  <CheckCircle2 className="h-8 w-8 text-sky-600 dark:text-foreground" />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
                   {t('auth.resetLinkSentToEmail')} <span className="font-semibold">{email}</span>
@@ -271,7 +271,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 {/* Resend button with cooldown */}
                 {cooldownRemaining > 0 ? (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-amber-300 dark:bg-amber-500/15">
+                    <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                       <Clock className="h-3.5 w-3.5" />
                       <span>{t('auth.canResendAfter', { time: formatCooldown(cooldownRemaining) })}</span>
                     </div>
@@ -339,7 +339,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
 
                 {/* Cooldown notice on the form */}
                 {cooldownRemaining > 0 && (
-                  <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-amber-300 dark:bg-amber-500/15">
+                  <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                     <Clock className="h-3.5 w-3.5" />
                     <span>{t('auth.pleaseWaitNewLink', { time: formatCooldown(cooldownRemaining) })}</span>
                   </div>
@@ -353,7 +353,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   <Button
                     type="submit"
                     disabled={!canResend}
-                    className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 disabled:opacity-50 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20"
+                    className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 shadow-lg shadow-sky-500/25 transition-all duration-300 disabled:opacity-50 dark:from-sky-600 dark:to-teal-500 dark:hover:from-sky-700 dark:hover:to-teal-600 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                   >
                     {isLoading ? (
                       <>
@@ -380,7 +380,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   <button
                     type="button"
                     onClick={onBackToLogin}
-                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 font-medium transition-colors inline-flex items-center gap-1"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 font-medium transition-colors inline-flex items-center gap-1"
                   >
                     <ArrowRight className="h-4 w-4" />
                     {t('common.returnToLogin')}

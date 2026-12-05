@@ -144,7 +144,7 @@ export default function CheatAlertsSection() {
     <div className="space-y-4" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <ShieldAlert className="mt-1 h-6 w-6 text-amber-600 dark:text-amber-300" />
+          <ShieldAlert className="mt-1 h-6 w-6 text-amber-600 dark:text-foreground" />
           <div><h2 className="text-xl font-bold">{T.title}</h2><p className="text-sm text-muted-foreground">{T.desc}</p></div>
         </div>
         <div className="flex gap-2">

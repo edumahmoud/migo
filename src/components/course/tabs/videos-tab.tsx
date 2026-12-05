@@ -960,7 +960,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
         {role === 'teacher' && (
           <Button
             onClick={() => setUploadModalOpen(true)}
-            className="flex items-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+            className="flex items-center gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Upload className="h-4 w-4" />
             {t('course.uploadVideo')}
@@ -994,7 +994,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               >
                 <CardContent className="p-0">
                   {/* Thumbnail area */}
-                  <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 dark:from-sky-900/40 dark:to-sky-800/40 overflow-hidden">
+                  <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                     {video.thumbnail_url ? (
                       <img loading="lazy" decoding="async"
                         src={fileServeUrl(video.thumbnail_url)}
@@ -1114,7 +1114,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               }}
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 playbackSpeed === speed
-                  ? 'bg-sky-700 text-white dark:bg-sky-600'
+                  ? 'bg-sky-700 text-white dark:bg-sky-600 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
               }`}
             >
@@ -1231,7 +1231,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 onClick={handleSubmitComment}
                 disabled={!newComment.trim() || submittingComment}
                 size="icon"
-                className="mt-1 shrink-0 bg-sky-700 hover:bg-sky-800 text-white"
+                className="mt-1 shrink-0 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {submittingComment ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1300,7 +1300,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                                 <button
                                   onClick={handleSaveEditComment}
                                   disabled={savingComment || !editingCommentContent.trim()}
-                                  className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-60 transition-colors dark:text-emerald-300"
+                                  className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-60 transition-colors dark:text-foreground"
                                   title={t('common.save')}
                                 >
                                   {savingComment ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
@@ -1496,7 +1496,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                         const files = e.target.files;
                         if (files) setVideoFiles(Array.from(files));
                       }}
-                      className="w-full rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-3 text-sm text-foreground file:me-3 file:rounded-md file:border-0 file:bg-sky-700 file:text-white file:px-3 file:py-1.5 file:text-xs file:font-medium hover:file:bg-sky-800 file:cursor-pointer file:transition-colors"
+                      className="w-full rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-3 text-sm text-foreground file:me-3 file:rounded-md file:border-0 file:bg-sky-700 file:text-white file:px-3 file:py-1.5 file:text-xs file:font-medium hover:file:bg-sky-800 file:cursor-pointer file:transition-colors dark:bg-white/10 dark:border dark:border-border"
                     />
                   </div>
                   {videoFiles.length > 0 && (
@@ -1538,7 +1538,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                         const file = e.target.files?.[0];
                         setThumbnailFile(file || null);
                       }}
-                      className="w-full rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-3 text-sm text-foreground file:me-3 file:rounded-md file:border-0 file:bg-sky-700 file:text-white file:px-3 file:py-1.5 file:text-xs file:font-medium hover:file:bg-sky-800 file:cursor-pointer file:transition-colors"
+                      className="w-full rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-3 text-sm text-foreground file:me-3 file:rounded-md file:border-0 file:bg-sky-700 file:text-white file:px-3 file:py-1.5 file:text-xs file:font-medium hover:file:bg-sky-800 file:cursor-pointer file:transition-colors dark:bg-white/10 dark:border dark:border-border"
                     />
                   </div>
                   {thumbnailFile && (
@@ -1573,7 +1573,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 <Button
                   onClick={handleUpload}
                   disabled={!videoFiles.length || !title.trim()}
-                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Upload className="h-4 w-4" />
                   {t('course.uploadCount', { count: videoFiles.length })}
@@ -1678,7 +1678,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 <Button
                   onClick={handleSaveEdit}
                   disabled={!editTitle.trim() || saving}
-                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {saving ? (
                     <>

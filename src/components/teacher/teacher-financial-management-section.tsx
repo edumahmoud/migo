@@ -67,7 +67,7 @@ export default function TeacherFinancialManagementSection({ profile }: Props) {
               key={tab.id}
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
-              className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-teal-600 text-white' : ''}`}
+              className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : ''}`}
               onClick={() => {
                 setActiveTab(tab.id);
                 window.location.hash = `teacher-financial-${tab.id}`;

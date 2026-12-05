@@ -486,7 +486,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                 <p className="text-[10px] text-amber-700 dark:text-amber-500 mt-0.5">
                   {t('admin.databaseHealth')}
                 </p>
-                <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-amber-300 select-all dark:bg-amber-500/15">
+                <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-foreground select-all dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                   ALTER TABLE institution_settings ADD COLUMN IF NOT EXISTS tagline TEXT;
                 </code>
               </div>
@@ -525,7 +525,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                     className="h-28 w-28 rounded-2xl object-cover border-2 border-sky-200 dark:border-sky-900/60 shadow-sm"
                   />
                 ) : (
-                  <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 dark:from-sky-900/20 dark:to-teal-900/20 border-2 border-dashed border-sky-300 dark:border-sky-900/60 flex flex-col items-center justify-center gap-2">
+                  <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 border-2 border-dashed border-sky-300 dark:border-sky-900/60 flex flex-col items-center justify-center gap-2 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                     <Building2 className="h-10 w-10 text-sky-400" />
                     <span className="text-[10px] text-sky-600 dark:text-sky-400">{t('common.noData')}</span>
                   </div>
@@ -935,7 +935,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             <Button
               onClick={handleSave}
               disabled={saving || !hasChanges}
-              className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px]"
+              className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {saving ? (
                 <span className="flex items-center gap-1.5">

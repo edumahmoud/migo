@@ -116,26 +116,26 @@ export default function SupabaseConfigError() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-end dark:border-amber-500/30 dark:bg-amber-500/15"
+              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-end dark:border-amber-500/30 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
               <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 dark:text-amber-300" />
-                <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 dark:text-foreground" />
+                <p className="text-sm font-bold text-amber-800 dark:text-foreground">
                   {t('missingEnvVars')}
                 </p>
               </div>
               <ul className="space-y-1.5 ms-6">
                 {missingVars.map((varName) => (
-                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-300 dark:bg-amber-500/15">
+                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700 dark:text-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
+                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                       {varName}
                     </code>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-amber-600 mt-3 leading-relaxed dark:text-amber-300">
-                {t('addVarsInFile')} <code className="font-mono bg-amber-100/80 px-1 py-0.5 rounded dark:bg-amber-500/15">.env.local</code>  {t('restartApp')}
+              <p className="text-xs text-amber-600 mt-3 leading-relaxed dark:text-foreground">
+                {t('addVarsInFile')} <code className="font-mono bg-amber-100/80 px-1 py-0.5 rounded dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">.env.local</code>  {t('restartApp')}
               </p>
             </motion.div>
           )}
@@ -146,9 +146,9 @@ export default function SupabaseConfigError() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end dark:border-sky-500/30 dark:bg-sky-500/15"
+              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
-              <p className="text-sm text-sky-900 leading-relaxed dark:text-sky-300">
+              <p className="text-sm text-sky-900 leading-relaxed dark:text-foreground">
                 {t('envVarsSetConnectionIssue')}
               </p>
             </motion.div>

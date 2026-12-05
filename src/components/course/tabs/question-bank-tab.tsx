@@ -450,7 +450,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
           <Database className="h-16 w-16 text-muted-foreground/40" />
         </motion.div>
-        <h3 className="mt-4 text-lg font-semibold text-sky-800 dark:text-sky-300">
+        <h3 className="mt-4 text-lg font-semibold text-sky-800 dark:text-foreground">
           {t('noBanksForSubject')}
         </h3>
         <p className="mt-2 text-sm text-muted-foreground max-w-md text-center">
@@ -497,7 +497,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
             <BackIcon className="h-4 w-4" />
           </Button>
           <div className="flex-1">
-            <h3 className="text-base font-semibold text-sky-800 dark:text-sky-300">
+            <h3 className="text-base font-semibold text-sky-800 dark:text-foreground">
               {selectedBank?.name}
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -558,11 +558,11 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                     >
                       <span className={`flex-shrink-0 h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200
                         ${showFeedback && showCorrectHighlight
-                          ? 'bg-emerald-500 text-white'
+                          ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                           : showFeedback && isSelected && !isCorrectOption
                             ? 'bg-rose-500 text-white'
                             : isSelected
-                              ? 'bg-sky-700 text-white'
+                              ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -613,11 +613,11 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                     >
                       <span className={`flex-shrink-0 h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200
                         ${showFeedback && showCorrectHighlight
-                          ? 'bg-emerald-500 text-white'
+                          ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                           : showFeedback && isSelected && !isCorrectOption
                             ? 'bg-rose-500 text-white'
                             : isSelected
-                              ? 'bg-sky-700 text-white'
+                              ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -724,7 +724,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <Button
                   onClick={handlePracticeAnswer}
                   disabled={!selectedOption}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Play className="h-4 w-4 mr-2" />
                   {t('startPractice')}
@@ -732,7 +732,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
               ) : (
                 <Button
                   onClick={handleNextQuestion}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {currentQuestionIndex < questions.length - 1 ? (
                     <>
@@ -774,7 +774,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         </motion.div>
 
         <div className="text-center">
-          <h2 className="text-xl font-bold text-sky-800 dark:text-sky-300">
+          <h2 className="text-xl font-bold text-sky-800 dark:text-foreground">
             {t('practiceCompleted')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -789,13 +789,13 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           <CardContent className="p-6">
             <div className="flex flex-col gap-4">
               <div className="text-center">
-                <p className="text-3xl font-bold text-sky-800 dark:text-sky-300">{practicePercentage}%</p>
+                <p className="text-3xl font-bold text-sky-800 dark:text-foreground">{practicePercentage}%</p>
                 <p className="text-xs text-muted-foreground">{t('practiceScore')}</p>
               </div>
               <Progress value={practicePercentage} className="h-3" />
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-foreground" />
                   <span className="text-sm font-bold">{t('practiceCorrect')}: {practiceCorrectCount}</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -819,7 +819,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           </Button>
           <Button
             onClick={() => startPractice(selectedBankId!)}
-            className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200"
+            className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Play className="h-4 w-4 mr-2" />
             {t('practiceRetry')}
@@ -859,7 +859,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           <Button variant="ghost" size="sm" onClick={() => setPhase('practice-result')}>
             <BackIcon className="h-4 w-4" />
           </Button>
-          <h3 className="text-base font-semibold text-sky-800 dark:text-sky-300">
+          <h3 className="text-base font-semibold text-sky-800 dark:text-foreground">
             {t('practiceReview')} — {selectedBank?.name}
           </h3>
         </div>
@@ -933,7 +933,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         </AnimatePresence>
 
         <div className="flex gap-3 mt-4">
-          <Button onClick={() => startPractice(selectedBankId!)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200">
+          <Button onClick={() => startPractice(selectedBankId!)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
             <Play className="h-4 w-4 mr-2" />
             {t('practiceRetry')}
           </Button>
@@ -971,7 +971,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
             <BackIcon className="h-4 w-4" />
           </Button>
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-sky-800 dark:text-sky-300">{selectedBank.name}</h3>
+            <h3 className="text-lg font-bold text-sky-800 dark:text-foreground">{selectedBank.name}</h3>
             {selectedBank.description && (
               <p className="text-sm text-muted-foreground mt-1">{selectedBank.description}</p>
             )}
@@ -1042,10 +1042,10 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
               </div>
               <div className="h-3 rounded-full overflow-hidden bg-muted flex">
                 {breakdown.easy > 0 && (
-                  <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${(breakdown.easy / breakdown.total) * 100}%` }} />
+                  <div className="bg-emerald-500 h-full transition-all duration-500 dark:bg-white/10 dark:border dark:border-border" style={{ width: `${(breakdown.easy / breakdown.total) * 100}%` }} />
                 )}
                 {breakdown.medium > 0 && (
-                  <div className="bg-amber-500 h-full transition-all duration-500" style={{ width: `${(breakdown.medium / breakdown.total) * 100}%` }} />
+                  <div className="bg-amber-500 h-full transition-all duration-500 dark:bg-white/10 dark:border dark:border-border" style={{ width: `${(breakdown.medium / breakdown.total) * 100}%` }} />
                 )}
                 {breakdown.hard > 0 && (
                   <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${(breakdown.hard / breakdown.total) * 100}%` }} />
@@ -1069,7 +1069,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
               >
                 <div className="flex items-center gap-2">
                   <GraduationCap className="h-5 w-5 text-sky-700 dark:text-sky-400" />
-                  <span className="text-sm font-bold text-sky-800 dark:text-sky-300">
+                  <span className="text-sm font-bold text-sky-800 dark:text-foreground">
                     📊 {t('relatedQuizzes')}
                   </span>
                   <Badge variant="outline" className="bg-sky-100 dark:bg-sky-900/15 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 text-[11px]">
@@ -1149,7 +1149,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                                       <div className="mt-3 pt-3 border-t border-border">
                                         <div className="flex items-center gap-2 mb-2">
                                           <BarChart3 className="h-4 w-4 text-sky-700 dark:text-sky-400" />
-                                          <span className="text-xs font-bold text-sky-800 dark:text-sky-300">
+                                          <span className="text-xs font-bold text-sky-800 dark:text-foreground">
                                             {t('questionDifficultyAnalysis')}
                                           </span>
                                         </div>
@@ -1189,7 +1189,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Zap className="h-5 w-5 text-sky-700 dark:text-sky-400" />
-                <h4 className="text-sm font-bold text-sky-800 dark:text-sky-300">{t('quickCreateQuiz')}</h4>
+                <h4 className="text-sm font-bold text-sky-800 dark:text-foreground">{t('quickCreateQuiz')}</h4>
               </div>
               <p className="text-xs text-muted-foreground mb-4">{t('selectQuestionCount')}</p>
 
@@ -1222,7 +1222,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="text-sm font-bold text-sky-800 dark:text-sky-300 w-6 text-center">{currentCount}</span>
+                        <span className="text-sm font-bold text-sky-800 dark:text-foreground w-6 text-center">{currentCount}</span>
                         <Button
                           variant="outline"
                           size="sm"
@@ -1248,7 +1248,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <Button
                   onClick={handleQuickCreateQuiz}
                   disabled={Object.values(quizTypeCounts).reduce((a, b) => a + b, 0) === 0}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Zap className="h-4 w-4 mr-2" />
                   {t('createQuizBtn')}
@@ -1266,10 +1266,10 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <Play className="h-5 w-5 text-sky-700 dark:text-sky-400" />
               </div>
               <div className="flex-1">
-                <h4 className="text-sm font-bold text-sky-800 dark:text-sky-300">{t('practiceMode')}</h4>
+                <h4 className="text-sm font-bold text-sky-800 dark:text-foreground">{t('practiceMode')}</h4>
                 <p className="text-xs text-muted-foreground">{t('practiceDesc')}</p>
               </div>
-              <Button onClick={() => startPractice(selectedBank.id)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200">
+              <Button onClick={() => startPractice(selectedBank.id)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                 <Play className="h-4 w-4 mr-2" />
                 {t('startPractice')}
               </Button>
@@ -1316,7 +1316,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                               ${question.correct_answer === opt ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-muted-foreground'}
                             `}>
                               <span className={`flex-shrink-0 h-5 w-5 rounded-full flex items-center justify-center text-[10px]
-                                ${question.correct_answer === opt ? 'bg-emerald-500 text-white' : 'bg-muted text-muted-foreground'}
+                                ${question.correct_answer === opt ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'bg-muted text-muted-foreground'}
                               `}>
                                 {question.correct_answer === opt ? '✓' : getOptionLabel(oi)}
                               </span>
@@ -1383,7 +1383,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
       {/* Header */}
       <div className="flex items-center gap-2 mb-2">
         <Database className="h-5 w-5 text-sky-700 dark:text-sky-400" />
-        <h3 className="text-lg font-bold text-sky-800 dark:text-sky-300">
+        <h3 className="text-lg font-bold text-sky-800 dark:text-foreground">
           {t('questionBank.title')}
         </h3>
         <Badge variant="outline" className="bg-sky-100 dark:bg-sky-900/15 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60">
@@ -1411,7 +1411,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         <div className="h-9 w-9 rounded-lg bg-sky-100 dark:bg-sky-900/15 flex items-center justify-center flex-shrink-0">
                           <BookOpen className="h-5 w-5 text-sky-700 dark:text-sky-400" />
                         </div>
-                        <h4 className="text-sm font-bold text-sky-800 dark:text-sky-300 truncate">{bank.name}</h4>
+                        <h4 className="text-sm font-bold text-sky-800 dark:text-foreground truncate">{bank.name}</h4>
                       </div>
                       <Badge variant="outline" className="bg-sky-100 dark:bg-sky-900/15 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 flex-shrink-0">
                         <ListChecks className="h-3 w-3 mr-1" />

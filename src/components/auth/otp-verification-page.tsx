@@ -270,7 +270,7 @@ export default function OtpVerificationPage() {
   if (initiating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
-        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-300">
+        <div className="flex items-center gap-2 text-sky-700 dark:text-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>{t('otp.preparingSession')}</span>
         </div>
@@ -292,7 +292,7 @@ export default function OtpVerificationPage() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg"
+              className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               <Send className="h-7 w-7 text-white" />
             </motion.div>
@@ -313,7 +313,7 @@ export default function OtpVerificationPage() {
                 <button
                   type="button"
                   onClick={() => { setEditingPhone(true); setNewPhone(phone || ''); }}
-                  className="text-xs text-sky-600 hover:underline inline-flex items-center gap-1 dark:text-sky-300"
+                  className="text-xs text-sky-600 hover:underline inline-flex items-center gap-1 dark:text-foreground"
                   title={t('otp.editNumber')}
                 >
                   <Pencil className="h-3 w-3" />
@@ -372,7 +372,7 @@ export default function OtpVerificationPage() {
             {/* STEP 1: Open Telegram */}
             {status === 'pending_start' && deepLink && !editingPhone && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 p-3 text-sm text-sky-700 dark:text-sky-300 space-y-1">
+                <div className="rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 p-3 text-sm text-sky-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.step1OpenTelegram')}</div>
                   <div className="text-xs opacity-80">
                     {t('otp.step1Desc')}
@@ -381,7 +381,7 @@ export default function OtpVerificationPage() {
                 <a href={deepLink} target="_blank" rel="noopener noreferrer">
                   <Button
                     type="button"
-                    className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
+                    className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                   >
                     <Send className="h-5 w-5 me-2" /> {t('otp.openTelegram')}
                   </Button>
@@ -396,7 +396,7 @@ export default function OtpVerificationPage() {
             {/* STEP 2: Enter OTP */}
             {status === 'otp_sent' && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 p-3 text-sm text-teal-700 dark:text-teal-300 space-y-1">
+                <div className="rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.codeSentTitle')}</div>
                   <div className="text-xs opacity-80">{t('otp.enterCodeFromBot')}</div>
                 </div>
@@ -421,7 +421,7 @@ export default function OtpVerificationPage() {
                 <Button
                   onClick={handleVerify}
                   disabled={verifying || otpCode.length !== 6}
-                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700"
+                  className="w-full h-11 text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 hover:from-sky-800 hover:to-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 >
                   {verifying ? (
                     <><Loader2 className="h-5 w-5 animate-spin me-2" />{t('otp.verifying')}</>
@@ -460,7 +460,7 @@ export default function OtpVerificationPage() {
               <button
                 onClick={handleResend}
                 disabled={cooldown > 0 || initiating}
-                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1 dark:text-sky-300 dark:hover:text-sky-300"
+                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1 dark:text-foreground dark:hover:text-sky-300"
               >
                 {cooldown > 0 ? (
                   <><RefreshCw className="h-3 w-3" />{t('otp.resendCooldown', { seconds: cooldown })}</>

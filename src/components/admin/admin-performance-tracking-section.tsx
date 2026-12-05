@@ -592,7 +592,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-900/15">
-                      <Users className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+                      <Users className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-xl font-bold text-sky-800 dark:text-sky-400">{overviewStats.totalStudents}</p>
@@ -605,7 +605,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 dark:bg-teal-900/20">
-                      <GraduationCap className="h-4 w-4 text-teal-600 dark:text-teal-300" />
+                      <GraduationCap className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-xl font-bold text-teal-700 dark:text-teal-500">{overviewStats.totalTeachers}</p>
@@ -618,7 +618,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-900/20">
-                      <BookOpen className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                      <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-xl font-bold text-violet-700 dark:text-violet-500">{overviewStats.totalCourses}</p>
@@ -631,7 +631,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-900/20">
-                      <TrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                      <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-xl font-bold text-amber-700 dark:text-amber-500">{Math.round(overviewStats.avgPerformance)}%</p>
@@ -657,7 +657,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-                      <Award className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                      <Award className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-xl font-bold text-emerald-700 dark:text-emerald-500">{overviewStats.advancedCount}</p>
@@ -676,7 +676,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-sky-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+                    <TrendingUp className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     {t('admin.adminTrackingPerformanceTrend')}
                   </CardTitle>
                 </CardHeader>
@@ -707,7 +707,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-sky-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <Target className="h-4 w-4 text-teal-600 dark:text-teal-300" />
+                    <Target className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     {t('admin.adminTrackingLevelDistribution')}
                   </CardTitle>
                 </CardHeader>
@@ -737,7 +737,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             <Card className="border-sky-100/50 shadow-sm">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                  <Activity className="h-4 w-4 text-violet-600 dark:text-foreground" />
                   {t('admin.adminTrackingPerformanceDistribution')}
                 </CardTitle>
               </CardHeader>
@@ -815,25 +815,25 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             <Card className="border-sky-100/50 shadow-sm">
               <CardContent className="p-4">
                 <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+                  <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-foreground" />
                   {t('admin.adminTrackingSystemHealth')}
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-1">{locale === 'ar' ? 'متوسط الحضور' : 'Avg Attendance'}</p>
-                    <p className="text-lg font-bold text-teal-600 dark:text-teal-300">{Math.round(cohortAnalytics.avgAttendance)}%</p>
+                    <p className="text-lg font-bold text-teal-600 dark:text-foreground">{Math.round(cohortAnalytics.avgAttendance)}%</p>
                   </div>
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-1">{locale === 'ar' ? 'متوسط الانضباط' : 'Avg Discipline'}</p>
-                    <p className="text-lg font-bold text-violet-600 dark:text-violet-300">{Math.round(cohortAnalytics.avgDiscipline)}%</p>
+                    <p className="text-lg font-bold text-violet-600 dark:text-foreground">{Math.round(cohortAnalytics.avgDiscipline)}%</p>
                   </div>
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-1">{locale === 'ar' ? 'متوسط الكفاءة' : 'Avg Efficiency'}</p>
-                    <p className="text-lg font-bold text-sky-600 dark:text-sky-300">{Math.round(cohortAnalytics.avgEfficiency)}%</p>
+                    <p className="text-lg font-bold text-sky-600 dark:text-foreground">{Math.round(cohortAnalytics.avgEfficiency)}%</p>
                   </div>
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-1">{locale === 'ar' ? 'نسبة التميز' : 'Excellence Rate'}</p>
-                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-300">{overviewStats.totalStudents > 0 ? Math.round((overviewStats.advancedCount / overviewStats.totalStudents) * 100) : 0}%</p>
+                    <p className="text-lg font-bold text-emerald-600 dark:text-foreground">{overviewStats.totalStudents > 0 ? Math.round((overviewStats.advancedCount / overviewStats.totalStudents) * 100) : 0}%</p>
                   </div>
                 </div>
               </CardContent>
@@ -852,7 +852,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             <Card className="border-violet-100/50 shadow-sm">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                  <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                   {t('admin.adminTrackingCourseComparison')}
                 </CardTitle>
               </CardHeader>
@@ -880,11 +880,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
           <motion.div variants={itemVariants}>
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <Target className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                <Target className="h-4 w-4 text-violet-600 dark:text-foreground" />
                 {t('admin.adminTrackingDifficultyIndex')}
               </h3>
               {courseDrillDown && (
-                <button onClick={() => setCourseDrillDown(null)} className="flex items-center gap-1 text-xs text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-300">
+                <button onClick={() => setCourseDrillDown(null)} className="flex items-center gap-1 text-xs text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-300">
                   <ChevronLeft className="h-3 w-3" />
                   {t('admin.adminTrackingBackToCourses')}
                 </button>
@@ -1122,7 +1122,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-teal-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-teal-600 dark:text-teal-300" />
+                    <Clock className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     {t('admin.adminTrackingAttendanceDistribution')}
                   </CardTitle>
                 </CardHeader>
@@ -1149,7 +1149,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-teal-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-teal-600 dark:text-teal-300" />
+                    <TrendingUp className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     {t('admin.adminTrackingAttendanceTrend')}
                   </CardTitle>
                 </CardHeader>
@@ -1180,7 +1180,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             <Card className="border-teal-100/50 shadow-sm">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                  <Zap className="h-4 w-4 text-amber-600 dark:text-foreground" />
                   {t('admin.adminTrackingEngagementScores')}
                 </CardTitle>
               </CardHeader>
@@ -1250,19 +1250,19 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-sky-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+                    <TrendingUp className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     {t('admin.adminTrackingTrendSummary')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="text-center p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/10">
-                      <ArrowUpRight className="h-5 w-5 text-emerald-600 mx-auto mb-1 dark:text-emerald-300" />
+                      <ArrowUpRight className="h-5 w-5 text-emerald-600 mx-auto mb-1 dark:text-foreground" />
                       <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-500">{trendSummary.improved}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingImproved')}</p>
                     </div>
                     <div className="text-center p-3 rounded-xl bg-sky-50 dark:bg-sky-900/10">
-                      <ArrowRight className="h-5 w-5 text-sky-600 mx-auto mb-1 dark:text-sky-300" />
+                      <ArrowRight className="h-5 w-5 text-sky-600 mx-auto mb-1 dark:text-foreground" />
                       <p className="text-2xl font-bold text-sky-700 dark:text-sky-500">{trendSummary.stable}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingStable')}</p>
                     </div>
@@ -1342,7 +1342,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                     {improvementStreakStudents.slice(0, 5).map(d => (
                       <div key={d.studentId} className="flex items-center gap-2 text-[10px]">
                         <span className="truncate flex-1">{d.studentName}</span>
-                        <span className="text-emerald-600 font-bold dark:text-emerald-300">+{d.change}%</span>
+                        <span className="text-emerald-600 font-bold dark:text-foreground">+{d.change}%</span>
                       </div>
                     ))}
                   </div>
@@ -1366,9 +1366,9 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                       .slice(0, 5)
                       .map(d => (
                         <div key={d.studentId} className="flex items-center gap-2 p-1 rounded bg-emerald-50/50 dark:bg-emerald-900/10">
-                          <ArrowUpRight className="h-3 w-3 text-emerald-600 shrink-0 dark:text-emerald-300" />
+                          <ArrowUpRight className="h-3 w-3 text-emerald-600 shrink-0 dark:text-foreground" />
                           <span className="text-[10px] truncate flex-1">{d.studentName}</span>
-                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300">+{d.change}%</span>
+                          <span className="text-[10px] font-bold text-emerald-600 dark:text-foreground">+{d.change}%</span>
                         </div>
                       ))}
                     {trendAnalysisData.filter(d => d.direction === 'improved').length === 0 && (
@@ -1387,7 +1387,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
         <Card className="border-sky-100/50 shadow-sm">
           <CardContent className="p-4">
             <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-              <Info className="h-4 w-4 text-sky-600 dark:text-sky-300" />
+              <Info className="h-4 w-4 text-sky-600 dark:text-foreground" />
               {locale === 'ar' ? 'دليل الحالات' : 'Status Guide'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1427,8 +1427,8 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <p className="text-xs font-semibold text-muted-foreground mb-1.5">{locale === 'ar' ? 'مؤشرات النمو' : 'Growth Indicators'}</p>
                 <div className="space-y-1">
                   {[
-                    { icon: <ArrowUpRight className="h-2 w-2 text-emerald-600 shrink-0 dark:text-emerald-300" />, label: locale === 'ar' ? 'تحسن' : 'Improving' },
-                    { icon: <ArrowRight className="h-2 w-2 text-sky-600 shrink-0 dark:text-sky-300" />, label: locale === 'ar' ? 'ثابت' : 'Stable' },
+                    { icon: <ArrowUpRight className="h-2 w-2 text-emerald-600 shrink-0 dark:text-foreground" />, label: locale === 'ar' ? 'تحسن' : 'Improving' },
+                    { icon: <ArrowRight className="h-2 w-2 text-sky-600 shrink-0 dark:text-foreground" />, label: locale === 'ar' ? 'ثابت' : 'Stable' },
                     { icon: <ArrowDownRight className="h-2 w-2 text-rose-600 shrink-0 dark:text-rose-300" />, label: locale === 'ar' ? 'تراجع' : 'Declining' },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2">

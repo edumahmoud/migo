@@ -100,7 +100,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={handleInstall}
-            className="flex min-h-11 items-center gap-2 bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            className="flex min-h-11 items-center gap-2 bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t('install.button')}
@@ -108,7 +108,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="flex h-11 w-11 items-center justify-center text-slate-500 transition-colors hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-sky-700 dark:text-muted-foreground dark:hover:bg-sky-500/15"
+            className="flex h-11 w-11 items-center justify-center text-slate-500 transition-colors hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-sky-700 dark:text-muted-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" aria-hidden="true" />

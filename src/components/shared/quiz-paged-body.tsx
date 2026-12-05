@@ -98,7 +98,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
           aria-expanded={navOpen}
         >
           <span className="text-sm font-bold text-foreground">{t('quiz.navigatorTitle')}</span>
-          <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-foreground">
             {t('quiz.navigatorCounts', { answered: answeredCount, total: order.length })}
           </span>
         </button>
@@ -117,9 +117,9 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
                   aria-current={current ? 'true' : undefined}
                   className={`aspect-square min-h-9 rounded-xl text-sm font-bold tabular-nums transition-colors border-2 ${
                     done
-                      ? 'bg-emerald-600 border-emerald-600 text-white'
+                      ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-white dark:bg-transparent border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-                  } ${current ? 'ring-2 ring-inset ring-sky-600 border-sky-600' : ''}`}
+                  } ${current ? 'ring-2 ring-inset ring-sky-600 border-sky-600 dark:ring-white/10' : ''}`}
                 >
                   {n + 1}
                 </button>
@@ -127,7 +127,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
             })}
           </div>
           <div className="mt-4 grid gap-2 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md bg-emerald-600" />{t('quiz.navigatorAnswered')}</span>
+            <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md bg-emerald-600 dark:bg-white/10 dark:border dark:border-border" />{t('quiz.navigatorAnswered')}</span>
             <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md border-2 border-slate-300 bg-white dark:bg-transparent" />{t('quiz.navigatorLeft')}</span>
             <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md border-2 border-sky-600 ring-2 ring-inset ring-sky-600 dark:ring-white/10" />{t('quiz.navigatorCurrent')}</span>
           </div>
@@ -150,7 +150,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
           <Card key={qi} className="border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card shadow-sm">
             <CardContent className="p-4 sm:p-6 space-y-3">
               <h3 className="text-base font-semibold leading-relaxed" dir={dir}>
-                <span className="me-2 text-sky-700 dark:text-sky-300">{num}.</span>{q.question}
+                <span className="me-2 text-sky-700 dark:text-foreground">{num}.</span>{q.question}
               </h3>
 
               {(q.type === 'mcq' || q.type === 'boolean') && (
@@ -223,11 +223,11 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
         )}
         <span className="text-xs text-muted-foreground mx-2">{page + 1} / {pages}</span>
         {!isLast ? (
-          <Button type="button" onClick={() => go(page + 1)} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800">
+          <Button type="button" onClick={() => go(page + 1)} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
             {t('common.next')} <ArrowRight className="h-4 w-4" />
           </Button>
         ) : (
-          <Button type="button" onClick={onSubmit} disabled={submitting} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800">
+          <Button type="button" onClick={onSubmit} disabled={submitting} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
             {t('quiz.submitQuiz')} <Trophy className="h-4 w-4" />
             {unanswered > 0 && <span className="text-xs opacity-80">({unanswered})</span>}
           </Button>

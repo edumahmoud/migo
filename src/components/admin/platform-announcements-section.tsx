@@ -544,7 +544,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-teal-100 dark:from-sky-900/50 dark:to-teal-900/50">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             <Megaphone className="h-5 w-5 text-sky-700 dark:text-sky-400" />
           </div>
           <div>
@@ -562,7 +562,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
             setEditingId(null);
             setCreateModalOpen(true);
           }}
-          className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5"
+          className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <Plus className="h-4 w-4" />
           {locale === 'en' ? 'Create New' : 'إنشاء جديد'}
@@ -926,7 +926,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         onClick={() => setForm((f) => ({ ...f, bg_color: opt.value }))}
                         className={`relative rounded-lg overflow-hidden h-14 border-2 transition-all ${
                           form.bg_color === opt.value
-                            ? 'border-sky-600 ring-2 ring-sky-600/30 shadow-md scale-105'
+                            ? 'border-sky-600 ring-2 ring-sky-600/30 shadow-md scale-105 dark:ring-white/10'
                             : 'border-border hover:border-sky-300 dark:hover:border-sky-700'
                         }`}
                         title={locale === 'en' ? opt.labelEn : opt.labelAr}
@@ -935,7 +935,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         {form.bg_color === opt.value && (
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-4 w-4 rounded-full bg-white shadow-md flex items-center justify-center">
-                              <span className="text-[8px] text-sky-700 font-bold dark:text-sky-300">✓</span>
+                              <span className="text-[8px] text-sky-700 font-bold dark:text-foreground">✓</span>
                             </div>
                           </div>
                         )}
@@ -1165,7 +1165,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                 <Button
                   onClick={editingId ? handleEdit : handleCreate}
                   disabled={creating || !form.title.trim() || !form.message.trim()}
-                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px]"
+                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {creating ? (
                     <span className="flex items-center gap-1.5">

@@ -210,7 +210,7 @@ export default function StoragePlansView() {
                   className={`h-7 text-[11px] gap-1 ${
                     is_full
                       ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                      : 'border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-900/20'
+                      : 'border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-foreground dark:hover:bg-sky-900/20'
                   }`}
                   onClick={() => setShowPlansModal(true)}
                 >
@@ -254,11 +254,11 @@ export default function StoragePlansView() {
 
               {/* Breakdown: free + purchased (+ subscription expiry) */}
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                   {t('storagePlans.freeLabel')}: {formatSize(free_quota, t)}
                 </Badge>
                 {upgrade_size > 0 && (
-                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
+                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                     <Sparkles className="h-2.5 w-2.5 me-0.5" />
                     {t('storagePlans.purchasedLabel')}: +{formatSize(upgrade_size, t)}
                   </Badge>
@@ -441,7 +441,7 @@ export default function StoragePlansView() {
 
                         {/* Action area */}
                         {isCurrent ? (
-                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 w-full justify-center py-1 text-[9px] dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 w-full justify-center py-1 text-[9px] dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                             <CheckCircle2 className="h-3 w-3 me-0.5" />
                             {status.active_upgrade?.duration_type === 'permanent'
                               ? t('storagePlans.yourCurrentPlanPermanent')
@@ -450,7 +450,7 @@ export default function StoragePlansView() {
                                 : t('storagePlans.yourCurrentPlan')}
                           </Badge>
                         ) : isSubmitted ? (
-                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 w-full justify-center py-1 text-[9px] dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
+                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 w-full justify-center py-1 text-[9px] dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
                             <Clock className="h-3 w-3 me-0.5" />
                             {t('storagePlans.requestSubmitted')}
                           </Badge>

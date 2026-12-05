@@ -136,7 +136,7 @@ export default function AdminLegalPoliciesSection() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-sky-600 dark:text-sky-300" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-sky-600 dark:text-foreground" /></div>;
   }
 
   return (
@@ -150,7 +150,7 @@ export default function AdminLegalPoliciesSection() {
         </CardHeader>
         <CardContent className="space-y-4">
           {!tableReady && (
-            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30">
+            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 dark:text-foreground dark:bg-amber-500/15 dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
               الحفظ غير متاح بعد: جدول legal_documents غير موجود (migration v140).
             </p>
           )}
@@ -222,7 +222,7 @@ export default function AdminLegalPoliciesSection() {
               <span>سجل النسخ القديمة</span>
             </Button>
             {versions && !versionsReady && (
-              <p className="text-sm text-amber-700 dark:text-amber-300">سجل النسخ غير متاح بعد (migration v141).</p>
+              <p className="text-sm text-amber-700 dark:text-foreground">سجل النسخ غير متاح بعد (migration v141).</p>
             )}
             {versions && versionsReady && versions.length === 0 && (
               <p className="text-sm text-gray-500 dark:text-muted-foreground">لا توجد نسخ محفوظة بعد. يُسجَّل كل حفظ جديد تلقائيًا.</p>
@@ -241,7 +241,7 @@ export default function AdminLegalPoliciesSection() {
               </ul>
             )}
           </div>
-          {dirty && <p className="text-xs text-amber-600 dark:text-amber-300">توجد تعديلات لم تُحفظ بعد. يُصدَّر آخر إصدار محفوظ.</p>}
+          {dirty && <p className="text-xs text-amber-600 dark:text-foreground">توجد تعديلات لم تُحفظ بعد. يُصدَّر آخر إصدار محفوظ.</p>}
         </CardContent>
       </Card>
       {confirmDialog}

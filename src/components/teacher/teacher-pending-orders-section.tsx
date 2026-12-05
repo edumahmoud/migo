@@ -198,7 +198,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
-            <Inbox className="h-8 w-8 text-amber-600 dark:text-amber-300" />
+            <Inbox className="h-8 w-8 text-amber-600 dark:text-foreground" />
             <div>
               <div className="text-2xl font-bold">{orders.length}</div>
               <div className="text-xs text-muted-foreground">{t('pendingOrders.pendingCount', { count: orders.length })}</div>
@@ -217,7 +217,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                 {t('pendingOrders.ordersTitle')}
                 <Badge
                   variant="secondary"
-                  className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                  className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-foreground"
                 >
                   {filteredOrders.length} / {orders.length}
                 </Badge>
@@ -330,7 +330,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                                 toast.success(t('pendingOrders.codeCopied', { code: displayCode }));
                               } catch { toast.error(t('pendingOrders.copyFailed')); }
                             }}
-                            className="text-xs font-mono text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1 self-start"
+                            className="text-xs font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1 self-start"
                             title={t('pendingOrders.copyTitle')}
                           >
                             <span className="font-bold">{t('pendingOrders.orderIdLabel')}:</span>
@@ -358,7 +358,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                           durationDays === 30 ? t('pendingOrders.durMonthly') :
                           t('pendingOrders.durDays', { days: durationDays });
                         return (
-                          <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
+                          <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                             <Gift className="h-3 w-3 me-1" />
                             {t('pendingOrders.freeWithDuration', { duration: durationLabel })}
                           </Badge>
@@ -420,7 +420,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                         });
                         return (
                           <div className="flex flex-col items-end gap-0.5">
-                            <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/15">
+                            <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                               <Clock className="h-2.5 w-2.5 me-0.5" />
                               {t('pendingOrders.paymentStartedBadge')}
                             </Badge>
@@ -435,7 +435,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                         );
                       }
                       return (
-                        <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/15">
+                        <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                           <Clock className="h-2.5 w-2.5 me-0.5" />
                           {t('pendingOrders.awaitingPayment')}
                         </Badge>
@@ -445,7 +445,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-8 px-3 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
+                        className="h-8 px-3 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
                         disabled={actioningOrderId === o.id}
                         onClick={() => activateOrder(o.id)}
                         title={t('pendingOrders.manualActivateTitle')}

@@ -157,7 +157,7 @@ export default function RefundsList({ role }: { role: Role }) {
                             {many ? (
                               <span className="inline-flex items-center gap-1.5">
                                 <span>{g.rows.length} {t('refunds.groupCourses')}</span>
-                                <span className="text-[11px] text-sky-600 dark:text-sky-300">{t('refunds.details')}</span>
+                                <span className="text-[11px] text-sky-600 dark:text-foreground">{t('refunds.details')}</span>
                               </span>
                             ) : (
                               courseLabel(first.subject_name, first.subject_code)

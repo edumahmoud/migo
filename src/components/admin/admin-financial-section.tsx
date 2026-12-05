@@ -668,13 +668,13 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('adminFinancial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
-            color="bg-sky-700 text-white"
+            color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
           <SummaryCard
             icon={<Banknote className="h-5 w-5" />}
             label={t('adminFinancial.summary.platformShare')}
             value={formatAmount(summary.total_platform_share)}
-            color="bg-violet-600 text-white"
+            color="bg-violet-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
           <SummaryCard
             icon={<Receipt className="h-5 w-5" />}
@@ -686,25 +686,25 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
             icon={<Users className="h-5 w-5" />}
             label={t('adminFinancial.summary.activeSubscriptions')}
             value={String(summary.active_subscriptions)}
-            color="bg-indigo-600 text-white"
+            color="bg-indigo-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('adminFinancial.summary.uniqueStudents')}
             value={String(summary.unique_students)}
-            color="bg-purple-600 text-white"
+            color="bg-purple-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('adminFinancial.summary.avgStudentRevenue')}
             value={formatAmount(summary.avg_student_revenue)}
-            color="bg-teal-600 text-white"
+            color="bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('adminFinancial.summary.avgTransactionValue')}
             value={formatAmount(summary.avg_transaction_value)}
-            color="bg-cyan-600 text-white"
+            color="bg-cyan-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           />
         </div>
       )}
@@ -1072,14 +1072,14 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                   </TableHeader>
                   <TableBody>
                     {filteredAndSortedRows.map((row) => (
-                      <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15" onClick={() => setDetailTarget(row)}>
+                      <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border" onClick={() => setDetailTarget(row)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
                             the title attribute for tooltip/hover. */}
                         <TableCell className="whitespace-nowrap">
                           <code
-                            className="font-mono text-xs text-sky-700 dark:text-sky-300 cursor-pointer hover:underline"
+                            className="font-mono text-xs text-sky-700 dark:text-foreground cursor-pointer hover:underline"
                             title={row.id}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1113,7 +1113,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                                       toast.success(t('adminFinancial.copy.orderId', { order: orderId }));
                                     } catch { /* ignore */ }
                                   }}
-                                  className="text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+                                  className="text-sky-700 dark:text-foreground hover:underline cursor-pointer"
                                   title={t('adminFinancial.copy.title')}
                                 >
                                   {orderId}
@@ -1174,7 +1174,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                               <button
                                 type="button"
                                 onClick={() => openReceipt(`/api/admin/financial-ledger/${row.id}/receipt`, locale === 'en' ? 'en' : 'ar')}
-                                className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 rounded-md"
+                                className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 rounded-md"
                                 title={t('adminFinancial.receipt.downloadTitle')}
                               >
                                 <FileDown className="h-3 w-3" />
@@ -1260,7 +1260,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
           {/* Inline error with previous data still visible */}
           {error && data && (
             <div className="border-t border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3 flex items-center justify-between gap-2">
-              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <p className="text-xs text-amber-700 dark:text-foreground flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5" />
                 {error}
               </p>

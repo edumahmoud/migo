@@ -434,7 +434,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
               {isOwner && (
                 <button
                   onClick={() => setAddCoTeacherOpen(true)}
-                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   {t('addCoTeacher')}
@@ -681,7 +681,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
               <button
                 onClick={handleAddCoTeacher}
                 disabled={addingCoTeacher || !teacherCodeInput.trim()}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-sky-800 active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-sky-800 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {addingCoTeacher ? (
                   <>

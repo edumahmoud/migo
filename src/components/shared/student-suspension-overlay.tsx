@@ -117,13 +117,13 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
           className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900"
         >
-          <Ban className="h-9 w-9 text-amber-700 dark:text-amber-300" />
+          <Ban className="h-9 w-9 text-amber-700 dark:text-foreground" />
         </motion.div>
 
         <h2 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-1">
           {t('suspensionOverlay.title')}
         </h2>
-        <p className="text-sm text-amber-700 dark:text-amber-300 mb-4">
+        <p className="text-sm text-amber-700 dark:text-foreground mb-4">
           {t('suspensionOverlay.description')}
         </p>
 
@@ -149,7 +149,7 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           <Button
             variant="outline"
             onClick={fetchSuspensions}
-            className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+            className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-foreground hover:bg-amber-100 dark:hover:bg-amber-900/40"
           >
             <RefreshCw className="h-4 w-4 me-1" />
             {t('suspensionOverlay.recheck')}

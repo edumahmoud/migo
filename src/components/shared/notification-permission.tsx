@@ -210,7 +210,7 @@ export default function NotificationPermission() {
       <button
         onClick={handleDisable}
         disabled={loading}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 active:bg-sky-100 transition-colors touch-manipulation dark:hover:bg-sky-500/15 dark:active:bg-sky-500/15"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 active:bg-sky-100 transition-colors touch-manipulation dark:hover:bg-sky-500/15 dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
         aria-label={t('enabledTap')}
         title={t('enabled')}
       >
@@ -234,8 +234,8 @@ export default function NotificationPermission() {
         <>
           <Bell className="h-5 w-5" />
           <span className="absolute -top-0.5 -end-0.5 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75 dark:bg-white/10 dark:border dark:border-border"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500 dark:bg-white/10 dark:border dark:border-border"></span>
           </span>
         </>
       )}

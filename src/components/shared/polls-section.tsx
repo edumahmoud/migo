@@ -841,7 +841,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
           <Button
             onClick={handleCreate}
             disabled={creating || !newQuestion.trim()}
-            className="bg-sky-700 hover:bg-sky-800 text-white"
+            className="bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             {creating ? (
               <>
@@ -943,7 +943,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                   initial={{ width: 0 }}
                   animate={{ width: `${percentage}%` }}
                   transition={{ duration: 0.6, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-sky-600 dark:bg-sky-500"
+                  className="h-full rounded-full bg-sky-600 dark:bg-sky-500 dark:bg-white/10 dark:border dark:border-border"
                 />
               </div>
             </div>
@@ -1012,7 +1012,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                     initial={{ width: 0 }}
                     animate={{ width: `${pct}%` }}
                     transition={{ duration: 0.5, ease: 'easeOut' }}
-                    className="h-full rounded-full bg-amber-400"
+                    className="h-full rounded-full bg-amber-400 dark:bg-white/10 dark:border dark:border-border"
                   />
                 </div>
                 <span className="text-muted-foreground w-8 text-end">{count}</span>
@@ -1090,7 +1090,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
               checked={selectedOptionId === option.id}
               onChange={() => setSelectedOptionId(option.id)}
               disabled={submitting}
-              className="h-4 w-4 text-sky-600 focus:ring-sky-600/30 border-muted dark:text-sky-300"
+              className="h-4 w-4 text-sky-600 focus:ring-sky-600/30 border-muted dark:text-foreground"
             />
             <span className="text-sm text-foreground">{option.option_text}</span>
           </label>
@@ -1099,7 +1099,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleVote(poll.id)}
         disabled={submitting || !selectedOptionId}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
       >
         {submitting ? (
           <>
@@ -1149,7 +1149,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleRate(poll.id)}
         disabled={submitting || ratingValue < 1}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
       >
         {submitting ? (
           <>
@@ -1184,7 +1184,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleOpenResponse(poll.id)}
         disabled={submitting || !responseText.trim()}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
       >
         {submitting ? (
           <>
@@ -1321,7 +1321,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
         <div
           className={`group rounded-xl border bg-card shadow-sm transition-all overflow-hidden ${
             isExpanded
-              ? 'ring-2 ring-sky-600/30 shadow-md'
+              ? 'ring-2 ring-sky-600/30 shadow-md dark:ring-white/10'
               : 'hover:shadow-md cursor-pointer'
           }`}
         >
@@ -1455,7 +1455,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
               resetCreateForm();
               setCreateOpen(true);
             }}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:scale-[0.98]"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Plus className="h-4 w-4" />
             {t('create')}
@@ -1472,7 +1472,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
           onClick={() => setActiveTab('active')}
           className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
             activeTab === 'active'
-              ? 'bg-sky-700 text-white shadow-sm'
+              ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
           }`}
         >

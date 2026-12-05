@@ -332,7 +332,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('completionRate')}</div>
-                    <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-300">{kpiStats.completionRate}%</div>
+                    <div className="text-2xl font-bold text-emerald-600 dark:text-foreground">{kpiStats.completionRate}%</div>
                   </div>
                   <CheckCircle2 className="h-8 w-8 text-emerald-500/30" />
                 </div>
@@ -360,7 +360,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('failedAttempts')}</div>
-                    <div className="text-2xl font-bold text-amber-600 dark:text-amber-300">{kpiStats.totalFailedAttempts}</div>
+                    <div className="text-2xl font-bold text-amber-600 dark:text-foreground">{kpiStats.totalFailedAttempts}</div>
                   </div>
                   <AlertCircle className="h-8 w-8 text-amber-500/30" />
                 </div>
@@ -374,7 +374,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('inProgress')}</div>
-                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-300">{kpiStats.inProgress}</div>
+                    <div className="text-2xl font-bold text-blue-600 dark:text-foreground">{kpiStats.inProgress}</div>
                   </div>
                   <Clock className="h-8 w-8 text-blue-500/30" />
                 </div>
@@ -485,10 +485,10 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                           <tr key={u.unit_id} className="border-b hover:bg-muted/30">
                             <td className="py-2.5 px-2 font-medium">{u.unit_title}</td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/15">{u.completed}</Badge>
+                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">{u.completed}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-500/15">{u.in_progress}</Badge>
+                              <Badge variant="outline" className="text-blue-700 bg-blue-50 dark:text-foreground dark:bg-blue-500/15 dark:bg-white/10 dark:border dark:border-border">{u.in_progress}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
                               <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{u.failed}</Badge>
@@ -499,7 +499,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                               <div className="flex items-center justify-center gap-2">
                                 <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full ${failRate > 30 ? 'bg-rose-500' : failRate > 15 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                                    className={`h-full ${failRate > 30 ? 'bg-rose-500' : failRate > 15 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border'}`}
                                     style={{ width: `${failRate}%` }}
                                   />
                                 </div>
@@ -556,7 +556,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                             )}
                           </td>
                           <td className="py-2 px-2 text-center">
-                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/15">{l.completed}</Badge>
+                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">{l.completed}</Badge>
                           </td>
                           <td className="py-2 px-2 text-center">
                             <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{l.failed}</Badge>

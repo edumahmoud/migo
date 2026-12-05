@@ -971,8 +971,8 @@ export default function LectureModal({
                     {isActive ? (
                       <Badge className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60">
                         <span className="relative flex h-2 w-2 me-1">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600" />
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
                         </span>
                         {t('lecture.active')}
                       </Badge>
@@ -1048,7 +1048,7 @@ export default function LectureModal({
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploadingFiles}
-                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15"
+                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         {t('lecture.addFiles')}
@@ -1261,7 +1261,7 @@ export default function LectureModal({
                                     }
                                   }}
                                   disabled={uploadingFiles}
-                                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   {t('lecture.retry')}
@@ -1273,7 +1273,7 @@ export default function LectureModal({
                                   <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
                                     <div
                                       className={`h-full rounded-full transition-all duration-300 ${
-                                        pf.status === 'done' ? 'bg-sky-600' : 'bg-amber-500'
+                                        pf.status === 'done' ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border'
                                       }`}
                                       style={{ width: `${pf.progress}%` }}
                                     />
@@ -1298,7 +1298,7 @@ export default function LectureModal({
                             <button
                               onClick={handleUploadFiles}
                               disabled={uploadingFiles || !pendingFiles.some((pf) => pf.status === 'pending' || pf.status === 'error')}
-                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                             >
                               {uploadingFiles ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                               {uploadingFiles ? t('lecture.uploading') : t('lecture.uploadFiles')}
@@ -1326,14 +1326,14 @@ export default function LectureModal({
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-sky-900/60 px-3 py-2 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors flex-1 text-end dark:hover:bg-sky-500/15"
+                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-sky-900/60 px-3 py-2 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors flex-1 text-end dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                   >
                                     <Eye className="h-4 w-4 shrink-0" />
                                     <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                                   </button>
                                   <button
                                     onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                     title={t('lecture.download')}
                                   >
                                     <Download className="h-4 w-4" />
@@ -1382,7 +1382,7 @@ export default function LectureModal({
                               </button>
                               <button
                                 onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                 title={t('lecture.download')}
                               >
                                 <Download className="h-3.5 w-3.5" />
@@ -1445,7 +1445,7 @@ export default function LectureModal({
                           <button
                             onClick={handleAddNote}
                             disabled={savingNote || !newNote.trim()}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                           >
                             {savingNote ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           </button>
@@ -1501,7 +1501,7 @@ export default function LectureModal({
                               setManualDialogOpen(true);
                               fetchAbsentStudents();
                             }}
-                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-500 hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15"
+                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-500 hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             {t('lecture.manualRegister')}
@@ -1543,10 +1543,10 @@ export default function LectureModal({
                                   </Badge>
                                 )}
                                 {record.bio_verified === true && (
-                                  <Badge variant="outline" className="text-[9px] border-emerald-300 text-emerald-700 dark:text-emerald-300">بصمة ✓</Badge>
+                                  <Badge variant="outline" className="text-[9px] border-emerald-300 text-emerald-700 dark:text-foreground">بصمة ✓</Badge>
                                 )}
                                 {record.bio_verified === false && (
-                                  <Badge variant="outline" className="text-[9px] border-amber-300 text-amber-700 dark:text-amber-300">غير مؤكد بالبصمة</Badge>
+                                  <Badge variant="outline" className="text-[9px] border-amber-300 text-amber-700 dark:text-foreground">غير مؤكد بالبصمة</Badge>
                                 )}
                                 <span className="text-xs text-muted-foreground whitespace-nowrap">{formatTime(record.checked_in_at, locale)}</span>
                               </div>
@@ -1649,7 +1649,7 @@ export default function LectureModal({
                         <button
                           onClick={() => handleManualRegister(student.id)}
                           disabled={manualRegistering === student.id}
-                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors shrink-0"
+                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                         >
                           {manualRegistering === student.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCheck className="h-3 w-3" />}
                           {t('lecture.register')}
@@ -1746,7 +1746,7 @@ export default function LectureModal({
                     <p className="text-sm text-muted-foreground mb-4">{t('lecture.cannotPreview')}</p>
                     <button
                       onClick={() => downloadWithCustomName(previewFile.url, previewFile.name)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       <Download className="h-4 w-4" />
                       {t('lecture.downloadFile')}

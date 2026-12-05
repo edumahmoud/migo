@@ -138,7 +138,7 @@ export default function BannedUserOverlay({ children }: BannedUserOverlayProps) 
                     <div>
                       <p className="text-sm font-medium text-foreground">{t('banned.banType')}</p>
                       <p className="text-xs text-muted-foreground">
-                        {t('banned.timeRemaining')}: <span className="font-bold text-amber-600 dark:text-amber-300">{timeLeft}</span>
+                        {t('banned.timeRemaining')}: <span className="font-bold text-amber-600 dark:text-foreground">{timeLeft}</span>
                       </p>
                       {banInfo.banUntil && (
                         <p className="text-xs text-muted-foreground mt-1">

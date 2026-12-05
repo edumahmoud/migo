@@ -165,7 +165,7 @@ export default function FileUploadIndicator() {
               ) : errorTasks.length > 0 ? (
                 <AlertCircle className="h-5 w-5 text-rose-500" />
               ) : (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-foreground" />
               )}
             </div>
 
@@ -228,7 +228,7 @@ export default function FileUploadIndicator() {
                   onClick={() => {
                     for (const task of activeTasks) pauseTask(task.id);
                   }}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors dark:text-amber-300"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors dark:text-foreground"
                 >
                   <Pause className="h-3 w-3" />
                   {locale === 'ar' ? 'إيقاف الكل' : 'Pause All'}
@@ -239,7 +239,7 @@ export default function FileUploadIndicator() {
                   onClick={() => {
                     for (const task of pausedTasks) resumeTask(task.id);
                   }}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors dark:text-sky-300"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors dark:text-foreground"
                 >
                   <Play className="h-3 w-3" />
                   {locale === 'ar' ? 'استئناف الكل' : 'Resume All'}
@@ -250,7 +250,7 @@ export default function FileUploadIndicator() {
                   onClick={() => {
                     for (const task of interruptedTasks) retryTask(task.id);
                   }}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors dark:text-orange-300"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors dark:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
                   {locale === 'ar' ? 'إعادة الكل' : 'Retry All'}
@@ -290,7 +290,7 @@ export default function FileUploadIndicator() {
                       ) : task.status === 'interrupted' ? (
                         <RotateCcw className="h-3.5 w-3.5 text-orange-500 shrink-0" />
                       ) : task.status === 'success' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 dark:text-emerald-300" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 dark:text-foreground" />
                       ) : (
                         <AlertCircle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                       )}
@@ -304,7 +304,7 @@ export default function FileUploadIndicator() {
                           <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                task.status === 'paused' ? 'bg-amber-500' : 'bg-sky-600'
+                                task.status === 'paused' ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                               }`}
                               style={{ width: `${task.progress}%` }}
                             />
@@ -348,7 +348,7 @@ export default function FileUploadIndicator() {
                             className="p-1 hover:bg-muted rounded transition-colors"
                             title={locale === 'ar' ? 'إيقاف مؤقت' : 'Pause'}
                           >
-                            <Pause className="h-3 w-3 text-amber-600 dark:text-amber-300" />
+                            <Pause className="h-3 w-3 text-amber-600 dark:text-foreground" />
                           </button>
                         )}
                         {task.status === 'paused' && (
@@ -357,7 +357,7 @@ export default function FileUploadIndicator() {
                             className="p-1 hover:bg-muted rounded transition-colors"
                             title={locale === 'ar' ? 'استئناف' : 'Resume'}
                           >
-                            <Play className="h-3 w-3 text-sky-600 dark:text-sky-300" />
+                            <Play className="h-3 w-3 text-sky-600 dark:text-foreground" />
                           </button>
                         )}
                         {task.status === 'interrupted' && (
@@ -366,7 +366,7 @@ export default function FileUploadIndicator() {
                             className="p-1 hover:bg-muted rounded transition-colors"
                             title={locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
                           >
-                            <RotateCcw className="h-3 w-3 text-orange-600 dark:text-orange-300" />
+                            <RotateCcw className="h-3 w-3 text-orange-600 dark:text-foreground" />
                           </button>
                         )}
                         {(task.status === 'uploading' || task.status === 'paused') && (

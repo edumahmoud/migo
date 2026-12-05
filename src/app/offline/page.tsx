@@ -46,9 +46,9 @@ export default function OfflinePage() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-50 ring-4 ring-sky-100/50 dark:bg-sky-500/15 dark:ring-white/10"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-50 ring-4 ring-sky-100/50 dark:bg-sky-500/15 dark:ring-white/10 dark:bg-white/10 dark:border dark:border-border"
           >
-            <WifiOff className="h-10 w-10 text-sky-700 dark:text-sky-300" />
+            <WifiOff className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </motion.div>
 
           {/* Title */}

@@ -183,10 +183,10 @@ export default function PaymentGatewaysSection() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Wallet className="h-5 w-5 text-sky-600 dark:text-sky-300" />
+          <Wallet className="h-5 w-5 text-sky-600 dark:text-foreground" />
           <h2 className="text-lg font-bold">{t('paymentGateways.title')}</h2>
         </div>
-        <Button onClick={() => setShowAddDialog(true)} size="sm" className="bg-sky-600 hover:bg-sky-700">
+        <Button onClick={() => setShowAddDialog(true)} size="sm" className="bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border">
           <Plus className="h-4 w-4 me-1" /> {t('paymentGateways.addGateway')}
         </Button>
       </div>
@@ -256,7 +256,7 @@ function GatewayCard({
   const key = gateway.id;
 
   return (
-    <Card className={`overflow-hidden ${gateway.isDefault ? 'ring-2 ring-sky-400' : ''}`}>
+    <Card className={`overflow-hidden ${gateway.isDefault ? 'ring-2 ring-sky-400 dark:ring-white/10' : ''}`}>
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-2">
@@ -265,7 +265,7 @@ function GatewayCard({
               <CardTitle className="text-base">
                 {gateway.displayName}
                 {gateway.isDefault && (
-                  <Badge className="bg-sky-100 text-sky-800 hover:bg-sky-200 text-[10px] ms-1 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/15">
+                  <Badge className="bg-sky-100 text-sky-800 hover:bg-sky-200 text-[10px] ms-1 dark:bg-sky-500/15 dark:text-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
                     <Star className="h-2.5 w-2.5 me-1" /> {t('paymentGateways.default')}
                   </Badge>
                 )}
@@ -295,16 +295,16 @@ function GatewayCard({
             <Edit className="h-3 w-3 me-1" /> {t('paymentGateways.edit')}
           </Button>
           {gateway.isEnabled ? (
-            <Button size="sm" variant="ghost" onClick={() => onDisable(key)} disabled={actioningId === key || gateway.isDefault} className="h-7 text-xs text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/15">
+            <Button size="sm" variant="ghost" onClick={() => onDisable(key)} disabled={actioningId === key || gateway.isDefault} className="h-7 text-xs text-amber-600 hover:bg-amber-50 dark:text-foreground dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
               <Power className="h-3 w-3 me-1" /> {t('paymentGateways.disable')}
             </Button>
           ) : (
-            <Button size="sm" variant="ghost" onClick={() => onEnable(key)} disabled={actioningId === key} className="h-7 text-xs text-emerald-600 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/15">
+            <Button size="sm" variant="ghost" onClick={() => onEnable(key)} disabled={actioningId === key} className="h-7 text-xs text-emerald-600 hover:bg-emerald-50 dark:text-foreground dark:hover:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
               <Power className="h-3 w-3 me-1" /> {t('paymentGateways.enable')}
             </Button>
           )}
           {!gateway.isDefault && gateway.isEnabled && (
-            <Button size="sm" variant="ghost" onClick={() => onSetDefault(key)} disabled={actioningId === key} className="h-7 text-xs text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-500/15">
+            <Button size="sm" variant="ghost" onClick={() => onSetDefault(key)} disabled={actioningId === key} className="h-7 text-xs text-sky-600 hover:bg-sky-50 dark:text-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
               <Star className="h-3 w-3 me-1" /> {t('paymentGateways.default')}
             </Button>
           )}
@@ -395,7 +395,7 @@ function AddGatewayDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Plus className="h-5 w-5 text-sky-600 dark:text-sky-300" /> {t('paymentGateways.addTitle')}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Plus className="h-5 w-5 text-sky-600 dark:text-foreground" /> {t('paymentGateways.addTitle')}</DialogTitle>
           <DialogDescription>{t('paymentGateways.addDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -473,7 +473,7 @@ function AddGatewayDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
-          <Button onClick={handleSubmit} disabled={submitting || !selectedProvider || !displayName} className="bg-sky-600 hover:bg-sky-700">
+          <Button onClick={handleSubmit} disabled={submitting || !selectedProvider || !displayName} className="bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Plus className="h-4 w-4 me-1" />}
             {t('paymentGateways.create')}
           </Button>
@@ -565,7 +565,7 @@ function EditGatewayDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Edit className="h-5 w-5 text-sky-600 dark:text-sky-300" /> {t('paymentGateways.editTitle', { name: gateway.displayName })}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Edit className="h-5 w-5 text-sky-600 dark:text-foreground" /> {t('paymentGateways.editTitle', { name: gateway.displayName })}</DialogTitle>
           <DialogDescription>
             {t('paymentGateways.providerEnv', { provider: gateway.provider, env: gateway.environment === 'sandbox' ? t('paymentGateways.sandbox') : t('paymentGateways.live') })}
           </DialogDescription>
@@ -616,7 +616,7 @@ function EditGatewayDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
-          <Button onClick={handleSubmit} disabled={submitting} className="bg-sky-600 hover:bg-sky-700">
+          <Button onClick={handleSubmit} disabled={submitting} className="bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Check className="h-4 w-4 me-1" />}
             {t('paymentGateways.save')}
           </Button>

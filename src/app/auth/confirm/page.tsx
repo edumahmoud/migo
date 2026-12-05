@@ -72,7 +72,7 @@ function ConfirmInner() {
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-gradient-to-b from-sky-50 to-teal-50 p-4 dark:from-sky-500/10 dark:to-teal-500/10"
+      className="flex min-h-screen items-center justify-center bg-gradient-to-b from-sky-50 to-teal-50 p-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
     >
       <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white dark:bg-card p-8 text-center shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,7 +107,7 @@ function ConfirmInner() {
             </a>
             <a
               href={browserContinueUrl}
-              className="mt-3 block w-full rounded-xl border border-sky-200 px-4 py-3 font-semibold text-sky-700 dark:text-sky-300 transition hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+              className="mt-3 block w-full rounded-xl border border-sky-200 px-4 py-3 font-semibold text-sky-700 dark:text-foreground transition hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
             >
               متابعة على المتصفح
             </a>

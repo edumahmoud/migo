@@ -76,7 +76,7 @@ function DashboardErrorUI({
             <BrandLogo size="lg" />
           </div>
           <div className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
             <span className="text-sm font-medium text-sky-800 dark:text-sky-400">{t('common.retrying')}</span>
           </div>
         </div>
@@ -114,7 +114,7 @@ function DashboardErrorUI({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15 dark:ring-white/10"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15 dark:ring-white/10 dark:bg-white/10 dark:border dark:border-border"
           >
             <AlertTriangle className="h-10 w-10 text-amber-500" />
           </motion.div>
@@ -156,7 +156,7 @@ function DashboardErrorUI({
 
           {/* Retry count indicator */}
           {retryCount > 1 && (
-            <p className="text-xs text-amber-600 mb-4 dark:text-amber-300">
+            <p className="text-xs text-amber-600 mb-4 dark:text-foreground">
               {t('dashboard.attempt')} {retryCount} {t('dashboard.of')} {MAX_RETRIES}
             </p>
           )}
