@@ -3593,7 +3593,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         {/* Quizzes Taken */}
         <motion.div {...cardHover}>
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 start-0 w-full h-1 bg-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
+            <div className="absolute top-0 start-0 w-full h-1 bg-rose-600 dark:bg-white/10 dark:border dark:border-border" />
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                 <Award className="h-4 w-4 sm:h-5 sm:w-5 text-rose-600 dark:text-rose-300" />
@@ -4158,7 +4158,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               <p className="text-lg sm:text-2xl font-bold text-teal-700 dark:text-foreground">{totalQuizzes}</p>
               <p className="text-[10px] sm:text-xs text-teal-600 dark:text-foreground mt-0.5 sm:mt-1">{t('admin.quizLabel')}</p>
             </div>
-            <div className="text-center p-2 sm:p-3 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-100 dark:border-amber-500/30">
+            <div className="text-center p-2 sm:p-3 rounded-lg bg-amber-50 dark:bg-card/60 dark:backdrop-blur-sm border border-amber-100 dark:border-border">
               <p className="text-lg sm:text-2xl font-bold text-amber-700 dark:text-foreground">{avgPlatformScore}%</p>
               <p className="text-[10px] sm:text-xs text-amber-600 dark:text-foreground mt-0.5 sm:mt-1">{t('admin.avgScore')}</p>
             </div>

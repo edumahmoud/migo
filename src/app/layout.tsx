@@ -8,6 +8,7 @@ import ResumeGuard from "@/components/shared/resume-guard";
 import InstitutionHead from "@/components/shared/institution-head";
 import ServiceWorkerRegistration from "@/components/shared/sw-registration";
 import NativePushRegistrar from "@/components/shared/native-push-registrar";
+import NativeStatusBar from "@/components/shared/native-status-bar";
 import AppDeviceGate from "@/components/shared/app-device-gate";
 import PwaInstallTracker from "@/components/shared/pwa-install-tracker";
 import InstallPrompt from "@/components/shared/install-prompt";
@@ -209,6 +210,7 @@ export default function RootLayout({
             <ResumeGuard />
             <ServiceWorkerRegistration />
             <NativePushRegistrar />
+            <NativeStatusBar />
             <AppDeviceGate />
             <PwaInstallTracker />
             <InstallPrompt />
