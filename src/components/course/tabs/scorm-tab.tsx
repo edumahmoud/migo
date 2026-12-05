@@ -431,7 +431,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
                       <label className="text-sm font-medium">{t('scorm.selectBanks') || 'Select Question Banks'}</label>
                       <button
                         onClick={toggleAllBanks}
-                        className="text-xs text-sky-700 hover:underline"
+                        className="text-xs text-sky-700 dark:text-sky-300 hover:underline"
                       >
                         {selectedBankIds.length === questionBanks.length
                           ? (t('scorm.deselectAll') || 'Deselect All')
@@ -442,7 +442,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
 
                     {loadingBanks && (
                       <div className="flex items-center justify-center py-8">
-                        <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
+                        <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
                         <span className="text-sm text-muted-foreground ml-2">{t('scorm.loadingBanks') || 'Loading banks...'}</span>
                       </div>
                     )}

@@ -1359,7 +1359,7 @@ export default function SettingsSection({
               {pushPermission === 'granted' && (
                 <button
                   onClick={handleTestNotification}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 px-3 py-2 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100/60 active:bg-sky-100 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 px-3 py-2 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors"
                 >
                   <BellRing className="h-3.5 w-3.5" />
                   {t('settings.push.testButton')}

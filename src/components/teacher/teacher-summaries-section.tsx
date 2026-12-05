@@ -1200,15 +1200,15 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
       {pendingSummaries.length > 0 && (
         <motion.div variants={itemVariants} className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">
+            <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">
               {t('creatingItems', { count: pendingSummaries.length })}
             </span>
           </div>
           {pendingSummaries.map(ps => (
-            <div key={ps.id} className="flex items-center gap-2 text-xs text-sky-800 py-1 ms-6">
+            <div key={ps.id} className="flex items-center gap-2 text-xs text-sky-800 dark:text-sky-300 py-1 ms-6">
               <span className="font-medium">{ps.title}</span>
-              <span className="text-sky-700/70">
+              <span className="text-sky-700 dark:text-sky-300/70">
                 {ps.status === 'extracting' && (ps.mode === 'transcribe' ? `• ${t('extractingTextTranscription')}` : `• ${t('extractingText')}`)}
                 {ps.status === 'summarizing' && `• ${t('generatingSummary')}`}
                 {ps.status === 'saving' && `• ${t('phases.saving')}`}
@@ -1241,7 +1241,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <FileText className="h-8 w-8 text-sky-700" />
+            <FileText className="h-8 w-8 text-sky-700 dark:text-sky-300" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1 text-center">{t('noSummaries')}</p>
           <p className="text-sm text-muted-foreground mb-4 text-center">{t('startByTranscribing')}</p>

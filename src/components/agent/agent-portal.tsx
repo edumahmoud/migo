@@ -817,7 +817,7 @@ export default function AgentPortal({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs border-amber-300 text-amber-700 hover:bg-amber-50"
+                            className="h-7 text-xs border-amber-300 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30"
                             onClick={() => {
                               setSuspendStudentId(studentResult.student.id);
                               setSuspendStudentName(studentResult.student.name ?? studentResult.student.email ?? '—');
@@ -835,7 +835,7 @@ export default function AgentPortal({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs border-sky-300 text-sky-700 hover:bg-sky-50"
+                        className="h-7 text-xs border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
                         onClick={() => {
                           setViewingStudentId(studentResult.student.id);
                           setViewingStudentName(studentResult.student.name ?? studentResult.student.email ?? '—');
@@ -1049,7 +1049,7 @@ export default function AgentPortal({
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             {renderPaymentStatus(o, o.checkout_session_id ? sessionFirstRefMap.get(o.checkout_session_id) : undefined)}
                             <div className="flex items-center gap-1">
-                              <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700"
+                              <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-emerald-300"
                                 disabled={actioningOrderId === o.id} onClick={() => activateOrder(o.id)}>
                                 {actioningOrderId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <BadgeCheck className="h-3 w-3" />}
                                 {t('agentPortal.activate')}
@@ -1116,7 +1116,7 @@ export default function AgentPortal({
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         {renderPaymentStatus(o, o.checkout_session_id ? sessionFirstRefMap.get(o.checkout_session_id) : undefined)}
                         <div className="flex items-center gap-1">
-                          <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700"
+                          <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-emerald-300"
                             disabled={actioningOrderId === o.id} onClick={() => activateOrder(o.id)}>
                             {actioningOrderId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <BadgeCheck className="h-3 w-3" />}
                             {t('agentPortal.activate')}
@@ -2001,7 +2001,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                   <div className="flex items-center gap-1 shrink-0">
                     <Button
                       size="sm" variant="outline"
-                      className="h-7 text-[10px] border-emerald-300 text-emerald-700"
+                      className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-emerald-300"
                       disabled={actioningId === req.enrollment_id}
                       onClick={() => handleApprove(req.subject_id, req.student_id, req.enrollment_id)}
                     >
@@ -2068,7 +2068,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                           student has info worth viewing. */}
                       <Button
                         size="sm" variant="outline"
-                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 hover:bg-sky-50"
+                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
                         onClick={() => setViewTarget(s)}
                       >
                         <Eye className="h-3 w-3 me-1" />
@@ -2333,7 +2333,7 @@ function PendingOrdersView({ data }: { data: Record<string, unknown> }) {
             <div className="flex items-center gap-1.5 pt-1 border-t border-border/40">
               <Button
                 size="sm" variant="outline"
-                className="h-7 text-[10px] border-emerald-300 text-emerald-700"
+                className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-emerald-300"
                 disabled={actioningId === o.id}
                 onClick={() => handleActivate(o.id)}
               >

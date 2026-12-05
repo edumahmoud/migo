@@ -1617,7 +1617,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           <Button
             onClick={onBack}
             variant="outline"
-            className="gap-2 border-sky-300 text-sky-800 hover:bg-sky-50"
+            className="gap-2 border-sky-300 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
           >
             <ChevronLeft className="h-4 w-4" />
             {t('common.back')}
@@ -1657,7 +1657,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       <motion.div variants={fadeInUp} className="flex items-start gap-3">
         <button
           onClick={onBack}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 text-sky-800 hover:bg-sky-50 transition-colors"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 transition-colors"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -1698,7 +1698,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             onClick={handleCopyContent}
             variant="outline"
             size="sm"
-            className="gap-1.5 border-sky-300 text-sky-800 hover:bg-sky-50 print:hidden"
+            className="gap-1.5 border-sky-300 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden"
             title={t('common.copy')}
           >
             {copied ? (
@@ -1713,7 +1713,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             onClick={handlePrint}
             variant="outline"
             size="sm"
-            className="gap-1.5 border-sky-300 text-sky-800 hover:bg-sky-50 print:hidden"
+            className="gap-1.5 border-sky-300 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden"
           >
             <Printer className="h-4 w-4" />
             <span className="hidden sm:inline">{t('common.print')}</span>
@@ -1767,7 +1767,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-sky-100 print:hidden">
               <div className="flex items-center gap-3">
                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${isTranscribed ? 'bg-teal-100' : 'bg-sky-100'}`}>
-                  {isTranscribed ? <BookOpen className="h-5 w-5 text-teal-600" /> : <Sparkles className="h-5 w-5 text-sky-700" />}
+                  {isTranscribed ? <BookOpen className="h-5 w-5 text-teal-600" /> : <Sparkles className="h-5 w-5 text-sky-700 dark:text-sky-300" />}
                 </div>
                 <div>
                   <h2 className={`text-sm font-bold ${isTranscribed ? 'text-teal-700' : 'text-sky-800'}`}>
@@ -1797,7 +1797,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                   href={summary.source_file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-50 hover:border-sky-300 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   {t('common.download')}
@@ -2056,7 +2056,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                 {/* Quiz info */}
                 <div className="flex flex-col gap-3 p-3 rounded-lg bg-teal-50/70 border border-teal-100">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-teal-800 break-words">{relatedQuiz.title}</p>
+                    <p className="text-sm font-medium text-teal-800 dark:text-teal-300 break-words">{relatedQuiz.title}</p>
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap text-xs text-teal-600">
                       <span>
                         {relatedQuiz.questions?.length || 0} {t('quiz.question')}
@@ -2194,7 +2194,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={() => setShowQuizConfig(false)}
                     variant="outline"
                     size="sm"
-                    className="border-teal-300 text-teal-700 hover:bg-teal-50"
+                    className="border-teal-300 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-900/30"
                   >
                     {t('common.cancel')}
                   </Button>
@@ -2291,7 +2291,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={() => setSummaryTab('quiz')}
                     variant="outline"
                     size="sm"
-                    className="mt-3 gap-1.5 border-violet-300 text-violet-700 hover:bg-violet-50"
+                    className="mt-3 gap-1.5 border-violet-300 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/30"
                   >
                     <Play className="h-4 w-4" />
                     {t('quiz.startQuiz')}

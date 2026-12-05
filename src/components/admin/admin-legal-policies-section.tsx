@@ -222,7 +222,7 @@ export default function AdminLegalPoliciesSection() {
               <span>سجل النسخ القديمة</span>
             </Button>
             {versions && !versionsReady && (
-              <p className="text-sm text-amber-700">سجل النسخ غير متاح بعد (migration v141).</p>
+              <p className="text-sm text-amber-700 dark:text-amber-300">سجل النسخ غير متاح بعد (migration v141).</p>
             )}
             {versions && versionsReady && versions.length === 0 && (
               <p className="text-sm text-gray-500">لا توجد نسخ محفوظة بعد. يُسجَّل كل حفظ جديد تلقائيًا.</p>

@@ -198,10 +198,10 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
             )}
-            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">
+            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
               {displayName ? t('auth.welcomeTo', { name: displayName }) : t('auth.welcome')}
             </CardTitle>
-            <CardDescription className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm">
+            <CardDescription className="text-gray-500 dark:text-muted-foreground mt-1 sm:mt-2 text-xs sm:text-sm">
               {t('auth.loginToContinue')}
             </CardDescription>
             {emailConfirmedNotice && (
@@ -227,7 +227,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   type="button"
                   onClick={() => setMode(key)}
                   className={`relative py-1.5 px-2 rounded-md flex items-center justify-center gap-1.5 transition-colors duration-300 ${
-                    mode === key ? 'font-semibold text-sky-700' : 'text-muted-foreground hover:text-foreground'
+                    mode === key ? 'font-semibold text-sky-700 dark:text-sky-300' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {mode === key && (
@@ -281,7 +281,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   transition={{ duration: 0.2 }}
                   className="space-y-2"
                 >
-                  <Label htmlFor="email" className="text-gray-700 font-medium text-xs sm:text-sm">
+                  <Label htmlFor="email" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                     {t('auth.email')}
                   </Label>
                   <div className="relative">
@@ -291,7 +291,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                       placeholder={t('auth.enterEmail')}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                       disabled={isLoading}
                       dir="ltr"
                       maxLength={254}
@@ -309,7 +309,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   transition={{ duration: 0.2 }}
                   className="space-y-2"
                 >
-                  <Label htmlFor="student-code" className="text-gray-700 font-medium text-xs sm:text-sm">
+                  <Label htmlFor="student-code" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                     {t('auth.studentCode')}
                   </Label>
                   <div className="relative">
@@ -319,7 +319,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                       placeholder={t('auth.studentCodeExample')}
                       value={studentCode}
                       onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20 font-mono tracking-widest"
+                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20 font-mono tracking-widest"
                       disabled={isLoading}
                       dir="ltr"
                       maxLength={40}
@@ -341,7 +341,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 transition={{ delay: 0.4 }}
                 className="space-y-2"
               >
-                <Label htmlFor="password" className="text-gray-700 font-medium text-xs sm:text-sm">
+                <Label htmlFor="password" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                   {t('auth.password')}
                 </Label>
                 <div className="relative">
@@ -351,7 +351,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                     placeholder={t('auth.enterPassword')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     dir="ltr"
                   />
@@ -386,7 +386,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   <button
                     type="button"
                     onClick={onForgotPassword}
-                    className="text-sm text-sky-600 hover:text-sky-700 font-medium transition-colors"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 font-medium transition-colors"
                   >
                     {t('auth.forgotPassword')}
                   </button>
@@ -421,7 +421,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                     onClick={runBio}
                     disabled={isLoading}
                     aria-label={tr('الدخول بالبصمة', 'Fingerprint login')}
-                    className="h-11 w-11 shrink-0 flex items-center justify-center rounded-md border border-teal-600 text-teal-700 hover:bg-teal-50 disabled:opacity-50 transition-colors"
+                    className="h-11 w-11 shrink-0 flex items-center justify-center rounded-md border border-teal-600 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-900/30 disabled:opacity-50 transition-colors"
                   >
                     <Fingerprint className="h-6 w-6" />
                   </button>
@@ -435,7 +435,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 type="button"
                 onClick={() => setTgOpen(true)}
                 disabled={isLoading}
-                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 disabled:opacity-50"
+                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-sky-300 dark:hover:text-sky-200 disabled:opacity-50"
               >
                 {tr('نسيت كلمة المرور؟ ادخل برمز عبر تليجرام', 'Forgot your password? Log in with a Telegram code')}
               </button>
@@ -450,12 +450,12 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 data-login-register
                 className="mt-3 sm:mt-6 text-center"
               >
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-muted-foreground">
                   {t('auth.noAccount')}{' '}
                   <button
                     type="button"
                     onClick={handleSwitchToRegister}
-                    className="font-semibold text-sky-600 hover:text-sky-700 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 transition-colors hover:underline"
                   >
                     {t('auth.createAccount')}
                   </button>

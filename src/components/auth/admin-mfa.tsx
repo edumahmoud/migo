@@ -153,7 +153,7 @@ export function AdminMfaGate({ children, onSignOut }: { children: ReactNode; onS
 
   if (state === 'ok') return <>{children}</>;
   if (state === 'checking') {
-    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background"><Loader2 className="h-6 w-6 animate-spin text-sky-700" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background"><Loader2 className="h-6 w-6 animate-spin text-sky-700 dark:text-sky-300" /></div>;
   }
   return <MfaChallengeCard code={code} setCode={setCode} busy={busy} success={success} onSubmit={(v) => { void submit(v); }} onSignOut={onSignOut} locale={locale}
     method={state === 'telegram' ? 'telegram' : 'totp'} resendWait={wait} onResend={sendTelegram} />;
@@ -254,7 +254,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 hover:bg-sky-50"
+                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
                   onClick={async () => {
                     const r = await pasteCodeFromClipboard();
                     if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
@@ -285,7 +285,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
             {phase === 'success' && (
               <>
                 <VerifiedBurst />
-                <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
+                <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   <ShieldCheck className="h-3.5 w-3.5" />{txt('تم التحقق وتأمين الدخول', 'Verified and secure', locale)}
                 </p>
               </>

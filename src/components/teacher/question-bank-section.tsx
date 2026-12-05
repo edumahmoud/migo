@@ -1959,7 +1959,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               <button
                 onClick={handleAddQuestion}
                 disabled={addingQuestion}
-                className="w-full mt-5 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 hover:border-sky-400 transition-colors disabled:opacity-50"
+                className="w-full mt-5 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-50"
               >
                 {addingQuestion ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 {t('questionBank.addQuestionBtn')}

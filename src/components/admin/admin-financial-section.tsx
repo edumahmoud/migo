@@ -1174,7 +1174,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                               <button
                                 type="button"
                                 onClick={() => openReceipt(`/api/admin/financial-ledger/${row.id}/receipt`, locale === 'en' ? 'en' : 'ar')}
-                                className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 hover:bg-sky-50 rounded-md"
+                                className="inline-flex items-center gap-1 h-7 px-2 text-xs text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 rounded-md"
                                 title={t('adminFinancial.receipt.downloadTitle')}
                               >
                                 <FileDown className="h-3 w-3" />

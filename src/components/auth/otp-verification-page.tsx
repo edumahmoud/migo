@@ -270,7 +270,7 @@ export default function OtpVerificationPage() {
   if (initiating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
-        <div className="flex items-center gap-2 text-sky-700">
+        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-300">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>{t('otp.preparingSession')}</span>
         </div>

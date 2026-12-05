@@ -240,7 +240,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
             )}
-            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">
+            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
               {t('auth.restorePassword')}
             </CardTitle>
             <CardDescription className="text-gray-500 dark:text-muted-foreground mt-1 sm:mt-2 text-xs sm:text-sm">
@@ -261,7 +261,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto">
                   <CheckCircle2 className="h-8 w-8 text-sky-600" />
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-muted-foreground">
                   {t('auth.resetLinkSentToEmail')} <span className="font-semibold">{email}</span>
                 </p>
                 <p className="text-xs text-gray-400">
@@ -282,7 +282,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                       }}
                       variant="outline"
                       disabled
-                      className="w-full h-10 text-sm font-medium border-gray-200 dark:border-border opacity-50"
+                      className="w-full h-10 text-sm font-medium border-gray-200 dark:border-slate-500/60 opacity-50"
                     >
                       <Clock className="h-4 w-4 ms-1" />
                       {t('auth.resendWithTime', { time: formatCooldown(cooldownRemaining) })}
@@ -295,7 +295,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                       setEmailSent(false);
                     }}
                     variant="outline"
-                    className="w-full h-10 text-sm font-medium border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-muted/50"
+                    className="w-full h-10 text-sm font-medium border-gray-200 dark:border-slate-500/60 hover:bg-gray-50 dark:hover:bg-muted/50"
                   >
                     {t('auth.resendLink')}
                   </Button>
@@ -305,7 +305,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   type="button"
                   onClick={onBackToLogin}
                   variant="outline"
-                  className="w-full h-11 text-base font-medium border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-muted/50"
+                  className="w-full h-11 text-base font-medium border-gray-200 dark:border-slate-500/60 hover:bg-gray-50 dark:hover:bg-muted/50"
                 >
                   {t('common.returnToLogin')}
                 </Button>
@@ -318,7 +318,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   transition={{ delay: 0.3 }}
                   className="space-y-2"
                 >
-                  <Label htmlFor="reset-email" className="text-gray-700 font-medium text-xs sm:text-sm">
+                  <Label htmlFor="reset-email" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                     {t('auth.email')}
                   </Label>
                   <div className="relative">
@@ -328,7 +328,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                       placeholder={t('auth.enterRegisteredEmail')}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                      className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                       disabled={isLoading || cooldownRemaining > 0}
                       dir="ltr"
                       maxLength={254}
@@ -380,7 +380,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   <button
                     type="button"
                     onClick={onBackToLogin}
-                    className="text-sm text-sky-600 hover:text-sky-700 font-medium transition-colors inline-flex items-center gap-1"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 font-medium transition-colors inline-flex items-center gap-1"
                   >
                     <ArrowRight className="h-4 w-4" />
                     {t('common.returnToLogin')}

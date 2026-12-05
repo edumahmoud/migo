@@ -2499,7 +2499,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                       fileInputRef.current?.click();
                     }}
                     disabled={creating}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 px-4 py-4 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 hover:border-sky-400 transition-colors disabled:opacity-60"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 px-4 py-4 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-60"
                   >
                     <Upload className="h-5 w-5" />
                     {t('uploadFiles')}
@@ -2715,7 +2715,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               {/* Title */}
               <h3 className="text-xl font-bold text-foreground mb-1">{qrLecture.title}</h3>
               <p className="text-sm text-muted-foreground mb-6">{t('qrForAttendance')}</p>
-              {!qrLecture.attendance_session?.teacher_accuracy && <p className="text-xs text-amber-700 mb-4">{t('attendanceStartedQrOnly')}</p>}
+              {!qrLecture.attendance_session?.teacher_accuracy && <p className="text-xs text-amber-700 dark:text-amber-300 mb-4">{t('attendanceStartedQrOnly')}</p>}
 
               {/* QR Code with auto-refresh */}
               <div className="flex justify-center mb-4">

@@ -165,7 +165,7 @@ export default function TelegramLogin({
               setCode(r.code);
               void verify(r.code);
             }}
-            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 hover:bg-sky-50"
+            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
           >
             <ClipboardPaste className="h-4 w-4" />{tr('لصق الرمز', 'Paste code')}
           </button>
@@ -184,7 +184,7 @@ export default function TelegramLogin({
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : tr('دخول', 'Login')}
           </Button>
           <div className="flex items-center justify-between text-sm">
-            <button type="button" onClick={send} disabled={wait > 0 || busy} className="font-medium text-sky-700 disabled:text-muted-foreground">
+            <button type="button" onClick={send} disabled={wait > 0 || busy} className="font-medium text-sky-700 dark:text-sky-300 disabled:text-muted-foreground">
               {wait > 0 ? tr(`إعادة الإرسال بعد ${wait} ثانية`, `Resend in ${wait}s`) : tr('إعادة إرسال الرمز', 'Resend code')}
             </button>
             <button type="button" onClick={() => { setStep(0); setError(null); setCode(''); }} disabled={busy} className="text-muted-foreground">

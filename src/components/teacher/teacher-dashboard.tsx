@@ -1311,7 +1311,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={handleCopyTeacherCode}
-          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 shadow-sm transition-colors hover:bg-sky-100 hover:border-sky-300"
+          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 shadow-sm transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300"
           title={t('teacher.clickToCopy')}
         >
           <Copy className="h-3 w-3" />
@@ -1877,7 +1877,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                     <button
                       onClick={() => setConfirmRejectAllOpen(true)}
                       disabled={processingBulk}
-                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-900/20 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-500 hover:bg-rose-100 hover:border-rose-300 transition-all duration-200 disabled:opacity-50"
+                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-900/20 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:border-rose-300 transition-all duration-200 disabled:opacity-50"
                     >
                       {processingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-4 w-4" />}
                       {t('common.rejectAll')}
@@ -2720,9 +2720,9 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                               })}
                               {!ans?.isCorrect && (
                                 <div className="mt-1">
-                                  <p className="text-[10px] text-teal-700 font-medium">{t('teacher.correctMatching')}</p>
+                                  <p className="text-[10px] text-teal-700 dark:text-teal-300 font-medium">{t('teacher.correctMatching')}</p>
                                   {q.pairs.map((p) => (
-                                    <div key={p.key} className="flex items-center gap-1.5 text-[10px] text-teal-700 px-2 py-0.5">
+                                    <div key={p.key} className="flex items-center gap-1.5 text-[10px] text-teal-700 dark:text-teal-300 px-2 py-0.5">
                                       <span>{p.key}</span> <Link2 className="h-2.5 w-2.5" /> <span>{p.value}</span>
                                     </div>
                                   ))}
@@ -2735,7 +2735,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                 {t('teacher.studentAnswer')} <span className="font-medium text-foreground">{String(ans?.answer || '—')}</span>
                               </p>
                               {q.correctAnswer && (
-                                <p className="text-[10px] text-teal-700">
+                                <p className="text-[10px] text-teal-700 dark:text-teal-300">
                                   {t('teacher.correctAnswerIs')} <span className="font-medium">{q.correctAnswer}</span>
                                 </p>
                               )}
@@ -2803,7 +2803,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                     }
                                   }}
                                   disabled={aiGradingIdx !== null}
-                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 hover:border-sky-300 transition-colors disabled:opacity-50"
+                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors disabled:opacity-50"
                                 >
                                   {aiGradingIdx === idx ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />

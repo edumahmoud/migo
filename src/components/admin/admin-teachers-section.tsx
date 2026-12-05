@@ -726,7 +726,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+          className="h-9 gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
           onClick={handleExportAllTeachers}
           disabled={exportingAll || teachers.length === 0}
           title={t('adminTeachers.exportAllTitle')}
@@ -766,7 +766,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-sky-300 text-sky-700 hover:bg-sky-50"
+          className="h-9 gap-1 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
           onClick={() => handleBulkToggleAutoPayout(true)}
           disabled={bulkToggling}
           title={t('adminTeachers.enableAllTitle')}
@@ -777,7 +777,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-rose-300 text-rose-700 hover:bg-rose-50"
+          className="h-9 gap-1 border-rose-300 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/30"
           onClick={() => handleBulkToggleAutoPayout(false)}
           disabled={bulkToggling}
           title={t('adminTeachers.disableAllTitle')}
@@ -1033,7 +1033,7 @@ export default function AdminTeachersSection() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                className="h-7 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
                                 disabled={settlingTeacherId === teacher.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1066,7 +1066,7 @@ export default function AdminTeachersSection() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 text-xs gap-1 text-emerald-700 hover:bg-emerald-50"
+                              className="h-7 text-xs gap-1 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleExportTeacher(teacher);
@@ -1188,19 +1188,19 @@ export default function AdminTeachersSection() {
                     <div className="grid grid-cols-3 gap-3 text-center">
                       <div>
                         <p className="text-xs text-muted-foreground">{t('admin.totalRevenue') || 'الإيراد'}</p>
-                        <p className="text-lg font-bold font-mono text-emerald-700">
+                        <p className="text-lg font-bold font-mono text-emerald-700 dark:text-emerald-300">
                           {Number(teacherDetail.financial_summary?.total_revenue ?? 0).toFixed(2)}
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">{t('admin.settled') || 'مُسوّى'}</p>
-                        <p className="text-lg font-bold font-mono text-sky-700">
+                        <p className="text-lg font-bold font-mono text-sky-700 dark:text-sky-300">
                           {Number(teacherDetail.financial_summary?.total_settled ?? 0).toFixed(2)}
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">{t('admin.pending') || 'معلّق'}</p>
-                        <p className="text-lg font-bold font-mono text-amber-700">
+                        <p className="text-lg font-bold font-mono text-amber-700 dark:text-amber-300">
                           {Number(teacherDetail.financial_summary?.total_pending ?? 0).toFixed(2)}
                         </p>
                       </div>
@@ -1321,7 +1321,7 @@ export default function AdminTeachersSection() {
                               <span className="text-muted-foreground ms-2">{tx.currency}</span>
                             </div>
                             <div className="text-end shrink-0">
-                              <span className="font-mono font-semibold text-emerald-700">
+                              <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                                 +{Number(tx.teacher_share).toFixed(2)}
                               </span>
                               <Badge variant="secondary" className="text-xs ms-2">

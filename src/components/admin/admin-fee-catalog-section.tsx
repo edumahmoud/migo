@@ -543,7 +543,7 @@ export default function AdminFeeCatalogSection() {
                           {fee.fee_kind === 'percentage' ? '%' : 'EGP'}
                         </span>
                         {fee.gateway_provider && (
-                          <span className="block text-[11px] text-sky-700 ms-1">بوابة: {gateways.find((g) => g.provider === fee.gateway_provider)?.display_name ?? fee.gateway_provider}</span>
+                          <span className="block text-[11px] text-sky-700 dark:text-sky-300 ms-1">بوابة: {gateways.find((g) => g.provider === fee.gateway_provider)?.display_name ?? fee.gateway_provider}</span>
                         )}
                         {fee.charge_mode === 'deducted' && (
                           <span className="block text-[11px] text-amber-600 ms-1">تُخصم من المدفوع (المعلم يتحمل {Number(fee.teacher_share_percent ?? 0)}%)</span>
