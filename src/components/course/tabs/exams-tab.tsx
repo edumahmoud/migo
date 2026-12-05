@@ -1707,7 +1707,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
       <button
         onClick={handleAddQuestion}
         disabled={savingQuiz}
-        className="flex items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 hover:border-sky-400 transition-colors w-full justify-center"
+        className="flex items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors w-full justify-center"
       >
         <Plus className="h-4 w-4" />
         {t('exams.addQuestion')}
@@ -2354,7 +2354,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               <button
                 onClick={() => handleReleaseResults(quiz)}
                 disabled={releasingId === quiz.id}
-                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors disabled:opacity-50"
               >
                 {releasingId === quiz.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
                 <span>{t('exams.releaseResults')}</span>

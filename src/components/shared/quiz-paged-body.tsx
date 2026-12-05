@@ -150,7 +150,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
           <Card key={qi} className="border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card shadow-sm">
             <CardContent className="p-4 sm:p-6 space-y-3">
               <h3 className="text-base font-semibold leading-relaxed" dir={dir}>
-                <span className="me-2 text-sky-700">{num}.</span>{q.question}
+                <span className="me-2 text-sky-700 dark:text-sky-300">{num}.</span>{q.question}
               </h3>
 
               {(q.type === 'mcq' || q.type === 'boolean') && (

@@ -445,7 +445,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-8 px-3 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                        className="h-8 px-3 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
                         disabled={actioningOrderId === o.id}
                         onClick={() => activateOrder(o.id)}
                         title={t('pendingOrders.manualActivateTitle')}
@@ -460,7 +460,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-8 px-3 text-xs gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                        className="h-8 px-3 text-xs gap-1 border-red-300 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30"
                         disabled={actioningOrderId === o.id}
                         onClick={() => cancelOrder(o.id)}
                         title={t('pendingOrders.cancelOrderTitle')}

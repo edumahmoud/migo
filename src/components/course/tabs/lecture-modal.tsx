@@ -1543,10 +1543,10 @@ export default function LectureModal({
                                   </Badge>
                                 )}
                                 {record.bio_verified === true && (
-                                  <Badge variant="outline" className="text-[9px] border-emerald-300 text-emerald-700">بصمة ✓</Badge>
+                                  <Badge variant="outline" className="text-[9px] border-emerald-300 text-emerald-700 dark:text-emerald-300">بصمة ✓</Badge>
                                 )}
                                 {record.bio_verified === false && (
-                                  <Badge variant="outline" className="text-[9px] border-amber-300 text-amber-700">غير مؤكد بالبصمة</Badge>
+                                  <Badge variant="outline" className="text-[9px] border-amber-300 text-amber-700 dark:text-amber-300">غير مؤكد بالبصمة</Badge>
                                 )}
                                 <span className="text-xs text-muted-foreground whitespace-nowrap">{formatTime(record.checked_in_at, locale)}</span>
                               </div>

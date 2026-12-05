@@ -3595,7 +3595,7 @@ function StudentCard({
                 {/* Attendance Score */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-800/40">
-                    <CheckCircle2 className="h-4 w-4 text-teal-700" />
+                    <CheckCircle2 className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                   </div>
                   <span className="text-lg font-bold text-teal-700 dark:text-teal-500">{Math.round(metrics.attendanceScore)}%</span>
                   <span className="text-[10px] text-muted-foreground text-center leading-tight">{t('teacher.trackingAttendanceScore')}</span>
@@ -3607,7 +3607,7 @@ function StudentCard({
                 {/* Assignment Compliance */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-800/40">
-                    <ClipboardList className="h-4 w-4 text-amber-700" />
+                    <ClipboardList className="h-4 w-4 text-amber-700 dark:text-amber-300" />
                   </div>
                   <span className="text-lg font-bold text-amber-700 dark:text-amber-500">{Math.round(metrics.assignmentCompliance)}%</span>
                   <span className="text-[10px] text-muted-foreground text-center leading-tight">{t('teacher.trackingAssignCompliance')}</span>
@@ -3619,7 +3619,7 @@ function StudentCard({
                 {/* Assignment Quality */}
                 <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-800/40">
-                    <FileText className="h-4 w-4 text-orange-700" />
+                    <FileText className="h-4 w-4 text-orange-700 dark:text-orange-300" />
                   </div>
                   <span className="text-lg font-bold text-orange-700 dark:text-orange-500">{Math.round(metrics.assignmentQuality)}%</span>
                   <span className="text-[10px] text-muted-foreground text-center leading-tight">{t('teacher.trackingAssignQuality')}</span>

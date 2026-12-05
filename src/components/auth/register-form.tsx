@@ -240,10 +240,10 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
               </motion.div>
             )}
-            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">
+            <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
               {t('auth.registerTitle')}
             </CardTitle>
-            <CardDescription className="text-gray-500 mt-1 sm:mt-2 text-xs sm:text-sm max-sm:hidden">
+            <CardDescription className="text-gray-500 dark:text-muted-foreground mt-1 sm:mt-2 text-xs sm:text-sm max-sm:hidden">
               {t('auth.joinPlatform', { name: displayName })}
             </CardDescription>
           </CardHeader>
@@ -257,7 +257,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.25 }}
                 className="space-y-1.5 sm:space-y-2"
               >
-                <Label htmlFor="reg-name" className="text-gray-700 font-medium text-xs sm:text-sm">
+                <Label htmlFor="reg-name" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                   {t('auth.fullName')}
                 </Label>
                 <div className="relative">
@@ -267,7 +267,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     placeholder={t('auth.enterFullName')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     maxLength={100}
                   />
@@ -282,7 +282,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.25 }}
                 className="space-y-1.5 sm:space-y-2"
               >
-                <Label htmlFor="reg-phone" className="text-gray-700 font-medium text-xs sm:text-sm">
+                <Label htmlFor="reg-phone" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                   {t('auth.phoneNumber')} <span className="text-rose-500">*</span>
                 </Label>
                 <div className="relative">
@@ -292,7 +292,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     placeholder={t('auth.phonePlaceholder')}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     dir="ltr"
                     maxLength={20}
@@ -311,7 +311,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.3 }}
                 className="space-y-1.5 sm:space-y-2"
               >
-                <Label htmlFor="reg-email" className="text-gray-700 font-medium text-xs sm:text-sm">
+                <Label htmlFor="reg-email" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                   {t('auth.email')}
                 </Label>
                 <div className="relative">
@@ -321,7 +321,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     placeholder={t('auth.enterEmail')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     dir="ltr"
                     maxLength={254}
@@ -337,7 +337,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.35 }}
                 className="space-y-1.5 sm:space-y-2"
               >
-                <Label htmlFor="reg-password" className="text-gray-700 font-medium text-xs sm:text-sm">
+                <Label htmlFor="reg-password" className="text-gray-700 dark:text-slate-200 font-medium text-xs sm:text-sm">
                   {t('auth.password')}
                 </Label>
                 <div className="relative">
@@ -347,7 +347,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     placeholder={t('auth.createStrongPassword')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     dir="ltr"
                   />
@@ -413,7 +413,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     placeholder={t('auth.reenterPassword')}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-border focus:border-sky-500 focus:ring-sky-500/20"
+                    className="ps-10 pe-10 h-10 sm:h-11 bg-gray-50/50 dark:bg-input/50 border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-sky-500/20"
                     disabled={isLoading}
                     dir="ltr"
                   />
@@ -486,11 +486,11 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 ) : (
                   <>
                     {resendState === 'sent' ? (
-                      <p className="text-sm text-teal-700">
+                      <p className="text-sm text-teal-700 dark:text-teal-300">
                         تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
                       </p>
                     ) : (
-                      <p className="text-sm text-amber-700">
+                      <p className="text-sm text-amber-700 dark:text-amber-300">
                         لم يتم إرسال بريد التأكيد بعد (تم تجاوز الحد المؤقت للإرسال).
                       </p>
                     )}
@@ -500,7 +500,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       size="sm"
                       onClick={handleResendConfirmation}
                       disabled={resendState === 'sending' || resendCountdown > 0}
-                      className="mt-2 border-sky-300 text-sky-700 hover:bg-sky-100"
+                      className="mt-2 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/30"
                     >
                       {resendState === 'sending' ? (
                         <>
@@ -526,12 +526,12 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.7 }}
                 className="mt-3 sm:mt-6 text-center"
               >
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-muted-foreground">
                   {t('auth.hasAccount')}{' '}
                   <button
                     type="button"
                     onClick={handleSwitchToLogin}
-                    className="font-semibold text-sky-600 hover:text-sky-700 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200 transition-colors hover:underline"
                   >
                     {t('auth.loginYourAccount')}
                   </button>

@@ -425,7 +425,7 @@ export default function AgentStudentSuspendDialog({
               size="sm"
               onClick={handleLiftAll}
               disabled={submitting}
-              className="text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+              className="text-emerald-700 dark:text-emerald-300 border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
             >
               <Power className="h-4 w-4 me-1" />
               {t('agentSuspendDialog.liftAll', { count: activeSuspensions.length })}

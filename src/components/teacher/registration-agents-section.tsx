@@ -1114,7 +1114,7 @@ export default function RegistrationAgentsSection() {
                 <Card className="border-sky-200 bg-sky-50/40">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.totalRegistrations')}</div>
-                    <div className="text-2xl font-bold text-sky-700">
+                    <div className="text-2xl font-bold text-sky-700 dark:text-sky-300">
                       {dashboard.totals.total_registrations}
                     </div>
                   </CardContent>
@@ -1122,7 +1122,7 @@ export default function RegistrationAgentsSection() {
                 <Card className="border-emerald-200 bg-emerald-50/40">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.uniqueStudentsCount')}</div>
-                    <div className="text-2xl font-bold text-emerald-700">
+                    <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
                       {dashboard.totals.total_unique_students}
                     </div>
                   </CardContent>
@@ -1130,7 +1130,7 @@ export default function RegistrationAgentsSection() {
                 <Card className="border-purple-200 bg-purple-50/40">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.coursesCount')}</div>
-                    <div className="text-2xl font-bold text-purple-700">
+                    <div className="text-2xl font-bold text-purple-700 dark:text-purple-300">
                       {dashboard.totals.total_courses}
                     </div>
                   </CardContent>

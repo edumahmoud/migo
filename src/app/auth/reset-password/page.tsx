@@ -225,7 +225,7 @@ export default function ResetPasswordPage() {
             className="flex flex-col items-center justify-center gap-4 py-16"
           >
             <MascotLoader kind="book" size={104} />
-            <p className="text-sm text-gray-500">{t('auth.verifyingLink')}</p>
+            <p className="text-sm text-gray-500 dark:text-muted-foreground">{t('auth.verifyingLink')}</p>
           </motion.div>
         )}
 
@@ -241,10 +241,10 @@ export default function ResetPasswordPage() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-900/30 mb-4">
                   <ShieldCheck className="h-8 w-8 text-rose-600 dark:text-rose-500" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">
                   {pageState === 'invalid' ? t('auth.invalidOrExpiredLink') : t('auth.errorOccurred')}
                 </h2>
-                <p className="text-sm text-gray-500 mb-6">
+                <p className="text-sm text-gray-500 dark:text-muted-foreground mb-6">
                   {errorMessage || t('auth.invalidResetLinkDescFull')}
                 </p>
                 <a
@@ -270,8 +270,8 @@ export default function ResetPasswordPage() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/15 mb-4">
                   <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-emerald-500" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">{t('auth.passwordUpdated')}</h2>
-                <p className="text-sm text-gray-500">{t('auth.passwordUpdatedDesc')}</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">{t('auth.passwordUpdated')}</h2>
+                <p className="text-sm text-gray-500 dark:text-muted-foreground">{t('auth.passwordUpdatedDesc')}</p>
               </div>
             </div>
           </motion.div>
@@ -290,10 +290,10 @@ export default function ResetPasswordPage() {
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100">
                   <Lock className="h-6 w-6 text-sky-600" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
                   {t('auth.setNewPassword')}
                 </h2>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 dark:text-muted-foreground mt-1">
                   {t('auth.setNewPasswordDesc')}
                 </p>
               </div>
@@ -313,7 +313,7 @@ export default function ResetPasswordPage() {
 
                 {/* New Password */}
                 <div className="space-y-2">
-                  <label htmlFor="new-password" className="text-gray-700 font-medium text-sm">
+                  <label htmlFor="new-password" className="text-gray-700 dark:text-slate-200 font-medium text-sm">
                     {t('auth.newPassword')}
                   </label>
                   <div className="relative">
@@ -323,7 +323,7 @@ export default function ResetPasswordPage() {
                       placeholder={t('auth.enterNewPassword')}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full pe-4 ps-10 h-11 rounded-xl bg-gray-50/50 dark:bg-input/50 border border-gray-200 dark:border-border focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-end transition-colors"
+                      className="w-full pe-4 ps-10 h-11 rounded-xl bg-gray-50/50 dark:bg-input/50 border border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-end transition-colors"
                       disabled={isSubmitting}
                       dir="ltr"
                       maxLength={128}
@@ -360,7 +360,7 @@ export default function ResetPasswordPage() {
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <label htmlFor="confirm-password" className="text-gray-700 font-medium text-sm">
+                  <label htmlFor="confirm-password" className="text-gray-700 dark:text-slate-200 font-medium text-sm">
                     {t('auth.confirmPassword')}
                   </label>
                   <div className="relative">
@@ -373,7 +373,7 @@ export default function ResetPasswordPage() {
                       className={`w-full pe-4 ps-10 h-11 rounded-xl bg-gray-50/50 dark:bg-input/50 outline-none text-end transition-colors ${
                         mismatch ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
                         : passwordsMatch ? 'border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
-                        : 'border-gray-200 dark:border-border focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20'
+                        : 'border-gray-200 dark:border-slate-500/60 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20'
                       }`}
                       disabled={isSubmitting}
                       dir="ltr"

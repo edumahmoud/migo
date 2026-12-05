@@ -437,7 +437,7 @@ export default function StudentActivationPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
-        <div className="flex items-center gap-2 text-sky-700">
+        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-300">
           <Loader2 className="h-5 w-5 animate-spin" /><span>{t('activation.loadingPage')}</span>
         </div>
       </div>
@@ -503,7 +503,7 @@ export default function StudentActivationPage() {
         <Card className="border-amber-300 bg-amber-50/60">
           <CardContent className="p-4 flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-sm text-amber-900">
+            <div className="text-sm text-amber-900 dark:text-amber-300">
               <p className="font-semibold mb-1">{t('activation.pendingTitle')}</p>
               <p className="text-xs">{t('activation.pendingDesc')}</p>
             </div>
@@ -632,7 +632,7 @@ export default function StudentActivationPage() {
                           );
                         })()}
                       </div>
-                      <div className="text-end shrink-0 font-bold text-emerald-700">
+                      <div className="text-end shrink-0 font-bold text-emerald-700 dark:text-emerald-300">
                         {displayPrice === 0 ? t('activation.free') : `${Number(displayPrice).toFixed(2)} ${c.currency}/${periodLabel}`}
                       </div>
                     </div>

@@ -1763,7 +1763,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                 {/* v135i: review header with optional "wrong answers only" filter */}
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                    <Eye className="h-5 w-5 text-sky-700" />
+                    <Eye className="h-5 w-5 text-sky-700 dark:text-sky-300" />
                     {t('quiz.reviewMode')}
                   </h3>
                   {wrongAnswerCount > 0 && (
@@ -1849,7 +1849,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         {/* Questions with correct answers */}
         <div className="border-t pt-4">
           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Eye className="h-5 w-5 text-sky-700" />
+            <Eye className="h-5 w-5 text-sky-700 dark:text-sky-300" />
             {t('quiz.reviewMode')}
           </h3>
           {quiz.questions?.map((q, idx) => (
@@ -2599,7 +2599,7 @@ function MatchingQuestion({
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-1.5 mb-2">
             <div className="h-1.5 w-1.5 rounded-full bg-sky-600" />
-            <p className="text-xs font-bold text-sky-800">{t('quiz.matchingLeft')}</p>
+            <p className="text-xs font-bold text-sky-800 dark:text-sky-300">{t('quiz.matchingLeft')}</p>
           </div>
           {keys.map((key) => {
             const isMatched = matchedKeysSet.has(key);
@@ -2685,7 +2685,7 @@ function MatchingQuestion({
         <div className="space-y-2">
           <div className="flex items-center justify-center gap-1.5 mb-2">
             <div className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-            <p className="text-xs font-bold text-teal-700">{t('quiz.matchingRight')}</p>
+            <p className="text-xs font-bold text-teal-700 dark:text-teal-300">{t('quiz.matchingRight')}</p>
           </div>
           {values.map((value) => {
             const isMatched = matchedValuesSet.has(value);
@@ -2931,7 +2931,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
               {/* Correct matching */}
               {!userAnswer?.isCorrect && (
                 <div>
-                  <p className="text-xs font-medium text-sky-800 mb-1.5">{t('quiz.correctAnswer')}:</p>
+                  <p className="text-xs font-medium text-sky-800 dark:text-sky-300 mb-1.5">{t('quiz.correctAnswer')}:</p>
                   <div className="space-y-1.5">
                     {question.pairs.map((p, idx) => (
                       <div key={p.key} className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-sky-900/60 px-2.5 py-1.5 text-xs">
@@ -2953,7 +2953,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                 {t('quiz.yourAnswer')}: <span className="font-medium" dir={rd}>{String(userAnswer?.answer || '—')}</span>
               </p>
               {question.correctAnswer && (
-                <p className="text-xs text-sky-800">
+                <p className="text-xs text-sky-800 dark:text-sky-300">
                   {t('quiz.correctAnswer')}: <span className="font-medium" dir={rd}>{question.correctAnswer}</span>
                 </p>
               )}

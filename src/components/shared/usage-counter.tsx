@@ -213,7 +213,7 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-6 text-[10px] px-2 border-amber-300 text-amber-700 hover:bg-amber-50"
+                    className="h-6 text-[10px] px-2 border-amber-300 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30"
                     onClick={onUpgradeClick}
                   >
                     <ArrowUpCircle className="h-3 w-3 me-1" />

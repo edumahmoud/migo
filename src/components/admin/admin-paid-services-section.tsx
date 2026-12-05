@@ -385,7 +385,7 @@ export default function AdminPaidServicesSection() {
                       </div>
                       {r.status === 'pending' && (
                         <div className="flex items-center gap-1.5 pt-1 border-t">
-                          <Button size="sm" variant="outline" className="h-7 text-[10px] border-emerald-300 text-emerald-700"
+                          <Button size="sm" variant="outline" className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-emerald-300"
                             onClick={() => handleApprove(r)}>
                             <Check className="h-3 w-3 me-1" /> {t('paidServices.approve')}
                           </Button>
@@ -870,7 +870,7 @@ function StorageManager({
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-[10px] font-medium text-sky-700">{t('paidServices.studentStorage')}</Label>
+              <Label className="text-[10px] font-medium text-sky-700 dark:text-sky-300">{t('paidServices.studentStorage')}</Label>
               <Input
                 type="number"
                 value={freeStudent}
@@ -881,7 +881,7 @@ function StorageManager({
               />
             </div>
             <div>
-              <Label className="text-[10px] font-medium text-teal-700">{t('paidServices.teacherStorage')}</Label>
+              <Label className="text-[10px] font-medium text-teal-700 dark:text-teal-300">{t('paidServices.teacherStorage')}</Label>
               <Input
                 type="number"
                 value={freeTeacher}

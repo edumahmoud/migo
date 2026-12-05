@@ -2231,7 +2231,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   return (
                     <div className="rounded-lg border p-4 mt-4">
                       <div className="flex items-center gap-2 mb-2">
-                        <Shield className="h-4 w-4 text-sky-700" />
+                        <Shield className="h-4 w-4 text-sky-700 dark:text-sky-300" />
                         <span className="text-sm font-semibold">{t('admin.accountStatus')}</span>
                       </div>
                       <div className="flex flex-wrap gap-2">

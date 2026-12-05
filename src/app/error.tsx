@@ -89,8 +89,8 @@ export default function ErrorPage({
         <div className="flex flex-col items-center gap-4">
           <BrandLogo size="lg" />
           <div className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('errorBoundary.recoveringAuto')}</span>
+            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('errorBoundary.recoveringAuto')}</span>
           </div>
         </div>
       </div>

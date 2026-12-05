@@ -126,9 +126,9 @@ export default function SupabaseConfigError() {
               </div>
               <ul className="space-y-1.5 ms-6">
                 {missingVars.map((varName) => (
-                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700">
+                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900">
+                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-300">
                       {varName}
                     </code>
                   </li>

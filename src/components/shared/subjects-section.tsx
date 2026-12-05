@@ -3552,7 +3552,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                           ? (selectedPlan.period_label || ({ monthly: t('subjectsSection.periodMonthly'), term: t('subjectsSection.periodTerm'), yearly: t('subjectsSection.periodYearly'), custom: t('subjectsSection.periodDays', { days: selectedPlan.duration_days }) }[selectedPlan.period_type] || selectedPlan.period_type))
                                           : t('subjectsSection.periodMonth');
                                         return (
-                                          <div className="font-bold text-emerald-700 text-sm">
+                                          <div className="font-bold text-emerald-700 dark:text-emerald-300 text-sm">
                                             {displayPrice === 0 ? t('subjectsSection.freeOfCharge') : `${Number(displayPrice).toFixed(2)} ${c.currency}/${periodLabel}`}
                                           </div>
                                         );
@@ -3880,7 +3880,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         }}
                       >
                         <Clock className="h-4 w-4 text-teal-600 shrink-0" />
-                        <span className="text-xs text-teal-700 font-medium">{t('subjects.joinRequestPending')}</span>
+                        <span className="text-xs text-teal-700 dark:text-teal-300 font-medium">{t('subjects.joinRequestPending')}</span>
                       </div>
                       <button
                         onClick={() => {

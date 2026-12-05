@@ -76,7 +76,7 @@ function DashboardErrorUI({
             <BrandLogo size="lg" />
           </div>
           <div className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-700" />
+            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
             <span className="text-sm font-medium text-sky-800 dark:text-sky-400">{t('common.retrying')}</span>
           </div>
         </div>

@@ -197,7 +197,7 @@ export default function AdminFinancialBreakdownSection() {
           <Button
             size="sm"
             variant="outline"
-            className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+            className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
             onClick={handleExport}
             disabled={exporting || breakdown.length === 0}
           >

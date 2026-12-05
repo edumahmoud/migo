@@ -331,7 +331,7 @@ export default function AdminAuditLogSection() {
               ] as [string, string][]).map(([k, v]) => (
                 <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="break-all">{v}</dd></div>
               ))}
-              <dt className="text-muted-foreground">{T.mac}</dt><dd className="text-xs text-amber-700">{selected.mac_address || T.macNA}</dd>
+              <dt className="text-muted-foreground">{T.mac}</dt><dd className="text-xs text-amber-700 dark:text-amber-300">{selected.mac_address || T.macNA}</dd>
             </dl>
             {selected.changed_fields && selected.changed_fields.length > 0 && (
               <p className="mt-3 text-sm"><b>{T.changed}:</b> {selected.changed_fields.join(', ')}</p>

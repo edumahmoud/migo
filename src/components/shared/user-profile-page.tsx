@@ -842,7 +842,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                     <DialogContent dir={direction} className="sm:max-w-md">
                                       <DialogHeader>
                                         <DialogTitle className="flex items-center gap-2 text-end">
-                                          <MessageSquare className="h-5 w-5 text-sky-700" />
+                                          <MessageSquare className="h-5 w-5 text-sky-700 dark:text-sky-300" />
                                           {t('requestFile')}
                                         </DialogTitle>
                                       </DialogHeader>

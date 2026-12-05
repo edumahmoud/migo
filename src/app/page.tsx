@@ -162,8 +162,8 @@ class AppErrorBoundary extends React.Component<
                 <BrandLogo size="lg" />
               </div>
               <div className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 animate-spin text-sky-700" />
-                <span className="text-sm font-medium text-sky-800">{labels.retrying}</span>
+                <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
+                <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{labels.retrying}</span>
               </div>
             </div>
           </div>
@@ -1028,8 +1028,8 @@ function HomeContent() {
             <LearningLoader />
           </div>
           <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
           </div>
         </motion.div>
       </div>
@@ -1060,8 +1060,8 @@ function HomeContent() {
             <LearningLoader />
           </div>
           <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
           </div>
         </div>
       </div>
@@ -1159,8 +1159,8 @@ function HomeContent() {
             <LearningLoader />
           </div>
           <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
           </div>
         </div>
       </div>
@@ -1175,8 +1175,8 @@ function HomeContent() {
             <LearningLoader />
           </div>
           <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
           </div>
         </div>
       </div>
@@ -1287,8 +1287,8 @@ onSignOut={async () => {
             <LearningLoader />
           </div>
           <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-            <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
           </div>
         </div>
       </div>
@@ -1675,8 +1675,8 @@ function LoadingFallback() {
           <LearningLoader />
         </div>
         <div className="flex items-center gap-2" role="status" aria-live="polite">
-          <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
-          <span className="text-sm font-medium text-sky-800">{t('common.loading')}</span>
+          <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
+          <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
         </div>
       </div>
     </div>
