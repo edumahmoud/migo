@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { fetchWithTimeout, isRetryableStatus, RETRY_DELAYS_MS } from '@/lib/fetch-with-timeout';
 import { useTranslations } from '@/i18n/use-translations';
 import { supabase } from '@/lib/supabase';
 import {
@@ -64,6 +65,7 @@ export default function StudentActivationPage() {
 
   const [data, setData] = useState<ActivationData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [silentRefreshing, setSilentRefreshing] = useState(false);
   const [teacherCode, setTeacherCode] = useState('');
   const [linking, setLinking] = useState(false);
@@ -97,7 +99,7 @@ export default function StudentActivationPage() {
   const silentReload = useCallback(async () => {
     setSilentRefreshing(true);
     try {
-      const res = await fetch('/api/student/activation/me', { headers: await getCachedAuthHeaders() });
+      const res = await fetchWithTimeout('/api/student/activation/me', { headers: await getCachedAuthHeaders() }, 12_000);
       const json = await res.json();
       if (json.success) {
         setData(json as ActivationData);
@@ -113,52 +115,74 @@ export default function StudentActivationPage() {
     }
   }, [router]);
 
+  // Subscription plans for the available courses — loaded in the background so a
+  // slow plans endpoint can never hold the whole page on its spinner.
+  const loadPlans = useCallback(async (payload: ActivationData) => {
+    const courseIds = (payload.available_courses ?? []).map((c) => c.id);
+    if (courseIds.length === 0) return;
+    const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>> = {};
+    await Promise.all(courseIds.map(async (sid: string) => {
+      try {
+        const pres = await fetchWithTimeout(`/api/subjects/${sid}/subscription-plans`, {}, 8000);
+        const pjson = await pres.json();
+        if (pjson.success && pjson.data?.length > 0) {
+          plansMap[sid] = pjson.data;
+        } else {
+          // No stored plans → synthesize a fallback monthly plan.
+          const courseInfo = (payload.available_courses ?? []).find((c) => c.id === sid);
+          if (courseInfo) {
+            plansMap[sid] = [{
+              id: `default-monthly-${sid}`,
+              period_type: 'monthly',
+              period_label: '',
+              duration_days: 30,
+              price: Number(courseInfo.price) || 0,
+              currency: courseInfo.currency || 'EGP',
+            }];
+          }
+        }
+      } catch { /* ignore — no plans for this subject */ }
+    }));
+    setSubjectPlans(plansMap);
+  }, []);
+
   // Initial load — shows the full-page spinner (only on first mount).
+  // Two things keep this from spinning forever (the bug students hit on the APK
+  // right after signup): the request is retried with backoff because the user row
+  // and the session are still settling for a few seconds (the API answers 401/403
+  // in the meantime), and every attempt has a hard timeout. If all attempts fail
+  // the page shows the reason plus retry/reload instead of an endless spinner.
   const load = useCallback(async () => {
     setLoading(true);
-    try {
-      const res = await fetch('/api/student/activation/me', { headers: await getCachedAuthHeaders() });
-      const json = await res.json();
-      if (json.success) {
-        setData(json as ActivationData);
-        // v116: fetch subscription plans for all available courses.
-        // Synthesize a fallback monthly plan from subject.price when no
-        // plans are stored (courses created before v113).
-        const allCourseIds = ((json as ActivationData).available_courses ?? []).map((c) => c.id);
-        if (allCourseIds.length > 0) {
-          const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>> = {};
-          await Promise.all(allCourseIds.map(async (sid: string) => {
-            try {
-              const pres = await fetch(`/api/subjects/${sid}/subscription-plans`);
-              const pjson = await pres.json();
-              if (pjson.success && pjson.data?.length > 0) {
-                plansMap[sid] = pjson.data;
-              } else {
-                // No stored plans → synthesize a fallback monthly plan.
-                const courseInfo = ((json as ActivationData).available_courses ?? []).find(c => c.id === sid);
-                if (courseInfo) {
-                  plansMap[sid] = [{
-                    id: `default-monthly-${sid}`,
-                    period_type: 'monthly',
-                    period_label: '',
-                    duration_days: 30,
-                    price: Number(courseInfo.price) || 0,
-                    currency: courseInfo.currency || 'EGP',
-                  }];
-                }
-              }
-            } catch { /* ignore — no plans for this subject */ }
-          }));
-          setSubjectPlans(plansMap);
+    setLoadError(null);
+    let lastError = t('common.unexpectedError');
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        const res = await fetchWithTimeout('/api/student/activation/me', { headers: await getCachedAuthHeaders() });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success) {
+          const payload = json as ActivationData;
+          setData(payload);
+          setLoading(false);
+          void loadPlans(payload);
+          if (payload.student.account_status === 'active') {
+            toast.success(t('activation.accountActivatedOpening'));
+            setTimeout(() => router.push('/'), 1500);
+          }
+          return;
         }
-        if ((json as ActivationData).student.account_status === 'active') {
-          toast.success(t('activation.accountActivatedOpening'));
-          setTimeout(() => router.push('/'), 1500);
-        }
-      } else toast.error(json.error || t('common.unexpectedError'));
-    } catch { toast.error(t('common.unexpectedError')); }
-    finally { setLoading(false); }
-  }, [t, router]);
+        lastError = json?.error || t('common.unexpectedError');
+        if (!isRetryableStatus(res.status)) break;
+      } catch {
+        lastError = t('common.unexpectedError');
+      }
+      if (attempt < RETRY_DELAYS_MS.length) {
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+      }
+    }
+    setLoadError(lastError);
+    setLoading(false);
+  }, [t, router, loadPlans]);
 
   // Initial load only — no polling.
   useEffect(() => { load(); }, [load]);
@@ -403,11 +427,26 @@ export default function StudentActivationPage() {
     return m;
   }, [data]);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
         <div className="flex items-center gap-2 text-sky-700">
           <Loader2 className="h-5 w-5 animate-spin" /><span>{t('activation.loadingPage')}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-6" dir={direction}>
+        <div className="w-full max-w-sm space-y-3 rounded-xl border border-sky-100 bg-white/90 p-6 text-center dark:border-border dark:bg-card">
+          <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+          <p className="text-sm text-muted-foreground">{loadError || t('common.unexpectedError')}</p>
+          <div className="flex items-center justify-center gap-2">
+            <Button onClick={() => { void load(); }} disabled={loading}>{t('common.retry')}</Button>
+            <Button variant="outline" onClick={() => window.location.reload()}>{t('activation.reloadPage')}</Button>
+          </div>
         </div>
       </div>
     );
