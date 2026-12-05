@@ -541,14 +541,11 @@ export default function TeacherFinancialSection() {
           />
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
-            /* A negative balance is not money owed TO the teacher: it is the
-               gateway fee that comes off the next payouts, so it is titled and
-               shown as a due amount instead of a bare minus. */
-            label={Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0) < 0
-              ? t('financial.summary.refundFeeDue')
-              : t('financial.summary.teacherShare')}
-            value={formatAmount(Math.abs(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0)))}
-            color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
+            label={t('financial.summary.teacherShare')}
+            /* The real signed balance: a negative one is the gateway fee that
+               comes off the next payouts, and the card turns red to say so. */
+            value={formatAmount(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0))}
+            color={teacherShareTile(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0)).color}
             iconBg="bg-white/25"
           />
           <SummaryCard
@@ -980,6 +977,17 @@ export default function TeacherFinancialSection() {
 }
 
 // ─── Sub-components ───
+
+/**
+ * Colour of the «مستحقاتي» tile: red when the balance is negative (the gateway
+ * fee comes off the next payouts), the usual green otherwise.
+ */
+export function teacherShareTile(value: number): { negative: boolean; color: string } {
+  return value < 0
+    ? { negative: true, color: 'bg-gradient-to-br from-rose-500 to-rose-600 text-white' }
+    : { negative: false, color: 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white' };
+}
+
 export function SummaryCard({
   icon,
   label,
@@ -1007,7 +1015,7 @@ export function SummaryCard({
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight">{label}</span>
-          <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
+          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight">{value}</span>
           {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
         </div>
       </div>

@@ -17,7 +17,7 @@ import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refu
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import RefundsList from '@/components/shared/refunds-list';
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
-import { SummaryCard } from '@/components/teacher/teacher-financial-section';
+import { SummaryCard, teacherShareTile } from '@/components/teacher/teacher-financial-section';
 import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
 import { DollarSign } from 'lucide-react';
 import { useLocaleStore } from '@/i18n/locale-store';
@@ -157,8 +157,8 @@ export default function RefundsPreviewPage() {
         )}
         {flags.screen === 'due-tile' && (
           <div className="grid grid-cols-2 gap-3">
-            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="رسوم مستحقة عليك" value="14.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
-            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="مستحقاتي" value="1,240.00 EGP" color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" iconBg="bg-white/25" />
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="مستحقاتي" value="-14.00 EGP" color={teacherShareTile(-14).color} iconBg="bg-white/25" />
+            <SummaryCard icon={<DollarSign className="h-5 w-5" />} label="مستحقاتي" value="1,240.00 EGP" color={teacherShareTile(1240).color} iconBg="bg-white/25" />
           </div>
         )}
         {flags.screen === 'fee-toggle' && (
