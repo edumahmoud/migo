@@ -27,6 +27,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { downloadFile, isNativeApp } from '@/lib/native-download';
+import { useReceiptViewer } from '@/components/shared/receipt-viewer';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import {
   filterStatementRows,
@@ -46,6 +48,12 @@ interface Props {
   initialExportMenuOpen?: boolean;
 }
 
+const EXPORT_MIME: Record<'csv' | 'xlsx' | 'pdf', string> = {
+  csv: 'text/csv;charset=utf-8',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pdf: 'application/pdf',
+};
+
 export default function TeacherStatementCard({
   month, monthOptions, onMonthChange, initialFilter = 'all', initialExportMenuOpen = false,
 }: Props) {
@@ -54,6 +62,9 @@ export default function TeacherStatementCard({
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  // The app's WebView cannot download a blob; a PDF is shown in the same in-app
+  // viewer the receipts use, with تنزيل / مشاركة going through the native bridge.
+  const { open: openPdf, viewer: pdfViewer } = useReceiptViewer();
   const [filter, setFilter] = useState<StatementFilter>(initialFilter);
 
   const fetchStatement = useCallback(async (silent = false) => {
@@ -113,15 +124,18 @@ export default function TeacherStatementCard({
         { headers: await getCachedAuthHeaders() },
       );
       if (!res.ok) throw new Error('export_failed');
+      if (format === 'pdf' && isNativeApp()) {
+        await openPdf(
+          `/api/teacher/statement?month=${encodeURIComponent(month)}&format=pdf&lang=${lang}`,
+          lang,
+          { appendLang: false, title: t('financial.statement.title') },
+        );
+        return;
+      }
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `teacher-statement-${month}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const result = await downloadFile(blob, `teacher-statement-${month}.${format}`, EXPORT_MIME[format]);
+      // An old app build without the file bridge: say so instead of failing silently.
+      if (result === 'unsupported') setExportError(t('financial.statement.exportUnsupported'));
     } catch {
       setExportError(t('financial.statement.exportFailed'));
     } finally {
@@ -407,6 +421,7 @@ export default function TeacherStatementCard({
         )}
         {exportError && <p className="text-xs text-rose-700 dark:text-rose-400">{exportError}</p>}
       </CardContent>
+      {pdfViewer}
     </Card>
   );
 }
