@@ -80,7 +80,6 @@ export async function buildStatementXlsx(input: StatementXlsxInput): Promise<Buf
   const lang = input.lang === 'en' ? 'en' : 'ar';
   const T = LABELS[lang];
   const { statement } = input;
-  const money = (v: number) => `${Number(v || 0).toFixed(2)} ${input.currency}`;
 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'AttenDo';
@@ -176,10 +175,6 @@ export async function buildStatementXlsx(input: StatementXlsxInput): Promise<Buf
       row.getCell(4).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
     }
   });
-
-  const noteRow = ws.getRow(totalsStart + rows.length + 1);
-  noteRow.getCell(3).value = `${T.note}   ·   ${money(t.closing)}`;
-  noteRow.getCell(3).font = { size: 9, italic: true, color: { argb: 'FF64748B' } };
 
   const buf = await wb.xlsx.writeBuffer();
   return Buffer.from(buf);

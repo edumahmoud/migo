@@ -4022,11 +4022,8 @@
         "closing": "Closing balance"
       },
       "netMovement": "Net movement this month",
-      "closingNote": "Net movement {movement} with the opening balance {opening} gives the closing balance {closing}.",
-      "debtMemo": "Gateway fee owed: {amount} — deducted from your next payouts. It is already inside the refunds above, so it is never charged twice.",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
-      "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.",
-      "note": "Display only — no calculation or payout is changed."
+      "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout."
     },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",

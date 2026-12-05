@@ -55,13 +55,11 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     impact: 'الأثر على رصيدك',
     withdraw: 'سحب',
     netMovement: 'صافي حركة الشهر',
-    closingNote: 'حركة الشهر الصافية {movement} مع الرصيد الافتتاحي {opening} تعطي رصيد الإقفال {closing}.',
     sale: 'بيع',
     refund: 'مرتجع',
     payout: 'تسوية',
     page: 'صفحة {n} من {total}',
     note: 'عرض فقط — لا يغيّر أي حساب أو استحقاق.',
-    debtMemo: 'رسوم بوابة مدين بها: {amount} — مخصومة من التسويات القادمة، وهي ظاهرة بالفعل داخل المرتجعات أعلاه ولا تُخصم مرتين.',
     pending: 'مرتجعات قيد التنفيذ: {amount} لم تُخفض بعد.',
     mismatch: 'تنبيه: رصيد الإقفال لا يطابق أهلية الصرف بفرق {diff}. أبلغ الدعم قبل طلب أي تسوية.',
     empty: 'لا توجد حركة على الحساب في هذا الشهر.',
@@ -89,13 +87,11 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     impact: 'Effect on your balance',
     withdraw: 'Withdrawal',
     netMovement: 'Net movement this month',
-    closingNote: 'Net movement {movement} with the opening balance {opening} gives the closing balance {closing}.',
     sale: 'Sale',
     refund: 'Refund',
     payout: 'Payout',
     page: 'Page {n} of {total}',
     note: 'Display only — no calculation or payout is changed.',
-    debtMemo: 'Gateway fee owed: {amount} — deducted from your next payouts. It is already inside the refunds above, so it is never charged twice.',
     pending: 'Refunds in progress: {amount}, not deducted yet.',
     mismatch: 'Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.',
     empty: 'No movement on the account this month.',
@@ -415,22 +411,10 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
     y -= h;
   }
 
-  // One plain sentence so the closing balance is never a number without a reason.
-  if (statement.rows.length > 0) {
-    const note = T.closingNote
-      .replace('{movement}', money(netMovement(statement.rows)))
-      .replace('{opening}', money(statement.totals.opening))
-      .replace('{closing}', money(statement.totals.closing));
-    y -= 10;
-    for (const l of await wrap(note, 7.5, false, CW)) {
-      await line(page, l, { x: M, y, boxW: CW, size: 7.5, color: COLOR_MUTED });
-      y -= 10;
-    }
-  }
-
   // Memos + warning under the table.
+  // One line, and only when it is true: refunds still in flight. The gateway fee and
+  // the closing balance already have their own figures in the box above.
   const notes: string[] = [];
-  if (statement.totals.openDebits > 0) notes.push(T.debtMemo.replace('{amount}', money(statement.totals.openDebits)));
   if (statement.totals.pendingRefunds > 0) notes.push(T.pending.replace('{amount}', money(statement.totals.pendingRefunds)));
   if (!statement.check.ok) notes.push(T.mismatch.replace('{diff}', money(statement.check.diff)));
   if (notes.length > 0) {
@@ -455,7 +439,6 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
     await line(p, T.page.replace('{n}', String(idx + 1)).replace('{total}', String(total)), {
       x: M + CW * 0.6, y: fy, boxW: CW * 0.4, size: 6.5, color: COLOR_MUTED, align: 'end',
     });
-    await line(p, T.note, { x: M, y: fy + 16, boxW: CW, size: 6.5, color: COLOR_MUTED });
   }
 
   return pdfDoc.save();
