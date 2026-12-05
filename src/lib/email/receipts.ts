@@ -7,6 +7,12 @@
  * sweep (at most 3 attempts). Never throws and never blocks a payment or a refund:
  * callers run it after the response with triggerReceiptSweep().
  */
+import { paymentMethodRows } from '@/lib/payment/payment-method';
+import '@/lib/payment/providers/paymob';
+import { resolveGatewayById } from '@/lib/payment/resolver';
+import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
+import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
+import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { fileServeUrl } from '@/lib/serve-url';
 import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -39,6 +45,64 @@ async function institutionLogoUrl(): Promise<string | null> {
   }
 }
 
+/**
+ * Read-only backfill: payments that have no stored payment method yet get it from Paymob's
+ * Transaction Inquiry (a GET; no refund, void or other write call). Only the MASKED method is
+ * saved (last 4 digits), under payments.raw_payload.paymentMethod. Each payment is tried once
+ * (raw_payload.paymentMethodChecked), at most 5 per sweep, so Paymob is never polled.
+ * Rollback: UPDATE payments SET raw_payload = raw_payload - 'paymentMethod' - 'paymentMethodChecked'.
+ */
+async function backfillPaymentMethods(): Promise<void> {
+  try {
+    const { data: rows } = await supabaseServer
+      .from('financial_ledger')
+      .select('payment_id, gateway_id, provider_payment_id')
+      .in('status', ['paid', 'settled', 'refunded']).not('gateway_id', 'is', null).not('provider_payment_id', 'is', null)
+      .order('created_at', { ascending: false }).limit(60);
+    const seen = new Set<string>();
+    let done = 0;
+    for (const r of (rows ?? []) as Array<{ payment_id: string | null; gateway_id: string; provider_payment_id: string }>) {
+      if (done >= 5) break;
+      if (!r.payment_id || seen.has(r.payment_id)) continue;
+      seen.add(r.payment_id);
+      const { data: p } = await supabaseServer.from('payments').select('raw_payload').eq('id', r.payment_id).maybeSingle();
+      const raw = ((p as { raw_payload?: Record<string, unknown> | null } | null)?.raw_payload ?? {}) as Record<string, unknown>;
+      if (raw.paymentMethod || raw.paymentMethodChecked) continue;
+      const txId = paymobTransactionIdFromReference(r.provider_payment_id);
+      if (!txId) continue;
+      done++;
+      let method: unknown = undefined;
+      try {
+        const gw = await resolveGatewayById(r.gateway_id);
+        const creds = gw.gateway.credentials as unknown as PaymobCredentials;
+        if (gw.gateway.provider === 'paymob' && creds.apiKey) {
+          const token = await getAuthToken(creds.apiKey);
+          method = (await inspectTransaction(token, txId)).paymentMethod;
+        }
+      } catch {
+        // best effort: a failed lookup is not retried and never blocks anything
+      }
+      await supabaseServer.from('payments').update({
+        raw_payload: { ...raw, ...(method ? { paymentMethod: method } : {}), paymentMethodChecked: true },
+      }).eq('id', r.payment_id);
+    }
+  } catch {
+    // never throws
+  }
+}
+
+/** Payment method rows from the stored payment (set by the Paymob callback); [] when not stored. */
+async function methodRowsFor(paymentId: string | null | undefined): Promise<Array<[string, string]>> {
+  if (!paymentId) return [];
+  try {
+    const { data } = await supabaseServer.from('payments').select('raw_payload').eq('id', paymentId).maybeSingle();
+    const raw = (data as { raw_payload?: Record<string, unknown> | null } | null)?.raw_payload;
+    return paymentMethodRows(raw?.paymentMethod);
+  } catch {
+    return [];
+  }
+}
+
 function validEmail(e: unknown): e is string {
   return typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 }
@@ -67,7 +131,7 @@ async function finish(kind: Kind, refKey: string, ok: boolean, error?: string): 
 }
 
 interface LedgerLite {
-  id: string; order_id: string | null; student_id: string; subject_id: string;
+  id: string; order_id: string | null; payment_id: string | null; student_id: string; subject_id: string;
   provider_payment_id: string | null; gross_amount: number | string; currency: string; created_at: string; status: string;
 }
 
@@ -75,7 +139,7 @@ async function sweepPurchases(): Promise<number> {
   const since = new Date(Date.now() - PURCHASE_WINDOW_HOURS * 3600_000).toISOString();
   const { data } = await supabaseServer
     .from('financial_ledger')
-    .select('id, order_id, student_id, subject_id, provider_payment_id, gross_amount, currency, created_at, status')
+    .select('id, order_id, payment_id, student_id, subject_id, provider_payment_id, gross_amount, currency, created_at, status')
     .gte('created_at', since).in('status', ['paid', 'settled']).order('created_at', { ascending: true }).limit(100);
   const rows = ((data ?? []) as LedgerLite[]).filter((r) => Number(r.gross_amount) > 0);
   if (rows.length === 0) return 0;
@@ -114,6 +178,7 @@ async function sweepPurchases(): Promise<number> {
       paidAt: list[0].created_at,
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
+      methodRows: await methodRowsFor(list[0].payment_id),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('purchase', key, res.ok, res.ok ? undefined : res.error);
@@ -123,7 +188,7 @@ async function sweepPurchases(): Promise<number> {
 }
 
 interface RefundLite {
-  id: string; ledger_id: string; student_id: string; subject_id: string; amount: number | string; currency: string;
+  id: string; ledger_id: string; payment_id: string | null; student_id: string; subject_id: string; amount: number | string; currency: string;
   mode: string; provider_transaction_id: string | null; provider_refund_id: string | null; completed_at: string | null; created_at: string;
 }
 
@@ -131,7 +196,7 @@ async function sweepRefunds(): Promise<number> {
   const since = new Date(Date.now() - REFUND_WINDOW_HOURS * 3600_000).toISOString();
   const { data } = await supabaseServer
     .from('refunds')
-    .select('id, ledger_id, student_id, subject_id, amount, currency, mode, provider_transaction_id, provider_refund_id, completed_at, created_at')
+    .select('id, ledger_id, payment_id, student_id, subject_id, amount, currency, mode, provider_transaction_id, provider_refund_id, completed_at, created_at')
     .eq('status', 'completed').gte('created_at', since).order('created_at', { ascending: true }).limit(50);
   const rows = (data ?? []) as RefundLite[];
   if (rows.length === 0) return 0;
@@ -167,6 +232,7 @@ async function sweepRefunds(): Promise<number> {
       refundedAt: r.completed_at ?? r.created_at,
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
+      methodRows: await methodRowsFor(r.payment_id),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('refund', r.id, res.ok, res.ok ? undefined : res.error);
@@ -178,6 +244,7 @@ async function sweepRefunds(): Promise<number> {
 export async function sweepReceipts(): Promise<{ purchase: number; refund: number }> {
   if (!isMailConfigured()) return { purchase: 0, refund: 0 };
   try {
+    await backfillPaymentMethods();
     const purchase = await sweepPurchases().catch((e) => { console.warn('[receipts] purchase sweep failed (non-fatal):', e instanceof Error ? e.message : e); return 0; });
     const refund = await sweepRefunds().catch((e) => { console.warn('[receipts] refund sweep failed (non-fatal):', e instanceof Error ? e.message : e); return 0; });
     return { purchase, refund };

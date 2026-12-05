@@ -1,3 +1,4 @@
+import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // Fetch the current record
   const { data: ledger, error: fetchErr } = await supabaseServer
     .from('financial_ledger')
-    .select('id, status, teacher_share, currency')
+    .select('id, status, teacher_share, currency, created_at')
     .eq('id', id)
     .maybeSingle();
 
@@ -42,11 +43,15 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'السجل المالي غير موجود' }, { status: 404 });
   }
 
-  const record = ledger as { id: string; status: string; teacher_share: number; currency: string };
+  const record = ledger as { id: string; status: string; teacher_share: number; currency: string; created_at: string };
 
   // Prevent settlement if already settled
   if (record.status === 'settled') {
     return NextResponse.json({ success: false, error: 'هذا السجل مسوّى بالفعل' }, { status: 400 });
+  }
+  // The share stays pending until the refund window has passed.
+  if (record.status === 'paid' && record.created_at > (await refundWindowCutoffIso())) {
+    return NextResponse.json({ success: false, error: 'هذه العملية ما زالت داخل مدة الاسترداد، وحصة المعلم معلّقة حتى انتهائها' }, { status: 409 });
   }
   // Only 'paid' records can be settled
   if (record.status !== 'paid') {

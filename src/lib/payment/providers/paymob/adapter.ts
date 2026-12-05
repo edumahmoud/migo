@@ -38,6 +38,7 @@
  *   test number ('+201000000000').
  */
 
+import { paymentMethodFromSourceData } from '@/lib/payment/payment-method';
 import {
   PaymentCreationFailedError,
   PaymentVerificationFailedError,
@@ -566,6 +567,7 @@ export class PaymobAdapter implements PaymentGateway {
         callbackType: payload.type,
         merchantOrderId: orderRef,
         integrationId: obj.integration_id,
+        paymentMethod: paymentMethodFromSourceData(obj.source_data),
         isRefund: isRefundTxn,
         refundSucceeded: isRefundTxn ? success : undefined,
         parentTransactionId: isRefundTxn

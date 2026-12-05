@@ -13,6 +13,7 @@
  *   - protect_payout_immutability() — snapshot+amount immutable, status lifecycle, completion
  */
 
+import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { supabaseServer } from '@/lib/supabase-server';
 import { applyDebitsFromPayout, getOpenDebitCents, toCents } from '@/lib/finance/teacher-debits';
 import type { PayoutRecord, PayoutLedgerEntry, PayoutAuditEvent } from './types';
@@ -264,6 +265,8 @@ export async function getEligibleLedgerEntries(teacherId: string): Promise<any[]
     `)
     .eq('teacher_id', teacherId)
     .eq('status', 'paid')
+    // shares stay pending until the refund window has passed
+    .lte('created_at', await refundWindowCutoffIso())
     .order('created_at', { ascending: false })
     .limit(500);
 
