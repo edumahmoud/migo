@@ -3951,6 +3951,51 @@
       "byDate": "By date"
     },
     "commissionRate": "Commission rate",
+    "monthly": {
+      "title": "Refunds this month",
+      "subtitle": "What went back to students in the selected month, deducted from the same month's earnings.",
+      "month": "Month",
+      "refundsLabel": "Total refunds (teacher share)",
+      "refundCount": "{count} refunded",
+      "earned": "Earnings before refunds",
+      "refunds": "Refunds",
+      "net": "Net earnings",
+      "deducted": "after {amount} of refunds",
+      "pending": "In progress: {amount}, not deducted yet",
+      "debt": "Gateway fee owed: {amount}, deducted from your next payouts",
+      "note": "Refunds are deducted from the month's earnings, including the teacher's share of each refund and any gateway fee the teacher bears. Display only — no calculation or payout is changed."
+    },
+    "statement": {
+      "title": "Monthly statement",
+      "subtitle": "Every movement on the account in the selected month: sales, refunds, payouts and the balance they leave.",
+      "month": "Month",
+      "export": "Export CSV",
+      "exportFailed": "Could not export the file. Try again.",
+      "empty": "No movement on the account this month.",
+      "columns": {
+        "date": "Date",
+        "kind": "Type",
+        "label": "Description",
+        "change": "Change",
+        "balance": "Balance"
+      },
+      "kinds": {
+        "sale": "Sale",
+        "refund": "Refund",
+        "payout": "Payout"
+      },
+      "totals": {
+        "opening": "Opening balance",
+        "earned": "Sales",
+        "refunds": "Refunds",
+        "payouts": "Payouts",
+        "closing": "Closing balance"
+      },
+      "debtMemo": "Gateway fee owed: {amount} — deducted from your next payouts. It is already inside the refunds above, so it is never charged twice.",
+      "pending": "Refunds in progress: {amount}, not deducted yet.",
+      "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.",
+      "note": "Display only — no calculation or payout is changed."
+    },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",
     "clearSearch": "Clear search",
@@ -7308,6 +7353,11 @@
     "tDeducted": "Fully deducted",
     "remaining": "Remaining",
     "note": "A refund is split between teacher and platform, each by their own share. The gateway fee is a platform cost.",
-    "failedLoad": "Could not load refunds"
+    "failedLoad": "Could not load refunds",
+    "groupCourses": "courses",
+    "details": "Details",
+    "groupTitle": "Refund details",
+    "groupClose": "Close",
+    "groupCoursesList": "Refunded courses"
   }
 }

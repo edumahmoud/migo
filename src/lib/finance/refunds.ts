@@ -1,5 +1,6 @@
 import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { supabaseServer } from '@/lib/supabase-server';
+import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
 
 export type RefundTeacherState =
   | 'not_paid_yet'        // teacher had not been paid: removed from what they are owed
@@ -184,6 +185,12 @@ export async function reconcileRefundEvent(evt: {
     await supabaseServer.from('refunds').update({ status: 'failed', error_message: 'تعذر تسجيل استرداد وارد من Paymob', updated_at: now }).eq('id', refundId);
     return { outcome: 'needs_review', refund_id: refundId };
   }
+  try {
+    await syncRefundStatusByRefund(refundId);
+  } catch (e) {
+    console.warn('[refund] status sync failed (non-fatal):', e instanceof Error ? e.message : e);
+  }
+
   if ((fin as { fully_refunded?: boolean } | null)?.fully_refunded) {
     const { count } = await supabaseServer.from('financial_ledger').select('id', { count: 'exact', head: true })
       .eq('student_id', l.student_id).eq('subject_id', l.subject_id).in('status', ['paid', 'settled']).neq('id', l.id);

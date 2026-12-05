@@ -115,6 +115,19 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Batch: open refund-fee debits per teacher — these come off the payable
+  // balance, so the admin never creates a payout larger than the teacher can get.
+  const { data: debitData } = await supabaseServer
+    .from('teacher_debits')
+    .select('teacher_id, amount, applied_amount, currency')
+    .in('teacher_id', teacherIds)
+    .eq('status', 'open');
+  const debitMap = new Map<string, number>();
+  for (const d of (debitData ?? []) as Array<{ teacher_id: string; amount: number; applied_amount: number }>) {
+    const open = Math.round((Number(d.amount) - Number(d.applied_amount)) * 100);
+    if (open > 0) debitMap.set(d.teacher_id, (debitMap.get(d.teacher_id) ?? 0) + open);
+  }
+
   // Batch: count unique APPROVED students per teacher, sourced from
   // subject_students (the authoritative enrollment table) joined to
   // subjects.teacher_id. The previous implementation read from
@@ -175,6 +188,8 @@ export async function GET(request: NextRequest) {
       total_earned: Number((earnedMap.get(teacher.id) ?? 0).toFixed(2)),     // paid + settled
       total_settled: Number((settledMap.get(teacher.id) ?? 0).toFixed(2)),  // actually sent to teacher
       total_pending: Number((pendingMap.get(teacher.id) ?? 0).toFixed(2)),  // available for payout
+      total_debits: Number(((debitMap.get(teacher.id) ?? 0) / 100).toFixed(2)),  // refund fees owed
+      payable: (Math.max(0, Math.round((pendingMap.get(teacher.id) ?? 0) * 100) - (debitMap.get(teacher.id) ?? 0)) / 100).toFixed(2),
       // Keep backward-compat alias
       total_revenue: Number((earnedMap.get(teacher.id) ?? 0).toFixed(2)),
     };

@@ -119,6 +119,22 @@ export async function GET(request: NextRequest) {
 
   const rows = (ledger ?? []) as any[];
 
+  // ── Refunds in the same window (display only) ──
+  // The cards sum every ledger row, so a refunded sale keeps counting as
+  // earnings. This is the other half of the picture: what came back, and the
+  // net that remains. Read-only — payouts still read ledger status paid/settled.
+  let refundQuery = supabaseServer
+    .from('refunds')
+    .select('amount, teacher_part, status, created_at')
+    .eq('teacher_id', teacherId)
+    .eq('status', 'completed');
+  if (dateFrom) refundQuery = refundQuery.gte('created_at', `${dateFrom}T00:00:00Z`);
+  if (dateTo) refundQuery = refundQuery.lte('created_at', `${dateTo}T23:59:59Z`);
+  if (subjectId) refundQuery = refundQuery.eq('subject_id', subjectId);
+  const { data: refundRowsRaw, error: refundErr } = await refundQuery.limit(5000);
+  if (refundErr) console.warn('[teacher/revenue] refunds query failed:', refundErr.message);
+  const refundRows = (refundRowsRaw ?? []) as Array<{ amount: number | null; teacher_part: number | null }>;
+
   // ── Batch lookup: collect unique IDs from ledger rows ──
   const studentIds = [...new Set(rows.map((r) => r.student_id).filter(Boolean))] as string[];
   const subjectIdsForLookup = [...new Set(rows.map((r) => r.subject_id).filter(Boolean))] as string[];
@@ -259,6 +275,10 @@ export async function GET(request: NextRequest) {
     // "العمليات الناجحة" = paid + settled (money actually received).
     // refunded/reversed/pending/failed are NOT successful.
     successful_count: 0, // placeholder — computed below after status counts
+    // v230: refunds + net (placeholders — computed below, after the rows are read)
+    total_refunds: 0,
+    refund_count: 0,
+    net_teacher_share: 0,
     avg_transaction_value: 0, // placeholder — computed below
     settled_count: rows.filter((r) => r.status === 'settled').length,
     paid_count: rows.filter((r) => r.status === 'paid').length,
@@ -270,6 +290,13 @@ export async function GET(request: NextRequest) {
 
   // v110: compute successful_count + avg_transaction_value AFTER the status
   // counts are populated (since they depend on paid_count + settled_count).
+  // Refunds: the teacher's part of each completed refund is deducted from the
+  // earnings figure so the card reconciles (earned − refunds = net).
+  const refundsCents = refundRows.reduce((a, r) => a + Math.round(Number(r.teacher_part ?? 0) * 100), 0);
+  summary.total_refunds = refundsCents / 100;
+  summary.refund_count = refundRows.length;
+  summary.net_teacher_share = Math.round(sumCents((r) => r.teacher_share) - refundsCents) / 100;
+
   summary.successful_count = summary.paid_count + summary.settled_count;
   summary.avg_transaction_value = summary.successful_count > 0
     ? summary.total_teacher_share / summary.successful_count
@@ -360,6 +387,10 @@ export async function GET(request: NextRequest) {
     summary: {
       total_gross: summary.total_gross.toFixed(2),
       total_teacher_share: summary.total_teacher_share.toFixed(2),
+      // v230: net of completed refunds — what the teacher actually keeps.
+      total_refunds: summary.total_refunds.toFixed(2),
+      refund_count: summary.refund_count,
+      net_teacher_share: summary.net_teacher_share.toFixed(2),
       total_platform_share: summary.total_platform_share.toFixed(2),
       total_gateway_fee: summary.total_gateway_fee.toFixed(2),
       transaction_count: summary.transaction_count,

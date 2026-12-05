@@ -20,6 +20,8 @@
 // =====================================================
 
 import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
+import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
+import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -45,6 +47,7 @@ import {
   ArrowDown,
   Gift,
   ChevronLeft,
+  Undo2,
 } from 'lucide-react';
 
 import { useTranslations } from '@/i18n/use-translations';
@@ -71,6 +74,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { FinancialCharts, ChartViewToggle, ChartView } from '@/components/shared/financial-charts';
+import { cairoMonth, isValidMonth, type MonthlyReconcile } from '@/lib/finance/teacher-monthly';
 
 // ─── Types matching API response shape ───
 interface TransactionRow {
@@ -120,6 +124,11 @@ interface Summary {
   // resolved_commission_rate = per-teacher rate OR global fallback.
   commission_rate?: number | null;
   resolved_commission_rate?: number;
+  // v230: completed refunds inside the same filter window, and the net that
+  // remains after deducting the teacher's part of them.
+  total_refunds?: string;
+  refund_count?: number;
+  net_teacher_share?: string;
 }
 
 interface SubjectFilter {
@@ -190,6 +199,14 @@ export default function TeacherFinancialSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // v230: monthly refunds card — one Cairo calendar month, display only.
+  // The cards above sum every ledger row (refunds included), so this is the
+  // other half of the picture: what came back, and the net that remains.
+  const [month, setMonth] = useState<string>(() => cairoMonth());
+  const [monthly, setMonthly] = useState<MonthlyReconcile | null>(null);
+  const [openDebits, setOpenDebits] = useState(0);
+  const [monthlyLoading, setMonthlyLoading] = useState(true);
+
   // ─── Fetch data ───
   // Re-fetches whenever any filter changes. The teacher_id is appended
   // implicitly by the server (from session) — never sent from client.
@@ -222,9 +239,50 @@ export default function TeacherFinancialSection() {
     fetchData();
   }, [fetchData]);
 
+  // ─── Fetch the month's reconciliation ───
+  const fetchMonthly = useCallback(async (silent = false) => {
+    if (!silent) setMonthlyLoading(true);
+    try {
+      const res = await fetch(
+        `/api/teacher/monthly-summary?month=${encodeURIComponent(month)}`,
+        { headers: await getCachedAuthHeaders() }
+      );
+      const json = await res.json() as { success?: boolean; monthly?: MonthlyReconcile; open_debits?: number };
+      if (json.success && json.monthly) setMonthly(json.monthly);
+      if (json.success) setOpenDebits(Number(json.open_debits ?? 0));
+    } catch {
+      // Non-fatal: the card simply keeps its last numbers.
+    } finally {
+      if (!silent) setMonthlyLoading(false);
+    }
+  }, [month]);
+
+  useEffect(() => {
+    void fetchMonthly();
+  }, [fetchMonthly]);
+
   // Live revenue cards: refetch silently when the money tables change.
-  const rtRefetch = useCallback(() => { void fetchData(true); }, [fetchData]);
-  useRealtimeRefresh(['financial_ledger', 'orders', 'payments'], rtRefetch);
+  const rtRefetch = useCallback(() => { void fetchData(true); void fetchMonthly(true); }, [fetchData, fetchMonthly]);
+  useRealtimeRefresh(['financial_ledger', 'orders', 'payments', 'refunds'], rtRefetch);
+
+  // Last 12 months for the card's selector, newest first.
+  const monthOptions = useMemo(() => {
+    const out: { value: string; label: string }[] = [];
+    const [y0, m0] = cairoMonth().split('-').map(Number);
+    for (let i = 0; i < 12; i += 1) {
+      const d = new Date(Date.UTC(y0, m0 - 1 - i, 1));
+      const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      out.push({
+        value,
+        label: new Intl.DateTimeFormat(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(d),
+      });
+    }
+    return out;
+  }, [isRTL]);
 
   // ─── Filter active state ───
   const hasActiveFilters = useMemo(
@@ -482,7 +540,10 @@ export default function TeacherFinancialSection() {
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
             label={t('financial.summary.teacherShare')}
-            value={formatAmount(summary.total_teacher_share)}
+            value={formatAmount(summary.net_teacher_share ?? summary.total_teacher_share)}
+            sub={Number(summary.total_refunds ?? 0) > 0
+              ? t('financial.monthly.deducted', { amount: formatAmount(summary.total_refunds ?? 0) })
+              : undefined}
             color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
             iconBg="bg-white/25"
           />
@@ -530,6 +591,26 @@ export default function TeacherFinancialSection() {
           />
         </div>
       )}
+
+      {/* v230: monthly refunds card — what came back this month, deducted
+          from the same month's earnings, with the reconciliation shown inline.
+          Display only: nothing here feeds a payout or changes a ledger row. */}
+      <TeacherMonthlyRefundsCard
+        month={month}
+        monthOptions={monthOptions}
+        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+        monthly={monthly}
+        loading={monthlyLoading}
+        openDebits={openDebits}
+      />
+
+      {/* v233: monthly statement — the same month row by row (sales, refunds,
+          payouts, running balance) with a CSV export. Display only. */}
+      <TeacherStatementCard
+        month={month}
+        monthOptions={monthOptions}
+        onMonthChange={(v) => { if (isValidMonth(v)) setMonth(v); }}
+      />
 
       {/* v113: Commission rate card — shows the teacher's CURRENT
           commission rate (per-teacher override OR global fallback).
@@ -956,12 +1037,14 @@ function SummaryCard({
   icon,
   label,
   value,
+  sub,
   color,
   iconBg,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  sub?: string;
   color: string;
   iconBg: string;
 }) {
@@ -978,6 +1061,7 @@ function SummaryCard({
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="text-xs sm:text-sm font-medium opacity-90 truncate">{label}</span>
           <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
+          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
         </div>
       </div>
     </motion.div>
