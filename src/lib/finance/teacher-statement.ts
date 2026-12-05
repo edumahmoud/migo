@@ -20,6 +20,8 @@
  *    removes the whole 318.40, and the `teacher_debits` row for that same 14.00
  *    is a memo — the mechanism that carries it into the next payout — never a
  *    second charge. Subtracting both would count the fee twice.
+ *    The refund row shows that same amount as a negative in the حصتي column,
+ *    so the column total is the net share (sales − refunded shares).
  *
  * 2. A refunded sale stays in the ledger with its original snapshot, so its
  *    teacher share is still counted as earned and the refund row takes it back.
@@ -95,6 +97,8 @@ export interface StatementTotals {
   /** Balance carried into the month. */
   opening: number;
   earned: number;
+  /** Sum of the "حصتي" column, net of refunds (sales shares minus refunded shares). */
+  teacherShare: number;
   refunds: number;
   /** Full amount that went back to students (not only the teacher's part). */
   refundsGross: number;
@@ -111,6 +115,57 @@ export interface StatementTotals {
   eligible: number;
   /** What a payout would actually pay: eligible − open debits. */
   payable: number;
+}
+
+/** Which rows the teacher wants to see in the list. */
+export type StatementFilter = 'all' | 'sales' | 'refunds';
+
+/** Totals for the rows currently in view. */
+export interface StatementViewTotals {
+  /** Sales in view (positive). */
+  earned: number;
+  /** Refunds in view (negative, same sign as the statement totals). */
+  refunds: number;
+  /** Payouts in view (negative). */
+  payouts: number;
+  /** Sum of the "حصتي" column for the rows in view, net of refunds. */
+  teacherShare: number;
+  /** Net effect of the rows in view — not the month's closing balance when filtered. */
+  net: number;
+  count: number;
+}
+
+/** Rows matching the filter, in statement order. `all` returns every row. */
+export function filterStatementRows(rows: StatementRow[], filter: StatementFilter): StatementRow[] {
+  if (filter === 'all') return rows;
+  const kind: StatementKind = filter === 'sales' ? 'sale' : 'refund';
+  return rows.filter((r) => r.kind === kind);
+}
+
+/**
+ * Totals for the rows in view, summed in cents so the figures add up exactly.
+ * With every row in view this equals the month totals `buildStatement` returns.
+ */
+export function summarizeRows(rows: StatementRow[]): StatementViewTotals {
+  let earnedC = 0;
+  let refundsC = 0;
+  let payoutsC = 0;
+  let teacherC = 0;
+  for (const r of rows) {
+    teacherC += toCents(r.teacher);
+    const cents = toCents(r.change);
+    if (r.kind === 'sale') earnedC += cents;
+    else if (r.kind === 'refund') refundsC += cents;
+    else payoutsC += cents;
+  }
+  return {
+    earned: fromCents(earnedC),
+    refunds: fromCents(refundsC),
+    payouts: fromCents(payoutsC),
+    teacherShare: fromCents(teacherC),
+    net: fromCents(earnedC + refundsC + payoutsC),
+    count: rows.length,
+  };
 }
 
 export interface TeacherStatement {
@@ -192,7 +247,9 @@ function collect(input: {
         date: refundDate(r),
         label: courseLabel(r.subject_title, r.subject_code),
         gross: fromCents(toCents(r.amount)),
-        teacher: 0,
+        // Negative in the share column: the refund takes back what the sale earned,
+        // so the column itself adds up to the net share (1,470 − 280 = 1,190).
+        teacher: fromCents(cents),
         change: fromCents(cents),
         balance: 0,
         status: r.status,
@@ -255,7 +312,7 @@ export function buildStatement(input: {
 
   let openingC = 0;
   const rows: StatementRow[] = [];
-  let earnedC = 0, refundsC = 0, payoutsC = 0, refundsGrossC = 0;
+  let earnedC = 0, refundsC = 0, payoutsC = 0, refundsGrossC = 0, teacherC = 0;
   let salesCount = 0, refundCount = 0, payoutCount = 0;
   let runningC = 0;
 
@@ -268,6 +325,7 @@ export function buildStatement(input: {
     }
     row.balance = fromCents(runningC);
     rows.push(row);
+    teacherC += toCents(row.teacher);
     if (row.kind === 'sale') { earnedC += cents; salesCount += 1; }
     else if (row.kind === 'refund') { refundsC += cents; refundsGrossC += toCents(row.gross); refundCount += 1; }
     else { payoutsC += cents; payoutCount += 1; }
@@ -300,6 +358,7 @@ export function buildStatement(input: {
     totals: {
       opening: fromCents(openingC),
       earned: fromCents(earnedC),
+      teacherShare: fromCents(teacherC),
       refunds: fromCents(refundsC),
       refundsGross: fromCents(refundsGrossC),
       payouts: fromCents(payoutsC),
@@ -324,11 +383,34 @@ export function buildStatement(input: {
   };
 }
 
+/** Sum of the balance movements (التغيير) of the given rows, in cents. */
+export function netMovement(rows: TeacherStatement['rows']): number {
+  let c = 0;
+  for (const r of rows) c += toCents(r.change);
+  return fromCents(c);
+}
+
 /** CSV of the month's rows plus a totals block, Excel-friendly (BOM + CRLF). */
+export interface StatementCsvTotals {
+  opening: string;
+  earned: string;
+  /** Total of the "حصتي" column. */
+  teacherShare: string;
+  refunds: string;
+  payouts: string;
+  closing: string;
+  feeDue: string;
+}
+
 export function statementCsv(statement: TeacherStatement, opts: {
+  /** Six headers: date, kind, label, amount, effect on balance, balance. */
   headers: string[];
   kinds: Record<StatementKind, string>;
-  totals: string[];
+  /** Row label for a payout (the row has no course name). */
+  withdraw: string;
+  /** Label of the closing row under the table. */
+  netMovement: string;
+  totals: StatementCsvTotals;
 }): string {
   const esc = (v: string | number): string => {
     const s = String(v ?? '');
@@ -341,22 +423,32 @@ export function statementCsv(statement: TeacherStatement, opts: {
     lines.push([
       day,
       opts.kinds[r.kind],
-      r.label ?? '',
+      r.label ?? opts.withdraw,
       r.gross.toFixed(2),
-      r.teacher.toFixed(2),
       r.change.toFixed(2),
       r.balance.toFixed(2),
     ].map(esc).join(','));
   }
+  // Closing row: the month's net movement and the closing balance, the two numbers
+  // that make the statement add up.
+  lines.push([
+    '',
+    '',
+    esc(opts.netMovement),
+    '',
+    netMovement(statement.rows).toFixed(2),
+    statement.totals.closing.toFixed(2),
+  ].join(','));
   lines.push('');
   const t = statement.totals;
   const pairs: Array<[string, number]> = [
-    [opts.totals[0], t.opening],
-    [opts.totals[1], t.earned],
-    [opts.totals[2], t.refunds],
-    [opts.totals[3], t.payouts],
-    [opts.totals[4], t.closing],
-    [opts.totals[5], t.openDebits],
+    [opts.totals.opening, t.opening],
+    [opts.totals.earned, t.earned],
+    [opts.totals.teacherShare, t.teacherShare],
+    [opts.totals.refunds, t.refunds],
+    [opts.totals.payouts, t.payouts],
+    [opts.totals.closing, t.closing],
+    [opts.totals.feeDue, t.openDebits],
   ];
   for (const [label, value] of pairs) {
     if (!label) continue;

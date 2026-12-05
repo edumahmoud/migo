@@ -660,12 +660,6 @@ export default function TeacherFinancialSection() {
         </Card>
       )}
 
-      {/* v235: one line in the summary; the full month reconciliation lives in
-          the refunds tab, where the refunds themselves are. */}
-      <p className="text-xs text-muted-foreground">
-        {t('financial.monthly.summaryLine', { amount: formatAmount(monthly?.refunds ?? 0) })}
-      </p>
-
       {/* v233: monthly statement — the same month row by row (sales, refunds,
           payouts, running balance) with a CSV export. Display only. */}
       <TeacherStatementCard

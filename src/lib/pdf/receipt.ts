@@ -17,11 +17,9 @@
  *   - Totals (gross, platform share, teacher share)
  *   - Footer (signature line + small print)
  *
- * RTL: the receipts are Arabic-first. pdf-lib doesn't ship with an
- * Arabic-shaped font, so we fall back to Helvetica + Latin digits.
- * The Arabic strings are still rendered (just left-to-right for the
- * line content). For a fully-shaped RTL PDF, swap the font to a
- * Noto Sans Arabic TTF (not bundled here to keep the package small).
+ * RTL: the receipts are Arabic-first. pdf-lib ships no Arabic font, so the
+ * Cairo TTF is embedded (./fonts/cairo, OFL) and fontkit shapes it; Latin text
+ * and numbers stay left-to-right inside Arabic lines.
  */
 
 import {
@@ -29,7 +27,8 @@ import {
   pushGraphicsState, popGraphicsState, moveTo, appendBezierCurve, closePath, clip, endPath,
 } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { NOTO_ARABIC_BOLD_B64, NOTO_ARABIC_REGULAR_B64 } from './fonts/noto-arabic';
+import { CAIRO_BOLD_B64, CAIRO_REGULAR_B64 } from './fonts/cairo';
+import { MIRROR, splitRuns } from './rtl';
 
 // ─── Color palette ───
 const COLOR_PRIMARY = rgb(0.13, 0.40, 0.96);    // sky-600
@@ -131,49 +130,10 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
   },
 };
 
-// ── Minimal bidi: split a string into Arabic and Latin runs ──
-const isArabicChar = (c: string) => /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(c);
-const isLatinChar = (c: string) => /[A-Za-z0-9]/.test(c);
-const MIRROR: Record<string, string> = { '(': ')', ')': '(' };
-
-interface Run { text: string; arabic: boolean }
-
-function splitRuns(text: string, baseRtl: boolean): Run[] {
-  const chars = Array.from(text);
-  const cls = chars.map((c, i) => (isArabicChar(c) ? 'A' : isLatinChar(c) || (c === '+' && /[0-9]/.test(chars[i + 1] ?? '')) ? 'L' : 'N'));
-  for (let i = 0; i < chars.length; i++) {
-    if (cls[i] !== 'N') continue;
-    let j = i;
-    while (j < chars.length && cls[j] === 'N') j++;
-    const prev = i > 0 ? cls[i - 1] : null;
-    const next = j < chars.length ? cls[j] : null;
-    // Neutrals (spaces, brackets) keep the class of their surrounding run. With only
-    // one neighbour they follow it — a trailing ")" after Latin text stays Latin, so
-    // RTL mirroring no longer turns "Name (CODE)" into "(Name (CODE".
-    const fill = prev && next && prev === next ? prev : (prev ?? next) ?? (baseRtl ? 'A' : 'L');
-    for (let k = i; k < j; k++) cls[k] = fill;
-    i = j - 1;
-  }
-  // Brackets stick to adjacent Latin text so "(CODE)" keeps its pair inside the Latin
-  // run instead of being mirrored apart by RTL shaping ("Name (CODE)" stayed "(Name (CODE").
-  for (let i = 0; i < chars.length; i++) {
-    if (chars[i] === '(') { let j = i + 1; while (j < chars.length && chars[j] === ' ') j++; if (j < chars.length && isLatinChar(chars[j])) cls[i] = 'L'; }
-    else if (chars[i] === ')') { let j = i - 1; while (j >= 0 && chars[j] === ' ') j--; if (j >= 0 && isLatinChar(chars[j])) cls[i] = 'L'; }
-  }
-  const runs: Run[] = [];
-  chars.forEach((c, i) => {
-    const arabic = cls[i] === 'A';
-    const last = runs[runs.length - 1];
-    if (last && last.arabic === arabic) last.text += c;
-    else runs.push({ text: c, arabic });
-  });
-  return runs;
-}
-
 /**
  * Build a PDF receipt. Returns a Uint8Array of the PDF bytes.
  * `data.lang` ('ar' | 'en') picks labels, direction and alignment. Arabic text uses an embedded
- * Noto Sans Arabic (shaped by fontkit); Latin text and numbers stay left-to-right inside Arabic lines.
+ * Cairo (shaped by fontkit); Latin text and numbers stay left-to-right inside Arabic lines.
  */
 async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ bytes: Uint8Array; used: number }> {
   const lang: ReceiptLang = data.lang === 'en' ? 'en' : 'ar';
@@ -197,14 +157,14 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     const key = bold ? 'bold' : 'regular';
     if (!arabicFonts[key]) {
       arabicFonts[key] = await pdfDoc.embedFont(
-        Buffer.from(bold ? NOTO_ARABIC_BOLD_B64 : NOTO_ARABIC_REGULAR_B64, 'base64'),
+        Buffer.from(bold ? CAIRO_BOLD_B64 : CAIRO_REGULAR_B64, 'base64'),
         { subset: true },
       );
     }
     return arabicFonts[key]!;
   };
-  // In Arabic receipts everything (Latin too) uses Noto so the lines look uniform; in English
-  // receipts Helvetica is kept and Noto is only used for Arabic runs (e.g. Arabic course names).
+  // In Arabic receipts everything (Latin too) uses Cairo so the lines look uniform; in English
+  // receipts Helvetica is kept and Cairo is only used for Arabic runs (e.g. Arabic course names).
   type Style = { size: number; bold?: boolean; color: ReturnType<typeof rgb> };
   const prepared = async (text: string, bold: boolean) => {
     const raw = (text ?? '').replace(/\s+/g, ' ').trim();
@@ -216,7 +176,10 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     for (const r of runs) {
       out = [];
       groups.push(out);
-      if (r.arabic) {
+      if (r.neutral) {
+        // The gap between an Arabic and a Latin run: drawn as-is, on its own.
+        out.push({ text: r.text, font: await getArabic(bold) });
+      } else if (r.arabic) {
         const f = await getArabic(bold);
         const chars = Array.from(r.text);
         const text = chars.map((c) => MIRROR[c] ?? c).join("");
@@ -331,7 +294,7 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
       // unreadable logo: text-only header
     }
   }
-  // Wordmark uses the embedded Noto font (not standard Helvetica): the APK receipt viewer
+  // Wordmark uses the embedded Cairo font (not standard Helvetica): the APK receipt viewer
   // renders with pdf.js disableFontFace, which cannot fall back to system fonts — non-embedded
   // standard fonts render with broken metrics there (stretched "A ttenD o").
   const wordmarkFont = await getArabic(true);

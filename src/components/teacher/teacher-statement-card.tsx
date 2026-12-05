@@ -12,31 +12,49 @@
  * the monthly refunds card and the payout layer tell one story.
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import { FileDown, Loader2, ScrollText } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FileDown, FileSpreadsheet, FileText, Loader2, Printer, ScrollText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
-import type { TeacherStatement } from '@/lib/finance/teacher-statement';
+import {
+  filterStatementRows,
+  summarizeRows,
+  type StatementFilter,
+  type TeacherStatement,
+} from '@/lib/finance/teacher-statement';
 
 interface Props {
   /** YYYY-MM, shared with the monthly refunds card above. */
   month: string;
   monthOptions: { value: string; label: string }[];
   onMonthChange: (month: string) => void;
+  /** Which rows to show first. Only the dev preview passes it; teachers always start on `all`. */
+  initialFilter?: StatementFilter;
+  /** Opens the export menu on first paint. Only the dev preview passes it (screenshots). */
+  initialExportMenuOpen?: boolean;
 }
 
-export default function TeacherStatementCard({ month, monthOptions, onMonthChange }: Props) {
+export default function TeacherStatementCard({
+  month, monthOptions, onMonthChange, initialFilter = 'all', initialExportMenuOpen = false,
+}: Props) {
   const { t, isRTL } = useTranslations();
   const [statement, setStatement] = useState<TeacherStatement | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<StatementFilter>(initialFilter);
 
   const fetchStatement = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -66,6 +84,8 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })} ${t('financial.currency')}`;
+  // Phones: the number alone, the currency is in the figures above and the column is narrow.
+  const moneyNum = (v: number) => money(v).replace(new RegExp(`\\s*${t('financial.currency')}$`), '');
 
   const day = (iso: string) => {
     try {
@@ -79,19 +99,25 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
     }
   };
 
-  const exportCsv = async () => {
+  /**
+   * Downloads one export format. Every export is the whole month exactly as the
+   * server computed it — the on-screen filter never reaches a file.
+   */
+  const exportFile = async (format: 'csv' | 'xlsx' | 'pdf') => {
     setExporting(true);
     setExportError(null);
     try {
-      const res = await fetch(`/api/teacher/statement?month=${encodeURIComponent(month)}&format=csv`, {
-        headers: await getCachedAuthHeaders(),
-      });
+      const lang = isRTL ? 'ar' : 'en';
+      const res = await fetch(
+        `/api/teacher/statement?month=${encodeURIComponent(month)}&format=${format}&lang=${lang}`,
+        { headers: await getCachedAuthHeaders() },
+      );
       if (!res.ok) throw new Error('export_failed');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `teacher-statement-${month}.csv`;
+      a.download = `teacher-statement-${month}.${format}`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -105,6 +131,33 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
 
   const totals = statement?.totals;
   const rows = statement?.rows ?? [];
+
+  // The filter is a view over the rows the server already sent: it never refetches
+  // and never changes what the month really holds.
+  const isFiltered = filter !== 'all';
+  const viewRows = useMemo(() => (isFiltered ? filterStatementRows(rows, filter) : rows), [rows, filter, isFiltered]);
+  const viewTotals = useMemo(() => (isFiltered ? summarizeRows(viewRows) : null), [viewRows, isFiltered]);
+
+  const earnedValue = viewTotals ? viewTotals.earned : (totals?.earned ?? 0);
+  const teacherShareValue = viewTotals ? viewTotals.teacherShare : (totals?.teacherShare ?? 0);
+  const refundsValue = viewTotals ? viewTotals.refunds : (totals?.refunds ?? 0);
+  const payoutsValue = viewTotals ? viewTotals.payouts : (totals?.payouts ?? 0);
+  const closingValue = viewTotals ? viewTotals.net : (totals?.closing ?? 0);
+  // Sum of the balance movements shown, in cents so long decimals never drift.
+  const viewMovement = viewRows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
+  /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets; a payout has no course. */
+  const splitLabel = (label: string | null): { name: string; code: string | null } => {
+    if (!label) return { name: t('financial.statement.withdraw'), code: null };
+    const m = label.match(/^(.*?)\s*\(([^()]{1,24})\)\s*$/);
+    return m ? { name: m[1].trim(), code: m[2].trim() } : { name: label, code: null };
+  };
+  const filters: StatementFilter[] = ['all', 'sales', 'refunds'];
+  // A zero in a filtered view is not a figure worth colouring: keep it quiet so
+  // the eye lands on the kind that actually has rows.
+  const earnedClass =
+    isFiltered && earnedValue === 0 ? 'text-muted-foreground' : 'text-emerald-700 dark:text-emerald-400';
+  const refundsClass =
+    isFiltered && refundsValue === 0 ? 'text-muted-foreground' : 'text-rose-600 dark:text-rose-400';
 
   return (
     <Card className="border-2 border-sky-100 dark:border-sky-900/40 bg-gradient-to-br from-sky-50/70 to-white dark:from-sky-900/10 dark:to-transparent">
@@ -128,72 +181,147 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 text-xs"
-              onClick={exportCsv}
-              disabled={exporting || rows.length === 0}
-            >
-              {exporting ? <Loader2 className="h-3.5 w-3.5 me-1.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5 me-1.5" />}
-              {t('financial.statement.export')}
-            </Button>
+            <DropdownMenu defaultOpen={initialExportMenuOpen}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 text-xs"
+                  disabled={exporting || rows.length === 0}
+                >
+                  {exporting ? <Loader2 className="h-3.5 w-3.5 me-1.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5 me-1.5" />}
+                  {t('financial.statement.exportMenu.label')}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-36">
+                <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('csv')}>
+                  <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                  {t('financial.statement.exportMenu.csv')}
+                </DropdownMenuItem>
+                <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('xlsx')}>
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
+                  {t('financial.statement.exportMenu.xlsx')}
+                </DropdownMenuItem>
+                <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('pdf')}>
+                  <Printer className="h-3.5 w-3.5 text-rose-600" />
+                  {t('financial.statement.exportMenu.pdf')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label={t('financial.statement.filter.label')}
+            className="inline-flex rounded-lg border border-border/60 bg-background/60 p-0.5"
+          >
+            {filters.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                aria-pressed={filter === f}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  filter === f
+                    ? 'bg-sky-600 text-white'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t(`financial.statement.filter.${f}`)}
+              </button>
+            ))}
+          </div>
+          {isFiltered && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              {t('financial.statement.filter.badge')}
+              <span className="font-mono">·</span>
+              <span className="font-mono">{t('financial.statement.filter.count', { count: viewTotals?.count ?? 0 })}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.opening')}</p>
             <p className="text-sm font-semibold font-mono">{money(totals?.opening ?? 0)}</p>
           </div>
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.earned')}</p>
-            <p className="text-sm font-semibold font-mono text-emerald-700 dark:text-emerald-400">{money(totals?.earned ?? 0)}</p>
+            <p className={`text-sm font-semibold font-mono ${earnedClass}`}>{money(earnedValue)}</p>
+          </div>
+          <div className="rounded-lg border border-sky-200/70 bg-sky-50/50 p-2.5 dark:border-sky-900/40 dark:bg-sky-900/10">
+            <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.teacherShare')}</p>
+            <p className="text-sm font-semibold font-mono text-sky-700 dark:text-sky-300">{money(teacherShareValue)}</p>
           </div>
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.refunds')}</p>
-            <p className="text-sm font-semibold font-mono text-rose-600 dark:text-rose-400">{money(totals?.refunds ?? 0)}</p>
+            <p className={`text-sm font-semibold font-mono ${refundsClass}`}>{money(refundsValue)}</p>
           </div>
-          <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
+          <div className="col-span-2 rounded-lg border border-border/60 bg-background/60 p-2.5 sm:col-span-1">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.payouts')}</p>
-            <p className="text-sm font-semibold font-mono">{money(totals?.payouts ?? 0)}</p>
+            <p className="text-sm font-semibold font-mono">{money(payoutsValue)}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-sky-200/70 dark:border-sky-900/50 bg-background/70 p-3">
-          <p className="text-xs text-muted-foreground">{t('financial.statement.totals.closing')}</p>
-          <p className={`text-lg font-bold font-mono ${(totals?.closing ?? 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-            {loading && !statement ? '…' : money(totals?.closing ?? 0)}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 p-3 ${
+            isFiltered
+              ? 'border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-900/10'
+              : 'border-sky-200/70 dark:border-sky-900/50 bg-background/70'
+          }`}
+        >
+          <p className="text-xs text-muted-foreground">
+            {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.totals.closing')}
+          </p>
+          <p className={`text-lg font-bold font-mono ${closingValue < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+            {loading && !statement ? '…' : money(closingValue)}
           </p>
         </div>
 
+        {isFiltered && (
+          <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
+            {t('financial.statement.filter.hint')}
+          </p>
+        )}
+
         {rows.length === 0 ? (
           <p className="py-6 text-center text-xs text-muted-foreground">{t('financial.statement.empty')}</p>
+        ) : viewRows.length === 0 ? (
+          <p className="py-6 text-center text-xs text-muted-foreground">{t('financial.statement.filter.empty')}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border/60">
-            <Table className="min-w-0 sm:min-w-[560px]">
+            <Table className="w-full table-fixed sm:min-w-[560px] sm:table-auto">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="p-1.5 text-center w-[50px] sm:w-[110px] sm:p-2">{t('financial.statement.columns.date')}</TableHead>
-                  <TableHead className="p-1.5 text-center w-[54px] sm:w-[90px] sm:p-2">{t('financial.statement.columns.kind')}</TableHead>
-                  <TableHead className="text-start">{t('financial.statement.columns.label')}</TableHead>
-                  <TableHead className="p-1.5 text-center w-[70px] sm:w-[120px] sm:p-2">{t('financial.statement.columns.change')}</TableHead>
-                  <TableHead className="hidden text-center w-[78px] sm:table-cell sm:w-[120px]">{t('financial.statement.columns.balance')}</TableHead>
+                  <TableHead className="p-1 text-center w-[38px] sm:w-[90px] sm:p-2">{t('financial.statement.columns.date')}</TableHead>
+                  <TableHead className="p-1 text-start">{t('financial.statement.columns.label')}</TableHead>
+                  <TableHead className="hidden p-1.5 text-center sm:table-cell sm:w-[110px] sm:p-2">{t('financial.statement.columns.gross')}</TableHead>
+                  <TableHead className="p-1 text-center w-[62px] sm:w-[120px] sm:p-2">
+                    <span className="sm:hidden">{t('financial.statement.columns.impactShort')}</span>
+                    <span className="hidden sm:inline">{t('financial.statement.columns.impact')}</span>
+                  </TableHead>
+                  {!isFiltered && (
+                    <TableHead className="p-1 text-center w-[62px] sm:w-[110px] sm:p-2">{t('financial.statement.columns.balance')}</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((r) => (
+                {viewRows.map((r) => {
+                  const { name, code } = splitLabel(r.label);
+                  return (
                   <TableRow key={`${r.kind}-${r.id}`}>
-                    <TableCell className="p-1.5 text-center font-mono text-[10px] whitespace-nowrap sm:p-2 sm:text-[11px]">
-                      {/* Phones: dd/MM without the year — the month is chosen in the header. */}
+                    <TableCell className="p-1 text-center font-mono text-[9.5px] whitespace-nowrap sm:p-2 sm:text-[11px]">
+                      {/* Phones: dd/MM without the year, the month is chosen in the header. */}
                       <span className="sm:hidden">{r.date.length >= 10 ? `${r.date.slice(8, 10)}/${r.date.slice(5, 7)}` : day(r.date)}</span>
                       <span className="hidden sm:inline">{day(r.date)}</span>
                     </TableCell>
-                    <TableCell className="p-1.5 text-center sm:p-2">
+                    <TableCell className="p-1 text-start text-[10px] leading-snug whitespace-normal break-words sm:min-w-[150px] sm:p-2 sm:text-xs">
                       <Badge
                         variant="secondary"
-                        className={`text-[10px] ${
+                        className={`me-1 align-[1px] text-[9px] ${
                           r.kind === 'refund'
                             ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
                             : r.kind === 'payout'
@@ -203,32 +331,69 @@ export default function TeacherStatementCard({ month, monthOptions, onMonthChang
                       >
                         {t(`financial.statement.kinds.${r.kind}`)}
                       </Badge>
+                      {name}
+                      {code && <span className="block text-[9px] text-muted-foreground">{code}</span>}
                     </TableCell>
-                    <TableCell className="min-w-[84px] p-1.5 text-start text-[11px] leading-snug whitespace-normal break-words sm:min-w-[110px] sm:p-2 sm:text-xs">{r.label ?? '—'}</TableCell>
-                    <TableCell className={`p-1.5 text-center font-mono text-[10px] sm:p-2 sm:text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-                      {/* Phones: the number alone — the currency is in the totals above. */}
-                      <span className="whitespace-nowrap sm:hidden">{money(r.change).replace(' EGP', '')}</span>
-                      <span className="hidden sm:inline">{money(r.change)}</span>
+                    <TableCell className="hidden p-1.5 text-center font-mono text-[11px] text-muted-foreground sm:table-cell sm:p-2 sm:text-xs">
+                      {money(r.gross)}
                     </TableCell>
-                    <TableCell className="hidden text-center font-mono text-[11px] sm:table-cell sm:text-xs">{money(r.balance)}</TableCell>
+                    <TableCell className={`p-1 text-center font-mono text-[9.5px] font-semibold sm:p-2 sm:text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                      {/* Phones: the number alone, the currency is in the totals above. */}
+                      <span className="whitespace-nowrap sm:hidden">{r.change > 0 ? '+' : ''}{moneyNum(r.change)}</span>
+                      <span className="hidden sm:inline">{r.change > 0 ? '+' : ''}{money(r.change)}</span>
+                    </TableCell>
+                    {!isFiltered && (
+                      <TableCell className="p-1 text-center font-mono text-[9.5px] sm:p-2 sm:text-xs">
+                        <span className="whitespace-nowrap sm:hidden">{moneyNum(r.balance)}</span>
+                        <span className="hidden sm:inline">{money(r.balance)}</span>
+                      </TableCell>
+                    )}
                   </TableRow>
-                ))}
+                  );
+                })}
+                {/* Closing row: the month's net movement and the closing balance. */}
+                <TableRow className="bg-sky-50/70 hover:bg-sky-50/70 dark:bg-sky-900/20">
+                  <TableCell colSpan={2} className="p-1.5 text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-sky-300">
+                    {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.netMovement')}
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell" />
+                  <TableCell className={`p-1.5 text-center font-mono text-[10px] font-semibold sm:p-2 sm:text-xs ${viewMovement < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                    <span className="whitespace-nowrap sm:hidden">{moneyNum(viewMovement)}</span>
+                    <span className="hidden sm:inline">{money(viewMovement)}</span>
+                  </TableCell>
+                  {!isFiltered && (
+                    <TableCell className="p-1.5 text-center font-mono text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-sky-300">
+                      <span className="whitespace-nowrap sm:hidden">{moneyNum(closingValue)}</span>
+                      <span className="hidden sm:inline">{money(closingValue)}</span>
+                    </TableCell>
+                  )}
+                </TableRow>
               </TableBody>
             </Table>
           </div>
         )}
 
-        {(totals?.openDebits ?? 0) > 0 && (
+        {!isFiltered && (
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            {t('financial.statement.closingNote', {
+              movement: money(viewMovement),
+              opening: money(totals?.opening ?? 0),
+              closing: money(closingValue),
+            })}
+          </p>
+        )}
+
+        {!isFiltered && (totals?.openDebits ?? 0) > 0 && (
           <p className="text-xs text-rose-700 dark:text-rose-400">
             {t('financial.statement.debtMemo', { amount: money(totals?.openDebits ?? 0) })}
           </p>
         )}
-        {(totals?.pendingRefunds ?? 0) > 0 && (
+        {!isFiltered && (totals?.pendingRefunds ?? 0) > 0 && (
           <p className="text-xs text-amber-700 dark:text-amber-400">
             {t('financial.statement.pending', { amount: money(totals?.pendingRefunds ?? 0) })}
           </p>
         )}
-        {statement && !statement.check.ok && (
+        {!isFiltered && statement && !statement.check.ok && (
           <p className="text-xs text-rose-700 dark:text-rose-400">
             {t('financial.statement.mismatch', { diff: money(statement.check.diff) })}
           </p>

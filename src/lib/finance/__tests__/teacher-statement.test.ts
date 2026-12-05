@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'bun:test';
-import { buildStatement, statementCsv, type StatementPayoutRow, type StatementRefundRow, type StatementSaleRow } from '../teacher-statement';
+import {
+  buildStatement,
+  filterStatementRows,
+  statementCsv,
+  summarizeRows,
+  type StatementPayoutRow,
+  type StatementRefundRow,
+  type StatementSaleRow,
+} from '../teacher-statement';
 
 // Cairo is UTC+2 in winter (UTC+3 under DST). December dates below are +02:00.
 const D = (day: string, hms = '12:00:00') => `${day}T${hms}+02:00`;
@@ -195,9 +203,19 @@ describe('teacher-statement', () => {
       eligible: 0,
     });
     const csv = statementCsv(st, {
-      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'حصة المدرس', 'التغيير', 'الرصيد'],
+      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'الأثر على رصيدك', 'الرصيد'],
       kinds: { sale: 'بيع', refund: 'مرتجع', payout: 'تسوية' },
-      totals: ['رصيد افتتاحي', 'المبيعات', 'المرتجعات', 'التسويات', 'رصيد الإقفال', 'رسوم بوابة مدين بها'],
+      withdraw: 'سحب',
+      netMovement: 'صافي حركة الشهر',
+      totals: {
+        opening: 'رصيد افتتاحي',
+        earned: 'حصتك من المبيعات',
+        teacherShare: 'إجمالي حصتي',
+        refunds: 'إجمالي المرتجعات',
+        payouts: 'إجمالي التسويات',
+        closing: 'رصيد الإقفال',
+        feeDue: 'رسوم بوابة مدين بها',
+      },
     });
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('\r\n');
@@ -208,5 +226,108 @@ describe('teacher-statement', () => {
     const lines = csv.split('\r\n').filter(Boolean);
     expect(lines[0].replace('\uFEFF', '').split(',')[0]).toBe('التاريخ');
     expect(lines[lines.length - 1]).toBe('رسوم بوابة مدين بها,14.00');
+    // six columns, and the row under the table carries the net movement + closing balance
+    expect(lines[0].replace('\uFEFF', '').split(',')).toHaveLength(6);
+    const closingRow = lines.find((l) => l.includes('صافي حركة الشهر'))!;
+    expect(closingRow.split(',')).toHaveLength(6);
+    expect(closingRow.split(',')[5]).toBe(st.totals.closing.toFixed(2));
+  });
+});
+
+describe('statement filter (view only)', () => {
+  const built = () =>
+    buildStatement({
+      month: '2026-12',
+      sales: [
+        sale({ id: 's1', teacher_share: 280, created_at: D('2026-12-02') }),
+        sale({ id: 's2', teacher_share: 245.5, created_at: D('2026-12-05') }),
+      ],
+      refunds: [refund({ id: 'f1', teacher_part: 280, created_at: D('2026-12-10'), completed_at: D('2026-12-10') })],
+      payouts: [payout({ id: 'p1', amount: 200, created_at: D('2026-12-20'), executed_at: D('2026-12-20') })],
+      eligible: 45.5,
+    });
+
+  it('all returns every row, in statement order', () => {
+    const st = built();
+    expect(filterStatementRows(st.rows, 'all')).toEqual(st.rows);
+    expect(st.rows.map((r) => r.kind)).toEqual(['sale', 'sale', 'refund', 'payout']);
+  });
+
+  it('sales keeps only sale rows and refunds only refund rows', () => {
+    const st = built();
+    const sales = filterStatementRows(st.rows, 'sales');
+    const refunds = filterStatementRows(st.rows, 'refunds');
+    expect(sales.map((r) => r.id)).toEqual(['s1', 's2']);
+    expect(refunds.map((r) => r.id)).toEqual(['f1']);
+    expect(sales.every((r) => r.kind === 'sale')).toBe(true);
+    expect(refunds.every((r) => r.kind === 'refund')).toBe(true);
+  });
+
+  it('summarising every row matches the month totals the server built', () => {
+    const st = built();
+    const sum = summarizeRows(st.rows);
+    expect(sum.earned).toBe(st.totals.earned);
+    expect(sum.refunds).toBe(st.totals.refunds);
+    expect(sum.payouts).toBe(st.totals.payouts);
+    expect(sum.teacherShare).toBe(st.totals.teacherShare);
+    expect(sum.net).toBe(st.totals.closing);
+    expect(sum.count).toBe(st.rows.length);
+  });
+
+  it('filtered totals cover the shown rows only', () => {
+    const st = built();
+    const sales = summarizeRows(filterStatementRows(st.rows, 'sales'));
+    expect(sales.earned).toBe(525.5);
+    expect(sales.refunds).toBe(0);
+    expect(sales.payouts).toBe(0);
+    expect(sales.net).toBe(525.5);
+    expect(sales.count).toBe(2);
+    expect(sales.teacherShare).toBe(525.5);
+
+    const refunds = summarizeRows(filterStatementRows(st.rows, 'refunds'));
+    expect(refunds.earned).toBe(0);
+    expect(refunds.refunds).toBe(-280);
+    expect(refunds.net).toBe(-280);
+    expect(refunds.count).toBe(1);
+  });
+
+  it('an empty view summarises to zero, not to the month', () => {
+    const st = buildStatement({ month: '2026-12', sales: [sale()], refunds: [], payouts: [], eligible: 304.4 });
+    const refunds = summarizeRows(filterStatementRows(st.rows, 'refunds'));
+    expect(refunds).toEqual({ earned: 0, refunds: 0, payouts: 0, teacherShare: 0, net: 0, count: 0 });
+    expect(st.totals.closing).toBe(304.4);
+  });
+
+  it('totals the حصتي column exactly (cents), net of refunds, month and filtered', () => {
+    const st = built();
+    const columnSum = st.rows.reduce((sum, r) => sum + Math.round(r.teacher * 100), 0) / 100;
+    expect(st.totals.teacherShare).toBe(columnSum);
+    // 525.5 of sales shares minus the 280 refunded share
+    expect(st.totals.teacherShare).toBe(245.5);
+    // a refund row shows its share as a negative, so the column itself adds up to the net
+    expect(st.rows.filter((r) => r.kind === 'refund').every((r) => r.teacher < 0)).toBe(true);
+    expect(summarizeRows(filterStatementRows(st.rows, 'refunds')).teacherShare).toBe(-280);
+    expect(summarizeRows(filterStatementRows(st.rows, 'sales')).teacherShare).toBe(525.5);
+  });
+
+  it('keeps the balance reconciling: opening + movements = closing', () => {
+    const st = built();
+    const movements = st.rows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
+    expect(Math.round((st.totals.opening + movements) * 100) / 100).toBe(st.totals.closing);
+  });
+
+  it('adds in cents so long decimals do not drift', () => {
+    const rows = [0.1, 0.2, 0.3].map((v, i) => ({
+      id: `x${i}`,
+      kind: 'sale' as const,
+      date: D('2026-12-02'),
+      label: null,
+      gross: v,
+      teacher: v,
+      change: v,
+      balance: v,
+      status: 'paid',
+    }));
+    expect(summarizeRows(rows).net).toBe(0.6);
   });
 });
