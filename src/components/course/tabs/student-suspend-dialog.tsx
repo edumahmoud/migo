@@ -237,7 +237,7 @@ export default function StudentSuspendDialog({
             <Button
               onClick={handleActivate}
               disabled={submitting}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="ms-auto flex w-fit bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Power className="h-4 w-4 me-1" />}
               {t('suspendDialog.unsuspendNow')}
@@ -310,7 +310,7 @@ export default function StudentSuspendDialog({
             <Button
               onClick={handleSuspend}
               disabled={submitting || reason.trim().length < 3}
-              className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+              className="ms-auto flex w-fit bg-amber-600 hover:bg-amber-700 text-white"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Ban className="h-4 w-4 me-1" />}
               {t('suspendDialog.suspendButton')}

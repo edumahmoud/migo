@@ -2123,7 +2123,7 @@ function StudentInfoModal({
   };
   return (
     <Dialog open={true} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md max-h-[90vh] flex flex-col p-0" dir={direction}>
+      <DialogContent showCloseButton={false} className="full-bleed-dialog max-w-md max-h-[90vh] flex flex-col p-0" dir={direction}>
         <DialogHeader className="shrink-0 p-6 pb-3">
           <DialogTitle className="flex items-center gap-2">
             <Eye className="h-5 w-5 text-sky-600" />

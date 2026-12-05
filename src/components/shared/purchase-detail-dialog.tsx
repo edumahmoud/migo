@@ -102,7 +102,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
-      <DialogContent className="flex max-h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0" dir="rtl">
+      <DialogContent showCloseButton={false} className="full-bleed-dialog flex max-h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0" dir="rtl">
         <DialogHeader className="shrink-0 border-b bg-background px-6 pb-3 pt-5">
           <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
           <DialogDescription>

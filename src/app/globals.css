@@ -616,6 +616,20 @@
   75% { transform: rotate(0deg); }
 }
 
+/* ─── Dialog body padding ─── */
+/* DialogContent itself has no horizontal padding (the header and footer carry px-6),
+   so fields used to sit flush against the modal edges. Every body child now gets the
+   same 1.5rem inset as the header; headers and footers stay full-bleed. Dialogs that
+   manage their own layout opt out with .full-bleed-dialog. */
+[data-slot="dialog-content"] > :not([data-slot="dialog-header"]):not([data-slot="dialog-footer"]):not([data-slot="dialog-close"]),
+[data-slot="alert-dialog-content"] > :not([data-slot="alert-dialog-header"]):not([data-slot="alert-dialog-footer"]):not([data-slot="dialog-close"]) {
+  margin-inline: 1.5rem;
+}
+[data-slot="dialog-content"].full-bleed-dialog > *,
+[data-slot="alert-dialog-content"].full-bleed-dialog > * {
+  margin-inline: 0;
+}
+
 /* ─── Mobile Modal Fix: prevent bottom nav overlap ─── */
 /* On mobile, modal content can be hidden behind the fixed bottom nav (z-40, h-16 + safe-area).
    These rules ensure modals (z-50) leave space at the bottom for scrolling. */

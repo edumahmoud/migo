@@ -514,7 +514,7 @@ export default function AdminPaidServicesSection() {
       </Tabs>
 
       <Dialog open={grantOpen} onOpenChange={setGrantOpen}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent showCloseButton={false} className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('paidServices.grantTitle')}</DialogTitle>
             <DialogDescription>{t('paidServices.grantSearch')}</DialogDescription>
@@ -962,7 +962,7 @@ function StorageManager({
 
       {/* ─── Add Plan Dialog ─── */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent showCloseButton={false} className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t('paidServices.addPlanTitle')}</DialogTitle>
             <DialogDescription>{t('paidServices.addPlanDesc')}</DialogDescription>
@@ -1009,7 +1009,7 @@ function StorageManager({
 
       {/* ─── Edit Plan Dialog ─── */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent showCloseButton={false} className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t('paidServices.editPlanTitle')}</DialogTitle>
             <DialogDescription>{t('paidServices.editPlanDesc')}</DialogDescription>
