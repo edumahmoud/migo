@@ -33,6 +33,8 @@ import DashboardErrorBoundary from '@/components/shared/dashboard-error-boundary
 import PlatformAnnouncementOverlay, { useLoginAnnouncement, AnnouncementBrandingPanel } from '@/components/shared/platform-announcement-overlay';
 import PlatformAnnouncementPopup from '@/components/shared/platform-announcement-popup';
 import { useNavigationHistory } from '@/hooks/use-navigation-history';
+import AppReturnBanner, { APP_RETURN_EVENT } from '@/components/payment/app-return-banner';
+import { shouldOfferAppReturn, appReturnIntentUrl } from '@/lib/app-return';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
 
@@ -710,6 +712,33 @@ function HomeContent() {
     ];
   }, [agentAllowedSections, t]);
 
+  // ─── Back from the payment browser (Android app) ───
+  // The app keeps its WebView on our own site during payment and fires this event
+  // when the student returns from the browser. Re-check the pending orders so the
+  // screen shows the truth instead of whatever it showed before the payment.
+  useEffect(() => {
+    const onPaymentReturn = () => {
+      if (user?.role !== 'student') return;
+      void (async () => {
+        try {
+          const { getCachedAuthHeaders } = await import('@/lib/client-auth');
+          const res = await fetch('/api/student/orders/verify-after-redirect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+            body: JSON.stringify({}),
+          });
+          const json = await res.json().catch(() => null);
+          const activated = Array.isArray(json?.activated_orders) ? json.activated_orders.length : 0;
+          if (json?.success && activated > 0) window.location.reload();
+        } catch {
+          // silent: reopening the page still shows the current state
+        }
+      })();
+    };
+    window.addEventListener('attendo-payment-return', onPaymentReturn);
+    return () => window.removeEventListener('attendo-payment-return', onPaymentReturn);
+  }, [user?.role]);
+
   // ─── Payment callback (UX only) ───
   // When the student returns from Paymob's hosted checkout, the backend
   // constructs the URL with `?payment_callback=success` (or `=cancelled`)
@@ -768,10 +797,15 @@ function HomeContent() {
       // Payment runs in the phone's browser, so the return lands there. On Android, offer a
       // button that opens the app (the app handles this site's links).
       const ua = navigator.userAgent || '';
-      const inBrowserOnAndroid = /Android/i.test(ua) && !/; wv\)/.test(ua) && !/AttenDo/i.test(ua);
+      const inBrowserOnAndroid = shouldOfferAppReturn(ua);
+      // Raise the persistent banner as well: the toast action below expires after
+      // 30s, and after that the student had no way back into the app.
+      if (inBrowserOnAndroid) {
+        try { window.dispatchEvent(new Event(APP_RETURN_EVENT)); } catch { /* banner is best effort */ }
+      }
       const openAppAction = inBrowserOnAndroid ? {
         label: t('student.payment.openApp'),
-        onClick: () => { window.location.href = 'intent://lms-attendo.vercel.app/#Intent;scheme=https;package=app.attendo.lms;end'; },
+        onClick: () => { window.location.href = appReturnIntentUrl(window.location.host); },
       } : undefined;
 
       import('sonner').then(({ toast }) => {
@@ -1649,6 +1683,7 @@ function LoadingFallback() {
 export default function Home() {
   return (
     <Suspense fallback={<LoadingFallback />}>
+      <AppReturnBanner />
       <HomeContent />
     </Suspense>
   );

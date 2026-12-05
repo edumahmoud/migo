@@ -4342,6 +4342,8 @@
     "trackingLevelExcellent": "Excellent",
     "payment": {
       "openApp": "Back to the app",
+      "openAppTitle": "Payment finished in the browser",
+      "openAppDesc": "Tap \"Back to the app\" to continue in the app.",
       "paymentSummary": "Payment Summary",
       "paymentSummaryDesc": "Review your order details before completing payment",
       "course": "Course",

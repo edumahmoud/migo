@@ -4342,6 +4342,8 @@
     "trackingLevelExcellent": "ممتاز",
     "payment": {
       "openApp": "العودة إلى التطبيق",
+      "openAppTitle": "الدفع تم في المتصفح",
+      "openAppDesc": "اضغط «العودة إلى التطبيق» لمتابعة مقرراتك داخل التطبيق.",
       "paymentSummary": "ملخص الدفع",
       "paymentSummaryDesc": "راجع تفاصيل الطلب قبل إتمام الدفع",
       "course": "المقرر",
