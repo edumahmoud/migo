@@ -1406,7 +1406,7 @@ onSignOut={async () => {
   })();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50/50 to-sky-50/30 dark:from-background dark:via-background" dir={direction}>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50/50 to-sky-50/30 dark:from-background dark:via-background dark:to-background dark:bg-none" dir={direction}>
       <AppErrorBoundary onFallbackToLogin={handleSignOut} labels={{
         retrying: t('common.retrying'),
         appError: t('common.appError'),
