@@ -96,7 +96,7 @@ export default function AvatarCropDialog({ file, onCancel, onConfirm }: Props) {
 
   return (
     <Dialog open={!!file} onOpenChange={(o) => { if (!o) onCancel(); }}>
-      <DialogContent className="max-w-sm">
+      <DialogContent showCloseButton={false} className="max-w-sm">
         <DialogHeader><DialogTitle>{L.title}</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">{L.hint}</p>
         <div className="flex justify-center">

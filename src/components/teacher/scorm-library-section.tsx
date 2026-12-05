@@ -598,7 +598,7 @@ export default function ScormLibrarySection({ profile }: ScormLibrarySectionProp
 
       {/* Upload Dialog */}
       <Dialog open={showUploadDialog} onOpenChange={(open) => { if (!uploading) setShowUploadDialog(open); }}>
-        <DialogContent className="full-bleed-dialog flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]">
+        <DialogContent showCloseButton={false} className="full-bleed-dialog flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]">
           <DialogHeader className="border-b bg-gradient-to-b from-primary/5 to-transparent px-6 pb-4 pt-6">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -766,7 +766,7 @@ export default function ScormLibrarySection({ profile }: ScormLibrarySectionProp
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent showCloseButton={false} className="sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Edit3 className="h-5 w-5" />
