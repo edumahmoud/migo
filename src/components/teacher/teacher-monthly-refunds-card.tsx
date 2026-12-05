@@ -40,7 +40,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
               </CardTitle>
               <CardDescription className="mt-1">{t('financial.monthly.subtitle')}</CardDescription>
             </div>
-            <Select value={month} onValueChange={(v) => { if (isValidMonth(v)) setMonth(v); }}>
+            <Select value={month} onValueChange={(v) => onMonthChange(v)}>
               <SelectTrigger className="h-9 w-[11.5rem]" aria-label={t('financial.monthly.month')}>
                 <SelectValue />
               </SelectTrigger>
