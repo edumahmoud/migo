@@ -393,7 +393,7 @@ function AddGatewayDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+      <DialogContent showCloseButton={false} className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Plus className="h-5 w-5 text-sky-600" /> {t('paymentGateways.addTitle')}</DialogTitle>
           <DialogDescription>{t('paymentGateways.addDesc')}</DialogDescription>
@@ -563,7 +563,7 @@ function EditGatewayDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+      <DialogContent showCloseButton={false} className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Edit className="h-5 w-5 text-sky-600" /> {t('paymentGateways.editTitle', { name: gateway.displayName })}</DialogTitle>
           <DialogDescription>

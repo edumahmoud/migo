@@ -696,7 +696,7 @@ export default function RegistrationAgentsSection() {
 
       {/* Create agent dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent showCloseButton={false} className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{t('regAgents.createTitle')}</DialogTitle>
             <DialogDescription>
@@ -814,7 +814,7 @@ export default function RegistrationAgentsSection() {
 
       {/* Edit dialog */}
       <Dialog open={!!editTarget} onOpenChange={(o) => !o && setEditTarget(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent showCloseButton={false} className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{t('regAgents.editDialogTitle')}</DialogTitle>
             <DialogDescription>{t('regAgents.editDialogDesc')}</DialogDescription>
@@ -1037,7 +1037,7 @@ export default function RegistrationAgentsSection() {
 
       {/* Agent students dialog */}
       <Dialog open={!!studentsTarget} onOpenChange={(o) => !o && setStudentsTarget(null)}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent showCloseButton={false} className="max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Users className="h-5 w-5 text-sky-600" />
@@ -1093,7 +1093,7 @@ export default function RegistrationAgentsSection() {
 
       {/* Financial dashboard dialog */}
       <Dialog open={!!dashboardTarget} onOpenChange={(o) => !o && setDashboardTarget(null)}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent showCloseButton={false} className="max-w-4xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-sky-600" />

@@ -266,7 +266,7 @@ export default function AgentStudentSuspendDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md max-h-[90vh] flex flex-col p-0">
+      <DialogContent showCloseButton={false} className="full-bleed-dialog max-w-md max-h-[90vh] flex flex-col p-0">
         <DialogHeader className="shrink-0 p-6 pb-3">
           <DialogTitle className="flex items-center gap-2">
             <Ban className="h-5 w-5 text-amber-600" />
@@ -401,7 +401,7 @@ export default function AgentStudentSuspendDialog({
               <Button
                 onClick={handleSuspend}
                 disabled={submitting || !selectedSubjectId || reason.trim().length < 3}
-                className="ms-auto flex w-fit bg-amber-600 hover:bg-amber-700 text-white"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Ban className="h-4 w-4 me-1" />}
                 {t('agentSuspendDialog.suspendSelected')}
