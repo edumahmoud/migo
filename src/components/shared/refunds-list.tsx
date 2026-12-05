@@ -228,15 +228,15 @@ export default function RefundsList({ role }: { role: Role }) {
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-between border-t pt-2 text-sm">
+              <div className="flex items-center justify-start gap-2 pt-1 text-sm">
                 <span className="font-medium">{t('refunds.colAmount')}</span>
                 <span className="font-semibold tabular-nums" dir="ltr">{money(openGroup.amount, openGroup.currency)}</span>
               </div>
             </div>
             )}
             {openGroup && (
-              <div className="p-4 pt-2">
-                <Button variant="outline" className="w-full" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
+              <div className="flex justify-end p-4 pt-2">
+                <Button variant="outline" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
               </div>
             )}
           </div>
