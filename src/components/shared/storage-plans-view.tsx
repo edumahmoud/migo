@@ -174,10 +174,10 @@ export default function StoragePlansView() {
 
   // ─── Plan card accent colors (rotating palette) ───
   const planAccents = [
-    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-foreground', btn: 'bg-sky-600 hover:bg-sky-700' },
-    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-foreground', btn: 'bg-violet-600 hover:bg-violet-700' },
-    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', btn: 'bg-emerald-600 hover:bg-emerald-700' },
-    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-amber-300', btn: 'bg-amber-600 hover:bg-amber-700' },
+    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-foreground', btn: 'bg-sky-600 hover:bg-sky-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-foreground', btn: 'bg-violet-600 hover:bg-violet-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', btn: 'bg-emerald-600 hover:bg-emerald-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-amber-300', btn: 'bg-amber-600 hover:bg-amber-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
   ];
 
   return (
@@ -209,7 +209,7 @@ export default function StoragePlansView() {
                   variant={is_full ? 'default' : 'outline'}
                   className={`h-7 text-[11px] gap-1 ${
                     is_full
-                      ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                       : 'border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-sky-900/20'
                   }`}
                   onClick={() => setShowPlansModal(true)}

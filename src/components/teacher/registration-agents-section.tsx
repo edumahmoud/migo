@@ -1260,7 +1260,7 @@ export default function RegistrationAgentsSection() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30">
               {t('regAgents.deleteLabel')}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -324,7 +324,7 @@ export default function AdminDataManagementSection() {
                   <Button
                     onClick={handleExecute}
                     disabled={executing || selectedCategories.size === 0 || !executePassword}
-                    className="w-full bg-rose-600 hover:bg-rose-700 text-white"
+                    className="w-full bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {executing ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Trash2 className="h-4 w-4 me-1" />}
                     {t('dataManagement.executeDelete')}

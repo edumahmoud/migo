@@ -77,10 +77,10 @@ const itemVariants = {
 
 // Course status helper
 function getCourseStatusConfig(pct: number, t: (key: string) => string) {
-  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30', dotClass: 'bg-emerald-500' };
-  if (pct >= 60) return { label: t('admin.performanceTrackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border', dotClass: 'bg-sky-500' };
-  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-100 dark:border-amber-500/30', dotClass: 'bg-amber-500' };
-  return { label: t('admin.performanceTrackingAtRisk'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-100 dark:border-rose-500/30', dotClass: 'bg-rose-500' };
+  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30', dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (pct >= 60) return { label: t('admin.performanceTrackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border', dotClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-100 dark:border-amber-500/30', dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  return { label: t('admin.performanceTrackingAtRisk'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-100 dark:border-rose-500/30', dotClass: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' };
 }
 
 // Pie chart label renderer
@@ -573,7 +573,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <tab.icon className="h-3.5 w-3.5" />
               {locale === 'ar' ? tab.labelAr : tab.labelEn}
               {tab.key === 'risk' && overviewStats.atRiskCount > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">{overviewStats.atRiskCount}</span>
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{overviewStats.atRiskCount}</span>
               )}
             </button>
           ))}
@@ -1395,10 +1395,10 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <p className="text-xs font-semibold text-muted-foreground mb-1.5">{locale === 'ar' ? 'مستويات الأداء' : 'Performance Levels'}</p>
                 <div className="space-y-1">
                   {[
-                    { color: 'bg-emerald-500', label: locale === 'ar' ? 'متقدم (≥80%)' : 'Advanced (≥80%)' },
-                    { color: 'bg-sky-500', label: locale === 'ar' ? 'على المسار (60-79%)' : 'On Track (60-79%)' },
-                    { color: 'bg-amber-500', label: locale === 'ar' ? 'يحتاج متابعة (40-59%)' : 'Needs Attention (40-59%)' },
-                    { color: 'bg-rose-500', label: locale === 'ar' ? 'في خطر (<40%)' : 'At Risk (<40%)' },
+                    { color: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'متقدم (≥80%)' : 'Advanced (≥80%)' },
+                    { color: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'على المسار (60-79%)' : 'On Track (60-79%)' },
+                    { color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'يحتاج متابعة (40-59%)' : 'Needs Attention (40-59%)' },
+                    { color: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', label: locale === 'ar' ? 'في خطر (<40%)' : 'At Risk (<40%)' },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full ${item.color} shrink-0`} />
@@ -1411,10 +1411,10 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <p className="text-xs font-semibold text-muted-foreground mb-1.5">{locale === 'ar' ? 'مستويات الخطورة' : 'Risk Levels'}</p>
                 <div className="space-y-1">
                   {[
-                    { color: 'bg-emerald-500', label: locale === 'ar' ? 'سليم' : 'Healthy' },
-                    { color: 'bg-amber-500', label: locale === 'ar' ? 'مراقبة' : 'Monitor' },
-                    { color: 'bg-orange-500', label: locale === 'ar' ? 'قلق' : 'Concern' },
-                    { color: 'bg-rose-500', label: locale === 'ar' ? 'في خطر' : 'At Risk' },
+                    { color: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'سليم' : 'Healthy' },
+                    { color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'مراقبة' : 'Monitor' },
+                    { color: 'bg-orange-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', label: locale === 'ar' ? 'قلق' : 'Concern' },
+                    { color: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', label: locale === 'ar' ? 'في خطر' : 'At Risk' },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full ${item.color} shrink-0`} />

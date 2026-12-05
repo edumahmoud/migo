@@ -1009,7 +1009,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
           onClick={() => setActiveTab('expired')}
           className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
             activeTab === 'expired'
-              ? 'bg-rose-600 text-white shadow-sm'
+              ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
           }`}
         >
@@ -1097,7 +1097,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 >
                   {/* Top accent bar */}
                   <div className={`absolute top-0 end-0 start-0 h-1.5 rounded-t-xl ${
-                    pastDue ? 'bg-rose-500' : countdown?.urgent ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
+                    pastDue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : countdown?.urgent ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                   }`} />
 
                   {/* Teacher actions */}
@@ -1207,7 +1207,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 <button
                   onClick={() => handleDelete(deleteConfirmId)}
                   disabled={deletingId === deleteConfirmId}
-                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                 >
                   {deletingId === deleteConfirmId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   {tc('delete')}

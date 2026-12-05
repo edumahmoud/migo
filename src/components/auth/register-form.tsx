@@ -46,10 +46,10 @@ function getPasswordStrength(password: string, t: (key: string) => string): {
   if (/[0-9]/.test(password)) score++;
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
-  if (score <= 1) return { score, label: t('auth.passwordStrength.weak'), color: 'bg-red-500' };
-  if (score <= 2) return { score, label: t('auth.passwordStrength.fair'), color: 'bg-yellow-500' };
-  if (score <= 3) return { score, label: t('auth.passwordStrength.good'), color: 'bg-blue-500' };
-  return { score, label: t('auth.passwordStrength.strong'), color: 'bg-teal-500' };
+  if (score <= 1) return { score, label: t('auth.passwordStrength.weak'), color: 'bg-red-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' };
+  if (score <= 2) return { score, label: t('auth.passwordStrength.fair'), color: 'bg-yellow-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (score <= 3) return { score, label: t('auth.passwordStrength.good'), color: 'bg-blue-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  return { score, label: t('auth.passwordStrength.strong'), color: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
 }
 
 export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {

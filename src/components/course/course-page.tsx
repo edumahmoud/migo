@@ -1507,7 +1507,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleDeleteSubject}
                     disabled={deletingSubject}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {deletingSubject ? (
                       <>
@@ -1574,7 +1574,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleLeaveCourse}
                     disabled={leavingCourse}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {leavingCourse ? (
                       <>

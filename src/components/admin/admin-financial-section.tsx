@@ -680,7 +680,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
             icon={<Receipt className="h-5 w-5" />}
             label={t('adminFinancial.summary.transactionCount')}
             value={String(summary.transaction_count)}
-            color="bg-rose-500 text-white"
+            color="bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}

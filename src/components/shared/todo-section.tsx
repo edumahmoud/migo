@@ -1208,7 +1208,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                     <button
                       onClick={() => handleDelete(todo.id)}
                       disabled={isDeleting}
-                      className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors"
+                      className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                     >
                       {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('todos.deleteConfirm')}
                     </button>

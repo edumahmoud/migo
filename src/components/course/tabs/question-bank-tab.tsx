@@ -560,7 +560,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         ${showFeedback && showCorrectHighlight
                           ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                           : showFeedback && isSelected && !isCorrectOption
-                            ? 'bg-rose-500 text-white'
+                            ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                             : isSelected
                               ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : 'bg-muted text-muted-foreground'
@@ -615,7 +615,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         ${showFeedback && showCorrectHighlight
                           ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                           : showFeedback && isSelected && !isCorrectOption
-                            ? 'bg-rose-500 text-white'
+                            ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                             : isSelected
                               ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : 'bg-muted text-muted-foreground'
@@ -1048,7 +1048,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                   <div className="bg-amber-500 h-full transition-all duration-500 dark:bg-white/10 dark:border dark:border-border" style={{ width: `${(breakdown.medium / breakdown.total) * 100}%` }} />
                 )}
                 {breakdown.hard > 0 && (
-                  <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${(breakdown.hard / breakdown.total) * 100}%` }} />
+                  <div className="bg-rose-500 h-full transition-all duration-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" style={{ width: `${(breakdown.hard / breakdown.total) * 100}%` }} />
                 )}
                 {breakdown.unspecified > 0 && (
                   <div className="bg-muted-foreground/30 h-full transition-all duration-500" style={{ width: `${(breakdown.unspecified / breakdown.total) * 100}%` }} />

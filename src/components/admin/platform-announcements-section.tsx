@@ -1215,7 +1215,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                   setPendingDeleteId(null);
                 }
               }}
-              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600"
+              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               <Trash2 className="h-4 w-4 me-1.5" />
               {t('platformAnnouncements.confirmDelete') || (locale === 'en' ? 'Yes, Delete' : 'نعم، حذف')}

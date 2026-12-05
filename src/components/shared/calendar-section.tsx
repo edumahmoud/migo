@@ -69,46 +69,46 @@ interface EventTypeConfig {
 
 const eventTypeConfig: Record<CalendarEventType, EventTypeConfig> = {
   lecture: {
-    dotClass: 'bg-sky-500',
+    dotClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-sky-700 dark:text-foreground',
     borderClass: 'border-sky-200 dark:border-border',
-    pillClass: 'bg-sky-500',
+    pillClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   quiz: {
-    dotClass: 'bg-indigo-500',
+    dotClass: 'bg-indigo-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-indigo-100 dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-indigo-700 dark:text-foreground',
     borderClass: 'border-indigo-200 dark:border-border',
-    pillClass: 'bg-indigo-500',
+    pillClass: 'bg-indigo-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   assignment: {
-    dotClass: 'bg-amber-500',
+    dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-amber-100 dark:bg-amber-500/15',
     textClass: 'text-amber-700 dark:text-amber-300',
     borderClass: 'border-amber-200 dark:border-amber-500/30',
-    pillClass: 'bg-amber-500',
+    pillClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   todo: {
-    dotClass: 'bg-emerald-500',
+    dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-emerald-100 dark:bg-emerald-500/15',
     textClass: 'text-emerald-700 dark:text-emerald-300',
     borderClass: 'border-emerald-200 dark:border-emerald-500/30',
-    pillClass: 'bg-emerald-500',
+    pillClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   poll: {
-    dotClass: 'bg-violet-500',
+    dotClass: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-violet-700 dark:text-foreground',
     borderClass: 'border-violet-200 dark:border-border',
-    pillClass: 'bg-violet-500',
+    pillClass: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   attendance: {
-    dotClass: 'bg-teal-500',
+    dotClass: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-teal-700 dark:text-foreground',
     borderClass: 'border-teal-200 dark:border-border',
-    pillClass: 'bg-teal-500',
+    pillClass: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
 };
 
@@ -787,7 +787,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
 
                   {/* Status indicator for past dates with events */}
                   {hasEvents && cell.isCurrentMonth && isPast && !isToday && (
-                    <span className={`h-1 w-3 rounded-full mb-0.5 ${allCompleted ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'}`} />
+                    <span className={`h-1 w-3 rounded-full mb-0.5 ${allCompleted ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'}`} />
                   )}
 
                   {/* Event indicators - mobile: dots, desktop: mini pills */}
@@ -801,7 +801,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                           const isOverdue = ev.type === 'quiz' ? quizMissed : isPast && !isToday && !ev.completed;
                           const isDone = ev.completed;
                           return (
-                            <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : eventTypeConfig[ev.type].dotClass}`} />
+                            <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${isOverdue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : eventTypeConfig[ev.type].dotClass}`} />
                           );
                         })}
                         {dayEvents.length > 3 && <span className="text-[7px] text-muted-foreground">+{dayEvents.length - 3}</span>}
@@ -818,7 +818,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                             <div key={ev.id} className={`flex items-center gap-1 rounded px-1 py-px ${
                               isOverdue ? 'bg-rose-100 dark:bg-rose-500/15' : isDone ? 'bg-emerald-100 dark:bg-emerald-500/15' : cfg.bgClass
                             } ${isDone ? 'opacity-60' : ''}`}>
-                              <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : cfg.dotClass}`} />
+                              <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : cfg.dotClass}`} />
                               <span className={`text-[9px] md:text-[10px] truncate leading-tight ${
                                 isOverdue ? 'text-rose-700 dark:text-rose-300' : isDone ? 'text-emerald-700 dark:text-emerald-300 line-through' : cfg.textClass
                               }`}>
@@ -922,7 +922,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                       {event.time && <span className="text-[10px] text-muted-foreground shrink-0">{formatEventTime(event.time, locale)}</span>}
                       {/* Status badge */}
                       {isOverdue && (
-                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white">{t('calendar.missed')}</span>
+                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{t('calendar.missed')}</span>
                       )}
                       {!isOverdue && !event.completed && event.type === 'quiz' && (() => {
                         const quizMeta = event.meta as { duration?: number; scheduled_date?: string; scheduled_time?: string } | null;
@@ -1048,7 +1048,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                       } ${event.completed ? 'line-through' : ''}`}>{event.title}</p>
                       {/* Status badge */}
                       {isOverdue && (
-                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white">{t('calendar.missed')}</span>
+                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{t('calendar.missed')}</span>
                       )}
                       {event.completed && (
                         <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.completed')}</span>
@@ -1178,7 +1178,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
           <div className="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-white/10">
             <span className="text-[10px] text-sky-200 font-medium">{t('calendar.legend')}:</span>
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
               <span className="text-[10px] text-sky-200/80">{t('calendar.legendMissed')}</span>
             </div>
             <div className="flex items-center gap-1.5">

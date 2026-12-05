@@ -4562,7 +4562,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   <button
                     onClick={handleRejectAllIncoming}
                     disabled={processingIncomingBulk}
-                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {processingIncomingBulk ? <Loader2 className="h-4 w-4 animate-spin inline-block" /> : t('student.rejectAllCount', { count: incomingLinkRequests.length })}
                   </button>
@@ -4828,7 +4828,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         <button
                           onClick={() => handleUnlinkTeacher(selectedTeacher.id)}
                           disabled={deletingLinkId === selectedTeacher.id}
-                          className="flex items-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                          className="flex items-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                         >
                           {deletingLinkId === selectedTeacher.id ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -5272,7 +5272,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 }
               }}
               disabled={!!deletingSummaryId}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {deletingSummaryId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

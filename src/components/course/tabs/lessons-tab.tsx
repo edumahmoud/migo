@@ -2114,7 +2114,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               onClick={() => {
                 if (confirmDeleteId) handleDelete(confirmDeleteId);
               }}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {tc('delete') || 'Delete'}
             </AlertDialogAction>

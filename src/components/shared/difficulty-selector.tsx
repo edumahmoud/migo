@@ -45,25 +45,25 @@ interface DifficultySelectorProps {
 const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; dot: string }> = {
   easy: {
     active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-    dot: 'bg-emerald-500',
+    dot: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   medium: {
     active: 'bg-sky-100 border-sky-500 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-    dot: 'bg-sky-500',
+    dot: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   hard: {
     active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-    dot: 'bg-amber-500',
+    dot: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   very_hard: {
     active: 'bg-rose-100 border-rose-500 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
-    dot: 'bg-rose-500',
+    dot: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30',
   },
 };
 
 const MIX_STYLE = {
   active: 'bg-violet-100 border-violet-500 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  dot: 'bg-violet-500',
+  dot: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
 };
 
 export function DifficultySelector({

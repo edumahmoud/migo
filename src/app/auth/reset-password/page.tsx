@@ -22,7 +22,7 @@ function getPasswordStrength(password: string): number {
   return Math.min(score, 3);
 }
 
-const strengthColors = ['bg-rose-500', 'bg-amber-500', 'bg-emerald-500'];
+const strengthColors = ['bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'];
 const strengthTextColors = ['text-rose-600', 'text-amber-600', 'text-emerald-600'];
 
 type PageState = 'loading' | 'invalid' | 'form' | 'success' | 'error';

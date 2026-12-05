@@ -132,7 +132,7 @@ function ConfirmDialog({
                   onClick={onConfirm}
                   className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors ${
                     variant === 'danger'
-                      ? 'bg-rose-600 hover:bg-rose-700'
+                      ? 'bg-rose-600 hover:bg-rose-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                       : 'bg-amber-600 hover:bg-amber-700 dark:bg-white/10 dark:border dark:border-border'
                   }`}
                 >
@@ -984,7 +984,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
             <button
               onClick={() => setBulkDeleteConfirmOpen(true)}
               disabled={bulkProcessing}
-              className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {bulkProcessing ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -1138,7 +1138,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                           <div
                             className={`h-2 rounded-full transition-all ${
                               performanceData.attendance.percentage >= 75 ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' :
-                              performanceData.attendance.percentage >= 50 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'
+                              performanceData.attendance.percentage >= 50 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                             }`}
                             style={{ width: `${performanceData.attendance.percentage}%` }}
                           />

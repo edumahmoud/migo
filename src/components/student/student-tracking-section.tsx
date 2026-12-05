@@ -713,7 +713,7 @@ export default function StudentTrackingSection({
                   <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/15"><span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'سليم (< 2 نقطة)' : 'Healthy (< 2 pts)'}</div>
                   <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'مراقبة (2-3 نقاط)' : 'Monitor (2-3 pts)'}</div>
                   <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-orange-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-orange-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'قلق (4-5 نقاط)' : 'Concern (4-5 pts)'}</div>
-                  <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="h-2 w-2 rounded-full bg-rose-500" />{locale === 'ar' ? 'في خطر (≥ 6 نقاط)' : 'At Risk (≥ 6 pts)'}</div>
+                  <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />{locale === 'ar' ? 'في خطر (≥ 6 نقاط)' : 'At Risk (≥ 6 pts)'}</div>
                 </div>
               </div>
 
@@ -1277,19 +1277,19 @@ export default function StudentTrackingSection({
                       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-0.5">{t('student.trackingExamPerformance')}</p>
-                          <MiniBar value={subject.examPerformance} colorClass="bg-sky-500" />
+                          <MiniBar value={subject.examPerformance} colorClass="bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" />
                         </div>
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-0.5">{t('student.trackingAttendanceScore')}</p>
-                          <MiniBar value={subject.attendanceScore} colorClass="bg-teal-500" />
+                          <MiniBar value={subject.attendanceScore} colorClass="bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" />
                         </div>
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-0.5">{t('student.trackingAssignCompliance')}</p>
-                          <MiniBar value={subject.assignmentCompliance} colorClass="bg-amber-500" />
+                          <MiniBar value={subject.assignmentCompliance} colorClass="bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" />
                         </div>
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-0.5">{t('student.trackingAssignQuality')}</p>
-                          <MiniBar value={subject.assignmentQuality} colorClass="bg-violet-500" />
+                          <MiniBar value={subject.assignmentQuality} colorClass="bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" />
                         </div>
                       </div>
 
@@ -1525,7 +1525,7 @@ export default function StudentTrackingSection({
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'مقبول (60-69%) — يحتاج تحسين' : 'Acceptable (60-69%) — Needs improvement'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'ضعيف (<60%) — أداء غير مقبول' : 'Weak (<60%) — Unacceptable performance'}</span>
                   </div>
                 </div>
@@ -1547,7 +1547,7 @@ export default function StudentTrackingSection({
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'قلق — انخفاض ملحوظ' : 'Concern — Notable decline'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'في خطر — تدخل عاجل مطلوب' : 'At Risk — Urgent intervention needed'}</span>
                   </div>
                   <div className="flex items-center gap-2">

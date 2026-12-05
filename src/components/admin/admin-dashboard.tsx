@@ -2224,9 +2224,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   const blocked = !!ub && !(ub.ban_until && new Date(ub.ban_until) <= new Date());
                   const cur: 'blocked' | 'pending' | 'active' = blocked ? 'blocked' : (selectedUser.account_status === 'pending' || selectedUser.account_status === 'pending_verification') ? 'pending' : 'active';
                   const opts: Array<{ k: 'active' | 'pending' | 'blocked'; label: string; on: string }> = [
-                    { k: 'active', label: t('admin.statusActive'), on: 'bg-emerald-600 text-white' },
-                    ...(selectedUser.role === 'student' ? [{ k: 'pending' as const, label: t('admin.statusPending'), on: 'bg-amber-500 text-white' }] : []),
-                    { k: 'blocked', label: t('admin.statusBlocked'), on: 'bg-rose-600 text-white' },
+                    { k: 'active', label: t('admin.statusActive'), on: 'bg-emerald-600 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground' },
+                    ...(selectedUser.role === 'student' ? [{ k: 'pending' as const, label: t('admin.statusPending'), on: 'bg-amber-500 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground' }] : []),
+                    { k: 'blocked', label: t('admin.statusBlocked'), on: 'bg-rose-600 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200' },
                   ];
                   return (
                     <div className="rounded-lg border p-4 mt-4">
@@ -2337,7 +2337,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <button
                         onClick={() => handleDeleteUser(selectedUser.id)}
                         disabled={deletingUserId === selectedUser.id}
-                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
+                        className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                       >
                         {deletingUserId === selectedUser.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2845,7 +2845,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         <button
                           onClick={() => handleDeleteSubject(selectedSubject.id)}
                           disabled={deletingSubjectId === selectedSubject.id}
-                          className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
+                          className="flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                         >
                         {deletingSubjectId === selectedSubject.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -3593,7 +3593,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         {/* Quizzes Taken */}
         <motion.div {...cardHover}>
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 start-0 w-full h-1 bg-rose-600" />
+            <div className="absolute top-0 start-0 w-full h-1 bg-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-500/15">
                 <Award className="h-4 w-4 sm:h-5 sm:w-5 text-rose-600 dark:text-rose-300" />
@@ -3932,7 +3932,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                             <span className="text-xs text-muted-foreground">({total > 0 ? Math.round((good / total) * 100) : 0}%)</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="h-3 w-3 rounded-full bg-rose-500 shrink-0" />
+                            <div className="h-3 w-3 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                             <span className="text-sm text-muted-foreground flex-1">{t('admin.weakBelow60')}</span>
                             <span className="text-sm font-bold text-foreground">{weak}</span>
                             <span className="text-xs text-muted-foreground">({total > 0 ? Math.round((weak / total) * 100) : 0}%)</span>

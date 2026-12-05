@@ -44,7 +44,7 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-const COUNTER_BG = { ocean: 'bg-sky-700', teal: 'bg-teal-700', violet: 'bg-sky-800', amber: 'bg-teal-800' } as const;
+const COUNTER_BG = { ocean: 'bg-sky-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', teal: 'bg-teal-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', violet: 'bg-sky-800 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', amber: 'bg-teal-800 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' } as const;
 function Counter({ title, value, sub, icon, color }: { title: string; value: number; sub: string; icon: React.ReactNode; color: 'ocean' | 'teal' | 'violet' | 'amber' }) {
   return (
     <div className="flex flex-col gap-1">

@@ -2577,7 +2577,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   onClick={() => handleDeleteFile(file.id)}
                   disabled={deletingFileId === file.id}
-                  className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                 >
                   {deletingFileId === file.id ? <Loader2 className="h-3 w-3 animate-spin" /> : t('common.confirm')}
                 </button>
@@ -2983,7 +2983,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <button
                     onClick={handleBulkFolderDelete}
                     disabled={bulkActionLoading}
-                    className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                    className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {bulkActionLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : t('common.confirm')}
                   </button>
@@ -2998,7 +2998,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <>
                   <button
                     onClick={() => setConfirmBulkDelete(true)}
-                    className="flex items-center gap-1 rounded-md bg-rose-600 text-white px-3 py-1.5 text-xs font-medium hover:bg-rose-700 transition-colors"
+                    className="flex items-center gap-1 rounded-md bg-rose-600 text-white px-3 py-1.5 text-xs font-medium hover:bg-rose-700 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     <Trash2 className="h-3 w-3" />
                     {t('common.delete')}
@@ -3020,7 +3020,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <button
                     onClick={handleBulkDelete}
                     disabled={bulkActionLoading}
-                    className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                    className="flex items-center gap-1 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {bulkActionLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : t('common.confirm')}
                   </button>
@@ -4619,7 +4619,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 if (confirmDeleteFolderId) handleDeleteFolder(confirmDeleteFolderId);
               }}
               disabled={!!deletingFolderId}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {deletingFolderId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

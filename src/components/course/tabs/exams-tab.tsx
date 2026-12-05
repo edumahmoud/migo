@@ -2805,7 +2805,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                 setDeleteQuizConfirmId(null);
               }}
               disabled={!!deletingId}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {deletingId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

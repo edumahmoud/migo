@@ -368,7 +368,7 @@ export default function NotificationsSection() {
                       <button
                         onClick={handleRejectLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin inline" /> : t('notifications.rejectBtn')}
                       </button>

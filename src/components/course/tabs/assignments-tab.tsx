@@ -888,7 +888,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             onClick={() => setActiveTab('expired')}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
               activeTab === 'expired'
-                ? 'bg-rose-600 text-white shadow-sm'
+                ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background'
             }`}
           >
@@ -896,7 +896,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             {t('expired')}
             <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
               activeTab === 'expired'
-                ? 'bg-rose-500 text-white'
+                ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                 : 'bg-muted text-muted-foreground'
             }`}>
               {expiredAssignments.length}
@@ -953,7 +953,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 >
                   {/* Top accent bar - color based on status */}
                   <div className={`absolute top-0 end-0 start-0 h-1.5 rounded-t-2xl ${
-                    pastDue ? 'bg-rose-500' : countdown?.urgent ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
+                    pastDue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : countdown?.urgent ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                   }`} />
 
                   {/* Teacher actions */}
@@ -1070,7 +1070,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 <button
                   onClick={() => handleDelete(deleteConfirmId)}
                   disabled={deletingId === deleteConfirmId}
-                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                 >
                   {deletingId === deleteConfirmId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   {tc('delete')}

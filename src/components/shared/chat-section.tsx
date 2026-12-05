@@ -2592,7 +2592,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 confirmDialog.onConfirm();
                 setConfirmDialog((prev) => ({ ...prev, open: false }));
               }}
-              className="rounded-lg bg-red-600 text-white hover:bg-red-700"
+              className="rounded-lg bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {t('common.delete')}
             </AlertDialogAction>

@@ -2026,7 +2026,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                   <button
                     onClick={handleRejectAll}
                     disabled={processingBulk}
-                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {processingBulk ? <Loader2 className="h-4 w-4 animate-spin inline-block" /> : `${t('common.rejectAll')} (${pendingStudents.length})`}
                   </button>
@@ -2914,7 +2914,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 <button
                   onClick={() => handleResetStudent(selectedStudent.id)}
                   disabled={resettingStudent}
-                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-rose-700 disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                 >
                   {resettingStudent ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -2982,7 +2982,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                       setConfirmRemoveOpen(false);
                       handleRemoveStudent(selectedStudent.id);
                     }}
-                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-rose-700"
+                    className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-rose-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {t('common.delete')}
                   </button>

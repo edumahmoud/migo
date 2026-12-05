@@ -110,7 +110,7 @@ const STATUS_OPTIONS: {
   {
     value: 'online',
     labelKey: 'settings.status.online',
-    color: 'bg-sky-600',
+    color: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     textColor: 'text-sky-800 dark:text-foreground',
     borderColor: 'border-sky-600',
     bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
@@ -119,7 +119,7 @@ const STATUS_OPTIONS: {
   {
     value: 'busy',
     labelKey: 'settings.status.busy',
-    color: 'bg-amber-500',
+    color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     textColor: 'text-amber-700 dark:text-amber-300',
     borderColor: 'border-amber-500',
     bgColor: 'bg-amber-50 dark:bg-amber-500/15',
@@ -128,7 +128,7 @@ const STATUS_OPTIONS: {
   {
     value: 'away',
     labelKey: 'settings.status.away',
-    color: 'bg-orange-500',
+    color: 'bg-orange-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     textColor: 'text-orange-700',
     borderColor: 'border-orange-500',
     bgColor: 'bg-orange-50',
@@ -1674,7 +1674,7 @@ export default function SettingsSection({
                     <AlertDialogCancel disabled={isDeleting}>{t('settings.danger.confirmCancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDeleteAccount}
-                      className="bg-rose-600 hover:bg-rose-700 text-white"
+                      className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                       disabled={isDeleting || !isConfirmTextValid(deleteConfirmText, t('common.delete'))}
                     >
                       {isDeleting ? (

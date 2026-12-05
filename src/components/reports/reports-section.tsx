@@ -938,7 +938,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={handleClearCompleted}
                   disabled={clearing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                 >
                   {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   {t('common.confirm')}
@@ -1646,7 +1646,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                   <button
                     onClick={() => setBanModalOpen(true)}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     <Ban className="h-4 w-4" />
                     {t('reports.blockUser')}
@@ -1763,7 +1763,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                         <button
                           onClick={() => handleAction('message_reported')}
                           disabled={submitting || !messageToReported.trim()}
-                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 text-white text-sm font-medium hover:bg-rose-800 disabled:opacity-50 transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 text-white text-sm font-medium hover:bg-rose-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                         >
                           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           {t('reports.sendToAccused')}
@@ -1796,7 +1796,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
           <button
             onClick={() => handleAction('reopen')}
             disabled={submitting}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
           >
             <RotateCcw className="h-4 w-4" />
             {t('reports.reopenReport')}
@@ -2344,7 +2344,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <button
               onClick={handleBanConfirm}
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}
 {t('reports.banModal.confirm')}
@@ -2406,7 +2406,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                       setConfirmDeleteId(null);
                     }}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {t('common.confirm')}

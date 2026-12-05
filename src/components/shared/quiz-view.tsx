@@ -2293,7 +2293,7 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
                 showCorrectness && answered && isCorrectOption
                   ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : showCorrectness && answered && isSelected && !isCorrect
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-rose-600 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
                     : answered && isSelected
                       ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
@@ -2503,12 +2503,12 @@ interface MatchingQuestionProps {
 
 // Pair colors for visual connection
 const PAIR_COLORS = [
-  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
-  { bg: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-teal-400 dark:border-border', text: 'text-teal-700 dark:text-foreground', badge: 'bg-teal-500', ring: 'ring-teal-300 dark:ring-teal-700' },
-  { bg: 'bg-amber-100 dark:bg-amber-500/15', border: 'border-amber-400 dark:border-amber-500/30', text: 'text-amber-700 dark:text-amber-300', badge: 'bg-amber-500', ring: 'ring-amber-300 dark:ring-amber-700' },
-  { bg: 'bg-rose-100 dark:bg-rose-500/15', border: 'border-rose-400 dark:border-rose-500/30', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-500', ring: 'ring-rose-300 dark:ring-rose-700' },
-  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
-  { bg: 'bg-cyan-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-cyan-400 dark:border-border', text: 'text-cyan-700 dark:text-foreground', badge: 'bg-cyan-500', ring: 'ring-cyan-300 dark:ring-cyan-700' },
+  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-300 dark:ring-sky-700' },
+  { bg: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-teal-400 dark:border-border', text: 'text-teal-700 dark:text-foreground', badge: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-teal-300 dark:ring-teal-700' },
+  { bg: 'bg-amber-100 dark:bg-amber-500/15', border: 'border-amber-400 dark:border-amber-500/30', text: 'text-amber-700 dark:text-amber-300', badge: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-300 dark:ring-amber-700' },
+  { bg: 'bg-rose-100 dark:bg-rose-500/15', border: 'border-rose-400 dark:border-rose-500/30', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', ring: 'ring-rose-300 dark:ring-rose-700' },
+  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-300 dark:ring-sky-700' },
+  { bg: 'bg-cyan-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-cyan-400 dark:border-border', text: 'text-cyan-700 dark:text-foreground', badge: 'bg-cyan-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-cyan-300 dark:ring-cyan-700' },
 ];
 
 function MatchingQuestion({
@@ -2642,7 +2642,7 @@ function MatchingQuestion({
                   answered
                     ? matchedPairs[key] === question.pairs?.find((p) => p.key === key)?.value
                       ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
-                      : 'bg-rose-500'
+                      : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                     : isMatched && color
                       ? color.badge
                       : 'bg-sky-400 dark:bg-white/10 dark:border dark:border-border'
@@ -2733,7 +2733,7 @@ function MatchingQuestion({
                       ? (() => {
                           const correctKey = question.pairs?.find((p) => p.value === value)?.key;
                           const userKey = Object.entries(matchedPairs).find(([, v]) => v === value)?.[0];
-                          return userKey === correctKey ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500';
+                          return userKey === correctKey ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
                         })() : color ? color.badge : 'bg-teal-400' } dark:bg-white/10 dark:border dark:border-border`}>
                     {pairNum}
                   </span>
@@ -2775,7 +2775,7 @@ function MatchingQuestion({
                   }`}
                 >
                   <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                    isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : isPairWrong ? 'bg-rose-500' : color.badge
+                    isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : isPairWrong ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : color.badge
                   }`}>
                     {pairNum}
                   </span>
@@ -2910,7 +2910,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                           isPairCorrect ? 'bg-sky-50 border border-sky-200' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
                         }`}>
                           <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                            isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'
+                            isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                           }`}>
                             {idx + 1}
                           </span>

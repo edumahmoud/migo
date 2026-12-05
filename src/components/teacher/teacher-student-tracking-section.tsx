@@ -151,7 +151,7 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '90-100',
     label: 'teacher.trackingRangeExcellent',
     range: '90% - 100%',
-    color: 'bg-emerald-500',
+    color: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgColor: 'bg-emerald-50 dark:bg-emerald-500/15',
     textColor: 'text-emerald-700 dark:text-emerald-300',
     borderColor: 'border-emerald-200 dark:border-emerald-500/30',
@@ -160,7 +160,7 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '80-89',
     label: 'teacher.trackingRangeVeryGood',
     range: '80% - 89%',
-    color: 'bg-sky-500',
+    color: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
     textColor: 'text-sky-700 dark:text-foreground',
     borderColor: 'border-sky-200 dark:border-border',
@@ -169,7 +169,7 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '70-79',
     label: 'teacher.trackingRangeGood',
     range: '70% - 79%',
-    color: 'bg-teal-500',
+    color: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgColor: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm',
     textColor: 'text-teal-700 dark:text-foreground',
     borderColor: 'border-teal-200 dark:border-border',
@@ -178,7 +178,7 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '60-69',
     label: 'teacher.trackingRangeAcceptable',
     range: '60% - 69%',
-    color: 'bg-amber-500',
+    color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgColor: 'bg-amber-50 dark:bg-amber-500/15',
     textColor: 'text-amber-700 dark:text-amber-300',
     borderColor: 'border-amber-200 dark:border-amber-500/30',
@@ -187,7 +187,7 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: 'below-60',
     label: 'teacher.trackingRangeWeak',
     range: 'teacher.trackingBelow60',
-    color: 'bg-rose-500',
+    color: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30',
     bgColor: 'bg-rose-50 dark:bg-rose-500/15',
     textColor: 'text-rose-700 dark:text-rose-300',
     borderColor: 'border-rose-200 dark:border-rose-500/30',
@@ -1248,7 +1248,7 @@ export default function TeacherStudentTrackingSection({
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/15"><span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'سليم (< 2 نقطة)' : 'Healthy (< 2 pts)'}</div>
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'مراقبة (2-3 نقاط)' : 'Monitor (2-3 pts)'}</div>
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-orange-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-orange-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'قلق (4-5 نقاط)' : 'Concern (4-5 pts)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="h-2 w-2 rounded-full bg-rose-500" />{locale === 'ar' ? 'في خطر (≥ 6 نقاط)' : 'At Risk (≥ 6 pts)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />{locale === 'ar' ? 'في خطر (≥ 6 نقاط)' : 'At Risk (≥ 6 pts)'}</div>
               </div>
               <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-500/15 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30">
                 <p className="text-[11px] text-amber-800 dark:text-foreground leading-relaxed">
@@ -1379,7 +1379,7 @@ export default function TeacherStudentTrackingSection({
               <tab.icon className="h-3.5 w-3.5" />
               {locale === 'ar' ? tab.labelAr : tab.labelEn}
               {tab.key === 'risk' && overviewStats.atRiskStudents > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">{overviewStats.atRiskStudents}</span>
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{overviewStats.atRiskStudents}</span>
               )}
             </button>
           ))}
@@ -1616,7 +1616,7 @@ export default function TeacherStudentTrackingSection({
                   <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{locale === 'ar' ? `تنبيه: ${overviewStats.atRiskStudents} طالب في خطر` : `Alert: ${overviewStats.atRiskStudents} students at risk`}</p>
                   <p className="text-xs text-rose-600/70 dark:text-rose-300/70">{locale === 'ar' ? 'انتقل إلى تبويب المخاطر للتفاصيل والإجراءات' : 'Go to the Risk tab for details and actions'}</p>
                 </div>
-                <button onClick={() => setActiveTrackingTab('risk')} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition-colors">
+                <button onClick={() => setActiveTrackingTab('risk')} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">
                   {locale === 'ar' ? 'عرض التفاصيل' : 'View Details'}
                 </button>
               </div>
@@ -1681,7 +1681,7 @@ export default function TeacherStudentTrackingSection({
                       <div key={course.subjectId} className="flex items-center gap-3">
                         <span className="text-xs text-foreground truncate w-24 min-w-0">{course.fullName}</span>
                         <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                          <div className={`h-full rounded-full ${course.difficulty >= 50 ? 'bg-rose-500' : course.difficulty >= 30 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border'}`} style={{ width: `${course.difficulty}%` }} />
+                          <div className={`h-full rounded-full ${course.difficulty >= 50 ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : course.difficulty >= 30 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border'}`} style={{ width: `${course.difficulty}%` }} />
                         </div>
                         <span className={`text-xs font-bold shrink-0 ${course.difficulty >= 50 ? 'text-rose-600' : course.difficulty >= 30 ? 'text-amber-600' : 'text-emerald-600'}`}>{course.difficulty}%</span>
                       </div>
@@ -1748,7 +1748,7 @@ export default function TeacherStudentTrackingSection({
                         )}
                       </div>
                       <div className="mt-2 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                        <div className={`h-full rounded-full ${course.avg >= 70 ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : course.avg >= 50 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'}`} style={{ width: `${course.avg}%` }} />
+                        <div className={`h-full rounded-full ${course.avg >= 70 ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : course.avg >= 50 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'}`} style={{ width: `${course.avg}%` }} />
                       </div>
                     </button>
                   );
@@ -2590,7 +2590,7 @@ export default function TeacherStudentTrackingSection({
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'مقبول (60-69%)' : 'Acceptable (60-69%)'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'ضعيف (<60%)' : 'Weak (<60%)'}</span>
                   </div>
                 </div>
@@ -2612,7 +2612,7 @@ export default function TeacherStudentTrackingSection({
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'قلق — انخفاض ملحوظ' : 'Concern — Notable decline'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'في خطر — تدخل عاجل' : 'At Risk — Urgent intervention'}</span>
                   </div>
                 </div>
@@ -2638,7 +2638,7 @@ export default function TeacherStudentTrackingSection({
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'كفاءة متوسطة' : 'Medium efficiency'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />
                     <span className="text-xs text-foreground">{locale === 'ar' ? 'كفاءة منخفضة' : 'Low efficiency'}</span>
                   </div>
                 </div>
@@ -2757,7 +2757,7 @@ export default function TeacherStudentTrackingSection({
                           <UserAvatar name={eng.studentName} avatarUrl={eng.avatarUrl} size="xs" />
                           <span className="text-xs font-medium text-foreground truncate flex-1">{eng.studentName}</span>
                           <div className="w-20 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full ${eng.engagement >= 80 ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : eng.engagement >= 60 ? 'bg-teal-500 dark:bg-white/10 dark:border dark:border-border' : eng.engagement >= 40 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'}`} style={{ width: `${eng.engagement}%` }} />
+                            <div className={`h-full rounded-full ${eng.engagement >= 80 ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : eng.engagement >= 60 ? 'bg-teal-500 dark:bg-white/10 dark:border dark:border-border' : eng.engagement >= 40 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'}`} style={{ width: `${eng.engagement}%` }} />
                           </div>
                           <span className="text-xs font-bold shrink-0 w-8 text-end">{eng.engagement}%</span>
                         </div>
@@ -3860,7 +3860,7 @@ function StudentCard({
                           {scores.slice(-12).map((s, i) => {
                             const pct = (s.score / s.total) * 100;
                             const h = Math.max(4, Math.round((pct / 100) * 32));
-                            const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-sky-500' : pct >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+                            const barColor = pct >= 80 ? 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 60 ? 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 40 ? 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
                             return (
                               <div key={i} className="flex-1 flex flex-col items-center gap-0.5 min-w-[6px]">
                                 <div className={`w-full rounded-sm ${barColor}`} style={{ height: `${h}px` }} title={`${Math.round(pct)}% — ${s.quiz_title}`} />
@@ -4230,7 +4230,7 @@ function CourseRankingCard({
                 : metrics.efficiency;
 
             // Performance bar color based on value
-            const barColor = sortValue >= 80 ? 'bg-emerald-500' : sortValue >= 60 ? 'bg-sky-500' : sortValue >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+            const barColor = sortValue >= 80 ? 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 60 ? 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 40 ? 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
 
             return (
               <div key={student.id}>

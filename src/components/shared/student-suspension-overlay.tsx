@@ -157,7 +157,7 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           <Button
             variant="destructive"
             onClick={() => signOut()}
-            className="bg-rose-600 hover:bg-rose-700"
+            className="bg-rose-600 hover:bg-rose-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30"
           >
             <LogOut className="h-4 w-4 me-1" />
             {t('suspensionOverlay.signOut')}
