@@ -107,7 +107,7 @@ if (typeof window !== 'undefined') {
           success: true, filters: {}, transactions: [], subjects: [],
           summary: {
             total_gross: '700.00', total_teacher_share: '529.90', total_platform_share: '132.50', total_gateway_fee: '37.60',
-            total_refunds: '318.40', refund_count: 1, refund_fee_part: '14.00', net_teacher_share: '211.50',
+            total_refunds: '318.40', refund_count: 1, net_teacher_share: '211.50',
             closing_balance: '211.50', available_balance: '0.00', held_balance: '211.50',
             avg_net_per_student: '211.50', avg_sale_price: '350.00', avg_net_income: '529.90', avg_transaction_value: '529.90',
             transaction_count: 2, active_subscriptions: 1, free_subscriptions: 0, unique_students: 1, successful_count: 1,

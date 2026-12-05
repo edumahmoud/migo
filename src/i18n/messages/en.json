@@ -3890,7 +3890,6 @@
       "available": "Available to withdraw",
       "held": "Held balance",
       "totalRefunds": "Total refunds",
-      "refundsIncludeFee": "Includes gateway fee {fee}",
       "ofWhichRefunded": "{count} refunded",
       "refundFeeDue": "Fees due from you"
     },

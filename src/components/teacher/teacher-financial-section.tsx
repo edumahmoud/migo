@@ -130,7 +130,6 @@ interface Summary {
   total_refunds?: string;
   refund_count?: number;
   net_teacher_share?: string;
-  refund_fee_part?: string;
   closing_balance?: string;
   available_balance?: string;
   held_balance?: string;
@@ -570,9 +569,6 @@ export default function TeacherFinancialSection() {
             icon={<Receipt className="h-5 w-5" />}
             label={t('financial.summary.totalRefunds')}
             value={formatAmount(-Number(summary.total_refunds ?? 0))}
-            sub={Number(summary.refund_fee_part ?? 0) > 0
-              ? t('financial.summary.refundsIncludeFee', { fee: formatAmount(Number(summary.refund_fee_part)) })
-              : undefined}
             color="bg-gradient-to-br from-red-500 to-red-600 text-white"
             iconBg="bg-white/25"
           />
