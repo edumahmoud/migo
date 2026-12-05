@@ -156,13 +156,13 @@ interface RevenueResponse {
 // ─── Status color map ───
 // We intentionally do NOT invent new statuses — only the 6 the DB CHECK allows.
 const STATUS_COLOR: Record<TransactionRow['status'], string> = {
-  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
   settled: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
   failed: 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-300',
-  partial: 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-amber-300',
+  partial: 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-foreground',
 };
 
 const STATUS_OPTIONS: TransactionRow['status'][] = [
@@ -506,7 +506,7 @@ export default function TeacherFinancialSection() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-          <DollarSign className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+          <DollarSign className="h-6 w-6 text-emerald-600 dark:text-foreground" />
           {t('financial.title')}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">{t('financial.subtitle')}</p>
@@ -599,7 +599,7 @@ export default function TeacherFinancialSection() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-violet-700/70 dark:text-foreground/60">{t('financial.commissionRate')}</p>
-              <p className="text-2xl font-bold font-mono text-violet-900 dark:text-violet-100">
+              <p className="text-2xl font-bold font-mono text-violet-900 dark:text-foreground">
                 {Number(summary.resolved_commission_rate ?? 0).toFixed(2)}%
               </p>
             </div>
@@ -862,7 +862,7 @@ export default function TeacherFinancialSection() {
                         </TableCell>
                         <TableCell className="font-medium">{tx.student_name}</TableCell>
                         <TableCell className="text-sm">{tx.subject_name}</TableCell>
-                        <TableCell className="text-end text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                        <TableCell className="text-end text-emerald-700 dark:text-foreground whitespace-nowrap">
                           {formatAmount(tx.teacher_share, tx.currency)}
                         </TableCell>
                         <TableCell>
@@ -910,7 +910,7 @@ export default function TeacherFinancialSection() {
                       <span dir="ltr">{formatDateTime(tx.created_at)}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed">
-                      <MobileRow label={t('financial.table.teacherShare')} value={formatAmount(tx.teacher_share, tx.currency)} valueClass="text-emerald-700 dark:text-emerald-300" />
+                      <MobileRow label={t('financial.table.teacherShare')} value={formatAmount(tx.teacher_share, tx.currency)} valueClass="text-emerald-700 dark:text-foreground" />
                     </div>
                     <div className="flex items-center justify-end gap-1 pt-1 text-xs font-medium text-sky-700 dark:text-foreground">
                       {(tx._count ?? 1) > 1 ? `${tx._count} مقررات · ` : ''}تفاصيل العملية

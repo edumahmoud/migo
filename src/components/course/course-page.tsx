@@ -1109,12 +1109,12 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
             <div className="text-center px-6 py-8 max-w-sm">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/15">
-                <Pause className="h-8 w-8 text-amber-600 dark:text-amber-300" />
+                <Pause className="h-8 w-8 text-amber-600 dark:text-foreground" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-1">
                 {subject.name}
               </h3>
-              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 mb-2">
+              <p className="text-sm font-semibold text-amber-700 dark:text-foreground mb-2">
                 {t('course.pausedOverlay')}
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1147,7 +1147,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                 </p>
               )}
               {suspensionExpiresAt && (
-                <p className="text-xs text-amber-600 dark:text-amber-300">
+                <p className="text-xs text-amber-600 dark:text-foreground">
                   {t('coursePage.suspensionExpires')}{new Date(suspensionExpiresAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
               )}
@@ -1507,7 +1507,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleDeleteSubject}
                     disabled={deletingSubject}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {deletingSubject ? (
                       <>
@@ -1574,7 +1574,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleLeaveCourse}
                     disabled={leavingCourse}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {leavingCourse ? (
                       <>

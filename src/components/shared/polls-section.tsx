@@ -117,12 +117,12 @@ function toUTCISOString(localDatetime: string): string {
 // -------------------------------------------------------
 const typeBadgeColors: Record<PollType, string> = {
   vote: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  rating: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  rating: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
   open: 'bg-violet-100 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
 };
 
 const statusBadgeColors: Record<PollStatus, string> = {
-  active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
   closed: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-500',
 };
 
@@ -752,7 +752,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                 type="button"
                 onClick={handleAddOption}
                 disabled={creating || newOptions.length >= 10}
-                className="flex items-center gap-1.5 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground transition-colors disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 {t('addOption')}
@@ -971,7 +971,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
     return (
       <div className="space-y-3 mt-4">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <Star className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+          <Star className="h-4 w-4 text-amber-600 dark:text-foreground" />
           {t('results')}
         </div>
 
@@ -1234,7 +1234,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
         {/* Already responded message */}
         {hasResponded && !isClosed && (
-          <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-300 mb-2">
+          <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-foreground mb-2">
             <CheckCircle className="h-4 w-4" />
             {t('alreadyResponded') || 'You have already responded'}
           </div>
@@ -1265,7 +1265,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                 variant="outline"
                 size="sm"
                 onClick={() => handleClosePoll(poll.id)}
-                className="text-amber-600 border-amber-300 hover:bg-amber-50 dark:text-amber-300 dark:border-amber-500/30 dark:hover:bg-amber-900/30"
+                className="text-amber-600 border-amber-300 hover:bg-amber-50 dark:text-foreground dark:border-amber-500/30 dark:hover:bg-amber-900/30"
               >
                 <Clock className="h-3.5 w-3.5" />
                 {t('closePoll')}
@@ -1372,7 +1372,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
               {/* Already responded indicator */}
               {poll.user_has_responded && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground">
                   <CheckCircle className="h-2.5 w-2.5" />
                   {t('responded') || 'Responded'}
                 </span>

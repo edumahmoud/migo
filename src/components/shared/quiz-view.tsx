@@ -180,7 +180,7 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
         animate={{ scale: 1, opacity: 1 }}
         className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border"
       >
-        <Clock className="h-10 w-10 text-amber-600 dark:text-amber-300" />
+        <Clock className="h-10 w-10 text-amber-600 dark:text-foreground" />
       </motion.div>
       <p className="text-xl font-bold text-foreground">{t('exams.scheduled')}</p>
       <p className="text-sm text-muted-foreground text-center max-w-sm">{quiz.title}</p>
@@ -205,8 +205,8 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-4 py-3 mt-2"
         >
-          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-300 animate-pulse" />
-          <span className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+          <Clock className="h-4 w-4 text-amber-600 dark:text-foreground animate-pulse" />
+          <span className="text-sm font-semibold text-amber-700 dark:text-foreground">
             {t('exams.startsIn')} {parts.join(` ${t('exams.and')} `)}
           </span>
         </motion.div>
@@ -215,7 +215,7 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
       <Button
         onClick={onBack}
         variant="outline"
-        className="gap-2 mt-4 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-800 dark:hover:text-sky-400"
+        className="gap-2 mt-4 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-800 dark:hover:text-foreground"
       >
         <ChevronRight className="h-4 w-4" />
         {t('common.back')}
@@ -1465,7 +1465,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-          <Eye className="h-8 w-8 text-amber-600 dark:text-amber-300" />
+          <Eye className="h-8 w-8 text-amber-600 dark:text-foreground" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.reviewNotAvailable')}</p>
         <p className="text-sm text-muted-foreground text-center max-w-sm">{t('quiz.reviewNotAvailableDesc')}</p>
@@ -1485,7 +1485,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-          <CheckCircle2 className="h-8 w-8 text-amber-600 dark:text-amber-300" />
+          <CheckCircle2 className="h-8 w-8 text-amber-600 dark:text-foreground" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.quizCompleted')}</p>
         <p className="text-sm text-muted-foreground">{t('quiz.quizCompleted')}</p>
@@ -1536,7 +1536,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         : percentage >= 80
         ? 'text-sky-800 dark:text-foreground'
         : percentage >= 60
-          ? 'text-amber-600 dark:text-amber-300'
+          ? 'text-amber-600 dark:text-foreground'
           : 'text-rose-600 dark:text-rose-300';
     const scoreBg =
       hasPassed === false
@@ -1917,7 +1917,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               timerWarning
                 ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 animate-pulse'
                 : timeLeft <= 300
-                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
                   : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
             }`}>
               <Clock className="h-4 w-4" />
@@ -1976,7 +1976,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 dark:border-emerald-500/30 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+              className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 dark:border-emerald-500/30 px-3 py-2 text-xs text-emerald-700 dark:text-foreground"
             >
               <Save className="h-3.5 w-3.5" />
               <span>{t('quiz.progressSaved')} — {userAnswers.length}/{totalQuestions}</span>
@@ -2172,7 +2172,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                     <Button
                       onClick={handleChangeAnswer}
                       variant="outline"
-                      className="gap-1.5 border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-xs sm:text-sm"
+                      className="gap-1.5 border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-foreground hover:bg-amber-50 dark:hover:bg-amber-900/20 text-xs sm:text-sm"
                     >
                       <PenLine className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('quiz.chooseAnswer')}</span>
@@ -2293,7 +2293,7 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
                 showCorrectness && answered && isCorrectOption
                   ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : showCorrectness && answered && isSelected && !isCorrect
-                    ? 'bg-rose-600 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
+                    ? 'bg-rose-600 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                     : answered && isSelected
                       ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
@@ -2505,7 +2505,7 @@ interface MatchingQuestionProps {
 const PAIR_COLORS = [
   { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-300 dark:ring-sky-700' },
   { bg: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-teal-400 dark:border-border', text: 'text-teal-700 dark:text-foreground', badge: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-teal-300 dark:ring-teal-700' },
-  { bg: 'bg-amber-100 dark:bg-amber-500/15', border: 'border-amber-400 dark:border-amber-500/30', text: 'text-amber-700 dark:text-amber-300', badge: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-300 dark:ring-amber-700' },
+  { bg: 'bg-amber-100 dark:bg-amber-500/15', border: 'border-amber-400 dark:border-amber-500/30', text: 'text-amber-700 dark:text-foreground', badge: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-300 dark:ring-amber-700' },
   { bg: 'bg-rose-100 dark:bg-rose-500/15', border: 'border-rose-400 dark:border-rose-500/30', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', ring: 'ring-rose-300 dark:ring-rose-700' },
   { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-300 dark:ring-sky-700' },
   { bg: 'bg-cyan-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-cyan-400 dark:border-border', text: 'text-cyan-700 dark:text-foreground', badge: 'bg-cyan-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-cyan-300 dark:ring-cyan-700' },

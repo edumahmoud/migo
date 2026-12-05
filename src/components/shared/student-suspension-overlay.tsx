@@ -120,14 +120,14 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           <Ban className="h-9 w-9 text-amber-700 dark:text-foreground" />
         </motion.div>
 
-        <h2 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-1">
+        <h2 className="text-xl font-bold text-amber-900 dark:text-foreground mb-1">
           {t('suspensionOverlay.title')}
         </h2>
         <p className="text-sm text-amber-700 dark:text-foreground mb-4">
           {t('suspensionOverlay.description')}
         </p>
 
-        <div className="rounded-md bg-amber-100 dark:bg-amber-500/15 px-3 py-2 text-xs space-y-1 mb-4 text-amber-900 dark:text-amber-100">
+        <div className="rounded-md bg-amber-100 dark:bg-amber-500/15 px-3 py-2 text-xs space-y-1 mb-4 text-amber-900 dark:text-foreground">
           <div className="flex items-center justify-center gap-1">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>{t('suspensionOverlay.reasonLabel')}: {reason}</span>

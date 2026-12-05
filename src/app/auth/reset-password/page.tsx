@@ -268,7 +268,7 @@ export default function ResetPasswordPage() {
             <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               <div className="flex flex-col items-center py-10 px-6 text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border mb-4">
-                  <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-emerald-300" />
+                  <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-foreground" />
                 </div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-foreground mb-2">{t('auth.passwordUpdated')}</h2>
                 <p className="text-sm text-gray-500 dark:text-muted-foreground">{t('auth.passwordUpdatedDesc')}</p>

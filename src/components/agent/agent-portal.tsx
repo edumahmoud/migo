@@ -1659,8 +1659,8 @@ function TrackingView({ data }: { data: Record<string, unknown> }) {
   // Helper: color a percentage value.
   const rateColor = (rate: number | null): string => {
     if (rate === null) return 'text-muted-foreground';
-    if (rate >= 75) return 'text-emerald-600 dark:text-emerald-300';
-    if (rate >= 50) return 'text-amber-600 dark:text-amber-300';
+    if (rate >= 75) return 'text-emerald-600 dark:text-foreground';
+    if (rate >= 50) return 'text-amber-600 dark:text-foreground';
     return 'text-rose-600 dark:text-rose-300';
   };
 
@@ -1795,8 +1795,8 @@ function StatTile({ label, value, color, icon }: {
   const colorMap: Record<string, string> = {
     sky: 'border-sky-200 bg-sky-50/60 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
     teal: 'border-teal-200 bg-teal-50/60 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-    amber: 'border-amber-200 bg-amber-50/60 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-    emerald: 'border-emerald-200 bg-emerald-50/60 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    amber: 'border-amber-200 bg-amber-50/60 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
+    emerald: 'border-emerald-200 bg-emerald-50/60 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
   };
   const { t } = useTranslations();
   return (

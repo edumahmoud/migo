@@ -130,7 +130,7 @@ export default function FileUploadIndicator() {
       return <FileVideo className="h-3.5 w-3.5 text-sky-600 dark:text-foreground shrink-0" />;
     }
     if (lower.includes('audio') || lower.includes('mp3') || lower.includes('wav') || lower.includes('ogg')) {
-      return <FileAudio className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300 shrink-0" />;
+      return <FileAudio className="h-3.5 w-3.5 text-amber-500 dark:text-foreground shrink-0" />;
     }
     return <File className="h-3.5 w-3.5 text-muted-foreground shrink-0" />;
   }

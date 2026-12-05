@@ -705,7 +705,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                       handleAddMember(addMemberTeamId, student.id);
                     }
                   }}
-                  className="text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200"
+                  className="text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground"
                 >
                   <UserPlus className="h-4 w-4 me-1" />
                   {t('addMemberBtn')}

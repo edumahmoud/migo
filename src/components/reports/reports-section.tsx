@@ -87,7 +87,7 @@ function getReasonLabel(value: string, t: (key: string) => string): string {
 // -------------------------------------------------------
 function StatusBadge({ status, t }: { status: ReportStatus; t: (key: string) => string }) {
   const config: Record<ReportStatus, { label: string; className: string }> = {
-    pending: { label: t('reports.status.pending'), className: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30' },
+    pending: { label: t('reports.status.pending'), className: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30' },
     in_progress: { label: t('reports.status.in_progress'), className: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border' },
     resolved: { label: t('reports.status.resolved'), className: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border' },
     dismissed: { label: t('reports.status.dismissed'), className: 'bg-gray-100 dark:bg-gray-800/40 text-gray-600 dark:text-gray-500 border-gray-200 dark:border-gray-800/60' },
@@ -852,12 +852,12 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
   const getActionColor = (action: string) => {
     switch (action) {
       case 'reply': return 'text-sky-600 dark:text-foreground';
-      case 'forward': return 'text-amber-600 dark:text-amber-300';
+      case 'forward': return 'text-amber-600 dark:text-foreground';
       case 'resolve': return 'text-teal-600 dark:text-foreground';
       case 'dismiss': return 'text-gray-600 dark:text-gray-500';
       case 'reopen': return 'text-rose-600 dark:text-rose-300';
       case 'block': return 'text-red-600 dark:text-rose-300';
-      case 'warn': return 'text-orange-600 dark:text-amber-300';
+      case 'warn': return 'text-orange-600 dark:text-foreground';
       case 'return': return 'text-violet-600 dark:text-foreground';
       case 'objection': return 'text-fuchsia-600 dark:text-foreground';
       case 'message_reporter':
@@ -938,7 +938,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={handleClearCompleted}
                   disabled={clearing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                 >
                   {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   {t('common.confirm')}
@@ -1245,7 +1245,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               <b>{targetUserStats?.total_against ?? tu.report_count ?? 0}</b>
               <span className="text-muted-foreground">{t('reports.complaintCount')}</span>
             </button>
-            <span className="inline-flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-amber-600 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-amber-600 dark:text-foreground">
               <Users className="h-3 w-3" />
               <b>{targetUserStats?.total_reporters ?? reporterCount}</b>
               <span className="text-muted-foreground">{t('reports.reporterCountBadge')}</span>
@@ -1378,7 +1378,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                           <p className="text-sm text-foreground whitespace-pre-wrap mt-1 ms-10">{resp.content}</p>
                         )}
                         {resp.forwarded_to_user && (
-                          <div className="flex items-center gap-2 mt-2 ms-10 text-xs text-amber-600 dark:text-amber-300">
+                          <div className="flex items-center gap-2 mt-2 ms-10 text-xs text-amber-600 dark:text-foreground">
                             <ArrowRightLeft className="h-3.5 w-3.5" />
                             <span>{t('reports.forwardReport', { to: formatNameWithTitle(resp.forwarded_to_user.name, resp.forwarded_to_user.role, resp.forwarded_to_user.title_id, resp.forwarded_to_user.gender, t) })}</span>
                           </div>
@@ -1515,7 +1515,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <p className="font-medium text-foreground mb-1">
               {selectedReport.status === 'resolved' ? t('reports.accusedStatusResolved') : selectedReport.status === 'dismissed' ? t('reports.accusedStatusDismissed') : selectedReport.status === 'in_progress' ? t('reports.accusedStatusInProgress') : t('reports.accusedStatusPending')}
             </p>
-            {messages.some((m: any) => m.message_type === 'warning') && <p className="mb-1 text-orange-700 dark:text-amber-300">{t('reports.accusedWarned')}</p>}
+            {messages.some((m: any) => m.message_type === 'warning') && <p className="mb-1 text-orange-700 dark:text-foreground">{t('reports.accusedWarned')}</p>}
             <p>{t('reports.accusedViewNote')}</p>
           </div>
         )}
@@ -1646,7 +1646,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                   <button
                     onClick={() => setBanModalOpen(true)}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     <Ban className="h-4 w-4" />
                     {t('reports.blockUser')}
@@ -1763,7 +1763,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                         <button
                           onClick={() => handleAction('message_reported')}
                           disabled={submitting || !messageToReported.trim()}
-                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 text-white text-sm font-medium hover:bg-rose-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 text-white text-sm font-medium hover:bg-rose-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                         >
                           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           {t('reports.sendToAccused')}
@@ -1796,7 +1796,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
           <button
             onClick={() => handleAction('reopen')}
             disabled={submitting}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
           >
             <RotateCcw className="h-4 w-4" />
             {t('reports.reopenReport')}
@@ -2004,7 +2004,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                           ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : msg.recipient_role === 'reported'
                             ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                            : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
                     }`}>
                       {isWarning ? (
                         <><AlertTriangle className="h-3 w-3" /> {t('reports.warn')}</>
@@ -2023,7 +2023,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                     {formatDate(msg.created_at)}
                   </span>
                   {msg.replied && (
-                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground">
                       {tr('تم الرد', 'Replied')}
                     </span>
                   )}
@@ -2344,7 +2344,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <button
               onClick={handleBanConfirm}
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-medium hover:bg-red-800 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}
 {t('reports.banModal.confirm')}
@@ -2406,7 +2406,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                       setConfirmDeleteId(null);
                     }}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {t('common.confirm')}

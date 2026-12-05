@@ -319,7 +319,7 @@ export default function AppSidebar({
               <div className="shrink-0 border-sidebar-border border-t p-3 flex justify-center">
                 <button
                   onClick={() => { setStickyModalOpen(true); setSidebarOpen(false); }}
-                  className={`flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-800/30 transition-all ${isRTL ? 'flex-row-reverse' : ''}`}
+                  className={`flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-xs font-medium text-amber-700 dark:text-foreground hover:bg-amber-100 dark:hover:bg-amber-800/30 transition-all ${isRTL ? 'flex-row-reverse' : ''}`}
                 >
                   <StickyNote className="h-4 w-4 shrink-0" />
                   <span>{t('nav.stickyNotes')}</span>
@@ -362,7 +362,7 @@ export default function AppSidebar({
           <div className="shrink-0 border-sidebar-border border-t p-2 flex justify-center">
             <button
               onClick={() => setStickyModalOpen(true)}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-800/30 transition-all ${
+              className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-amber-700 dark:text-foreground hover:bg-amber-100 dark:hover:bg-amber-800/30 transition-all ${
                 collapsed ? 'justify-center' : isRTL ? 'flex-row-reverse' : ''
               }`}
               title={collapsed ? t('nav.stickyNotes') : undefined}

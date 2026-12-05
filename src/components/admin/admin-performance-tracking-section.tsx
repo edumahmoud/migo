@@ -77,9 +77,9 @@ const itemVariants = {
 
 // Course status helper
 function getCourseStatusConfig(pct: number, t: (key: string) => string) {
-  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30', dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground border-emerald-100 dark:border-emerald-500/30', dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
   if (pct >= 60) return { label: t('admin.performanceTrackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border', dotClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
-  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-100 dark:border-amber-500/30', dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-foreground border-amber-100 dark:border-amber-500/30', dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
   return { label: t('admin.performanceTrackingAtRisk'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-100 dark:border-rose-500/30', dotClass: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' };
 }
 
@@ -573,7 +573,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <tab.icon className="h-3.5 w-3.5" />
               {locale === 'ar' ? tab.labelAr : tab.labelEn}
               {tab.key === 'risk' && overviewStats.atRiskCount > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{overviewStats.atRiskCount}</span>
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300">{overviewStats.atRiskCount}</span>
               )}
             </button>
           ))}
@@ -634,7 +634,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                       <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-amber-700 dark:text-amber-300">{Math.round(overviewStats.avgPerformance)}%</p>
+                      <p className="text-xl font-bold text-amber-700 dark:text-foreground">{Math.round(overviewStats.avgPerformance)}%</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingAvgPerformance')}</p>
                     </div>
                   </div>
@@ -660,7 +660,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                       <Award className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{overviewStats.advancedCount}</p>
+                      <p className="text-xl font-bold text-emerald-700 dark:text-foreground">{overviewStats.advancedCount}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingTopPerformers')}</p>
                     </div>
                   </div>
@@ -765,7 +765,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Top 5 */}
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-foreground">
                     <Award className="h-4 w-4" />
                     {t('admin.adminTrackingTopStudents')}
                   </CardTitle>
@@ -777,7 +777,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border text-emerald-700 dark:text-foreground text-[10px] font-bold">{idx + 1}</span>
                         <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{student.name}</span>
-                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{Math.round(metrics.overallPerformance)}%</span>
+                        <span className="text-xs font-bold text-emerald-700 dark:text-foreground">{Math.round(metrics.overallPerformance)}%</span>
                       </div>
                     ))}
                     {topStudents.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">{t('common.noData')}</p>}
@@ -884,7 +884,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 {t('admin.adminTrackingDifficultyIndex')}
               </h3>
               {courseDrillDown && (
-                <button onClick={() => setCourseDrillDown(null)} className="flex items-center gap-1 text-xs text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-300">
+                <button onClick={() => setCourseDrillDown(null)} className="flex items-center gap-1 text-xs text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground">
                   <ChevronLeft className="h-3 w-3" />
                   {t('admin.adminTrackingBackToCourses')}
                 </button>
@@ -1258,7 +1258,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="text-center p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15">
                       <ArrowUpRight className="h-5 w-5 text-emerald-600 mx-auto mb-1 dark:text-foreground" />
-                      <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{trendSummary.improved}</p>
+                      <p className="text-2xl font-bold text-emerald-700 dark:text-foreground">{trendSummary.improved}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingImproved')}</p>
                     </div>
                     <div className="text-center p-3 rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
@@ -1330,13 +1330,13 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Improvement Streak */}
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-emerald-700 dark:text-foreground">
                     <Flame className="h-3.5 w-3.5" />
                     {t('admin.adminTrackingImprovementStreak')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
-                  <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mb-1">{improvementStreakStudents.length}</p>
+                  <p className="text-3xl font-bold text-emerald-700 dark:text-foreground mb-1">{improvementStreakStudents.length}</p>
                   <p className="text-[10px] text-muted-foreground mb-2">{locale === 'ar' ? '3+ فترات تحسن متتالية' : '3+ consecutive periods up'}</p>
                   <div className="space-y-1 max-h-[120px] overflow-y-auto custom-scrollbar">
                     {improvementStreakStudents.slice(0, 5).map(d => (

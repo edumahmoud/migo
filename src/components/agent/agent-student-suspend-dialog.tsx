@@ -297,7 +297,7 @@ export default function AgentStudentSuspendDialog({
                 {activeSuspensions.map(s => (
                   <div key={s.id} className="rounded bg-amber-100/50 dark:bg-amber-500/15 p-2 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-amber-900 dark:text-amber-100 truncate">
+                      <span className="font-medium text-amber-900 dark:text-foreground truncate">
                         {s.subject_name}
                       </span>
                       <button

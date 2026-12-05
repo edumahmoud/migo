@@ -48,21 +48,21 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
 
 function getNotifIcon(type: string, title: string | undefined, t: (key: string) => string) {
   if (type === 'link_request' || title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))) {
-    return <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />;
+    return <UserPlus className="h-5 w-5 text-amber-600 dark:text-foreground" />;
   }
   switch (type) {
-    case 'assignment': return <ClipboardList className="h-5 w-5 text-amber-600 dark:text-amber-300" />;
+    case 'assignment': return <ClipboardList className="h-5 w-5 text-amber-600 dark:text-foreground" />;
     case 'grade': return <Award className="h-5 w-5 text-sky-700 dark:text-foreground" />;
     case 'enrollment': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-foreground" />;
-    case 'file_request': return <FileText className="h-5 w-5 text-orange-600 dark:text-amber-300" />;
+    case 'file_request': return <FileText className="h-5 w-5 text-orange-600 dark:text-foreground" />;
     case 'file': return <FileText className="h-5 w-5 text-blue-600 dark:text-foreground" />;
     case 'attendance': return <UserCheck className="h-5 w-5 text-violet-600 dark:text-foreground" />;
     case 'lecture': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-foreground" />;
     case 'chat': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-foreground" />;
-    case 'report': return <ShieldAlert className="h-5 w-5 text-orange-600 dark:text-amber-300" />;
+    case 'report': return <ShieldAlert className="h-5 w-5 text-orange-600 dark:text-foreground" />;
     case 'poll': return <Vote className="h-5 w-5 text-violet-600 dark:text-foreground" />;
     case 'quiz': return <ClipboardList className="h-5 w-5 text-rose-600 dark:text-rose-300" />;
-    case 'payout': return <Wallet className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />;
+    case 'payout': return <Wallet className="h-5 w-5 text-emerald-600 dark:text-foreground" />;
     case 'team_message': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-foreground" />;
     default: return <Info className="h-5 w-5 text-sky-700 dark:text-foreground" />;
   }
@@ -368,7 +368,7 @@ export default function NotificationsSection() {
                       <button
                         onClick={handleRejectLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin inline" /> : t('notifications.rejectBtn')}
                       </button>

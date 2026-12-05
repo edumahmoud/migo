@@ -119,7 +119,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-300/50 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                     <StickyNote className="h-4.5 w-4.5 text-amber-700 dark:text-foreground" />
                   </div>
-                  <h3 className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                  <h3 className="text-sm font-bold text-amber-900 dark:text-foreground">
                     {t('todos.addStickyNote')}
                   </h3>
                 </div>
@@ -137,7 +137,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
               <div className="p-5 space-y-4">
                 {/* Content textarea */}
                 <div>
-                  <label className="text-xs font-medium text-amber-700 dark:text-amber-300 mb-1.5 block">
+                  <label className="text-xs font-medium text-amber-700 dark:text-foreground mb-1.5 block">
                     {t('todos.stickyNoteContent')}
                   </label>
                   <textarea
@@ -146,7 +146,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                     placeholder={t('todos.stickyNoteContentPlaceholder')}
                     rows={4}
                     autoFocus
-                    className="w-full rounded-xl border border-amber-200 dark:border-amber-500/30 bg-white dark:bg-amber-500/15 px-4 py-3 text-sm text-amber-950 dark:text-amber-100 placeholder:text-amber-400 dark:placeholder:text-amber-500 resize-none focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
+                    className="w-full rounded-xl border border-amber-200 dark:border-amber-500/30 bg-white dark:bg-amber-500/15 px-4 py-3 text-sm text-amber-950 dark:text-foreground placeholder:text-amber-400 dark:placeholder:text-amber-500 resize-none focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all"
                     dir={direction}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -158,7 +158,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
 
                 {/* Color picker */}
                 <div>
-                  <label className="text-xs font-medium text-amber-700 dark:text-amber-300 mb-2 block flex items-center gap-1.5">
+                  <label className="text-xs font-medium text-amber-700 dark:text-foreground mb-2 block flex items-center gap-1.5">
                     <Palette className="h-3.5 w-3.5" />
                     {t('todos.stickyNoteColor')}
                   </label>
@@ -179,7 +179,7 @@ export default function StickyNoteModal({ open, onClose }: StickyNoteModalProps)
                 </div>
 
                 {/* Info */}
-                <div className="flex items-center gap-2 text-[11px] text-amber-600 dark:text-amber-300 bg-amber-100/50 dark:bg-amber-500/15 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-2 text-[11px] text-amber-600 dark:text-foreground bg-amber-100/50 dark:bg-amber-500/15 rounded-lg px-3 py-2">
                   <StickyNote className="h-3.5 w-3.5 shrink-0" />
                   <span>{t('todos.stickyNotePersonalDesc')}</span>
                 </div>

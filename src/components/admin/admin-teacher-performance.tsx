@@ -31,7 +31,7 @@ const KPI_TONES = {
   sky: { card: 'border-sky-100/50', tile: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-sky-600', value: 'text-sky-800 dark:text-foreground' },
   teal: { card: 'border-teal-100/50', tile: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-teal-600', value: 'text-teal-700 dark:text-foreground' },
   violet: { card: 'border-violet-100/50', tile: 'bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-violet-600', value: 'text-violet-700 dark:text-foreground' },
-  emerald: { card: 'border-emerald-100/50', tile: 'bg-emerald-50 dark:bg-emerald-500/15', icon: 'text-emerald-600', value: 'text-emerald-700 dark:text-emerald-300' },
+  emerald: { card: 'border-emerald-100/50', tile: 'bg-emerald-50 dark:bg-emerald-500/15', icon: 'text-emerald-600', value: 'text-emerald-700 dark:text-foreground' },
 } as const;
 
 const Kpi = ({ title, value, sub, tone, Icon }: { title: string; value: string; sub?: string; tone: keyof typeof KPI_TONES; Icon: LucideIcon }) => {

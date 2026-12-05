@@ -60,8 +60,8 @@ export default function RefundsList({ role }: { role: Role }) {
     return t(p ? `refunds.t${k}` : `refunds.${k[0].toLowerCase()}${k.slice(1)}`);
   };
   const stateTone = (r: RefundRow) =>
-    r.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-    : r.teacher_state === 'deducted' || r.teacher_state === 'not_paid_yet' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+    r.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-foreground'
+    : r.teacher_state === 'deducted' || r.teacher_state === 'not_paid_yet' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-foreground'
     : 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
 
   // One row per purchase: the courses refunded from the same order are one

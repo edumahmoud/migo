@@ -122,7 +122,7 @@ function ConfirmDialog({
                 {variant === 'danger' ? (
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 ) : (
-                  <AlertTriangle className="h-7 w-7 text-amber-600 dark:text-amber-300" />
+                  <AlertTriangle className="h-7 w-7 text-amber-600 dark:text-foreground" />
                 )}
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{title}</h3>
@@ -701,7 +701,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
           {statusColumnExists && (
             <button
               onClick={() => setPendingPanelOpen(true)}
-              className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+              className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-foreground hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               <UserPlus className="h-4 w-4" />
               <span>{t('studentsTab.joinRequests')}</span>
@@ -910,7 +910,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                       setPerformanceStudentId(student.id);
                       fetchStudentPerformance(student.id);
                     }}
-                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 transition-colors dark:hover:bg-sky-500/15 dark:hover:text-sky-300 dark:bg-white/10 dark:border dark:border-border"
+                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 transition-colors dark:hover:bg-sky-500/15 dark:hover:text-foreground dark:bg-white/10 dark:border dark:border-border"
                     title={t('studentsTab.performance')}
                   >
                     <BarChart3 className="h-3.5 w-3.5" />
@@ -928,7 +928,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                         setSuspendStudentId(student.id);
                         setSuspendStudentName(student.name ?? student.email ?? '—');
                       }}
-                      className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-amber-50 hover:text-amber-600 transition-colors dark:hover:bg-amber-500/15 dark:hover:text-amber-300 dark:bg-white/10 dark:border dark:border-border"
+                      className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-amber-50 hover:text-amber-600 transition-colors dark:hover:bg-amber-500/15 dark:hover:text-foreground dark:bg-white/10 dark:border dark:border-border"
                       title={t('suspendDialog.title')}
                     >
                       <Ban className="h-3.5 w-3.5" />
@@ -984,7 +984,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
             <button
               onClick={() => setBulkDeleteConfirmOpen(true)}
               disabled={bulkProcessing}
-              className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {bulkProcessing ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -1149,7 +1149,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                     {/* Submissions by task */}
                     <div>
                       <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                        <ClipboardList className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                        <ClipboardList className="h-4 w-4 text-amber-600 dark:text-foreground" />
                         {t('studentsTab.submissions', { count: performanceData.submissions.length })}
                       </h4>
                       {performanceData.submissions.length === 0 ? (
@@ -1164,7 +1164,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                                   pct >= 75 ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm' : pct >= 50 ? 'bg-amber-50 dark:bg-amber-500/15' : 'bg-rose-50 dark:bg-rose-500/15'
                                 }`}>
                                   <span className={`text-xs font-bold ${
-                                    pct >= 75 ? 'text-sky-700 dark:text-foreground' : pct >= 50 ? 'text-amber-600 dark:text-amber-300' : 'text-rose-600 dark:text-rose-300'
+                                    pct >= 75 ? 'text-sky-700 dark:text-foreground' : pct >= 50 ? 'text-amber-600 dark:text-foreground' : 'text-rose-600 dark:text-rose-300'
                                   }`}>{pct}%</span>
                                 </div>
                                 <div className="flex-1 min-w-0">

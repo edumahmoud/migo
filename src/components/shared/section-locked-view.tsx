@@ -206,7 +206,7 @@ export default function SectionLockedView({
           <Card className="border-emerald-200 dark:border-emerald-500/30">
             <CardContent className="p-6 text-center space-y-2">
               <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto" />
-              <p className="font-medium text-emerald-700 dark:text-emerald-300">{t('lockedSection.sectionActive')}</p>
+              <p className="font-medium text-emerald-700 dark:text-foreground">{t('lockedSection.sectionActive')}</p>
               <p className="text-xs text-muted-foreground">{t('lockedSection.canUseNow')}</p>
             </CardContent>
           </Card>
@@ -253,7 +253,7 @@ export default function SectionLockedView({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="rounded-md bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                  <div className="rounded-md bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-xs text-amber-700 dark:text-foreground flex items-center gap-2">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{t('lockedSection.storageFull')}</span>
                   </div>
@@ -273,7 +273,7 @@ export default function SectionLockedView({
                         {storageQuota ?? t('lockedSection.unlimited')} {t('lockedSection.mbUnit')} · {t('lockedSection.days30')}
                       </div>
                     </div>
-                    <div className="font-bold text-amber-700 dark:text-amber-300">
+                    <div className="font-bold text-amber-700 dark:text-foreground">
                       {Number(monthlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
@@ -293,7 +293,7 @@ export default function SectionLockedView({
                         {storageQuota ?? t('lockedSection.unlimited')} {t('lockedSection.mbUnit')} · {t('lockedSection.days365')} {savingsText}
                       </div>
                     </div>
-                    <div className="font-bold text-amber-700 dark:text-amber-300">
+                    <div className="font-bold text-amber-700 dark:text-foreground">
                       {Number(yearlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
@@ -328,7 +328,7 @@ export default function SectionLockedView({
                           {usageLimit ? `${usageLimit} ${t('lockedSection.operationsUnit')}` : t('lockedSection.unlimited')} · {t('lockedSection.days30')}
                         </div>
                       </div>
-                      <div className="font-bold text-amber-700 dark:text-amber-300">
+                      <div className="font-bold text-amber-700 dark:text-foreground">
                         {Number(monthlyPrice).toFixed(0)} {config.currency}
                       </div>
                     </button>
@@ -347,7 +347,7 @@ export default function SectionLockedView({
                           {usageLimit ? `${usageLimit} ${t('lockedSection.operationsUnit')}` : t('lockedSection.unlimited')} · {t('lockedSection.days365')} {savingsText}
                         </div>
                       </div>
-                      <div className="font-bold text-amber-700 dark:text-amber-300">
+                      <div className="font-bold text-amber-700 dark:text-foreground">
                         {Number(yearlyPrice).toFixed(0)} {config.currency}
                       </div>
                     </button>

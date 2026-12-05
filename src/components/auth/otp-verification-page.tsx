@@ -441,7 +441,7 @@ export default function OtpVerificationPage() {
 
             {/* Expired */}
             {status === 'expired' && (
-              <div className="rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-sm text-amber-700 dark:text-amber-300 space-y-2">
+              <div className="rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-sm text-amber-700 dark:text-foreground space-y-2">
                 <div className="font-semibold">{t('otp.sessionExpired')}</div>
                 <Button onClick={handleResend} size="sm" variant="outline">{t('otp.requestNewCode')}</Button>
               </div>
@@ -460,7 +460,7 @@ export default function OtpVerificationPage() {
               <button
                 onClick={handleResend}
                 disabled={cooldown > 0 || initiating}
-                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1 dark:text-foreground dark:hover:text-sky-300"
+                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1 dark:text-foreground dark:hover:text-foreground"
               >
                 {cooldown > 0 ? (
                   <><RefreshCw className="h-3 w-3" />{t('otp.resendCooldown', { seconds: cooldown })}</>
