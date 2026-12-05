@@ -541,9 +541,6 @@ export default function TeacherFinancialSection() {
             icon={<DollarSign className="h-5 w-5" />}
             label={t('financial.summary.teacherShare')}
             value={formatAmount(summary.net_teacher_share ?? summary.total_teacher_share)}
-            sub={Number(summary.total_refunds ?? 0) > 0
-              ? t('financial.monthly.deducted', { amount: formatAmount(summary.total_refunds ?? 0) })
-              : undefined}
             color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
             iconBg="bg-white/25"
           />

@@ -19,6 +19,14 @@ export interface RefundRow {
   teacher_part: number;
   platform_part: number;
   gateway_fee: number;
+  /**
+   * The part of `gateway_fee` this teacher bears (0 when the platform bore it:
+   * an admin/superadmin refund). Booked as a `teacher_debits` row, which is what
+   * the payout layer deducts — never a second charge on top of `teacher_part`.
+   */
+  teacher_fee: number;
+  /** Of `teacher_fee`, what is still open (not deducted from a payout yet). */
+  teacher_fee_remaining: number;
   teacher_was_settled: boolean;
   teacher_recovered: number;
   teacher_remaining: number;
@@ -64,6 +72,19 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
   const sName = new Map(((subjects ?? []) as { id: string; name: string }[]).map((u) => [u.id, u.name]));
   const oCode = new Map(((orders ?? []) as { id: string; provider_order_ref?: string | number | null }[]).map((o) => [o.id, o.provider_order_ref != null ? String(o.provider_order_ref) : null]));
 
+  // The gateway fee a teacher bears on each refund lives on `teacher_debits` —
+  // the rows payouts deduct from. No row means the platform bore the fee.
+  const feeById = new Map<string, { amount: number; remaining: number }>();
+  const { data: debits } = await supabaseServer
+    .from('teacher_debits')
+    .select('refund_id, amount, applied_amount, status')
+    .in('refund_id', rows.map((r) => r.id));
+  for (const d of (debits ?? []) as { refund_id: string; amount: number | string | null; applied_amount: number | string | null; status: string }[]) {
+    const amount = num(d.amount);
+    const remaining = d.status === 'open' ? Math.max(0, amount - num(d.applied_amount)) : 0;
+    feeById.set(d.refund_id, { amount, remaining });
+  }
+
   return rows.map((r) => {
     const teacher_part = num(r.teacher_part);
     const teacher_recovered = num(r.teacher_recovered);
@@ -79,6 +100,8 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
       teacher_part,
       platform_part: num(r.platform_part),
       gateway_fee: num(r.gateway_fee),
+      teacher_fee: feeById.get(r.id as string)?.amount ?? 0,
+      teacher_fee_remaining: feeById.get(r.id as string)?.remaining ?? 0,
       teacher_was_settled,
       teacher_recovered,
       teacher_remaining: teacher_was_settled ? Math.max(0, num(teacher_part - teacher_recovered)) : 0,

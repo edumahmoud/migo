@@ -60,7 +60,7 @@ export default function RefundsList({ role }: { role: Role }) {
 
   // One row per purchase: the courses refunded from the same order are one
   // transaction for the student, so they are shown once with a details sheet.
-  type Group = { key: string; rows: RefundRow[]; latest: string; amount: number; teacher_part: number; platform_part: number; remaining: number; currency: string };
+  type Group = { key: string; rows: RefundRow[]; latest: string; amount: number; teacher_part: number; platform_part: number; teacher_fee: number; remaining: number; currency: string };
   const groups = useMemo<Group[]>(() => {
     const map = new Map<string, Group>();
     for (const r of rows) {
@@ -71,10 +71,11 @@ export default function RefundsList({ role }: { role: Role }) {
         g.amount += r.amount;
         g.teacher_part += r.teacher_part;
         g.platform_part += r.platform_part;
+        g.teacher_fee += r.teacher_fee;
         g.remaining += r.teacher_remaining;
         if (r.created_at > g.latest) g.latest = r.created_at;
       } else {
-        map.set(key, { key, rows: [r], latest: r.created_at, amount: r.amount, teacher_part: r.teacher_part, platform_part: r.platform_part, remaining: r.teacher_remaining, currency: r.currency });
+        map.set(key, { key, rows: [r], latest: r.created_at, amount: r.amount, teacher_part: r.teacher_part, platform_part: r.platform_part, teacher_fee: r.teacher_fee, remaining: r.teacher_remaining, currency: r.currency });
       }
     }
     return Array.from(map.values()).sort((a, b) => (a.latest < b.latest ? 1 : -1));
@@ -127,6 +128,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       {!teacher && <th className="p-3 text-start font-medium">{t('refunds.colTeacher')}</th>}
                       <th className="p-3 text-start font-medium">{t('refunds.colAmount')}</th>
                       <th className="p-3 text-start font-medium">{t('refunds.colTeacherPart')}</th>
+                      <th className="p-3 text-start font-medium">{t('refunds.colTeacherFee')}</th>
                       {!teacher && <th className="p-3 text-start font-medium">{t('refunds.colPlatformPart')}</th>}
                       <th className="p-3 text-start font-medium">{t('refunds.colState')}</th>
                     </tr>
@@ -156,6 +158,9 @@ export default function RefundsList({ role }: { role: Role }) {
                           {!teacher && <td className="p-3">{first.teacher_name ?? '—'}</td>}
                           <td className="p-3 tabular-nums whitespace-nowrap">{money(g.amount, g.currency)}</td>
                           <td className="p-3 tabular-nums whitespace-nowrap">{money(g.teacher_part, g.currency)}</td>
+                          <td className={`p-3 tabular-nums whitespace-nowrap ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`}>
+                            {money(g.teacher_fee, g.currency)}
+                          </td>
                           {!teacher && <td className="p-3 tabular-nums whitespace-nowrap">{money(g.platform_part, g.currency)}</td>}
                           <td className="p-3">
                             <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(first)}`}>{groupState(g)}</Badge>
@@ -189,6 +194,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       </div>
                       <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(g.teacher_part, g.currency)}</span></span>
+                        <span>{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{money(g.teacher_fee, g.currency)}</span></span>
                         {!teacher && <span>{t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(g.platform_part, g.currency)}</span></span>}
                         <span>{date(g.latest)}</span>
                       </div>
@@ -220,6 +226,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       <div className="text-sm font-medium break-words">{r.subject_name ?? '—'}</div>
                       <div className="text-[11px] text-muted-foreground">
                         {t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span>
+                        {' · '}{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${r.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{money(r.teacher_fee, r.currency)}</span>
                         {!teacher && <> · {t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(r.platform_part, r.currency)}</span></>}
                       </div>
                     </div>

@@ -12,6 +12,32 @@ import {
 import { getOpenDebitCents, fromCents } from '@/lib/finance/teacher-debits';
 
 /**
+ * Attach the gateway fee each refund put on the teacher.
+ *
+ * The fee lives on `teacher_debits` (one row per refund, booked when the refund
+ * completes) — the same rows the payout layer deducts from, so the card and the
+ * payout can never disagree. A platform-performed refund has no row: the teacher
+ * bore no fee, and `teacher_fee` stays 0.
+ */
+async function withTeacherFees<T extends MonthlyRefundRow & { id?: string }>(refunds: T[]): Promise<T[]> {
+  const ids = refunds.map((r) => r.id).filter((id): id is string => Boolean(id));
+  if (ids.length === 0) return refunds;
+  const { data, error } = await supabaseServer
+    .from('teacher_debits')
+    .select('refund_id, amount')
+    .in('refund_id', ids);
+  if (error) {
+    console.warn('[teacher/monthly-summary] debit read failed:', error.message);
+    return refunds;
+  }
+  const feeByRefund = new Map<string, number>();
+  for (const d of (data ?? []) as { refund_id: string; amount: number | string | null }[]) {
+    feeByRefund.set(d.refund_id, Number(d.amount ?? 0));
+  }
+  return refunds.map((r) => ({ ...r, teacher_fee: r.id ? feeByRefund.get(r.id) ?? 0 : 0 }));
+}
+
+/**
  * GET /api/teacher/monthly-summary?month=YYYY-MM
  *
  * One Cairo calendar month of the authenticated teacher's money, as a
@@ -55,7 +81,7 @@ export async function GET(request: NextRequest) {
       .limit(5000),
     supabaseServer
       .from('refunds')
-      .select('created_at, completed_at, amount, teacher_part, status')
+      .select('id, created_at, completed_at, amount, teacher_part, status')
       .eq('teacher_id', teacherId)
       .gte('created_at', fromIso)
       .lte('created_at', toIso)
@@ -73,7 +99,7 @@ export async function GET(request: NextRequest) {
   const monthly = reconcileMonth({
     month,
     ledger: (ledgerRes.data ?? []) as MonthlyLedgerRow[],
-    refunds: (refundsRes.data ?? []) as MonthlyRefundRow[],
+    refunds: await withTeacherFees((refundsRes.data ?? []) as MonthlyRefundRow[]),
   });
 
   // What the teacher still owes from refund fees — deducted from later payouts,
