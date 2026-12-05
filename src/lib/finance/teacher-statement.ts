@@ -113,6 +113,13 @@ export interface StatementTotals {
   openDebits: number;
   /** Shares still inside the refund window: not payable yet. */
   heldInWindow: number;
+  /**
+   * What the teacher sees as "held": the part of the closing balance they cannot
+   * withdraw now. Equals heldInWindow when the balance covers it; when a debit eats
+   * into the balance (a refund fee owed), it is what is left of the balance.
+   * By construction available + heldNet = the closing balance (when it is positive).
+   */
+  heldNet: number;
   /** Ledger the payout layer can pay right now. */
   eligible: number;
   /** What a payout would actually pay: eligible − open debits. */
@@ -353,6 +360,10 @@ export function buildStatement(input: {
   // payout layer yet, so the comparison takes them out first. What is left is a
   // real disagreement between the two books.
   const diffC = closingC - heldC - payableC;
+  // The two cards under the closing balance must add up to it, so "held" is capped
+  // by what the teacher actually has: 225.50 held with a 14.00 fee owed is 211.50
+  // of the balance that cannot be withdrawn, not 225.50.
+  const heldNetC = Math.max(0, closingC - Math.max(0, payableC));
   // Only a meaningful check when nothing is in flight: a payout that has not
   // completed yet is still inside `eligible`, so the two sides differ on purpose.
   const inFlight = input.payouts.some((p) => p.status === 'pending' || p.status === 'processing');
@@ -376,6 +387,7 @@ export function buildStatement(input: {
       payoutCount,
       pendingRefunds: fromCents(pendingRefundsC),
       heldInWindow: fromCents(heldC),
+      heldNet: fromCents(heldNetC),
       openDebits: fromCents(openDebitsC),
       eligible: fromCents(eligibleC),
       payable: fromCents(payableC),
