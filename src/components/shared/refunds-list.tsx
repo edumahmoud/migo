@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import type { RefundRow } from '@/lib/finance/refunds';
@@ -204,13 +204,12 @@ export default function RefundsList({ role }: { role: Role }) {
 
       {/* One purchase, several courses: every line with its own split. */}
       <Dialog open={Boolean(openGroup)} onOpenChange={(next) => { if (!next) setOpenGroup(null); }}>
-        <DialogContent className="p-0 sm:max-w-lg" dir={direction}>
-          <div className="flex max-h-[80dvh] flex-col">
-            <DialogHeader className="p-4 pb-2 pe-12">
-              <DialogTitle className="text-base">{t('refunds.groupTitle')}</DialogTitle>
-            </DialogHeader>
-            {openGroup && (
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-2">
+        <DialogContent showCloseButton={false} className="sm:max-w-lg" dir={direction}>
+          <DialogHeader>
+            <DialogTitle className="text-base">{t('refunds.groupTitle')}</DialogTitle>
+          </DialogHeader>
+          {openGroup && (
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pb-2">
               <p className="text-xs text-muted-foreground">
                 {openGroup.rows[0].student_name ?? '—'} · {date(openGroup.latest)}
               </p>
@@ -233,13 +232,12 @@ export default function RefundsList({ role }: { role: Role }) {
                 <span className="font-semibold tabular-nums" dir="ltr">{money(openGroup.amount, openGroup.currency)}</span>
               </div>
             </div>
-            )}
-            {openGroup && (
-              <div className="flex justify-end p-4 pt-2">
-                <Button variant="outline" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
-              </div>
-            )}
-          </div>
+          )}
+          {openGroup && (
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
+            </DialogFooter>
+          )}
         </DialogContent>
       </Dialog>
     </div>
