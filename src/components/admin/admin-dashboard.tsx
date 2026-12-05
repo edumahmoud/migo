@@ -225,15 +225,15 @@ function getRoleLabel(role: string, translate: (key: string) => string): string 
 function getRoleBadgeClass(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-white/10 dark:text-foreground dark:border-border';
+      return 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-card/60 dark:backdrop-blur-md dark:text-foreground dark:border dark:border-border';
     case 'admin':
-      return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-white/10 dark:text-foreground dark:border-border';
+      return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-card/60 dark:backdrop-blur-md dark:text-foreground dark:border dark:border-border';
     case 'teacher':
-      return 'bg-teal-100 text-teal-700 border-teal-200 dark:bg-white/10 dark:text-foreground dark:border-border';
+      return 'bg-teal-100 text-teal-700 border-teal-200 dark:bg-card/60 dark:backdrop-blur-md dark:text-foreground dark:border dark:border-border';
     case 'student':
-      return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-white/10 dark:text-foreground dark:border-border';
+      return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-card/60 dark:backdrop-blur-md dark:text-foreground dark:border dark:border-border';
     case 'registration_agent':
-      return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-white/10 dark:text-foreground dark:border-border';
+      return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-card/60 dark:backdrop-blur-md dark:text-foreground dark:border dark:border-border';
     default:
       return 'bg-gray-100 dark:bg-gray-800/40 text-gray-700 dark:text-gray-500 border-gray-200 dark:border-gray-800/60';
   }
@@ -261,15 +261,15 @@ function getRoleCardClass(role: string): string {
 function getRoleAccentClass(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'bg-amber dark:bg-white/15';
+      return 'bg-amber dark:bg-foreground/15 dark:backdrop-blur-md';
     case 'admin':
-      return 'bg-sky dark:bg-white/15';
+      return 'bg-sky dark:bg-foreground/15 dark:backdrop-blur-md';
     case 'teacher':
-      return 'bg-teal dark:bg-white/15';
+      return 'bg-teal dark:bg-foreground/15 dark:backdrop-blur-md';
     case 'student':
-      return 'bg-sky dark:bg-white/15';
+      return 'bg-sky dark:bg-foreground/15 dark:backdrop-blur-md';
     case 'registration_agent':
-      return 'bg-violet dark:bg-white/15';
+      return 'bg-violet dark:bg-foreground/15 dark:backdrop-blur-md';
     default:
       return 'bg-gray-400';
   }
@@ -1939,7 +1939,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           {paginatedUsers.map((user) => (
             <motion.div key={user.id} variants={itemVariants} {...cardHover}>
               <div
-                className={`group relative rounded-xl border-2 bg-card shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden ${getRoleCardClass(user.role)}`}
+                className={`group relative rounded-xl border-2 bg-card dark:bg-card/60 dark:backdrop-blur-md shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden ${getRoleCardClass(user.role)}`}
                 onClick={() => {
                   setSelectedUser(user);
                   setUserDetailOpen(true);
@@ -1981,11 +1981,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <div className="flex items-center gap-2 pt-2 border-t border-border/50">
                       {user.role === 'teacher' && (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-card/60 dark:backdrop-blur-sm dark:border dark:border-border rounded-md px-1.5 py-0.5">
                             <BookOpen className="h-3 w-3" />
                             {t('admin.subjectCount', { count: user.subjectCount ?? 0 })}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-600 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-600 bg-teal-50 dark:text-foreground/80 dark:bg-card/60 dark:backdrop-blur-sm dark:border dark:border-border rounded-md px-1.5 py-0.5">
                             <Users className="h-3 w-3" />
                             {t('admin.studentCount', { count: user.studentCount ?? 0 })}
                           </span>
@@ -1993,11 +1993,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       )}
                       {user.role === 'student' && (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-700 bg-teal-50 dark:text-foreground/80 dark:bg-card/60 dark:backdrop-blur-sm dark:border dark:border-border rounded-md px-1.5 py-0.5">
                             <BookOpen className="h-3 w-3" />
                             {t('admin.subjectCount', { count: user.subjectCount ?? 0 })}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-sky-700 bg-sky-50 dark:text-foreground/80 dark:bg-white/10 rounded-md px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-sky-700 bg-sky-50 dark:text-foreground/80 dark:bg-card/60 dark:backdrop-blur-sm dark:border dark:border-border rounded-md px-1.5 py-0.5">
                             <GraduationCap className="h-3 w-3" />
                             {t('admin.teacherCount', { count: user.teacherCount ?? 0 })}
                           </span>
