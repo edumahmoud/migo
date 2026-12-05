@@ -328,7 +328,7 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
 
   /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets. */
   const splitLabel = (label: string): { name: string; code: string | null } => {
-    const m = label.match(/^(.*?)\s*\(([^()]{1,24})\)\s*$/s);
+    const m = label.match(/^(.*?)\s*\(([^()]{1,24})\)\s*$/);
     return m ? { name: m[1].trim(), code: m[2].trim() } : { name: label, code: null };
   };
   const badgeBg = (k: StatementKind) =>

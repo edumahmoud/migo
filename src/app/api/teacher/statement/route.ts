@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
 
   const format = url.searchParams.get('format');
   if (format === 'xlsx' || format === 'pdf') {
-    const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ar';
+    const lang: 'ar' | 'en' = url.searchParams.get('lang') === 'en' ? 'en' : 'ar';
     const monthLabel = monthLabelFor(month, lang);
     const { data: teacherRow } = await supabaseServer
       .from('users')
