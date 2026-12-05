@@ -130,9 +130,6 @@ interface Summary {
   total_refunds?: string;
   refund_count?: number;
   net_teacher_share?: string;
-  closing_balance?: string;
-  available_balance?: string;
-  held_balance?: string;
   avg_net_per_student?: string;
   avg_sale_price?: string;
 }
@@ -542,34 +539,6 @@ export default function TeacherFinancialSection() {
             label={t('financial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
-            iconBg="bg-white/25"
-          />
-          <SummaryCard
-            icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.closingBalance')}
-            value={formatAmount(Number(summary.closing_balance ?? summary.net_teacher_share ?? 0))}
-            color={teacherShareTile(Number(summary.closing_balance ?? summary.net_teacher_share ?? 0)).color}
-            iconBg="bg-white/25"
-          />
-          <SummaryCard
-            icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.available')}
-            value={formatAmount(Number(summary.available_balance ?? 0))}
-            color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
-            iconBg="bg-white/25"
-          />
-          <SummaryCard
-            icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.held')}
-            value={formatAmount(Number(summary.held_balance ?? 0))}
-            color="bg-gradient-to-br from-amber-500 to-amber-600 text-white"
-            iconBg="bg-white/25"
-          />
-          <SummaryCard
-            icon={<Receipt className="h-5 w-5" />}
-            label={t('financial.summary.totalRefunds')}
-            value={formatAmount(-Number(summary.total_refunds ?? 0))}
-            color="bg-gradient-to-br from-red-500 to-red-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard

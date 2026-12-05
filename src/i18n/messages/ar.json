@@ -3886,10 +3886,6 @@
       "avgStudentRevenue": "متوسط حصتك للطالب",
       "avgTransactionValue": "متوسط سعر المبيعة",
       "freeSubscriptions": "الخطط المجانية",
-      "closingBalance": "رصيد الإقفال",
-      "available": "متاح للصرف",
-      "held": "رصيد معلق",
-      "totalRefunds": "إجمالي المرتجعات",
       "ofWhichRefunded": "منها {count} مرتجعة",
       "refundFeeDue": "رسوم مستحقة عليك"
     },

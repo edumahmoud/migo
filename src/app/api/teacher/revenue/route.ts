@@ -2,7 +2,6 @@ import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
-import { loadTeacherStatement } from '@/lib/finance/teacher-statement-service';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 
 /**
@@ -135,21 +134,6 @@ export async function GET(request: NextRequest) {
   const { data: refundRowsRaw, error: refundErr } = await refundQuery.limit(5000);
   if (refundErr) console.warn('[teacher/revenue] refunds query failed:', refundErr.message);
   const refundRows = (refundRowsRaw ?? []) as Array<{ amount: number | null; teacher_part: number | null }>;
-
-  // Balances come from the same statement the statement card shows, so the cards
-  // and the statement cannot disagree. Account-wide, not affected by the filters.
-  let closingBalance = 0, availableBalance = 0, heldBalance = 0;
-  try {
-    const month = new Date().toISOString().slice(0, 7);
-    const { statement } = await loadTeacherStatement(teacherId, month);
-    if (statement) {
-      closingBalance = statement.totals.closing;
-      availableBalance = Math.max(0, statement.totals.payable);
-      heldBalance = statement.totals.heldNet;
-    }
-  } catch (e) {
-    console.warn('[teacher/revenue] balances failed:', e);
-  }
 
   // ── Batch lookup: collect unique IDs from ledger rows ──
   const studentIds = [...new Set(rows.map((r) => r.student_id).filter(Boolean))] as string[];
@@ -407,9 +391,6 @@ export async function GET(request: NextRequest) {
       total_refunds: summary.total_refunds.toFixed(2),
       refund_count: summary.refund_count,
       net_teacher_share: summary.net_teacher_share.toFixed(2),
-      closing_balance: closingBalance.toFixed(2),
-      available_balance: availableBalance.toFixed(2),
-      held_balance: heldBalance.toFixed(2),
       avg_net_per_student: (uniqueStudents > 0 ? summary.net_teacher_share / uniqueStudents : 0).toFixed(2),
       avg_sale_price: (summary.transaction_count > 0 ? summary.total_gross / summary.transaction_count : 0).toFixed(2),
       total_platform_share: summary.total_platform_share.toFixed(2),

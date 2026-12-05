@@ -3886,10 +3886,6 @@
       "avgStudentRevenue": "Avg your share per student",
       "avgTransactionValue": "Avg sale price",
       "freeSubscriptions": "Free plans",
-      "closingBalance": "Closing balance",
-      "available": "Available to withdraw",
-      "held": "Held balance",
-      "totalRefunds": "Total refunds",
       "ofWhichRefunded": "{count} refunded",
       "refundFeeDue": "Fees due from you"
     },
