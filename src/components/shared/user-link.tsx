@@ -22,7 +22,7 @@ interface UserLinkProps {
 function getRoleBadgeColor(role: string): string {
   switch (role) {
     case 'superadmin':
-      return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300';
+      return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground';
     case 'admin':
       return 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     case 'teacher':

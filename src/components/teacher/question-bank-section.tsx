@@ -139,9 +139,9 @@ function difficultyLabel(d: string | null | undefined, t: (key: string) => strin
 
 function difficultyColor(d?: string | null): string {
   switch (d) {
-    case 'easy': return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
+    case 'easy': return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30';
     case 'medium': return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
-    case 'hard': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+    case 'hard': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30';
     case 'very_hard': return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
     default: return 'bg-muted/50 text-muted-foreground border-border';
   }
@@ -1255,7 +1255,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               )}
             </div>
           ))}
-          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-foreground hover:text-sky-800 transition-colors dark:hover:text-sky-300">
+          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-foreground hover:text-sky-800 transition-colors dark:hover:text-foreground">
             <Plus className="h-3.5 w-3.5" />
             {t('questionBank.addPair')}
           </button>
@@ -1373,7 +1373,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         <div className="rounded-xl border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-              <BookOpen className="h-5 w-5 text-amber-700 dark:text-amber-300" />
+              <BookOpen className="h-5 w-5 text-amber-700 dark:text-foreground" />
             </div>
             <div>
               <p className="text-2xl font-bold text-foreground">{subjects.length}</p>
@@ -1648,7 +1648,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                                     {qScores.length} {t('questionBank.participants')}
                                   </span>
                                   {quiz.is_finished && (
-                                    <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                    <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground">
                                       {t('exams.finished') || 'Finished'}
                                     </span>
                                   )}
@@ -1663,8 +1663,8 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                                       <span className="w-4 text-muted-foreground text-center">{i + 1}.</span>
                                       <span className="flex-1 truncate text-foreground">{qa.questionText}</span>
                                       <span className={`font-medium whitespace-nowrap ${
-                                        qa.correctRate >= 70 ? 'text-emerald-600 dark:text-emerald-300' :
-                                        qa.correctRate >= 40 ? 'text-amber-600 dark:text-amber-300' :
+                                        qa.correctRate >= 70 ? 'text-emerald-600 dark:text-foreground' :
+                                        qa.correctRate >= 40 ? 'text-amber-600 dark:text-foreground' :
                                         'text-rose-600 dark:text-rose-300'
                                       }`} dir="ltr">
                                         {qa.correctRate}%
@@ -1773,7 +1773,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                             key={oi}
                             className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] ${
                               opt === q.correct_answer
-                                ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-medium'
+                                ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30 font-medium'
                                 : 'bg-muted/50 text-muted-foreground border border-border'
                             }`}
                           >
@@ -1786,21 +1786,21 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                     {q.type === 'boolean' && q.correct_answer && (
                       <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium ${
                         q.correct_answer === 'صح'
-                          ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+                          ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30'
                           : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
                       }`}>
                         {q.correct_answer}
                       </span>
                     )}
                     {q.type === 'completion' && q.correct_answer && (
-                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30">
                         {t('questionBank.answerLabel')} {q.correct_answer}
                       </span>
                     )}
                     {q.type === 'matching' && q.pairs && (
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {(q.pairs as { key: string; value: string }[]).map((pair, pi) => (
-                          <span key={pi} className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                          <span key={pi} className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border border-amber-200 dark:border-amber-500/30">
                             {pair.key} ← {pair.value}
                           </span>
                         ))}

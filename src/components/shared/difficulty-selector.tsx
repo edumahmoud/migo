@@ -44,7 +44,7 @@ interface DifficultySelectorProps {
 /** Per-level tailwind classes (badge-style buttons). */
 const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; dot: string }> = {
   easy: {
-    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
     dot: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   medium: {
@@ -52,7 +52,7 @@ const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; d
     dot: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   hard: {
-    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
     dot: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   very_hard: {

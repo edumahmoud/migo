@@ -386,7 +386,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   <button
                     type="button"
                     onClick={onForgotPassword}
-                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 font-medium transition-colors"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground font-medium transition-colors"
                   >
                     {t('auth.forgotPassword')}
                   </button>
@@ -435,7 +435,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 type="button"
                 onClick={() => setTgOpen(true)}
                 disabled={isLoading}
-                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-sky-200 disabled:opacity-50"
+                className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground disabled:opacity-50"
               >
                 {tr('نسيت كلمة المرور؟ ادخل برمز عبر تليجرام', 'Forgot your password? Log in with a Telegram code')}
               </button>
@@ -455,7 +455,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                   <button
                     type="button"
                     onClick={handleSwitchToRegister}
-                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground transition-colors hover:underline"
                   >
                     {t('auth.createAccount')}
                   </button>
@@ -471,15 +471,15 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
               className="mt-4 sm:mt-5 text-center"
             >
               <p className="text-xs text-gray-400 dark:text-muted-foreground">
-                <a href="/terms" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
+                <a href="/terms" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-foreground">
                   {t('legal.terms')}
                 </a>
                 {' · '}
-                <a href="/refund" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
+                <a href="/refund" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-foreground">
                   {t('legal.refund')}
                 </a>
                 {' · '}
-                <a href="/privacy" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
+                <a href="/privacy" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-foreground">
                   {t('legal.privacy')}
                 </a>
               </p>

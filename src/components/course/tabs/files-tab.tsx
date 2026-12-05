@@ -171,11 +171,11 @@ function getFileTypeBadgeColor(fileType: string): string {
   const lower = fileType.toLowerCase();
   if (lower.includes('pdf')) return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
   if (lower.includes('word') || lower.includes('document') && lower.includes('wordprocessing') || lower.includes('doc')) return 'bg-blue-100 dark:bg-card/60 dark:backdrop-blur-sm text-blue-700 dark:text-foreground';
-  if (lower.includes('spreadsheet') || lower.includes('excel') || lower.includes('sheet')) return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-  if (lower.includes('presentation') || lower.includes('powerpoint')) return 'bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-amber-300';
+  if (lower.includes('spreadsheet') || lower.includes('excel') || lower.includes('sheet')) return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground';
+  if (lower.includes('presentation') || lower.includes('powerpoint')) return 'bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-foreground';
   if (lower.includes('image/')) return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground';
   if (lower.includes('video/')) return 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground';
-  if (lower.includes('audio/')) return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
+  if (lower.includes('audio/')) return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground';
   if (lower.includes('zip') || lower.includes('compressed') || lower.includes('rar') || lower.includes('7z')) return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500';
   return 'bg-muted text-muted-foreground';
 }
@@ -185,7 +185,7 @@ function getCategoryBadgeColor(category: FileCategory): string {
     case 'images': return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground';
     case 'documents': return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
     case 'videos': return 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground';
-    case 'audio': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
+    case 'audio': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground';
     case 'other': return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500';
     default: return 'bg-muted text-muted-foreground';
   }
@@ -931,7 +931,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 if (confirmDeleteId) handleDelete(confirmDeleteId);
               }}
               disabled={!!deletingId}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {deletingId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}
@@ -954,7 +954,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleBulkDelete(); }}
               disabled={bulkActionLoading}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {bulkActionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

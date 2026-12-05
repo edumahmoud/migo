@@ -955,7 +955,7 @@ export default function RegistrationAgentsSection() {
                     })}
                   </div>
                   {editAllowedSet.size === 0 && (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-300">
+                    <p className="text-[11px] text-amber-600 dark:text-foreground">
                       {t('regAgents.noSectionsWarning')}
                     </p>
                   )}

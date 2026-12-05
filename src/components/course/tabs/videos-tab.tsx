@@ -1324,7 +1324,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                               {canEdit && (
                                 <button
                                   onClick={() => handleEditComment(comment)}
-                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors p-1 dark:hover:text-sky-300"
+                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors p-1 dark:hover:text-foreground"
                                   title={t('course.editComment')}
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -1720,7 +1720,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 if (confirmDeleteId) handleDeleteVideo(confirmDeleteId);
               }}
               disabled={!!deletingId}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {deletingId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}
@@ -1751,7 +1751,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 if (confirmDeleteCommentId) handleDeleteComment(confirmDeleteCommentId);
               }}
               disabled={!!deletingCommentId}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {deletingCommentId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

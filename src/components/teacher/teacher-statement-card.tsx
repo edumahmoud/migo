@@ -173,7 +173,7 @@ export default function TeacherStatementCard({
   // A zero in a filtered view is not a figure worth colouring: keep it quiet so
   // the eye lands on the kind that actually has rows.
   const earnedClass =
-    isFiltered && earnedValue === 0 ? 'text-muted-foreground' : 'text-emerald-700 dark:text-emerald-300';
+    isFiltered && earnedValue === 0 ? 'text-muted-foreground' : 'text-emerald-700 dark:text-foreground';
   const refundsClass =
     isFiltered && refundsValue === 0 ? 'text-muted-foreground' : 'text-rose-600 dark:text-rose-300';
 
@@ -294,7 +294,7 @@ export default function TeacherStatementCard({
           <p className="text-xs text-muted-foreground">
             {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.totals.closing')}
           </p>
-          <p className={`text-lg font-bold font-mono ${closingValue < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+          <p className={`text-lg font-bold font-mono ${closingValue < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-foreground'}`}>
             {loading && !statement ? '…' : money(closingValue)}
           </p>
         </div>
@@ -303,13 +303,13 @@ export default function TeacherStatementCard({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border-2 border-emerald-200/70 bg-emerald-50/40 p-2.5 dark:border-emerald-500/30 dark:bg-emerald-500/15">
               <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.available')}</p>
-              <p className="text-base font-bold font-mono text-emerald-700 dark:text-emerald-300">
+              <p className="text-base font-bold font-mono text-emerald-700 dark:text-foreground">
                 {loading && !statement ? '…' : money(availableValue)}
               </p>
             </div>
             <div className="rounded-lg border-2 border-amber-200/70 bg-amber-50/40 p-2.5 dark:border-amber-500/30 dark:bg-amber-500/15">
               <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.held')}</p>
-              <p className="text-base font-bold font-mono text-amber-700 dark:text-amber-300">
+              <p className="text-base font-bold font-mono text-amber-700 dark:text-foreground">
                 {loading && !statement ? '…' : money(heldValue)}
               </p>
             </div>
@@ -317,7 +317,7 @@ export default function TeacherStatementCard({
         )}
 
         {isFiltered && (
-          <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
+          <p className="text-[11px] leading-relaxed text-amber-700 dark:text-foreground">
             {t('financial.statement.filter.hint')}
           </p>
         )}
@@ -372,7 +372,7 @@ export default function TeacherStatementCard({
                     <TableCell className="hidden p-1.5 text-center font-mono text-[11px] text-muted-foreground sm:table-cell sm:p-2 sm:text-xs">
                       {money(r.gross)}
                     </TableCell>
-                    <TableCell className={`p-1 text-center font-mono text-[9.5px] font-semibold sm:p-2 sm:text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+                    <TableCell className={`p-1 text-center font-mono text-[9.5px] font-semibold sm:p-2 sm:text-xs ${r.change < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-foreground'}`}>
                       {/* Phones: the number alone, the currency is in the totals above. */}
                       <span className="whitespace-nowrap sm:hidden">{r.change > 0 ? '+' : ''}{moneyNum(r.change)}</span>
                       <span className="hidden sm:inline">{r.change > 0 ? '+' : ''}{money(r.change)}</span>
@@ -392,7 +392,7 @@ export default function TeacherStatementCard({
                     {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.netMovement')}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell" />
-                  <TableCell className={`p-1.5 text-center font-mono text-[10px] font-semibold sm:p-2 sm:text-xs ${viewMovement < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+                  <TableCell className={`p-1.5 text-center font-mono text-[10px] font-semibold sm:p-2 sm:text-xs ${viewMovement < 0 ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-700 dark:text-foreground'}`}>
                     <span className="whitespace-nowrap sm:hidden">{moneyNum(viewMovement)}</span>
                     <span className="hidden sm:inline">{money(viewMovement)}</span>
                   </TableCell>
@@ -410,7 +410,7 @@ export default function TeacherStatementCard({
 
         {/* One line under the table, and only while it is true: refunds in flight. */}
         {!isFiltered && (totals?.pendingRefunds ?? 0) > 0 && (
-          <p className="text-xs text-amber-700 dark:text-amber-300">
+          <p className="text-xs text-amber-700 dark:text-foreground">
             {t('financial.statement.pending', { amount: money(totals?.pendingRefunds ?? 0) })}
           </p>
         )}

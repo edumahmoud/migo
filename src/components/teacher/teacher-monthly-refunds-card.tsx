@@ -114,7 +114,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
           {net >= 0 ? (
             <div className="flex items-baseline justify-between gap-3 bg-muted/50 px-3 py-2.5">
               <span className="text-xs font-medium text-foreground">{t('financial.monthly.netLabel')}</span>
-              <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+              <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-foreground">
                 {formatAmount(net)}
               </span>
             </div>
@@ -143,7 +143,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
         )}
 
         {(monthly?.pendingRefunds ?? 0) > 0 && (
-          <p className="text-xs text-amber-700 dark:text-amber-300">
+          <p className="text-xs text-amber-700 dark:text-foreground">
             {t('financial.monthly.pending', { amount: formatAmount(monthly?.pendingRefunds ?? 0) })}
           </p>
         )}

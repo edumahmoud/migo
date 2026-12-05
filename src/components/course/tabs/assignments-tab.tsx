@@ -832,7 +832,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
   const getStatusBadge = (status: 'submitted' | 'graded' | 'returned') => {
     switch (status) {
       case 'submitted':
-        return <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
+        return <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
       case 'graded':
         return <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 me-1" />{t('gradedStatus')}</Badge>;
       case 'returned':
@@ -888,7 +888,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             onClick={() => setActiveTab('expired')}
             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
               activeTab === 'expired'
-                ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
+                ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background'
             }`}
           >
@@ -896,7 +896,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             {t('expired')}
             <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
               activeTab === 'expired'
-                ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
+                ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                 : 'bg-muted text-muted-foreground'
             }`}>
               {expiredAssignments.length}
@@ -961,7 +961,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     <div className="absolute top-3 start-3 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEditModal(assignment); }}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-500/15 dark:hover:text-sky-300 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-500/15 dark:hover:text-foreground dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
                         title={tc('edit')}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -982,7 +982,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                       pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-amber-500/15' : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm'
                     }`}>
                       <ClipboardCheck className={`h-5 w-5 ${
-                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'
+                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'
                       }`} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1001,12 +1001,12 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     {assignment.due_date && (
                       <div className={`flex items-center gap-1.5 text-xs ${
-                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-muted-foreground'
+                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : 'text-muted-foreground'
                       }`}>
                         <Calendar className="h-3 w-3" />
                         {formatDateTime(assignment.due_date)}
                         {!pastDue && countdown && (
-                          <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'}`}>
+                          <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'}`}>
                             ({formatCountdown(countdown)})
                           </span>
                         )}
@@ -1022,7 +1022,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('expiredStatus')}
                           </Badge>
                         ) : (
-                          <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px]">
+                          <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground text-[10px]">
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('notSubmittedStatus')}
                           </Badge>
                         )
@@ -1070,7 +1070,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 <button
                   onClick={() => handleDelete(deleteConfirmId)}
                   disabled={deletingId === deleteConfirmId}
-                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                 >
                   {deletingId === deleteConfirmId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   {tc('delete')}
@@ -1265,12 +1265,12 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 </span>
               )}
               {selectedAssignment!.due_date && (
-                <span className={`flex items-center gap-1 ${pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-amber-300' : ''}`}>
+                <span className={`flex items-center gap-1 ${pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : ''}`}>
                   <Calendar className="h-3.5 w-3.5" />
                   {t('deadlineLabel')} {formatDateTime(selectedAssignment!.due_date)}
                   {pastDue && <span className="font-medium">({t('expiredParens')})</span>}
                   {!pastDue && countdown && (
-                    <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'}`}>
+                    <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'}`}>
                       ({formatCountdown(countdown)} {t('remaining')})
                     </span>
                   )}
@@ -1425,7 +1425,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     <p className="text-sm text-muted-foreground">{t('dragFileOr')}</p>
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="mt-2 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-300"
+                      className="mt-2 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground"
                     >
                       {t('chooseFile')}
                     </button>

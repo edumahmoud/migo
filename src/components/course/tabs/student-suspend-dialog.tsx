@@ -220,16 +220,16 @@ export default function StudentSuspendDialog({
                 <AlertCircle className="h-3.5 w-3.5" />
                 {t('suspendDialog.currentlySuspended')}
               </div>
-              <p className="text-amber-800 dark:text-amber-300">
+              <p className="text-amber-800 dark:text-foreground">
                 {t('suspendDialog.suspendedAt')}: {formatDate(current.suspended_at)}
               </p>
               {current.expires_at && (
-                <p className="text-amber-800 dark:text-amber-300">
+                <p className="text-amber-800 dark:text-foreground">
                   {t('suspendDialog.expiresAt')}: {formatDate(current.expires_at)}
                 </p>
               )}
               {current.reason && (
-                <p className="text-amber-800 dark:text-amber-300 mt-1">
+                <p className="text-amber-800 dark:text-foreground mt-1">
                   {t('suspendDialog.reasonLabel')}: {current.reason}
                 </p>
               )}

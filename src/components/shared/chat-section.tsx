@@ -1674,7 +1674,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openProfile(msg.sender_id); }}
-              className="text-[10px] text-muted-foreground mb-0.5 font-medium px-1 hover:text-sky-700 dark:text-foreground transition-colors dark:hover:text-sky-300"
+              className="text-[10px] text-muted-foreground mb-0.5 font-medium px-1 hover:text-sky-700 dark:text-foreground transition-colors dark:hover:text-foreground"
             >
               {senderName}
             </button>
@@ -1962,7 +1962,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 )}
                 <button
                   onClick={() => { setSetupInfo(null); fetchConversations(); }}
-                  className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200 font-medium transition-colors"
+                  className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground font-medium transition-colors"
                 >
                   {t('chat.retrySetup')}
                 </button>
@@ -2206,7 +2206,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                                 )}
                                 <button
                                   onClick={() => handleUnarchiveConversation(conv.id)}
-                                  className="flex h-5 w-5 items-center justify-center rounded text-sky-700 dark:text-foreground/60 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
+                                  className="flex h-5 w-5 items-center justify-center rounded text-sky-700 dark:text-foreground/60 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
                                   title={t('chat.unarchive')}
                                 >
                                   <ArchiveRestore className="h-3 w-3" />
@@ -2592,7 +2592,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 confirmDialog.onConfirm();
                 setConfirmDialog((prev) => ({ ...prev, open: false }));
               }}
-              className="rounded-lg bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="rounded-lg bg-red-600 text-white hover:bg-red-700 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {t('common.delete')}
             </AlertDialogAction>

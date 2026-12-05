@@ -383,7 +383,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     </div>
                     <p className={`text-xs font-medium ${
                       passwordStrength.score <= 1 ? 'text-red-500 dark:text-rose-300' :
-                      passwordStrength.score <= 2 ? 'text-yellow-600 dark:text-amber-300' :
+                      passwordStrength.score <= 2 ? 'text-yellow-600 dark:text-foreground' :
                       passwordStrength.score <= 3 ? 'text-blue-600 dark:text-foreground' :
                       'text-teal-600 dark:text-foreground'
                     }`}>
@@ -531,7 +531,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   <button
                     type="button"
                     onClick={handleSwitchToLogin}
-                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 transition-colors hover:underline"
+                    className="font-semibold text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground transition-colors hover:underline"
                   >
                     {t('auth.loginYourAccount')}
                   </button>

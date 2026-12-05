@@ -176,13 +176,13 @@ interface GatewayOption {
 
 // ─── Status color map ───
 const STATUS_COLOR: Record<LedgerRow['status'], string> = {
-  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
   settled: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
   failed: 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-300',
-  partial: 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-amber-300',
+  partial: 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-foreground',
 };
 
 const STATUS_OPTIONS: Exclude<LedgerRow['status'], 'partial'>[] = [
@@ -602,7 +602,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
       <div className="space-y-6" dir={direction}>
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <DollarSign className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+            <DollarSign className="h-6 w-6 text-emerald-600 dark:text-foreground" />
             {t('adminFinancial.title')}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t('adminFinancial.subtitle')}</p>
@@ -644,7 +644,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
       {/* ─── Header ─── */}
       <div>
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-          <DollarSign className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+          <DollarSign className="h-6 w-6 text-emerald-600 dark:text-foreground" />
           {t('adminFinancial.title')}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">{t('adminFinancial.subtitle')}</p>
@@ -1139,7 +1139,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                         <TableCell className="text-end text-muted-foreground whitespace-nowrap">
                           {formatAmount(row.platform_share, row.currency)}
                         </TableCell>
-                        <TableCell className="text-end text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                        <TableCell className="text-end text-emerald-700 dark:text-foreground whitespace-nowrap">
                           {formatAmount(row.teacher_share, row.currency)}
                         </TableCell>
                         <TableCell className="text-end text-muted-foreground whitespace-nowrap">

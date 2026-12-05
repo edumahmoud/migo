@@ -957,7 +957,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
   const getScoreColor = (score: number, maxScore: number) => {
     const pct = (score / maxScore) * 100;
     if (pct >= 80) return 'text-sky-700 dark:text-foreground';
-    if (pct >= 60) return 'text-amber-600 dark:text-amber-300';
+    if (pct >= 60) return 'text-amber-600 dark:text-foreground';
     return 'text-rose-600 dark:text-rose-300';
   };
 
@@ -1009,7 +1009,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
           onClick={() => setActiveTab('expired')}
           className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
             activeTab === 'expired'
-              ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
+              ? 'bg-rose-600 text-white shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
           }`}
         >
@@ -1105,7 +1105,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     <div className="absolute top-3 start-3 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEditModal(assignment); }}
-                        className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-700 dark:hover:text-sky-300"
+                        className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-700 dark:hover:text-foreground"
                         title={tc('edit')}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -1130,7 +1130,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                       pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-amber-500/15' : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm'
                     }`}>
                       <ClipboardList className={`h-5 w-5 ${
-                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'
+                        pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'
                       }`} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1157,7 +1157,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                         <Calendar className="h-3 w-3" />
                         {formatDateTime(assignment.due_date)}
                         {!pastDue && countdown && (
-                          <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'}`}>
+                          <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'}`}>
                             ({formatCountdown(countdown)})
                           </span>
                         )}
@@ -1207,7 +1207,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 <button
                   onClick={() => handleDelete(deleteConfirmId)}
                   disabled={deletingId === deleteConfirmId}
-                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                  className="flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                 >
                   {deletingId === deleteConfirmId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   {tc('delete')}
@@ -1506,7 +1506,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     {formatDateTime(selectedAssignment!.due_date)}
                     {pastDue && <span className="font-medium">({t('expiredParens')})</span>}
                     {!pastDue && countdown && (
-                      <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-amber-300' : 'text-sky-700 dark:text-foreground'}`}>
+                      <span className={`font-medium ${countdown.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'}`}>
                         ({formatCountdown(countdown)} {t('remaining')})
                       </span>
                     )}
@@ -1688,7 +1688,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     <p className="text-sm text-muted-foreground">{t('dragFileOr')}</p>
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="mt-2 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200"
+                      className="mt-2 text-sm font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground"
                     >
                       {t('chooseFile')}
                     </button>

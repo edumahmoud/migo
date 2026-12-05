@@ -98,7 +98,7 @@ const TYPE_BADGE_MAP: Record<PlatformAnnouncementType, { labelAr: string; labelE
   celebration: {
     labelAr: 'احتفال',
     labelEn: 'Celebration',
-    classes: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30',
+    classes: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30',
   },
   announcement: {
     labelAr: 'إعلان',
@@ -108,7 +108,7 @@ const TYPE_BADGE_MAP: Record<PlatformAnnouncementType, { labelAr: string; labelE
   alert: {
     labelAr: 'تنبيه',
     labelEn: 'Alert',
-    classes: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+    classes: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30',
   },
   maintenance: {
     labelAr: 'صيانة',
@@ -584,7 +584,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
           variants={itemVariants}
           className="rounded-xl border bg-emerald-50 dark:bg-emerald-500/15 shadow-sm p-4 text-center"
         >
-          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{activeCount}</p>
+          <p className="text-2xl font-bold text-emerald-700 dark:text-foreground">{activeCount}</p>
           <p className="text-xs text-muted-foreground mt-1">
             {locale === 'en' ? 'Active' : 'نشط'}
           </p>
@@ -722,7 +722,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         }
                       >
                         {announcement.is_active ? (
-                          <ToggleRight className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+                          <ToggleRight className="h-5 w-5 text-emerald-600 dark:text-foreground" />
                         ) : (
                           <ToggleLeft className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                         )}
@@ -1136,7 +1136,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
-                      className="flex items-center justify-center gap-2 w-full h-24 rounded-lg border-2 border-dashed border-border hover:border-sky-300 dark:hover:border-sky-700 bg-muted/20 hover:bg-muted/40 transition-colors text-muted-foreground hover:text-sky-700 dark:hover:text-sky-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center justify-center gap-2 w-full h-24 rounded-lg border-2 border-dashed border-border hover:border-sky-300 dark:hover:border-sky-700 bg-muted/20 hover:bg-muted/40 transition-colors text-muted-foreground hover:text-sky-700 dark:hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {uploading ? (
                         <>
@@ -1215,7 +1215,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                   setPendingDeleteId(null);
                 }
               }}
-              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               <Trash2 className="h-4 w-4 me-1.5" />
               {t('platformAnnouncements.confirmDelete') || (locale === 'en' ? 'Yes, Delete' : 'نعم، حذف')}

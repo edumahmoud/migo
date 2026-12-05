@@ -1929,7 +1929,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       className="gap-2.5 cursor-pointer py-2.5"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
-                        <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                        <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                       </span>
                       <div className="flex flex-col">
                         <span className="font-medium">{t('summary.assignAsLesson')}</span>
@@ -1943,7 +1943,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-                      <History className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                      <History className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </span>
                     <div className="flex flex-col">
                       <span className="font-medium">{t('summary.versions')}</span>
@@ -2038,7 +2038,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                   disabled={regeneratingQuiz}
                   variant="ghost"
                   size="sm"
-                  className="gap-1.5 text-teal-600 hover:text-teal-700 hover:bg-teal-50 dark:text-foreground dark:hover:text-teal-300 dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+                  className="gap-1.5 text-teal-600 hover:text-teal-700 hover:bg-teal-50 dark:text-foreground dark:hover:text-foreground dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
                   title={t('quiz.editQuiz')}
                 >
                   {regeneratingQuiz ? (
@@ -2382,7 +2382,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           v.version_label === 'original'
-                            ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
                             : 'bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'
                         }`}>
                           {v.version_label === 'original' ? <Sparkles className="h-3 w-3" /> : <History className="h-3 w-3" />}
@@ -2439,7 +2439,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-emerald-800 dark:text-foreground">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
-                <GraduationCap className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-300" />
+                <GraduationCap className="h-4.5 w-4.5 text-emerald-600 dark:text-foreground" />
               </span>
               <span>{t('summary.assignAsLesson')}</span>
             </DialogTitle>
@@ -2531,7 +2531,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleDeleteQuiz(); }}
               disabled={deletingQuiz}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {deletingQuiz ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}
@@ -2554,7 +2554,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleDeleteSummary(); }}
               disabled={deleting}
-              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
             >
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('common.delete')}

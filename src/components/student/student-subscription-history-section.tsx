@@ -286,7 +286,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                       {/* Total paid */}
                       <div>
                         <span className="text-muted-foreground">{t('subscriptionHistory.totalPaidLabel')}</span>
-                        <p className="font-bold font-mono text-emerald-700 dark:text-emerald-300">
+                        <p className="font-bold font-mono text-emerald-700 dark:text-foreground">
                           {totalPaid.toFixed(2)} {o.currency}
                         </p>
                       </div>

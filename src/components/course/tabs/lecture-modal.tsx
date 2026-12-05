@@ -1025,9 +1025,9 @@ export default function LectureModal({
                       <p className="text-[10px] text-rose-600 dark:text-rose-300 font-medium">{t('lecture.absent')}</p>
                     </div>
                     <div className="rounded-xl border bg-amber-50/50 dark:bg-amber-500/15 p-3 text-center">
-                      <Users className="h-5 w-5 text-amber-600 dark:text-amber-300 mx-auto mb-1" />
-                      <p className="text-xl font-bold text-amber-700 dark:text-amber-300">{totalStudents}</p>
-                      <p className="text-[10px] text-amber-600 dark:text-amber-300 font-medium">{t('lecture.total')}</p>
+                      <Users className="h-5 w-5 text-amber-600 dark:text-foreground mx-auto mb-1" />
+                      <p className="text-xl font-bold text-amber-700 dark:text-foreground">{totalStudents}</p>
+                      <p className="text-[10px] text-amber-600 dark:text-foreground font-medium">{t('lecture.total')}</p>
                     </div>
                     <div className="rounded-xl border bg-teal-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3 text-center">
                       <Percent className="h-5 w-5 text-teal-600 dark:text-foreground mx-auto mb-1" />
@@ -1080,7 +1080,7 @@ export default function LectureModal({
                               <div className="flex items-center gap-2 mb-2">
                                 <FileText className={`h-4 w-4 shrink-0 ${
                                   pf.status === 'done' ? 'text-sky-700 dark:text-foreground' :
-                                  pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'text-amber-600 dark:text-amber-300' : 'text-rose-600 dark:text-rose-300') :
+                                  pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'text-amber-600 dark:text-foreground' : 'text-rose-600 dark:text-rose-300') :
                                   'text-muted-foreground'
                                 }`} />
                                 <span className="text-xs text-muted-foreground truncate flex-1">{pf.fileName}</span>
@@ -1101,8 +1101,8 @@ export default function LectureModal({
                               {/* Error message for failed files */}
                               {pf.status === 'error' && pf.error && (
                                 <div className="flex items-start gap-1.5 mb-2 px-1">
-                                  <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" />
-                                  <span className="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">{pf.error}</span>
+                                  <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5 text-amber-600 dark:text-foreground" />
+                                  <span className="text-[11px] text-amber-700 dark:text-foreground leading-relaxed">{pf.error}</span>
                                 </div>
                               )}
                               {/* Rename field — visible for pending AND error files */}
@@ -1283,7 +1283,7 @@ export default function LectureModal({
                                       {pf.status === 'done' ? t('lecture.uploaded') : t('lecture.uploading')}
                                     </span>
                                     <span className={`text-[10px] font-medium ${
-                                      pf.status === 'done' ? 'text-sky-700 dark:text-foreground' : 'text-amber-600 dark:text-amber-300'
+                                      pf.status === 'done' ? 'text-sky-700 dark:text-foreground' : 'text-amber-600 dark:text-foreground'
                                     }`}>
                                       {pf.progress}%
                                     </span>
@@ -1375,7 +1375,7 @@ export default function LectureModal({
                               <FileText className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
                               <button
                                 onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-foreground hover:text-sky-900 transition-colors min-w-0 dark:hover:text-sky-300"
+                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-foreground hover:text-sky-900 transition-colors min-w-0 dark:hover:text-foreground"
                               >
                                 <Eye className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{stripFileExtension(fileRef.name)}</span>
@@ -1399,7 +1399,7 @@ export default function LectureModal({
                 <div className="rounded-xl border overflow-hidden">
                   <div className="flex items-center justify-between bg-muted/50 px-4 py-3 border-b">
                     <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                      <StickyNote className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                      <StickyNote className="h-4 w-4 text-amber-600 dark:text-foreground" />
                       {t('lecture.notes')}
                     </h4>
                   </div>
@@ -1423,7 +1423,7 @@ export default function LectureModal({
                             onClick={() => setNoteVisibility('private')}
                             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                               noteVisibility === 'private'
-                                ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
                                 : 'border-border text-muted-foreground hover:bg-muted/50'
                             }`}
                           >
@@ -1470,7 +1470,7 @@ export default function LectureModal({
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-xs font-medium text-foreground">{note.author_name}</span>
                               {note.visibility === 'private' && (
-                                <Badge variant="outline" className="text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-[9px] py-0">
+                                <Badge variant="outline" className="text-amber-700 dark:text-foreground border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-[9px] py-0">
                                   <Lock className="h-2.5 w-2.5 ms-0.5" />{t('lecture.privateLabel')}
                                 </Badge>
                               )}
@@ -1501,7 +1501,7 @@ export default function LectureModal({
                               setManualDialogOpen(true);
                               fetchAbsentStudents();
                             }}
-                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
+                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-foreground hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             {t('lecture.manualRegister')}
@@ -1586,7 +1586,7 @@ export default function LectureModal({
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-                    <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />
+                    <UserPlus className="h-5 w-5 text-amber-600 dark:text-foreground" />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-foreground">{t('lecture.manualRegisterTitle')}</h3>

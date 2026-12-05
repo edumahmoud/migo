@@ -346,7 +346,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
 
                   {/* Phase 2A: data insufficiency warning when no reasons but data insufficient */}
                   {metrics.riskDataSufficiency === 'insufficient' && metrics.riskReasons.length === 0 && (
-                    <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-1">
+                    <p className="text-xs text-amber-700 dark:text-foreground flex items-center gap-1.5 mb-1">
                       <span>⚠</span>
                       <span>{t('teacher.trackingRiskDataInsufficient')}</span>
                       <span className="text-muted-foreground" title={t('teacher.trackingRiskDataInsufficientTooltip')}>ⓘ</span>
@@ -394,7 +394,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.assignmentCompliance}%</p>
-                    <p className="text-xs font-bold text-amber-700 dark:text-amber-300">{Math.round(metrics.assignmentCompliance * DEFAULT_WEIGHTS.assignmentCompliance / 100)}</p>
+                    <p className="text-xs font-bold text-amber-700 dark:text-foreground">{Math.round(metrics.assignmentCompliance * DEFAULT_WEIGHTS.assignmentCompliance / 100)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.assignmentQuality}%</p>

@@ -82,11 +82,11 @@ export default function LegalDocument({ doc, slug }: { doc: LegalDoc; slug: Poli
 
         <nav className="print:hidden mt-6 text-center text-xs text-gray-400 space-x-3 space-x-reverse dark:text-muted-foreground">
           {NAV.filter((n) => n.key !== slug).map((n) => (
-            <Link key={n.key} href={n.href} className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
+            <Link key={n.key} href={n.href} className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-foreground">
               {POLICY_LABELS[n.key]}
             </Link>
           ))}
-          <Link href="/" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
+          <Link href="/" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-foreground">
             العودة إلى المنصة
           </Link>
         </nav>

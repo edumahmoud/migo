@@ -415,12 +415,12 @@ export function AdminMfaSettings() {
       <div className="space-y-3 p-4 text-sm">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : factorId ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-300">{txt('مفعّلة عبر Google Authenticator: يُطلب رمز عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-foreground">{txt('مفعّلة عبر Google Authenticator: يُطلب رمز عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={disable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : tg.enabled ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-300">{txt('مفعّلة عبر رمز تليجرام: يصلك رمز على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-foreground">{txt('مفعّلة عبر رمز تليجرام: يصلك رمز على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={tgDisable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : enroll ? (

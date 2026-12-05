@@ -463,9 +463,9 @@ export default function ScormLibrarySection({ profile }: ScormLibrarySectionProp
                             variant="outline"
                             className={
                               pkg.status === 'active'
-                                ? 'text-[10px] border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                ? 'text-[10px] border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
                                 : pkg.status === 'draft'
-                                ? 'text-[10px] border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+                                ? 'text-[10px] border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
                                 : 'text-[10px] border-gray-300 bg-gray-50 text-gray-600 dark:bg-gray-900/20 dark:text-gray-300'
                             }
                           >

@@ -1636,7 +1636,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
           {role === 'teacher' && categoriesView && (
             <button
               onClick={openNewCategory}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-300 transition-all hover:bg-emerald-50 dark:hover:bg-emerald-900/20 active:scale-[0.97]"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-emerald-700 dark:text-foreground transition-all hover:bg-emerald-50 dark:hover:bg-emerald-900/20 active:scale-[0.97]"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">{t('subjects.newCategory')}</span>
@@ -1853,7 +1853,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-500/30 bg-gradient-to-b from-emerald-50/50 to-transparent py-20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 mb-5">
-                <FolderTree className="h-10 w-10 text-emerald-700 dark:text-emerald-300" />
+                <FolderTree className="h-10 w-10 text-emerald-700 dark:text-foreground" />
               </div>
               <p className="text-lg font-bold text-foreground mb-1.5">{t('subjects.noCategories')}</p>
               <p className="text-sm text-muted-foreground mb-6">{t('subjects.noCategoriesDesc')}</p>
@@ -2291,7 +2291,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           {/* Paused badge + description for students */}
                           {isPaused && (
                             <div className="mb-2">
-                              <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-2.5 py-1 text-xs text-amber-700 dark:text-amber-300 font-semibold">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-2.5 py-1 text-xs text-amber-700 dark:text-foreground font-semibold">
                                 <Pause className="h-3 w-3 shrink-0" />
                                 {t('course.paused')}
                               </div>
@@ -2333,12 +2333,12 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             return (
                               <div className="mt-2 inline-flex items-center gap-1">
                                 {isFree ? (
-                                  <span className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                                  <span className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                     <CheckCircle2 className="h-3 w-3 shrink-0" />
                                     {t('subjectsSection.freeBadge')}
                                   </span>
                                 ) : (
-                                  <span className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                                  <span className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                     <Wallet className="h-3 w-3 shrink-0" />
                                     {t('subjectsSection.paidBadge')}
                                   </span>
@@ -2382,7 +2382,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             const badgeColor = isExpired
                               ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
                               : isExpiringSoon
-                                ? 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300'
+                                ? 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-foreground'
                                 : 'bg-teal-50 border-teal-200 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border dark:text-foreground';
 
                             const formatDateShort = (d: Date) => {
@@ -2469,7 +2469,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-500/30 bg-gradient-to-b from-emerald-50/50 to-transparent py-16 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-500/15 mb-4">
-                  <FolderTree className="h-8 w-8 text-emerald-700 dark:text-emerald-300" />
+                  <FolderTree className="h-8 w-8 text-emerald-700 dark:text-foreground" />
                 </div>
                 <p className="text-lg font-bold text-foreground mb-1">{t('subjects.emptyCategory')}</p>
                 <p className="text-sm text-muted-foreground mb-5">{t('subjects.emptyCategoryDesc')}</p>
@@ -2850,7 +2850,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         setNewSubjectPlans(prev => [...prev, { period_type: nextType, period_label: '', duration_days: defaultDuration, price: '0' }]);
                       }}
                       disabled={creatingSubject || newSubjectPlans.length >= 4}
-                      className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-sky-300 font-medium transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground font-medium transition-colors disabled:opacity-50"
                     >
                       <Plus className="h-3 w-3" />
                       {t('subjectsSection.addPlan')}
@@ -2969,7 +2969,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       <button
                         type="button"
                         onClick={openNewCategory}
-                        className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-sky-300 font-medium transition-colors"
+                        className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground font-medium transition-colors"
                         disabled={creatingSubject}
                       >
                         <Plus className="h-3 w-3" />
@@ -3219,7 +3219,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => openEditCategory(cat)}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-sky-700 hover:bg-sky-50 dark:hover:text-sky-400 dark:hover:bg-sky-900/20 transition-colors"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-sky-700 hover:bg-sky-50 dark:hover:text-foreground dark:hover:bg-sky-900/20 transition-colors"
                               title={t('subjects.editCategory')}
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -3273,14 +3273,14 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 <p className="text-sm text-muted-foreground mb-1">
                   {t('subjects.categoryDeleteConfirm')}
                 </p>
-                <p className="text-xs text-amber-600 dark:text-amber-300 mb-6">
+                <p className="text-xs text-amber-600 dark:text-foreground mb-6">
                   {t('subjects.categoryDeleteWarning')}
                 </p>
                 <div className="flex items-center gap-3 w-full">
                   <button
                     onClick={handleDeleteCategory}
                     disabled={deletingCategory}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {deletingCategory ? (
                       <>
@@ -4058,7 +4058,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   <button
                     onClick={handleConfirmLeave}
                     disabled={leavingSubjectId !== null}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {leavingSubjectId ? (
                       <>

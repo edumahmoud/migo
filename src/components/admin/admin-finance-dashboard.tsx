@@ -562,7 +562,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                 ))}
               </div>
             </div>
-            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-red-50 text-red-800 dark:bg-rose-500/15 dark:text-rose-300'}`}>
+            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-foreground' : 'bg-red-50 text-red-800 dark:bg-rose-500/15 dark:text-rose-300'}`}>
               {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
               <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
             </div>

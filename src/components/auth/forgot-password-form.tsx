@@ -380,7 +380,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                   <button
                     type="button"
                     onClick={onBackToLogin}
-                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-200 font-medium transition-colors inline-flex items-center gap-1"
+                    className="text-sm text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground font-medium transition-colors inline-flex items-center gap-1"
                   >
                     <ArrowRight className="h-4 w-4" />
                     {t('common.returnToLogin')}

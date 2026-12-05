@@ -85,14 +85,14 @@ const eventTypeConfig: Record<CalendarEventType, EventTypeConfig> = {
   assignment: {
     dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-amber-100 dark:bg-amber-500/15',
-    textClass: 'text-amber-700 dark:text-amber-300',
+    textClass: 'text-amber-700 dark:text-foreground',
     borderClass: 'border-amber-200 dark:border-amber-500/30',
     pillClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   todo: {
     dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     bgClass: 'bg-emerald-100 dark:bg-emerald-500/15',
-    textClass: 'text-emerald-700 dark:text-emerald-300',
+    textClass: 'text-emerald-700 dark:text-foreground',
     borderClass: 'border-emerald-200 dark:border-emerald-500/30',
     pillClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
@@ -117,13 +117,13 @@ const eventTypeConfig: Record<CalendarEventType, EventTypeConfig> = {
 // -------------------------------------------------------
 const priorityConfig: Record<TodoPriority, { icon: typeof AlertCircle; className: string; label: string }> = {
   task: { icon: AlertCircle, className: 'text-red-600 dark:text-rose-300 bg-red-100 dark:bg-rose-500/15', label: '🔴' },
-  medium: { icon: MinusCircle, className: 'text-amber-600 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15', label: '🟡' },
+  medium: { icon: MinusCircle, className: 'text-amber-600 dark:text-foreground bg-amber-100 dark:bg-amber-500/15', label: '🟡' },
   low: { icon: ArrowDownCircle, className: 'text-sky-600 dark:text-foreground bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', label: '🔵' },
 };
 
 const categoryConfig: Record<TodoCategory, { icon: typeof BookMarked; className: string }> = {
   study: { icon: BookMarked, className: 'text-purple-600 dark:text-foreground' },
-  assignment: { icon: FileText, className: 'text-amber-600 dark:text-amber-300' },
+  assignment: { icon: FileText, className: 'text-amber-600 dark:text-foreground' },
   task: { icon: ClipboardList, className: 'text-teal-600 dark:text-foreground' },
   personal: { icon: User, className: 'text-gray-600 dark:text-gray-500' },
 };
@@ -768,7 +768,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   variants={cellVariants}
                   onClick={() => setSelectedDate(cell.date)}
                   className={`relative flex flex-col items-center justify-start py-1.5 sm:py-2 px-0.5 transition-all rounded-lg sm:rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 min-h-[44px] sm:min-h-[72px] md:min-h-[90px] lg:min-h-[100px] ${
-                    !cell.isCurrentMonth ? 'text-muted-foreground/30' : isPast && !isToday ? (allCompleted ? 'text-emerald-600/60 dark:text-emerald-300/60' : 'text-foreground') : 'text-foreground'
+                    !cell.isCurrentMonth ? 'text-muted-foreground/30' : isPast && !isToday ? (allCompleted ? 'text-emerald-600/60 dark:text-foreground/60' : 'text-foreground') : 'text-foreground'
                   } ${isToday ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-2 ring-sky-500 dark:ring-sky-400 dark:ring-white/10' : ''} ${
                     isSelected && !isToday ? 'bg-muted/60 ring-1 ring-sky-400/50 dark:ring-white/10' : ''
                   } ${!isToday && !isSelected ? 'hover:bg-muted/30' : ''} ${
@@ -778,7 +778,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   aria-current={isToday ? 'date' : undefined}
                 >
                   {/* Day number */}
-                  <span className={`text-[11px] sm:text-sm md:text-base leading-none mb-0.5 ${isToday ? 'font-bold text-sky-700 dark:text-foreground' : ''} ${isSelected && !isToday ? 'font-semibold' : ''} ${allCompleted && isPast && !isToday ? 'text-emerald-500 dark:text-emerald-300' : ''}`}>
+                  <span className={`text-[11px] sm:text-sm md:text-base leading-none mb-0.5 ${isToday ? 'font-bold text-sky-700 dark:text-foreground' : ''} ${isSelected && !isToday ? 'font-semibold' : ''} ${allCompleted && isPast && !isToday ? 'text-emerald-500 dark:text-foreground' : ''}`}>
                     {cell.day}
                   </span>
 
@@ -820,7 +820,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                             } ${isDone ? 'opacity-60' : ''}`}>
                               <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : cfg.dotClass}`} />
                               <span className={`text-[9px] md:text-[10px] truncate leading-tight ${
-                                isOverdue ? 'text-rose-700 dark:text-rose-300' : isDone ? 'text-emerald-700 dark:text-emerald-300 line-through' : cfg.textClass
+                                isOverdue ? 'text-rose-700 dark:text-rose-300' : isDone ? 'text-emerald-700 dark:text-foreground line-through' : cfg.textClass
                               }`}>
                                 {ev.title}
                               </span>
@@ -914,7 +914,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                         )
                       )}
                       <span className={`text-xs font-medium truncate flex-1 ${
-                        isOverdue ? 'text-rose-700 dark:text-rose-300' : event.completed ? 'text-emerald-700 dark:text-emerald-300 line-through' : config.textClass
+                        isOverdue ? 'text-rose-700 dark:text-rose-300' : event.completed ? 'text-emerald-700 dark:text-foreground line-through' : config.textClass
                       } ${event.completed && isTodo ? 'line-through' : ''}`}>
                         {priorityLabel && <span className="me-0.5">{priorityLabel}</span>}
                         {event.title}
@@ -922,7 +922,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                       {event.time && <span className="text-[10px] text-muted-foreground shrink-0">{formatEventTime(event.time, locale)}</span>}
                       {/* Status badge */}
                       {isOverdue && (
-                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{t('calendar.missed')}</span>
+                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300">{t('calendar.missed')}</span>
                       )}
                       {!isOverdue && !event.completed && event.type === 'quiz' && (() => {
                         const quizMeta = event.meta as { duration?: number; scheduled_date?: string; scheduled_time?: string } | null;
@@ -1016,7 +1016,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                       onClick={() => handleToggleTodo(todoId, !!event.completed)}
                       disabled={isToggling}
                       className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg ${
-                        isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : config.bgClass + ' ' + config.textClass
+                        isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
                       } hover:opacity-80 transition-opacity cursor-pointer ${isToggling ? 'animate-pulse' : ''}`}
                       aria-label={event.completed ? t('todos.markIncomplete') || 'Mark incomplete' : t('todos.markComplete') || 'Mark complete'}
                     >
@@ -1030,7 +1030,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                     </button>
                   ) : (
                     <div className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg ${
-                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : config.bgClass + ' ' + config.textClass
+                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
                     }`}>
                       {event.completed ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-500" />
@@ -1044,11 +1044,11 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <p className={`text-sm font-medium ${
-                        isOverdue ? 'text-rose-700 dark:text-rose-300' : event.completed ? 'text-emerald-700 dark:text-emerald-300 line-through' : config.textClass
+                        isOverdue ? 'text-rose-700 dark:text-rose-300' : event.completed ? 'text-emerald-700 dark:text-foreground line-through' : config.textClass
                       } ${event.completed ? 'line-through' : ''}`}>{event.title}</p>
                       {/* Status badge */}
                       {isOverdue && (
-                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200">{t('calendar.missed')}</span>
+                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300">{t('calendar.missed')}</span>
                       )}
                       {event.completed && (
                         <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.completed')}</span>

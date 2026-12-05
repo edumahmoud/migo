@@ -878,7 +878,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openProfile(msg.sender_id); }}
-              className="text-[11px] text-muted-foreground mb-1 me-1 font-medium hover:text-sky-700 transition-colors dark:hover:text-sky-300"
+              className="text-[11px] text-muted-foreground mb-1 me-1 font-medium hover:text-sky-700 transition-colors dark:hover:text-foreground"
             >
               {senderName}
             </button>
@@ -1029,10 +1029,10 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
           {setupInfo ? (
             <div className="mt-5 max-w-sm w-full space-y-3">
               <div className="rounded-xl border bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 p-4 text-end">
-                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-2">{t('chat.chatTablesNotExist')}</p>
-                <p className="text-xs text-amber-700 dark:text-amber-300 mb-3">{t('chat.chatTablesHint')}</p>
+                <p className="text-sm font-semibold text-amber-800 dark:text-foreground mb-2">{t('chat.chatTablesNotExist')}</p>
+                <p className="text-xs text-amber-700 dark:text-foreground mb-3">{t('chat.chatTablesHint')}</p>
                 {setupInfo.steps && (
-                  <ol className="text-xs text-amber-700 dark:text-amber-300 space-y-1.5 mb-3">
+                  <ol className="text-xs text-amber-700 dark:text-foreground space-y-1.5 mb-3">
                     {setupInfo.steps.map((step, i) => (
                       <li key={i}>{step}</li>
                     ))}
@@ -1051,7 +1051,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               </div>
               <button
                 onClick={() => initConversation()}
-                className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 font-medium transition-colors dark:hover:text-sky-300"
+                className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 font-medium transition-colors dark:hover:text-foreground"
               >
                 {t('chat.retrySetup')}
               </button>

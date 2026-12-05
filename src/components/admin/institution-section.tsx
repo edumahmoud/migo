@@ -480,10 +480,10 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
           {/* Migration banner for tagline column */}
           {taglineMigrationStatus === 'pending' && (
             <div className="mt-3 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-3 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-foreground shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{t('admin.databaseHealth')}</p>
-                <p className="text-[10px] text-amber-700 dark:text-amber-300 mt-0.5">
+                <p className="text-xs font-medium text-amber-800 dark:text-foreground">{t('admin.databaseHealth')}</p>
+                <p className="text-[10px] text-amber-700 dark:text-foreground mt-0.5">
                   {t('admin.databaseHealth')}
                 </p>
                 <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-foreground select-all dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">

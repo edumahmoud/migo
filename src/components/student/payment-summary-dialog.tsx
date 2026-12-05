@@ -814,14 +814,14 @@ export function PaymentSummaryDialog({
           {state === 'fawry_pending' && fawryReferenceCode && (
             <div className="space-y-3 border-2 border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 rounded-lg p-4">
               <div className="text-center">
-                <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">
+                <h4 className="text-sm font-semibold text-amber-800 dark:text-foreground mb-1">
                   {t('paymentSummary.fawryCodeTitle')}
                 </h4>
                 <p className="text-xs text-amber-700 dark:text-foreground mb-3">
                   {t('paymentSummary.fawryCodeDesc')}
                 </p>
                 <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-amber-500/30">
-                  <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-amber-100 select-all" dir="ltr">
+                  <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-foreground select-all" dir="ltr">
                     {fawryReferenceCode}
                   </code>
                 </div>
@@ -839,7 +839,7 @@ export function PaymentSummaryDialog({
               </div>
 
               <div className="text-xs space-y-1 border-t border-amber-200 dark:border-amber-500/30 pt-2">
-                <div className="flex justify-between text-amber-800 dark:text-amber-300">
+                <div className="flex justify-between text-amber-800 dark:text-foreground">
                   <span>{t('paymentSummary.amountDue')}:</span>
                   <span className="font-mono font-bold">{totalAmount.toFixed(2)} {currency}</span>
                 </div>
@@ -847,7 +847,7 @@ export function PaymentSummaryDialog({
                   <span>{t('paymentSummary.status')}:</span>
                   <span>{t('paymentSummary.waitingPaymentAutoActivate')}</span>
                 </div>
-                <div className="flex justify-between text-amber-600 dark:text-amber-300">
+                <div className="flex justify-between text-amber-600 dark:text-foreground">
                   <span>{t('paymentSummary.verifyAttempts')}:</span>
                   <span>{fawryPollCount}</span>
                 </div>

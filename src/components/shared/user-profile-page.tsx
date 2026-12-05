@@ -561,7 +561,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                       toast.success(t('codeCopied'));
                     }
                   }}
-                  className="text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-300 shrink-0"
+                  className="text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground shrink-0"
                   title={t('copyCode')}
                 >
                   <Copy className="h-3 w-3" />
@@ -583,7 +583,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                       toast.success(t('codeCopied'));
                     }
                   }}
-                  className="text-teal-600 hover:text-teal-700 dark:text-foreground dark:hover:text-teal-300 shrink-0"
+                  className="text-teal-600 hover:text-teal-700 dark:text-foreground dark:hover:text-foreground shrink-0"
                   title={t('copyCode')}
                 >
                   <Copy className="h-3 w-3" />
@@ -740,7 +740,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="w-full gap-1.5 text-xs h-8 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                                    className="w-full gap-1.5 text-xs h-8 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-foreground dark:hover:bg-amber-900/30"
                                     disabled={processingRequestId === file.requestId}
                                     onClick={async () => {
                                       if (!file.requestId) return;

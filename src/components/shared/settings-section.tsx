@@ -120,7 +120,7 @@ const STATUS_OPTIONS: {
     value: 'busy',
     labelKey: 'settings.status.busy',
     color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    textColor: 'text-amber-700 dark:text-amber-300',
+    textColor: 'text-amber-700 dark:text-foreground',
     borderColor: 'border-amber-500',
     bgColor: 'bg-amber-50 dark:bg-amber-500/15',
     descriptionKey: 'settings.status.busyDesc',
@@ -433,7 +433,7 @@ export default function SettingsSection({
   const roleLabel = getRoleLabel(profile.role, gender || profile.gender, titleId || profile.title_id);
 
   const roleBadgeClass = profile.role === 'superadmin'
-    ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+    ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30'
     : profile.role === 'admin'
       ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
       : profile.role === 'teacher'
@@ -1212,7 +1212,7 @@ export default function SettingsSection({
                       }`} />
                       <span className={`text-[10px] ${
                         isConnected ? 'text-sky-700 dark:text-foreground' 
-                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-amber-300' 
+                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-foreground' 
                           : 'text-red-500'
                       }`}>
                         {isConnected ? t('settings.status.connectedShort') 
@@ -1310,7 +1310,7 @@ export default function SettingsSection({
                       ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                       : pushPermission === 'denied'
                         ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
-                        : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                        : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-foreground'
                   }`}>
                     {pushPermission === 'granted' ? (
                       <BellRing className="h-4 w-4" />
@@ -1375,7 +1375,7 @@ export default function SettingsSection({
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     orientationLocked
                       ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
-                      : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                      : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-foreground'
                   }`}>
                     {orientationLocked ? (
                       <Lock className="h-4 w-4" />
@@ -1674,7 +1674,7 @@ export default function SettingsSection({
                     <AlertDialogCancel disabled={isDeleting}>{t('settings.danger.confirmCancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDeleteAccount}
-                      className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                      className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                       disabled={isDeleting || !isConfirmTextValid(deleteConfirmText, t('common.delete'))}
                     >
                       {isDeleting ? (

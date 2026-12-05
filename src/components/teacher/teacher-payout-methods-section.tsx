@@ -502,7 +502,7 @@ export default function TeacherPayoutMethodsSection() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Wallet className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+            <Wallet className="h-6 w-6 text-emerald-600 dark:text-foreground" />
             {t('payoutMethods.title')}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t('payoutMethods.subtitle')}</p>
@@ -554,7 +554,7 @@ export default function TeacherPayoutMethodsSection() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="rounded-full bg-emerald-100 dark:bg-emerald-500/15 p-2 shrink-0">
-                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                       </div>
                       <div className="min-w-0">
                         <CardTitle className="text-base truncate">
@@ -663,7 +663,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleDisable(method.id)}
                         variant="ghost"
                         size="sm"
-                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-foreground dark:hover:text-amber-300"
+                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-foreground dark:hover:text-foreground"
                       >
                         <PowerOff className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.disable')}
@@ -783,7 +783,7 @@ export default function TeacherPayoutMethodsSection() {
                       </span>
                     )}
                     {field.alternativeGroup && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-300 ms-1">
+                      <span className="text-[10px] text-amber-600 dark:text-foreground ms-1">
                         ({t('payoutMethods.dialog.alternative')})
                       </span>
                     )}

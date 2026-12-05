@@ -83,8 +83,8 @@ const itemVariants = {
 // -------------------------------------------------------
 const priorityBadgeClasses: Record<TodoPriority, string> = {
   task: 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300',
-  medium: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  low: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  medium: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground',
+  low: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground',
 };
 
 // -------------------------------------------------------
@@ -93,7 +93,7 @@ const priorityBadgeClasses: Record<TodoPriority, string> = {
 const categoryBadgeClasses: Record<TodoCategory, string> = {
   study: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
   assignment: 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground',
-  task: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  task: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground',
   personal: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500',
 };
 
@@ -1125,7 +1125,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
 
     if (running) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 animate-pulse">
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground animate-pulse">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />
@@ -1181,7 +1181,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             ) : todo.completed ? (
               <CheckCircle2 className="h-5 w-5 text-sky-600 dark:text-foreground" />
             ) : (
-              <Circle className="h-5 w-5 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors" />
+              <Circle className="h-5 w-5 text-muted-foreground hover:text-sky-600 dark:hover:text-foreground transition-colors" />
             )}
           </button>
 
@@ -1208,7 +1208,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                     <button
                       onClick={() => handleDelete(todo.id)}
                       disabled={isDeleting}
-                      className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
+                      className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
                     >
                       {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('todos.deleteConfirm')}
                     </button>
@@ -1275,7 +1275,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                     overdue
                       ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                       : dueSoon
-                        ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-500'
                   }`}
                 >
@@ -1318,7 +1318,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               {todo.submissionStatus && (
                 <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
                   todo.submissionStatus === 'submitted'
-                    ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                    ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-foreground'
                     : 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
                 }`}>
                   {todo.submissionStatus === 'submitted' ? t('todos.submitted') || 'تم التسليم' : t('todos.notSubmitted') || 'غير مسلّمة'}
