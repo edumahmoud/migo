@@ -85,7 +85,7 @@ export default function SupabaseConfigError() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50 dark:bg-red-500/15"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50 dark:bg-red-500/15 dark:ring-white/10"
           >
             <Database className="h-10 w-10 text-red-500" />
           </motion.div>
@@ -163,7 +163,7 @@ export default function SupabaseConfigError() {
           >
             <button
               onClick={handleRetry}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20"
             >
               <RefreshCw className="h-4 w-4" />
               {t('retry')}

@@ -129,7 +129,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
           <div className="mt-4 grid gap-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md bg-emerald-600" />{t('quiz.navigatorAnswered')}</span>
             <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md border-2 border-slate-300 bg-white dark:bg-transparent" />{t('quiz.navigatorLeft')}</span>
-            <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md border-2 border-sky-600 ring-2 ring-inset ring-sky-600" />{t('quiz.navigatorCurrent')}</span>
+            <span className="inline-flex items-center gap-2"><span className="h-4 w-4 shrink-0 rounded-md border-2 border-sky-600 ring-2 ring-inset ring-sky-600 dark:ring-white/10" />{t('quiz.navigatorCurrent')}</span>
           </div>
         </div>
       </div>

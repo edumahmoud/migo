@@ -173,13 +173,13 @@ class AppErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 p-8 text-center max-w-md mx-auto">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15 dark:ring-white/10">
               <AlertTriangle className="h-8 w-8 text-amber-500" />
             </div>
             <h1 className="text-lg font-bold text-gray-900 mb-2 dark:text-foreground">{labels.appError}</h1>
             <p className="text-sm text-gray-500 mb-4 dark:text-muted-foreground">{labels.unexpectedErrorDesc}</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button onClick={this.handleRetry} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+              <button onClick={this.handleRetry} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20">
                 <RefreshCw className="h-4 w-4" />
                 {labels.retry}
               </button>

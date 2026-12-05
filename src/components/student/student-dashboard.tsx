@@ -4293,12 +4293,12 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           {/* Incoming Link Requests Button */}
           <button
             onClick={() => setIncomingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-500 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:from-amber-500/10 dark:to-orange-500/10 dark:from-amber-500/10 dark:to-orange-500/10"
+            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-500 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:from-amber-500/10 dark:to-orange-500/10 dark:from-amber-500/10 dark:to-orange-500/10 dark:shadow-md dark:shadow-black/20"
           >
             <UserPlus className="h-4 w-4" />
             <span>{t('student.incomingRequests')}</span>
             {incomingLinkRequests.length > 0 ? (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50">
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20">
                 {incomingLinkRequests.length}
               </span>
             ) : (
@@ -4374,7 +4374,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               <div className="shrink-0 px-6 pt-6 pb-5 bg-gradient-to-b from-amber-50/60 via-sky-50/30 to-transparent dark:from-amber-500/10 dark:via-sky-500/10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 shadow-sm shadow-amber-200/50 dark:from-amber-500/10 dark:to-orange-500/10">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 shadow-sm shadow-amber-200/50 dark:from-amber-500/10 dark:to-orange-500/10 dark:shadow-md dark:shadow-black/20">
                       <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-500" />
                     </div>
                     <div>
@@ -4404,7 +4404,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <button
                       onClick={() => setConfirmIncomingAcceptAllOpen(true)}
                       disabled={processingIncomingBulk}
-                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none"
+                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20"
                     >
                       {processingIncomingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                       {t('student.acceptAllCount', { count: incomingLinkRequests.length })}

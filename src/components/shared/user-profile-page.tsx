@@ -497,7 +497,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 name={profile.name}
                 avatarUrl={profile.avatar_url}
                 size="xl"
-                className="ring-4 ring-sky-400/30"
+                className="ring-4 ring-sky-400/30 dark:ring-white/10"
               />
             </div>
             {/* Zoom overlay */}

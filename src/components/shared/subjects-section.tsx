@@ -1613,7 +1613,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   }
                 } catch { toast.error(t('common.unexpectedError')); setAvailableCoursesOpen(false); }
               }}
-              className="flex items-center gap-2 rounded-xl bg-teal-600 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-teal-200 transition-all hover:bg-teal-700 hover:shadow-md hover:shadow-teal-200 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-xl bg-teal-600 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-teal-200 transition-all hover:bg-teal-700 hover:shadow-md hover:shadow-teal-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20"
             >
               <BookOpen className="h-4 w-4" />
               <span className="hidden sm:inline">{t('subjectsSection.subscribeNewCourses')}</span>
@@ -1626,7 +1626,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 setNewSubjectCategory(filterCategory || '');
                 setCreateSubjectOpen(true);
               }}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97]"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20"
             >
               <Plus className="h-4 w-4" />
               <span className="sm:hidden">{t('subjects.createSubject')}</span>

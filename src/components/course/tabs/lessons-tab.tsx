@@ -1560,7 +1560,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/40 dark:from-sky-900/10 to-transparent py-16 px-4"
         >
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
             <BookOpen className="h-10 w-10 text-sky-700 dark:text-sky-400" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">

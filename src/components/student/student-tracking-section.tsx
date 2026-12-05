@@ -572,7 +572,7 @@ export default function StudentTrackingSection({
           Section 1: Header
           ════════════════════════════════════════════════════════════ */}
       <motion.div variants={itemVariants} className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 shadow-lg shadow-sky-600/25 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 shadow-lg shadow-sky-600/25 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20">
           <Activity className="h-5 w-5 text-white" />
         </div>
         <div>
@@ -583,7 +583,7 @@ export default function StudentTrackingSection({
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => setShowInstructions(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-sky-900/20 ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-sky-300"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 dark:bg-sky-900/20 ring-2 ring-sky-100 dark:ring-sky-900/40 text-sky-600 hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors dark:text-sky-300 dark:ring-white/10"
         >
           <Info className="h-4 w-4" />
         </motion.button>

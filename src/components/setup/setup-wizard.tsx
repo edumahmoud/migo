@@ -594,7 +594,7 @@ $$;`;
         <Button
           onClick={handleCheckTable}
           disabled={checkingMigration}
-          className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl"
+          className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20"
         >
           {checkingMigration ? (
             <>
@@ -736,7 +736,7 @@ $$;`;
       <Button
         onClick={handleCreateAdmin}
         disabled={creatingAccount}
-        className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl"
+        className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20"
       >
         {creatingAccount ? (
           <>
@@ -763,7 +763,7 @@ $$;`;
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-        className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-teal-500 shadow-2xl shadow-sky-500/30"
+        className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-teal-500 shadow-2xl shadow-sky-500/30 dark:shadow-md dark:shadow-black/20"
       >
         <CheckCircle2 className="h-12 w-12 text-white" />
       </motion.div>
@@ -792,7 +792,7 @@ $$;`;
 
       <Button
         onClick={onComplete}
-        className="w-full h-12 text-base font-bold bg-gradient-to-l from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 shadow-lg shadow-sky-500/25 transition-all duration-300 rounded-xl"
+        className="w-full h-12 text-base font-bold bg-gradient-to-l from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 shadow-lg shadow-sky-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20"
       >
         <span>{t('startUsingSystem')}</span>
       </Button>
@@ -815,7 +815,7 @@ $$;`;
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-6"
         >
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/30">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/30 dark:shadow-md dark:shadow-black/20">
             <GraduationCap className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-xl font-bold text-white">{t('setupTitle')}</h1>

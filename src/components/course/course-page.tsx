@@ -917,11 +917,11 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     {togglingPause ? (
                       <Loader2 className="h-5 w-5 animate-spin shrink-0" />
                     ) : subject?.is_paused ? (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20">
                         <Play className="h-3 w-3 fill-white text-white ml-0.5" />
                       </div>
                     ) : (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0">
+                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20">
                         <Pause className="h-3 w-3 fill-white text-white" />
                       </div>
                     )}

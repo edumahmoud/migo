@@ -1570,7 +1570,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg"
+              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
             >
               <CheckCircle2 className="h-12 w-12 text-sky-700 dark:text-sky-400" />
             </motion.div>
@@ -1829,7 +1829,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg"
+            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
           >
             <Eye className="h-12 w-12 text-sky-700 dark:text-sky-400" />
           </motion.div>
