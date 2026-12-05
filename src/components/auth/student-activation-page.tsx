@@ -210,9 +210,16 @@ export default function StudentActivationPage() {
             body: JSON.stringify({}),
           });
           const json = await res.json();
-          if (json.success) {
+          // Only reload when something was actually activated: a successful
+          // call that activated nothing must not pull the page out from under
+          // the student (the same guard page.tsx uses).
+          const activated = Array.isArray(json.activated_orders)
+            ? json.activated_orders.length
+            : Array.isArray(json.order_ids)
+              ? json.order_ids.length
+              : 0;
+          if (json.success && activated > 0) {
             console.info('[activation-page] verify-after-redirect activated orders:', json.activated_orders || json.order_ids);
-            // Reload to show the activated state
             window.location.reload();
           }
         } catch (err) {
