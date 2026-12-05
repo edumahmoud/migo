@@ -3876,16 +3876,17 @@
       "payouts": "سجل المدفوعات"
     },
     "summary": {
-      "totalGross": "إجمالي الإيرادات",
+      "totalGross": "إجمالي المبيعات",
       "teacherShare": "مستحقاتي",
       "platformShare": "حصة المنصة",
       "gatewayFee": "رسوم البوابة",
-      "transactions": "عدد العمليات",
+      "transactions": "عدد المبيعات",
       "activeSubscriptions": "الاشتراكات النشطة",
       "uniqueStudents": "عدد الطلاب",
-      "avgStudentRevenue": "متوسط دخل الطالب",
-      "avgTransactionValue": "متوسط قيمة العملية",
+      "avgStudentRevenue": "متوسط حصتك للطالب",
+      "avgTransactionValue": "متوسط سعر المبيعة",
       "freeSubscriptions": "الخطط المجانية",
+      "ofWhichRefunded": "منها {count} مرتجعة",
       "refundFeeDue": "رسوم مستحقة عليك"
     },
     "filters": {

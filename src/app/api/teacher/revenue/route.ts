@@ -391,6 +391,8 @@ export async function GET(request: NextRequest) {
       total_refunds: summary.total_refunds.toFixed(2),
       refund_count: summary.refund_count,
       net_teacher_share: summary.net_teacher_share.toFixed(2),
+      avg_net_per_student: (uniqueStudents > 0 ? summary.net_teacher_share / uniqueStudents : 0).toFixed(2),
+      avg_sale_price: (summary.transaction_count > 0 ? summary.total_gross / summary.transaction_count : 0).toFixed(2),
       total_platform_share: summary.total_platform_share.toFixed(2),
       total_gateway_fee: summary.total_gateway_fee.toFixed(2),
       transaction_count: summary.transaction_count,
