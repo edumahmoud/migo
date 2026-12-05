@@ -48,8 +48,25 @@ const statement = {
   ],
   totals: {
     opening: 1250, earned: 1470, teacherShare: 1190, refunds: -280, refundsGross: 400, payouts: -1500, closing: 940,
-    salesCount: 5, refundCount: 1, payoutCount: 1, pendingRefunds: 160,
+    salesCount: 5, refundCount: 1, payoutCount: 1, pendingRefunds: 160, heldInWindow: 0,
     openDebits: 96, eligible: 1036, payable: 940,
+  },
+  check: { ok: true, diff: 0, reason: null },
+};
+
+/** Mahmoud's real December case: the last sale is still inside the refund window. */
+const statementHeld = {
+  month: MONTH, from: `${MONTH}-01`, to: `${MONTH}-31`,
+  rows: [
+    { id: 'h1', kind: 'sale', date: `${MONTH}-04T09:15:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: 304.4, change: 304.4, balance: 304.4, status: 'paid' },
+    { id: 'h2', kind: 'refund', date: `${MONTH}-04T18:20:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: -318.4, change: -318.4, balance: -14, status: 'completed' },
+    { id: 'h3', kind: 'sale', date: `${MONTH}-05T11:05:00Z`, label: 'مراجعة الفيزياء — نهائي (PHY-F)', gross: 300, teacher: 225.5, change: 225.5, balance: 211.5, status: 'paid' },
+  ],
+  totals: {
+    opening: 0, earned: 529.9, teacherShare: 211.5, refunds: -318.4, refundsGross: 400, payouts: 0, closing: 211.5,
+    salesCount: 2, refundCount: 1, payoutCount: 0,
+    pendingRefunds: 0, heldInWindow: 225.5,
+    openDebits: 0, eligible: -14, payable: -14,
   },
   check: { ok: true, diff: 0, reason: null },
 };
@@ -84,7 +101,10 @@ if (typeof window !== 'undefined') {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (url.includes('/api/teacher/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, teacher_recovered: 0, teacher_pending_deduction: 910 } });
       if (url.includes('/api/admin/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, platform_part: 390, teacher_pending_deduction: 910 } });
-      if (url.includes('/api/teacher/statement')) return ok({ success: true, statement });
+      if (url.includes('/api/teacher/statement')) {
+        const held = new URLSearchParams(window.location.search).get('case') === 'held';
+        return ok({ success: true, statement: held ? statementHeld : statement });
+      }
       if (url.includes('/api/teacher/monthly-summary')) {
         const positive = url.includes('month=2026-11');
         return ok({ success: true, monthly: positive ? monthlyPositive : monthly, open_debits: positive ? 0 : 14 });

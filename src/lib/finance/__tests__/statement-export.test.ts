@@ -21,7 +21,7 @@ const statement: TeacherStatement = {
   totals: {
     opening: 1250, earned: 280, teacherShare: 0, refunds: -280, refundsGross: 400, payouts: -1500, closing: -250,
     salesCount: 1, refundCount: 1, payoutCount: 1,
-    pendingRefunds: 0, openDebits: 96, eligible: -154, payable: -250,
+    pendingRefunds: 0, heldInWindow: 0, openDebits: 96, eligible: -154, payable: -250,
   },
   check: { ok: true, diff: 0, reason: null },
 };

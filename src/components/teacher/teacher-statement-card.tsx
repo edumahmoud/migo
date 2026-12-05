@@ -143,6 +143,10 @@ export default function TeacherStatementCard({
   const refundsValue = viewTotals ? viewTotals.refunds : (totals?.refunds ?? 0);
   const payoutsValue = viewTotals ? viewTotals.payouts : (totals?.payouts ?? 0);
   const closingValue = viewTotals ? viewTotals.net : (totals?.closing ?? 0);
+  // What a payout would actually pay now. Negative never shows: nothing to withdraw.
+  const availableValue = Math.max(0, totals?.payable ?? 0);
+  // Shares of sales still inside the refund window: in the balance, not withdrawable yet.
+  const heldValue = totals?.heldInWindow ?? 0;
   // Sum of the balance movements shown, in cents so long decimals never drift.
   const viewMovement = viewRows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
   /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets; a payout has no course. */
@@ -280,6 +284,23 @@ export default function TeacherStatementCard({
             {loading && !statement ? '…' : money(closingValue)}
           </p>
         </div>
+
+        {!isFiltered && (
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg border-2 border-emerald-200/70 bg-emerald-50/40 p-2.5 dark:border-emerald-900/50 dark:bg-emerald-900/10">
+              <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.available')}</p>
+              <p className="text-base font-bold font-mono text-emerald-700 dark:text-emerald-400">
+                {loading && !statement ? '…' : money(availableValue)}
+              </p>
+            </div>
+            <div className="rounded-lg border-2 border-amber-200/70 bg-amber-50/40 p-2.5 dark:border-amber-900/50 dark:bg-amber-900/10">
+              <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.held')}</p>
+              <p className="text-base font-bold font-mono text-amber-700 dark:text-amber-400">
+                {loading && !statement ? '…' : money(heldValue)}
+              </p>
+            </div>
+          </div>
+        )}
 
         {isFiltered && (
           <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">

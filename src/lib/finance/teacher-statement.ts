@@ -111,6 +111,8 @@ export interface StatementTotals {
   pendingRefunds: number;
   /** Debits still open: already reflected in the refunds above, shown as a memo. */
   openDebits: number;
+  /** Shares still inside the refund window: not payable yet. */
+  heldInWindow: number;
   /** Ledger the payout layer can pay right now. */
   eligible: number;
   /** What a payout would actually pay: eligible − open debits. */
@@ -304,6 +306,8 @@ export function buildStatement(input: {
   openDebits?: number;
   /** Ledger the payout layer can pay right now (paid + not linked to a payout). */
   eligible?: number;
+  /** Teacher shares of sales still inside the refund window — payable later, not now. */
+  heldInWindow?: number;
 }): TeacherStatement {
   const month = isValidMonth(input.month) ? input.month : monthOf(new Date().toISOString());
   const { from, to } = monthRange(month);
@@ -343,8 +347,12 @@ export function buildStatement(input: {
   const openDebitsC = toCents(input.openDebits ?? 0);
   const eligibleC = toCents(input.eligible ?? 0);
   const payableC = eligibleC - openDebitsC;
+  const heldC = toCents(input.heldInWindow ?? 0);
 
-  const diffC = closingC - payableC;
+  // Sales still inside the refund window are in the statement but not in the
+  // payout layer yet, so the comparison takes them out first. What is left is a
+  // real disagreement between the two books.
+  const diffC = closingC - heldC - payableC;
   // Only a meaningful check when nothing is in flight: a payout that has not
   // completed yet is still inside `eligible`, so the two sides differ on purpose.
   const inFlight = input.payouts.some((p) => p.status === 'pending' || p.status === 'processing');
@@ -367,6 +375,7 @@ export function buildStatement(input: {
       refundCount,
       payoutCount,
       pendingRefunds: fromCents(pendingRefundsC),
+      heldInWindow: fromCents(heldC),
       openDebits: fromCents(openDebitsC),
       eligible: fromCents(eligibleC),
       payable: fromCents(payableC),

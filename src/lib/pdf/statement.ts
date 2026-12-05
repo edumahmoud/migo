@@ -44,6 +44,8 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     refunds: 'إجمالي المرتجعات',
     payouts: 'إجمالي التسويات',
     closing: 'رصيد الإقفال',
+    available: 'متاح للصرف',
+    held: 'رصيد معلق',
     feeDue: 'رسوم بوابة مدين بها',
     date: 'التاريخ',
     kind: 'النوع',
@@ -76,6 +78,8 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     refunds: 'Total refunds',
     payouts: 'Total payouts',
     closing: 'Closing balance',
+    available: 'Available to withdraw',
+    held: 'Held balance',
     feeDue: 'Gateway fee owed',
     date: 'Date',
     kind: 'Type',
@@ -103,6 +107,8 @@ const COLOR_SKY = rgb(0.024, 0.412, 0.631);      // sky-700
 const COLOR_SKY_SOFT = rgb(0.902, 0.965, 0.996); // sky-50
 const COLOR_TEXT = rgb(0.11, 0.13, 0.16);
 const COLOR_MUTED = rgb(0.42, 0.45, 0.5);
+const COLOR_AMBER = rgb(0.71, 0.45, 0.06); // amber-700
+const COLOR_AMBER_SOFT = rgb(1, 0.976, 0.929); // amber-50
 const COLOR_BORDER = rgb(0.87, 0.9, 0.93);
 const COLOR_ZEBRA = rgb(0.976, 0.988, 1);
 const COLOR_EMERALD = rgb(0.02, 0.47, 0.34);
@@ -255,7 +261,9 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
 
   const figures = async () => {
     const t = statement.totals;
-    const cells: Array<{ label: string; value: number; accent?: ReturnType<typeof rgb>; strong?: boolean }> = [
+    const cells: Array<{
+      label: string; value: number; accent?: ReturnType<typeof rgb>; strong?: boolean; soft?: ReturnType<typeof rgb>;
+    }> = [
       { label: T.opening, value: t.opening },
       { label: T.earned, value: t.earned, accent: COLOR_EMERALD },
       { label: T.teacherShare, value: t.teacherShare, accent: COLOR_SKY },
@@ -263,9 +271,15 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
       { label: T.payouts, value: t.payouts },
       { label: T.feeDue, value: t.openDebits, accent: t.openDebits > 0 ? COLOR_ROSE : COLOR_MUTED },
       { label: T.closing, value: t.closing, strong: true },
+      { label: T.available, value: Math.max(0, t.payable), accent: COLOR_EMERALD, soft: COLOR_EMERALD_SOFT },
+      {
+        label: T.held, value: t.heldInWindow,
+        accent: t.heldInWindow > 0 ? COLOR_AMBER : COLOR_MUTED,
+        soft: t.heldInWindow > 0 ? COLOR_AMBER_SOFT : undefined,
+      },
     ];
     const gap = 8;
-    const perRow = 4;
+    const perRow = 3;
     const cw = (CW - gap * (perRow - 1)) / perRow;
     const ch = 42;
     for (let i = 0; i < cells.length; i += perRow) {
@@ -276,8 +290,8 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
         const cx = M + j * (cw + gap);
         page.drawRectangle({
           x: cx, y: rowY, width: cw, height: ch,
-          color: cell.strong ? COLOR_SKY_SOFT : WHITE,
-          borderColor: COLOR_BORDER, borderWidth: cell.strong ? 1.2 : 0.6,
+          color: cell.soft ?? (cell.strong ? COLOR_SKY_SOFT : WHITE),
+          borderColor: cell.soft ? COLOR_EMERALD : COLOR_BORDER, borderWidth: cell.strong || cell.soft ? 1.2 : 0.6,
         });
         await line(page, cell.label, { x: cx + 8, y: rowY + ch - 14, boxW: cw - 16, size: 7.5, color: COLOR_MUTED });
         await line(page, money(cell.value), {
@@ -287,6 +301,7 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
       }
       y = rowY - gap;
     }
+
   };
 
   // Four money columns and the description take the full width: the description

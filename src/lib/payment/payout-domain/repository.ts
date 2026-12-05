@@ -286,6 +286,34 @@ export async function getEligibleLedgerEntries(teacherId: string): Promise<any[]
   return rows.filter(r => !linkedSet.has(r.id));
 }
 
+/**
+ * Ledger entries that are paid but still inside the refund window: their shares
+ * are in the statement and not yet payable. Shown to the teacher as the held
+ * amount, and taken out of the statement/payout comparison.
+ */
+export async function getPendingWindowLedgerEntries(teacherId: string): Promise<any[]> {
+  const { data, error } = await supabaseServer
+    .from('financial_ledger')
+    .select('id, teacher_share, currency, created_at')
+    .eq('teacher_id', teacherId)
+    .eq('status', 'paid')
+    .gt('created_at', await refundWindowCutoffIso())
+    .order('created_at', { ascending: false })
+    .limit(500);
+
+  if (error || !data) return [];
+  const rows = data as any[];
+  if (rows.length === 0) return [];
+
+  const ledgerIds = rows.map((r) => r.id);
+  const { data: linked } = await supabaseServer
+    .from('teacher_payout_ledger_entries')
+    .select('ledger_id')
+    .in('ledger_id', ledgerIds);
+  const linkedSet = new Set((linked ?? []).map((l: any) => l.ledger_id));
+  return rows.filter((r) => !linkedSet.has(r.id));
+}
+
 // ─── Read: List Payouts (Admin) ───
 export async function listAllPayouts(options: ListPayoutsOptions = {}): Promise<{
   data: PayoutRecord[];
