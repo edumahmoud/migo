@@ -135,6 +135,41 @@ describe('teacher-statement', () => {
     expect(st.check.reason).toBeNull();
   });
 
+  it('takes shares still inside the refund window out of the comparison', () => {
+    // The real case: 304.40 sale refunded for 318.40, then a 225.50 sale that is
+    // still inside the window. Closing 211.50, payable −14.00, and no alarm.
+    const st = buildStatement({
+      month: '2026-12',
+      sales: [
+        sale({ id: 'sale-1', teacher_share: 304.4, created_at: D('2026-12-04', '09:15:00') }),
+        sale({ id: 'sale-2', teacher_share: 225.5, created_at: D('2026-12-05', '11:05:00') }),
+      ],
+      refunds: [refund({ created_at: D('2026-12-04', '18:20:00'), completed_at: D('2026-12-04', '18:20:00') })],
+      payouts: [],
+      eligible: -14,
+      heldInWindow: 225.5,
+    });
+    expect(st.totals.closing).toBe(211.5);
+    expect(st.totals.heldInWindow).toBe(225.5);
+    expect(st.totals.payable).toBe(-14);
+    expect(st.check.ok).toBe(true);
+    expect(st.check.diff).toBe(0);
+  });
+
+  it('still reports a real mismatch once held shares are excluded', () => {
+    const st = buildStatement({
+      month: '2026-12',
+      sales: [sale({ teacher_share: 500, gross_amount: 700 })],
+      refunds: [],
+      payouts: [],
+      eligible: 300,
+      heldInWindow: 100,
+    });
+    expect(st.check.ok).toBe(false);
+    expect(st.check.diff).toBe(100);
+    expect(st.check.reason).toBe('closing_does_not_match_payable');
+  });
+
   it('reports a mismatch instead of hiding it', () => {
     const st = buildStatement({
       month: '2026-12',

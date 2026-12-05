@@ -4019,11 +4019,13 @@
         "teacherShare": "Total my share",
         "refunds": "Total refunds",
         "payouts": "Total payouts",
-        "closing": "Closing balance"
+        "closing": "Closing balance",
+        "available": "Available to withdraw",
+        "held": "Held balance"
       },
       "netMovement": "Net movement this month",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
-      "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout."
+      "mismatch": "Note: the closing balance does not match payout eligibility by {diff}."
     },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",

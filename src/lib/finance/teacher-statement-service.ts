@@ -6,7 +6,7 @@
  * view of it can never disagree.
  */
 import { supabaseServer } from '@/lib/supabase-server';
-import { getEligibleLedgerEntries } from '@/lib/payment/payout-domain/repository';
+import { getEligibleLedgerEntries, getPendingWindowLedgerEntries } from '@/lib/payment/payout-domain/repository';
 import { getOpenDebitCents } from './teacher-debits';
 import {
   buildStatement,
@@ -22,7 +22,7 @@ export interface StatementLoadResult {
 }
 
 export async function loadTeacherStatement(teacherId: string, month: string): Promise<StatementLoadResult> {
-  const [ledgerRes, refundsRes, payoutsRes, openDebitCents, eligibleEntries] = await Promise.all([
+  const [ledgerRes, refundsRes, payoutsRes, openDebitCents, eligibleEntries, heldEntries] = await Promise.all([
     supabaseServer
       .from('financial_ledger')
       .select('id, created_at, teacher_share, gross_amount, status, subject_id')
@@ -43,6 +43,7 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
       .limit(5000),
     getOpenDebitCents(teacherId, 'EGP'),
     getEligibleLedgerEntries(teacherId),
+    getPendingWindowLedgerEntries(teacherId),
   ]);
 
   if (ledgerRes.error || refundsRes.error || payoutsRes.error) {
@@ -85,6 +86,8 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
   }
 
   const eligibleCents = eligibleEntries.reduce((sum, e) => sum + Math.round(Number(e.teacher_share ?? 0) * 100), 0);
+  // Sales inside the refund window: in the statement, not payable yet.
+  const heldCents = heldEntries.reduce((sum, e) => sum + Math.round(Number(e.teacher_share ?? 0) * 100), 0);
 
   const statement = buildStatement({
     month,
@@ -93,6 +96,7 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
     payouts: (payoutsRes.data ?? []) as StatementPayoutRow[],
     openDebits: openDebitCents / 100,
     eligible: eligibleCents / 100,
+    heldInWindow: heldCents / 100,
   });
 
   return { statement, error: null };
