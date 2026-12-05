@@ -158,10 +158,10 @@ function getFileIcon(fileType: string) {
     lower.includes('svg') ||
     lower.includes('webp')
   ) {
-    return <ImageIcon className="h-5 w-5 text-sky-600" />;
+    return <ImageIcon className="h-5 w-5 text-sky-600 dark:text-foreground" />;
   }
   if (lower.includes('video') || lower.includes('mp4') || lower.includes('avi') || lower.includes('mov')) {
-    return <FileVideo className="h-5 w-5 text-sky-600" />;
+    return <FileVideo className="h-5 w-5 text-sky-600 dark:text-foreground" />;
   }
   if (lower.includes('audio') || lower.includes('mp3') || lower.includes('wav') || lower.includes('ogg')) {
     return <FileAudio className="h-5 w-5 text-amber-500" />;
@@ -469,7 +469,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
         )}
 
         {/* Banner gradient */}
-        <div className="h-40 sm:h-52 rounded-b-2xl bg-gradient-to-bl from-sky-700 via-teal-500 to-sky-800 relative overflow-hidden">
+        <div className="h-40 sm:h-52 rounded-b-2xl bg-gradient-to-bl from-sky-700 via-teal-500 to-sky-800 relative overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           {/* Decorative patterns */}
           <div className="absolute inset-0 opacity-10">
             <div className="absolute top-0 start-0 w-64 h-64 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
@@ -497,7 +497,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 name={profile.name}
                 avatarUrl={profile.avatar_url}
                 size="xl"
-                className="ring-4 ring-sky-400/30"
+                className="ring-4 ring-sky-400/30 dark:ring-white/10"
               />
             </div>
             {/* Zoom overlay */}
@@ -550,7 +550,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5">
                 <Hash className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('studentCode')}</span>
-                <code className="font-mono font-bold text-sm text-sky-800 dark:text-sky-300" dir="ltr">
+                <code className="font-mono font-bold text-sm text-sky-800 dark:text-foreground" dir="ltr">
                   {profile.student_code}
                 </code>
                 <button
@@ -572,7 +572,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 px-3 py-1.5">
                 <Hash className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('teacherCode')}</span>
-                <code className="font-mono font-bold text-sm text-teal-800 dark:text-teal-300" dir="ltr">
+                <code className="font-mono font-bold text-sm text-teal-800 dark:text-foreground" dir="ltr">
                   {profile.teacher_code}
                 </code>
                 <button
@@ -615,11 +615,11 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
           {/* Quick info cards */}
           <div className="flex items-center gap-3 text-sm text-muted-foreground shrink-0">
             <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <CalendarDays className="h-4 w-4 text-sky-600" />
+              <CalendarDays className="h-4 w-4 text-sky-600 dark:text-foreground" />
               <span className="text-xs">{formatDate(profile.created_at)}</span>
             </div>
             <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <FolderOpen className="h-4 w-4 text-sky-600" />
+              <FolderOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />
               <span className="text-xs">{t("fileCount", { count: publicFiles.length })}</span>
             </div>
           </div>
@@ -649,7 +649,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <Download className="h-4 w-4" />
                 {t('fileRequests')}
                 {fileRequests.length > 0 && (
-                  <Badge className="h-5 min-w-5 px-1.5 text-[10px] bg-sky-700 text-white border-0">
+                  <Badge className="h-5 min-w-5 px-1.5 text-[10px] bg-sky-700 text-white border-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                     {fileRequests.length}
                   </Badge>
                 )}
@@ -675,7 +675,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
                       <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
-                        <Inbox className="h-8 w-8 text-sky-600" />
+                        <Inbox className="h-8 w-8 text-sky-600 dark:text-foreground" />
                       </div>
                       <div className="text-center">
                         <p className="text-muted-foreground text-sm font-medium">{tc('noPublicFiles')}</p>
@@ -832,7 +832,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                     <DialogTrigger asChild>
                                       <Button
                                         size="sm"
-                                        className="w-full gap-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs h-8"
+                                        className="w-full gap-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs h-8 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                                         onClick={() => setRequestingFileId(file.id)}
                                       >
                                         <Send className="h-3.5 w-3.5" />
@@ -842,7 +842,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                     <DialogContent dir={direction} className="sm:max-w-md">
                                       <DialogHeader>
                                         <DialogTitle className="flex items-center gap-2 text-end">
-                                          <MessageSquare className="h-5 w-5 text-sky-700 dark:text-sky-300" />
+                                          <MessageSquare className="h-5 w-5 text-sky-700 dark:text-foreground" />
                                           {t('requestFile')}
                                         </DialogTitle>
                                       </DialogHeader>
@@ -891,7 +891,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                         <Button
                                           onClick={handleSendRequest}
                                           disabled={sendingRequest}
-                                          className="w-full gap-2 bg-sky-700 hover:bg-sky-800 text-white"
+                                          className="w-full gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                                         >
                                           {sendingRequest ? (
                                             <>
@@ -932,7 +932,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <Card className="border-dashed border-2 bg-muted/20">
                   <CardContent className="py-12 flex flex-col items-center gap-3">
                     <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
-                      <BookOpen className="h-7 w-7 text-sky-600" />
+                      <BookOpen className="h-7 w-7 text-sky-600 dark:text-foreground" />
                     </div>
                     <p className="text-muted-foreground text-sm">{t('noCoursesYet')}</p>
                   </CardContent>
@@ -957,13 +957,13 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <p className="text-sm font-semibold text-foreground truncate">{subject.name}</p>
                                   <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                     {subject.level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                         <GraduationCap className="h-2.5 w-2.5" />
                                         {subject.level}
                                       </span>
                                     )}
                                     {subject.sub_level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                         {subject.sub_level}
                                       </span>
                                     )}

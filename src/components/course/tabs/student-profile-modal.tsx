@@ -287,7 +287,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               <div className="grid grid-cols-3 gap-2">
                 {/* Efficiency */}
                 <div className="rounded-lg border p-3 text-center">
-                  <Zap className="h-4 w-4 mx-auto text-violet-600 mb-1" />
+                  <Zap className="h-4 w-4 mx-auto text-violet-600 mb-1 dark:text-foreground" />
                   <p className={`text-lg font-bold ${efficiencyConfig?.textColor || 'text-gray-500'}`}>
                     {metrics.efficiencyLevel === 'insufficient' ? '—' : `${Math.round(metrics.efficiency)}%`}
                   </p>
@@ -303,7 +303,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
 
                 {/* Discipline */}
                 <div className="rounded-lg border p-3 text-center">
-                  <Shield className="h-4 w-4 mx-auto text-teal-600 mb-1" />
+                  <Shield className="h-4 w-4 mx-auto text-teal-600 mb-1 dark:text-foreground" />
                   <p className="text-lg font-bold text-teal-700 dark:text-teal-500">{Math.round(metrics.disciplineScore)}%</p>
                   <p className="text-[10px] text-muted-foreground">{t('teacher.trackingDisciplineScore')}</p>
                 </div>
@@ -340,7 +340,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               {(metrics.riskReasons.length > 0 || metrics.riskDataSufficiency === 'insufficient') && (
                 <div className="rounded-lg border border-rose-100 dark:border-rose-900/30 bg-rose-50/50 dark:bg-rose-900/10 p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <AlertTriangle className="h-4 w-4 text-rose-600" />
+                    <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                     <span className="text-xs font-medium text-rose-700 dark:text-rose-500">{t('teacher.trackingRiskLevel')}</span>
                   </div>
 
@@ -381,7 +381,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               )}
 
               {/* Weighted breakdown */}
-              <div className="rounded-lg border p-3 bg-gradient-to-l from-sky-50/80 to-teal-50/80 dark:from-sky-900/10 dark:to-teal-900/10">
+              <div className="rounded-lg border p-3 bg-gradient-to-l from-sky-50/80 to-teal-50/80 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                 <h5 className="text-xs font-medium text-muted-foreground mb-2">{t('teacher.trackingOverallPerformanceCalc')}</h5>
                 <div className="grid grid-cols-4 gap-2 text-center">
                   <div>

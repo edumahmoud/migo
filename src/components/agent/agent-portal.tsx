@@ -511,7 +511,7 @@ export default function AgentPortal({
 
     if (isFree) {
       return (
-        <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200">
+        <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
           <Gift className="h-3 w-3 me-1" />
           {t('agentPortal.free')}
         </Badge>
@@ -529,7 +529,7 @@ export default function AgentPortal({
           <span className="text-[9px] text-muted-foreground font-mono">
             {t('agentPortal.basePlusFees', { base: base.toFixed(2), fees: fees.toFixed(2) })}
           </span>
-          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300 font-mono">
+          <span className="text-xs font-medium text-emerald-700 dark:text-foreground font-mono">
             {grand.toFixed(2)} {currency}
           </span>
         </div>
@@ -538,7 +538,7 @@ export default function AgentPortal({
 
     // No breakdown available — just show the total
     return (
-      <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300 font-mono">
+      <span className="text-xs font-medium text-emerald-700 dark:text-foreground font-mono">
         {grand.toFixed(2)} {currency}
       </span>
     );
@@ -578,7 +578,7 @@ export default function AgentPortal({
         t('agentPortal.durDays', { count: durationDays });
       return (
         <div className="flex flex-col items-end gap-0.5">
-          <Badge variant="outline" className="text-[9px] border-sky-400 text-sky-700 bg-sky-50">
+          <Badge variant="outline" className="text-[9px] border-sky-400 text-sky-700 bg-sky-50 dark:text-foreground dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
             <Gift className="h-2.5 w-2.5 me-0.5" />
             {t('agentPortal.freeWithDuration', { duration: durationLabel })}
           </Badge>
@@ -612,7 +612,7 @@ export default function AgentPortal({
       });
       return (
         <div className="flex flex-col items-end gap-0.5">
-          <Badge variant="outline" className="text-[9px] border-emerald-400 text-emerald-700 bg-emerald-50">
+          <Badge variant="outline" className="text-[9px] border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
             <CheckCircle2 className="h-2.5 w-2.5 me-0.5" />
             {t('agentPortal.paid')}
           </Badge>
@@ -626,7 +626,7 @@ export default function AgentPortal({
 
     // Not yet paid
     return (
-      <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50">
+      <Badge variant="outline" className="text-[9px] border-amber-400 text-amber-700 bg-amber-50 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
         <Clock className="h-2.5 w-2.5 me-0.5" />
         {t('agentPortal.awaitingPayment')}
       </Badge>
@@ -657,7 +657,7 @@ export default function AgentPortal({
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-card shadow-2xl overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-l from-rose-500 to-rose-600 p-6 text-center">
+            <div className="bg-gradient-to-l from-rose-500 to-rose-600 p-6 text-center dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/20 mb-4">
                 <Ban className="h-10 w-10 text-white" />
               </div>
@@ -742,7 +742,7 @@ export default function AgentPortal({
       {activeSection === 'search' && (
         <>
           <header className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center shadow-lg shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center shadow-lg shrink-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
               <Search className="h-5 w-5 text-white" />
             </div>
             <div>
@@ -817,7 +817,7 @@ export default function AgentPortal({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs border-amber-300 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/30"
+                            className="h-7 text-xs border-amber-300 text-amber-700 dark:text-foreground hover:bg-amber-50 dark:hover:bg-amber-900/30 dark:border-amber-500/30"
                             onClick={() => {
                               setSuspendStudentId(studentResult.student.id);
                               setSuspendStudentName(studentResult.student.name ?? studentResult.student.email ?? '—');
@@ -835,7 +835,7 @@ export default function AgentPortal({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
+                        className="h-7 text-xs border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                         onClick={() => {
                           setViewingStudentId(studentResult.student.id);
                           setViewingStudentName(studentResult.student.name ?? studentResult.student.email ?? '—');
@@ -918,7 +918,7 @@ export default function AgentPortal({
                             if (isPaidEnrollment && planLabel) {
                               // Paid with known plan → show plan label.
                               planBadge = (
-                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                                   <BadgeCheck className="h-2.5 w-2.5 me-0.5" />
                                   {planLabel}
                                 </Badge>
@@ -926,7 +926,7 @@ export default function AgentPortal({
                             } else if (isPaidEnrollment) {
                               // Paid but no plan info → show "مدفوع".
                               planBadge = (
-                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                                   <BadgeCheck className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.paid')}
                                 </Badge>
@@ -934,7 +934,7 @@ export default function AgentPortal({
                             } else if (isFreeEnrollment) {
                               // Free/permanent enrollment → show "مجاني".
                               planBadge = (
-                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0">
+                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                                   <Gift className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.free')}
                                 </Badge>
@@ -944,12 +944,12 @@ export default function AgentPortal({
                               const subjectPrice = (sub.subject as { price?: number | null } | null)?.price;
                               const isFreeByPrice = subjectPrice === null || subjectPrice === undefined || subjectPrice === 0;
                               planBadge = isFreeByPrice ? (
-                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0">
+                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                                   <Gift className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.free')}
                                 </Badge>
                               ) : (
-                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                                   <BadgeCheck className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.paid')}
                                 </Badge>
@@ -962,7 +962,7 @@ export default function AgentPortal({
                                   <span className="text-sm font-medium truncate">{subjName}</span>
                                   {planBadge}
                                   {isPaused && (
-                                    <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200 shrink-0">
+                                    <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200 shrink-0 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                                       <Ban className="h-2.5 w-2.5 me-0.5" />
                                       {t('agentPortal.suspendedBadge')}
                                     </Badge>
@@ -999,14 +999,14 @@ export default function AgentPortal({
                                 </p>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
-                                <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200">
+                                <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                                   <Ban className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.suspendedBadge')}
                                 </Badge>
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-[10px] px-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                  className="h-7 text-[10px] px-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500/30 dark:text-foreground dark:hover:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border"
                                   disabled={reactivatingSubjectId === s.subject_id}
                                   onClick={() => reactivateSubject(s.subject_id, s.subject_name)}
                                 >
@@ -1030,7 +1030,7 @@ export default function AgentPortal({
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-amber-600" />
+                      <Clock className="h-4 w-4 text-amber-600 dark:text-foreground" />
                       {t('agentPortal.pendingOrdersCount', { count: studentResult.pending_orders.length })}
                     </CardTitle>
                   </CardHeader>
@@ -1049,12 +1049,12 @@ export default function AgentPortal({
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             {renderPaymentStatus(o, o.checkout_session_id ? sessionFirstRefMap.get(o.checkout_session_id) : undefined)}
                             <div className="flex items-center gap-1">
-                              <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-emerald-300"
+                              <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-foreground"
                                 disabled={actioningOrderId === o.id} onClick={() => activateOrder(o.id)}>
                                 {actioningOrderId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <BadgeCheck className="h-3 w-3" />}
                                 {t('agentPortal.activate')}
                               </Button>
-                              <Button size="sm" variant="outline" className="h-7 text-xs text-rose-600"
+                              <Button size="sm" variant="outline" className="h-7 text-xs text-rose-600 dark:text-rose-300"
                                 disabled={actioningOrderId === o.id} onClick={() => cancelOrder(o.id)}>
                                 <XCircle className="h-3 w-3" />
                               </Button>
@@ -1116,12 +1116,12 @@ export default function AgentPortal({
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         {renderPaymentStatus(o, o.checkout_session_id ? sessionFirstRefMap.get(o.checkout_session_id) : undefined)}
                         <div className="flex items-center gap-1">
-                          <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-emerald-300"
+                          <Button size="sm" variant="outline" className="h-7 text-xs border-emerald-300 text-emerald-700 dark:text-foreground"
                             disabled={actioningOrderId === o.id} onClick={() => activateOrder(o.id)}>
                             {actioningOrderId === o.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <BadgeCheck className="h-3 w-3" />}
                             {t('agentPortal.activate')}
                           </Button>
-                          <Button size="sm" variant="outline" className="h-7 text-xs text-rose-600"
+                          <Button size="sm" variant="outline" className="h-7 text-xs text-rose-600 dark:text-rose-300"
                             disabled={actioningOrderId === o.id} onClick={() => cancelOrder(o.id)}>
                             <XCircle className="h-3 w-3" />
                           </Button>
@@ -1217,7 +1217,7 @@ function TopLevelSection({
           <Card>
             <CardContent className="p-6 space-y-3">
               <div className="flex items-start gap-2">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5 dark:text-rose-300" />
                 <div className="space-y-1">
                   <p className="font-semibold text-rose-700 dark:text-rose-300">
                     {t('agentPortal.loadAgentFailed')}
@@ -1556,7 +1556,7 @@ function TodosView({ data }: { data: Record<string, unknown> }) {
                 {todo.title}
               </span>
               {todo.completed && (
-                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                   {t('agentPortal.completedBadge')}
                 </Badge>
               )}
@@ -1587,7 +1587,7 @@ function NotificationsView({ data }: { data: Record<string, unknown> }) {
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium truncate">{n.title || '—'}</span>
             {!n.is_read && (
-              <Badge variant="default" className="text-[9px] bg-sky-100 text-sky-700 border-sky-200">{t('agentPortal.newBadge')}</Badge>
+              <Badge variant="default" className="text-[9px] bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">{t('agentPortal.newBadge')}</Badge>
             )}
           </div>
           {n.body && (
@@ -1844,7 +1844,7 @@ function SubjectsView({ data }: { data: Record<string, unknown> }) {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-medium truncate">{s.name}</span>
               {s.is_paused && (
-                <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200">
+                <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                   <Ban className="h-2.5 w-2.5 me-0.5" />
                   {t('agentPortal.suspendedBadge')}
                 </Badge>
@@ -1863,14 +1863,14 @@ function SubjectsView({ data }: { data: Record<string, unknown> }) {
                   <Badge key={p.id} variant="outline" className="text-[9px] bg-muted/40">
                     {planLabel(p)}: {' '}
                     {p.price > 0
-                      ? <span className="font-medium text-emerald-700 dark:text-emerald-300">{p.price.toFixed(0)} {p.currency}</span>
-                      : <span className="text-sky-600">{t('agentPortal.free')}</span>}
+                      ? <span className="font-medium text-emerald-700 dark:text-foreground">{p.price.toFixed(0)} {p.currency}</span>
+                      : <span className="text-sky-600 dark:text-foreground">{t('agentPortal.free')}</span>}
                   </Badge>
                 ))}
               </div>
             ) : (
               <div className="mt-1">
-                <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200">
+                <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
                   {t('agentPortal.noActivePlans')}
                 </Badge>
               </div>
@@ -1981,7 +1981,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Clock className="h-4 w-4 text-amber-600" />
+              <Clock className="h-4 w-4 text-amber-600 dark:text-foreground" />
               {t('agentPortal.pendingEnrollmentsCount', { count: pendingEnrollments.length })}
             </CardTitle>
           </CardHeader>
@@ -2001,7 +2001,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                   <div className="flex items-center gap-1 shrink-0">
                     <Button
                       size="sm" variant="outline"
-                      className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-emerald-300"
+                      className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-foreground"
                       disabled={actioningId === req.enrollment_id}
                       onClick={() => handleApprove(req.subject_id, req.student_id, req.enrollment_id)}
                     >
@@ -2012,7 +2012,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                     </Button>
                     <Button
                       size="sm" variant="outline"
-                      className="h-7 text-[10px] text-rose-600"
+                      className="h-7 text-[10px] text-rose-600 dark:text-rose-300"
                       disabled={actioningId === req.enrollment_id}
                       onClick={() => handleReject(req.subject_id, req.student_id, req.enrollment_id)}
                     >
@@ -2036,7 +2036,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Users className="h-4 w-4 text-teal-600" />
+              <Users className="h-4 w-4 text-teal-600 dark:text-foreground" />
               {t('agentPortal.studentListCount', { count: studentSearch ? filteredItems.length : totalCount })}
             </CardTitle>
           </CardHeader>
@@ -2068,7 +2068,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                           student has info worth viewing. */}
                       <Button
                         size="sm" variant="outline"
-                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
+                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                         onClick={() => setViewTarget(s)}
                       >
                         <Eye className="h-3 w-3 me-1" />
@@ -2126,7 +2126,7 @@ function StudentInfoModal({
       <DialogContent showCloseButton={false} className="full-bleed-dialog max-w-md max-h-[90vh] flex flex-col p-0" dir={direction}>
         <DialogHeader className="shrink-0 p-6 pb-3">
           <DialogTitle className="flex items-center gap-2">
-            <Eye className="h-5 w-5 text-sky-600" />
+            <Eye className="h-5 w-5 text-sky-600 dark:text-foreground" />
             {t('agentPortal.studentInfo')}
           </DialogTitle>
           <DialogDescription>
@@ -2179,12 +2179,12 @@ function StudentInfoModal({
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {e.is_free ? (
-                        <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200">
+                        <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                           <Gift className="h-2.5 w-2.5 me-0.5" />
                           {t('agentPortal.free')}
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                           <BadgeCheck className="h-2.5 w-2.5 me-0.5" />
                           {t('agentPortal.paid')}
                         </Badge>
@@ -2314,13 +2314,13 @@ function PendingOrdersView({ data }: { data: Record<string, unknown> }) {
                       dDays === 30 ? t('agentPortal.durMonthly') :
                       t('agentPortal.durDays', { count: dDays });
                     return (
-                      <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200">
+                      <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                         <Gift className="h-2.5 w-2.5 me-0.5" />{t('agentPortal.freeWithDuration', { duration: dLabel })}
                       </Badge>
                     );
                   })()
                 ) : (
-                  <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="font-medium text-emerald-700 dark:text-foreground">
                     {Number(o.amount).toFixed(2)} {o.currency}
                   </span>
                 )}
@@ -2333,7 +2333,7 @@ function PendingOrdersView({ data }: { data: Record<string, unknown> }) {
             <div className="flex items-center gap-1.5 pt-1 border-t border-border/40">
               <Button
                 size="sm" variant="outline"
-                className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-emerald-300"
+                className="h-7 text-[10px] border-emerald-300 text-emerald-700 dark:text-foreground"
                 disabled={actioningId === o.id}
                 onClick={() => handleActivate(o.id)}
               >
@@ -2342,7 +2342,7 @@ function PendingOrdersView({ data }: { data: Record<string, unknown> }) {
               </Button>
               <Button
                 size="sm" variant="outline"
-                className="h-7 text-[10px] text-rose-600"
+                className="h-7 text-[10px] text-rose-600 dark:text-rose-300"
                 disabled={actioningId === o.id}
                 onClick={() => handleCancel(o.id)}
               >
@@ -2510,15 +2510,15 @@ function FinancialView({ data }: { data: Record<string, unknown> }) {
                 <div className="grid grid-cols-4 gap-1 mt-1.5 text-[10px]">
                   <div>
                     <p className="text-muted-foreground">{t('agentPortal.totalLabel')}</p>
-                    <p className="font-medium text-sky-700 dark:text-sky-300">{row.gross.toFixed(2)}</p>
+                    <p className="font-medium text-sky-700 dark:text-foreground">{row.gross.toFixed(2)}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">{t('agentPortal.teacherShare')}</p>
-                    <p className="font-medium text-emerald-700 dark:text-emerald-300">{row.teacher.toFixed(2)}</p>
+                    <p className="font-medium text-emerald-700 dark:text-foreground">{row.teacher.toFixed(2)}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">{t('agentPortal.platformShare')}</p>
-                    <p className="font-medium text-amber-700 dark:text-amber-300">{row.platform.toFixed(2)}</p>
+                    <p className="font-medium text-amber-700 dark:text-foreground">{row.platform.toFixed(2)}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">{t('agentPortal.feesLabel')}</p>
@@ -2556,7 +2556,7 @@ function FinancialView({ data }: { data: Record<string, unknown> }) {
                     </div>
                   </div>
                   <div className="text-end shrink-0">
-                    <div className="font-medium text-emerald-700 dark:text-emerald-300">
+                    <div className="font-medium text-emerald-700 dark:text-foreground">
                       {tx.teacher_share.toFixed(2)} {tx.currency}
                     </div>
                     <div className="text-[9px] text-muted-foreground">
@@ -2611,9 +2611,9 @@ function CalendarView({ data }: { data: Record<string, unknown> }) {
 
   const typeIcon = (type: string) => {
     switch (type) {
-      case 'quiz': return <FileText className="h-3.5 w-3.5 text-amber-600" />;
-      case 'assignment': return <ListTodo className="h-3.5 w-3.5 text-sky-600" />;
-      case 'lecture': return <Video className="h-3.5 w-3.5 text-emerald-600" />;
+      case 'quiz': return <FileText className="h-3.5 w-3.5 text-amber-600 dark:text-foreground" />;
+      case 'assignment': return <ListTodo className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />;
+      case 'lecture': return <Video className="h-3.5 w-3.5 text-emerald-600 dark:text-foreground" />;
       default: return <Clock className="h-3.5 w-3.5 text-muted-foreground" />;
     }
   };
@@ -2857,7 +2857,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
       <Card>
         <CardContent className="p-6 space-y-3">
           <div className="flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5 dark:text-rose-300" />
             <div>
               <p className="font-semibold text-rose-700 dark:text-rose-300">{t('agentPortal.loadPerformanceFailed')}</p>
               <p className="text-xs text-muted-foreground mt-1">{error}</p>
@@ -2897,7 +2897,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
         >
           <ChevronRight className={`h-4 w-4 ${isRTL ? 'rotate-180' : ''}`} />
         </button>
-        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shadow-lg shrink-0">
+        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shadow-lg shrink-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <Activity className="h-5 w-5 text-white" />
         </div>
         <div className="min-w-0 flex-1">
@@ -2939,7 +2939,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-sky-600" />
+                <BookOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />
                 {t('agentPortal.subscriptionsCount', { count: enrollments.length })}
               </CardTitle>
             </CardHeader>
@@ -2962,17 +2962,17 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {isPaused && (
-                            <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200">
+                            <Badge variant="outline" className="text-[9px] bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                               <Ban className="h-2.5 w-2.5 me-0.5" />
                               {t('agentPortal.suspendedBadge')}
                             </Badge>
                           )}
                           {isFree ? (
-                            <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200">
+                            <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
                               {t('agentPortal.free')}
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                            <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                               {t('agentPortal.paid')}
                             </Badge>
                           )}
@@ -2994,7 +2994,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <FileText className="h-4 w-4 text-amber-600" />
+                <FileText className="h-4 w-4 text-amber-600 dark:text-foreground" />
                 {t('agentPortal.assignmentsHeader', { submitted: assignmentsSubmitted.length, notSubmitted: assignmentsNotSubmitted.length })}
               </CardTitle>
             </CardHeader>
@@ -3004,23 +3004,23 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
               ) : (
                 <div className="divide-y max-h-[400px] overflow-y-auto">
                   {assignmentsSubmitted.map((a, i) => (
-                    <div key={`s${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-emerald-50/30">
+                    <div key={`s${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-emerald-50/30 dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium truncate">{String(a.title ?? "—")}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">{String(a.subject_name ?? "—")}</p>
                       </div>
                       <div className="shrink-0 text-end">
-                        <span className="font-mono text-emerald-700 dark:text-emerald-300">
+                        <span className="font-mono text-emerald-700 dark:text-foreground">
                           {Number(a.score ?? 0).toFixed(0)}/{Number(a.max_score ?? 0)}
                         </span>
-                        <Badge variant="outline" className="text-[9px] ms-1 bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <Badge variant="outline" className="text-[9px] ms-1 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
                           {t('agentPortal.submittedBadge')}
                         </Badge>
                       </div>
                     </div>
                   ))}
                   {assignmentsNotSubmitted.map((a, i) => (
-                    <div key={`n${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-rose-50/30">
+                    <div key={`n${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-rose-50/30 dark:bg-rose-500/15">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium truncate">{String(a.title ?? "—")}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -3028,7 +3028,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
                           {a.due_date ? t('agentPortal.dueSuffix', { date: formatDate(a.due_date as string) }) : ''}
                         </p>
                       </div>
-                      <Badge variant="outline" className="text-[9px] shrink-0 bg-rose-50 text-rose-700 border-rose-200">
+                      <Badge variant="outline" className="text-[9px] shrink-0 bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                         {t('agentPortal.notSubmittedBadge')}
                       </Badge>
                     </div>
@@ -3044,7 +3044,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Database className="h-4 w-4 text-purple-600" />
+                <Database className="h-4 w-4 text-purple-600 dark:text-foreground" />
                 {t('agentPortal.quizzesHeader', { completed: quizzesCompleted.length, notCompleted: quizzesNotCompleted.length })}
               </CardTitle>
             </CardHeader>
@@ -3054,25 +3054,25 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
               ) : (
                 <div className="divide-y max-h-[400px] overflow-y-auto">
                   {quizzesCompleted.map((q, i) => (
-                    <div key={`q${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-emerald-50/30">
+                    <div key={`q${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-emerald-50/30 dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium truncate">{String(q.title ?? "—")}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">{String(q.subject_name ?? "—")}</p>
                       </div>
                       <div className="shrink-0 text-end">
-                        <span className="font-mono text-emerald-700 dark:text-emerald-300">
+                        <span className="font-mono text-emerald-700 dark:text-foreground">
                           {Number(q.score ?? 0).toFixed(0)}/{Number(q.max_score ?? 0)}
                         </span>
                       </div>
                     </div>
                   ))}
                   {quizzesNotCompleted.map((q, i) => (
-                    <div key={`qn${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-rose-50/30">
+                    <div key={`qn${i}`} className="flex items-center justify-between gap-2 p-2.5 text-xs bg-rose-50/30 dark:bg-rose-500/15">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium truncate">{String(q.title ?? "—")}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">{String(q.subject_name ?? "—")}</p>
                       </div>
-                      <Badge variant="outline" className="text-[9px] shrink-0 bg-rose-50 text-rose-700 border-rose-200">
+                      <Badge variant="outline" className="text-[9px] shrink-0 bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
                         {t('agentPortal.notTaken')}
                       </Badge>
                     </div>
@@ -3088,7 +3088,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <CalendarIcon className="h-4 w-4 text-teal-600" />
+                <CalendarIcon className="h-4 w-4 text-teal-600 dark:text-foreground" />
                 {t('agentPortal.attendanceHeader', { count: attendance.length })}
               </CardTitle>
             </CardHeader>
@@ -3124,7 +3124,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-indigo-600" />
+                <TrendingUp className="h-4 w-4 text-indigo-600 dark:text-foreground" />
                 {t('agentPortal.progressHeader', { count: lessonProgress.length })}
               </CardTitle>
             </CardHeader>

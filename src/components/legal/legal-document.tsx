@@ -54,11 +54,11 @@ export default function LegalDocument({ doc, slug }: { doc: LegalDoc; slug: Poli
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-50 mb-1">
             {doc.title}
           </h1>
-          <p className="text-xs text-gray-400 mb-8">{doc.updatedAt}</p>
+          <p className="text-xs text-gray-400 mb-8 dark:text-muted-foreground">{doc.updatedAt}</p>
 
           {doc.sections.map((section, si) => (
             <section key={si} className="mb-8 last:mb-0">
-              <h2 className="text-lg font-bold text-sky-800 dark:text-sky-300 mb-3 pb-2 border-b border-sky-100 dark:border-border">
+              <h2 className="text-lg font-bold text-sky-800 dark:text-foreground mb-3 pb-2 border-b border-sky-100 dark:border-border">
                 {section.heading}
               </h2>
               {section.blocks.map((block, bi) =>
@@ -80,13 +80,13 @@ export default function LegalDocument({ doc, slug }: { doc: LegalDoc; slug: Poli
           ))}
         </div>
 
-        <nav className="print:hidden mt-6 text-center text-xs text-gray-400 space-x-3 space-x-reverse">
+        <nav className="print:hidden mt-6 text-center text-xs text-gray-400 space-x-3 space-x-reverse dark:text-muted-foreground">
           {NAV.filter((n) => n.key !== slug).map((n) => (
-            <Link key={n.key} href={n.href} className="hover:text-sky-600 hover:underline transition-colors">
+            <Link key={n.key} href={n.href} className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
               {POLICY_LABELS[n.key]}
             </Link>
           ))}
-          <Link href="/" className="hover:text-sky-600 hover:underline transition-colors">
+          <Link href="/" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
             العودة إلى المنصة
           </Link>
         </nav>

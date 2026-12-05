@@ -1461,14 +1461,14 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         );
       case 'completed':
         return (
-          <Badge variant="outline" className="text-teal-700 dark:text-teal-500 border-teal-300 bg-teal-50 dark:bg-teal-900/20 text-[10px]">
+          <Badge variant="outline" className="text-teal-700 dark:text-teal-500 border-teal-300 bg-teal-50 dark:bg-teal-900/20 text-[10px] dark:border-teal-500/30">
             <Trophy className="h-2.5 w-2.5 me-1" />
             {t('exams.completed')}
           </Badge>
         );
       case 'expired':
         return (
-          <Badge variant="outline" className="text-orange-700 border-orange-300 bg-orange-50 dark:bg-orange-900/20 text-[10px]">
+          <Badge variant="outline" className="text-orange-700 border-orange-300 bg-orange-50 dark:bg-orange-900/20 text-[10px] dark:text-foreground dark:border-orange-500/30">
             <Clock className="h-2.5 w-2.5 me-1" />
             {t('exams.timeExpired')}
           </Badge>
@@ -1573,7 +1573,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                 onClick={() => setMcqCorrect(idx)}
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                   mcqCorrect === idx
-                    ? 'border-sky-600 bg-sky-600 text-white'
+                    ? 'border-sky-600 bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : 'border-muted-foreground/30 hover:border-sky-400'
                 }`}
               >
@@ -1684,7 +1684,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   onClick={() => {
                     setMatchingPairs(matchingPairs.filter((_, i) => i !== idx));
                   }}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15"
                   disabled={savingQuiz}
                 >
                   <Minus className="h-4 w-4" />
@@ -1695,7 +1695,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
           <button
             onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])}
             disabled={savingQuiz}
-            className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors"
+            className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors dark:hover:text-sky-300"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('exams.addPair')}
@@ -1741,11 +1741,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {q.difficulty && (
                     <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                       q.difficulty === 'easy'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-foreground'
                         : q.difficulty === 'medium'
-                          ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+                          ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-foreground'
                           : q.difficulty === 'hard'
-                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-foreground'
                             : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                     }`}>
                       {q.difficulty === 'easy' ? t('quiz.difficultyEasy') : q.difficulty === 'medium' ? t('quiz.difficultyMedium') : q.difficulty === 'hard' ? t('quiz.difficultyHard') : t('quiz.difficultyVeryHard')}
@@ -1755,7 +1755,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               </div>
               <button
                 onClick={() => handleRemoveQuestion(idx)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15"
                 disabled={savingQuiz}
               >
                 <X className="h-3.5 w-3.5" />
@@ -1824,7 +1824,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/10 p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-sky-700 dark:text-sky-400" />
-                  <span className="text-sm font-bold text-sky-800 dark:text-sky-300">{t('exams.scheduleSection') || 'مواعيد الاختبار'}</span>
+                  <span className="text-sm font-bold text-sky-800 dark:text-foreground">{t('exams.scheduleSection') || 'مواعيد الاختبار'}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
@@ -1992,7 +1992,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {/* Section header */}
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-800/40">
-                      <Sparkles className="h-4 w-4 text-teal-600" />
+                      <Sparkles className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-teal-700 dark:text-teal-500">{t('exams.createFromFileTitle')}</p>
@@ -2051,7 +2051,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                     <label className="text-sm font-medium text-foreground mb-1.5 block">{t('exams.selectCourseFile')}</label>
                     {loadingCourseFiles ? (
                       <div className="flex items-center justify-center py-6 gap-2">
-                        <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+                        <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-foreground" />
                         <span className="text-sm text-muted-foreground">{t('exams.loadingFiles')}</span>
                       </div>
                     ) : courseFiles.length === 0 ? (
@@ -2079,9 +2079,9 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                 isPdf ? 'bg-rose-100 dark:bg-rose-800/40' : 'bg-blue-100 dark:bg-blue-800/40'
                               }`}>
                                 {isPdf ? (
-                                  <FileText className="h-4 w-4 text-rose-600" />
+                                  <FileText className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                                 ) : (
-                                  <FileText className="h-4 w-4 text-blue-600" />
+                                  <FileText className="h-4 w-4 text-blue-600 dark:text-foreground" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
@@ -2093,7 +2093,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                 </div>
                               </div>
                               {selectedCourseFile?.id === file.id && (
-                                <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0 dark:text-foreground" />
                               )}
                             </button>
                           );
@@ -2106,7 +2106,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   <button
                     onClick={handleGenerateFromAiFile}
                     disabled={generatingFromAi || !selectedCourseFile}
-                    className="flex items-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed w-full justify-center"
+                    className="flex items-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed w-full justify-center dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {generatingFromAi ? (
                       <>
@@ -2129,7 +2129,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {/* Section header */}
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-800/40">
-                      <Database className="h-4 w-4 text-violet-600" />
+                      <Database className="h-4 w-4 text-violet-600 dark:text-foreground" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-violet-700 dark:text-violet-500">{t('exams.importFromBankTitle')}</p>
@@ -2140,7 +2140,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {/* Bank selection */}
                   {loadingBanks ? (
                     <div className="flex items-center justify-center py-6 gap-2">
-                      <Loader2 className="h-5 w-5 animate-spin text-violet-600" />
+                      <Loader2 className="h-5 w-5 animate-spin text-violet-600 dark:text-foreground" />
                       <span className="text-sm text-muted-foreground">{t('exams.loadingBanks')}</span>
                     </div>
                   ) : subjectBanks.length === 0 ? (
@@ -2161,7 +2161,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                           }`}
                         >
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-800/40">
-                            <BookOpen className="h-4 w-4 text-violet-600" />
+                            <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-foreground truncate">{bank.name}</p>
@@ -2235,7 +2235,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                               >
                                 <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors mt-0.5 ${
                                   isSelected
-                                    ? 'border-violet-600 bg-violet-600 text-white'
+                                    ? 'border-violet-600 bg-violet-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                                     : 'border-muted-foreground/30'
                                 }`}>
                                   {isSelected && <Check className="h-3 w-3" />}
@@ -2249,11 +2249,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                     {q.difficulty && (
                                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                                         q.difficulty === 'easy'
-                                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-foreground'
                                           : q.difficulty === 'medium'
-                                            ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
+                                            ? 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-foreground'
                                             : q.difficulty === 'hard'
-                                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-foreground'
                                               : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                                       }`}>
                                         {q.difficulty === 'easy' ? t('quiz.difficultyEasy') : q.difficulty === 'medium' ? t('quiz.difficultyMedium') : q.difficulty === 'hard' ? t('quiz.difficultyHard') : t('quiz.difficultyVeryHard')}
@@ -2271,7 +2271,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       <button
                         onClick={handleImportFromBank}
                         disabled={importingFromBank || selectedBankQuestionIds.size === 0}
-                        className="flex items-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed w-full justify-center"
+                        className="flex items-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed w-full justify-center dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         {importingFromBank ? (
                           <>
@@ -2300,7 +2300,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               <button
                 onClick={handleSaveQuiz}
                 disabled={savingQuiz || generatingFromAi || !quizTitle.trim() || quizQuestions.length === 0}
-                className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {savingQuiz ? (
                   <>
@@ -2354,7 +2354,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               <button
                 onClick={() => handleReleaseResults(quiz)}
                 disabled={releasingId === quiz.id}
-                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors disabled:opacity-50 dark:border-emerald-500/30"
               >
                 {releasingId === quiz.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
                 <span>{t('exams.releaseResults')}</span>
@@ -2363,7 +2363,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             {/* Edit */}
             <button
               onClick={() => handleEditQuiz(quiz)}
-              className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/25 transition-colors md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-sky-50 md:dark:hover:bg-sky-50 md:hover:text-sky-700 md:text-sm md:font-normal"
+              className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/25 transition-colors md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-sky-50 md:dark:hover:bg-sky-50 md:hover:text-sky-700 md:text-sm md:font-normal md:dark:hover:bg-sky-500/15 md:dark:hover:text-sky-300 dark:bg-white/10 dark:border dark:border-border"
               title={t('exams.edit')}
             >
               <Pencil className="h-4 w-4 md:h-3.5 md:w-3.5" />
@@ -2373,7 +2373,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             <button
               onClick={() => handleDuplicateQuiz(quiz)}
               disabled={duplicatingId === quiz.id}
-              className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-violet-900/60 bg-violet-50 dark:bg-violet-900/15 px-3 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-400 hover:bg-violet-100 dark:hover:bg-violet-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-violet-50 md:dark:hover:bg-violet-50 md:hover:text-violet-700 md:text-sm md:font-normal"
+              className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-violet-900/60 bg-violet-50 dark:bg-violet-900/15 px-3 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-400 hover:bg-violet-100 dark:hover:bg-violet-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-violet-50 md:dark:hover:bg-violet-50 md:hover:text-violet-700 md:text-sm md:font-normal md:dark:hover:bg-violet-500/15 md:dark:hover:text-violet-300 dark:bg-white/10 dark:border dark:border-border"
               title={t('exams.duplicate')}
             >
               {duplicatingId === quiz.id ? (
@@ -2387,7 +2387,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             <button
               onClick={() => setDeleteQuizConfirmId(quiz.id)}
               disabled={deletingId === quiz.id}
-              className="flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-rose-50 md:dark:hover:bg-rose-50 md:hover:text-rose-600 md:text-sm md:font-normal"
+              className="flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/25 transition-colors disabled:opacity-50 md:border-0 md:bg-transparent md:dark:bg-transparent md:px-0 md:py-0 md:h-7 md:w-7 md:justify-center md:rounded-md md:text-muted-foreground md:hover:bg-rose-50 md:dark:hover:bg-rose-50 md:hover:text-rose-600 md:text-sm md:font-normal md:dark:hover:bg-rose-500/15 md:dark:hover:text-rose-300"
               title={t('exams.delete')}
             >
               {deletingId === quiz.id ? (
@@ -2470,7 +2470,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             {isFinishedTab && qScores.length > 0 && (
               <button
                 onClick={() => handleExportQuizResults(quiz)}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-500 border-teal-200 dark:border-teal-900/60 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-500 border-teal-200 dark:border-teal-900/60 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t('exams.exportResults')}
@@ -2554,7 +2554,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
           {!isFinishedTab && !myScore && !justCompletedQuizIds.has(quiz.id) && getQuizStatus(quiz) !== 'scheduled' && (
             <button
               onClick={() => { addJustCompletedQuiz(quiz.id); setViewingQuizId(quiz.id); }}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 mt-3 w-full justify-center"
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 mt-3 w-full justify-center dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Play className="h-3.5 w-3.5" />
               {t('exams.startQuiz')}
@@ -2594,7 +2594,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
           {role === 'teacher' && (
             <button
               onClick={handleOpenCreateModal}
-              className="flex items-center gap-2 rounded-lg bg-sky-700 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 shrink-0"
+              className="flex items-center gap-2 rounded-lg bg-sky-700 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden md:inline">{t('exams.createQuiz')}</span>
@@ -2609,7 +2609,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             onClick={() => setSubTab('active')}
             className={`flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               subTab === 'active'
-                ? 'bg-sky-700 text-white shadow-sm'
+                ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -2620,7 +2620,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             onClick={() => setSubTab('scheduled')}
             className={`flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               subTab === 'scheduled'
-                ? 'bg-amber-600 text-white shadow-sm'
+                ? 'bg-amber-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -2631,7 +2631,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             onClick={() => setSubTab('finished')}
             className={`flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
               subTab === 'finished'
-                  ? 'bg-sky-700 text-white shadow-sm'
+                  ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -2778,7 +2778,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               type="button"
               onClick={handleReactivateWithTime}
               disabled={reactivating}
-              className="flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-60"
+              className="flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               {reactivating && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('exams.reactivateConfirm')}

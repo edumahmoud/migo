@@ -139,7 +139,7 @@ export function DifficultySelector({
         <div className="space-y-2 rounded-lg border border-violet-200 bg-violet-50/50 p-2.5 dark:border-violet-900 dark:bg-violet-950/30">
           <div className="flex items-center justify-between">
             <label className="text-sm font-medium text-foreground">{t('quiz.mixDistribution')}</label>
-            <span className="text-xs font-bold text-violet-700 dark:text-violet-300">
+            <span className="text-xs font-bold text-violet-700 dark:text-foreground">
               {t('quiz.mixTotal', { count: mixTotal(mixCounts) })}
             </span>
           </div>
@@ -187,7 +187,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'file_only'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'file_only'
-                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
+                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >
@@ -200,7 +200,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'beyond_file'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'beyond_file'
-                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300'
+                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >

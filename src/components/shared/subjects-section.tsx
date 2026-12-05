@@ -1613,7 +1613,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   }
                 } catch { toast.error(t('common.unexpectedError')); setAvailableCoursesOpen(false); }
               }}
-              className="flex items-center gap-2 rounded-xl bg-teal-600 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-teal-200 transition-all hover:bg-teal-700 hover:shadow-md hover:shadow-teal-200 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-xl bg-teal-600 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-teal-200 transition-all hover:bg-teal-700 hover:shadow-md hover:shadow-teal-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <BookOpen className="h-4 w-4" />
               <span className="hidden sm:inline">{t('subjectsSection.subscribeNewCourses')}</span>
@@ -1626,7 +1626,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 setNewSubjectCategory(filterCategory || '');
                 setCreateSubjectOpen(true);
               }}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97]"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Plus className="h-4 w-4" />
               <span className="sm:hidden">{t('subjects.createSubject')}</span>
@@ -1656,7 +1656,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               className={`flex items-center gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all active:scale-[0.97] ${
                 categoriesView
                   ? 'border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20'
-                  : 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
+                  : 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-foreground'
               }`}
             >
               {categoriesView
@@ -1696,7 +1696,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <Filter className="h-4 w-4 text-muted-foreground" />
               <span>{t('subjects.filters')}</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[11px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1.5 text-[11px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                   {activeFilterCount}
                 </span>
               )}
@@ -1822,7 +1822,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <Button
                 size="sm"
                 variant={filterPaused === 'active' ? 'default' : 'outline'}
-                className={`h-8 text-xs ${filterPaused === 'active' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}`}
+                className={`h-8 text-xs ${filterPaused === 'active' ? 'bg-emerald-600 hover:bg-emerald-700 dark:bg-white/10 dark:border dark:border-border' : ''}`}
                 onClick={() => setFilterPaused('active')}
               >
                 <Play className="h-3 w-3 me-1" />
@@ -1831,7 +1831,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <Button
                 size="sm"
                 variant={filterPaused === 'paused' ? 'default' : 'outline'}
-                className={`h-8 text-xs ${filterPaused === 'paused' ? 'bg-amber-600 hover:bg-amber-700' : ''}`}
+                className={`h-8 text-xs ${filterPaused === 'paused' ? 'bg-amber-600 hover:bg-amber-700 dark:bg-white/10 dark:border dark:border-border' : ''}`}
                 onClick={() => setFilterPaused('paused')}
               >
                 <Pause className="h-3 w-3 me-1" />
@@ -1850,7 +1850,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
           {categories.length === 0 ? (
             <motion.div
               variants={cardVariants}
-              className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/50 dark:from-emerald-900/20 to-transparent py-20"
+              className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/50 to-transparent py-20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-800/40 mb-5">
                 <FolderTree className="h-10 w-10 text-emerald-700 dark:text-emerald-400" />
@@ -1859,7 +1859,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <p className="text-sm text-muted-foreground mb-6">{t('subjects.noCategoriesDesc')}</p>
               <button
                 onClick={openNewCategory}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97]"
+                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 <Plus className="h-4 w-4" />
                 {t('subjects.newCategory')}
@@ -1874,12 +1874,12 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     setFilterCategory('');
                     setCategoriesView(false);
                   }}
-                  className="group cursor-pointer rounded-xl border-2 border-sky-200 dark:border-sky-800 bg-gradient-to-br from-sky-50 to-sky-100/50 dark:from-sky-900/30 dark:to-sky-800/20 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden hover:-translate-y-0.5 h-[136px] flex flex-col"
+                  className="group cursor-pointer rounded-xl border-2 border-sky-200 dark:border-sky-800 bg-gradient-to-br from-sky-50 to-sky-100/50 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden hover:-translate-y-0.5 h-[136px] flex flex-col dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 >
-                  <div className="h-1 bg-sky-500 shrink-0" />
+                  <div className="h-1 bg-sky-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
                   <div className="p-3 flex flex-col justify-between flex-1 min-h-0">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white shrink-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                         <BookOpen className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -1895,12 +1895,12 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       {subjects.length > 0 ? (
                         <>
                           {subjects.slice(0, 3).map(s => (
-                            <span key={s.id} className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-sky-100/80 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 truncate max-w-[90px]">
+                            <span key={s.id} className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-sky-100/80 dark:bg-sky-900/30 text-sky-700 dark:text-foreground truncate max-w-[90px]">
                               {s.name.length > 10 ? s.name.substring(0, 10) + '…' : s.name}
                             </span>
                           ))}
                           {subjects.length > 3 && (
-                            <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold bg-sky-100/80 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300">
+                            <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold bg-sky-100/80 dark:bg-sky-900/30 text-sky-700 dark:text-foreground">
                               +{subjects.length - 3}
                             </span>
                           )}
@@ -2043,7 +2043,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
       {!loadingSubjects && subjects.length === 0 && (
         <motion.div
           variants={cardVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/50 dark:from-sky-900/20 to-transparent py-20"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/50 to-transparent py-20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
           <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5">
             <BookOpen className="h-10 w-10 text-sky-700 dark:text-sky-400" />
@@ -2060,7 +2060,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             {role === 'student' && (
               <button
                 onClick={() => setJoinCodeOpen(true)}
-                className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 active:scale-[0.97]"
+                className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 <UserPlus className="h-4 w-4" />
                 {t('dashboard.joinSubject')}
@@ -2069,7 +2069,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             {role === 'teacher' && (
               <button
                 onClick={() => setCreateSubjectOpen(true)}
-                className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97]"
+                className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 <Plus className="h-4 w-4" />
                 {t('dashboard.createSubject')}
@@ -2140,7 +2140,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   return (
                     <motion.div key={subject.id} variants={cardVariants}>
                       <div
-                        className={`group relative rounded-2xl border bg-card shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden ${(isPaused || isSuspended) && role === 'student' ? 'cursor-not-allowed ring-2 ring-amber-400/60 ring-offset-2 ring-offset-background' : 'cursor-pointer hover:-translate-y-0.5'}`}
+                        className={`group relative rounded-2xl border bg-card shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden ${(isPaused || isSuspended) && role === 'student' ? 'cursor-not-allowed ring-2 ring-amber-400/60 ring-offset-2 ring-offset-background dark:ring-white/10' : 'cursor-pointer hover:-translate-y-0.5'}`}
                         onClick={() => {
                           // Prevent student from entering paused/suspended courses
                           if ((isPaused || isSuspended) && role === 'student') return;
@@ -2149,7 +2149,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       >
                         {/* ── Paused banner for students (over cover only, name stays visible) ── */}
                         {isPaused && role === 'student' && (
-                          <div className="absolute top-0 start-0 end-0 z-20 flex items-center justify-center gap-2 bg-amber-500/90 dark:bg-amber-600/90 backdrop-blur-sm py-2 px-3 shadow-sm">
+                          <div className="absolute top-0 start-0 end-0 z-20 flex items-center justify-center gap-2 bg-amber-500/90 dark:bg-amber-600/90 backdrop-blur-sm py-2 px-3 shadow-sm dark:bg-white/10 dark:border dark:border-border">
                             <Pause className="h-4 w-4 text-white shrink-0" />
                             <span className="text-xs font-bold text-white">{t('course.paused')}</span>
                           </div>
@@ -2311,7 +2311,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           {(subject.level || subject.sub_level) && (
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {subject.level && (
-                                <div className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs text-blue-700">
+                                <div className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                   <GraduationCap className="h-3 w-3 shrink-0" />
                                   <span className="font-medium">{translateLevel(subject.level)}</span>
                                 </div>
@@ -2365,7 +2365,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             // Pending approval badge — special amber color + clock icon
                             if (isPendingApproval) {
                               return (
-                                <div className="mt-2 rounded-lg border bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-900/15 dark:border-amber-900/60 dark:text-amber-300 px-3 py-2 text-xs space-y-1">
+                                <div className="mt-2 rounded-lg border bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-900/15 dark:border-amber-900/60 dark:text-foreground px-3 py-2 text-xs space-y-1">
                                   <div className="flex items-center gap-1.5">
                                     <Clock className="h-3 w-3 shrink-0 animate-pulse" />
                                     <span className="font-medium">{t('subjectsSection.paymentPendingTitle')}</span>
@@ -2422,7 +2422,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
                           {/* Co-teacher badge */}
                           {role === 'teacher' && subject.is_co_teacher && (
-                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs text-teal-700">
+                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs text-teal-700 dark:bg-teal-500/15 dark:border-teal-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                               <Shield className="h-3 w-3 shrink-0" />
                               <span className="font-medium">{t('roles.teacher')}</span>
                             </div>
@@ -2445,7 +2445,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                 <button
                                   onClick={(e) => { e.stopPropagation(); handleSubjectAction(subject.id, 'leave'); }}
                                   disabled={leavingSubjectId === subject.id}
-                                  className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[11px] text-rose-600 hover:bg-rose-100 transition-colors disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[11px] text-rose-600 hover:bg-rose-100 transition-colors disabled:opacity-50 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/15"
                                   title={t('course.leaveSubject')}
                                 >
                                   {leavingSubjectId === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
@@ -2466,7 +2466,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             {!loadingSubjects && role === 'teacher' && approvedSubjects.length === 0 && filterCategory && subjects.length > 0 && !categoriesView && (
               <motion.div
                 variants={cardVariants}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/50 dark:from-emerald-900/20 to-transparent py-16"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/50 to-transparent py-16 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-800/40 mb-4">
                   <FolderTree className="h-8 w-8 text-emerald-700 dark:text-emerald-400" />
@@ -2478,7 +2478,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     setNewSubjectCategory(filterCategory === '__none__' ? '' : filterCategory);
                     setCreateSubjectOpen(true);
                   }}
-                  className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97]"
+                  className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <Plus className="h-4 w-4" />
                   {t('subjects.addCourseToCategory')}
@@ -2533,14 +2533,14 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
                             {/* Pending badge + cancel button */}
                             <div className="mt-3 flex items-center gap-2">
-                              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs text-amber-700">
+                              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                 <Clock className="h-3 w-3 shrink-0" />
                                 <span className="font-medium">{t('course.pending')}</span>
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleSubjectAction(subject.id, 'cancel'); }}
                                 disabled={leavingSubjectId === subject.id}
-                                className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-100 transition-colors disabled:opacity-50 dark:bg-red-500/15 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/15"
                               >
                                 {leavingSubjectId === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <XCircle className="h-3 w-3" />}
                                 {t('cancelRequest')}
@@ -2603,7 +2603,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
                             {/* Rejected badge + dismiss button */}
                             <div className="mt-3 flex items-center gap-2">
-                              <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-xs text-rose-700">
+                              <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-1 text-xs text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300">
                                 <XCircle className="h-3 w-3 shrink-0" />
                                 <span className="font-medium">{refundedSubjectIds.has(subject.id) ? t('subjectsSection.statusRefunded') : t('reports.statuses.dismissed')}</span>
                               </div>
@@ -2784,7 +2784,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       </div>
                       <button
                         onClick={() => { setNewSubjectThumb(null); if (newSubjectThumbRef.current) newSubjectThumbRef.current.value = ''; }}
-                        className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                        className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
                         title="{t('common.delete')}"
                         disabled={creatingSubject}
                       >
@@ -2900,7 +2900,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                               type="button"
                               onClick={remove}
                               disabled={creatingSubject || newSubjectPlans.length <= 1}
-                              className="text-rose-600 hover:text-rose-700 disabled:opacity-40"
+                              className="text-rose-600 hover:text-rose-700 disabled:opacity-40 dark:text-rose-300 dark:hover:text-rose-300"
                               title={t('subjectsSection.deletePlan')}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -3226,7 +3226,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             </button>
                             <button
                               onClick={() => setDeleteCategoryConfirm(cat)}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
                               title={t('subjects.deleteCategory')}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -3435,7 +3435,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       } catch { toast.error(t('common.unexpectedError')); }
                       finally { setSubscribingCourseId(null); }
                     }}
-                    className="bg-teal-600 hover:bg-teal-700 text-white gap-1"
+                    className="bg-teal-600 hover:bg-teal-700 text-white gap-1 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {subscribingCourseId === 'multi' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {t('subjectsSection.subscribeSelected', { count: selectedAvailableCourseIds.size })}
@@ -3493,7 +3493,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                               <span className="font-semibold text-sm">{group.teacherName}</span>
                               <Badge variant="secondary" className="text-[10px]">{group.courses.length}</Badge>
                               {activeCount > 0 && (
-                                <Badge className="text-[10px] bg-emerald-100 text-emerald-700">{t('subjectsSection.activeCountBadge', { count: activeCount })}</Badge>
+                                <Badge className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">{t('subjectsSection.activeCountBadge', { count: activeCount })}</Badge>
                               )}
                             </div>
                           </button>
@@ -3528,7 +3528,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                       <div className="flex items-center gap-2">
                                         <span className="font-semibold truncate">{c.name}</span>
                                         {isSubActive && (
-                                          <Badge className="text-[10px] bg-emerald-100 text-emerald-700 shrink-0">{t('subjectsSection.activeBadge')}</Badge>
+                                          <Badge className="text-[10px] bg-emerald-100 text-emerald-700 shrink-0 dark:bg-emerald-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">{t('subjectsSection.activeBadge')}</Badge>
                                         )}
                                       </div>
                                       <div className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap">
@@ -3552,7 +3552,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                           ? (selectedPlan.period_label || ({ monthly: t('subjectsSection.periodMonthly'), term: t('subjectsSection.periodTerm'), yearly: t('subjectsSection.periodYearly'), custom: t('subjectsSection.periodDays', { days: selectedPlan.duration_days }) }[selectedPlan.period_type] || selectedPlan.period_type))
                                           : t('subjectsSection.periodMonth');
                                         return (
-                                          <div className="font-bold text-emerald-700 dark:text-emerald-300 text-sm">
+                                          <div className="font-bold text-emerald-700 dark:text-foreground text-sm">
                                             {displayPrice === 0 ? t('subjectsSection.freeOfCharge') : `${Number(displayPrice).toFixed(2)} ${c.currency}/${periodLabel}`}
                                           </div>
                                         );
@@ -3678,7 +3678,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                             finally { setSubscribingCourseId(null); }
                                           }}
                                           disabled={isPaying}
-                                          className="mt-1 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg px-3 py-1.5 transition-all disabled:opacity-50"
+                                          className="mt-1 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg px-3 py-1.5 transition-all disabled:opacity-50 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                                         >
                                           {isPaying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('subjectsSection.subscribe')}
                                         </button>
@@ -3740,7 +3740,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white font-bold shadow-sm">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white font-bold shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                       <BookOpen className="h-5 w-5" />
                     </div>
                     <div>
@@ -3797,7 +3797,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         border: `1px solid ${hexToRgba('#14b8a6', 0.15)}`,
                       }}
                     >
-                      <Hash className="h-4 w-4 shrink-0 text-teal-600" />
+                      <Hash className="h-4 w-4 shrink-0 text-teal-600 dark:text-foreground" />
                       <span className="text-xs text-muted-foreground">{t('subjects.getCodeFromTeacher')}</span>
                     </div>
 
@@ -3805,7 +3805,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     <button
                       onClick={handleSearchSubject}
                       disabled={searchingSubject || joiningSubject || !joinCodeInput.trim()}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98]"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       style={{
                         boxShadow: `0 2px 12px ${hexToRgba('#14b8a6', 0.35)}`,
                       }}
@@ -3861,16 +3861,16 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       )}
                       {/* Price display */}
                       {subjectPreview.price !== undefined && subjectPreview.price > 0 && (
-                        <div className="flex items-center justify-between rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2">
-                          <span className="text-xs text-emerald-700 font-medium">{t('subjectsSection.monthlyFee')}</span>
-                          <span className="font-bold text-emerald-700">
+                        <div className="flex items-center justify-between rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
+                          <span className="text-xs text-emerald-700 font-medium dark:text-foreground">{t('subjectsSection.monthlyFee')}</span>
+                          <span className="font-bold text-emerald-700 dark:text-foreground">
                             {Number(subjectPreview.price).toFixed(2)} {subjectPreview.currency ?? 'EGP'}/{t('subjectsSection.periodMonth')}
                           </span>
                         </div>
                       )}
                       {subjectPreview.price === 0 && (
-                        <div className="flex items-center gap-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2">
-                          <span className="text-xs text-sky-700 font-medium">{t('subjectsSection.freeCourseJoin')}</span>
+                        <div className="flex items-center gap-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 dark:bg-sky-500/15 dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                          <span className="text-xs text-sky-700 font-medium dark:text-foreground">{t('subjectsSection.freeCourseJoin')}</span>
                         </div>
                       )}
                       <div
@@ -3879,8 +3879,8 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           backgroundColor: hexToRgba('#14b8a6', 0.08),
                         }}
                       >
-                        <Clock className="h-4 w-4 text-teal-600 shrink-0" />
-                        <span className="text-xs text-teal-700 dark:text-teal-300 font-medium">{t('subjects.joinRequestPending')}</span>
+                        <Clock className="h-4 w-4 text-teal-600 shrink-0 dark:text-foreground" />
+                        <span className="text-xs text-teal-700 dark:text-foreground font-medium">{t('subjects.joinRequestPending')}</span>
                       </div>
                       <button
                         onClick={() => {
@@ -3982,7 +3982,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         }
                       }}
                       disabled={joiningSubject || searchingSubject}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98]"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       style={{
                         boxShadow: `0 2px 12px ${hexToRgba('#14b8a6', 0.35)}`,
                       }}
@@ -4044,8 +4044,8 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 mb-4">
-                  <LogOut className="h-7 w-7 text-amber-600" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 mb-4 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+                  <LogOut className="h-7 w-7 text-amber-600 dark:text-foreground" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('subjects.leaveCourse')}</h3>
                 <p className="text-sm text-muted-foreground mb-2">

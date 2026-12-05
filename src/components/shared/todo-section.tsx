@@ -1127,8 +1127,8 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       return (
         <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-800/40 text-emerald-700 dark:text-emerald-400 animate-pulse">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />
           </span>
           {t('todos.running')}
         </span>
@@ -1177,7 +1177,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             aria-label={todo.completed ? t('todos.completed') : t('todos.active')}
           >
             {isToggling ? (
-              <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
+              <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-foreground" />
             ) : todo.completed ? (
               <CheckCircle2 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
             ) : (
@@ -1514,7 +1514,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               <button
                 onClick={handleAdd}
                 disabled={adding || !newTitle.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {adding ? (
                   <>
@@ -1587,7 +1587,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               <button
                 onClick={handleEdit}
                 disabled={saving || !editTitle.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {saving ? (
                   <>
@@ -1627,7 +1627,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       </p>
       <button
         onClick={() => setAddModalOpen(true)}
-        className="mt-4 flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+        className="mt-4 flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
       >
         <Plus className="h-4 w-4" />
         {t('todos.addTodo')}
@@ -1649,7 +1649,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
           <div>
             <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
               {t('todos.title')}
-              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                 {pendingCount}
               </span>
             </h2>
@@ -1661,7 +1661,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
 
         <button
           onClick={() => setAddModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <Plus className="h-4 w-4" />
           {t('todos.addTodo')}
@@ -1684,7 +1684,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                 onClick={() => setStatusFilter(opt.key)}
                 className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
                   statusFilter === opt.key
-                    ? 'bg-sky-700 text-white shadow-sm'
+                    ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >

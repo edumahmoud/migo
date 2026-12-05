@@ -102,7 +102,7 @@ export default function ThemeToggle() {
         {dark ? (
           <Sun className="h-4 w-4 text-amber-500" />
         ) : (
-          <Moon className="h-4 w-4 text-sky-600" />
+          <Moon className="h-4 w-4 text-sky-600 dark:text-foreground" />
         )}
       </motion.div>
       <span>{dark ? t('settings.lightMode') : t('settings.darkMode')}</span>

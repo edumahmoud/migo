@@ -1189,7 +1189,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
         </div>
         <button
           onClick={() => setNewSummaryOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <Plus className="h-4 w-4" />
           {tc('new')}
@@ -1200,15 +1200,15 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
       {pendingSummaries.length > 0 && (
         <motion.div variants={itemVariants} className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">
+            <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
+            <span className="text-sm font-medium text-sky-800 dark:text-foreground">
               {t('creatingItems', { count: pendingSummaries.length })}
             </span>
           </div>
           {pendingSummaries.map(ps => (
-            <div key={ps.id} className="flex items-center gap-2 text-xs text-sky-800 dark:text-sky-300 py-1 ms-6">
+            <div key={ps.id} className="flex items-center gap-2 text-xs text-sky-800 dark:text-foreground py-1 ms-6">
               <span className="font-medium">{ps.title}</span>
-              <span className="text-sky-700 dark:text-sky-300/70">
+              <span className="text-sky-700 dark:text-foreground/70">
                 {ps.status === 'extracting' && (ps.mode === 'transcribe' ? `• ${t('extractingTextTranscription')}` : `• ${t('extractingText')}`)}
                 {ps.status === 'summarizing' && `• ${t('generatingSummary')}`}
                 {ps.status === 'saving' && `• ${t('phases.saving')}`}
@@ -1217,7 +1217,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
               {ps.status !== 'cancelled' && ps.status !== 'saving' && (
                 <button
                   onClick={() => cancelPendingSummary(ps.id)}
-                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 hover:bg-rose-50 transition-colors"
+                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 hover:bg-rose-50 transition-colors dark:text-rose-300 dark:hover:bg-rose-500/15"
                   title={tc('cancel')}
                 >
                   <XCircle className="h-3 w-3" />
@@ -1241,13 +1241,13 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
           className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <FileText className="h-8 w-8 text-sky-700 dark:text-sky-300" />
+            <FileText className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1 text-center">{t('noSummaries')}</p>
           <p className="text-sm text-muted-foreground mb-4 text-center">{t('startByTranscribing')}</p>
           <button
             onClick={() => setNewSummaryOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Plus className="h-4 w-4" />
             {t('createSummary')}
@@ -1294,7 +1294,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                           e.stopPropagation();
                           setConfirmDeleteId(summary.id);
                         }}
-                        className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20"
+                        className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20 dark:text-rose-300 dark:focus:text-rose-300"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {tc('delete')}
@@ -1316,7 +1316,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                       )}
                     </span>
                     {summary.source_file_type && (
-                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-muted dark:text-muted-foreground">
                         {summary.source_file_type.toUpperCase()}
                       </span>
                     )}
@@ -1571,7 +1571,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                     <label className="text-sm font-medium text-foreground mb-1.5 block">{t('selectFileFromYourFiles')}</label>
                     {loadingExistingFiles ? (
                       <div className="flex items-center justify-center py-8 gap-2">
-                        <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
+                        <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-foreground" />
                         <span className="text-sm text-muted-foreground">{t('loadingFiles')}</span>
                       </div>
                     ) : existingFiles.length === 0 ? (
@@ -1598,9 +1598,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                                 isPdf ? 'bg-rose-100 dark:bg-rose-800/40' : 'bg-blue-100 dark:bg-blue-800/40'
                               }`}>
                                 {isPdf ? (
-                                  <FileText className="h-4 w-4 text-rose-600" />
+                                  <FileText className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                                 ) : (
-                                  <File className="h-4 w-4 text-blue-600" />
+                                  <File className="h-4 w-4 text-blue-600 dark:text-foreground" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
@@ -1612,7 +1612,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                                 </div>
                               </div>
                               {selectedExistingFile?.id === file.id && (
-                                <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 dark:text-foreground" />
                               )}
                             </button>
                           );
@@ -1629,9 +1629,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                   onClick={handleCreateSummary}
                   disabled={creatingSummary || (summaryInputMode === 'existing' && !selectedExistingFile)}
                   className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700' :
-                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700' : 'bg-sky-600 hover:bg-sky-700') :
-                    'bg-sky-700 hover:bg-sky-800'
+                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' :
+                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border') :
+                    'bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border'
                   }`}
                 >
                   {summaryInputMode === 'transcribe' ? <BookOpen className="h-4 w-4" /> :

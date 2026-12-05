@@ -94,13 +94,13 @@ export default function InstallPrompt() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 80, pointerEvents: 'none' as const }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-50 flex items-center overflow-hidden rounded-full border border-sky-200 bg-white shadow-lg sm:bottom-6 sm:end-6"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-50 flex items-center overflow-hidden rounded-full border border-sky-200 bg-white dark:bg-card shadow-lg sm:bottom-6 sm:end-6"
           dir={direction}
         >
           <button
             type="button"
             onClick={handleInstall}
-            className="flex min-h-11 items-center gap-2 bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+            className="flex min-h-11 items-center gap-2 bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t('install.button')}
@@ -108,7 +108,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="flex h-11 w-11 items-center justify-center text-slate-500 transition-colors hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-sky-700"
+            className="flex h-11 w-11 items-center justify-center text-slate-500 transition-colors hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-sky-700 dark:text-muted-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" aria-hidden="true" />

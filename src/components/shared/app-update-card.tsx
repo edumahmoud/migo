@@ -72,7 +72,7 @@ export default function AppUpdateCard() {
   return (
     <div
       className={`rounded-2xl border bg-card p-4 shadow-sm transition-all duration-500 ${ready ? 'opacity-100' : 'opacity-0'} ${
-        hasUpdate ? 'border-sky-300 ring-2 ring-sky-200/60 dark:border-sky-800 dark:ring-sky-900/40' : ''
+        hasUpdate ? 'border-sky-300 ring-2 ring-sky-200/60 dark:border-sky-800 dark:ring-sky-900/40 dark:ring-white/10' : ''
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -81,8 +81,8 @@ export default function AppUpdateCard() {
             <Smartphone className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             {tr('تحديث التطبيق', 'App update')}
             {hasUpdate && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-sky-900/40 dark:text-foreground">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500 dark:bg-white/10 dark:border dark:border-border" />
                 {tr('جديد', 'New')}
               </span>
             )}
@@ -122,7 +122,7 @@ export default function AppUpdateCard() {
       {(hasUpdate || !upToDate) && (
         <a
           href="/download/apk"
-          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
           <ArrowDownToLine className="h-3.5 w-3.5" />
           {hasUpdate ? tr('تحديث الآن', 'Update now') : tr('تنزيل التطبيق', 'Download the app')}

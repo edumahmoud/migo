@@ -1057,7 +1057,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             <ul className="space-y-1.5">
               {getObjectives(viewingLesson.objectives).map((text, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-sm text-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5 dark:text-foreground" />
                   <span>{text}</span>
                 </li>
               ))}
@@ -1120,7 +1120,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           <div className="flex items-center gap-3">
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
               isLessonCompleted(viewingLesson.id)
-                ? 'bg-emerald-500 text-white'
+                ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                 : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
             }`}>
               {isLessonCompleted(viewingLesson.id)
@@ -1153,8 +1153,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             }}
             className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.97] ${
               isLessonCompleted(viewingLesson.id)
-                ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-emerald-600 hover:bg-emerald-700'
+                ? 'bg-amber-600 hover:bg-amber-700 dark:bg-white/10 dark:border dark:border-border'
+                : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-white/10 dark:border dark:border-border'
             }`}
           >
             {isLessonCompleted(viewingLesson.id) ? (
@@ -1478,7 +1478,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               return (
                 <button
                   onClick={() => handleViewLesson(lastLesson)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors ms-2"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors ms-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   title={t('resumeLastLesson') || 'استئناف من آخر درس'}
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -1523,7 +1523,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           {role === 'student' && visibleLessons.length > 0 && (
             <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden max-w-md">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500"
+                className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                 style={{ width: `${Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%` }}
               />
             </div>
@@ -1558,9 +1558,9 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
         /* v99: improved empty state — when no units AND no lessons, ONLY offer to create a unit */
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/40 dark:from-sky-900/10 to-transparent py-16 px-4"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
             <BookOpen className="h-10 w-10 text-sky-700 dark:text-sky-400" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">
@@ -1574,7 +1574,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           {role === 'teacher' && (
             <button
               onClick={() => setShowUnitsManager(true)}
-              className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97]"
+              className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Layers className="h-4 w-4" />
               {t('createFirstUnit') || 'إنشاء وحدة أولى'}
@@ -1585,13 +1585,13 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
         /* v99: hint banner — lessons exist but no units, encourage organizing */
         <motion.div variants={itemVariants} className="space-y-4">
           <div className="rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-900/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300">
+            <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-foreground">
               <span className="text-lg">💡</span>
               <span>{t('organizeLessonsHint') || 'نظّم دروسك في وحدات لتحسين تجربة الطالب. كل وحدة تظهر كقسم منفصل في المحتوى.'}</span>
             </div>
             <button
               onClick={() => setShowUnitsManager(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Layers className="h-3.5 w-3.5" />
               {t('createUnit') || 'إنشاء وحدة'}
@@ -1614,7 +1614,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                   className="rounded-xl border bg-card shadow-sm hover:shadow-md transition-all overflow-hidden cursor-pointer group"
                   onClick={() => role === 'teacher' ? handleEditLesson(lesson) : handleViewLesson(lesson)}
                 >
-                  <div className={`h-1 ${lesson.status === 'published' ? 'bg-emerald-500' : 'bg-amber-400 dark:bg-amber-500'}`} />
+                  <div className={`h-1 ${lesson.status === 'published' ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-amber-400 dark:bg-amber-500 dark:bg-white/10 dark:border dark:border-border'}`} />
                   <div className="p-4">
                     <h4 className="text-sm font-bold text-foreground line-clamp-2 mb-2">{lesson.title}</h4>
                     <div className="mb-2 flex items-center gap-1.5 flex-wrap">
@@ -1777,7 +1777,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                                 isUnitLocked
                                   ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                                   : isLessonCompleted(lesson.id)
-                                    ? 'bg-emerald-500 text-white'
+                                    ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                                     : lesson.status === 'published'
                                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                                       : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
@@ -1802,7 +1802,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                                     </Badge>
                                   )}
                                   {isLessonCompleted(lesson.id) && (
-                                    <Badge variant="outline" className="text-[10px] border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+                                    <Badge variant="outline" className="text-[10px] border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-foreground">
                                       <CheckCircle2 className="h-2.5 w-2.5 me-1" />
                                       {t('completedLabel') || 'مكتمل'}
                                     </Badge>
@@ -2965,7 +2965,7 @@ function LessonSettingsPanel({ lesson, dir, onSaved, labels }: LessonSettingsPan
               {objectives.map((obj, idx) => (
                 <li key={idx} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-background border">
                   <span className="text-sm text-foreground flex items-center gap-2 min-w-0">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-foreground" />
                     <span className="truncate">{obj}</span>
                   </span>
                   <button
@@ -3174,7 +3174,7 @@ function LessonSettingsPanel({ lesson, dir, onSaved, labels }: LessonSettingsPan
             size="sm"
             onClick={handleSave}
             disabled={saving}
-            className="bg-sky-700 hover:bg-sky-800"
+            className="bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 me-1 animate-spin" /> : <Save className="h-3.5 w-3.5 me-1" />}
             {labels.save}

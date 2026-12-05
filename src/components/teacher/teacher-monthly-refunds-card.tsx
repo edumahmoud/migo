@@ -40,7 +40,7 @@ const cents = (n: number) => Math.round(n * 100);
 const money = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`;
 
 /** One line of the month's arithmetic: a label on one side, a signed amount on the other. */
-function MoneyRow({ label, amount, tone = 'default' }: { label: string; amount: number; tone?: 'default' | 'rose' }) {
+function MoneyRow({ label, amount, tone='default' }: { label: string; amount: number; tone?: 'default' | 'rose' }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-3 py-2">
       <span className="text-[11px] text-muted-foreground">{label}</span>

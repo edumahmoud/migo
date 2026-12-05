@@ -85,7 +85,7 @@ export default function SupabaseConfigError() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50 dark:bg-red-500/15 dark:ring-white/10"
           >
             <Database className="h-10 w-10 text-red-500" />
           </motion.div>
@@ -116,26 +116,26 @@ export default function SupabaseConfigError() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-end"
+              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-end dark:border-amber-500/30 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
               <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                <p className="text-sm font-bold text-amber-800">
+                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 dark:text-foreground" />
+                <p className="text-sm font-bold text-amber-800 dark:text-foreground">
                   {t('missingEnvVars')}
                 </p>
               </div>
               <ul className="space-y-1.5 ms-6">
                 {missingVars.map((varName) => (
-                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-300">
+                  <li key={varName} className="flex items-center gap-2 text-xs text-amber-700 dark:text-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
+                    <code className="font-mono bg-amber-100/80 px-1.5 py-0.5 rounded text-amber-900 dark:text-foreground dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                       {varName}
                     </code>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-amber-600 mt-3 leading-relaxed">
-                {t('addVarsInFile')} <code className="font-mono bg-amber-100/80 px-1 py-0.5 rounded">.env.local</code>  {t('restartApp')}
+              <p className="text-xs text-amber-600 mt-3 leading-relaxed dark:text-foreground">
+                {t('addVarsInFile')} <code className="font-mono bg-amber-100/80 px-1 py-0.5 rounded dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">.env.local</code>  {t('restartApp')}
               </p>
             </motion.div>
           )}
@@ -146,9 +146,9 @@ export default function SupabaseConfigError() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end"
+              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
-              <p className="text-sm text-sky-900 leading-relaxed">
+              <p className="text-sm text-sky-900 leading-relaxed dark:text-foreground">
                 {t('envVarsSetConnectionIssue')}
               </p>
             </motion.div>
@@ -163,7 +163,7 @@ export default function SupabaseConfigError() {
           >
             <button
               onClick={handleRetry}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20"
             >
               <RefreshCw className="h-4 w-4" />
               {t('retry')}

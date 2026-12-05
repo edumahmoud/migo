@@ -214,7 +214,7 @@ export default function ResetPasswordPage() {
   return (
     <div
       dir={direction}
-      className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 via-white to-sky-50/30 px-4 py-8"
+      className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 via-white to-sky-50/30 px-4 py-8 dark:from-background dark:via-background dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
     >
       <div className="w-full max-w-md">
         {/* ── Loading ── */}
@@ -249,7 +249,7 @@ export default function ResetPasswordPage() {
                 </p>
                 <a
                   href="/"
-                  className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 text-white font-semibold text-base shadow-lg shadow-sky-500/25 hover:from-sky-800 hover:to-teal-700 transition-all"
+                  className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 text-white font-semibold text-base shadow-lg shadow-sky-500/25 hover:from-sky-800 hover:to-teal-700 transition-all dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20"
                 >
                   <ArrowRight className="h-4 w-4" />
                   {t('common.returnToLogin')}
@@ -287,8 +287,8 @@ export default function ResetPasswordPage() {
             <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               {/* Header */}
               <div className="text-center pt-6 pb-2 px-6">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100">
-                  <Lock className="h-6 w-6 text-sky-600" />
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                  <Lock className="h-6 w-6 text-sky-600 dark:text-foreground" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
                   {t('auth.setNewPassword')}
@@ -305,7 +305,7 @@ export default function ResetPasswordPage() {
                   <motion.div
                     initial={{ opacity: 0, y: -5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700 text-center"
+                    className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700 text-center dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {errorMessage}
                   </motion.div>
@@ -400,7 +400,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="w-full h-11 rounded-xl text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 text-white shadow-lg shadow-sky-500/25 hover:from-sky-800 hover:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2"
+                  className="w-full h-11 rounded-xl text-base font-semibold bg-gradient-to-l from-sky-700 to-teal-600 text-white shadow-lg shadow-sky-500/25 hover:from-sky-800 hover:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20"
                 >
                   {isSubmitting ? (
                     <>

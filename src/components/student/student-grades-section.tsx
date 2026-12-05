@@ -55,7 +55,7 @@ export default function StudentGradesSection() {
   const statusBadge = (it: GradeItem) => {
     switch (it.status) {
       case 'submitted': return <Badge variant="secondary" className="text-[11px]">{t('grades.statusSubmitted')}</Badge>;
-      case 'missing': return <Badge variant="outline" className="text-[11px] text-rose-600 border-rose-200">{t('grades.statusMissing')}</Badge>;
+      case 'missing': return <Badge variant="outline" className="text-[11px] text-rose-600 border-rose-200 dark:text-rose-300">{t('grades.statusMissing')}</Badge>;
       case 'not_taken': return <Badge variant="outline" className="text-[11px]">{t('grades.statusNotTaken')}</Badge>;
       case 'hidden': return <Badge variant="secondary" className="text-[11px]">{t('grades.statusHidden')}</Badge>;
       default: return null;
@@ -75,7 +75,7 @@ export default function StudentGradesSection() {
     <div className="mx-auto w-full max-w-4xl space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-bold flex items-center gap-2"><Award className="h-5 w-5 text-emerald-600" />{t('grades.title')}</h1>
+          <h1 className="text-lg font-bold flex items-center gap-2"><Award className="h-5 w-5 text-emerald-600 dark:text-foreground" />{t('grades.title')}</h1>
           <p className="text-xs text-muted-foreground">{t('grades.subtitle')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={load} className="gap-1.5">

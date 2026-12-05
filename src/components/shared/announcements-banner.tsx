@@ -30,13 +30,13 @@ function getPriorityStyle(priority: string) {
     case 'urgent':
       return {
         bg: 'bg-rose-50 border-rose-200',
-        icon: <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />,
+        icon: <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 dark:text-rose-300" />,
         title: 'text-rose-700',
       };
     case 'high':
       return {
         bg: 'bg-amber-50 border-amber-200',
-        icon: <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />,
+        icon: <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 dark:text-foreground" />,
         title: 'text-amber-700',
       };
     case 'low':
@@ -48,7 +48,7 @@ function getPriorityStyle(priority: string) {
     default:
       return {
         bg: 'bg-sky-50 dark:bg-sky-900/15 border-sky-200 dark:border-sky-900/60',
-        icon: <Megaphone className="h-4 w-4 text-sky-600 shrink-0" />,
+        icon: <Megaphone className="h-4 w-4 text-sky-600 shrink-0 dark:text-foreground" />,
         title: 'text-sky-700 dark:text-sky-400',
       };
   }
@@ -177,7 +177,7 @@ export default function AnnouncementsBanner({ userId }: AnnouncementsBannerProps
                 onClick={() => setCurrentIndex(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === currentIndex % visibleAnnouncements.length
-                    ? 'w-4 bg-sky-600'
+                    ? 'w-4 bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                     : 'w-1.5 bg-sky-300'
                 }`}
                 aria-label={t('announcementIndex', { index: idx + 1 })}

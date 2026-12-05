@@ -48,7 +48,7 @@ export default function BioOfferDialog() {
     <AlertDialog open={open} onOpenChange={(v) => { if (!busy) setOpen(v); }}>
       <AlertDialogContent dir="rtl" className="max-w-sm text-center">
         <AlertDialogHeader className="items-center text-center sm:text-center">
-          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+          <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
             <Fingerprint className="h-7 w-7" />
           </div>
           <AlertDialogTitle>{tr('تفعيل الدخول بالبصمة؟', 'Enable fingerprint login?')}</AlertDialogTitle>
@@ -57,7 +57,7 @@ export default function BioOfferDialog() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button onClick={enable} disabled={busy} className="bg-gradient-to-l from-sky-700 to-teal-600 text-white">
+          <Button onClick={enable} disabled={busy} className="bg-gradient-to-l from-sky-700 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             {tr('تفعيل', 'Enable')}
           </Button>
           <Button variant="ghost" onClick={() => { try { localStorage.setItem('attendo_bio_offer_dismissed', '1'); } catch { /* ignore */ } setOpen(false); }} disabled={busy}>
@@ -199,7 +199,7 @@ export function BioSettingsSection() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
+          <p className="text-sm font-semibold flex items-center gap-2"><Fingerprint className="h-4 w-4 text-teal-600 dark:text-foreground" />{tr('الدخول بالبصمة', 'Fingerprint login')}</p>
           <p className="text-xs text-muted-foreground">
             {enabled
               ? tr('مفعّلة على هذا الهاتف', 'Enabled on this phone')
@@ -246,7 +246,7 @@ export function BioSettingsSection() {
         )}
       </div>
 
-      <Button type="button" variant="ghost" size="sm" className="text-red-600" onClick={deleteAll} disabled={busy}>
+      <Button type="button" variant="ghost" size="sm" className="text-red-600 dark:text-red-300" onClick={deleteAll} disabled={busy}>
         {tr('حذف كل بياناتي البيومترية', 'Delete all my biometric data')}
       </Button>
 

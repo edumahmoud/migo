@@ -218,7 +218,7 @@ export default function AdminPayoutsSection() {
   if (error && payouts.length === 0) {
     return (
       <div className="flex flex-col items-center py-20 gap-4" dir={direction}>
-        <AlertCircle className="h-6 w-6 text-red-600" />
+        <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-300" />
         <p className="font-semibold">{t('adminPayouts.loadFailed')}</p>
         <Button onClick={fetchPayouts} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
@@ -247,7 +247,7 @@ export default function AdminPayoutsSection() {
                 {/* v112: filtered/total count badge */}
                 <Badge
                   variant="secondary"
-                  className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
+                  className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground"
                 >
                   {filteredPayouts.length} / {payouts.length}
                 </Badge>
@@ -334,7 +334,7 @@ export default function AdminPayoutsSection() {
                           <button
                             type="button"
                             onClick={() => copyRef(p.provider_reference || p.internal_reference)}
-                            className="font-mono text-xs text-sky-700 dark:text-sky-300 hover:underline text-center break-all inline-block max-w-full"
+                            className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
                             title={p.provider_reference || p.internal_reference}
                             dir="ltr"
                           >
@@ -386,7 +386,7 @@ export default function AdminPayoutsSection() {
                                 onClick={() => cancelPayout(p.id)}
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 text-xs text-rose-600"
+                                className="h-7 text-xs text-rose-600 dark:text-rose-300"
                                 title={isRTL ? 'إلغاء الدفعة' : 'Cancel payout'}
                               >
                                 <XCircle className="h-3 w-3" />
@@ -398,7 +398,7 @@ export default function AdminPayoutsSection() {
                                 onClick={() => syncPayout(p.id)}
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 text-xs text-sky-600"
+                                className="h-7 text-xs text-sky-600 dark:text-foreground"
                                 title={isRTL ? 'تحديث الحالة من Paymob' : 'Refresh status from Paymob'}
                               >
                                 <RotateCw className="h-3 w-3" />
@@ -410,7 +410,7 @@ export default function AdminPayoutsSection() {
                                 onClick={() => retryPayout(p.id)}
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 text-xs text-amber-600"
+                                className="h-7 text-xs text-amber-600 dark:text-foreground"
                                 title={isRTL ? 'إعادة المحاولة' : 'Retry'}
                               >
                                 <RotateCw className="h-3 w-3" />

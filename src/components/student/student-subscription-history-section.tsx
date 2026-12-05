@@ -141,7 +141,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
     <div className="space-y-4 p-3 sm:p-6 max-w-5xl mx-auto">
       {/* Header */}
       <header className="flex items-start gap-3 flex-wrap">
-        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center shadow-lg shrink-0">
+        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center shadow-lg shrink-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <History className="h-5 w-5 text-white" />
         </div>
         <div className="min-w-0 flex-1">
@@ -268,7 +268,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           <button
                             type="button"
                             onClick={() => copyCode(o.transaction_id as string)}
-                            className="font-mono text-sky-700 dark:text-sky-300 hover:underline inline-flex items-center gap-1 break-all text-start"
+                            className="font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1 break-all text-start"
                             title={t('subscriptionHistory.copyTitle')}
                           >
                             {o.transaction_id}

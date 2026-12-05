@@ -62,7 +62,7 @@ export function TeacherFixedFeeCell({
       <button
         type="button"
         onClick={() => setDraft(value === null || value === undefined ? '' : String(value))}
-        className="inline-flex items-center gap-1 rounded-md border border-transparent hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/10 px-2 py-1 text-xs font-mono font-medium text-violet-700 dark:text-violet-300 transition-colors"
+        className="inline-flex items-center gap-1 rounded-md border border-transparent hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/10 px-2 py-1 text-xs font-mono font-medium text-violet-700 dark:text-foreground transition-colors dark:hover:border-violet-500/30"
         title={t('adminTeachers.fixedFeeEdit')}
       >
         {value === null || value === undefined

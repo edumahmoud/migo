@@ -701,7 +701,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
             isExpandedAll ? 'gap-1.5 px-2.5 py-1.5' : 'gap-1 px-1.5 py-1.5 sm:gap-1.5 sm:px-2.5'
           }`}
         >
-          <span className="h-2 w-2 rounded-full shrink-0 bg-sky-500" />
+          <span className="h-2 w-2 rounded-full shrink-0 bg-sky-500 dark:bg-white/10 dark:border dark:border-border" />
           <span className={`${isExpandedAll ? 'inline' : 'hidden sm:inline'}`}>{t('calendar.all') || 'الكل'}</span>
           {totalCount > 0 && <span className="text-[10px] rounded-full px-0.5 opacity-80">{totalCount}</span>}
         </button>
@@ -769,10 +769,10 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   onClick={() => setSelectedDate(cell.date)}
                   className={`relative flex flex-col items-center justify-start py-1.5 sm:py-2 px-0.5 transition-all rounded-lg sm:rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 min-h-[44px] sm:min-h-[72px] md:min-h-[90px] lg:min-h-[100px] ${
                     !cell.isCurrentMonth ? 'text-muted-foreground/30' : isPast && !isToday ? (allCompleted ? 'text-emerald-600/60 dark:text-emerald-400/60' : 'text-foreground') : 'text-foreground'
-                  } ${isToday ? 'bg-sky-50 dark:bg-sky-900/15 ring-2 ring-sky-500 dark:ring-sky-400' : ''} ${
-                    isSelected && !isToday ? 'bg-muted/60 ring-1 ring-sky-400/50' : ''
+                  } ${isToday ? 'bg-sky-50 dark:bg-sky-900/15 ring-2 ring-sky-500 dark:ring-sky-400 dark:ring-white/10' : ''} ${
+                    isSelected && !isToday ? 'bg-muted/60 ring-1 ring-sky-400/50 dark:ring-white/10' : ''
                   } ${!isToday && !isSelected ? 'hover:bg-muted/30' : ''} ${
-                    hasOverdue && cell.isCurrentMonth ? 'bg-rose-50/50 dark:bg-rose-900/10 ring-1 ring-rose-300/50 dark:ring-rose-800/40' : ''
+                    hasOverdue && cell.isCurrentMonth ? 'bg-rose-50/50 dark:bg-rose-900/10 ring-1 ring-rose-300/50 dark:ring-rose-800/40 dark:ring-white/10' : ''
                   } ${allCompleted && isPast && !isToday && cell.isCurrentMonth ? 'bg-emerald-50/30 dark:bg-emerald-900/10' : ''}`}
                   aria-label={`${cell.day} - ${dayEvents.length} ${t('calendar.eventCount', { count: dayEvents.length })}`}
                   aria-current={isToday ? 'date' : undefined}
@@ -783,11 +783,11 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   </span>
 
                   {/* Today dot */}
-                  {isToday && <span className="h-1 w-4 rounded-full bg-sky-600 dark:bg-sky-400 mb-0.5" />}
+                  {isToday && <span className="h-1 w-4 rounded-full bg-sky-600 dark:bg-sky-400 mb-0.5 dark:bg-white/10 dark:border dark:border-border" />}
 
                   {/* Status indicator for past dates with events */}
                   {hasEvents && cell.isCurrentMonth && isPast && !isToday && (
-                    <span className={`h-1 w-3 rounded-full mb-0.5 ${allCompleted ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                    <span className={`h-1 w-3 rounded-full mb-0.5 ${allCompleted ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'}`} />
                   )}
 
                   {/* Event indicators - mobile: dots, desktop: mini pills */}
@@ -801,7 +801,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                           const isOverdue = ev.type === 'quiz' ? quizMissed : isPast && !isToday && !ev.completed;
                           const isDone = ev.completed;
                           return (
-                            <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500' : eventTypeConfig[ev.type].dotClass}`} />
+                            <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : eventTypeConfig[ev.type].dotClass}`} />
                           );
                         })}
                         {dayEvents.length > 3 && <span className="text-[7px] text-muted-foreground">+{dayEvents.length - 3}</span>}
@@ -818,7 +818,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                             <div key={ev.id} className={`flex items-center gap-1 rounded px-1 py-px ${
                               isOverdue ? 'bg-rose-100 dark:bg-rose-800/30' : isDone ? 'bg-emerald-100 dark:bg-emerald-800/30' : cfg.bgClass
                             } ${isDone ? 'opacity-60' : ''}`}>
-                              <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500' : cfg.dotClass}`} />
+                              <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : cfg.dotClass}`} />
                               <span className={`text-[9px] md:text-[10px] truncate leading-tight ${
                                 isOverdue ? 'text-rose-700 dark:text-rose-400' : isDone ? 'text-emerald-700 dark:text-emerald-400 line-through' : cfg.textClass
                               }`}>
@@ -868,7 +868,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
               <div className="flex items-center gap-2">
                 <span className={`text-sm font-semibold ${isToday ? 'text-sky-700 dark:text-sky-400' : 'text-foreground'}`}>{day.dayName}</span>
                 <span className={`text-xs ${isToday ? 'text-sky-600 dark:text-sky-400 font-medium' : 'text-muted-foreground'}`}>{day.date}</span>
-                {isToday && <span className="rounded-full bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold text-white">{t('calendar.today')}</span>}
+                {isToday && <span className="rounded-full bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.today')}</span>}
               </div>
               {dayEvents.length > 0 && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{dayEvents.length}</span>}
             </div>
@@ -929,7 +929,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                         const running = isQuizEventRunning(quizMeta?.scheduled_date, quizMeta?.scheduled_time, quizMeta?.duration);
                         if (running) {
                           return (
-                            <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white animate-pulse">
+                            <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white animate-pulse dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                               <span className="relative inline-flex h-1.5 w-1.5 me-0.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
@@ -938,13 +938,13 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                             </span>
                           );
                         }
-                        return <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-amber-500 text-white">{t('calendar.upcoming')}</span>;
+                        return <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-amber-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.upcoming')}</span>;
                       })()}
                       {!isPast && !event.completed && event.type !== 'quiz' && (
-                        <span className={`shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 text-white ${event.type === 'assignment' ? 'bg-amber-500' : event.type === 'lecture' ? 'bg-sky-500' : event.type === 'poll' ? 'bg-violet-500' : event.type === 'attendance' ? 'bg-teal-500' : 'bg-sky-500'}`}>{t('calendar.upcoming')}</span>
+                        <span className={`shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 text-white ${event.type === 'assignment' ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : event.type === 'lecture' ? 'bg-sky-500 dark:bg-white/10 dark:border dark:border-border' : event.type === 'poll' ? 'bg-violet-500 dark:bg-white/10 dark:border dark:border-border' : event.type === 'attendance' ? 'bg-teal-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-500 dark:bg-white/10 dark:border dark:border-border'}`}>{t('calendar.upcoming')}</span>
                       )}
                       {event.completed && (
-                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white">{t('calendar.completed')}</span>
+                        <span className="shrink-0 text-[8px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.completed')}</span>
                       )}
                     </div>
                   );
@@ -1051,14 +1051,14 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                         <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-rose-500 text-white">{t('calendar.missed')}</span>
                       )}
                       {event.completed && (
-                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white">{t('calendar.completed')}</span>
+                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.completed')}</span>
                       )}
                       {!isOverdue && !event.completed && !isPast && event.type === 'quiz' && (() => {
                         const quizMeta = event.meta as { duration?: number; scheduled_date?: string; scheduled_time?: string } | null;
                         const running = isQuizEventRunning(quizMeta?.scheduled_date, quizMeta?.scheduled_time, quizMeta?.duration);
                         if (running) {
                           return (
-                            <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white animate-pulse">
+                            <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-emerald-500 text-white animate-pulse dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                               <span className="relative inline-flex h-1.5 w-1.5 me-0.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
@@ -1067,10 +1067,10 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                             </span>
                           );
                         }
-                        return <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-amber-500 text-white">{t('calendar.upcoming')}</span>;
+                        return <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-amber-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.upcoming')}</span>;
                       })()}
                       {!isOverdue && !event.completed && !isPast && event.type !== 'quiz' && (
-                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-sky-500 text-white">{t('calendar.upcoming')}</span>
+                        <span className="shrink-0 text-[9px] font-bold rounded-full px-1.5 py-0.5 bg-sky-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.upcoming')}</span>
                       )}
 
                     </div>
@@ -1182,11 +1182,11 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
               <span className="text-[10px] text-sky-200/80">{t('calendar.legendMissed')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
               <span className="text-[10px] text-sky-200/80">{t('calendar.legendCompleted')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0 dark:bg-white/10 dark:border dark:border-border" />
               <span className="text-[10px] text-sky-200/80">{t('calendar.legendUpcoming')}</span>
             </div>
           </div>

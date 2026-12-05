@@ -3189,7 +3189,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               </h3>
               <button
                 onClick={() => setActiveSection('summaries')}
-                className="text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 font-medium flex items-center gap-1"
+                className="text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 font-medium flex items-center gap-1 dark:hover:text-sky-300"
               >
                 {t('common.viewAll')}
                 <ChevronLeft className="h-3 w-3" />
@@ -3216,7 +3216,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       {ps.status !== 'cancelled' && ps.status !== 'saving' && (
                         <button
                           onClick={() => cancelPendingSummary(ps.id)}
-                          className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 dark:text-rose-500 hover:bg-rose-50 transition-colors"
+                          className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 dark:text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15"
                         >
                           <XCircle className="h-3 w-3" />
                           {t('common.cancel')}
@@ -3337,7 +3337,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         </div>
         <button
           onClick={() => setNewSummaryOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <Plus className="h-4 w-4" />
           {t('student.newSummary')}
@@ -3365,7 +3365,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               {ps.status !== 'cancelled' && ps.status !== 'saving' && (
                 <button
                   onClick={() => cancelPendingSummary(ps.id)}
-                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 dark:text-rose-500 hover:bg-rose-50 transition-colors"
+                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 dark:text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15"
                   title={t('common.cancel')}
                 >
                   <XCircle className="h-3 w-3" />
@@ -3390,7 +3390,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           <p className="text-sm text-muted-foreground mb-4 text-center">{t('student.createFirstSummary')}</p>
           <button
             onClick={() => setNewSummaryOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Plus className="h-4 w-4" />
             {t('student.createSummaryBtn')}
@@ -3445,7 +3445,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         e.stopPropagation();
                         setConfirmDeleteSummaryId(summary.id);
                       }}
-                      className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20"
+                      className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20 dark:text-rose-300 dark:focus:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4 me-2" />
                       {t('common.delete')}
@@ -3532,9 +3532,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               {/* Modal body */}
               <div className="p-5 space-y-5">
                 {/* Summary title */}
-                <div className="rounded-lg bg-teal-50/70 dark:bg-teal-900/20 border border-teal-100 p-3">
+                <div className="rounded-lg bg-teal-50/70 dark:bg-teal-900/20 border border-teal-100 p-3 dark:border-teal-500/30">
                   <p className="text-xs text-teal-600 dark:text-teal-500 mb-1">{t('student.summaryLabel')}</p>
-                  <p className="text-sm font-medium text-teal-800 dark:text-teal-300 truncate">{quizConfigSummaryTitle}</p>
+                  <p className="text-sm font-medium text-teal-800 dark:text-foreground truncate">{quizConfigSummaryTitle}</p>
                 </div>
 
                 {/* v136: Difficulty strategy (level / mix / content scope) */}
@@ -3619,7 +3619,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   disabled={creatingQuizFromSummary || (quizDifficulty === 'mixed'
                     ? mixTotal(quizMixCounts) === 0
                     : (quizConfigTypes.mcq + quizConfigTypes.boolean + quizConfigTypes.completion + quizConfigTypes.matching === 0))}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {creatingQuizFromSummary ? (
                     <>
@@ -3914,7 +3914,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 {isPdf ? (
                                   <FileText className="h-4 w-4 text-rose-600 dark:text-rose-500" />
                                 ) : (
-                                  <File className="h-4 w-4 text-blue-600" />
+                                  <File className="h-4 w-4 text-blue-600 dark:text-foreground" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
@@ -3947,9 +3947,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   onClick={handleCreateSummary}
                   disabled={creatingSummary || (summaryInputMode === 'existing' && !selectedExistingFile)}
                   className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700' :
-                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700' : 'bg-sky-600 hover:bg-sky-700') :
-                    'bg-sky-700 hover:bg-sky-800'
+                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' :
+                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border') :
+                    'bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border'
                   }`}
                 >
                   <>
@@ -3992,7 +3992,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {quizzes.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 dark:bg-teal-900/20 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 dark:bg-teal-900/20 py-16 dark:border-teal-500/30"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-800/40 mb-4">
             <ClipboardList className="h-8 w-8 text-teal-600 dark:text-teal-500" />
@@ -4003,7 +4003,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           </p>
           <button
             onClick={() => setActiveSection('summaries')}
-            className="flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700"
+            className="flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <FileText className="h-4 w-4" />
             {t('student.createSummaryBtn')}
@@ -4101,7 +4101,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 {quiz.show_results !== false && (
                                   <button
                                     onClick={() => setViewingQuizId(quiz.id, true)}
-                                    className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 transition-colors hover:bg-sky-100"
+                                    className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                     {t('student.viewResults')}
@@ -4110,7 +4110,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 {quiz.allow_retake !== false && (
                                   <button
                                     onClick={() => { addJustCompletedQuiz(quiz.id); setViewingQuizId(quiz.id); }}
-                                    className="flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+                                    className="flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                                   >
                                     <Play className="h-3.5 w-3.5" />
                                     {t('student.retakeQuiz')}
@@ -4120,7 +4120,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                             ) : (
                               <button
                                 onClick={() => { addJustCompletedQuiz(quiz.id); setViewingQuizId(quiz.id); }}
-                                className="flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-teal-700"
+                                className="flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                               >
                                 <Play className="h-3.5 w-3.5" />
                                 {t('student.startQuiz')}
@@ -4254,7 +4254,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               {quiz.show_results !== false && (
                                 <button
                                   onClick={() => setViewingQuizId(quiz.id, true)}
-                                  className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 transition-colors hover:bg-sky-100"
+                                  className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                 >
                                   <Eye className="h-3.5 w-3.5" />
                                   {t('student.viewResults')}
@@ -4293,23 +4293,23 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           {/* Incoming Link Requests Button */}
           <button
             onClick={() => setIncomingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-500 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97]"
+            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-500 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
           >
             <UserPlus className="h-4 w-4" />
             <span>{t('student.incomingRequests')}</span>
             {incomingLinkRequests.length > 0 ? (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50">
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                 {incomingLinkRequests.length}
               </span>
             ) : (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-500">
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-500 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                 0
               </span>
             )}
           </button>
           <button
             onClick={() => setLinkTeacherOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <UserPlus className="h-4 w-4" />
             {t('student.linkNewTeacher')}
@@ -4332,7 +4332,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           </p>
           <button
             onClick={() => setLinkTeacherOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Link2 className="h-4 w-4" />
             {t('student.linkNewTeacher')}
@@ -4371,10 +4371,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               dir={direction}
             >
               {/* Modal Header */}
-              <div className="shrink-0 px-6 pt-6 pb-5 bg-gradient-to-b from-amber-50/60 via-sky-50/30 to-transparent">
+              <div className="shrink-0 px-6 pt-6 pb-5 bg-gradient-to-b from-amber-50/60 via-sky-50/30 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 shadow-sm shadow-amber-200/50">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 shadow-sm shadow-amber-200/50 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                       <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-500" />
                     </div>
                     <div>
@@ -4404,7 +4404,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <button
                       onClick={() => setConfirmIncomingAcceptAllOpen(true)}
                       disabled={processingIncomingBulk}
-                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none"
+                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       {processingIncomingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                       {t('student.acceptAllCount', { count: incomingLinkRequests.length })}
@@ -4412,7 +4412,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <button
                       onClick={() => setConfirmIncomingRejectAllOpen(true)}
                       disabled={processingIncomingBulk}
-                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-900/20 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:border-rose-300 transition-all duration-200 disabled:opacity-50"
+                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-900/20 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:border-rose-300 transition-all duration-200 disabled:opacity-50 dark:hover:border-rose-500/30"
                     >
                       {processingIncomingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-4 w-4" />}
                       {t('common.rejectAll')}
@@ -4455,7 +4455,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         <button
                           onClick={() => handleAcceptIncomingRequest(teacher.id, notificationId)}
                           disabled={processingIncomingId === teacher.id || processingIncomingBulk}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-50 transition-all duration-200 active:scale-90"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-50 transition-all duration-200 active:scale-90 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                           title={t('common.accept')}
                         >
                           {processingIncomingId === teacher.id ? (
@@ -4467,7 +4467,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         <button
                           onClick={() => handleRejectIncomingRequest(teacher.id, notificationId)}
                           disabled={processingIncomingId === teacher.id || processingIncomingBulk}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 text-rose-500 hover:bg-rose-100 hover:border-rose-300 disabled:opacity-50 transition-all duration-200 active:scale-90"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 text-rose-500 hover:bg-rose-100 hover:border-rose-300 disabled:opacity-50 transition-all duration-200 active:scale-90 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
                           title={t('common.reject')}
                         >
                           {processingIncomingId === teacher.id ? (
@@ -4515,7 +4515,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   <button
                     onClick={handleAcceptAllIncoming}
                     disabled={processingIncomingBulk}
-                    className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                    className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                   >
                     {processingIncomingBulk ? <Loader2 className="h-4 w-4 animate-spin inline-block" /> : t('student.acceptAllCount', { count: incomingLinkRequests.length })}
                   </button>
@@ -4589,7 +4589,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 <Loader2 className="h-4 w-4 text-amber-600 dark:text-amber-500" />
               </div>
               <h3 className="font-semibold text-amber-800 dark:text-amber-200">{t('student.pendingLinkRequests')}</h3>
-              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-200">
+              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-200 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                 {pendingLinkTeachers.length}
               </span>
             </div>
@@ -4637,7 +4637,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 <X className="h-4 w-4 text-rose-600 dark:text-rose-500" />
               </div>
               <h3 className="font-semibold text-rose-800 dark:text-rose-300">{t('student.rejectedLinkRequests')}</h3>
-              <span className="rounded-full bg-rose-200 px-2 py-0.5 text-xs font-bold text-rose-800">
+              <span className="rounded-full bg-rose-200 px-2 py-0.5 text-xs font-bold text-rose-800 dark:bg-rose-500/15 dark:text-rose-300">
                 {rejectedLinkTeachers.length}
               </span>
             </div>
@@ -4798,10 +4798,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                             )}
                           </div>
                           {teacherSubjectState[subject.id] === 'enrolled' && (
-                            <span className="shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">{t('student.teacherCourseEnrolled')}</span>
+                            <span className="shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-foreground">{t('student.teacherCourseEnrolled')}</span>
                           )}
                           {teacherSubjectState[subject.id] === 'pending' && (
-                            <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">{t('student.teacherCoursePending')}</span>
+                            <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-foreground">{t('student.teacherCoursePending')}</span>
                           )}
                         </div>
                       ))}
@@ -4810,11 +4810,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 </div>
 
                 {/* Unlink section */}
-                <div className="rounded-lg border border-rose-100 bg-rose-50/30 dark:bg-rose-900/20 p-3 space-y-2">
+                <div className="rounded-lg border border-rose-100 bg-rose-50/30 dark:bg-rose-900/20 p-3 space-y-2 dark:border-rose-500/30">
                   {!unlinkConfirmOpen ? (
                     <button
                       onClick={() => setUnlinkConfirmOpen(true)}
-                      className="flex items-center gap-1.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-2.5 py-1.5 text-xs font-medium text-rose-500 hover:bg-rose-100 hover:border-rose-300 transition-colors"
+                      className="flex items-center gap-1.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-2.5 py-1.5 text-xs font-medium text-rose-500 hover:bg-rose-100 hover:border-rose-300 transition-colors dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
                     >
                       <Unlink className="h-3 w-3" />
                       {t('student.unlink')}
@@ -4973,7 +4973,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <button
                       onClick={handleSearchTeacher}
                       disabled={searchingTeacher || !teacherCode.trim()}
-                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       {searchingTeacher ? (
                         <>
@@ -4993,7 +4993,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <button
                       onClick={handleConfirmLinkTeacher}
                       disabled={linkingTeacher}
-                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       {linkingTeacher ? (
                         <>

@@ -50,7 +50,7 @@ export default function DownloadPage() {
         <div className="mb-2 flex items-center gap-2 text-lg font-semibold"><Globe className="h-5 w-5" />تطبيق ويب (PWA)</div>
         <p className="mb-4 text-sm text-muted-foreground">يعمل على أي جهاز (آيفون، أندرويد، ويندوز، ماك) بدون ملف تثبيت.</p>
         {installed ? (
-          <p className="text-sm font-medium text-emerald-600">تم التثبيت. افتح التطبيق من شاشتك الرئيسية.</p>
+          <p className="text-sm font-medium text-emerald-600 dark:text-foreground">تم التثبيت. افتح التطبيق من شاشتك الرئيسية.</p>
         ) : prompt ? (
           <button
             type="button"

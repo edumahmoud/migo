@@ -170,7 +170,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground">
               {mode === 'enroll' ? <Camera className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
             </span>
             <div>
@@ -202,7 +202,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
           {/* top status chip */}
           <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-              {busy || phase === 'starting' ? <Loader2 className="h-3 w-3 animate-spin" /> : <span className={`h-2 w-2 rounded-full ${face === 'ok' ? 'bg-teal-400' : face === 'found' ? 'bg-sky-400' : 'bg-white/60'}`} />}
+              {busy || phase === 'starting' ? <Loader2 className="h-3 w-3 animate-spin" /> : <span className={`h-2 w-2 rounded-full ${face === 'ok' ? 'bg-teal-400 dark:bg-white/10 dark:border dark:border-border' : face === 'found' ? 'bg-sky-400 dark:bg-white/10 dark:border dark:border-border' : 'bg-white/60'}`} />}
               {busy || phase === 'starting'
                 ? tr('جاري التحضير...', 'Preparing...')
                 : phase === 'error'
@@ -219,7 +219,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
           {mode === 'enroll' && phase !== 'error' && (
             <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
               {[0, 1, 2].map((i) => (
-                <span key={i} className={`h-1.5 w-6 rounded-full transition-colors ${i < progress ? 'bg-teal-400' : 'bg-white/30'}`} />
+                <span key={i} className={`h-1.5 w-6 rounded-full transition-colors ${i < progress ? 'bg-teal-400 dark:bg-white/10 dark:border dark:border-border' : 'bg-white/30'}`} />
               ))}
             </div>
           )}
@@ -231,7 +231,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
               {error.retry && (
                 <button
                   onClick={() => setAttempt((a) => a + 1)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   <RotateCcw className="h-4 w-4" />
                   {tr('حاول مرة أخرى', 'Try again')}
@@ -256,7 +256,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
             {phase === 'error' && error?.retry && (
               <button
                 onClick={() => setAttempt((a) => a + 1)}
-                className="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97]"
+                className="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {tr('إعادة المحاولة', 'Retry')}
               </button>

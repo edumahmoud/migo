@@ -215,7 +215,7 @@ export default function AdminDataManagementSection() {
         <>
           {/* Token info + re-lock button */}
           <div className="flex items-center justify-between">
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
               <CheckCircle2 className="h-3 w-3 me-1" />
               {t('dataManagement.verifiedNote')}
             </Badge>
@@ -234,7 +234,7 @@ export default function AdminDataManagementSection() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Database className="h-4 w-4 text-sky-600" />
+                  <Database className="h-4 w-4 text-sky-600 dark:text-foreground" />
                   {t('dataManagement.sectionTitle')}
                 </CardTitle>
               </CardHeader>
@@ -316,7 +316,7 @@ export default function AdminDataManagementSection() {
                         {t('dataManagement.willDelete', { count: selectedCategories.size })}
                       </div>
                       <p className="text-muted-foreground">
-                        {t('dataManagement.typeDeleteHintPre')} <span className="font-mono font-bold text-rose-600">DELETE</span> {t('dataManagement.typeDeleteHintPost')}
+                        {t('dataManagement.typeDeleteHintPre')} <span className="font-mono font-bold text-rose-600 dark:text-rose-300">DELETE</span> {t('dataManagement.typeDeleteHintPost')}
                       </p>
                     </div>
                   )}
@@ -380,7 +380,7 @@ function SetPasswordForm({ onSuccess }: { onSuccess: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-sm flex items-center gap-2">
-          <Lock className="h-4 w-4 text-amber-600" />
+          <Lock className="h-4 w-4 text-amber-600 dark:text-foreground" />
           {t('dataManagement.setPasswordTitle')}
         </CardTitle>
       </CardHeader>
@@ -438,7 +438,7 @@ function UnlockForm({ onSuccess }: { onSuccess: (token: string) => void }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-sm flex items-center gap-2">
-          <Lock className="h-4 w-4 text-amber-600" />
+          <Lock className="h-4 w-4 text-amber-600 dark:text-foreground" />
           {t('dataManagement.enterPasswordTitle')}
         </CardTitle>
       </CardHeader>

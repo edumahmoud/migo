@@ -1151,7 +1151,7 @@ export default function SettingsSection({
                 <Button
                   onClick={handleSave}
                   disabled={isSaving || !hasChanges}
-                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 min-w-[120px]"
+                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 min-w-[120px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {isSaving ? (
                     <span className="flex items-center gap-1.5">
@@ -1206,8 +1206,8 @@ export default function SettingsSection({
                         : t('settings.status.disconnectedFromServer')
                     }>
                       <div className={`h-1.5 w-1.5 rounded-full ${
-                        isConnected ? 'bg-sky-600' 
-                          : socketStatus === 'connecting' ? 'bg-amber-400 animate-pulse' 
+                        isConnected ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' 
+                          : socketStatus === 'connecting' ? 'bg-amber-400 animate-pulse dark:bg-white/10 dark:border dark:border-border' 
                           : 'bg-red-400'
                       }`} />
                       <span className={`text-[10px] ${
@@ -1336,7 +1336,7 @@ export default function SettingsSection({
                   disabled={isTogglingPush || pushPermission === 'denied'}
                   className={`relative shrink-0 h-6 w-11 rounded-full transition-colors duration-200 ${
                     pushPermission === 'granted'
-                      ? 'bg-sky-600'
+                      ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                       : pushPermission === 'denied'
                         ? 'bg-rose-300 cursor-not-allowed'
                         : 'bg-muted-foreground/30'
@@ -1359,7 +1359,7 @@ export default function SettingsSection({
               {pushPermission === 'granted' && (
                 <button
                   onClick={handleTestNotification}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 px-3 py-2 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 px-3 py-2 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                 >
                   <BellRing className="h-3.5 w-3.5" />
                   {t('settings.push.testButton')}
@@ -1397,7 +1397,7 @@ export default function SettingsSection({
                 <button
                   onClick={handleToggleOrientation}
                   className={`relative shrink-0 h-6 w-11 rounded-full transition-colors duration-200 ${
-                    orientationLocked ? 'bg-sky-600' : 'bg-muted-foreground/30'
+                    orientationLocked ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-muted-foreground/30'
                   }`}
                   aria-label={orientationLocked ? t('settings.orientation.unlockAria') : t('settings.orientation.lockAria')}
                 >
@@ -1435,7 +1435,7 @@ export default function SettingsSection({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       locale === 'ar'
-                        ? 'bg-sky-600 text-white shadow-sm'
+                        ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -1448,7 +1448,7 @@ export default function SettingsSection({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       locale === 'en'
-                        ? 'bg-sky-600 text-white shadow-sm'
+                        ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -1555,7 +1555,7 @@ export default function SettingsSection({
               <Button
                 onClick={handleChangePassword}
                 disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword}
-                className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 text-xs"
+                className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 text-xs dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {isChangingPassword ? (
                   <span className="flex items-center gap-1.5">

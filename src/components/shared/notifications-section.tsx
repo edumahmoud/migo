@@ -302,7 +302,7 @@ export default function NotificationsSection() {
                       {notif.title}
                     </p>
                     {!notif.read && (
-                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-sky-400" />
+                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-sky-400 dark:bg-white/10 dark:border dark:border-border" />
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 break-words whitespace-pre-line">
@@ -361,7 +361,7 @@ export default function NotificationsSection() {
                       <button
                         onClick={handleAcceptLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors"
+                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin inline" /> : t('notifications.acceptBtn')}
                       </button>

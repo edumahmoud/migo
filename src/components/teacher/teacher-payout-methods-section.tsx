@@ -567,13 +567,13 @@ export default function TeacherPayoutMethodsSection() {
                     </div>
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                       {method.is_default && (
-                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 gap-1">
+                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-foreground gap-1">
                           <Star className="h-3 w-3" />
                           {t('payoutMethods.badges.default')}
                         </Badge>
                       )}
                       {method.verified_at && (
-                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 gap-1">
+                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground gap-1">
                           <ShieldCheck className="h-3 w-3" />
                           {t('payoutMethods.badges.verified')}
                         </Badge>
@@ -653,7 +653,7 @@ export default function TeacherPayoutMethodsSection() {
                       onClick={() => handleDelete(method.id)}
                       variant="ghost"
                       size="sm"
-                      className="h-8 text-xs text-rose-600 hover:text-rose-700"
+                      className="h-8 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5 me-1" />
                       {t('payoutMethods.actions.delete')}
@@ -663,7 +663,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleDisable(method.id)}
                         variant="ghost"
                         size="sm"
-                        className="h-8 text-xs text-amber-600 hover:text-amber-700"
+                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-foreground dark:hover:text-amber-300"
                       >
                         <PowerOff className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.disable')}
@@ -673,7 +673,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleReenable(method.id)}
                         variant="default"
                         size="sm"
-                        className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         <Power className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.reenable')}
@@ -713,7 +713,7 @@ export default function TeacherPayoutMethodsSection() {
         <DialogContent showCloseButton={false} className="max-w-md max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-emerald-600" />
+              <Wallet className="h-5 w-5 text-emerald-600 dark:text-foreground" />
               {editingMethod
                 ? t('payoutMethods.dialog.editTitle')
                 : t('payoutMethods.dialog.createTitle')}

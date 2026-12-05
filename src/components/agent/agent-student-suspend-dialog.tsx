@@ -269,7 +269,7 @@ export default function AgentStudentSuspendDialog({
       <DialogContent showCloseButton={false} className="full-bleed-dialog max-w-md max-h-[90vh] flex flex-col p-0">
         <DialogHeader className="shrink-0 p-6 pb-3">
           <DialogTitle className="flex items-center gap-2">
-            <Ban className="h-5 w-5 text-amber-600" />
+            <Ban className="h-5 w-5 text-amber-600 dark:text-foreground" />
             {t('agentSuspendDialog.title')}
           </DialogTitle>
           <DialogDescription>
@@ -289,8 +289,8 @@ export default function AgentStudentSuspendDialog({
           <div className="space-y-3 flex-1 overflow-y-auto px-6 pb-4">
             {/* Active suspensions list */}
             {activeSuspensions.length > 0 && (
-              <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-900/15 px-3 py-2 text-xs space-y-2">
-                <div className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
+              <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-900/15 px-3 py-2 text-xs space-y-2 dark:border-amber-500/30">
+                <div className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-foreground">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {t('agentSuspendDialog.activeSuspensions', { count: activeSuspensions.length })}
                 </div>
@@ -303,13 +303,13 @@ export default function AgentStudentSuspendDialog({
                       <button
                         onClick={() => handleLift(s.subject_id, s.subject_name ?? '—')}
                         disabled={submitting}
-                        className="shrink-0 inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-[10px] text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="shrink-0 inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-[10px] text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         <Power className="h-3 w-3" />
                         {t('agentSuspendDialog.lift')}
                       </button>
                     </div>
-                    <div className="text-[10px] text-amber-700 dark:text-amber-300">
+                    <div className="text-[10px] text-amber-700 dark:text-foreground">
                       <div>{t('agentSuspendDialog.suspendedAt')}{formatDate(s.suspended_at)}</div>
                       {s.expires_at && <div>{t('agentSuspendDialog.expires')}{formatDate(s.expires_at)}</div>}
                       {s.reason && <div>{t('agentSuspendDialog.reason')}{s.reason}</div>}
@@ -354,7 +354,7 @@ export default function AgentStudentSuspendDialog({
                         onClick={() => { setUseCustom(false); setDurationHours(p.hours); }}
                         className={`rounded-md border px-2 py-1.5 text-xs font-medium transition-colors ${
                           selected
-                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'
+                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-foreground'
                             : 'border-border hover:bg-muted'
                         }`}
                       >
@@ -401,7 +401,7 @@ export default function AgentStudentSuspendDialog({
               <Button
                 onClick={handleSuspend}
                 disabled={submitting || !selectedSubjectId || reason.trim().length < 3}
-                className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin me-1" /> : <Ban className="h-4 w-4 me-1" />}
                 {t('agentSuspendDialog.suspendSelected')}
@@ -425,7 +425,7 @@ export default function AgentStudentSuspendDialog({
               size="sm"
               onClick={handleLiftAll}
               disabled={submitting}
-              className="text-emerald-700 dark:text-emerald-300 border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+              className="text-emerald-700 dark:text-foreground border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
             >
               <Power className="h-4 w-4 me-1" />
               {t('agentSuspendDialog.liftAll', { count: activeSuspensions.length })}

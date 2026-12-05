@@ -813,7 +813,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                         <DropdownMenuItem
                           onClick={() => setConfirmDeleteId(file.id)}
                           disabled={deletingId === file.id}
-                          className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer"
+                          className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                         >
                           {deletingId === file.id ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Trash2 className="h-4 w-4 me-2" />}
                           {t('common.delete')}
@@ -847,14 +847,14 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 <>
                   <DropdownMenu dir={direction}>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors">
+                      <button className="flex items-center gap-1.5 rounded-md bg-sky-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                         {t('course.actions')}
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-48">
                       <DropdownMenuItem
                         onClick={() => setConfirmBulkDelete(true)}
-                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer"
+                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {t('common.delete')}
@@ -1034,7 +1034,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 <button
                   onClick={handleAssignToOtherCourses}
                   disabled={assigning || assignSubjectIds.size === 0}
-                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {assigning ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

@@ -132,7 +132,7 @@ export default function TelegramLogin({
                           {ch}
                         </motion.span>
                       ) : active ? (
-                        <motion.span key="caret" className="h-6 w-0.5 rounded bg-sky-600" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
+                        <motion.span key="caret" className="h-6 w-0.5 rounded bg-sky-600 dark:bg-white/10 dark:border dark:border-border" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} />
                       ) : null}
                     </AnimatePresence>
                   </motion.div>
@@ -165,26 +165,26 @@ export default function TelegramLogin({
               setCode(r.code);
               void verify(r.code);
             }}
-            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
+            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
           >
             <ClipboardPaste className="h-4 w-4" />{tr('لصق الرمز', 'Paste code')}
           </button>
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-300" role="alert">{error}</p>}
 
       {step === 0 ? (
-        <Button type="button" onClick={send} disabled={!validEmail || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white">
+        <Button type="button" onClick={send} disabled={!validEmail || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : tr('أرسل الرمز', 'Send code')}
         </Button>
       ) : (
         <div className="space-y-2">
-          <Button type="button" onClick={() => verify(code)} disabled={code.length !== 6 || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white">
+          <Button type="button" onClick={() => verify(code)} disabled={code.length !== 6 || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : tr('دخول', 'Login')}
           </Button>
           <div className="flex items-center justify-between text-sm">
-            <button type="button" onClick={send} disabled={wait > 0 || busy} className="font-medium text-sky-700 dark:text-sky-300 disabled:text-muted-foreground">
+            <button type="button" onClick={send} disabled={wait > 0 || busy} className="font-medium text-sky-700 dark:text-foreground disabled:text-muted-foreground">
               {wait > 0 ? tr(`إعادة الإرسال بعد ${wait} ثانية`, `Resend in ${wait}s`) : tr('إعادة إرسال الرمز', 'Resend code')}
             </button>
             <button type="button" onClick={() => { setStep(0); setError(null); setCode(''); }} disabled={busy} className="text-muted-foreground">

@@ -62,11 +62,11 @@ export default function VideoUploadIndicator() {
             {/* Animated icon */}
             <div className="relative">
               {hasActive ? (
-                <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
+                <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-foreground" />
               ) : hasPaused ? (
                 <Pause className="h-5 w-5 text-amber-500" />
               ) : completedTasks.every((t) => t.status === 'done') ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-foreground" />
               ) : (
                 <AlertCircle className="h-5 w-5 text-rose-500" />
               )}
@@ -126,11 +126,11 @@ export default function VideoUploadIndicator() {
                     <div key={task.id} className="px-3 py-2.5 flex items-center gap-2">
                       {/* Status icon */}
                       {task.status === 'uploading' || task.status === 'saving' ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600 shrink-0" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600 shrink-0 dark:text-foreground" />
                       ) : task.status === 'paused' ? (
                         <Pause className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                       ) : task.status === 'done' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 dark:text-foreground" />
                       ) : (
                         <AlertCircle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                       )}
@@ -142,8 +142,8 @@ export default function VideoUploadIndicator() {
                           <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                task.status === 'paused' ? 'bg-amber-500' :
-                                task.status === 'saving' ? 'bg-amber-500' : 'bg-sky-600'
+                                task.status === 'paused' ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' :
+                                task.status === 'saving' ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
                               }`}
                               style={{ width: `${task.progress}%` }}
                             />
@@ -170,7 +170,7 @@ export default function VideoUploadIndicator() {
                             className="p-1 hover:bg-muted rounded transition-colors"
                             title={t('pause')}
                           >
-                            <Pause className="h-3 w-3 text-amber-600" />
+                            <Pause className="h-3 w-3 text-amber-600 dark:text-foreground" />
                           </button>
                         )}
                         {task.status === 'paused' && (
@@ -179,7 +179,7 @@ export default function VideoUploadIndicator() {
                             className="p-1 hover:bg-muted rounded transition-colors"
                             title={t('resume')}
                           >
-                            <Play className="h-3 w-3 text-sky-600" />
+                            <Play className="h-3 w-3 text-sky-600 dark:text-foreground" />
                           </button>
                         )}
                         {(task.status === 'uploading' || task.status === 'paused') && (

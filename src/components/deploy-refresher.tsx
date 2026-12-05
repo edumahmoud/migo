@@ -46,7 +46,7 @@ export default function DeployRefresher() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="shrink-0 rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white"
+          className="shrink-0 rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           تحديث الآن
         </button>
@@ -54,7 +54,7 @@ export default function DeployRefresher() {
           type="button"
           onClick={() => setUpdateAvailable(false)}
           aria-label="إغلاق"
-          className="shrink-0 rounded-full px-1 text-sm leading-none text-sky-700/70 dark:text-sky-300/70"
+          className="shrink-0 rounded-full px-1 text-sm leading-none text-sky-700/70 dark:text-foreground/70"
         >
           ×
         </button>

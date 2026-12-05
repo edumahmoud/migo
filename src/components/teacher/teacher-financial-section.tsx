@@ -538,7 +538,7 @@ export default function TeacherFinancialSection() {
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('financial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
-            color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
+            color="bg-gradient-to-br from-sky-500 to-sky-700 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
@@ -546,42 +546,42 @@ export default function TeacherFinancialSection() {
             label={t('financial.summary.transactions')}
             value={String(summary.transaction_count)}
             sub={(summary.refund_count ?? 0) > 0 ? t('financial.summary.ofWhichRefunded', { count: String(summary.refund_count) }) : undefined}
-            color="bg-gradient-to-br from-rose-400 to-rose-500 text-white"
+            color="bg-gradient-to-br from-rose-400 to-rose-500 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('financial.summary.activeSubscriptions')}
             value={String(summary.active_subscriptions)}
-            color="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white"
+            color="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Gift className="h-5 w-5" />}
             label={t('financial.summary.freeSubscriptions')}
             value={String(summary.free_subscriptions ?? 0)}
-            color="bg-gradient-to-br from-sky-500 to-sky-600 text-white"
+            color="bg-gradient-to-br from-sky-500 to-sky-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Users className="h-5 w-5" />}
             label={t('financial.summary.uniqueStudents')}
             value={String(summary.unique_students)}
-            color="bg-gradient-to-br from-purple-500 to-purple-600 text-white"
+            color="bg-gradient-to-br from-purple-500 to-purple-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgStudentRevenue')}
             value={formatAmount(Number(summary.avg_net_per_student ?? summary.avg_net_income))}
-            color="bg-gradient-to-br from-teal-500 to-teal-600 text-white"
+            color="bg-gradient-to-br from-teal-500 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgTransactionValue')}
             value={formatAmount(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}
-            color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white"
+            color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
             iconBg="bg-white/25"
           />
         </div>
@@ -592,13 +592,13 @@ export default function TeacherFinancialSection() {
           No "عام" label — shows the resolved rate directly.
           Positioned right after the summary cards grid. */}
       {summary && (
-        <div className="rounded-xl border-2 border-violet-200 dark:border-violet-900/50 bg-gradient-to-br from-violet-50/80 to-fuchsia-50/60 dark:from-violet-900/15 dark:to-fuchsia-900/10 p-4 shadow-sm">
+        <div className="rounded-xl border-2 border-violet-200 dark:border-violet-900/50 bg-gradient-to-br from-violet-50/80 to-fuchsia-50/60 p-4 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-foreground shrink-0">
               <Receipt className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-violet-700/70 dark:text-violet-300/60">{t('financial.commissionRate')}</p>
+              <p className="text-xs text-violet-700/70 dark:text-foreground/60">{t('financial.commissionRate')}</p>
               <p className="text-2xl font-bold font-mono text-violet-900 dark:text-violet-100">
                 {Number(summary.resolved_commission_rate ?? 0).toFixed(2)}%
               </p>
@@ -805,14 +805,14 @@ export default function TeacherFinancialSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredAndSorted.map((tx) => (
-                      <TableRow key={tx.id} title="تفاصيل العملية" className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTx(tx)}>
+                      <TableRow key={tx.id} title="تفاصيل العملية" className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border" onClick={() => setDetailTx(tx)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
                             the title attribute for tooltip/hover. */}
                         <TableCell className="whitespace-nowrap">
                           <code
-                            className="font-mono text-xs text-sky-700 dark:text-sky-300 cursor-pointer hover:underline"
+                            className="font-mono text-xs text-sky-700 dark:text-foreground cursor-pointer hover:underline"
                             title={tx.id}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -845,7 +845,7 @@ export default function TeacherFinancialSection() {
                                       toast.success(t('financial.orderIdCopied', { id: orderId }));
                                     } catch { /* ignore */ }
                                   }}
-                                  className="text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+                                  className="text-sky-700 dark:text-foreground hover:underline cursor-pointer"
                                   title={t('financial.copyTitle')}
                                 >
                                   {orderId}
@@ -894,7 +894,7 @@ export default function TeacherFinancialSection() {
                         <p className="font-semibold text-sm truncate">{tx.student_name}</p>
                         <p className="text-xs text-muted-foreground truncate">{tx.subject_name}</p>
                         {/* v112: op code on mobile */}
-                        <code className="font-mono text-[10px] text-sky-700 dark:text-sky-300 mt-0.5 inline-block">
+                        <code className="font-mono text-[10px] text-sky-700 dark:text-foreground mt-0.5 inline-block">
                           {displayCode(tx)}
                         </code>
                       </div>
@@ -912,7 +912,7 @@ export default function TeacherFinancialSection() {
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-dashed">
                       <MobileRow label={t('financial.table.teacherShare')} value={formatAmount(tx.teacher_share, tx.currency)} valueClass="text-emerald-700 dark:text-emerald-400" />
                     </div>
-                    <div className="flex items-center justify-end gap-1 pt-1 text-xs font-medium text-sky-700 dark:text-sky-300">
+                    <div className="flex items-center justify-end gap-1 pt-1 text-xs font-medium text-sky-700 dark:text-foreground">
                       {(tx._count ?? 1) > 1 ? `${tx._count} مقررات · ` : ''}تفاصيل العملية
                       <ChevronLeft className="h-4 w-4" />
                     </div>
@@ -933,7 +933,7 @@ export default function TeacherFinancialSection() {
           {/* Inline error with previous data still visible */}
           {error && data && (
             <div className="border-t border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-3 flex items-center justify-between gap-2">
-              <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <p className="text-xs text-amber-700 dark:text-foreground flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5" />
                 {error}
               </p>

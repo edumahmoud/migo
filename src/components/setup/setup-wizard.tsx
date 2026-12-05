@@ -70,9 +70,9 @@ function StepIndicator({ currentStep, showMigration }: { currentStep: WizardStep
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-all duration-300 ${
                   isDone
-                    ? 'bg-sky-600 text-white'
+                    ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : isActive
-                    ? 'bg-sky-700 text-white shadow-lg shadow-sky-500/30'
+                    ? 'bg-sky-700 text-white shadow-lg shadow-sky-500/30 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                     : 'bg-white/20 text-white/60'
                 }`}
               >
@@ -89,7 +89,7 @@ function StepIndicator({ currentStep, showMigration }: { currentStep: WizardStep
             {idx < steps.length - 1 && (
               <div
                 className={`h-0.5 w-8 rounded-full transition-colors ${
-                  idx < currentIndex ? 'bg-sky-400' : 'bg-white/20'
+                  idx < currentIndex ? 'bg-sky-400 dark:bg-white/10 dark:border dark:border-border' : 'bg-white/20'
                 }`}
               />
             )}
@@ -562,14 +562,14 @@ $$;`;
         className="space-y-5"
       >
         <div className="text-center mb-6">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-red-500 shadow-lg">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-red-500 shadow-lg dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             <GraduationCap className="h-8 w-8 text-white" />
           </div>
           <h2 className="text-2xl font-bold text-white">{t('dbSetup')}</h2>
           <p className="text-sky-100 mt-2 text-sm">{t('mustCreateTableFirst')}</p>
         </div>
 
-        <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3 text-xs text-amber-100 flex items-start gap-2">
+        <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3 text-xs text-amber-100 flex items-start gap-2 dark:bg-white/10 dark:border dark:border-border">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{t('copySqlInstructionDetail')}</span>
         </div>
@@ -594,7 +594,7 @@ $$;`;
         <Button
           onClick={handleCheckTable}
           disabled={checkingMigration}
-          className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl"
+          className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
           {checkingMigration ? (
             <>
@@ -623,7 +623,7 @@ $$;`;
       className="space-y-5"
     >
       <div className="text-center mb-6">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
           <User className="h-8 w-8 text-white" />
         </div>
         <h2 className="text-2xl font-bold text-white">{t('createPlatformAdminAccount')}</h2>
@@ -727,7 +727,7 @@ $$;`;
       </div>
 
       {/* Info Box */}
-      <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3 text-xs text-amber-100 flex items-start gap-2">
+      <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3 text-xs text-amber-100 flex items-start gap-2 dark:bg-white/10 dark:border dark:border-border">
         <GraduationCap className="h-4 w-4 shrink-0 mt-0.5" />
         <span>{t('adminSuperAdminNote')}</span>
       </div>
@@ -736,7 +736,7 @@ $$;`;
       <Button
         onClick={handleCreateAdmin}
         disabled={creatingAccount}
-        className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl"
+        className="w-full h-12 text-base font-bold bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg shadow-amber-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
       >
         {creatingAccount ? (
           <>
@@ -763,7 +763,7 @@ $$;`;
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-        className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-teal-500 shadow-2xl shadow-sky-500/30"
+        className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-teal-500 shadow-2xl shadow-sky-500/30 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
       >
         <CheckCircle2 className="h-12 w-12 text-white" />
       </motion.div>
@@ -792,7 +792,7 @@ $$;`;
 
       <Button
         onClick={onComplete}
-        className="w-full h-12 text-base font-bold bg-gradient-to-l from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 shadow-lg shadow-sky-500/25 transition-all duration-300 rounded-xl"
+        className="w-full h-12 text-base font-bold bg-gradient-to-l from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 shadow-lg shadow-sky-500/25 transition-all duration-300 rounded-xl dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
       >
         <span>{t('startUsingSystem')}</span>
       </Button>
@@ -800,12 +800,12 @@ $$;`;
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-800 via-teal-800 to-sky-900" dir={direction}>
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-800 via-teal-800 to-sky-900 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" dir={direction}>
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -end-40 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -start-40 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/3 start-1/3 w-72 h-72 bg-sky-400/10 rounded-full blur-2xl" />
+        <div className="absolute -bottom-40 -start-40 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl dark:bg-white/10 dark:border dark:border-border" />
+        <div className="absolute top-1/3 start-1/3 w-72 h-72 bg-sky-400/10 rounded-full blur-2xl dark:bg-white/10 dark:border dark:border-border" />
       </div>
 
       <div className="relative z-10 w-full max-w-lg">
@@ -815,7 +815,7 @@ $$;`;
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-6"
         >
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/30">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg shadow-sky-500/30 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
             <GraduationCap className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-xl font-bold text-white">{t('setupTitle')}</h1>

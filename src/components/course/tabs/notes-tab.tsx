@@ -576,11 +576,11 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
       >
         {/* Top bar for public general notes */}
         {note.visibility === 'public' && isGeneral && (
-          <div className="h-1 bg-sky-600" />
+          <div className="h-1 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
         )}
         {/* Top bar for sticky notes */}
         {note.visibility === 'sticky' && (
-          <div className="h-1 bg-amber-400 dark:bg-amber-500" />
+          <div className="h-1 bg-amber-400 dark:bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />
         )}
 
         <div className="p-4">
@@ -647,7 +647,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteNote(note.id); }}
                     disabled={deletingNoteId === note.id}
-                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                     title={t('deleteNoteTooltip')}
                   >
                     {deletingNoteId === note.id ? (
@@ -694,7 +694,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         {role === 'teacher' && (
           <button
             onClick={() => { setShowCreateForm(true); setEditingNoteId(null); setNoteContent(''); setNoteVisibility('public'); setNoteLectureId(''); }}
-            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97]"
+            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Plus className="h-4 w-4" />
             {t('newNote')}
@@ -807,7 +807,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                 <button
                   onClick={handleSaveNote}
                   disabled={savingNote || !noteContent.trim()}
-                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60"
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                 >
                   {savingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : noteVisibility === 'sticky' ? <Pin className="h-3 w-3" /> : noteVisibility === 'public' ? <Send className="h-3 w-3" /> : <StickyNote className="h-3 w-3" />}
                   {editingNoteId ? t('updateBtn') : noteVisibility === 'sticky' ? t('showAsSticky') : noteVisibility === 'public' ? t('publishToStudents') : t('saveAsDraft')}

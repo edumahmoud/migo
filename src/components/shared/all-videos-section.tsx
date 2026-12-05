@@ -550,7 +550,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
                   onClick={() => setSelectedSubjectId(null)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     !selectedSubjectId
-                      ? 'bg-sky-700 text-white'
+                      ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
                   }`}
                 >
@@ -607,7 +607,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
               >
                 <CardContent className="p-0">
                   {/* Thumbnail area */}
-                  <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 dark:from-sky-900/40 dark:to-sky-800/40 overflow-hidden">
+                  <div className="relative aspect-video bg-gradient-to-br from-sky-100 to-sky-200 overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                     {video.thumbnail_url ? (
                       <img loading="lazy" decoding="async"
                         src={fileServeUrl(video.thumbnail_url)}

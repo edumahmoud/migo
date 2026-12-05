@@ -1169,7 +1169,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                 type="button"
                 onClick={() => setMcqCorrect(idx)}
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                  mcqCorrect === idx ? 'border-sky-600 bg-sky-600 text-white' : 'border-muted-foreground/30 hover:border-sky-400'
+                  mcqCorrect === idx ? 'border-sky-600 bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'border-muted-foreground/30 hover:border-sky-400'
                 }`}
               >
                 {mcqCorrect === idx && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -1249,13 +1249,13 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                 dir={direction}
               />
               {matchingPairs.length > 1 && (
-                <button onClick={() => setMatchingPairs(matchingPairs.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors">
+                <button onClick={() => setMatchingPairs(matchingPairs.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15">
                   <Minus className="h-4 w-4" />
                 </button>
               )}
             </div>
           ))}
-          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors">
+          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors dark:hover:text-sky-300">
             <Plus className="h-3.5 w-3.5" />
             {t('questionBank.addPair')}
           </button>
@@ -1310,7 +1310,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         </div>
         <button
           onClick={() => setCreateModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <Plus className="h-4 w-4" />
           {t('questionBank.createNewBank')}
@@ -1393,7 +1393,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
           <p className="text-sm text-muted-foreground mb-4">{t('questionBank.noBanksDesc')}</p>
           <button
             onClick={() => setCreateModalOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <Plus className="h-4 w-4" />
             {t('questionBank.createNewBank')}
@@ -1504,7 +1504,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             </button>
             <button
               onClick={() => setAddQuestionModalOpen(true)}
-              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-sky-700 text-white px-2.5 text-xs font-medium hover:bg-sky-800 transition-colors"
+              className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-sky-700 text-white px-2.5 text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('questionBank.addQuestion')}
@@ -1721,7 +1721,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             <div className="flex gap-2">
               <button
                 onClick={() => setAddQuestionModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('questionBank.addManually')}
@@ -1832,7 +1832,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             </div>
             <button
               onClick={() => handleGoToCourse(selectedBank.subject_id)}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors"
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               {t('questionBank.goToCourse')}
@@ -1913,7 +1913,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               <button
                 onClick={handleCreateBank}
                 disabled={creatingBank || !bankName.trim() || !bankSubjectId}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {creatingBank ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('questionBank.creating')}</> : <><Plus className="h-4 w-4" /> {t('questionBank.create')}</>}
               </button>
@@ -2076,7 +2076,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               <button
                 onClick={handleGenerateFromAiFile}
                 disabled={!!aiBackgroundTask || !selectedCourseFile || (aiDifficulty === 'mixed' && (aiMixCounts.easy + aiMixCounts.medium + aiMixCounts.hard + aiMixCounts.very_hard === 0))}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-violet-600 py-2.5 text-sm font-medium text-white hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-violet-600 py-2.5 text-sm font-medium text-white hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {aiBackgroundTask ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /> {t('questionBank.generatingQuestions')}</>
@@ -2142,7 +2142,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               <button
                 onClick={handleEditBank}
                 disabled={editingBank || !editBankName.trim()}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-50 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
               >
                 {editingBank ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {t('common.saveChanges')}
@@ -2169,9 +2169,9 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="sticky top-0 z-30 overflow-hidden"
           >
-            <div className="relative overflow-hidden border border-violet-200 dark:border-violet-800/40 bg-gradient-to-bl from-violet-50 via-white to-violet-50 dark:from-violet-950/30 dark:via-background dark:to-violet-950/30 px-4 py-3 shadow-md backdrop-blur-sm" dir={direction}>
+            <div className="relative overflow-hidden border border-violet-200 dark:border-violet-800/40 bg-gradient-to-bl from-violet-50 via-white to-violet-50 dark:via-background px-4 py-3 shadow-md backdrop-blur-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" dir={direction}>
               {/* Animated shimmer background */}
-              <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-violet-200/20 dark:via-violet-500/10 to-transparent" />
+              <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-violet-200/20 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border" />
 
               <div className="relative space-y-2.5">
                 {/* Row 1: Title + Subject + Cancel */}
@@ -2181,7 +2181,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                       <Sparkles className="h-4 w-4 text-violet-600 dark:text-violet-400 animate-pulse" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-violet-800 dark:text-violet-300 truncate">
+                      <p className="text-sm font-semibold text-violet-800 dark:text-foreground truncate">
                         {t('questionBank.backgroundGenerating', { bankName: aiBackgroundTask.bankName })}
                       </p>
                       {aiBackgroundTask.subjectName && (
@@ -2193,7 +2193,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                   </div>
                   <button
                     onClick={handleCancelAiGeneration}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-violet-200/60 dark:bg-violet-800/40 text-violet-700 dark:text-violet-300 hover:bg-rose-200 dark:hover:bg-rose-800/40 hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-violet-200/60 dark:bg-violet-800/40 text-violet-700 dark:text-foreground hover:bg-rose-200 dark:hover:bg-rose-800/40 hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
                     title={t('questionBank.cancelGeneration')}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -2202,7 +2202,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
 
                 {/* Row 2: Prominent stage name */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-violet-700 dark:text-violet-300 uppercase tracking-wide">
+                  <span className="text-xs font-bold text-violet-700 dark:text-foreground uppercase tracking-wide">
                     {t('questionBank.stageLabel')}
                   </span>
                   <span className="text-sm font-semibold text-violet-900 dark:text-violet-200">
@@ -2231,15 +2231,15 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                         <div key={step.key} className="flex items-center gap-1.5 flex-1">
                           <div className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold transition-all duration-300 shrink-0 ${
                             isDone
-                              ? 'bg-violet-500 text-white'
+                              ? 'bg-violet-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : isActive
-                                ? 'bg-violet-500 text-white ring-2 ring-violet-300 dark:ring-violet-600 ring-offset-1 ring-offset-white dark:ring-offset-background'
+                                ? 'bg-violet-500 text-white ring-2 ring-violet-300 dark:ring-violet-600 ring-offset-1 ring-offset-white dark:ring-offset-background dark:ring-white/10 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                                 : 'bg-violet-200 dark:bg-violet-800 text-violet-500 dark:text-violet-400'
                           }`}>
                             {isDone ? '✓' : idx + 1}
                           </div>
                           <span className={`text-[11px] font-medium transition-colors duration-300 truncate ${
-                            isDone ? 'text-violet-700 dark:text-violet-300' : isActive ? 'text-violet-700 dark:text-violet-300' : 'text-violet-400 dark:text-violet-500'
+                            isDone ? 'text-violet-700 dark:text-foreground' : isActive ? 'text-violet-700 dark:text-foreground' : 'text-violet-400 dark:text-violet-500'
                           }`}>
                             {step.label}
                           </span>
@@ -2252,7 +2252,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                   {aiBackgroundTask.status && (
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-200 dark:bg-violet-900/50">
                       <motion.div
-                        className="h-full rounded-full bg-gradient-to-l from-violet-500 to-violet-400"
+                        className="h-full rounded-full bg-gradient-to-l from-violet-500 to-violet-400 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                         initial={{ width: aiBackgroundTask.status === 'extracting' ? '5%' : aiBackgroundTask.status === 'generating' ? '40%' : '80%' }}
                         animate={{
                           width: aiBackgroundTask.status === 'extracting'

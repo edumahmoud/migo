@@ -169,14 +169,14 @@ function NavItems({
                 {item.icon}
                 {/* v134: lock badge for locked sections */}
                 {locked && (
-                  <span className="absolute -top-1 -end-1 flex items-center justify-center rounded-full bg-amber-500 text-white">
+                  <span className="absolute -top-1 -end-1 flex items-center justify-center rounded-full bg-amber-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                     <Lock className="h-2.5 w-2.5" />
                   </span>
                 )}
                 {/* Notification badge on chat icon */}
                 {item.id === 'chat' && chatUnreadCount > 0 && (
                   <span
-                    className={`absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold ${
+                    className={`absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-amber-500 text-white font-bold dark:bg-white/10 dark:border dark:border-border dark:text-foreground ${
                       collapsed ? 'h-4 min-w-4 text-[8px] px-0.5' : 'h-5 min-w-5 text-[10px] px-1.5'
                     }`}
                   >

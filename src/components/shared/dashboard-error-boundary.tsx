@@ -76,7 +76,7 @@ function DashboardErrorUI({
             <BrandLogo size="lg" />
           </div>
           <div className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
+            <RefreshCw className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
             <span className="text-sm font-medium text-sky-800 dark:text-sky-400">{t('common.retrying')}</span>
           </div>
         </div>
@@ -114,7 +114,7 @@ function DashboardErrorUI({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15 dark:ring-white/10 dark:bg-white/10 dark:border dark:border-border"
           >
             <AlertTriangle className="h-10 w-10 text-amber-500" />
           </motion.div>
@@ -147,7 +147,7 @@ function DashboardErrorUI({
               <summary className="text-xs text-gray-400 dark:text-muted-foreground cursor-pointer hover:text-gray-600 dark:hover:text-foreground">
                 {t('common.errorDetailsDev')}
               </summary>
-              <pre className="mt-2 text-xs text-red-500 bg-red-50 p-3 rounded-lg overflow-auto max-h-32">
+              <pre className="mt-2 text-xs text-red-500 bg-red-50 p-3 rounded-lg overflow-auto max-h-32 dark:bg-red-500/15">
                 {error.message}
                 {errorInfo?.componentStack}
               </pre>
@@ -156,7 +156,7 @@ function DashboardErrorUI({
 
           {/* Retry count indicator */}
           {retryCount > 1 && (
-            <p className="text-xs text-amber-600 mb-4">
+            <p className="text-xs text-amber-600 mb-4 dark:text-foreground">
               {t('dashboard.attempt')} {retryCount} {t('dashboard.of')} {MAX_RETRIES}
             </p>
           )}
@@ -170,7 +170,7 @@ function DashboardErrorUI({
           >
             <button
               onClick={onRetry}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 active:from-sky-900 active:to-teal-800 transition-all duration-300 w-full sm:w-auto dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20"
             >
               <RefreshCw className="h-4 w-4" />
               {t('common.retry')}

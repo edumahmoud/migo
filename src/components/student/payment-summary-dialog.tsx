@@ -578,7 +578,7 @@ export function PaymentSummaryDialog({
       >
         <DialogHeader className="text-end">
           <DialogTitle className="flex items-center gap-2 justify-end text-end">
-            <CreditCard className="h-5 w-5 text-teal-600" />
+            <CreditCard className="h-5 w-5 text-teal-600 dark:text-foreground" />
             {isMultiMode ? t('student.payment.orderSummary') : t('student.payment.paymentSummary')}
           </DialogTitle>
           <DialogDescription>
@@ -626,7 +626,7 @@ export function PaymentSummaryDialog({
                       onClick={() => orderId && handleRemoveItem(orderId)}
                       disabled={isRemoving}
                       title={t('student.payment.removeItem')}
-                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                       aria-label={t('student.payment.removeItem')}
                     >
                       {isRemoving ? (
@@ -678,12 +678,12 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'card'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/15 ring-1 ring-teal-500'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/15 ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <CreditCard className={`h-4 w-4 ${paymentMethod === 'card' ? 'text-teal-700 dark:text-teal-300' : 'text-muted-foreground'}`} />
+                        <CreditCard className={`h-4 w-4 ${paymentMethod === 'card' ? 'text-teal-700 dark:text-foreground' : 'text-muted-foreground'}`} />
                         <span className="text-sm font-medium">{t('payment.card') || t('paymentSummary.cardLabel')}</span>
                       </div>
                       <span className="text-xs text-muted-foreground">Visa / Mastercard</span>
@@ -697,12 +697,12 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'wallet'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/15 ring-1 ring-teal-500'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/15 ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Smartphone className={`h-4 w-4 ${paymentMethod === 'wallet' ? 'text-teal-700 dark:text-teal-300' : 'text-muted-foreground'}`} />
+                        <Smartphone className={`h-4 w-4 ${paymentMethod === 'wallet' ? 'text-teal-700 dark:text-foreground' : 'text-muted-foreground'}`} />
                         <span className="text-sm font-medium">{t('paymentSummary.walletLabel')}</span>
                       </div>
                       <span className="text-xs text-muted-foreground">{t('paymentSummary.walletDesc')}</span>
@@ -716,12 +716,12 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'fawry'
-                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/15 ring-1 ring-amber-500'
+                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/15 ring-1 ring-amber-500 dark:ring-white/10'
                           : 'border-muted hover:border-amber-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Banknote className={`h-4 w-4 ${paymentMethod === 'fawry' ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`} />
+                        <Banknote className={`h-4 w-4 ${paymentMethod === 'fawry' ? 'text-amber-700 dark:text-foreground' : 'text-muted-foreground'}`} />
                         <span className="text-sm font-medium">{t('payment.fawry') || t('paymentSummary.fawryLabel')}</span>
                       </div>
                       <span className="text-xs text-muted-foreground">{t('paymentSummary.fawryDesc')}</span>
@@ -736,7 +736,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === m.id
-                          ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/15 ring-1 ring-sky-500'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/15 ring-1 ring-sky-500 dark:ring-white/10'
                           : 'border-muted hover:border-sky-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -785,7 +785,7 @@ export function PaymentSummaryDialog({
             <span className="text-sm font-semibold text-teal-800 dark:text-teal-200">
               {t('student.payment.total')}
             </span>
-            <span className="text-xl font-bold text-teal-700 dark:text-teal-300 font-mono">
+            <span className="text-xl font-bold text-teal-700 dark:text-foreground font-mono">
               {totalAmount.toFixed(2)} {currency}
             </span>
           </div>
@@ -796,7 +796,7 @@ export function PaymentSummaryDialog({
 
           {/* State label */}
           {state !== 'ready' && state !== 'error' && (
-            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/30 rounded-md p-2">
+            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/30 rounded-md p-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{stateLabel}</span>
             </div>
@@ -817,7 +817,7 @@ export function PaymentSummaryDialog({
                 <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-200 mb-1">
                   {t('paymentSummary.fawryCodeTitle')}
                 </h4>
-                <p className="text-xs text-amber-700 dark:text-amber-300 mb-3">
+                <p className="text-xs text-amber-700 dark:text-foreground mb-3">
                   {t('paymentSummary.fawryCodeDesc')}
                 </p>
                 <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-amber-700">
@@ -843,7 +843,7 @@ export function PaymentSummaryDialog({
                   <span>{t('paymentSummary.amountDue')}:</span>
                   <span className="font-mono font-bold">{totalAmount.toFixed(2)} {currency}</span>
                 </div>
-                <div className="flex justify-between text-amber-700 dark:text-amber-300">
+                <div className="flex justify-between text-amber-700 dark:text-foreground">
                   <span>{t('paymentSummary.status')}:</span>
                   <span>{t('paymentSummary.waitingPaymentAutoActivate')}</span>
                 </div>
@@ -860,7 +860,7 @@ export function PaymentSummaryDialog({
           <Button
             onClick={handlePayNow}
             disabled={state === 'preparing' || state === 'redirecting'}
-            className="bg-teal-600 hover:bg-teal-700 text-white flex-1 sm:flex-none"
+            className="bg-teal-600 hover:bg-teal-700 text-white flex-1 sm:flex-none dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             {state === 'preparing' ? (
               <>
