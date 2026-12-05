@@ -170,7 +170,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
               {mode === 'enroll' ? <Camera className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
             </span>
             <div>

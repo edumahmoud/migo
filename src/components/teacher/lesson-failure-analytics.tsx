@@ -499,7 +499,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                               <div className="flex items-center justify-center gap-2">
                                 <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full ${failRate > 30 ? 'bg-rose-500' : failRate > 15 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border'}`}
+                                    className={`h-full ${failRate > 30 ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : failRate > 15 ? 'bg-amber-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border'}`}
                                     style={{ width: `${failRate}%` }}
                                   />
                                 </div>

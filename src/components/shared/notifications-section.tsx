@@ -48,23 +48,23 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
 
 function getNotifIcon(type: string, title: string | undefined, t: (key: string) => string) {
   if (type === 'link_request' || title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))) {
-    return <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-500" />;
+    return <UserPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />;
   }
   switch (type) {
-    case 'assignment': return <ClipboardList className="h-5 w-5 text-amber-600 dark:text-amber-500" />;
-    case 'grade': return <Award className="h-5 w-5 text-sky-700 dark:text-sky-400" />;
-    case 'enrollment': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-teal-500" />;
-    case 'file_request': return <FileText className="h-5 w-5 text-orange-600 dark:text-orange-400" />;
-    case 'file': return <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />;
-    case 'attendance': return <UserCheck className="h-5 w-5 text-violet-600 dark:text-violet-500" />;
-    case 'lecture': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-teal-500" />;
-    case 'chat': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-sky-400" />;
-    case 'report': return <ShieldAlert className="h-5 w-5 text-orange-600 dark:text-orange-400" />;
-    case 'poll': return <Vote className="h-5 w-5 text-violet-600 dark:text-violet-500" />;
-    case 'quiz': return <ClipboardList className="h-5 w-5 text-rose-600 dark:text-rose-500" />;
-    case 'payout': return <Wallet className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />;
-    case 'team_message': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-sky-400" />;
-    default: return <Info className="h-5 w-5 text-sky-700 dark:text-sky-400" />;
+    case 'assignment': return <ClipboardList className="h-5 w-5 text-amber-600 dark:text-amber-300" />;
+    case 'grade': return <Award className="h-5 w-5 text-sky-700 dark:text-foreground" />;
+    case 'enrollment': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-foreground" />;
+    case 'file_request': return <FileText className="h-5 w-5 text-orange-600 dark:text-amber-300" />;
+    case 'file': return <FileText className="h-5 w-5 text-blue-600 dark:text-foreground" />;
+    case 'attendance': return <UserCheck className="h-5 w-5 text-violet-600 dark:text-foreground" />;
+    case 'lecture': return <BookOpen className="h-5 w-5 text-teal-600 dark:text-foreground" />;
+    case 'chat': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-foreground" />;
+    case 'report': return <ShieldAlert className="h-5 w-5 text-orange-600 dark:text-amber-300" />;
+    case 'poll': return <Vote className="h-5 w-5 text-violet-600 dark:text-foreground" />;
+    case 'quiz': return <ClipboardList className="h-5 w-5 text-rose-600 dark:text-rose-300" />;
+    case 'payout': return <Wallet className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />;
+    case 'team_message': return <MessageCircle className="h-5 w-5 text-sky-600 dark:text-foreground" />;
+    default: return <Info className="h-5 w-5 text-sky-700 dark:text-foreground" />;
   }
 }
 
@@ -229,8 +229,8 @@ export default function NotificationsSection() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/30">
-              <Bell className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+              <Bell className="h-5 w-5 text-sky-700 dark:text-foreground" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground">{t('notifications.title')}</h2>
@@ -243,7 +243,7 @@ export default function NotificationsSection() {
             {bellUnreadCount > 0 && (
               <button
                 onClick={markAllAsRead}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 {t('notifications.markAllRead')}
@@ -252,7 +252,7 @@ export default function NotificationsSection() {
             {bellNotifications.length > 0 && (
               <button
                 onClick={clearAll}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {t('notifications.clearAll')}
@@ -264,8 +264,8 @@ export default function NotificationsSection() {
         {/* Notifications list */}
         {bellNotifications.length === 0 ? (
           <motion.div variants={itemVariants}>
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-700 bg-sky-50/30 dark:bg-sky-900/15 py-16">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900/30 mb-4">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
                 <BellOff className="h-8 w-8 text-sky-400" />
               </div>
               <p className="text-sm font-medium text-muted-foreground">{t('notifications.noNotifications')}</p>
@@ -288,11 +288,11 @@ export default function NotificationsSection() {
                   }
                 }}
                 className={`group flex items-start gap-4 rounded-xl border p-4 cursor-pointer transition-all hover:shadow-md ${
-                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-sky-900/15 dark:border-sky-900/60' : 'bg-card hover:bg-muted/30'
+                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border' : 'bg-card hover:bg-muted/30'
                 } ${notif.link ? 'hover:border-sky-300 dark:hover:border-sky-600' : ''}`}
               >
                 <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  !notif.read ? 'bg-sky-100 dark:bg-sky-900/30' : 'bg-muted/50'
+                  !notif.read ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                 }`}>
                   {getNotifIcon(notif.type, notif.title, t)}
                 </div>
@@ -302,7 +302,7 @@ export default function NotificationsSection() {
                       {notif.title}
                     </p>
                     {!notif.read && (
-                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-sky-400 dark:bg-white/10 dark:border dark:border-border" />
+                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border" />
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 break-words whitespace-pre-line">
@@ -368,7 +368,7 @@ export default function NotificationsSection() {
                       <button
                         onClick={handleRejectLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                        className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60 transition-colors dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin inline" /> : t('notifications.rejectBtn')}
                       </button>

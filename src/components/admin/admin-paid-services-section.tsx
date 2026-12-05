@@ -524,7 +524,7 @@ export default function AdminPaidServicesSection() {
               <p className="text-xs font-semibold">{t('paidServices.grantStep1')}</p>
               <Input value={grantSearch} onChange={(e) => { setGrantSearch(e.target.value); setGrantUser(''); }} placeholder={t('paidServices.grantSearch')} className="h-9 text-sm" />
               {grantUser ? (
-                <div className="rounded-md border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 text-xs dark:border-emerald-500/30">
+                <div className="rounded-md border border-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-xs dark:border-emerald-500/30">
                   <span className="text-muted-foreground">{t('paidServices.grantSelectedUser')}: </span>
                   <span className="font-medium">{allUsers.find(u => u.id === grantUser)?.name || '—'}</span>{' '}
                   <span className="text-muted-foreground" dir="ltr">{allUsers.find(u => u.id === grantUser)?.email}</span>
@@ -1108,7 +1108,7 @@ function SectionConfigCard({
         {c.student_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">{t('paidServices.lockedStudents')}</Badge>}
         {c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">{t('paidServices.lockedTeachers')}</Badge>}
         {!c.student_locked && !c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">{t('paidServices.openBadge')}</Badge>}
-        {teacherOnly && <Badge variant="outline" className="text-[9px] bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-foreground dark:border-teal-500/30 dark:bg-white/10 dark:border dark:border-border">{t('paidServices.teachersOnly')}</Badge>}
+        {teacherOnly && <Badge variant="outline" className="text-[9px] bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">{t('paidServices.teachersOnly')}</Badge>}
       </div>
 
       {/* Lock toggles */}
@@ -1120,7 +1120,7 @@ function SectionConfigCard({
         <CardContent className="space-y-3">
           <div className={`grid gap-2 ${teacherOnly ? 'grid-cols-1' : 'grid-cols-2'}`}>
             {!teacherOnly && (
-              <label className={`flex items-center gap-2 rounded-lg border p-2.5 cursor-pointer transition-colors ${c.student_locked ? 'border-amber-300 bg-amber-50/50 dark:bg-amber-900/10' : 'border-border'}`}>
+              <label className={`flex items-center gap-2 rounded-lg border p-2.5 cursor-pointer transition-colors ${c.student_locked ? 'border-amber-300 bg-amber-50/50 dark:bg-amber-500/15' : 'border-border'}`}>
                 <input type="checkbox" checked={c.student_locked}
                   onChange={(e) => updateConfig(c.section_key, { student_locked: e.target.checked })}
                   className="h-4 w-4" />
@@ -1130,7 +1130,7 @@ function SectionConfigCard({
                 </div>
               </label>
             )}
-            <label className={`flex items-center gap-2 rounded-lg border p-2.5 cursor-pointer transition-colors ${c.teacher_locked ? 'border-amber-300 bg-amber-50/50 dark:bg-amber-900/10' : 'border-border'}`}>
+            <label className={`flex items-center gap-2 rounded-lg border p-2.5 cursor-pointer transition-colors ${c.teacher_locked ? 'border-amber-300 bg-amber-50/50 dark:bg-amber-500/15' : 'border-border'}`}>
               <input type="checkbox" checked={c.teacher_locked}
                 onChange={(e) => updateConfig(c.section_key, { teacher_locked: e.target.checked })}
                 className="h-4 w-4" />
@@ -1151,7 +1151,7 @@ function SectionConfigCard({
               const lm = lim('monthly'); const ly = lim('yearly');
               return (
                 <div key={role} className={`rounded-lg border p-2.5 space-y-2 ${role === 'student' ? 'border-sky-200' : 'border-teal-200'}`}>
-                  <p className={`text-xs font-semibold ${role === 'student' ? 'text-sky-700 dark:text-sky-400' : 'text-teal-700 dark:text-teal-400'}`}>
+                  <p className={`text-xs font-semibold ${role === 'student' ? 'text-sky-700 dark:text-foreground' : 'text-teal-700 dark:text-foreground'}`}>
                     {role === 'student' ? t('paidServices.student') : t('paidServices.teacher')}
                   </p>
                   {hasMetric && (

@@ -47,7 +47,7 @@ function MoneyRow({ label, amount, tone='default' }: { label: string; amount: nu
       <span
         dir="ltr"
         className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${
-          tone === 'rose' ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
+          tone === 'rose' ? 'text-rose-600 dark:text-rose-300' : 'text-foreground'
         }`}
       >
         {amount < 0 ? '\u2212' : ''}{money(Math.abs(amount))}
@@ -72,12 +72,12 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
   const showFeeBalance = openDebits > 0 && (net >= 0 || cents(openDebits) > cents(fee));
 
   return (
-    <Card className="border-2 border-rose-100 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/10">
+    <Card className="border-2 border-rose-100 bg-rose-50/40 dark:border-rose-500/30 dark:bg-rose-950/10">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle className="text-base flex items-center gap-2">
-              <Undo2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              <Undo2 className="h-4 w-4 text-rose-600 dark:text-rose-300" />
               {t('financial.monthly.title')}
             </CardTitle>
             <CardDescription className="mt-1">{t('financial.monthly.subtitle')}</CardDescription>
@@ -98,7 +98,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs text-muted-foreground">{t('financial.monthly.refundsLabel')}</p>
-            <p className={`text-2xl font-bold font-mono ${refunds > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'}`}>
+            <p className={`text-2xl font-bold font-mono ${refunds > 0 ? 'text-rose-600 dark:text-rose-300' : 'text-foreground'}`}>
               {loading && !monthly ? '…' : formatAmount(refunds)}
             </p>
           </div>
@@ -114,7 +114,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
           {net >= 0 ? (
             <div className="flex items-baseline justify-between gap-3 bg-muted/50 px-3 py-2.5">
               <span className="text-xs font-medium text-foreground">{t('financial.monthly.netLabel')}</span>
-              <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+              <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                 {formatAmount(net)}
               </span>
             </div>
@@ -122,7 +122,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
             <div className="bg-rose-50/70 px-3 py-2.5 dark:bg-rose-950/20">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[11px] font-semibold leading-tight text-rose-800 dark:text-rose-300">{t('financial.monthly.netDue')}</span>
-                <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                <span dir="ltr" className="shrink-0 font-mono text-base font-bold tabular-nums text-rose-700 dark:text-rose-300">
                   {formatAmount(netDue)}
                 </span>
               </div>
@@ -134,7 +134,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
         </div>
 
         {showFeeBalance && (
-          <div className="rounded-lg border border-rose-200 bg-background/80 px-3 py-2 dark:border-rose-900/50">
+          <div className="rounded-lg border border-rose-200 bg-background/80 px-3 py-2 dark:border-rose-500/30">
             <p className="text-xs font-medium text-rose-800 dark:text-rose-300">
               {t('financial.monthly.feeTotal', { amount: formatAmount(openDebits) })}
             </p>
@@ -143,7 +143,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
         )}
 
         {(monthly?.pendingRefunds ?? 0) > 0 && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">
+          <p className="text-xs text-amber-700 dark:text-amber-300">
             {t('financial.monthly.pending', { amount: formatAmount(monthly?.pendingRefunds ?? 0) })}
           </p>
         )}

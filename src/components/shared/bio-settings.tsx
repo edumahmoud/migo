@@ -246,7 +246,7 @@ export function BioSettingsSection() {
         )}
       </div>
 
-      <Button type="button" variant="ghost" size="sm" className="text-red-600 dark:text-red-300" onClick={deleteAll} disabled={busy}>
+      <Button type="button" variant="ghost" size="sm" className="text-red-600 dark:text-rose-300" onClick={deleteAll} disabled={busy}>
         {tr('حذف كل بياناتي البيومترية', 'Delete all my biometric data')}
       </Button>
 

@@ -442,10 +442,10 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
         {selectedVideo.comments_enabled && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+              <MessageSquare className="h-5 w-5 text-sky-700 dark:text-foreground" />
               <h3 className="text-base font-bold text-foreground">{t('videos.comments')}</h3>
               {comments.length > 0 && (
-                <span className="rounded-full bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 px-2 py-0.5 text-[11px] font-medium">
+                <span className="rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
                   {comments.length}
                 </span>
               )}
@@ -503,7 +503,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
-            <Video className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <Video className="h-5 w-5 text-sky-700 dark:text-foreground" />
             {t('videos.title')}
           </h3>
           <p className="text-muted-foreground text-sm mt-1 mb-3">
@@ -530,7 +530,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
             variant="outline"
             size="icon"
             onClick={() => setShowFilters(!showFilters)}
-            className={showFilters ? 'bg-sky-50 dark:bg-sky-900/15 border-sky-200 dark:border-sky-900/60' : ''}
+            className={showFilters ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border' : ''}
           >
             <Filter className="h-4 w-4" />
           </Button>
@@ -585,10 +585,10 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
       ) : filteredVideos.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <FileVideo className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <FileVideo className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">
             {searchQuery || selectedSubjectId ? t('videos.noResults') : t('videos.noVideos')}
@@ -616,7 +616,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <FileVideo className="h-12 w-12 text-sky-500 dark:text-sky-400 opacity-60" />
+                        <FileVideo className="h-12 w-12 text-sky-500 dark:text-foreground opacity-60" />
                       </div>
                     )}
                     {/* Play overlay */}

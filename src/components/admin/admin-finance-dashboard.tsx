@@ -415,7 +415,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-sky-400 shrink-0" />{t('financeDash.title')}</h1>
+        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 break-words"><Landmark className="h-6 w-6 text-sky-600 dark:text-foreground shrink-0" />{t('financeDash.title')}</h1>
         <p className="text-sm text-muted-foreground mt-1 break-words">{t('financeDash.subtitle')}</p>
       </div>
       <Button variant="outline" className="shrink-0" disabled={exporting} onClick={() => void exportXlsx()}>
@@ -543,7 +543,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                 <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
                   <span className="min-w-0 flex-1 break-words text-sm">{r.label}</span>
                   <span className="text-end shrink-0 max-w-[60%]">
-                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-400' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-300' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
                     <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{s.grossCollected > 0 ? `${((r.value / s.grossCollected) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
                   </span>
                 </div>
@@ -562,7 +562,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                 ))}
               </div>
             </div>
-            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'}`}>
+            <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-red-50 text-red-800 dark:bg-rose-500/15 dark:text-rose-300'}`}>
               {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
               <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
             </div>
@@ -591,8 +591,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <StatCard color="bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
             <StatCard color="bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
             <StatCard color="bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
-            <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
+            <StatCard color="bg-sky-800 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <StatCard color="bg-teal-800 text-white dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
             <StatCard color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
             <StatCard color="bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
@@ -673,7 +673,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
                   <span className="min-w-0 break-words font-medium">{label}</span>
                   <span className="text-end font-bold tabular-nums">{f(v.current)}</span>
                   <span className="text-end tabular-nums text-muted-foreground">{f(v.previous)}</span>
-                  <span className={`text-end tabular-nums font-semibold ${up ? 'text-teal-700 dark:text-teal-400' : down ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`} dir="ltr">{v.changePct === null ? t('financeDash.na') : `${up ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}</span>
+                  <span className={`text-end tabular-nums font-semibold ${up ? 'text-teal-700 dark:text-foreground' : down ? 'text-rose-600 dark:text-rose-300' : 'text-muted-foreground'}`} dir="ltr">{v.changePct === null ? t('financeDash.na') : `${up ? '+' : ''}${v.changePct.toLocaleString(loc)}%`}</span>
                 </div>
               );
             })}

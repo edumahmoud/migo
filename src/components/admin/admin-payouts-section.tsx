@@ -41,9 +41,9 @@ import MascotLoader from '@/components/shared/mascot-loader';
 
 const STATUS_COLOR: Record<string, string> = {
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
-  processing: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-  completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  failed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+  processing: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  failed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   cancelled: 'bg-muted text-muted-foreground',
 };
 
@@ -218,7 +218,7 @@ export default function AdminPayoutsSection() {
   if (error && payouts.length === 0) {
     return (
       <div className="flex flex-col items-center py-20 gap-4" dir={direction}>
-        <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-300" />
+        <AlertCircle className="h-6 w-6 text-red-600 dark:text-rose-300" />
         <p className="font-semibold">{t('adminPayouts.loadFailed')}</p>
         <Button onClick={fetchPayouts} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
@@ -247,7 +247,7 @@ export default function AdminPayoutsSection() {
                 {/* v112: filtered/total count badge */}
                 <Badge
                   variant="secondary"
-                  className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground"
+                  className="bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground"
                 >
                   {filteredPayouts.length} / {payouts.length}
                 </Badge>

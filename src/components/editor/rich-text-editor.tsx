@@ -353,7 +353,7 @@ function ToolbarButton({
           className={cn(
             'inline-flex items-center justify-center h-8 w-8 rounded-md text-sm transition-colors',
             'hover:bg-muted disabled:opacity-40 disabled:pointer-events-none',
-            isActive && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
+            isActive && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
             !isActive && 'text-foreground'
           )}
         >
@@ -460,7 +460,7 @@ function MediaToolbar({ editor }: { editor: Editor }) {
               className={cn(
                 'inline-flex items-center justify-center h-7 w-7 rounded text-xs font-bold transition-colors',
                 'hover:bg-muted',
-                currentWidth === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
+                currentWidth === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
                 currentWidth !== opt.value && 'text-foreground'
               )}
             >
@@ -491,7 +491,7 @@ function MediaToolbar({ editor }: { editor: Editor }) {
               className={cn(
                 'inline-flex items-center justify-center h-7 w-7 rounded transition-colors',
                 'hover:bg-muted',
-                currentAlign === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
+                currentAlign === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
                 currentAlign !== opt.value && 'text-foreground'
               )}
             >
@@ -531,7 +531,7 @@ function MediaToolbar({ editor }: { editor: Editor }) {
                   className={cn(
                     'inline-flex items-center justify-center h-7 w-7 rounded transition-colors',
                     'hover:bg-muted',
-                    currentFloat === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
+                    currentFloat === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
                     currentFloat !== opt.value && 'text-foreground'
                   )}
                 >
@@ -1137,7 +1137,7 @@ function HeadingDropdown({
               className={cn(
                 'inline-flex items-center gap-1 h-8 px-2 rounded-md text-sm font-medium transition-colors',
                 'hover:bg-muted',
-                currentHeading !== 'P' && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                currentHeading !== 'P' && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <span className="w-6 text-center">{currentHeading}</span>
@@ -1165,7 +1165,7 @@ function HeadingDropdown({
             className={cn(
               'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors',
               'hover:bg-muted',
-              currentHeading === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+              currentHeading === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
             )}
           >
             <opt.icon className="h-4 w-4" />
@@ -1278,7 +1278,7 @@ function HighlightPickerPopover({
               className={cn(
                 'inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors',
                 'hover:bg-muted',
-                currentHighlight && 'bg-sky-100 dark:bg-sky-900/30'
+                currentHighlight && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm'
               )}
             >
               <Highlighter className="h-4 w-4" />
@@ -1380,7 +1380,7 @@ function LinkPopover({
               className={cn(
                 'inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors',
                 'hover:bg-muted',
-                editor.isActive('link') && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                editor.isActive('link') && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <LinkIcon className="h-4 w-4" />
@@ -1530,7 +1530,7 @@ function ImagePopover({
               className={cn(
                 'inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors',
                 'hover:bg-muted',
-                editor.isActive('image') && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                editor.isActive('image') && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <ImageIcon className="h-4 w-4" />
@@ -1619,7 +1619,7 @@ function ColumnsPopover({
               className={cn(
                 'inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors',
                 'hover:bg-muted',
-                isInColumns && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                isInColumns && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <Columns2 className="h-4 w-4" />
@@ -1747,7 +1747,7 @@ function TablePopover({
               className={cn(
                 'inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors',
                 'hover:bg-muted',
-                isInTable && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                isInTable && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <TableIcon className="h-4 w-4" />
@@ -1916,7 +1916,7 @@ function FontSizeDropdown({
               className={cn(
                 'inline-flex items-center gap-1 h-8 px-2 rounded-md text-sm font-medium transition-colors',
                 'hover:bg-muted',
-                currentFontSize && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                currentFontSize && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <span className="w-6 text-center">{currentLabel}</span>
@@ -1941,7 +1941,7 @@ function FontSizeDropdown({
           }}
           className={cn(
             'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted',
-            !currentFontSize && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+            !currentFontSize && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
           )}
         >
           <span>Default</span>
@@ -1957,7 +1957,7 @@ function FontSizeDropdown({
             }}
             className={cn(
               'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted',
-              currentFontSize === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+              currentFontSize === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
             )}
           >
             <span>{opt.label}</span>
@@ -2005,7 +2005,7 @@ function FontFamilyDropdown({
               className={cn(
                 'inline-flex items-center gap-1 h-8 px-2 rounded-md text-sm font-medium transition-colors',
                 'hover:bg-muted max-w-[120px]',
-                currentFontFamily && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                currentFontFamily && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
               )}
             >
               <span className="truncate max-w-[80px]">{currentLabel}</span>
@@ -2036,7 +2036,7 @@ function FontFamilyDropdown({
             }}
             className={cn(
               'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted',
-              currentFontFamily === opt.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+              currentFontFamily === opt.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
             )}
             style={opt.value ? { fontFamily: opt.value } : undefined}
           >
@@ -2104,7 +2104,7 @@ function CodeBlockPopover({
             className={cn(
               'inline-flex items-center justify-center h-8 rounded-md transition-colors',
               'hover:bg-muted',
-              isInCodeBlock && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
+              isInCodeBlock && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
               isInCodeBlock ? 'w-auto px-2 gap-1' : 'w-8'
             )}
           >
@@ -2155,7 +2155,7 @@ function CodeBlockPopover({
                   }}
                   className={cn(
                     'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-muted',
-                    currentLang === lang.value && 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
+                    currentLang === lang.value && 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                   )}
                 >
                   <span>{lang.label}</span>

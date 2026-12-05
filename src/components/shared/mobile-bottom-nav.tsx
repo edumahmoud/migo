@@ -173,7 +173,7 @@ function BottomNavItemButton({
         <span
           className={`absolute -top-6 z-10 flex items-center justify-center h-12 w-12 rounded-full shadow-lg transition-colors duration-200 ${
             isActive
-              ? 'bg-primary text-primary-foreground shadow-primary/30'
+              ? 'bg-primary text-primary-foreground shadow-primary/30 dark:bg-card/70 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground dark:shadow-none'
               : 'bg-muted text-muted-foreground shadow-black/10'
           }`}
         >
@@ -207,7 +207,7 @@ function BottomNavItemButton({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-rose-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm"
+              className="absolute -top-1.5 -start-1.5 flex items-center justify-center rounded-full bg-rose-500 text-white font-bold h-4 min-w-4 text-[9px] px-1 leading-none shadow-sm dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {reportsUnreadCount > 99 ? '99+' : reportsUnreadCount}
             </motion.span>

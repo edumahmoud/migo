@@ -185,9 +185,9 @@ export default function AdminDataManagementSection() {
       {confirmDialog}
 
       {/* ─── Header ─── */}
-      <Card className="border-rose-200 dark:border-rose-900/60">
+      <Card className="border-rose-200 dark:border-rose-500/30">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
+          <CardTitle className="flex items-center gap-2 text-rose-700 dark:text-rose-300">
             <ShieldAlert className="h-5 w-5" />
             {t('dataManagement.title')}
           </CardTitle>
@@ -240,7 +240,7 @@ export default function AdminDataManagementSection() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {Object.entries(preview.categories).map(([key, cat]) => (
-                  <div key={key} className={`rounded-lg border p-3 transition-colors ${selectedCategories.has(key) ? 'border-rose-300 bg-rose-50/50 dark:bg-rose-900/10' : 'border-border'}`}>
+                  <div key={key} className={`rounded-lg border p-3 transition-colors ${selectedCategories.has(key) ? 'border-rose-300 bg-rose-50/50 dark:bg-rose-500/15' : 'border-border'}`}>
                     <label className="flex items-start gap-3 cursor-pointer">
                       <Checkbox
                         checked={selectedCategories.has(key)}
@@ -276,7 +276,7 @@ export default function AdminDataManagementSection() {
                 ))}
 
                 {/* Delete self option */}
-                <div className={`rounded-lg border p-3 transition-colors ${deleteSelf ? 'border-rose-400 bg-rose-50 dark:bg-rose-900/20' : 'border-rose-200'}`}>
+                <div className={`rounded-lg border p-3 transition-colors ${deleteSelf ? 'border-rose-400 bg-rose-50 dark:bg-rose-500/15' : 'border-rose-200'}`}>
                   <label className="flex items-start gap-3 cursor-pointer">
                     <Checkbox
                       checked={deleteSelf}
@@ -285,7 +285,7 @@ export default function AdminDataManagementSection() {
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm text-rose-700 dark:text-rose-400">
+                        <span className="font-medium text-sm text-rose-700 dark:text-rose-300">
                           {t('dataManagement.deleteMyAccount')}
                         </span>
                       </div>
@@ -310,8 +310,8 @@ export default function AdminDataManagementSection() {
                   </div>
 
                   {selectedCategories.size > 0 && (
-                    <div className="rounded-md bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 p-3 text-xs">
-                      <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-medium mb-1">
+                    <div className="rounded-md bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-3 text-xs">
+                      <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-medium mb-1">
                         <AlertTriangle className="h-4 w-4" />
                         {t('dataManagement.willDelete', { count: selectedCategories.size })}
                       </div>
@@ -324,7 +324,7 @@ export default function AdminDataManagementSection() {
                   <Button
                     onClick={handleExecute}
                     disabled={executing || selectedCategories.size === 0 || !executePassword}
-                    className="w-full bg-rose-600 hover:bg-rose-700 text-white"
+                    className="w-full bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {executing ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Trash2 className="h-4 w-4 me-1" />}
                     {t('dataManagement.executeDelete')}

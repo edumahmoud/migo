@@ -139,7 +139,7 @@ export default function DraggableStickyNote({
     return (
       <button
         onClick={() => setMinimized(false)}
-        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-amber-600 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-amber-100 text-xs font-medium border border-amber-400 dark:border-amber-500 dark:bg-white/10 dark:border dark:border-border"
+        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-amber-500/15 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-amber-100 text-xs font-medium border border-amber-400 dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border"
         style={{ left: position.x, top: position.y }}
         dir={direction}
       >
@@ -152,7 +152,7 @@ export default function DraggableStickyNote({
   return (
     <div
       ref={cardRef}
-      className={`fixed z-40 w-64 rounded-xl shadow-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/80 text-amber-950 dark:text-amber-100 transition-shadow ${
+      className={`fixed z-40 w-64 rounded-xl shadow-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-950 dark:text-amber-100 transition-shadow ${
         dragging ? 'shadow-2xl cursor-grabbing' : 'shadow-lg cursor-grab'
       }`}
       style={{ left: position.x, top: position.y }}
@@ -160,13 +160,13 @@ export default function DraggableStickyNote({
     >
       {/* Header / drag handle */}
       <div
-        className="flex items-center justify-between px-3 py-2 bg-amber-200/60 dark:bg-amber-800/60 rounded-t-xl border-b border-amber-300/50 dark:border-amber-700/50 select-none"
+        className="flex items-center justify-between px-3 py-2 bg-amber-200/60 dark:bg-amber-500/15 rounded-t-xl border-b border-amber-300/50 dark:border-amber-500/30 select-none"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
       >
         <div className="flex items-center gap-1.5">
-          <StickyNoteIcon className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-          <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+          <StickyNoteIcon className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
+          <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
             {labelSticky}
           </span>
         </div>
@@ -195,8 +195,8 @@ export default function DraggableStickyNote({
 
       {/* Footer */}
       {authorName && (
-        <div className="px-3 py-1.5 border-t border-amber-200/50 dark:border-amber-700/30">
-          <p className="text-[10px] text-amber-600 dark:text-amber-400 truncate">{authorName}</p>
+        <div className="px-3 py-1.5 border-t border-amber-200/50 dark:border-amber-500/30">
+          <p className="text-[10px] text-amber-600 dark:text-amber-300 truncate">{authorName}</p>
         </div>
       )}
     </div>

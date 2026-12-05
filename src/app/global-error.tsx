@@ -100,8 +100,8 @@ export default function GlobalError({
       <body className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4">
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-sky-900/15 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-teal-900/20 rounded-full blur-3xl" />
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
         </div>
 
         <motion.div
@@ -196,7 +196,7 @@ export default function GlobalError({
 
               <button
                 onClick={handleExit}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-red-200 dark:border-red-900/60 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-red-500 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-red-200 dark:border-rose-500/30 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-rose-300 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
               >
                 <X className="h-4 w-4" />
                 {t('globalError.exitApp')}

@@ -174,10 +174,10 @@ export default function StoragePlansView() {
 
   // ─── Plan card accent colors (rotating palette) ───
   const planAccents = [
-    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-sky-300', btn: 'bg-sky-600 hover:bg-sky-700' },
-    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-violet-300', btn: 'bg-violet-600 hover:bg-violet-700' },
-    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', btn: 'bg-emerald-600 hover:bg-emerald-700' },
-    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-amber-300', btn: 'bg-amber-600 hover:bg-amber-700' },
+    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-foreground', btn: 'bg-sky-600 hover:bg-sky-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-foreground', btn: 'bg-violet-600 hover:bg-violet-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-emerald-300', btn: 'bg-emerald-600 hover:bg-emerald-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-amber-300', btn: 'bg-amber-600 hover:bg-amber-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
   ];
 
   return (
@@ -209,8 +209,8 @@ export default function StoragePlansView() {
                   variant={is_full ? 'default' : 'outline'}
                   className={`h-7 text-[11px] gap-1 ${
                     is_full
-                      ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                      : 'border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-foreground dark:hover:bg-sky-900/20'
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200'
+                      : 'border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-sky-900/20'
                   }`}
                   onClick={() => setShowPlansModal(true)}
                 >
@@ -258,7 +258,7 @@ export default function StoragePlansView() {
                   {t('storagePlans.freeLabel')}: {formatSize(free_quota, t)}
                 </Badge>
                 {upgrade_size > 0 && (
-                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                     <Sparkles className="h-2.5 w-2.5 me-0.5" />
                     {t('storagePlans.purchasedLabel')}: +{formatSize(upgrade_size, t)}
                   </Badge>
@@ -280,9 +280,9 @@ export default function StoragePlansView() {
 
               {/* Full warning */}
               {is_full && (
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 p-2.5 flex items-center gap-2">
+                <div className="rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-2.5 flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-rose-500 shrink-0" />
-                  <span className="text-xs text-rose-700 dark:text-rose-400">
+                  <span className="text-xs text-rose-700 dark:text-rose-300">
                     {t('storagePlans.fullHint')}
                   </span>
                 </div>

@@ -210,7 +210,7 @@ export default function NotificationPermission() {
       <button
         onClick={handleDisable}
         disabled={loading}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 active:bg-sky-100 transition-colors touch-manipulation dark:hover:bg-sky-500/15 dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 dark:text-foreground hover:bg-sky-50 active:bg-sky-100 transition-colors touch-manipulation dark:hover:bg-sky-500/15 dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
         aria-label={t('enabledTap')}
         title={t('enabled')}
       >

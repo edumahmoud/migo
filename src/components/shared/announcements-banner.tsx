@@ -47,9 +47,9 @@ function getPriorityStyle(priority: string) {
       };
     default:
       return {
-        bg: 'bg-sky-50 dark:bg-sky-900/15 border-sky-200 dark:border-sky-900/60',
+        bg: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border',
         icon: <Megaphone className="h-4 w-4 text-sky-600 shrink-0 dark:text-foreground" />,
-        title: 'text-sky-700 dark:text-sky-400',
+        title: 'text-sky-700 dark:text-foreground',
       };
   }
 }

@@ -110,25 +110,25 @@ const STATUS_OPTIONS: {
   {
     value: 'online',
     labelKey: 'settings.status.online',
-    color: 'bg-sky-600',
-    textColor: 'text-sky-800 dark:text-sky-400',
+    color: 'bg-sky-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    textColor: 'text-sky-800 dark:text-foreground',
     borderColor: 'border-sky-600',
-    bgColor: 'bg-sky-50 dark:bg-sky-900/15',
+    bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
     descriptionKey: 'settings.status.onlineDesc',
   },
   {
     value: 'busy',
     labelKey: 'settings.status.busy',
-    color: 'bg-amber-500',
-    textColor: 'text-amber-700 dark:text-amber-500',
+    color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    textColor: 'text-amber-700 dark:text-amber-300',
     borderColor: 'border-amber-500',
-    bgColor: 'bg-amber-50 dark:bg-amber-900/20',
+    bgColor: 'bg-amber-50 dark:bg-amber-500/15',
     descriptionKey: 'settings.status.busyDesc',
   },
   {
     value: 'away',
     labelKey: 'settings.status.away',
-    color: 'bg-orange-500',
+    color: 'bg-orange-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     textColor: 'text-orange-700',
     borderColor: 'border-orange-500',
     bgColor: 'bg-orange-50',
@@ -433,12 +433,12 @@ export default function SettingsSection({
   const roleLabel = getRoleLabel(profile.role, gender || profile.gender, titleId || profile.title_id);
 
   const roleBadgeClass = profile.role === 'superadmin'
-    ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60'
+    ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
     : profile.role === 'admin'
-      ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60'
+      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
       : profile.role === 'teacher'
-        ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60'
-        : 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60';
+        ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
+        : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
 
   // ─── Server-side profile update (bypasses RLS) ───
   const updateProfileServer = async (updates: Partial<UserProfile>): Promise<{ error: string | null }> => {
@@ -867,7 +867,7 @@ export default function SettingsSection({
             custom={0}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <User className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <User className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('settings.profile.title')}</h3>
             </div>
 
@@ -876,11 +876,11 @@ export default function SettingsSection({
               <div className="flex items-start gap-4">
                 <div className="relative shrink-0 group">
                   <Avatar
-                    className="h-20 w-20 border-2 border-sky-200 dark:border-sky-900/60 shadow-sm cursor-pointer"
+                    className="h-20 w-20 border-2 border-sky-200 dark:border-border shadow-sm cursor-pointer"
                     onClick={() => profile.avatar_url && setAvatarPreviewOpen(true)}
                   >
                     <AvatarImage src={avatarSrc} alt={profile.name} className="object-cover" />
-                    <AvatarFallback className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400">
+                    <AvatarFallback className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
                       <User className="h-8 w-8" />
                     </AvatarFallback>
                   </Avatar>
@@ -950,7 +950,7 @@ export default function SettingsSection({
                             <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                           )}
                           {!isCheckingUsername && usernameAvailable === true && username.trim().length >= 3 && (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />
                           )}
                           {!isCheckingUsername && usernameAvailable === false && (
                             <X className="h-3.5 w-3.5 text-rose-500" />
@@ -988,7 +988,7 @@ export default function SettingsSection({
                         onClick={() => setGender(gender === opt.value ? '' : opt.value)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                           gender === opt.value
-                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
                         }`}
                         disabled={isSaving}
@@ -1123,7 +1123,7 @@ export default function SettingsSection({
                           onClick={() => setTitleId(title.value)}
                           className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                             titleId === title.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                               : 'border-border text-muted-foreground hover:bg-muted/50'
                           }`}
                           disabled={isSaving}
@@ -1135,7 +1135,7 @@ export default function SettingsSection({
                   </div>
                   <div className="flex items-center gap-1.5 mt-1">
                     <span className="text-[10px] text-muted-foreground">{t('settings.profile.willAppearAs')}</span>
-                    <span className="text-xs font-semibold text-sky-800 dark:text-sky-400">
+                    <span className="text-xs font-semibold text-sky-800 dark:text-foreground">
                       {(() => {
                         const titleObj = ACADEMIC_TITLES.find((at) => at.value === titleId);
                         if (!titleObj) return '';
@@ -1179,7 +1179,7 @@ export default function SettingsSection({
           >
             {/* Header */}
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-sky-800/40">
+              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
                 <div className={`h-2.5 w-2.5 rounded-full ${currentStatusInfo.color} ${userStatus === 'online' && isConnected ? 'animate-pulse' : ''}`} />
               </div>
               <h3 className="font-semibold text-foreground text-sm">{t('settings.status.presenceTitle')}</h3>
@@ -1211,8 +1211,8 @@ export default function SettingsSection({
                           : 'bg-red-400'
                       }`} />
                       <span className={`text-[10px] ${
-                        isConnected ? 'text-sky-700 dark:text-sky-400' 
-                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-amber-500' 
+                        isConnected ? 'text-sky-700 dark:text-foreground' 
+                          : socketStatus === 'connecting' ? 'text-amber-600 dark:text-amber-300' 
                           : 'text-red-500'
                       }`}>
                         {isConnected ? t('settings.status.connectedShort') 
@@ -1297,7 +1297,7 @@ export default function SettingsSection({
             custom={2}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <Smartphone className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <Smartphone className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('settings.appSettingsTitle')}</h3>
             </div>
 
@@ -1307,10 +1307,10 @@ export default function SettingsSection({
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     pushPermission === 'granted'
-                      ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400'
+                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                       : pushPermission === 'denied'
-                        ? 'bg-rose-100 dark:bg-rose-800/40 text-rose-600 dark:text-rose-500'
-                        : 'bg-amber-100 dark:bg-amber-800/40 text-amber-600 dark:text-amber-500'
+                        ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                        : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300'
                   }`}>
                     {pushPermission === 'granted' ? (
                       <BellRing className="h-4 w-4" />
@@ -1348,7 +1348,7 @@ export default function SettingsSection({
                   }`}>
                     {isTogglingPush && (
                       <div className="flex h-full w-full items-center justify-center">
-                        <Loader2 className="h-3 w-3 animate-spin text-sky-700 dark:text-sky-400" />
+                        <Loader2 className="h-3 w-3 animate-spin text-sky-700 dark:text-foreground" />
                       </div>
                     )}
                   </div>
@@ -1359,7 +1359,7 @@ export default function SettingsSection({
               {pushPermission === 'granted' && (
                 <button
                   onClick={handleTestNotification}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 px-3 py-2 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                 >
                   <BellRing className="h-3.5 w-3.5" />
                   {t('settings.push.testButton')}
@@ -1374,8 +1374,8 @@ export default function SettingsSection({
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     orientationLocked
-                      ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400'
-                      : 'bg-amber-100 dark:bg-amber-800/40 text-amber-600 dark:text-amber-500'
+                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                      : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300'
                   }`}>
                     {orientationLocked ? (
                       <Lock className="h-4 w-4" />
@@ -1419,8 +1419,8 @@ export default function SettingsSection({
               {/* Language Switcher */}
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-900/30">
-                    <Globe className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <Globe className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-foreground">{t('settings.language')}</p>
@@ -1469,7 +1469,7 @@ export default function SettingsSection({
             custom={2}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <Lock className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <Lock className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('settings.password.title')}</h3>
             </div>
 
@@ -1607,25 +1607,25 @@ export default function SettingsSection({
           {/* Danger Zone Card - hidden for superadmin */}
           {profile.role !== 'superadmin' && (
           <motion.div
-            className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-900/20 shadow-sm overflow-hidden"
+            className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15 shadow-sm overflow-hidden"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={3}
           >
-            <div className="flex items-center gap-2 border-b border-rose-200 dark:border-rose-900/60 px-4 py-2.5 bg-rose-50/50 dark:bg-rose-900/20">
+            <div className="flex items-center gap-2 border-b border-rose-200 dark:border-rose-500/30 px-4 py-2.5 bg-rose-50/50 dark:bg-rose-500/15">
               <Shield className="h-4 w-4 text-rose-500" />
-              <h3 className="font-semibold text-rose-700 dark:text-rose-500 text-sm">{t('settings.danger.title')}</h3>
+              <h3 className="font-semibold text-rose-700 dark:text-rose-300 text-sm">{t('settings.danger.title')}</h3>
             </div>
 
             <div className="p-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-rose-700 dark:text-rose-500 flex items-center gap-1.5">
+                  <h4 className="text-sm font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     {t('settings.danger.deleteButton')}
                   </h4>
-                  <p className="text-[11px] text-rose-600/80 dark:text-rose-500 mt-0.5">
+                  <p className="text-[11px] text-rose-600/80 dark:text-rose-300 mt-0.5">
                     {t('settings.danger.deleteDesc')}
                   </p>
                 </div>
@@ -1659,7 +1659,7 @@ export default function SettingsSection({
 
                   <div className="space-y-3 py-2">
                     <p className="text-sm text-muted-foreground">
-                      {t('settings.profile.deleteTypeHint')} <span className="font-bold text-rose-600 dark:text-rose-500">{t('common.delete')}</span>:
+                      {t('settings.profile.deleteTypeHint')} <span className="font-bold text-rose-600 dark:text-rose-300">{t('common.delete')}</span>:
                     </p>
                     <Input
                       value={deleteConfirmText}
@@ -1674,7 +1674,7 @@ export default function SettingsSection({
                     <AlertDialogCancel disabled={isDeleting}>{t('settings.danger.confirmCancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDeleteAccount}
-                      className="bg-rose-600 hover:bg-rose-700 text-white"
+                      className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                       disabled={isDeleting || !isConfirmTextValid(deleteConfirmText, t('common.delete'))}
                     >
                       {isDeleting ? (

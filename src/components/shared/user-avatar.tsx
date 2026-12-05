@@ -133,9 +133,9 @@ export default function UserAvatar({ name, avatarUrl, size = 'md', className = '
   }, [avatarUrl]);
 
   return (
-    <Avatar className={`${sizeMap[size]} border-2 border-sky-200 shrink-0 ${className}`}>
+    <Avatar className={`${sizeMap[size]} border-2 border-sky-200 dark:border-border shrink-0 ${className}`}>
       {cacheBustedUrl && <AvatarImage src={cacheBustedUrl} alt={name} />}
-      <AvatarFallback className="bg-gradient-to-br from-sky-100 to-teal-100 text-sky-800 dark:text-sky-400 font-bold select-none dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+      <AvatarFallback className="bg-gradient-to-br from-sky-100 to-teal-100 text-sky-800 dark:text-foreground font-bold select-none dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
         {initials || <User className={iconSizeMap[size]} />}
       </AvatarFallback>
     </Avatar>

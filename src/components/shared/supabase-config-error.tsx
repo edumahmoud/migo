@@ -59,8 +59,8 @@ export default function SupabaseConfigError() {
     >
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -end-40 w-80 h-80 bg-sky-100/40 dark:bg-sky-900/15 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -start-40 w-80 h-80 bg-teal-100/40 dark:bg-teal-900/20 rounded-full blur-3xl" />
+        <div className="absolute -top-40 -end-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -start-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
       </div>
 
       <motion.div
@@ -146,7 +146,7 @@ export default function SupabaseConfigError() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+              className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-end dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
               <p className="text-sm text-sky-900 leading-relaxed dark:text-foreground">
                 {t('envVarsSetConnectionIssue')}

@@ -98,17 +98,17 @@ const TYPE_BADGE_MAP: Record<PlatformAnnouncementType, { labelAr: string; labelE
   celebration: {
     labelAr: 'احتفال',
     labelEn: 'Celebration',
-    classes: 'bg-emerald-100 dark:bg-emerald-800/40 text-emerald-700 dark:text-emerald-500 border-emerald-200 dark:border-emerald-900/60',
+    classes: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30',
   },
   announcement: {
     labelAr: 'إعلان',
     labelEn: 'Announcement',
-    classes: 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-900/60',
+    classes: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border',
   },
   alert: {
     labelAr: 'تنبيه',
     labelEn: 'Alert',
-    classes: 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-900/60',
+    classes: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
   },
   maintenance: {
     labelAr: 'صيانة',
@@ -545,14 +545,14 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-100 to-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
-            <Megaphone className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <Megaphone className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-foreground">
               {t('platformAnnouncements.title') || 'المعايدات والإعلانات العامة'}
             </h2>
           </div>
-          <Badge className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 text-xs">
+          <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
             {totalCount}
           </Badge>
         </div>
@@ -582,9 +582,9 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
         </motion.div>
         <motion.div
           variants={itemVariants}
-          className="rounded-xl border bg-emerald-50 dark:bg-emerald-900/20 shadow-sm p-4 text-center"
+          className="rounded-xl border bg-emerald-50 dark:bg-emerald-500/15 shadow-sm p-4 text-center"
         >
-          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-500">{activeCount}</p>
+          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{activeCount}</p>
           <p className="text-xs text-muted-foreground mt-1">
             {locale === 'en' ? 'Active' : 'نشط'}
           </p>
@@ -722,7 +722,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         }
                       >
                         {announcement.is_active ? (
-                          <ToggleRight className="h-5 w-5 text-emerald-600 dark:text-emerald-500" />
+                          <ToggleRight className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
                         ) : (
                           <ToggleLeft className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                         )}
@@ -755,7 +755,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         {isDeleting ? (
                           <Loader2 className="h-4 w-4 animate-spin text-rose-500" />
                         ) : (
-                          <Trash2 className="h-4 w-4 text-rose-500 dark:text-rose-500" />
+                          <Trash2 className="h-4 w-4 text-rose-500 dark:text-rose-300" />
                         )}
                       </Button>
                     </div>
@@ -794,9 +794,9 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
               <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-5 py-4">
                 <div className="flex items-center gap-2">
                   {editingId ? (
-                    <Pencil className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                    <Pencil className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   ) : (
-                    <Plus className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                    <Plus className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   )}
                   <h3 className="font-semibold text-foreground">
                     {editingId
@@ -958,7 +958,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           onClick={() => setForm((f) => ({ ...f, display_location: opt.value }))}
                           className={`rounded-lg p-2 border-2 transition-all text-[10px] sm:text-xs font-medium ${
                             form.display_location === opt.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400 shadow-sm'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                               : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60'
                           }`}
                         >
@@ -980,7 +980,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           onClick={() => setForm((f) => ({ ...f, display_size: opt.value }))}
                           className={`rounded-lg p-2 border-2 transition-all text-[10px] sm:text-xs font-medium ${
                             form.display_size === opt.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400 shadow-sm'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                               : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60'
                           }`}
                         >
@@ -1122,7 +1122,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 text-xs gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20 dark:hover:text-rose-300"
+                          className="h-8 text-xs gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/20 dark:hover:text-rose-300"
                           onClick={() => setForm((f) => ({ ...f, image_url: '' }))}
                           disabled={uploading}
                         >
@@ -1215,7 +1215,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                   setPendingDeleteId(null);
                 }
               }}
-              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600"
+              className="bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-600 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               <Trash2 className="h-4 w-4 me-1.5" />
               {t('platformAnnouncements.confirmDelete') || (locale === 'en' ? 'Yes, Delete' : 'نعم، حذف')}

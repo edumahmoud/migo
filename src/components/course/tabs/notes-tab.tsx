@@ -561,7 +561,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         layout
         className={`rounded-xl border bg-card shadow-sm hover:shadow-md transition-all overflow-hidden ${
           note.visibility === 'sticky'
-            ? 'border-amber-300/80 dark:border-amber-700/60'
+            ? 'border-amber-300/80 dark:border-amber-500/30'
             : note.visibility === 'public' && isGeneral
               ? 'border-sky-200/60'
               : note.visibility === 'public'
@@ -580,7 +580,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         )}
         {/* Top bar for sticky notes */}
         {note.visibility === 'sticky' && (
-          <div className="h-1 bg-amber-400 dark:bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />
+          <div className="h-1 bg-amber-400 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border" />
         )}
 
         <div className="p-4">
@@ -591,7 +591,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               {note.visibility === 'sticky' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400"
+                  className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 >
                   <Pin className="h-2.5 w-2.5 me-1" />
                   {t('stickyNote')}
@@ -599,7 +599,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : note.visibility === 'public' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-sky-300 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400"
+                  className="text-[10px] border-sky-300 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground"
                 >
                   <Globe className="h-2.5 w-2.5 me-1" />
                   {isGeneral ? t('announcement') : t('publicNote')}
@@ -607,7 +607,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-500"
+                  className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 >
                   <Lock className="h-2.5 w-2.5 me-1" />
                   {t('draft')}
@@ -712,10 +712,10 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="rounded-xl border-2 border-sky-200 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 p-4 space-y-3">
+            <div className="rounded-xl border-2 border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <StickyNote className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                  <StickyNote className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   {editingNoteId ? t('editNoteTitle') : t('writeNewNote')}
                 </h4>
                 <button
@@ -733,7 +733,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('public')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'public'
-                      ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border border-sky-200 dark:border-sky-900/60'
+                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -744,7 +744,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('sticky')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'sticky'
-                      ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-700'
+                      ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -755,7 +755,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('private')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'private'
-                      ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-900/60'
+                      ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -765,7 +765,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               </div>
               {/* Sticky note description */}
               {noteVisibility === 'sticky' && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-1.5 border border-amber-200/50 dark:border-amber-800/30">
+                <p className="text-[11px] text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 rounded-lg px-3 py-1.5 border border-amber-200/50 dark:border-amber-500/30">
                   {t('stickyNoteDesc')}
                 </p>
               )}
@@ -830,9 +830,9 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
           <MascotLoader kind="book" size={96} />
         </div>
       ) : visibleNotes.length === 0 ? (
-        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-20">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5">
-            <StickyNote className="h-10 w-10 text-sky-700 dark:text-sky-400" />
+        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-20">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-5">
+            <StickyNote className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">{t('noNotesYetFull')}</p>
           <p className="text-sm text-muted-foreground">
@@ -845,9 +845,9 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
           {generalNotes.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Megaphone className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                <Megaphone className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 <h4 className="text-sm font-bold text-foreground">{t('announcementsAndNotes')}</h4>
-                <Badge variant="outline" className="text-[10px] border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400">
+                <Badge variant="outline" className="text-[10px] border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
                   {generalNotes.length}
                 </Badge>
               </div>
@@ -863,9 +863,9 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
           {lectureNotes.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <BookOpen className="h-4 w-4 text-amber-600 dark:text-amber-500" />
+                <BookOpen className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 <h4 className="text-sm font-bold text-foreground">{t('lectureNotesTitle')}</h4>
-                <Badge variant="outline" className="text-[10px] border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-500">
+                <Badge variant="outline" className="text-[10px] border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                   {lectureNotes.length}
                 </Badge>
               </div>
@@ -899,7 +899,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
             >
               <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
                 <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <Eye className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                  <Eye className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   {t('noteViewers')}
                 </h4>
                 <button

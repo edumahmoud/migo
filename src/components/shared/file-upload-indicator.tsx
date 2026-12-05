@@ -113,7 +113,7 @@ export default function FileUploadIndicator() {
       lower.includes('spreadsheet') ||
       lower.includes('presentation')
     ) {
-      return <FileText className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400 shrink-0" />;
+      return <FileText className="h-3.5 w-3.5 text-rose-500 dark:text-rose-300 shrink-0" />;
     }
     if (
       lower.includes('image') ||
@@ -124,13 +124,13 @@ export default function FileUploadIndicator() {
       lower.includes('svg') ||
       lower.includes('webp')
     ) {
-      return <ImageIcon className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400 shrink-0" />;
+      return <ImageIcon className="h-3.5 w-3.5 text-sky-600 dark:text-foreground shrink-0" />;
     }
     if (lower.includes('video') || lower.includes('mp4') || lower.includes('avi') || lower.includes('mov')) {
-      return <FileVideo className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400 shrink-0" />;
+      return <FileVideo className="h-3.5 w-3.5 text-sky-600 dark:text-foreground shrink-0" />;
     }
     if (lower.includes('audio') || lower.includes('mp3') || lower.includes('wav') || lower.includes('ogg')) {
-      return <FileAudio className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400 shrink-0" />;
+      return <FileAudio className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300 shrink-0" />;
     }
     return <File className="h-3.5 w-3.5 text-muted-foreground shrink-0" />;
   }
@@ -157,7 +157,7 @@ export default function FileUploadIndicator() {
             {/* Animated icon */}
             <div className="relative">
               {hasActive ? (
-                <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-sky-400" />
+                <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-foreground" />
               ) : hasInterrupted ? (
                 <RotateCcw className="h-5 w-5 text-orange-500" />
               ) : hasPaused ? (
@@ -284,7 +284,7 @@ export default function FileUploadIndicator() {
                     <div key={task.id} className="px-3 py-2.5 flex items-center gap-2">
                       {/* Status icon */}
                       {task.status === 'uploading' ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600 dark:text-sky-400 shrink-0" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600 dark:text-foreground shrink-0" />
                       ) : task.status === 'paused' ? (
                         <Pause className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                       ) : task.status === 'interrupted' ? (

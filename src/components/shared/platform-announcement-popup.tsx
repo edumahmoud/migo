@@ -64,13 +64,13 @@ function TypeIcon({ type, className }: { type: PlatformAnnouncementType; classNa
 function getTypeBadgeStyle(type: PlatformAnnouncementType): string {
   switch (type) {
     case 'celebration':
-      return 'bg-amber-100 text-amber-800 dark:bg-amber-800/30 dark:text-amber-500';
+      return 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
     case 'announcement':
-      return 'bg-sky-100 text-sky-800 dark:bg-sky-800/30 dark:text-sky-400';
+      return 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     case 'alert':
-      return 'bg-rose-100 text-rose-800 dark:bg-rose-800/30 dark:text-rose-500';
+      return 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300';
     case 'maintenance':
-      return 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300';
+      return 'bg-orange-100 text-orange-800 dark:bg-amber-500/15 dark:text-amber-300';
     default:
       return 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-500';
   }

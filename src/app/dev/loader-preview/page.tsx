@@ -28,8 +28,8 @@ export default function LoaderPreviewPage() {
       <div className="relative flex flex-col items-center gap-4">
         <LearningLoader />
         <div className="flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-300" />
-          <span className="text-sm font-medium text-sky-800 dark:text-sky-300">جارى التحميل...</span>
+          <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
+          <span className="text-sm font-medium text-sky-800 dark:text-foreground">جارى التحميل...</span>
         </div>
       </div>
     </div>

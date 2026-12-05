@@ -323,7 +323,7 @@ export default function OtpVerificationPage() {
 
             {/* Phone edit form */}
             {editingPhone && (
-              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-sky-900/15 p-3 space-y-2 dark:border-sky-500/30">
+              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2 dark:border-border">
                 <Label htmlFor="new-phone" className="text-xs font-medium">
                   {t('otp.enterCorrectNumber')}
                 </Label>
@@ -372,7 +372,7 @@ export default function OtpVerificationPage() {
             {/* STEP 1: Open Telegram */}
             {status === 'pending_start' && deepLink && !editingPhone && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 p-3 text-sm text-sky-700 dark:text-foreground space-y-1">
+                <div className="rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-sm text-sky-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.step1OpenTelegram')}</div>
                   <div className="text-xs opacity-80">
                     {t('otp.step1Desc')}
@@ -396,7 +396,7 @@ export default function OtpVerificationPage() {
             {/* STEP 2: Enter OTP */}
             {status === 'otp_sent' && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
+                <div className="rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.codeSentTitle')}</div>
                   <div className="text-xs opacity-80">{t('otp.enterCodeFromBot')}</div>
                 </div>
@@ -434,14 +434,14 @@ export default function OtpVerificationPage() {
 
             {/* Init error */}
             {status === 'init_error' && errorMessage && (
-              <div className="rounded-lg bg-rose-50 dark:bg-rose-900/15 border border-rose-200 dark:border-rose-900/60 p-3 text-sm text-rose-700 dark:text-rose-400">
+              <div className="rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-3 text-sm text-rose-700 dark:text-rose-300">
                 {errorMessage}
               </div>
             )}
 
             {/* Expired */}
             {status === 'expired' && (
-              <div className="rounded-lg bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-900/60 p-3 text-sm text-amber-700 dark:text-amber-400 space-y-2">
+              <div className="rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-sm text-amber-700 dark:text-amber-300 space-y-2">
                 <div className="font-semibold">{t('otp.sessionExpired')}</div>
                 <Button onClick={handleResend} size="sm" variant="outline">{t('otp.requestNewCode')}</Button>
               </div>
@@ -449,7 +449,7 @@ export default function OtpVerificationPage() {
 
             {/* Verified — redirecting */}
             {status === 'verified' && (
-              <div className="rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 p-3 text-sm text-teal-700 dark:text-teal-400 space-y-2 text-center">
+              <div className="rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-2 text-center">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto" />
                 <div>{t('otp.verifiedRedirecting')}</div>
               </div>

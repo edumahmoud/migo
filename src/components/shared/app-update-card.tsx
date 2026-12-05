@@ -61,9 +61,9 @@ export default function AppUpdateCard() {
   const hasUpdate = inApp && installed !== null && latest.versionCode > (installed.build || 0);
   const upToDate = inApp && installed !== null && !hasUpdate;
   const groups: { key: keyof Notes; title: string; icon: ComponentType<{ className?: string }>; tint: string }[] = [
-    { key: 'features', title: tr('إضافات جديدة', 'New'), icon: Sparkles, tint: 'text-sky-600 dark:text-sky-400' },
-    { key: 'fixes', title: tr('إصلاحات', 'Fixes'), icon: Wrench, tint: 'text-teal-600 dark:text-teal-400' },
-    { key: 'improvements', title: tr('تحسينات', 'Improvements'), icon: Gauge, tint: 'text-indigo-600 dark:text-indigo-400' },
+    { key: 'features', title: tr('إضافات جديدة', 'New'), icon: Sparkles, tint: 'text-sky-600 dark:text-foreground' },
+    { key: 'fixes', title: tr('إصلاحات', 'Fixes'), icon: Wrench, tint: 'text-teal-600 dark:text-foreground' },
+    { key: 'improvements', title: tr('تحسينات', 'Improvements'), icon: Gauge, tint: 'text-indigo-600 dark:text-foreground' },
     { key: 'other', title: tr('ما الجديد', 'What is new'), icon: Sparkles, tint: 'text-muted-foreground' },
   ];
   const visible = groups.filter((g) => latest.notes[g.key].length > 0);
@@ -72,16 +72,16 @@ export default function AppUpdateCard() {
   return (
     <div
       className={`rounded-2xl border bg-card p-4 shadow-sm transition-all duration-500 ${ready ? 'opacity-100' : 'opacity-0'} ${
-        hasUpdate ? 'border-sky-300 ring-2 ring-sky-200/60 dark:border-sky-800 dark:ring-sky-900/40 dark:ring-white/10' : ''
+        hasUpdate ? 'border-sky-300 ring-2 ring-sky-200/60 dark:border-border dark:ring-sky-900/40 dark:ring-white/10' : ''
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Smartphone className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <Smartphone className="h-4 w-4 text-sky-600 dark:text-foreground" />
             {tr('تحديث التطبيق', 'App update')}
             {hasUpdate && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-sky-900/40 dark:text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500 dark:bg-white/10 dark:border dark:border-border" />
                 {tr('جديد', 'New')}
               </span>
@@ -95,7 +95,7 @@ export default function AppUpdateCard() {
                 : tr(`أحدث إصدار ${latest.versionName}. ثبّت التطبيق للدخول وتأكيد الحضور بسهولة.`, `Newest version ${latest.versionName}. Install the app to sign in and confirm attendance easily.`)}
           </p>
         </div>
-        {upToDate && <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600 transition-transform duration-500 dark:text-teal-400" />}
+        {upToDate && <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600 transition-transform duration-500 dark:text-foreground" />}
       </div>
 
       {total > 0 && (

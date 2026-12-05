@@ -969,7 +969,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             </h2>
             <Badge
               variant="outline"
-              className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+              className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
             >
               <Globe className="h-3 w-3 me-1" />
               {t('published') || 'Published'}
@@ -978,7 +978,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             {viewingLesson.is_free_preview && (
               <Badge
                 variant="outline"
-                className="border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400"
+                className="border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
               >
                 <Sparkles className="h-3 w-3 me-1" />
                 {t('freePreviewLabel') || 'معاينة مجانية'}
@@ -998,7 +998,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             </span>
             {/* v110: estimated minutes — LMS feature parity */}
             {viewingLesson.estimated_minutes != null && viewingLesson.estimated_minutes > 0 && (
-              <span className="flex items-center gap-1 text-sky-700 dark:text-sky-400">
+              <span className="flex items-center gap-1 text-sky-700 dark:text-foreground">
                 <Clock className="h-3.5 w-3.5" />
                 {formatEstimatedMinutes(viewingLesson.estimated_minutes)}
               </span>
@@ -1011,13 +1011,13 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               </span>
             )}
             {viewingLesson.available_until && (
-              <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
+              <span className="flex items-center gap-1 text-amber-700 dark:text-amber-300">
                 <Calendar className="h-3.5 w-3.5" />
                 {t('availableUntilLabel') || 'متاح حتى'}: {formatScheduleDate(viewingLesson.available_until)}
               </span>
             )}
             {viewingLesson.due_date && (
-              <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400">
+              <span className="flex items-center gap-1 text-rose-700 dark:text-rose-300">
                 <Calendar className="h-3.5 w-3.5" />
                 {t('dueDateLabel') || 'آخر موعد'}: {formatScheduleDate(viewingLesson.due_date)}
               </span>
@@ -1038,8 +1038,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
 
         {/* v102: Lesson summary (if set) */}
         {viewingLesson.summary && (
-          <motion.div variants={itemVariants} className="rounded-2xl border bg-sky-50/40 dark:bg-sky-900/10 p-4">
-            <h3 className="text-sm font-bold text-sky-700 dark:text-sky-400 mb-2 flex items-center gap-2">
+          <motion.div variants={itemVariants} className="rounded-2xl border bg-sky-50/40 dark:bg-card/60 dark:backdrop-blur-sm p-4">
+            <h3 className="text-sm font-bold text-sky-700 dark:text-foreground mb-2 flex items-center gap-2">
               <BookMarked className="h-4 w-4" />
               {t('summaryLabel') || 'ملخص الدرس'}
             </h3>
@@ -1049,8 +1049,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
 
         {/* v102: Learning objectives (if set) — v110: uses getObjectives helper for safer parsing */}
         {getObjectives(viewingLesson.objectives).length > 0 && (
-          <motion.div variants={itemVariants} className="rounded-2xl border bg-emerald-50/40 dark:bg-emerald-900/10 p-4">
-            <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-2">
+          <motion.div variants={itemVariants} className="rounded-2xl border bg-emerald-50/40 dark:bg-emerald-500/15 p-4">
+            <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-2 flex items-center gap-2">
               <Target className="h-4 w-4" />
               {t('objectivesLabel') || 'أهداف التعلم'}
             </h3>
@@ -1086,7 +1086,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                 {viewingLesson.transcript && (
                   <button
                     onClick={() => setTranscriptOpen((v) => !v)}
-                    className="text-[11px] font-medium text-sky-700 dark:text-sky-400 hover:underline flex items-center gap-1"
+                    className="text-[11px] font-medium text-sky-700 dark:text-foreground hover:underline flex items-center gap-1"
                   >
                     <FileText className="h-3 w-3" />
                     {transcriptOpen ? (t('hideTranscript') || 'إخفاء النص') : (t('showTranscript') || 'عرض النص')}
@@ -1121,7 +1121,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
               isLessonCompleted(viewingLesson.id)
                 ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
-                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
             }`}>
               {isLessonCompleted(viewingLesson.id)
                 ? <CheckCircle2 className="h-5 w-5" />
@@ -1259,7 +1259,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               {editingLesson.status === 'draft' ? (
                 <Badge
                   variant="outline"
-                  className="border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400"
+                  className="border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
                 >
                   <Lock className="h-3 w-3 me-1" />
                   {t('draft') || 'Draft'}
@@ -1267,7 +1267,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               ) : (
                 <Badge
                   variant="outline"
-                  className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+                  className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
                 >
                   <Globe className="h-3 w-3 me-1" />
                   {t('published') || 'Published'}
@@ -1469,7 +1469,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
       >
         <div className="min-w-0 flex-1">
           <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
-            <BookMarked className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <BookMarked className="h-5 w-5 text-sky-700 dark:text-foreground" />
             {t('title') || 'محتوى المقرر'}
             {/* v100: "Resume last lesson" button — students only, when a lastLessonId exists */}
             {role === 'student' && lastLessonId && (() => {
@@ -1509,7 +1509,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             {role === 'student' && visibleLessons.length > 0 && (
               <>
                 <span className="text-muted-foreground/40 mx-1">•</span>
-                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
+                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">
                   <CheckCircle2 className="h-3 w-3" />
                   {completedCount} / {visibleLessons.length} {t('completedLabel') || 'مكتمل'}
                 </span>
@@ -1558,10 +1558,10 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
         /* v99: improved empty state — when no units AND no lessons, ONLY offer to create a unit */
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/60 bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-800/40 mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
-            <BookOpen className="h-10 w-10 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
+            <BookOpen className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">
             {t('noLessonsYet') || 'لا يوجد محتوى بعد'}
@@ -1584,7 +1584,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
       ) : units.length === 0 && visibleLessons.length > 0 && role === 'teacher' ? (
         /* v99: hint banner — lessons exist but no units, encourage organizing */
         <motion.div variants={itemVariants} className="space-y-4">
-          <div className="rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-900/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-foreground">
               <span className="text-lg">💡</span>
               <span>{t('organizeLessonsHint') || 'نظّم دروسك في وحدات لتحسين تجربة الطالب. كل وحدة تظهر كقسم منفصل في المحتوى.'}</span>
@@ -1614,17 +1614,17 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                   className="rounded-xl border bg-card shadow-sm hover:shadow-md transition-all overflow-hidden cursor-pointer group"
                   onClick={() => role === 'teacher' ? handleEditLesson(lesson) : handleViewLesson(lesson)}
                 >
-                  <div className={`h-1 ${lesson.status === 'published' ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-amber-400 dark:bg-amber-500 dark:bg-white/10 dark:border dark:border-border'}`} />
+                  <div className={`h-1 ${lesson.status === 'published' ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-amber-400 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border'}`} />
                   <div className="p-4">
                     <h4 className="text-sm font-bold text-foreground line-clamp-2 mb-2">{lesson.title}</h4>
                     <div className="mb-2 flex items-center gap-1.5 flex-wrap">
                       {lesson.status === 'draft' ? (
-                        <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+                        <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                           <Lock className="h-2.5 w-2.5 me-1" />
                           {t('draft') || 'مسودة'}
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">
+                        <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                           <Globe className="h-2.5 w-2.5 me-1" />
                           {t('published') || 'منشور'}
                         </Badge>
@@ -1674,7 +1674,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                 initial="hidden"
                 animate="visible"
                 className={`rounded-2xl border bg-card overflow-hidden shadow-sm transition-shadow hover:shadow-md ${
-                  isUnitLocked ? 'border-amber-200 dark:border-amber-900/40' : 'border-sky-100 dark:border-sky-900/40'
+                  isUnitLocked ? 'border-amber-200 dark:border-amber-500/30' : 'border-sky-100 dark:border-border'
                 }`}
               >
                 {/* Unit header — clickable to collapse/expand */}
@@ -1682,14 +1682,14 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                   type="button"
                   onClick={() => toggleUnitCollapse(unit.id)}
                   className={`w-full text-start px-4 sm:px-5 py-4 flex items-center gap-3 transition-colors ${
-                    isUnitLocked ? 'bg-amber-50/40 dark:bg-amber-900/10 hover:bg-amber-50/70 dark:hover:bg-amber-900/20' : 'bg-muted/30 hover:bg-muted/50'
+                    isUnitLocked ? 'bg-amber-50/40 dark:bg-amber-500/15 hover:bg-amber-50/70 dark:hover:bg-amber-900/20' : 'bg-muted/30 hover:bg-muted/50'
                   }`}
                 >
                   {/* Unit number badge */}
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     isUnitLocked
-                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
-                      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400'
+                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+                      : 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                   }`}>
                     {isUnitLocked ? <Lock className="h-5 w-5" /> : unitNumber}
                   </div>
@@ -1701,7 +1701,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                         {unit.title}
                       </h3>
                       {!unit.is_published && role === 'teacher' && (
-                        <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+                        <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                           {t('unitDraft') || 'مسودة'}
                         </Badge>
                       )}
@@ -1712,13 +1712,13 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                           (defined above), so we don't re-check it here — TypeScript
                           narrows `role` to 'student' once `isUnitLocked` is true. */}
                       {isUnitLocked && unit.is_published === false && (
-                        <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-900/40">
+                        <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
                           <Lock className="h-2.5 w-2.5 me-1" />
                           {t('unitUnpublished') || 'غير منشورة'}
                         </Badge>
                       )}
                       {isUnitLocked && unit.is_enabled === false && (
-                        <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-900/40">
+                        <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
                           <Lock className="h-2.5 w-2.5 me-1" />
                           {t('unitDisabled') || 'متوقفة'}
                         </Badge>
@@ -1775,12 +1775,12 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                               {/* Sequential number circle (or ✓ if completed) */}
                               <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                                 isUnitLocked
-                                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                                   : isLessonCompleted(lesson.id)
                                     ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                                     : lesson.status === 'published'
-                                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                      : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                               }`}>
                                 {isLessonCompleted(lesson.id) ? <CheckCircle2 className="h-4 w-4" /> : lessonNumber}
                               </div>
@@ -1788,21 +1788,21 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                               {/* Title + excerpt */}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <h4 className={`text-sm font-semibold line-clamp-1 ${isLessonCompleted(lesson.id) ? 'text-emerald-700 dark:text-emerald-400' : 'text-foreground'}`}>
+                                  <h4 className={`text-sm font-semibold line-clamp-1 ${isLessonCompleted(lesson.id) ? 'text-emerald-700 dark:text-emerald-300' : 'text-foreground'}`}>
                                     {lesson.title}
                                   </h4>
                                   {lesson.status === 'draft' ? (
-                                    <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+                                    <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                                       {t('draft') || 'مسودة'}
                                     </Badge>
                                   ) : (
-                                    <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">
+                                    <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                                       <Globe className="h-2.5 w-2.5 me-1" />
                                       {t('published') || 'منشور'}
                                     </Badge>
                                   )}
                                   {isLessonCompleted(lesson.id) && (
-                                    <Badge variant="outline" className="text-[10px] border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-foreground">
+                                    <Badge variant="outline" className="text-[10px] border-emerald-400 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground">
                                       <CheckCircle2 className="h-2.5 w-2.5 me-1" />
                                       {t('completedLabel') || 'مكتمل'}
                                     </Badge>
@@ -1932,7 +1932,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                       <button
                         onClick={(e) => { e.stopPropagation(); handleCreateLesson(unit.id); }}
                         disabled={creatingLesson}
-                        className="w-full px-5 py-3 flex items-center gap-2 text-sm font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-50/50 dark:hover:bg-sky-900/10 transition-colors border-t-2 border-dashed border-sky-200/60 dark:border-sky-900/30 disabled:opacity-50"
+                        className="w-full px-5 py-3 flex items-center gap-2 text-sm font-medium text-sky-700 dark:text-foreground hover:bg-sky-50/50 dark:hover:bg-sky-900/10 transition-colors border-t-2 border-dashed border-sky-200/60 dark:border-border disabled:opacity-50"
                       >
                         {creatingLesson ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -1957,11 +1957,11 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                 variants={itemVariants}
                 initial="hidden"
                 animate="visible"
-                className="rounded-2xl border-2 border-dashed border-sky-200 dark:border-sky-900/40 bg-card overflow-hidden"
+                className="rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-card overflow-hidden"
               >
                 <div className="px-5 py-3 border-b border-muted/50 bg-muted/30 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                    <BookOpen className="h-5 w-5 text-sky-700 dark:text-foreground" />
                     <h3 className="font-bold text-base">
                       {t('standaloneLessons') || 'دروس بدون وحدة'}
                     </h3>
@@ -1970,7 +1970,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                     </Badge>
                   </div>
                   {role === 'teacher' && (
-                    <span className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                    <span className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1">
                       <span className="text-base">💡</span>
                       {t('moveToUnitHint') || 'انقل هذه الدروس إلى وحدات لتنظيم المحتوى'}
                     </span>
@@ -1985,8 +1985,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                     >
                       <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                         lesson.status === 'published'
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                          : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                       }`}>
                         {lessonIdx + 1}
                       </div>
@@ -1996,11 +1996,11 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                             {lesson.title}
                           </h4>
                           {lesson.status === 'draft' ? (
-                            <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+                            <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                               {t('draft') || 'مسودة'}
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">
+                            <Badge variant="outline" className="text-[10px] border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                               <Globe className="h-2.5 w-2.5 me-1" />
                               {t('published') || 'منشور'}
                             </Badge>
@@ -2114,7 +2114,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               onClick={() => {
                 if (confirmDeleteId) handleDelete(confirmDeleteId);
               }}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
             >
               {tc('delete') || 'Delete'}
             </AlertDialogAction>
@@ -2499,7 +2499,7 @@ function StudentNotesPanel({ lessonId, dir, labels }: StudentNotesPanelProps) {
         className="w-full px-5 py-3 flex items-center justify-between gap-2 bg-muted/30 hover:bg-muted/50 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+          <BookOpen className="h-4 w-4 text-sky-700 dark:text-foreground" />
           <span className="font-semibold text-sm">{labels.title}</span>
           {content.trim() && (
             <Badge variant="secondary" className="text-[10px] ms-1">✓</Badge>
@@ -2531,7 +2531,7 @@ function StudentNotesPanel({ lessonId, dir, labels }: StudentNotesPanelProps) {
                   type="button"
                   onClick={() => saveNote(content)}
                   disabled={saving || !content.trim()}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium bg-sky-50 dark:bg-sky-900/20 text-sky-700 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/40 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/40 disabled:opacity-50 transition-colors"
                 >
                   <Save className="h-3 w-3" />
                   {labels.saved}
@@ -2611,7 +2611,7 @@ function StudentBookmarksPanel({
         className="w-full px-5 py-3 flex items-center justify-between gap-2 bg-muted/30 hover:bg-muted/50 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <Bookmark className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+          <Bookmark className="h-4 w-4 text-sky-700 dark:text-foreground" />
           <span className="font-semibold text-sm">{labels.title}</span>
           {bookmarks.length > 0 && (
             <Badge variant="secondary" className="text-[10px] ms-1">
@@ -2667,7 +2667,7 @@ function StudentBookmarksPanel({
                   className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <Bookmark className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400" />
+                    <Bookmark className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-foreground" />
                     <span className="text-sm text-foreground truncate">{bm.label || '—'}</span>
                     {bm.position_seconds != null && (
                       <Badge variant="outline" className="text-[9px] ms-1 px-1 py-0">
@@ -2898,7 +2898,7 @@ function LessonSettingsPanel({ lesson, dir, onSaved, labels }: LessonSettingsPan
         {/* Header */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Settings className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+            <Settings className="h-4 w-4 text-sky-700 dark:text-foreground" />
             {labels.title}
           </h3>
           <div className="flex items-center gap-2">

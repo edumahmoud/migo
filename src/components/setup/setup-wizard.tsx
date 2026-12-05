@@ -41,10 +41,10 @@ function getPasswordStrength(password: string) {
   if (/[A-Z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
   if (/[^A-Za-z0-9]/.test(password)) score++;
-  if (score <= 1) return { score, labelKey: 'weak', color: 'bg-red-500' };
-  if (score <= 2) return { score, labelKey: 'fair', color: 'bg-yellow-500' };
-  if (score <= 3) return { score, labelKey: 'good', color: 'bg-blue-500' };
-  return { score, labelKey: 'strong', color: 'bg-teal-500' };
+  if (score <= 1) return { score, labelKey: 'weak', color: 'bg-red-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' };
+  if (score <= 2) return { score, labelKey: 'fair', color: 'bg-yellow-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (score <= 3) return { score, labelKey: 'good', color: 'bg-blue-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  return { score, labelKey: 'strong', color: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
 }
 
 // ─── Step Indicator ───

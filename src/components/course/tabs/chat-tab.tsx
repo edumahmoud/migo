@@ -480,7 +480,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         const content = (data.content as string) || msg.content || '';
         toast(t('chat.newMessageFrom', { name: senderName }), {
           description: content.substring(0, 60) + (content.length > 60 ? '...' : ''),
-          icon: <Bell className="h-4 w-4 text-sky-700 dark:text-sky-400" />,
+          icon: <Bell className="h-4 w-4 text-sky-700 dark:text-foreground" />,
           duration: 5000,
         });
       }
@@ -979,7 +979,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
                       </button>
                       <button
                         onClick={() => handleDeleteMessage(msg.id)}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-red-300 dark:hover:bg-red-500/15"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-rose-300 dark:hover:bg-red-500/15"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         {t('common.delete')}
@@ -1019,7 +1019,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         className="flex flex-col items-center justify-center py-20"
       >
         <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-sky-900/15 border border-sky-100 mb-5 dark:border-sky-500/30">
+          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 mb-5 dark:border-border">
             <MessageCircle className="h-10 w-10 text-sky-400" />
           </div>
           <h3 className="text-lg font-bold text-foreground mb-2">{t('chat.title')}</h3>
@@ -1028,11 +1028,11 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
           </p>
           {setupInfo ? (
             <div className="mt-5 max-w-sm w-full space-y-3">
-              <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-900/60 p-4 text-end">
-                <p className="text-sm font-semibold text-amber-800 dark:text-amber-200 mb-2">{t('chat.chatTablesNotExist')}</p>
-                <p className="text-xs text-amber-700 dark:text-amber-500 mb-3">{t('chat.chatTablesHint')}</p>
+              <div className="rounded-xl border bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 p-4 text-end">
+                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-2">{t('chat.chatTablesNotExist')}</p>
+                <p className="text-xs text-amber-700 dark:text-amber-300 mb-3">{t('chat.chatTablesHint')}</p>
                 {setupInfo.steps && (
-                  <ol className="text-xs text-amber-700 dark:text-amber-500 space-y-1.5 mb-3">
+                  <ol className="text-xs text-amber-700 dark:text-amber-300 space-y-1.5 mb-3">
                     {setupInfo.steps.map((step, i) => (
                       <li key={i}>{step}</li>
                     ))}
@@ -1051,7 +1051,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               </div>
               <button
                 onClick={() => initConversation()}
-                className="text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 font-medium transition-colors dark:hover:text-sky-300"
+                className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 font-medium transition-colors dark:hover:text-sky-300"
               >
                 {t('chat.retrySetup')}
               </button>
@@ -1079,8 +1079,8 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
       {/* Header */}
       <motion.div variants={itemVariants} className="shrink-0 flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-800/40">
-            <Hash className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <Hash className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div>
             <h3 className="text-base font-bold text-foreground">{t('chat.courseChat')}</h3>
@@ -1115,7 +1115,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-10">
             <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/50 mb-5 shadow-sm dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
-              <MessageCircle className="h-10 w-10 text-sky-600 dark:text-sky-400" />
+              <MessageCircle className="h-10 w-10 text-sky-600 dark:text-foreground" />
             </div>
             <h4 className="text-base font-bold text-foreground mb-1.5">{t('chat.startConversation')}</h4>
             <p className="text-sm text-muted-foreground max-w-[250px] leading-relaxed">
@@ -1140,14 +1140,14 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4, pointerEvents: 'none' as const }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-500/30"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border"
             >
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '0ms' }} />
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '150ms' }} />
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '300ms' }} />
               </div>
-              <span className="text-xs text-sky-800 dark:text-sky-400 font-medium">
+              <span className="text-xs text-sky-800 dark:text-foreground font-medium">
                 {t('chat.typingNow', { names: Array.from(typingUsers.values()).join(t('common.listSeparator')) })}
               </span>
             </motion.div>

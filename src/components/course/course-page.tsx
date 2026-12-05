@@ -736,8 +736,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   if (!subject) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-          <BookOpen className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+          <BookOpen className="h-8 w-8 text-sky-700 dark:text-foreground" />
         </div>
         <p className="text-lg font-semibold text-foreground mb-1">{t('course.subjectNotFound')}</p>
         <p className="text-sm text-muted-foreground mb-4">{t('course.subjectNotFoundDesc')}</p>
@@ -1108,13 +1108,13 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         {role === 'student' && subject.is_paused && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
             <div className="text-center px-6 py-8 max-w-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-900/30">
-                <Pause className="h-8 w-8 text-amber-600 dark:text-amber-400" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/15">
+                <Pause className="h-8 w-8 text-amber-600 dark:text-amber-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-1">
                 {subject.name}
               </h3>
-              <p className="text-sm font-semibold text-amber-700 dark:text-amber-400 mb-2">
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 mb-2">
                 {t('course.pausedOverlay')}
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1129,13 +1129,13 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         {role === 'student' && studentSuspended && !subject.is_paused && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
             <div className="text-center px-6 py-8 max-w-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-900/30">
-                <Pause className="h-8 w-8 text-rose-600 dark:text-rose-400" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-500/15">
+                <Pause className="h-8 w-8 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-1">
                 {subject.name}
               </h3>
-              <p className="text-sm font-semibold text-rose-700 dark:text-rose-400 mb-2">
+              <p className="text-sm font-semibold text-rose-700 dark:text-rose-300 mb-2">
                 {t('coursePage.suspendedFromSubject')}
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed mb-3">
@@ -1147,7 +1147,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                 </p>
               )}
               {suspensionExpiresAt && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-amber-600 dark:text-amber-300">
                   {t('coursePage.suspensionExpires')}{new Date(suspensionExpiresAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
               )}
@@ -1496,8 +1496,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-800/40 mb-4">
-                  <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-500" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+                  <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('course.deleteSubject')}</h3>
                 <p className="text-sm text-muted-foreground mb-6">
@@ -1507,7 +1507,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleDeleteSubject}
                     disabled={deletingSubject}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {deletingSubject ? (
                       <>
@@ -1560,8 +1560,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-800/40 mb-4">
-                  <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-500" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
+                  <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('course.leaveSubject')}</h3>
                 <p className="text-sm text-muted-foreground mb-2">
@@ -1574,7 +1574,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                   <button
                     onClick={handleLeaveCourse}
                     disabled={leavingCourse}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-200"
                   >
                     {leavingCourse ? (
                       <>
