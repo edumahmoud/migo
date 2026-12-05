@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import type { RefundRow } from '@/lib/finance/refunds';
@@ -57,6 +58,30 @@ export default function RefundsList({ role }: { role: Role }) {
     : r.teacher_state === 'deducted' || r.teacher_state === 'not_paid_yet' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
     : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200';
 
+  // One row per purchase: the courses refunded from the same order are one
+  // transaction for the student, so they are shown once with a details sheet.
+  type Group = { key: string; rows: RefundRow[]; latest: string; amount: number; teacher_part: number; platform_part: number; remaining: number; currency: string };
+  const groups = useMemo<Group[]>(() => {
+    const map = new Map<string, Group>();
+    for (const r of rows) {
+      const key = r.order_id ?? r.id;
+      const g = map.get(key);
+      if (g) {
+        g.rows.push(r);
+        g.amount += r.amount;
+        g.teacher_part += r.teacher_part;
+        g.platform_part += r.platform_part;
+        g.remaining += r.teacher_remaining;
+        if (r.created_at > g.latest) g.latest = r.created_at;
+      } else {
+        map.set(key, { key, rows: [r], latest: r.created_at, amount: r.amount, teacher_part: r.teacher_part, platform_part: r.platform_part, remaining: r.teacher_remaining, currency: r.currency });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => (a.latest < b.latest ? 1 : -1));
+  }, [rows]);
+  const [openGroup, setOpenGroup] = useState<Group | null>(null);
+  const groupState = (g: Group) => (g.rows.some((r) => r.status === 'pending') ? t('refunds.pending') : stateLabel(g.rows[0]));
+
   const cards: Array<[string, string]> = summary
     ? teacher
       ? [[t('refunds.sumCount'), String(summary.count)], [t('refunds.tSumTotal'), money(summary.total)], [t('refunds.tSumTeacher'), money(summary.teacher_part)], [t('refunds.tSumRecovered'), money(summary.teacher_recovered ?? 0)], [t('refunds.tSumPending'), money(summary.teacher_pending_deduction)]]
@@ -107,50 +132,114 @@ export default function RefundsList({ role }: { role: Role }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id} className="border-b last:border-0 align-top">
-                        <td className="p-3 whitespace-nowrap">{date(r.created_at)}</td>
-                        <td className="p-3">{r.student_name ?? '—'}</td>
-                        <td className="p-3">{r.subject_name ?? '—'}</td>
-                        {!teacher && <td className="p-3">{r.teacher_name ?? '—'}</td>}
-                        <td className="p-3 tabular-nums whitespace-nowrap">{money(r.amount, r.currency)}</td>
-                        <td className="p-3 tabular-nums whitespace-nowrap">{money(r.teacher_part, r.currency)}</td>
-                        {!teacher && <td className="p-3 tabular-nums whitespace-nowrap">{money(r.platform_part, r.currency)}</td>}
-                        <td className="p-3">
-                          <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(r)}`}>{stateLabel(r)}</Badge>
-                          {r.teacher_remaining > 0 && r.status === 'completed' && (
-                            <div className="text-[11px] text-muted-foreground mt-1">{t('refunds.remaining')}: {money(r.teacher_remaining, r.currency)}</div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {groups.map((g) => {
+                      const first = g.rows[0];
+                      const many = g.rows.length > 1;
+                      return (
+                        <tr
+                          key={g.key}
+                          className={`border-b last:border-0 align-top ${many ? 'cursor-pointer hover:bg-muted/40' : ''}`}
+                          onClick={many ? () => setOpenGroup(g) : undefined}
+                        >
+                          <td className="p-3 whitespace-nowrap">{date(g.latest)}</td>
+                          <td className="p-3">{first.student_name ?? '—'}</td>
+                          <td className="p-3">
+                            {many ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <span>{g.rows.length} {t('refunds.groupCourses')}</span>
+                                <span className="text-[11px] text-sky-600">{t('refunds.details')}</span>
+                              </span>
+                            ) : (
+                              first.subject_name ?? '—'
+                            )}
+                          </td>
+                          {!teacher && <td className="p-3">{first.teacher_name ?? '—'}</td>}
+                          <td className="p-3 tabular-nums whitespace-nowrap">{money(g.amount, g.currency)}</td>
+                          <td className="p-3 tabular-nums whitespace-nowrap">{money(g.teacher_part, g.currency)}</td>
+                          {!teacher && <td className="p-3 tabular-nums whitespace-nowrap">{money(g.platform_part, g.currency)}</td>}
+                          <td className="p-3">
+                            <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(first)}`}>{groupState(g)}</Badge>
+                            {g.remaining > 0 && <div className="text-[11px] text-muted-foreground mt-1">{t('refunds.remaining')}: {money(g.remaining, g.currency)}</div>}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
               {/* Phone cards */}
               <div className="md:hidden divide-y">
-                {rows.map((r) => (
-                  <div key={r.id} className="p-3 space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium break-words">{r.subject_name ?? '—'}</div>
-                        <div className="text-xs text-muted-foreground break-words">{r.student_name ?? '—'}{!teacher && r.teacher_name ? ` · ${r.teacher_name}` : ''}</div>
+                {groups.map((g) => {
+                  const first = g.rows[0];
+                  const many = g.rows.length > 1;
+                  return (
+                    <div
+                      key={g.key}
+                      className={`p-3 space-y-1.5 ${many ? 'cursor-pointer active:bg-muted/40' : ''}`}
+                      onClick={many ? () => setOpenGroup(g) : undefined}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium break-words">
+                            {many ? `${g.rows.length} ${t('refunds.groupCourses')} · ${t('refunds.details')}` : first.subject_name ?? '—'}
+                          </div>
+                          <div className="text-xs text-muted-foreground break-words">{first.student_name ?? '—'}{!teacher && first.teacher_name ? ` · ${first.teacher_name}` : ''}</div>
+                        </div>
+                        <div className="text-sm font-semibold tabular-nums shrink-0" dir="ltr">{money(g.amount, g.currency)}</div>
                       </div>
-                      <div className="text-sm font-semibold tabular-nums shrink-0" dir="ltr">{money(r.amount, r.currency)}</div>
+                      <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+                        <span>{t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(g.teacher_part, g.currency)}</span></span>
+                        {!teacher && <span>{t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(g.platform_part, g.currency)}</span></span>}
+                        <span>{date(g.latest)}</span>
+                      </div>
+                      <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(first)}`}>{groupState(g)}{g.remaining > 0 ? ` (${t('refunds.remaining')}: ${money(g.remaining, g.currency)})` : ''}</Badge>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-                      <span>{t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span></span>
-                      {!teacher && <span>{t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(r.platform_part, r.currency)}</span></span>}
-                      <span>{date(r.created_at)}</span>
-                    </div>
-                    <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(r)}`}>{stateLabel(r)}{r.teacher_remaining > 0 && r.status === 'completed' ? ` (${t('refunds.remaining')}: ${money(r.teacher_remaining, r.currency)})` : ''}</Badge>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
         </CardContent>
       </Card>
+
+      {/* One purchase, several courses: every line with its own split. */}
+      <Dialog open={Boolean(openGroup)} onOpenChange={(next) => { if (!next) setOpenGroup(null); }}>
+        <DialogContent showCloseButton={false} className="sm:max-w-lg" dir={direction}>
+          <DialogHeader>
+            <DialogTitle className="text-base">{t('refunds.groupTitle')}</DialogTitle>
+          </DialogHeader>
+          {openGroup && (
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pb-2">
+              <p className="text-xs text-muted-foreground">
+                {openGroup.rows[0].student_name ?? '—'} · {date(openGroup.latest)}
+              </p>
+              <div className="divide-y rounded-lg border">
+                {openGroup.rows.map((r) => (
+                  <div key={r.id} className="flex items-start justify-between gap-2 p-2.5">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium break-words">{r.subject_name ?? '—'}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span>
+                        {!teacher && <> · {t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(r.platform_part, r.currency)}</span></>}
+                      </div>
+                    </div>
+                    <div className="text-sm font-semibold tabular-nums shrink-0" dir="ltr">{money(r.amount, r.currency)}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-start gap-2 pt-1 text-sm">
+                <span className="font-medium">{t('refunds.colAmount')}</span>
+                <span className="font-semibold tabular-nums" dir="ltr">{money(openGroup.amount, openGroup.currency)}</span>
+              </div>
+            </div>
+          )}
+          {openGroup && (
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpenGroup(null)}>{t('refunds.groupClose')}</Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

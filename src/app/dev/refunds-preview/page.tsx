@@ -1,0 +1,146 @@
+'use client';
+
+/**
+ * DEV ONLY — fake-data preview of the teacher money screens (#359).
+ *
+ * Nothing here talks to Supabase or Paymob: `window.fetch` is stubbed before the
+ * components mount, so the real components render with made-up numbers. The
+ * route returns null in a production build.
+ *
+ * Query params:
+ *   screen=monthly | statement | refunds | grouped
+ *   frame=WxH (renders the screen inside a phone-sized iframe)
+ */
+
+import { useEffect, useState } from 'react';
+import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
+import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
+import RefundsList from '@/components/shared/refunds-list';
+import { useLocaleStore } from '@/i18n/locale-store';
+
+const MONTH = '2026-12';
+
+const monthly = {
+  month: MONTH, earned: 4820, gross: 6400, refunds: 640, refundsGross: 800,
+  refundCount: 2, payouts: 3000, pendingRefunds: 160, net: 4180,
+};
+
+const statement = {
+  month: MONTH, from: `${MONTH}-01`, to: `${MONTH}-31`,
+  rows: [
+    { id: 'r1', kind: 'sale', date: `${MONTH}-02T09:15:00Z`, label: 'دورة ICT — الصف الثالث', gross: 400, teacher: 280, change: 280, balance: 280, status: 'paid' },
+    { id: 'r2', kind: 'sale', date: `${MONTH}-05T18:40:00Z`, label: 'مراجعة الفيزياء — نهائي', gross: 350, teacher: 245, change: 245, balance: 525, status: 'paid' },
+    { id: 'r3', kind: 'refund', date: `${MONTH}-09T11:05:00Z`, label: null, gross: 400, teacher: -280, change: -280, balance: 245, status: 'completed' },
+    { id: 'r4', kind: 'payout', date: `${MONTH}-15T13:00:00Z`, label: null, gross: 3000, teacher: 0, change: -3000, balance: -2755, status: 'completed' },
+  ],
+  totals: {
+    opening: 0, earned: 4820, refunds: 640, refundsGross: 800, payouts: 3000, closing: 4180,
+    salesCount: 14, refundCount: 2, payoutCount: 1, pendingRefunds: 160,
+    openDebits: 96, eligible: 4276, payable: 4180,
+  },
+  check: { ok: true, diff: 0, reason: null },
+};
+
+const refundRow = (id: string, subject: string, amount: number, teacherPart: number, platformPart: number, orderId: string, created: string) => ({
+  id, created_at: created, completed_at: created, status: 'completed', mode: 'gateway',
+  amount, currency: 'EGP', teacher_part: teacherPart, platform_part: platformPart, gateway_fee: 0,
+  teacher_was_settled: false, teacher_recovered: 0, teacher_remaining: teacherPart,
+  teacher_state: 'not_paid_yet', reason: null, student_name: 'طالب تجريبي',
+  teacher_name: 'معلّم تجريبي', subject_name: subject, order_id: orderId, order_code: 'ORD-1042',
+  error_message: null,
+});
+
+const refunds = [
+  refundRow('f1', 'دورة ICT — الصف الثالث', 400, 280, 120, 'o1', `${MONTH}-09T11:05:00Z`),
+  refundRow('f2', 'مراجعة الفيزياء — نهائي', 350, 245, 105, 'o1', `${MONTH}-09T11:06:00Z`),
+  refundRow('f3', 'كيمياء — الوحدة الأولى', 250, 175, 75, 'o1', `${MONTH}-09T11:07:00Z`),
+  refundRow('f4', 'أحياء — مراجعة ليلة الامتحان', 300, 210, 90, 'o2', `${MONTH}-21T16:20:00Z`),
+];
+
+const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+
+// Installed at import time: children's effects run before the parent's, so a
+// stub set up inside useEffect would be too late for their first fetch.
+if (typeof window !== 'undefined') {
+  const w = window as unknown as { __refundsPreviewStub?: boolean };
+  if (!w.__refundsPreviewStub) {
+    w.__refundsPreviewStub = true;
+    const realFetch = window.fetch.bind(window);
+    window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/api/teacher/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, teacher_recovered: 0, teacher_pending_deduction: 910 } });
+      if (url.includes('/api/admin/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, platform_part: 390, teacher_pending_deduction: 910 } });
+      if (url.includes('/api/teacher/statement')) return ok({ success: true, statement });
+      if (url.includes('/api/teacher/monthly-summary')) return ok({ success: true, monthly, open_debits: 96 });
+      return realFetch(input as RequestInfo, init);
+    }) as typeof window.fetch;
+  }
+}
+
+export default function RefundsPreviewPage() {
+  const [flags, setFlags] = useState<null | { screen: string; frame: string | null }>(null);
+
+  useEffect(() => {
+    useLocaleStore.getState().setLocale('ar');
+    const params = new URLSearchParams(window.location.search);
+    const screen = params.get('screen') ?? 'monthly';
+    const frame = params.get('frame');
+    setFlags({ screen, frame });
+    if (screen === 'grouped' || screen === 'admin-grouped') {
+      // Open the details dialog on the grouped purchase so it can be captured.
+      // When framed, the rows live inside the iframe, so click in there.
+      const doc = () => {
+        const f = document.querySelector('iframe') as HTMLIFrameElement | null;
+        return f?.contentDocument ?? document;
+      };
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        const row = doc().querySelector('tr.cursor-pointer, div.cursor-pointer') as HTMLElement | null;
+        if (row) {
+          row.click();
+          clearInterval(timer);
+        } else if (tries > 25) {
+          clearInterval(timer);
+        }
+      }, 300);
+    }
+  }, []);
+
+  if (process.env.NODE_ENV === 'production') return null;
+  if (!flags) return <div className="min-h-screen bg-slate-100" />;
+
+  if (flags.frame) {
+    const inner = new URLSearchParams(window.location.search);
+    inner.delete('frame');
+    inner.set('embedded', '1');
+    const [fw, fh] = flags.frame.split('x');
+    const frameW = Number(fw) || 390;
+    const frameH = Number(fh) || 844;
+    return (
+      <div dir="ltr" style={{ position: 'fixed', top: 0, left: 0, width: frameW, height: frameH, overflow: 'hidden' }}>
+        <iframe src={`/dev/refunds-preview?${inner.toString()}`} title="preview" style={{ width: frameW, height: frameH, border: 0, display: 'block' }} />
+      </div>
+    );
+  }
+
+  const monthOptions = [{ value: MONTH, label: 'ديسمبر 2026' }, { value: '2026-11', label: 'نوفمبر 2026' }];
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4" dir="rtl">
+      <style>{`nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button]{display:none!important}
+        /* Static captures: no enter animations, so the dialog is fully opaque. */
+        *,*::before,*::after{animation:none!important;transition:none!important}`}</style>
+      <div className="mx-auto max-w-3xl">
+        {flags.screen === 'monthly' && (
+          <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={96} />
+        )}
+        {flags.screen === 'statement' && (
+          <TeacherStatementCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} />
+        )}
+        {(flags.screen === 'refunds' || flags.screen === 'grouped') && <RefundsList role="teacher" />}
+        {(flags.screen === 'admin' || flags.screen === 'admin-grouped') && <RefundsList role="admin" />}
+      </div>
+    </div>
+  );
+}

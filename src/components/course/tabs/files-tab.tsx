@@ -1034,7 +1034,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 <button
                   onClick={handleAssignToOtherCourses}
                   disabled={assigning || assignSubjectIds.size === 0}
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
+                  className="ms-auto flex w-fit items-center justify-center gap-2 rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60"
                 >
                   {assigning ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

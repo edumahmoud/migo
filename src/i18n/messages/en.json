@@ -10,6 +10,7 @@
     "edit": "Edit",
     "save": "Save",
     "confirm": "Confirm",
+    "typeToConfirm": "Type {word} to confirm",
     "close": "Close",
     "back": "Back",
     "pressBackAgainToExit": "Press back again to exit",
@@ -1609,7 +1610,7 @@
       "addPhoto": "Add Photo",
       "avatarPreviewTitle": "Avatar Preview",
       "changePhoto": "Change Photo",
-      "deletePlaceholder": "Type 'delete' here",
+      "deletePlaceholder": "Type 'Delete' here",
       "deleteTypeHint": "Type",
       "emailLabel": "Email",
       "emailReadonly": "Read-only",
@@ -1841,7 +1842,7 @@
     },
     "errorAvatarUpload": "Failed to upload avatar",
     "errorDeleteAccount": "Failed to delete account",
-    "errorDeleteConfirm": "Please type DELETE to confirm",
+    "errorDeleteConfirm": "Please type {word} to confirm",
     "errorImageOnly": "Please upload an image file",
     "errorImageSize": "Image size must be less than 2MB",
     "errorNameRequired": "Name is required",
@@ -3950,6 +3951,51 @@
       "byDate": "By date"
     },
     "commissionRate": "Commission rate",
+    "monthly": {
+      "title": "Refunds this month",
+      "subtitle": "What went back to students in the selected month, deducted from the same month's earnings.",
+      "month": "Month",
+      "refundsLabel": "Total refunds (teacher share)",
+      "refundCount": "{count} refunded",
+      "earned": "Earnings before refunds",
+      "refunds": "Refunds",
+      "net": "Net earnings",
+      "deducted": "after {amount} of refunds",
+      "pending": "In progress: {amount}, not deducted yet",
+      "debt": "Gateway fee owed: {amount}, deducted from your next payouts",
+      "note": "Refunds are deducted from the month's earnings, including the teacher's share of each refund and any gateway fee the teacher bears. Display only — no calculation or payout is changed."
+    },
+    "statement": {
+      "title": "Monthly statement",
+      "subtitle": "Every movement on the account in the selected month: sales, refunds, payouts and the balance they leave.",
+      "month": "Month",
+      "export": "Export CSV",
+      "exportFailed": "Could not export the file. Try again.",
+      "empty": "No movement on the account this month.",
+      "columns": {
+        "date": "Date",
+        "kind": "Type",
+        "label": "Description",
+        "change": "Change",
+        "balance": "Balance"
+      },
+      "kinds": {
+        "sale": "Sale",
+        "refund": "Refund",
+        "payout": "Payout"
+      },
+      "totals": {
+        "opening": "Opening balance",
+        "earned": "Sales",
+        "refunds": "Refunds",
+        "payouts": "Payouts",
+        "closing": "Closing balance"
+      },
+      "debtMemo": "Gateway fee owed: {amount} — deducted from your next payouts. It is already inside the refunds above, so it is never charged twice.",
+      "pending": "Refunds in progress: {amount}, not deducted yet.",
+      "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.",
+      "note": "Display only — no calculation or payout is changed."
+    },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",
     "clearSearch": "Clear search",
@@ -4296,6 +4342,8 @@
     "trackingLevelExcellent": "Excellent",
     "payment": {
       "openApp": "Back to the app",
+      "openAppTitle": "Payment finished in the browser",
+      "openAppDesc": "Tap \"Back to the app\" to continue in the app.",
       "paymentSummary": "Payment Summary",
       "paymentSummaryDesc": "Review your order details before completing payment",
       "course": "Course",
@@ -5643,6 +5691,7 @@
     "copiedLabel": "Copied {label}",
     "copyFailed": "Copy failed",
     "loadingPage": "Loading the activation page...",
+    "reloadPage": "Reload page",
     "pageTitle": "Account activation",
     "pendingTitle": "Your account is being activated",
     "pendingDesc": "Link yourself to a teacher ← choose courses ← transfer their fees ← the center will activate your subscription after payment proof.",
@@ -7307,6 +7356,11 @@
     "tDeducted": "Fully deducted",
     "remaining": "Remaining",
     "note": "A refund is split between teacher and platform, each by their own share. The gateway fee is a platform cost.",
-    "failedLoad": "Could not load refunds"
+    "failedLoad": "Could not load refunds",
+    "groupCourses": "courses",
+    "details": "Details",
+    "groupTitle": "Refund details",
+    "groupClose": "Close",
+    "groupCoursesList": "Refunded courses"
   }
 }

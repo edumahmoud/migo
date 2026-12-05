@@ -56,11 +56,11 @@ export default function BioOfferDialog() {
             {tr('سجّل الدخول إلى التطبيق وأكّد حضورك بالبصمة بدلًا من كتابة كلمة المرور. تبقى بصمتك على هاتفك ولا تُخزَّن لدينا. يمكنك إيقافها أو تفعيلها من الإعدادات في أي وقت.', 'Sign in and confirm attendance with your fingerprint instead of typing your password. Your fingerprint stays on your phone and is never stored by us. You can turn it off or on in Settings at any time.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <Button onClick={enable} disabled={busy} className="w-full bg-gradient-to-l from-sky-700 to-teal-600 text-white">
+        <AlertDialogFooter>
+          <Button onClick={enable} disabled={busy} className="bg-gradient-to-l from-sky-700 to-teal-600 text-white">
             {tr('تفعيل', 'Enable')}
           </Button>
-          <Button variant="ghost" onClick={() => { try { localStorage.setItem('attendo_bio_offer_dismissed', '1'); } catch { /* ignore */ } setOpen(false); }} disabled={busy} className="w-full">
+          <Button variant="ghost" onClick={() => { try { localStorage.setItem('attendo_bio_offer_dismissed', '1'); } catch { /* ignore */ } setOpen(false); }} disabled={busy}>
             {tr('لاحقاً', 'Later')}
           </Button>
         </AlertDialogFooter>

@@ -266,7 +266,7 @@ export default function AgentStudentSuspendDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md max-h-[90vh] flex flex-col p-0">
+      <DialogContent showCloseButton={false} className="full-bleed-dialog max-w-md max-h-[90vh] flex flex-col p-0">
         <DialogHeader className="shrink-0 p-6 pb-3">
           <DialogTitle className="flex items-center gap-2">
             <Ban className="h-5 w-5 text-amber-600" />

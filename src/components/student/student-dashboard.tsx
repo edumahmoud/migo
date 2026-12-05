@@ -5229,7 +5229,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
       {/* Rename Summary Dialog */}
       <Dialog open={!!renameSummaryId} onOpenChange={(open) => { if (!open) setRenameSummaryId(null); }}>
-        <DialogContent dir={direction}>
+        <DialogContent showCloseButton={false} dir={direction}>
           <DialogHeader>
             <DialogTitle>{t('summary.renameSummaryTitle')}</DialogTitle>
           </DialogHeader>

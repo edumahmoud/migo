@@ -4630,7 +4630,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
 
       {/* Folder Picker Modal (for Move/Copy) */}
       <Dialog open={folderPickerOpen} onOpenChange={(open) => { if (!open && folderPickerProgress === null) { setFolderPickerOpen(false); setFolderPickerCurrentParentId(null); setFolderPickerFileIds([]); } }}>
-        <DialogContent dir={direction} className="sm:max-w-md">
+        <DialogContent showCloseButton={false} dir={direction} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${folderPickerMode === 'move' ? 'bg-sky-100 dark:bg-sky-900/30' : 'bg-emerald-100 dark:bg-emerald-900/30'}`}>

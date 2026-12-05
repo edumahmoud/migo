@@ -9,6 +9,7 @@ import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
 import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
+import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
 
 /**
  * Refund of ONE ledger row (= one course of one purchase), always for the full amount
@@ -176,6 +177,14 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       teacher_recovered: teacherWasSettled ? 0 : split.teacherShare,
       updated_at: new Date().toISOString(),
     }).eq('id', refundId);
+  }
+
+  // Keep payments/orders in step with the money that actually came back.
+  // Non-fatal: the refund itself is already recorded.
+  try {
+    await syncRefundStatusByRefund(refundId);
+  } catch (e) {
+    console.warn('[refund] status sync failed (non-fatal):', e instanceof Error ? e.message : e);
   }
 
   // 3b. Cancel the student's enrollment (default on a full refund). Skipped when

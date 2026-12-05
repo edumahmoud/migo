@@ -2435,7 +2435,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
 
       {/* v135e: Assign as Lesson Dialog (teacher only) */}
       <Dialog open={assignDialogOpen} onOpenChange={setAssignDialogOpen}>
-        <DialogContent dir={direction} className="max-w-md">
+        <DialogContent showCloseButton={false} dir={direction} className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40">
