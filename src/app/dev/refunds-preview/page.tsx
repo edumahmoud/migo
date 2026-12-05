@@ -38,15 +38,18 @@ const monthlyPositive = {
 const statement = {
   month: MONTH, from: `${MONTH}-01`, to: `${MONTH}-31`,
   rows: [
-    { id: 'r1', kind: 'sale', date: `${MONTH}-02T09:15:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: 280, change: 280, balance: 280, status: 'paid' },
-    { id: 'r2', kind: 'sale', date: `${MONTH}-05T18:40:00Z`, label: 'مراجعة الفيزياء — نهائي (PHY-F)', gross: 350, teacher: 245, change: 245, balance: 525, status: 'paid' },
-    { id: 'r3', kind: 'refund', date: `${MONTH}-09T11:05:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: -280, change: -280, balance: 245, status: 'completed' },
-    { id: 'r4', kind: 'payout', date: `${MONTH}-15T13:00:00Z`, label: null, gross: 3000, teacher: 0, change: -3000, balance: -2755, status: 'completed' },
+    { id: 'r1', kind: 'sale', date: `${MONTH}-02T09:15:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: 280, change: 280, balance: 1530, status: 'paid' },
+    { id: 'r2', kind: 'sale', date: `${MONTH}-05T18:40:00Z`, label: 'مراجعة الفيزياء — نهائي (PHY-F)', gross: 350, teacher: 245, change: 245, balance: 1775, status: 'paid' },
+    { id: 'r3', kind: 'sale', date: `${MONTH}-07T10:20:00Z`, label: 'أساسيات البرمجة — مستوى 1 (CS-1)', gross: 480, teacher: 336, change: 336, balance: 2111, status: 'paid' },
+    { id: 'r4', kind: 'refund', date: `${MONTH}-09T11:05:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: -280, change: -280, balance: 1831, status: 'completed' },
+    { id: 'r5', kind: 'sale', date: `${MONTH}-12T16:30:00Z`, label: 'كيمياء الثانوية — ترم أول (CHM-1)', gross: 600, teacher: 420, change: 420, balance: 2251, status: 'paid' },
+    { id: 'r6', kind: 'sale', date: `${MONTH}-14T19:05:00Z`, label: 'مراجعة الفيزياء — نهائي (PHY-F)', gross: 270, teacher: 189, change: 189, balance: 2440, status: 'paid' },
+    { id: 'r7', kind: 'payout', date: `${MONTH}-20T13:00:00Z`, label: null, gross: 1500, teacher: 0, change: -1500, balance: 940, status: 'completed' },
   ],
   totals: {
-    opening: 0, earned: 4820, refunds: 640, refundsGross: 800, payouts: 3000, closing: 4180,
-    salesCount: 14, refundCount: 2, payoutCount: 1, pendingRefunds: 160,
-    openDebits: 96, eligible: 4276, payable: 4180,
+    opening: 1250, earned: 1470, teacherShare: 1190, refunds: -280, refundsGross: 400, payouts: -1500, closing: 940,
+    salesCount: 5, refundCount: 1, payoutCount: 1, pendingRefunds: 160,
+    openDebits: 96, eligible: 1036, payable: 940,
   },
   check: { ok: true, diff: 0, reason: null },
 };
@@ -92,14 +95,14 @@ if (typeof window !== 'undefined') {
 }
 
 export default function RefundsPreviewPage() {
-  const [flags, setFlags] = useState<null | { screen: string; frame: string | null }>(null);
+  const [flags, setFlags] = useState<null | { screen: string; frame: string | null; filter: string; menu: string }>(null);
 
   useEffect(() => {
     useLocaleStore.getState().setLocale('ar');
     const params = new URLSearchParams(window.location.search);
     const screen = params.get('screen') ?? 'monthly';
     const frame = params.get('frame');
-    setFlags({ screen, frame });
+    setFlags({ screen, frame, filter: params.get('filter') ?? 'all', menu: params.get('menu') ?? '' });
     if (screen === 'grouped' || screen === 'admin-grouped') {
       // Open the details dialog on the grouped purchase so it can be captured.
       // When framed, the rows live inside the iframe, so click in there.
@@ -184,8 +187,31 @@ export default function RefundsPreviewPage() {
         {flags.screen === 'monthly-positive' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthlyPositive} loading={false} openDebits={0} />
         )}
+        {flags.screen === 'filters-statement' && (
+          <div className="space-y-6">
+            <TeacherFinanceFilters
+              dateFrom="" dateTo="" subjectFilter="all" statusFilter="all"
+              onDateFrom={() => undefined} onDateTo={() => undefined}
+              onSubject={() => undefined} onStatus={() => undefined}
+              subjectOptions={[{ subject_id: 's1', subject_name: 'دورة ICT' }, { subject_id: 's2', subject_name: 'فيزياء' }]}
+              statusOptions={['paid', 'pending']}
+              hasActiveFilters={false} activeCount={0} onClear={() => undefined}
+            />
+            <TeacherStatementCard
+              month={MONTH}
+              monthOptions={monthOptions}
+              onMonthChange={() => undefined}
+            />
+          </div>
+        )}
         {flags.screen === 'statement' && (
-          <TeacherStatementCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} />
+          <TeacherStatementCard
+            month={MONTH}
+            monthOptions={monthOptions}
+            onMonthChange={() => undefined}
+            initialFilter={flags.filter as 'all' | 'sales' | 'refunds'}
+            initialExportMenuOpen={flags.menu === '1'}
+          />
         )}
         {(flags.screen === 'refunds' || flags.screen === 'grouped') && <RefundsList role="teacher" />}
         {(flags.screen === 'admin' || flags.screen === 'admin-grouped') && <RefundsList role="admin" />}

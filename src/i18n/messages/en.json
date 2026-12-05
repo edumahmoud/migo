@@ -3972,21 +3972,28 @@
       "deducted": "after {amount} of refunds",
       "pending": "In progress: {amount}, not deducted yet",
       "debt": "Gateway fee you owe: {amount}",
-      "note": "Refunds are deducted from the month's earnings: your share of each refund, plus any gateway fee you bear. Display only — no calculation or payout is changed.",
-      "summaryLine": "This month's refunds: {amount} — details in the Refunds tab."
+      "note": "Refunds are deducted from the month's earnings: your share of each refund, plus any gateway fee you bear. Display only — no calculation or payout is changed."
     },
     "statement": {
       "title": "Monthly statement",
       "subtitle": "Every movement on the account in the selected month: sales, refunds, payouts and the balance they leave.",
       "month": "Month",
       "export": "Export CSV",
+      "exportMenu": {
+        "label": "Export",
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
+      },
       "exportFailed": "Could not export the file. Try again.",
       "empty": "No movement on the account this month.",
       "columns": {
         "date": "Date",
         "kind": "Type",
         "label": "Description",
-        "change": "Change",
+        "gross": "Amount",
+        "impact": "Effect on your balance",
+        "impactShort": "Effect",
         "balance": "Balance"
       },
       "kinds": {
@@ -3994,13 +4001,28 @@
         "refund": "Refund",
         "payout": "Payout"
       },
+      "withdraw": "Withdrawal",
+      "filter": {
+        "label": "Show rows",
+        "all": "All",
+        "sales": "Sales",
+        "refunds": "Refunds",
+        "badge": "Filtered view",
+        "closing": "Total",
+        "hint": "The figures and balance above cover only the rows shown (a filtered view); they are not the month's real balance. Choose All to see the full statement and the real closing balance.",
+        "empty": "No rows match this choice in this month.",
+        "count": "{count} rows"
+      },
       "totals": {
         "opening": "Opening balance",
-        "earned": "Sales",
-        "refunds": "Refunds",
-        "payouts": "Payouts",
+        "earned": "Your share of sales",
+        "teacherShare": "Total my share",
+        "refunds": "Total refunds",
+        "payouts": "Total payouts",
         "closing": "Closing balance"
       },
+      "netMovement": "Net movement this month",
+      "closingNote": "Net movement {movement} with the opening balance {opening} gives the closing balance {closing}.",
       "debtMemo": "Gateway fee owed: {amount} — deducted from your next payouts. It is already inside the refunds above, so it is never charged twice.",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
       "mismatch": "Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.",

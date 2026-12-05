@@ -40,16 +40,19 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   if (url.searchParams.get('format') === 'csv') {
     const csv = statementCsv(statement, {
-      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'حصة المدرس', 'التغيير', 'الرصيد'],
+      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'الأثر على رصيدك', 'الرصيد'],
       kinds: { sale: 'بيع', refund: 'مرتجع', payout: 'تسوية' },
-      totals: [
-        'رصيد افتتاحي',
-        'المبيعات',
-        'المرتجعات',
-        'التسويات',
-        'رصيد الإقفال',
-        'رسوم بوابة مدين بها',
-      ],
+      withdraw: 'سحب',
+      netMovement: 'صافي حركة الشهر',
+      totals: {
+        opening: 'رصيد افتتاحي',
+        earned: 'حصتك من المبيعات',
+        teacherShare: 'إجمالي حصتي',
+        refunds: 'إجمالي المرتجعات',
+        payouts: 'إجمالي التسويات',
+        closing: 'رصيد الإقفال',
+        feeDue: 'رسوم بوابة مدين بها',
+      },
     });
     return new NextResponse(csv, {
       status: 200,

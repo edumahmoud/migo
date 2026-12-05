@@ -3,17 +3,37 @@ import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import { cairoMonth, isValidMonth } from '@/lib/finance/teacher-monthly';
 import { loadTeacherStatement } from '@/lib/finance/teacher-statement-service';
 import { statementCsv } from '@/lib/finance/teacher-statement';
+import { buildStatementXlsx } from '@/lib/finance/statement-xlsx';
+import { buildStatementPdf } from '@/lib/pdf/statement';
+import { supabaseServer } from '@/lib/supabase-server';
 
 /**
- * GET /api/teacher/statement?month=YYYY-MM[&format=csv]
+ * GET /api/teacher/statement?month=YYYY-MM[&format=csv|xlsx|pdf][&lang=ar|en]
  *
  * One Cairo calendar month of the authenticated teacher's money, row by row:
  * opening balance, sales, refunds, payouts, closing balance — plus the memo for
  * any gateway fee the teacher still owes.
  *
  * Read-only. The teacher_id always comes from the session, never from the client.
- * `format=csv` returns the same month as an Excel-friendly file.
+ * `format=csv|xlsx|pdf` returns the same month as a file (Excel-friendly CSV,
+ * a real .xlsx workbook, or a printable A4 PDF). Every export is the whole
+ * month exactly as the server computed it — the on-screen filter never reaches
+ * an export.
  */
+/** "2026-12" → "ديسمبر 2026" / "December 2026" for the exported header. */
+function monthLabelFor(month: string, lang: 'ar' | 'en'): string {
+  try {
+    const [y, m] = month.split('-').map(Number);
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(y, m - 1, 1)));
+  } catch {
+    return month;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requireTeacher(request);
   if (!auth.success) return authErrorResponse(auth);
@@ -36,22 +56,67 @@ export async function GET(request: NextRequest) {
 
   if (url.searchParams.get('format') === 'csv') {
     const csv = statementCsv(statement, {
-      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'حصة المدرس', 'التغيير', 'الرصيد'],
+      headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'الأثر على رصيدك', 'الرصيد'],
       kinds: { sale: 'بيع', refund: 'مرتجع', payout: 'تسوية' },
-      totals: [
-        'رصيد افتتاحي',
-        'المبيعات',
-        'المرتجعات',
-        'التسويات',
-        'رصيد الإقفال',
-        'رسوم بوابة مدين بها',
-      ],
+      withdraw: 'سحب',
+      netMovement: 'صافي حركة الشهر',
+      totals: {
+        opening: 'رصيد افتتاحي',
+        earned: 'حصتك من المبيعات',
+        teacherShare: 'إجمالي حصتي',
+        refunds: 'إجمالي المرتجعات',
+        payouts: 'إجمالي التسويات',
+        closing: 'رصيد الإقفال',
+        feeDue: 'رسوم بوابة مدين بها',
+      },
     });
     return new NextResponse(csv, {
       status: 200,
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': `attachment; filename="teacher-statement-${month}.csv"`,
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  const format = url.searchParams.get('format');
+  if (format === 'xlsx' || format === 'pdf') {
+    const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ar';
+    const monthLabel = monthLabelFor(month, lang);
+    const { data: teacherRow } = await supabaseServer
+      .from('users')
+      .select('name, teacher_code')
+      .eq('id', teacherId)
+      .maybeSingle();
+    const teacher = teacherRow as { name: string | null; teacher_code: string | null } | null;
+    const common = {
+      statement,
+      teacherName: teacher?.name?.trim() || '—',
+      teacherCode: teacher?.teacher_code?.trim() || null,
+      monthLabel,
+      currency: lang === 'ar' ? 'م.ج' : 'EGP',
+      lang,
+    };
+
+    if (format === 'xlsx') {
+      const bytes = await buildStatementXlsx(common);
+      return new NextResponse(bytes as unknown as ArrayBuffer, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': `attachment; filename="teacher-statement-${month}.xlsx"`,
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    const bytes = await buildStatementPdf({ ...common, issuedAt: new Date().toISOString() });
+    return new NextResponse(bytes as unknown as ArrayBuffer, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="teacher-statement-${month}.pdf"`,
         'Cache-Control': 'no-store',
       },
     });
