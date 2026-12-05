@@ -31,7 +31,7 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
       .limit(5000),
     supabaseServer
       .from('refunds')
-      .select('id, created_at, completed_at, amount, teacher_part, status')
+      .select('id, created_at, completed_at, amount, teacher_part, status, subject_id')
       .eq('teacher_id', teacherId)
       .order('created_at', { ascending: true })
       .limit(5000),
@@ -55,19 +55,33 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
 
   const sales = (ledgerRes.data ?? []) as StatementSaleRow[];
 
-  // Course names for the sale rows, one batch query.
+  // Course names and codes for the sale and refund rows, one batch query.
+  const refunds = (refundsRes.data ?? []) as StatementRefundRow[];
   const subjectIds = Array.from(
-    new Set(sales.map((s) => s.subject_id).filter((id): id is string => Boolean(id)))
+    new Set(
+      [...sales.map((s) => s.subject_id), ...refunds.map((r) => r.subject_id)]
+        .filter((id): id is string => Boolean(id))
+    )
   );
   const titles = new Map<string, string>();
+  const codes = new Map<string, string>();
   if (subjectIds.length > 0) {
-    const { data: subjects } = await supabaseServer.from('subjects').select('id, name').in('id', subjectIds);
-    for (const s of (subjects ?? []) as Array<{ id: string; name: string | null }>) {
+    const { data: subjects } = await supabaseServer
+      .from('subjects')
+      .select('id, name, join_code')
+      .in('id', subjectIds);
+    for (const s of (subjects ?? []) as Array<{ id: string; name: string | null; join_code: string | null }>) {
       if (s.name) titles.set(s.id, s.name);
+      if (s.join_code) codes.set(s.id, s.join_code);
     }
   }
   for (const s of sales) {
     s.subject_title = s.subject_id ? (titles.get(s.subject_id) ?? null) : null;
+    s.subject_code = s.subject_id ? (codes.get(s.subject_id) ?? null) : null;
+  }
+  for (const r of refunds) {
+    r.subject_title = r.subject_id ? (titles.get(r.subject_id) ?? null) : null;
+    r.subject_code = r.subject_id ? (codes.get(r.subject_id) ?? null) : null;
   }
 
   const eligibleCents = eligibleEntries.reduce((sum, e) => sum + Math.round(Number(e.teacher_share ?? 0) * 100), 0);
@@ -75,7 +89,7 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
   const statement = buildStatement({
     month,
     sales,
-    refunds: (refundsRes.data ?? []) as StatementRefundRow[],
+    refunds,
     payouts: (payoutsRes.data ?? []) as StatementPayoutRow[],
     openDebits: openDebitCents / 100,
     eligible: eligibleCents / 100,

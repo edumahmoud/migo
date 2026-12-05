@@ -35,6 +35,8 @@ export interface RefundRow {
   student_name: string | null;
   teacher_name: string | null;
   subject_name: string | null;
+  /** The course's join code — shown next to the name everywhere a refund is listed. */
+  subject_code: string | null;
   order_id: string | null;
   order_code: string | null;
   error_message: string | null;
@@ -65,11 +67,12 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
   const userIds = Array.from(new Set([...uniq('student_id'), ...uniq('teacher_id')]));
   const [{ data: users }, { data: subjects }, { data: orders }] = await Promise.all([
     supabaseServer.from('users').select('id, name').in('id', userIds),
-    supabaseServer.from('subjects').select('id, name').in('id', uniq('subject_id')),
+    supabaseServer.from('subjects').select('id, name, join_code').in('id', uniq('subject_id')),
     supabaseServer.from('orders').select('id, provider_order_ref').in('id', uniq('order_id')),
   ]);
   const uName = new Map(((users ?? []) as { id: string; name: string }[]).map((u) => [u.id, u.name]));
   const sName = new Map(((subjects ?? []) as { id: string; name: string }[]).map((u) => [u.id, u.name]));
+  const sCode = new Map(((subjects ?? []) as { id: string; join_code?: string | null }[]).map((u) => [u.id, u.join_code ?? null]));
   const oCode = new Map(((orders ?? []) as { id: string; provider_order_ref?: string | number | null }[]).map((o) => [o.id, o.provider_order_ref != null ? String(o.provider_order_ref) : null]));
 
   // The gateway fee a teacher bears on each refund lives on `teacher_debits` —
@@ -110,6 +113,7 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
       student_name: uName.get(r.student_id) ?? null,
       teacher_name: uName.get(r.teacher_id) ?? null,
       subject_name: sName.get(r.subject_id) ?? null,
+      subject_code: sCode.get(r.subject_id) ?? null,
       order_id: (r.order_id as string | null) ?? null,
       order_code: r.order_id ? oCode.get(r.order_id) ?? null : null,
       error_message: (r.error_message as string | null) ?? null,

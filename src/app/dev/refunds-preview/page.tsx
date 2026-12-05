@@ -38,9 +38,9 @@ const monthlyPositive = {
 const statement = {
   month: MONTH, from: `${MONTH}-01`, to: `${MONTH}-31`,
   rows: [
-    { id: 'r1', kind: 'sale', date: `${MONTH}-02T09:15:00Z`, label: 'دورة ICT — الصف الثالث', gross: 400, teacher: 280, change: 280, balance: 280, status: 'paid' },
-    { id: 'r2', kind: 'sale', date: `${MONTH}-05T18:40:00Z`, label: 'مراجعة الفيزياء — نهائي', gross: 350, teacher: 245, change: 245, balance: 525, status: 'paid' },
-    { id: 'r3', kind: 'refund', date: `${MONTH}-09T11:05:00Z`, label: null, gross: 400, teacher: -280, change: -280, balance: 245, status: 'completed' },
+    { id: 'r1', kind: 'sale', date: `${MONTH}-02T09:15:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: 280, change: 280, balance: 280, status: 'paid' },
+    { id: 'r2', kind: 'sale', date: `${MONTH}-05T18:40:00Z`, label: 'مراجعة الفيزياء — نهائي (PHY-F)', gross: 350, teacher: 245, change: 245, balance: 525, status: 'paid' },
+    { id: 'r3', kind: 'refund', date: `${MONTH}-09T11:05:00Z`, label: 'دورة ICT — الصف الثالث (ICT-3A)', gross: 400, teacher: -280, change: -280, balance: 245, status: 'completed' },
     { id: 'r4', kind: 'payout', date: `${MONTH}-15T13:00:00Z`, label: null, gross: 3000, teacher: 0, change: -3000, balance: -2755, status: 'completed' },
   ],
   totals: {
@@ -51,13 +51,13 @@ const statement = {
   check: { ok: true, diff: 0, reason: null },
 };
 
-const refundRow = (id: string, subject: string, amount: number, teacherPart: number, platformPart: number, orderId: string, created: string, teacherFee = 0) => ({
+const refundRow = (id: string, subject: string, amount: number, teacherPart: number, platformPart: number, orderId: string, created: string, teacherFee = 0, subjectCode = 'ICT-3A') => ({
   id, created_at: created, completed_at: created, status: 'completed', mode: 'gateway',
   amount, currency: 'EGP', teacher_part: teacherPart, platform_part: platformPart, gateway_fee: teacherFee,
   teacher_fee: teacherFee, teacher_fee_remaining: teacherFee,
   teacher_was_settled: false, teacher_recovered: 0, teacher_remaining: teacherPart,
   teacher_state: 'not_paid_yet', reason: null, student_name: 'طالب تجريبي',
-  teacher_name: 'معلّم تجريبي', subject_name: subject, order_id: orderId, order_code: 'ORD-1042',
+  teacher_name: 'معلّم تجريبي', subject_name: subject, subject_code: subjectCode, order_id: orderId, order_code: 'ORD-1042',
   error_message: null,
 });
 
