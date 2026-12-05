@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import { logPaymentEvent } from '@/lib/payment/logger';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -64,12 +63,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'تعذّر حفظ الإعداد' }, { status: 500 });
   }
 
-  logPaymentEvent({
-    level: 'info',
-    operation: 'teacher_refund_fee_bearing',
-    success: true,
-    message: `teacher ${teacherId} bears_refund_gateway_fee: ${old} → ${value}`,
-  });
+  // Plain server log: this is a settings change, not a payment operation.
+  console.info(`[teacher/refund-fee-bearing] ${teacherId}: ${old} → ${value}`);
 
   return NextResponse.json({
     success: true,
