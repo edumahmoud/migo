@@ -48,8 +48,7 @@ const statement = {
   ],
   totals: {
     opening: 1250, earned: 1470, teacherShare: 1190, refunds: -280, refundsGross: 400, payouts: -1500, closing: 940,
-    salesCount: 5, refundCount: 1, payoutCount: 1, pendingRefunds: 160,
-    pendingRefunds: 160, heldInWindow: 0,
+    salesCount: 5, refundCount: 1, payoutCount: 1, pendingRefunds: 160, heldInWindow: 0,
     openDebits: 96, eligible: 1036, payable: 940,
   },
   check: { ok: true, diff: 0, reason: null },
