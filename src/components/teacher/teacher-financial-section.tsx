@@ -130,6 +130,12 @@ interface Summary {
   total_refunds?: string;
   refund_count?: number;
   net_teacher_share?: string;
+  refund_fee_part?: string;
+  closing_balance?: string;
+  available_balance?: string;
+  held_balance?: string;
+  avg_net_per_student?: string;
+  avg_sale_price?: string;
 }
 
 interface SubjectFilter {
@@ -541,17 +547,40 @@ export default function TeacherFinancialSection() {
           />
           <SummaryCard
             icon={<DollarSign className="h-5 w-5" />}
-            label={t('financial.summary.teacherShare')}
-            /* The real signed balance: a negative one is the gateway fee that
-               comes off the next payouts, and the card turns red to say so. */
-            value={formatAmount(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0))}
-            color={teacherShareTile(Number(summary.net_teacher_share ?? summary.total_teacher_share ?? 0)).color}
+            label={t('financial.summary.closingBalance')}
+            value={formatAmount(Number(summary.closing_balance ?? summary.net_teacher_share ?? 0))}
+            color={teacherShareTile(Number(summary.closing_balance ?? summary.net_teacher_share ?? 0)).color}
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<DollarSign className="h-5 w-5" />}
+            label={t('financial.summary.available')}
+            value={formatAmount(Number(summary.available_balance ?? 0))}
+            color="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white"
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<DollarSign className="h-5 w-5" />}
+            label={t('financial.summary.held')}
+            value={formatAmount(Number(summary.held_balance ?? 0))}
+            color="bg-gradient-to-br from-amber-500 to-amber-600 text-white"
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<Receipt className="h-5 w-5" />}
+            label={t('financial.summary.totalRefunds')}
+            value={formatAmount(-Number(summary.total_refunds ?? 0))}
+            sub={Number(summary.refund_fee_part ?? 0) > 0
+              ? t('financial.summary.refundsIncludeFee', { fee: formatAmount(Number(summary.refund_fee_part)) })
+              : undefined}
+            color="bg-gradient-to-br from-red-500 to-red-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Receipt className="h-5 w-5" />}
             label={t('financial.summary.transactions')}
             value={String(summary.transaction_count)}
+            sub={(summary.refund_count ?? 0) > 0 ? t('financial.summary.ofWhichRefunded', { count: String(summary.refund_count) }) : undefined}
             color="bg-gradient-to-br from-rose-400 to-rose-500 text-white"
             iconBg="bg-white/25"
           />
@@ -579,14 +608,14 @@ export default function TeacherFinancialSection() {
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgStudentRevenue')}
-            value={formatAmount(summary.avg_net_income)}
+            value={formatAmount(Number(summary.avg_net_per_student ?? summary.avg_net_income))}
             color="bg-gradient-to-br from-teal-500 to-teal-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgTransactionValue')}
-            value={formatAmount(summary.avg_transaction_value)}
+            value={formatAmount(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}
             color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white"
             iconBg="bg-white/25"
           />
@@ -1009,8 +1038,8 @@ export function SummaryCard({
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
           <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight">{label}</span>
-          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight">{value}</span>
-          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
+          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight whitespace-nowrap">{value}</span>
+          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 leading-tight">{sub}</span>}
         </div>
       </div>
     </motion.div>

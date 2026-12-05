@@ -19,6 +19,7 @@ import RefundsList from '@/components/shared/refunds-list';
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import { SummaryCard, teacherShareTile } from '@/components/teacher/teacher-financial-section';
 import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
+import TeacherFinancialSection from '@/components/teacher/teacher-financial-section';
 import { DollarSign } from 'lucide-react';
 import { useLocaleStore } from '@/i18n/locale-store';
 
@@ -101,6 +102,20 @@ if (typeof window !== 'undefined') {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (url.includes('/api/teacher/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, teacher_recovered: 0, teacher_pending_deduction: 910 } });
       if (url.includes('/api/admin/refunds')) return ok({ success: true, data: refunds, summary: { count: 4, total: 1300, teacher_part: 910, platform_part: 390, teacher_pending_deduction: 910 } });
+      if (url.includes('/api/teacher/revenue')) {
+        return ok({
+          success: true, filters: {}, transactions: [], subjects: [],
+          summary: {
+            total_gross: '700.00', total_teacher_share: '529.90', total_platform_share: '132.50', total_gateway_fee: '37.60',
+            total_refunds: '318.40', refund_count: 1, refund_fee_part: '14.00', net_teacher_share: '211.50',
+            closing_balance: '211.50', available_balance: '0.00', held_balance: '211.50',
+            avg_net_per_student: '211.50', avg_sale_price: '350.00', avg_net_income: '529.90', avg_transaction_value: '529.90',
+            transaction_count: 2, active_subscriptions: 1, free_subscriptions: 0, unique_students: 1, successful_count: 1,
+            settled_count: 0, paid_count: 1, refunded_count: 1, reversed_count: 0, pending_count: 0, failed_count: 0,
+            commission_rate: 20, resolved_commission_rate: 20,
+          },
+        });
+      }
       if (url.includes('/api/teacher/statement')) {
         const held = new URLSearchParams(window.location.search).get('case') === 'held';
         return ok({ success: true, statement: held ? statementHeld : statement });
@@ -169,6 +184,7 @@ export default function RefundsPreviewPage() {
         /* Static captures: no enter animations, so the dialog is fully opaque. */
         *,*::before,*::after{animation:none!important;transition:none!important}`}</style>
       <div className="mx-auto max-w-3xl">
+        {flags.screen === 'cards' && <TeacherFinancialSection />}
         {flags.screen === 'monthly' && (
           <TeacherMonthlyRefundsCard month={MONTH} monthOptions={monthOptions} onMonthChange={() => undefined} monthly={monthly} loading={false} openDebits={14} />
         )}
