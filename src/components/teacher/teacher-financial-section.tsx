@@ -1006,7 +1006,7 @@ export function SummaryCard({
           {icon}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs sm:text-sm font-medium opacity-90 truncate">{label}</span>
+          <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight">{label}</span>
           <span className="text-base sm:text-lg font-bold leading-tight">{value}</span>
           {sub && <span className="text-[10px] sm:text-[11px] opacity-85 truncate">{sub}</span>}
         </div>
