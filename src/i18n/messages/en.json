@@ -4025,7 +4025,8 @@
       },
       "netMovement": "Net movement this month",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
-      "mismatch": "Note: the closing balance does not match payout eligibility by {diff}."
+      "mismatch": "Note: the closing balance does not match payout eligibility by {diff}.",
+      "exportUnsupported": "Could not save the file on this device. Update the app to the latest version and try again."
     },
     "platformCommission": "Platform commission",
     "perTransaction": "Per new transaction",

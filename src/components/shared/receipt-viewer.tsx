@@ -26,6 +26,7 @@ export function useReceiptViewer() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [lang, setLang] = useState<Lang>('ar');
+  const [title, setTitle] = useState<string | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const bufRef = useRef<ArrayBuffer | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -64,13 +65,19 @@ export function useReceiptViewer() {
     return () => clearTimeout(id);
   }, [dialogOpen, loading, renderPdf, lang]);
 
-  const open = useCallback(async (path: string, l: Lang) => {
+  /**
+   * `opts.appendLang` defaults to true (a receipt path); pass false when the URL
+   * already carries its own query string. `opts.title` replaces «الإيصال».
+   */
+  const open = useCallback(async (path: string, l: Lang, opts?: { appendLang?: boolean; title?: string }) => {
     const native = isNativeApp();
+    setTitle(opts?.title ?? null);
     const win = !native && typeof window !== 'undefined' ? window.open('', '_blank') : null;
     setLang(l);
     if (native) { setLoading(true); setDialogOpen(true); }
     try {
-      const res = await fetch(`${path}?lang=${l}`, { headers: await getCachedAuthHeaders() });
+      const url = opts?.appendLang === false ? path : `${path}?lang=${l}`;
+      const res = await fetch(url, { headers: await getCachedAuthHeaders() });
       if (!res.ok) {
         let msg: string | undefined;
         try { msg = (await res.json())?.error; } catch { /* ignore */ }
@@ -125,7 +132,7 @@ export function useReceiptViewer() {
       <DialogContent className="max-w-lg h-[90vh] max-h-[90vh] overflow-hidden p-3 flex flex-col gap-2" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         {/* Fixed header; only the receipt body scrolls; the action buttons stay pinned to the bottom. */}
         <DialogHeader className="shrink-0">
-          <DialogTitle>{lang === 'en' ? 'Receipt' : 'الإيصال'}</DialogTitle>
+          <DialogTitle>{title ?? (lang === 'en' ? 'Receipt' : 'الإيصال')}</DialogTitle>
         </DialogHeader>
         {loading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>}
         <div ref={hostRef} className="space-y-2 flex-1 min-h-0 overflow-y-auto" />
