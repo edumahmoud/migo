@@ -165,7 +165,7 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-base flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-sky-600" />
+            <Calendar className="h-4 w-4 text-sky-600 dark:text-sky-300" />
             {t('subscriptionPlans.title', { subject: subjectName })}
           </CardTitle>
           <div className="flex items-center gap-2">
@@ -289,13 +289,13 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
                     title={plan.is_active ? t('subscriptionPlans.deactivate') : t('subscriptionPlans.activate')}
                   >
                     {plan.is_active
-                      ? <Power className="h-3.5 w-3.5 text-emerald-600" />
+                      ? <Power className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
                       : <PowerOff className="h-3.5 w-3.5 text-muted-foreground" />}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-7 text-rose-600"
+                    className="h-7 text-rose-600 dark:text-rose-300"
                     onClick={() => deletePlan(plan.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

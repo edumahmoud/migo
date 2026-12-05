@@ -97,9 +97,9 @@ export default function BannedUserOverlay({ children }: BannedUserOverlayProps) 
             <div className="p-6 space-y-4">
               {/* Ban reason */}
               {banInfo.reason && (
-                <div className="rounded-lg bg-rose-50 border border-rose-200 p-4">
-                  <p className="text-sm font-medium text-rose-700 mb-1">{t('banned.banReason')}</p>
-                  <p className="text-sm text-rose-600">{banInfo.reason}</p>
+                <div className="rounded-lg bg-rose-50 border border-rose-200 p-4 dark:bg-rose-500/15 dark:border-rose-500/30">
+                  <p className="text-sm font-medium text-rose-700 mb-1 dark:text-rose-300">{t('banned.banReason')}</p>
+                  <p className="text-sm text-rose-600 dark:text-rose-300">{banInfo.reason}</p>
                 </div>
               )}
 
@@ -138,7 +138,7 @@ export default function BannedUserOverlay({ children }: BannedUserOverlayProps) 
                     <div>
                       <p className="text-sm font-medium text-foreground">{t('banned.banType')}</p>
                       <p className="text-xs text-muted-foreground">
-                        {t('banned.timeRemaining')}: <span className="font-bold text-amber-600">{timeLeft}</span>
+                        {t('banned.timeRemaining')}: <span className="font-bold text-amber-600 dark:text-amber-300">{timeLeft}</span>
                       </p>
                       {banInfo.banUntil && (
                         <p className="text-xs text-muted-foreground mt-1">
@@ -182,7 +182,7 @@ export default function BannedUserOverlay({ children }: BannedUserOverlayProps) 
               {/* Sign out button */}
               <button
                 onClick={() => signOut()}
-                className="flex items-center justify-center gap-2 w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 hover:bg-rose-100 transition-colors"
+                className="flex items-center justify-center gap-2 w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 hover:bg-rose-100 transition-colors dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/15"
               >
                 <LogOut className="h-4 w-4" />
                 {t('banned.signOut')}

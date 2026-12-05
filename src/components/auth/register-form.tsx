@@ -299,7 +299,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   />
                   <Phone className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-muted-foreground" />
                 </div>
-                <p className="text-[10px] text-gray-400 max-sm:hidden">
+                <p className="text-[10px] text-gray-400 max-sm:hidden dark:text-muted-foreground">
                   {t('auth.phoneAutoConvertHint')}
                 </p>
               </motion.div>
@@ -477,10 +477,10 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center"
+                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center dark:border-sky-500/30 dark:bg-sky-500/15"
               >
                 {resendState === 'confirmed' ? (
-                  <p className="text-sm text-teal-700">
+                  <p className="text-sm text-teal-700 dark:text-teal-300">
                     بريدك الإلكتروني مؤكد بالفعل. يمكنك تسجيل الدخول الآن.
                   </p>
                 ) : (
@@ -500,7 +500,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       size="sm"
                       onClick={handleResendConfirmation}
                       disabled={resendState === 'sending' || resendCountdown > 0}
-                      className="mt-2 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/30"
+                      className="mt-2 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                     >
                       {resendState === 'sending' ? (
                         <>

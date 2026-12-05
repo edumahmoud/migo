@@ -647,7 +647,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteNote(note.id); }}
                     disabled={deletingNoteId === note.id}
-                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                    className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                     title={t('deleteNoteTooltip')}
                   >
                     {deletingNoteId === note.id ? (

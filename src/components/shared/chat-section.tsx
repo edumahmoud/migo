@@ -1674,7 +1674,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openProfile(msg.sender_id); }}
-              className="text-[10px] text-muted-foreground mb-0.5 font-medium px-1 hover:text-sky-700 dark:text-sky-400 transition-colors"
+              className="text-[10px] text-muted-foreground mb-0.5 font-medium px-1 hover:text-sky-700 dark:text-sky-400 transition-colors dark:hover:text-sky-300"
             >
               {senderName}
             </button>
@@ -1762,7 +1762,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                           </button>
                           <button
                             onClick={() => handleDeleteMessage(msg.id)}
-                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end"
+                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-red-300 dark:hover:bg-red-500/15"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             {t('common.delete')}
@@ -1865,7 +1865,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     : t('chat.disconnected')
                 }>
                   {status === 'connected' || status === 'realtime' ? (
-                    <Wifi className="h-3 w-3 text-sky-600" />
+                    <Wifi className="h-3 w-3 text-sky-600 dark:text-sky-300" />
                   ) : status === 'connecting' ? (
                     <RefreshCw className="h-3 w-3 text-amber-500 animate-spin" />
                   ) : (
@@ -1881,7 +1881,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {conversations.length > 0 && (
                   <button
                     onClick={handleDeleteAllConversations}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors dark:hover:bg-red-500/15"
                     title={t('chat.deleteAllConversations')}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1923,7 +1923,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
           <div className="flex-1 min-h-0 overflow-y-auto">
             {convFetchError && !setupInfo ? (
               <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200 mb-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200 mb-3 dark:bg-rose-500/15 dark:border-rose-500/30">
                   <WifiOff className="h-7 w-7 text-rose-400" />
                 </div>
                 <p className="text-sm font-semibold text-foreground mb-1">{t('chat.loadError')}</p>
@@ -1938,7 +1938,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               </div>
             ) : setupInfo ? (
               <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3 dark:bg-amber-500/15 dark:border-amber-500/30">
                   <MessageCircle className="h-7 w-7 text-amber-500" />
                 </div>
                 <p className="text-sm font-semibold text-foreground mb-1">{t('chat.chatTablesNotExist')}</p>
@@ -2120,7 +2120,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                                     </button>
                                     <button
                                       onClick={() => { setConvMenuId(null); handleDeleteConversation(conv.id); }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end"
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-red-300 dark:hover:bg-red-500/15"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       {t('common.delete')}
@@ -2311,7 +2311,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {/* Connection status in header */}
                 <div className="flex items-center gap-1">
                   {status === 'connected' || status === 'realtime' ? (
-                    <Wifi className="h-3.5 w-3.5 text-sky-600" />
+                    <Wifi className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" />
                   ) : status === 'connecting' ? (
                     <RefreshCw className="h-3.5 w-3.5 text-amber-500 animate-spin" />
                   ) : (
@@ -2356,7 +2356,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                         </button>
                         <button
                           onClick={() => { setHeaderMenuOpen(false); handleDeleteConversation(activeConvId!); }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-red-300 dark:hover:bg-red-500/15"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           {t('common.delete')}

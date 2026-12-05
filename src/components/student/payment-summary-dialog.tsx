@@ -578,7 +578,7 @@ export function PaymentSummaryDialog({
       >
         <DialogHeader className="text-end">
           <DialogTitle className="flex items-center gap-2 justify-end text-end">
-            <CreditCard className="h-5 w-5 text-teal-600" />
+            <CreditCard className="h-5 w-5 text-teal-600 dark:text-teal-300" />
             {isMultiMode ? t('student.payment.orderSummary') : t('student.payment.paymentSummary')}
           </DialogTitle>
           <DialogDescription>
@@ -626,7 +626,7 @@ export function PaymentSummaryDialog({
                       onClick={() => orderId && handleRemoveItem(orderId)}
                       disabled={isRemoving}
                       title={t('student.payment.removeItem')}
-                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                       aria-label={t('student.payment.removeItem')}
                     >
                       {isRemoving ? (

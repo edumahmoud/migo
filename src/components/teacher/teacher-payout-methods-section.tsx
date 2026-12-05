@@ -653,7 +653,7 @@ export default function TeacherPayoutMethodsSection() {
                       onClick={() => handleDelete(method.id)}
                       variant="ghost"
                       size="sm"
-                      className="h-8 text-xs text-rose-600 hover:text-rose-700"
+                      className="h-8 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5 me-1" />
                       {t('payoutMethods.actions.delete')}
@@ -663,7 +663,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleDisable(method.id)}
                         variant="ghost"
                         size="sm"
-                        className="h-8 text-xs text-amber-600 hover:text-amber-700"
+                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-300"
                       >
                         <PowerOff className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.disable')}
@@ -713,7 +713,7 @@ export default function TeacherPayoutMethodsSection() {
         <DialogContent showCloseButton={false} className="max-w-md max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-emerald-600" />
+              <Wallet className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
               {editingMethod
                 ? t('payoutMethods.dialog.editTitle')
                 : t('payoutMethods.dialog.createTitle')}

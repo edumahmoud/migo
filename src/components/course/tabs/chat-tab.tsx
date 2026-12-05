@@ -878,7 +878,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openProfile(msg.sender_id); }}
-              className="text-[11px] text-muted-foreground mb-1 me-1 font-medium hover:text-sky-700 transition-colors"
+              className="text-[11px] text-muted-foreground mb-1 me-1 font-medium hover:text-sky-700 transition-colors dark:hover:text-sky-300"
             >
               {senderName}
             </button>
@@ -979,7 +979,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
                       </button>
                       <button
                         onClick={() => handleDeleteMessage(msg.id)}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-end dark:text-red-300 dark:hover:bg-red-500/15"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         {t('common.delete')}
@@ -1019,7 +1019,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         className="flex flex-col items-center justify-center py-20"
       >
         <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-sky-900/15 border border-sky-100 mb-5">
+          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-sky-900/15 border border-sky-100 mb-5 dark:border-sky-500/30">
             <MessageCircle className="h-10 w-10 text-sky-400" />
           </div>
           <h3 className="text-lg font-bold text-foreground mb-2">{t('chat.title')}</h3>
@@ -1051,7 +1051,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               </div>
               <button
                 onClick={() => initConversation()}
-                className="text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 font-medium transition-colors"
+                className="text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 font-medium transition-colors dark:hover:text-sky-300"
               >
                 {t('chat.retrySetup')}
               </button>
@@ -1114,7 +1114,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border bg-card/50 p-4 space-y-3 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-10">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/50 mb-5 shadow-sm">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/50 mb-5 shadow-sm dark:from-sky-500/10 dark:to-sky-500/10">
               <MessageCircle className="h-10 w-10 text-sky-600 dark:text-sky-400" />
             </div>
             <h4 className="text-base font-bold text-foreground mb-1.5">{t('chat.startConversation')}</h4>
@@ -1140,7 +1140,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4, pointerEvents: 'none' as const }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-sky-900/15 border border-sky-100"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-sky-900/15 border border-sky-100 dark:border-sky-500/30"
             >
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce" style={{ animationDelay: '0ms' }} />

@@ -1048,7 +1048,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     </span>
                   )}
                   {subject.is_paused && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-amber-500/30">
                       <Pause className="h-3 w-3" />
                       {t('course.paused')}
                     </span>
@@ -1073,10 +1073,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                 onClick={() => setCourseTab(tab.id)}
                 title={t(tab.labelKey)}
                 className={`
-                  relative flex items-center justify-center gap-1.5
-                  rounded-full py-2
-                  text-sm font-medium whitespace-nowrap transition-all duration-200
-                  active:scale-95
+                  relative flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-95
                   ${isActive ? 'px-3' : 'px-2.5 lg:px-3'}
                   ${
                     isActive
@@ -1436,7 +1433,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                       {editThumb && (
                         <button
                           onClick={() => { setEditThumb(null); if (editThumbRef.current) editThumbRef.current.value = ''; }}
-                          className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                          className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
                           disabled={savingSubject}
                         >
                           <X className="h-4 w-4" />

@@ -153,7 +153,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
                       {c.refunds.length > 0 && (
                         <ul className="mt-2 space-y-1 text-xs">
                           {c.refunds.map((f, i) => (
-                            <li key={i} className="flex justify-between rounded bg-rose-50 px-2 py-1 text-rose-700">
+                            <li key={i} className="flex justify-between rounded bg-rose-50 px-2 py-1 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
                               <span>{tr('استرداد', 'Refund')} {f.mode === 'gateway' ? tr('عبر البوابة', 'via gateway') : tr('يدوي', 'manual')} ({f.status === 'completed' ? tr('مكتمل', 'done') : f.status === 'pending' ? tr('قيد المعالجة', 'processing') : tr('فشل', 'failed')}) · {when(f.created_at)}</span>
                               <span className="font-medium">{money(f.amount, c.currency)}</span>
                             </li>
@@ -177,9 +177,9 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
               <div className="space-y-2 rounded-lg border border-rose-200 p-3">
                 <p className="font-medium">{tr('استرداد مقررات', 'Refund courses')}</p>
                 <p className="text-xs text-muted-foreground">{tr('اختر المقرر أو المقررات. يُسترد سعر المقرر كاملًا ولا يمكن استرداد جزء منه.', 'Pick the courses. A course is refunded in full, never in part.')}</p>
-                {overCap && <p className="text-xs text-rose-600">{tr('الإجمالي يتجاوز المتبقي من المدفوع لهذه العملية.', 'The total is above what is left of this purchase.')}</p>}
+                {overCap && <p className="text-xs text-rose-600 dark:text-rose-300">{tr('الإجمالي يتجاوز المتبقي من المدفوع لهذه العملية.', 'The total is above what is left of this purchase.')}</p>}
                 {needManual && (
-                  <p className="rounded bg-amber-50 p-2 text-xs text-amber-800">
+                  <p className="rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                     {tr('لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). سيُسجَّل الاسترداد في النظام فقط، وعليك إعادة المبلغ للطالب بنفسك.', 'No electronic transaction (cash or manual activation). The refund is only recorded; return the money to the student yourself.')}
                   </p>
                 )}

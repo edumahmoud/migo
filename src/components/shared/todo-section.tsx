@@ -1177,7 +1177,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             aria-label={todo.completed ? t('todos.completed') : t('todos.active')}
           >
             {isToggling ? (
-              <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
+              <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-sky-300" />
             ) : todo.completed ? (
               <CheckCircle2 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
             ) : (

@@ -158,10 +158,10 @@ function getFileIcon(fileType: string) {
     lower.includes('svg') ||
     lower.includes('webp')
   ) {
-    return <ImageIcon className="h-5 w-5 text-sky-600" />;
+    return <ImageIcon className="h-5 w-5 text-sky-600 dark:text-sky-300" />;
   }
   if (lower.includes('video') || lower.includes('mp4') || lower.includes('avi') || lower.includes('mov')) {
-    return <FileVideo className="h-5 w-5 text-sky-600" />;
+    return <FileVideo className="h-5 w-5 text-sky-600 dark:text-sky-300" />;
   }
   if (lower.includes('audio') || lower.includes('mp3') || lower.includes('wav') || lower.includes('ogg')) {
     return <FileAudio className="h-5 w-5 text-amber-500" />;
@@ -615,11 +615,11 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
           {/* Quick info cards */}
           <div className="flex items-center gap-3 text-sm text-muted-foreground shrink-0">
             <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <CalendarDays className="h-4 w-4 text-sky-600" />
+              <CalendarDays className="h-4 w-4 text-sky-600 dark:text-sky-300" />
               <span className="text-xs">{formatDate(profile.created_at)}</span>
             </div>
             <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <FolderOpen className="h-4 w-4 text-sky-600" />
+              <FolderOpen className="h-4 w-4 text-sky-600 dark:text-sky-300" />
               <span className="text-xs">{t("fileCount", { count: publicFiles.length })}</span>
             </div>
           </div>
@@ -675,7 +675,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
                       <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
-                        <Inbox className="h-8 w-8 text-sky-600" />
+                        <Inbox className="h-8 w-8 text-sky-600 dark:text-sky-300" />
                       </div>
                       <div className="text-center">
                         <p className="text-muted-foreground text-sm font-medium">{tc('noPublicFiles')}</p>
@@ -932,7 +932,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <Card className="border-dashed border-2 bg-muted/20">
                   <CardContent className="py-12 flex flex-col items-center gap-3">
                     <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
-                      <BookOpen className="h-7 w-7 text-sky-600" />
+                      <BookOpen className="h-7 w-7 text-sky-600 dark:text-sky-300" />
                     </div>
                     <p className="text-muted-foreground text-sm">{t('noCoursesYet')}</p>
                   </CardContent>
@@ -957,13 +957,13 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <p className="text-sm font-semibold text-foreground truncate">{subject.name}</p>
                                   <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                     {subject.level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300">
                                         <GraduationCap className="h-2.5 w-2.5" />
                                         {subject.level}
                                       </span>
                                     )}
                                     {subject.sub_level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-300">
                                         {subject.sub_level}
                                       </span>
                                     )}

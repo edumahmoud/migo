@@ -927,7 +927,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             {!showClearConfirm ? (
               <button
                 onClick={() => setShowClearConfirm(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {t('reports.clearCompleted')}
@@ -1835,7 +1835,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <button
               onClick={() => setConfirmDeleteId(selectedReport.id)}
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-rose-600 border border-rose-200 dark:border-rose-900/60 text-sm font-medium hover:bg-rose-50 dark:hover:bg-rose-900/20 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-rose-600 border border-rose-200 dark:border-rose-900/60 text-sm font-medium hover:bg-rose-50 dark:hover:bg-rose-900/20 disabled:opacity-50 transition-colors dark:text-rose-300"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t('reports.deleteReport')}
@@ -2282,7 +2282,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setBanModalOpen(false)}>
         <div className="bg-card rounded-2xl border border-border p-6 w-full max-w-md mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-3 mb-4">
-            <Ban className="h-6 w-6 text-red-600" />
+            <Ban className="h-6 w-6 text-red-600 dark:text-red-300" />
             <h3 className="text-lg font-bold text-foreground">{t("reports.banModal.title")}</h3>
           </div>
 
@@ -2385,7 +2385,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               <div className="text-center space-y-4">
                 <div className="flex justify-center">
                   <div className="h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                    <AlertTriangle className="h-6 w-6 text-amber-600" />
+                    <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-300" />
                   </div>
                 </div>
                 <h3 className="text-lg font-bold text-foreground">{t("reports.confirmActionTitle")}</h3>

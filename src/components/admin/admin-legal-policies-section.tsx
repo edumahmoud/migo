@@ -136,7 +136,7 @@ export default function AdminLegalPoliciesSection() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-sky-600 dark:text-sky-300" /></div>;
   }
 
   return (
@@ -144,13 +144,13 @@ export default function AdminLegalPoliciesSection() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">الصفحات القانونية</CardTitle>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-muted-foreground">
             عدّل النص (البريد الإلكتروني، أي بند، إضافة بنود) واضغط حفظ. يظهر التعديل فورًا للمستخدمين.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           {!tableReady && (
-            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30">
               الحفظ غير متاح بعد: جدول legal_documents غير موجود (migration v140).
             </p>
           )}
@@ -164,7 +164,7 @@ export default function AdminLegalPoliciesSection() {
                 <span>حفظ البريد</span>
               </Button>
             </div>
-            <p className="text-xs text-gray-400 leading-6">
+            <p className="text-xs text-gray-400 leading-6 dark:text-muted-foreground">
               في النص اكتب <code dir="ltr">{'{{contact_email}}'}</code> وسيُستبدل تلقائيًا بهذا البريد في الشروط والاسترجاع والخصوصية والـ PDF.
             </p>
           </div>
@@ -189,7 +189,7 @@ export default function AdminLegalPoliciesSection() {
             className="min-h-[460px] font-mono text-sm leading-7"
           />
 
-          <p className="text-xs text-gray-400 leading-6">
+          <p className="text-xs text-gray-400 leading-6 dark:text-muted-foreground">
             التنسيق: سطر يبدأ بـ # هو العنوان، وسطر يبدأ بـ ## هو عنوان بند، وسطر يبدأ بـ - هو نقطة في قائمة،
             و**كلمة** بين نجمتين تطلع بخط عريض. أي سطر عادي هو فقرة. سطر «آخر تحديث» بيتحدث تلقائياً عند الحفظ.
           </p>
@@ -225,7 +225,7 @@ export default function AdminLegalPoliciesSection() {
               <p className="text-sm text-amber-700 dark:text-amber-300">سجل النسخ غير متاح بعد (migration v141).</p>
             )}
             {versions && versionsReady && versions.length === 0 && (
-              <p className="text-sm text-gray-500">لا توجد نسخ محفوظة بعد. يُسجَّل كل حفظ جديد تلقائيًا.</p>
+              <p className="text-sm text-gray-500 dark:text-muted-foreground">لا توجد نسخ محفوظة بعد. يُسجَّل كل حفظ جديد تلقائيًا.</p>
             )}
             {versions && versions.length > 0 && (
               <ul className="divide-y rounded-lg border text-sm">
@@ -241,7 +241,7 @@ export default function AdminLegalPoliciesSection() {
               </ul>
             )}
           </div>
-          {dirty && <p className="text-xs text-amber-600">توجد تعديلات لم تُحفظ بعد. يُصدَّر آخر إصدار محفوظ.</p>}
+          {dirty && <p className="text-xs text-amber-600 dark:text-amber-300">توجد تعديلات لم تُحفظ بعد. يُصدَّر آخر إصدار محفوظ.</p>}
         </CardContent>
       </Card>
       {confirmDialog}

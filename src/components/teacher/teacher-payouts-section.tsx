@@ -167,7 +167,7 @@ export default function TeacherPayoutsSection() {
   if (error && payouts.length === 0) {
     return (
       <div className="flex flex-col items-center py-20 gap-4" dir={direction}>
-        <AlertCircle className="h-6 w-6 text-red-600" />
+        <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-300" />
         <Button onClick={fetchPayouts} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
           {t('common.retry') || 'إعادة'}
@@ -378,7 +378,7 @@ export default function TeacherPayoutsSection() {
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'المرجع الداخلي' : 'Internal reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
                 {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
-                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600">{selected.failure_reason}</p></div>}
+                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-red-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (
                 <Button

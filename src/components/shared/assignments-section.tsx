@@ -903,7 +903,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
     switch (status) {
       case 'submitted':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 font-medium dark:bg-amber-500/15 dark:text-amber-300 ${sizeClasses}`}>
             <Clock className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             {t('submittedStatus')}
           </span>
@@ -917,7 +917,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
         );
       case 'returned':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 font-medium dark:bg-blue-500/15 dark:text-blue-300 ${sizeClasses}`}>
             <MessageSquare className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             {t('returnedStatus')}
           </span>
@@ -935,14 +935,14 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
     if (!sub) {
       if (pastDue) {
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-700 font-medium text-[10px] px-1.5 py-0.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-700 font-medium text-[10px] px-1.5 py-0.5 dark:bg-rose-500/15 dark:text-rose-300">
             <AlertCircle className="h-2.5 w-2.5" />
             {t('expiredStatus')}
           </span>
         );
       }
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-700 font-medium text-[10px] px-1.5 py-0.5">
+        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-700 font-medium text-[10px] px-1.5 py-0.5 dark:bg-rose-500/15 dark:text-rose-300">
           <AlertCircle className="h-2.5 w-2.5" />
           {t('notSubmittedStatus')}
         </span>
@@ -1113,7 +1113,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                       <button
                         onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(assignment.id); }}
                         disabled={deletingId === assignment.id}
-                        className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600"
+                        className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600 dark:hover:text-rose-300"
                         title={tc('delete')}
                       >
                         {deletingId === assignment.id ? (
@@ -1161,7 +1161,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                             ({formatCountdown(countdown)})
                           </span>
                         )}
-                        {pastDue && <span className="font-medium text-rose-600">({t('expiredParens')})</span>}
+                        {pastDue && <span className="font-medium text-rose-600 dark:text-rose-300">({t('expiredParens')})</span>}
                       </div>
                     )}
                     {role === 'teacher' ? (
@@ -1198,8 +1198,8 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
               className="w-full max-w-sm rounded-2xl border bg-background shadow-xl p-6 text-center"
               dir={direction}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 mx-auto mb-4">
-                <Trash2 className="h-6 w-6 text-rose-600" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 mx-auto mb-4 dark:bg-rose-500/15">
+                <Trash2 className="h-6 w-6 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t('deleteAssignmentTitle')}</h3>
               <p className="text-sm text-muted-foreground mb-6">{t('deleteAssignmentConfirm')}</p>
@@ -1553,9 +1553,9 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
 
         {/* Deadline warning */}
         {pastDue && !mySub && (
-          <motion.div variants={itemVariants} className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
-            <p className="text-sm text-rose-700 font-medium">{t('deadlineExpiredCannotSubmit')}</p>
+          <motion.div variants={itemVariants} className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-center gap-3 dark:border-rose-500/30 dark:bg-rose-500/15">
+            <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 dark:text-rose-300" />
+            <p className="text-sm text-rose-700 font-medium dark:text-rose-300">{t('deadlineExpiredCannotSubmit')}</p>
           </motion.div>
         )}
 
@@ -1677,7 +1677,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     </div>
                     <button
                       onClick={() => { setSubmitFile(null); setSubmitFileBuffer(null); }}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600 dark:hover:text-rose-300"
                     >
                       <X className="h-3 w-3" />
                     </button>

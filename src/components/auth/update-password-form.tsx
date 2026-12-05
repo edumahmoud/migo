@@ -215,8 +215,8 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
         >
           <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
             <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100">
-                <ShieldCheck className="h-7 w-7 text-rose-600" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+                <ShieldCheck className="h-7 w-7 text-rose-600 dark:text-rose-300" />
               </div>
               <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
                 {t('auth.invalidOrExpiredLink')}
@@ -251,8 +251,8 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
         >
           <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
             <CardContent className="flex flex-col items-center justify-center py-12 gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                <CheckCircle2 className="h-9 w-9 text-emerald-600" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15">
+                <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-emerald-300" />
               </div>
               <h3 className="text-lg font-bold text-gray-900 dark:text-foreground">{t('auth.passwordUpdated')}</h3>
               <p className="text-sm text-gray-500 dark:text-muted-foreground">{t('auth.passwordUpdatedDesc')}</p>
@@ -273,8 +273,8 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
       >
         <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block">
           <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100">
-              <Lock className="h-6 w-6 text-sky-600" />
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-500/15">
+              <Lock className="h-6 w-6 text-sky-600 dark:text-sky-300" />
             </div>
             <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
               {t('auth.setNewPassword')}

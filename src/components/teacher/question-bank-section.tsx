@@ -1249,13 +1249,13 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                 dir={direction}
               />
               {matchingPairs.length > 1 && (
-                <button onClick={() => setMatchingPairs(matchingPairs.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors">
+                <button onClick={() => setMatchingPairs(matchingPairs.filter((_, i) => i !== idx))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-500/15">
                   <Minus className="h-4 w-4" />
                 </button>
               )}
             </div>
           ))}
-          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors">
+          <button onClick={() => setMatchingPairs([...matchingPairs, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 transition-colors dark:hover:text-sky-300">
             <Plus className="h-3.5 w-3.5" />
             {t('questionBank.addPair')}
           </button>

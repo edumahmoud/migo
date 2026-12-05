@@ -389,7 +389,7 @@ export default function AdminPaidServicesSection() {
                             onClick={() => handleApprove(r)}>
                             <Check className="h-3 w-3 me-1" /> {t('paidServices.approve')}
                           </Button>
-                          <Button size="sm" variant="outline" className="h-7 text-[10px] text-rose-600"
+                          <Button size="sm" variant="outline" className="h-7 text-[10px] text-rose-600 dark:text-rose-300"
                             onClick={() => handleReject(r)}>
                             <X className="h-3 w-3 me-1" /> {t('paidServices.reject')}
                           </Button>
@@ -444,7 +444,7 @@ export default function AdminPaidServicesSection() {
                           {new Date(u.expires_at).getTime() < Date.now() && <Badge variant="secondary" className="text-[9px] ms-1">{t('paidServices.expired')}</Badge>}
                         </div>
                       </div>
-                      <Button size="sm" variant="ghost" className="h-7 text-[10px] text-rose-600"
+                      <Button size="sm" variant="ghost" className="h-7 text-[10px] text-rose-600 dark:text-rose-300"
                         onClick={() => handleRevokeUnlock(u.id)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
@@ -524,7 +524,7 @@ export default function AdminPaidServicesSection() {
               <p className="text-xs font-semibold">{t('paidServices.grantStep1')}</p>
               <Input value={grantSearch} onChange={(e) => { setGrantSearch(e.target.value); setGrantUser(''); }} placeholder={t('paidServices.grantSearch')} className="h-9 text-sm" />
               {grantUser ? (
-                <div className="rounded-md border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 text-xs">
+                <div className="rounded-md border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 text-xs dark:border-emerald-500/30">
                   <span className="text-muted-foreground">{t('paidServices.grantSelectedUser')}: </span>
                   <span className="font-medium">{allUsers.find(u => u.id === grantUser)?.name || '—'}</span>{' '}
                   <span className="text-muted-foreground" dir="ltr">{allUsers.find(u => u.id === grantUser)?.email}</span>
@@ -656,7 +656,7 @@ function TrialManager({
                     </div>
                   </div>
                   {tr.is_active && new Date(tr.expires_at).getTime() > Date.now() && (
-                    <Button size="sm" variant="ghost" className="h-7 text-[10px] text-rose-600"
+                    <Button size="sm" variant="ghost" className="h-7 text-[10px] text-rose-600 dark:text-rose-300"
                       onClick={() => onRevoke(tr.id)}>
                       <X className="h-3 w-3" />
                     </Button>
@@ -860,7 +860,7 @@ function StorageManager({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <HardDrive className="h-4 w-4 text-emerald-600" />
+            <HardDrive className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
             {t('paidServices.freeStorageTitle')}
           </CardTitle>
         </CardHeader>
@@ -904,7 +904,7 @@ function StorageManager({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm flex items-center gap-2">
-              <HardDrive className="h-4 w-4 text-sky-600" />
+              <HardDrive className="h-4 w-4 text-sky-600 dark:text-sky-300" />
               {t('paidServices.plansTitle', { count: plans.length })}
             </CardTitle>
             <Button size="sm" variant="outline" className="h-7 text-xs"
@@ -926,7 +926,7 @@ function StorageManager({
               {plans.map(p => (
                 <div key={p.id} className="flex items-center justify-between gap-2 rounded-lg border p-2.5">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <HardDrive className="h-4 w-4 text-sky-600 shrink-0" />
+                    <HardDrive className="h-4 w-4 text-sky-600 shrink-0 dark:text-sky-300" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-medium truncate">{p.name}</span>
@@ -948,7 +948,7 @@ function StorageManager({
                       onClick={() => openEditDialog(p)}>
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 text-[10px] text-rose-600 px-1.5"
+                    <Button size="sm" variant="ghost" className="h-6 text-[10px] text-rose-600 px-1.5 dark:text-rose-300"
                       onClick={() => handleDeletePlan(p.id)}>
                       <Trash2 className="h-3 w-3" />
                     </Button>
@@ -1105,10 +1105,10 @@ function SectionConfigCard({
     <div className="space-y-3">
       {/* Status badges */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        {c.student_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200">{t('paidServices.lockedStudents')}</Badge>}
-        {c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200">{t('paidServices.lockedTeachers')}</Badge>}
-        {!c.student_locked && !c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200">{t('paidServices.openBadge')}</Badge>}
-        {teacherOnly && <Badge variant="outline" className="text-[9px] bg-teal-50 text-teal-700 border-teal-200">{t('paidServices.teachersOnly')}</Badge>}
+        {c.student_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">{t('paidServices.lockedStudents')}</Badge>}
+        {c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">{t('paidServices.lockedTeachers')}</Badge>}
+        {!c.student_locked && !c.teacher_locked && <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">{t('paidServices.openBadge')}</Badge>}
+        {teacherOnly && <Badge variant="outline" className="text-[9px] bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30">{t('paidServices.teachersOnly')}</Badge>}
       </div>
 
       {/* Lock toggles */}

@@ -332,7 +332,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('completionRate')}</div>
-                    <div className="text-2xl font-bold text-emerald-600">{kpiStats.completionRate}%</div>
+                    <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-300">{kpiStats.completionRate}%</div>
                   </div>
                   <CheckCircle2 className="h-8 w-8 text-emerald-500/30" />
                 </div>
@@ -346,7 +346,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('failureRate')}</div>
-                    <div className="text-2xl font-bold text-rose-600">{kpiStats.failureRate}%</div>
+                    <div className="text-2xl font-bold text-rose-600 dark:text-rose-300">{kpiStats.failureRate}%</div>
                   </div>
                   <XCircle className="h-8 w-8 text-rose-500/30" />
                 </div>
@@ -360,7 +360,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('failedAttempts')}</div>
-                    <div className="text-2xl font-bold text-amber-600">{kpiStats.totalFailedAttempts}</div>
+                    <div className="text-2xl font-bold text-amber-600 dark:text-amber-300">{kpiStats.totalFailedAttempts}</div>
                   </div>
                   <AlertCircle className="h-8 w-8 text-amber-500/30" />
                 </div>
@@ -374,7 +374,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-muted-foreground">{t('inProgress')}</div>
-                    <div className="text-2xl font-bold text-blue-600">{kpiStats.inProgress}</div>
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-300">{kpiStats.inProgress}</div>
                   </div>
                   <Clock className="h-8 w-8 text-blue-500/30" />
                 </div>
@@ -485,13 +485,13 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                           <tr key={u.unit_id} className="border-b hover:bg-muted/30">
                             <td className="py-2.5 px-2 font-medium">{u.unit_title}</td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50">{u.completed}</Badge>
+                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/15">{u.completed}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-blue-700 bg-blue-50">{u.in_progress}</Badge>
+                              <Badge variant="outline" className="text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-500/15">{u.in_progress}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-rose-700 bg-rose-50">{u.failed}</Badge>
+                              <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{u.failed}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">{u.failed_attempts}</td>
                             <td className="py-2.5 px-2 text-center">{u.avg_score}%</td>
@@ -556,10 +556,10 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                             )}
                           </td>
                           <td className="py-2 px-2 text-center">
-                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50">{l.completed}</Badge>
+                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/15">{l.completed}</Badge>
                           </td>
                           <td className="py-2 px-2 text-center">
-                            <Badge variant="outline" className="text-rose-700 bg-rose-50">{l.failed}</Badge>
+                            <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{l.failed}</Badge>
                           </td>
                           <td className="py-2 px-2 text-center">{l.failed_attempts}</td>
                           <td className="py-2 px-2 text-center">{l.avg_score}%</td>

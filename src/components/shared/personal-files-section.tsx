@@ -2901,7 +2901,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={e => { e.stopPropagation(); setConfirmDeleteFolderId(folder.id); }}
-                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer"
+                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {t('files.deleteFolder')}

@@ -114,7 +114,7 @@ function DashboardErrorUI({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50"
+            className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15"
           >
             <AlertTriangle className="h-10 w-10 text-amber-500" />
           </motion.div>
@@ -147,7 +147,7 @@ function DashboardErrorUI({
               <summary className="text-xs text-gray-400 dark:text-muted-foreground cursor-pointer hover:text-gray-600 dark:hover:text-foreground">
                 {t('common.errorDetailsDev')}
               </summary>
-              <pre className="mt-2 text-xs text-red-500 bg-red-50 p-3 rounded-lg overflow-auto max-h-32">
+              <pre className="mt-2 text-xs text-red-500 bg-red-50 p-3 rounded-lg overflow-auto max-h-32 dark:bg-red-500/15">
                 {error.message}
                 {errorInfo?.componentStack}
               </pre>
@@ -156,7 +156,7 @@ function DashboardErrorUI({
 
           {/* Retry count indicator */}
           {retryCount > 1 && (
-            <p className="text-xs text-amber-600 mb-4">
+            <p className="text-xs text-amber-600 mb-4 dark:text-amber-300">
               {t('dashboard.attempt')} {retryCount} {t('dashboard.of')} {MAX_RETRIES}
             </p>
           )}

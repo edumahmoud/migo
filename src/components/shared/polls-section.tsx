@@ -1090,7 +1090,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
               checked={selectedOptionId === option.id}
               onChange={() => setSelectedOptionId(option.id)}
               disabled={submitting}
-              className="h-4 w-4 text-sky-600 focus:ring-sky-600/30 border-muted"
+              className="h-4 w-4 text-sky-600 focus:ring-sky-600/30 border-muted dark:text-sky-300"
             />
             <span className="text-sm text-foreground">{option.option_text}</span>
           </label>

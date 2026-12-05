@@ -65,7 +65,7 @@ export default function WebPushPrompt() {
   return (
     <div className="fixed bottom-4 start-4 z-[60] max-w-sm rounded-lg border bg-background p-4 shadow-lg" dir={ar ? 'rtl' : 'ltr'}>
       <div className="flex items-start gap-3">
-        <Bell className="h-5 w-5 mt-0.5 text-sky-600" />
+        <Bell className="h-5 w-5 mt-0.5 text-sky-600 dark:text-sky-300" />
         <div className="space-y-2">
           <p className="text-sm font-medium">{ar ? 'فعّل إشعارات المتصفح' : 'Turn on browser notifications'}</p>
           <p className="text-xs text-muted-foreground">

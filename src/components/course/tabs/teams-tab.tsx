@@ -768,7 +768,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                   <MessageSquare className="h-4 w-4 me-2" />
                   {t('sendGroupNote')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleDeleteTeam(team.id)} className="text-red-600">
+                <DropdownMenuItem onClick={() => handleDeleteTeam(team.id)} className="text-red-600 dark:text-red-300">
                   <Trash2 className="h-4 w-4 me-2" />
                   {t('deleteMenu')}
                 </DropdownMenuItem>
@@ -802,7 +802,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                         size="sm"
                         variant="ghost"
                         onClick={() => handleRemoveMember(team.id, member.student_id)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0 dark:hover:text-red-300 dark:hover:bg-red-500/15"
                       >
                         <UserMinus className="h-4 w-4" />
                       </Button>
@@ -1069,7 +1069,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         <DialogContent className="sm:max-w-md" dir={direction}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-teal-600" />
+              <MessageSquare className="h-5 w-5 text-teal-600 dark:text-teal-300" />
               {t('sendGroupNoteTitle')}
             </DialogTitle>
           </DialogHeader>

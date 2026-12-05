@@ -258,20 +258,20 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center space-y-3 sm:space-y-4"
               >
-                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto">
-                  <CheckCircle2 className="h-8 w-8 text-sky-600" />
+                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-sky-100 mx-auto dark:bg-sky-500/15">
+                  <CheckCircle2 className="h-8 w-8 text-sky-600 dark:text-sky-300" />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-muted-foreground">
                   {t('auth.resetLinkSentToEmail')} <span className="font-semibold">{email}</span>
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-400 dark:text-muted-foreground">
                   {t('auth.checkInboxSpam')}
                 </p>
 
                 {/* Resend button with cooldown */}
                 {cooldownRemaining > 0 ? (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3">
+                    <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-amber-300 dark:bg-amber-500/15">
                       <Clock className="h-3.5 w-3.5" />
                       <span>{t('auth.canResendAfter', { time: formatCooldown(cooldownRemaining) })}</span>
                     </div>
@@ -339,7 +339,7 @@ export default function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordForm
 
                 {/* Cooldown notice on the form */}
                 {cooldownRemaining > 0 && (
-                  <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3">
+                  <div className="flex items-center justify-center gap-2 text-xs text-amber-600 bg-amber-50 rounded-lg py-2 px-3 dark:text-amber-300 dark:bg-amber-500/15">
                     <Clock className="h-3.5 w-3.5" />
                     <span>{t('auth.pleaseWaitNewLink', { time: formatCooldown(cooldownRemaining) })}</span>
                   </div>

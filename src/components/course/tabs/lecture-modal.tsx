@@ -1048,7 +1048,7 @@ export default function LectureModal({
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploadingFiles}
-                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 hover:bg-sky-100 disabled:opacity-60 transition-colors"
+                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         {t('lecture.addFiles')}
@@ -1089,7 +1089,7 @@ export default function LectureModal({
                                   <button
                                     onClick={() => removePendingFile(idx)}
                                     disabled={uploadingFiles}
-                                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors dark:hover:text-rose-300 dark:hover:bg-rose-500/15"
                                   >
                                     <X className="h-3 w-3" />
                                   </button>
@@ -1326,14 +1326,14 @@ export default function LectureModal({
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-sky-900/60 px-3 py-2 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors flex-1 text-end"
+                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-sky-900/60 px-3 py-2 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors flex-1 text-end dark:hover:bg-sky-500/15"
                                   >
                                     <Eye className="h-4 w-4 shrink-0" />
                                     <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                                   </button>
                                   <button
                                     onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
                                     title={t('lecture.download')}
                                   >
                                     <Download className="h-4 w-4" />
@@ -1375,14 +1375,14 @@ export default function LectureModal({
                               <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
                               <button
                                 onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-sky-400 hover:text-sky-900 transition-colors min-w-0"
+                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-sky-400 hover:text-sky-900 transition-colors min-w-0 dark:hover:text-sky-300"
                               >
                                 <Eye className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                               </button>
                               <button
                                 onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
                                 title={t('lecture.download')}
                               >
                                 <Download className="h-3.5 w-3.5" />
@@ -1501,7 +1501,7 @@ export default function LectureModal({
                               setManualDialogOpen(true);
                               fetchAbsentStudents();
                             }}
-                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-500 hover:bg-amber-100 transition-colors"
+                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-500 hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             {t('lecture.manualRegister')}

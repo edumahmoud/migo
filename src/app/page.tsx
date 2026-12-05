@@ -44,7 +44,7 @@ import dynamic from 'next/dynamic';
 function RouteLoading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+      <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-300" />
     </div>
   );
 }
@@ -173,11 +173,11 @@ class AppErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4" dir={document.documentElement.dir as 'rtl' | 'ltr'}>
           <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 p-8 text-center max-w-md mx-auto">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15">
               <AlertTriangle className="h-8 w-8 text-amber-500" />
             </div>
-            <h1 className="text-lg font-bold text-gray-900 mb-2">{labels.appError}</h1>
-            <p className="text-sm text-gray-500 mb-4">{labels.unexpectedErrorDesc}</p>
+            <h1 className="text-lg font-bold text-gray-900 mb-2 dark:text-foreground">{labels.appError}</h1>
+            <p className="text-sm text-gray-500 mb-4 dark:text-muted-foreground">{labels.unexpectedErrorDesc}</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button onClick={this.handleRetry} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-700 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-600/25 hover:from-sky-800 hover:to-teal-700 w-full sm:w-auto">
                 <RefreshCw className="h-4 w-4" />
@@ -1015,25 +1015,7 @@ function HomeContent() {
   //    the login page even when no users exist (fresh install after logout).
   const showFullLoading = (loading || !initialized) && !hasPersistedSession;
   if (showFullLoading || !setupCheckDone) {
-    return (
-      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-        {/* Clouds drift behind the book: decorative, CSS only, never blocks the load. */}
-        <CloudBackdrop />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="relative flex flex-col items-center gap-4"
-        >
-          <div className="relative">
-            <LearningLoader />
-          </div>
-          <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
-          </div>
-        </motion.div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   // Setup Wizard — shown when system is not initialized (no users in DB)
@@ -1053,19 +1035,7 @@ function HomeContent() {
   // If we have a persisted session, show a loading spinner instead of the login page
   // to prevent the jarring flash of login → dashboard.
   if ((!user && hasPersistedSession) || (loading && hasPersistedSession && !initialized)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <LearningLoader />
-          </div>
-          <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   if (!user && paymentReturnNoSession) {
@@ -1075,10 +1045,10 @@ function HomeContent() {
       : '#';
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background p-4" dir={direction}>
-        <div className="w-full max-w-sm rounded-2xl border bg-white p-6 text-center shadow-sm space-y-4">
+        <div className="w-full max-w-sm rounded-2xl border bg-white dark:bg-card p-6 text-center shadow-sm space-y-4">
           <BrandLogo />
-          <h1 className="text-lg font-bold text-slate-900">{isRTL ? 'تمت العملية في بوابة الدفع' : 'Payment completed at the gateway'}</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-lg font-bold text-slate-900 dark:text-foreground">{isRTL ? 'تمت العملية في بوابة الدفع' : 'Payment completed at the gateway'}</h1>
+          <p className="text-sm text-slate-600 dark:text-muted-foreground">
             {isRTL
               ? 'تم فتح هذه الصفحة في المتصفح لذلك لا توجد جلسة دخول هنا. افتح تطبيق AttenDo لتتابع حالة اشتراكك.'
               : 'This page opened in the browser, so there is no signed-in session here. Open the AttenDo app to follow your subscription status.'}
@@ -1091,7 +1061,7 @@ function HomeContent() {
           <button
             type="button"
             onClick={() => setPaymentReturnNoSession(false)}
-            className="block w-full rounded-lg border px-4 py-2.5 text-sm font-medium text-slate-700"
+            className="block w-full rounded-lg border px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-foreground"
           >
             {isRTL ? 'تسجيل الدخول هنا' : 'Sign in here'}
           </button>
@@ -1152,35 +1122,11 @@ function HomeContent() {
 
   // ─── Loading spinners for orphaned pages (while useEffect hasn't run yet) ───
   if (currentPage === 'quiz' && !viewingQuizId) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <LearningLoader />
-          </div>
-          <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   if (currentPage === 'summary') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <LearningLoader />
-          </div>
-          <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   // Profile view — includes AppSidebar so the toggle button works
@@ -1280,19 +1226,7 @@ onSignOut={async () => {
   // SAFETY: Ensure user is not null before rendering dashboard content.
   // If user becomes null (e.g., auth timeout with persisted session), redirect to auth.
   if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <LearningLoader />
-          </div>
-          <div className="flex items-center gap-2" role="status" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
-            <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <AppLoader />;
   }
 
   // (handleSignOut moved before early returns — see above)
@@ -1472,7 +1406,7 @@ onSignOut={async () => {
   })();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50/50 to-sky-50/30" dir={direction}>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50/50 to-sky-50/30 dark:from-background dark:via-background dark:to-sky-500/10" dir={direction}>
       <AppErrorBoundary onFallbackToLogin={handleSignOut} labels={{
         retrying: t('common.retrying'),
         appError: t('common.appError'),
@@ -1572,7 +1506,7 @@ function AuthPageContent({
       </div>
 
       {/* ── Auth Form Panel ── */}
-      <div className="auth-form-panel relative flex-1 flex flex-col justify-start pt-0 px-0 pb-0 lg:pt-8 lg:justify-center lg:items-center lg:p-8 bg-gradient-to-b from-slate-50 via-white to-sky-50/30">
+      <div className="auth-form-panel relative flex-1 flex flex-col justify-start pt-0 px-0 pb-0 lg:pt-8 lg:justify-center lg:items-center lg:p-8 bg-gradient-to-b from-slate-50 via-white to-sky-50/30 dark:from-background dark:via-background dark:to-sky-500/10">
         {/* Mobile header band: short brand-coloured band, the form card overlaps it (desktop: transparent wrapper) */}
         <div data-mode={authMode} className="auth-mobile-hero relative flex flex-col max-lg:px-4 max-lg:pt-3 max-lg:pb-14 max-lg:overflow-hidden max-lg:bg-gradient-to-br max-lg:from-teal-600 max-lg:to-sky-700 lg:contents">
           <div aria-hidden className="pointer-events-none absolute -top-8 -start-6 h-28 w-28 rounded-full bg-amber-300/30 lg:hidden" />
@@ -1666,11 +1600,17 @@ function AuthPageContent({
   );
 }
 
-function LoadingFallback() {
-  const { t, direction } = useTranslations();
+function AppLoader() {
+  const { t } = useTranslations();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background" dir={direction}>
-      <div className="flex flex-col items-center gap-4">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background">
+      {/* Clouds drift behind the book: decorative, CSS only, never blocks the load. */}
+      <CloudBackdrop />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="relative flex flex-col items-center gap-4"
+      >
         <div className="relative">
           <LearningLoader />
         </div>
@@ -1678,9 +1618,13 @@ function LoadingFallback() {
           <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
           <span className="text-sm font-medium text-sky-800 dark:text-sky-300">{t('common.loading')}</span>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
+}
+
+function LoadingFallback() {
+  return <AppLoader />;
 }
 
 export default function Home() {

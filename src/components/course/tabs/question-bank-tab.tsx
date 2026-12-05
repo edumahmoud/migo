@@ -795,11 +795,11 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
               <Progress value={practicePercentage} className="h-3" />
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
                   <span className="text-sm font-bold">{t('practiceCorrect')}: {practiceCorrectCount}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <XCircle className="h-5 w-5 text-rose-600" />
+                  <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-300" />
                   <span className="text-sm font-bold">{t('practiceWrong')}: {practiceWrongCount}</span>
                 </div>
               </div>

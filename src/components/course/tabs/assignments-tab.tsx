@@ -961,7 +961,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     <div className="absolute top-3 start-3 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEditModal(assignment); }}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-500/15 dark:hover:text-sky-300"
                         title={tc('edit')}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -969,7 +969,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                       <button
                         onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(assignment.id); }}
                         disabled={deletingId === assignment.id}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                         title={tc('delete')}
                       >
                         {deletingId === assignment.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
@@ -1124,7 +1124,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
         </div>
         <button
           onClick={() => openEditModal(selectedAssignment!)}
-          className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors"
+          className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15"
         >
           <Pencil className="h-3 w-3" />
           {tc('edit')}
@@ -1175,7 +1175,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                       const { data } = await supabase.from('user_files').select('file_url, file_name').eq('id', sub.file_id!).single();
                       if (data) window.open((data as { file_url: string }).file_url, '_blank');
                     }}
-                    className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
                   >
                     <FileText className="h-3 w-3" />
                     {t('filePreview')}
@@ -1312,7 +1312,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                   const { data } = await supabase.from('user_files').select('file_url, file_name').eq('id', mySub.file_id!).single();
                   if (data) window.open((data as { file_url: string }).file_url, '_blank');
                 }}
-                className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
               >
                 <FileText className="h-3 w-3" />
                 {t('filePreview')}
@@ -1414,7 +1414,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     </div>
                     <button
                       onClick={() => { setSubmitFile(null); setSubmitFileBuffer(null); }}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-50 hover:text-rose-600"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -1425,7 +1425,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                     <p className="text-sm text-muted-foreground">{t('dragFileOr')}</p>
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="mt-2 text-sm font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800"
+                      className="mt-2 text-sm font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300"
                     >
                       {t('chooseFile')}
                     </button>

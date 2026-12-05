@@ -434,7 +434,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
               {isOwner && (
                 <button
                   onClick={() => setAddCoTeacherOpen(true)}
-                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   {t('addCoTeacher')}
@@ -452,7 +452,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                   </div>
                   <button
                     onClick={() => setLeaveConfirmOpen(true)}
-                    className="flex items-center gap-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 transition-colors"
+                    className="flex items-center gap-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 transition-colors dark:hover:bg-rose-500/15"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     {t('leaveCourse')}
@@ -495,7 +495,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                           <button
                             type="button"
                             onClick={() => openProfile(ct.teacher_id)}
-                            className="text-sm font-medium text-foreground hover:text-sky-700 transition-colors"
+                            className="text-sm font-medium text-foreground hover:text-sky-700 transition-colors dark:hover:text-sky-300"
                           >
                             {titleLabel && (
                               <span className="text-sky-700 dark:text-sky-400 me-0.5 text-xs font-normal">{titleLabel}</span>
@@ -531,7 +531,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                           <button
                             onClick={() => handleRemoveCoTeacher(ct.teacher_id)}
                             disabled={removingCoTeacherId === ct.teacher_id}
-                            className="shrink-0 flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 transition-colors disabled:opacity-50"
+                            className="shrink-0 flex h-7 w-7 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 transition-colors disabled:opacity-50 dark:hover:bg-rose-500/15"
                             title={t('removeCoTeacherTitle')}
                           >
                             {removingCoTeacherId === ct.teacher_id ? (

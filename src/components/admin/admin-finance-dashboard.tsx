@@ -532,7 +532,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <aside className="order-first xl:order-last xl:sticky xl:top-4 space-y-3 min-w-0">
           <button type="button" onClick={() => setStmtOpen(!stmtOpen)} aria-expanded={stmtOpen}
             className="xl:hidden flex w-full items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 text-start font-semibold shadow-sm">
-            <span className="flex items-center gap-2 min-w-0"><Receipt className="h-4 w-4 shrink-0 text-sky-600" /><span className="break-words">{t('financeDash.secStatement')}</span></span>
+            <span className="flex items-center gap-2 min-w-0"><Receipt className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300" /><span className="break-words">{t('financeDash.secStatement')}</span></span>
             <span className="text-xs text-muted-foreground shrink-0">{stmtOpen ? t('financeDash.hide') : t('financeDash.show')}</span>
           </button>
           <div className={`${stmtOpen ? 'block' : 'hidden'} xl:block space-y-3`}>

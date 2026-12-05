@@ -205,9 +205,9 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
               {t('auth.loginToContinue')}
             </CardDescription>
             {emailConfirmedNotice && (
-              <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600" />
-                <p className="text-sm font-semibold text-teal-800">
+              <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-start dark:border-teal-500/30 dark:bg-teal-500/15">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-300" />
+                <p className="text-sm font-semibold text-teal-800 dark:text-teal-300">
                   {isRTL ? 'تم تأكيد بريدك الإلكتروني بنجاح. سجّل دخولك الآن.' : 'Your email is confirmed. Sign in now.'}
                 </p>
               </div>
@@ -470,16 +470,16 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
               transition={{ delay: 0.9 }}
               className="mt-4 sm:mt-5 text-center"
             >
-              <p className="text-xs text-gray-400">
-                <a href="/terms" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors">
+              <p className="text-xs text-gray-400 dark:text-muted-foreground">
+                <a href="/terms" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
                   {t('legal.terms')}
                 </a>
                 {' · '}
-                <a href="/refund" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors">
+                <a href="/refund" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
                   {t('legal.refund')}
                 </a>
                 {' · '}
-                <a href="/privacy" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors">
+                <a href="/privacy" target="_blank" rel="noreferrer" className="hover:text-sky-600 hover:underline transition-colors dark:hover:text-sky-300">
                   {t('legal.privacy')}
                 </a>
               </p>

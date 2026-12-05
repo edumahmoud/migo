@@ -703,7 +703,7 @@ export default function AdminTeachersSection() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Users className="h-6 w-6 text-sky-600" />
+          <Users className="h-6 w-6 text-sky-600 dark:text-sky-300" />
           {t('admin.teacherAccounts') || 'حسابات المعلمين'}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -726,7 +726,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+          className="h-9 gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
           onClick={handleExportAllTeachers}
           disabled={exportingAll || teachers.length === 0}
           title={t('adminTeachers.exportAllTitle')}
@@ -766,7 +766,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
+          className="h-9 gap-1 border-sky-300 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
           onClick={() => handleBulkToggleAutoPayout(true)}
           disabled={bulkToggling}
           title={t('adminTeachers.enableAllTitle')}
@@ -777,7 +777,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-rose-300 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/30"
+          className="h-9 gap-1 border-rose-300 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/30 dark:border-rose-500/30"
           onClick={() => handleBulkToggleAutoPayout(false)}
           disabled={bulkToggling}
           title={t('adminTeachers.disableAllTitle')}
@@ -803,7 +803,7 @@ export default function AdminTeachersSection() {
             </div>
           ) : error ? (
             <div className="flex flex-col items-center py-20 gap-4">
-              <p className="text-sm text-rose-600">{error}</p>
+              <p className="text-sm text-rose-600 dark:text-rose-300">{error}</p>
               <Button onClick={fetchTeachers} variant="outline" size="sm">{t('adminTeachers.retry')}</Button>
             </div>
           ) : teachers.length === 0 ? (
@@ -836,14 +836,14 @@ export default function AdminTeachersSection() {
                       <th className="p-3 text-start font-medium">{t('common.status')}</th>
                       <th className="p-3 text-center font-medium">{t('subjects.subjects') || 'المقررات'}</th>
                       <th className="p-3 text-center font-medium">{t('admin.students') || 'الطلاب'}</th>
-                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colCommission')}</th>
-                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colFixedFee')}</th>
-                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colGwShare')}</th>
-                      <th className="p-3 text-center font-medium text-violet-600">{t('adminTeachers.colRefundFee')}</th>
-                      <th className="p-3 text-end font-medium text-emerald-600">{t('adminTeachers.colSettled')}</th>
-                      <th className="p-3 text-end font-medium text-amber-600">{t('adminTeachers.colAvailable')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600 dark:text-violet-300">{t('adminTeachers.colCommission')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600 dark:text-violet-300">{t('adminTeachers.colFixedFee')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600 dark:text-violet-300">{t('adminTeachers.colGwShare')}</th>
+                      <th className="p-3 text-center font-medium text-violet-600 dark:text-violet-300">{t('adminTeachers.colRefundFee')}</th>
+                      <th className="p-3 text-end font-medium text-emerald-600 dark:text-emerald-300">{t('adminTeachers.colSettled')}</th>
+                      <th className="p-3 text-end font-medium text-amber-600 dark:text-amber-300">{t('adminTeachers.colAvailable')}</th>
                       <th className="p-3 text-end font-medium">{t('adminTeachers.colTotal')}</th>
-                      <th className="p-3 text-center font-medium text-sky-600">{t('adminTeachers.colAutopay')}</th>
+                      <th className="p-3 text-center font-medium text-sky-600 dark:text-sky-300">{t('adminTeachers.colAutopay')}</th>
                       <th className="p-3 text-center font-medium"></th>
                     </tr>
                   </thead>
@@ -941,7 +941,7 @@ export default function AdminTeachersSection() {
                             <button
                               type="button"
                               onClick={() => startEditCommission(teacher.id, teacher.commission_rate)}
-                              className="inline-flex items-center gap-1 rounded-md border border-transparent hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/10 px-2 py-1 text-xs font-mono font-medium text-violet-700 dark:text-violet-300 transition-colors"
+                              className="inline-flex items-center gap-1 rounded-md border border-transparent hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/10 px-2 py-1 text-xs font-mono font-medium text-violet-700 dark:text-violet-300 transition-colors dark:hover:border-violet-500/30"
                               title={t('adminTeachers.clickToEditCommission')}
                             >
                               {teacher.commission_rate === null || teacher.commission_rate === undefined
@@ -973,10 +973,10 @@ export default function AdminTeachersSection() {
                             onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, bears_refund_gateway_fee: v } : x))}
                           />
                         </td>
-                        <td className="p-3 text-end font-mono text-xs text-emerald-600">
+                        <td className="p-3 text-end font-mono text-xs text-emerald-600 dark:text-emerald-300">
                           {Number(teacher.total_settled ?? 0).toFixed(2)}
                         </td>
-                        <td className="p-3 text-end font-mono text-xs text-amber-600">
+                        <td className="p-3 text-end font-mono text-xs text-amber-600 dark:text-amber-300">
                           {Number(teacher.total_pending ?? teacher.total_revenue).toFixed(2)}
                         </td>
                         <td className="p-3 text-end font-mono text-xs font-bold">
@@ -1013,7 +1013,7 @@ export default function AdminTeachersSection() {
                             )}
                           </button>
                           {autoPayoutWarnings[teacher.id] && (
-                            <div className="text-[10px] text-amber-600 mt-1 max-w-[120px]">
+                            <div className="text-[10px] text-amber-600 mt-1 max-w-[120px] dark:text-amber-300">
                               {t('adminTeachers.needsSetup')}
                             </div>
                           )}
@@ -1033,7 +1033,7 @@ export default function AdminTeachersSection() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                className="h-7 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
                                 disabled={settlingTeacherId === teacher.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1053,7 +1053,7 @@ export default function AdminTeachersSection() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 text-xs gap-1 text-sky-600"
+                              className="h-7 text-xs gap-1 text-sky-600 dark:text-sky-300"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 fetchTransactions(teacher.id, teacher.name);
@@ -1146,7 +1146,7 @@ export default function AdminTeachersSection() {
                   {/* Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700 font-bold">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700 font-bold dark:bg-sky-500/15 dark:text-sky-300">
                         {(teacherDetail.teacher?.name ?? '?').charAt(0)}
                       </div>
                       <div>
@@ -1182,7 +1182,7 @@ export default function AdminTeachersSection() {
                   {/* Financial summary */}
                   <div className="rounded-lg border p-4 space-y-3 bg-muted/20">
                     <h3 className="text-sm font-semibold flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-emerald-600" />
+                      <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                       {t('admin.financialSummary') || 'الملخص المالي'}
                     </h3>
                     <div className="grid grid-cols-3 gap-3 text-center">
@@ -1214,7 +1214,7 @@ export default function AdminTeachersSection() {
                   <div className="rounded-lg border p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-semibold flex items-center gap-2">
-                        <Wallet className="h-4 w-4 text-sky-600" />
+                        <Wallet className="h-4 w-4 text-sky-600 dark:text-sky-300" />
                         {t('admin.payoutMethods') || 'طرق الاستلام'}
                       </h3>
                       {(teacherDetail.payout_methods ?? []).length > 0 && (
@@ -1280,7 +1280,7 @@ export default function AdminTeachersSection() {
                                 <div className="text-xs text-muted-foreground font-mono">{pm.details_masked ?? '—'}</div>
                               )}
                               {pm.details_error && (
-                                <div className="text-xs text-rose-600 mt-1">⚠️ {pm.details_error}</div>
+                                <div className="text-xs text-rose-600 mt-1 dark:text-rose-300">⚠️ {pm.details_error}</div>
                               )}
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
@@ -1289,7 +1289,7 @@ export default function AdminTeachersSection() {
                                 {pm.is_active ? (t('common.active') || 'نشط') : (t('common.inactive') || 'غير نشط')}
                               </Badge>
                               {pm.verified_at ? (
-                                <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
+                                <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                                   <CheckCircle2 className="h-3 w-3 me-1" /> {t('admin.verified') || 'مُوثّق'}
                                 </Badge>
                               ) : (
@@ -1307,7 +1307,7 @@ export default function AdminTeachersSection() {
                   {/* Recent transactions */}
                   <div className="rounded-lg border p-4 space-y-2">
                     <h3 className="text-sm font-semibold flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-amber-600" />
+                      <Clock className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                       {t('admin.recentTransactions') || 'آخر المعاملات'}
                     </h3>
                     {(teacherDetail.recent_transactions ?? []).length === 0 ? (
@@ -1361,7 +1361,7 @@ export default function AdminTeachersSection() {
               {/* Header */}
               <div className="flex items-center justify-between border-b p-5">
                 <h3 className="text-lg font-bold flex items-center gap-2">
-                  <History className="h-5 w-5 text-sky-600" />
+                  <History className="h-5 w-5 text-sky-600 dark:text-sky-300" />
                   {t('adminTeachers.txLogTitle')}
                   {transactionsModal.teacherName && (
                     <span className="text-sm text-muted-foreground">— {transactionsModal.teacherName}</span>
@@ -1419,7 +1419,7 @@ export default function AdminTeachersSection() {
                           </span>
                           <span>{t('adminTeachers.createdAt', { date: new Date(tx.created_at).toLocaleString('ar-EG-u-nu-latn') })}</span>
                           {tx.executed_at && (
-                            <span className="text-emerald-600">
+                            <span className="text-emerald-600 dark:text-emerald-300">
                               {t('adminTeachers.executedAt', { date: new Date(tx.executed_at).toLocaleString('ar-EG-u-nu-latn') })}
                             </span>
                           )}
@@ -1440,7 +1440,7 @@ export default function AdminTeachersSection() {
                         )}
                         {/* Failure reason */}
                         {tx.failure_reason && (
-                          <div className="text-xs text-rose-600">{tx.failure_reason}</div>
+                          <div className="text-xs text-rose-600 dark:text-rose-300">{tx.failure_reason}</div>
                         )}
                       </div>
                     ))}

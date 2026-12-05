@@ -72,22 +72,22 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
 function getNotifIcon(type: string, title?: string, t?: (key: string) => string) {
   // Detect link_request notifications by title (works even before DB migration)
   if (type === 'link_request' || (t && (title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))))) {
-    return <UserPlus className="h-4 w-4 text-amber-600" />;
+    return <UserPlus className="h-4 w-4 text-amber-600 dark:text-amber-300" />;
   }
   switch (type) {
-    case 'assignment': return <ClipboardList className="h-4 w-4 text-amber-600" />;
-    case 'grade': return <Award className="h-4 w-4 text-teal-600" />;
-    case 'enrollment': return <BookOpen className="h-4 w-4 text-teal-600" />;
-    case 'file_request': return <FileText className="h-4 w-4 text-orange-600" />;
-    case 'file': return <FileText className="h-4 w-4 text-blue-600" />;
-    case 'attendance': return <UserCheck className="h-4 w-4 text-violet-600" />;
-    case 'lecture': return <BookOpen className="h-4 w-4 text-teal-600" />;
-    case 'chat': return <MessageCircle className="h-4 w-4 text-sky-600" />;
-    case 'report': return <ShieldAlert className="h-4 w-4 text-orange-600" />;
-    case 'poll': return <Vote className="h-4 w-4 text-violet-600" />;
-    case 'quiz': return <ClipboardList className="h-4 w-4 text-rose-600" />;
-    case 'payout': return <Wallet className="h-4 w-4 text-emerald-600" />;
-    case 'team_message': return <MessageCircle className="h-4 w-4 text-sky-600" />;
+    case 'assignment': return <ClipboardList className="h-4 w-4 text-amber-600 dark:text-amber-300" />;
+    case 'grade': return <Award className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
+    case 'enrollment': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
+    case 'file_request': return <FileText className="h-4 w-4 text-orange-600 dark:text-orange-300" />;
+    case 'file': return <FileText className="h-4 w-4 text-blue-600 dark:text-blue-300" />;
+    case 'attendance': return <UserCheck className="h-4 w-4 text-violet-600 dark:text-violet-300" />;
+    case 'lecture': return <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-300" />;
+    case 'chat': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-sky-300" />;
+    case 'report': return <ShieldAlert className="h-4 w-4 text-orange-600 dark:text-orange-300" />;
+    case 'poll': return <Vote className="h-4 w-4 text-violet-600 dark:text-violet-300" />;
+    case 'quiz': return <ClipboardList className="h-4 w-4 text-rose-600 dark:text-rose-300" />;
+    case 'payout': return <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />;
+    case 'team_message': return <MessageCircle className="h-4 w-4 text-sky-600 dark:text-sky-300" />;
     default: return <Info className="h-4 w-4 text-sky-700 dark:text-sky-400" />;
   }
 }

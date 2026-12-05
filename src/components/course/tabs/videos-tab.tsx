@@ -1189,7 +1189,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               variant="outline"
               size="sm"
               onClick={() => setConfirmDeleteId(selectedVideo.id)}
-              className="flex items-center gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20 border-rose-200 dark:border-rose-900/60"
+              className="flex items-center gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20 border-rose-200 dark:border-rose-900/60 dark:hover:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t('common.delete')}
@@ -1300,7 +1300,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                                 <button
                                   onClick={handleSaveEditComment}
                                   disabled={savingComment || !editingCommentContent.trim()}
-                                  className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-60 transition-colors"
+                                  className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-60 transition-colors dark:text-emerald-300"
                                   title={t('common.save')}
                                 >
                                   {savingComment ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
@@ -1324,7 +1324,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                               {canEdit && (
                                 <button
                                   onClick={() => handleEditComment(comment)}
-                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors p-1"
+                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors p-1 dark:hover:text-sky-300"
                                   title={t('course.editComment')}
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -1334,7 +1334,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                                 <button
                                   onClick={() => setConfirmDeleteCommentId(comment.id)}
                                   disabled={deletingCommentId === comment.id}
-                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors p-1 disabled:opacity-60"
+                                  className="flex items-center justify-center rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors p-1 disabled:opacity-60 dark:hover:text-rose-300"
                                   title="{t('course.deleteCommentTitle')}"
                                 >
                                   {deletingCommentId === comment.id ? (
@@ -1510,7 +1510,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                           </div>
                           <button
                             onClick={() => setVideoFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                            className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                            className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
                             title={t('common.remove')}
                           >
                             <X className="h-3.5 w-3.5" />
@@ -1550,7 +1550,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                       </div>
                       <button
                         onClick={() => { setThumbnailFile(null); if (thumbInputRef.current) thumbInputRef.current.value = ''; }}
-                        className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                        className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
                         title={t('common.remove')}
                       >
                         <X className="h-3.5 w-3.5" />

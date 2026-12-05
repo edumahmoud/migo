@@ -313,7 +313,7 @@ export default function OtpVerificationPage() {
                 <button
                   type="button"
                   onClick={() => { setEditingPhone(true); setNewPhone(phone || ''); }}
-                  className="text-xs text-sky-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-sky-600 hover:underline inline-flex items-center gap-1 dark:text-sky-300"
                   title={t('otp.editNumber')}
                 >
                   <Pencil className="h-3 w-3" />
@@ -323,7 +323,7 @@ export default function OtpVerificationPage() {
 
             {/* Phone edit form */}
             {editingPhone && (
-              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-sky-900/15 p-3 space-y-2">
+              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-sky-900/15 p-3 space-y-2 dark:border-sky-500/30">
                 <Label htmlFor="new-phone" className="text-xs font-medium">
                   {t('otp.enterCorrectNumber')}
                 </Label>
@@ -460,7 +460,7 @@ export default function OtpVerificationPage() {
               <button
                 onClick={handleResend}
                 disabled={cooldown > 0 || initiating}
-                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1"
+                className="text-xs text-sky-600 hover:text-sky-700 font-medium disabled:opacity-50 flex items-center gap-1 dark:text-sky-300 dark:hover:text-sky-300"
               >
                 {cooldown > 0 ? (
                   <><RefreshCw className="h-3 w-3" />{t('otp.resendCooldown', { seconds: cooldown })}</>

@@ -110,7 +110,7 @@ export default function ErrorPage({
             <BrandLogo size="md" withShadow={true} />
           </div>
 
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 ring-4 ring-amber-100/50 dark:bg-amber-500/15">
             <AlertTriangle className="h-10 w-10 text-amber-500" />
           </div>
 
@@ -148,7 +148,7 @@ export default function ErrorPage({
             {hasActiveSession && (
               <button
                 onClick={reset}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-teal-200 px-6 py-2.5 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50 active:bg-teal-100 transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-teal-200 dark:bg-card px-6 py-2.5 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50 active:bg-teal-100 transition-all duration-200 w-full sm:w-auto dark:border-teal-500/30 dark:text-teal-300 dark:hover:bg-teal-500/15 dark:active:bg-teal-500/15"
               >
                 <GraduationCap className="h-4 w-4" />
                 {t('common.returnToApp')}
@@ -157,7 +157,7 @@ export default function ErrorPage({
 
             <button
               onClick={handleFullReset}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-amber-200 px-6 py-2.5 text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50 active:bg-amber-100 transition-all duration-200 w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-amber-200 dark:bg-card px-6 py-2.5 text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50 active:bg-amber-100 transition-all duration-200 w-full sm:w-auto dark:border-amber-500/30 dark:text-amber-300 dark:hover:bg-amber-500/15 dark:active:bg-amber-500/15"
             >
               <AlertTriangle className="h-4 w-4" />
               {t('common.resetApp')}

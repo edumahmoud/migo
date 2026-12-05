@@ -1057,7 +1057,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             <ul className="space-y-1.5">
               {getObjectives(viewingLesson.objectives).map((text, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-sm text-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5 dark:text-emerald-300" />
                   <span>{text}</span>
                 </li>
               ))}
@@ -2965,7 +2965,7 @@ function LessonSettingsPanel({ lesson, dir, onSaved, labels }: LessonSettingsPan
               {objectives.map((obj, idx) => (
                 <li key={idx} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-background border">
                   <span className="text-sm text-foreground flex items-center gap-2 min-w-0">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-300" />
                     <span className="truncate">{obj}</span>
                   </span>
                   <button

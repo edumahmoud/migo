@@ -935,7 +935,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         {form.bg_color === opt.value && (
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="h-4 w-4 rounded-full bg-white shadow-md flex items-center justify-center">
-                              <span className="text-[8px] text-sky-700 font-bold">✓</span>
+                              <span className="text-[8px] text-sky-700 font-bold dark:text-sky-300">✓</span>
                             </div>
                           </div>
                         )}
@@ -1122,7 +1122,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 text-xs gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20"
+                          className="h-8 text-xs gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20 dark:hover:text-rose-300"
                           onClick={() => setForm((f) => ({ ...f, image_url: '' }))}
                           disabled={uploading}
                         >

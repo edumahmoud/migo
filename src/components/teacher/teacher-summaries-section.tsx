@@ -1217,7 +1217,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
               {ps.status !== 'cancelled' && ps.status !== 'saving' && (
                 <button
                   onClick={() => cancelPendingSummary(ps.id)}
-                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 hover:bg-rose-50 transition-colors"
+                  className="ms-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-rose-600 hover:bg-rose-50 transition-colors dark:text-rose-300 dark:hover:bg-rose-500/15"
                   title={tc('cancel')}
                 >
                   <XCircle className="h-3 w-3" />
@@ -1294,7 +1294,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                           e.stopPropagation();
                           setConfirmDeleteId(summary.id);
                         }}
-                        className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20"
+                        className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-900/20 dark:text-rose-300 dark:focus:text-rose-300"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {tc('delete')}
@@ -1316,7 +1316,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                       )}
                     </span>
                     {summary.source_file_type && (
-                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-muted dark:text-muted-foreground">
                         {summary.source_file_type.toUpperCase()}
                       </span>
                     )}
@@ -1571,7 +1571,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                     <label className="text-sm font-medium text-foreground mb-1.5 block">{t('selectFileFromYourFiles')}</label>
                     {loadingExistingFiles ? (
                       <div className="flex items-center justify-center py-8 gap-2">
-                        <Loader2 className="h-5 w-5 animate-spin text-sky-600" />
+                        <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-sky-300" />
                         <span className="text-sm text-muted-foreground">{t('loadingFiles')}</span>
                       </div>
                     ) : existingFiles.length === 0 ? (
@@ -1598,9 +1598,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                                 isPdf ? 'bg-rose-100 dark:bg-rose-800/40' : 'bg-blue-100 dark:bg-blue-800/40'
                               }`}>
                                 {isPdf ? (
-                                  <FileText className="h-4 w-4 text-rose-600" />
+                                  <FileText className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                                 ) : (
-                                  <File className="h-4 w-4 text-blue-600" />
+                                  <File className="h-4 w-4 text-blue-600 dark:text-blue-300" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
@@ -1612,7 +1612,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                                 </div>
                               </div>
                               {selectedExistingFile?.id === file.id && (
-                                <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 dark:text-sky-300" />
                               )}
                             </button>
                           );

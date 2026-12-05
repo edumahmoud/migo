@@ -217,11 +217,11 @@ export default function TeacherStatementCard({
                   {t('financial.statement.exportMenu.csv')}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('xlsx')}>
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
                   {t('financial.statement.exportMenu.xlsx')}
                 </DropdownMenuItem>
                 <DropdownMenuItem className="gap-2 text-xs" onSelect={() => void exportFile('pdf')}>
-                  <Printer className="h-3.5 w-3.5 text-rose-600" />
+                  <Printer className="h-3.5 w-3.5 text-rose-600 dark:text-rose-300" />
                   {t('financial.statement.exportMenu.pdf')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -387,7 +387,7 @@ export default function TeacherStatementCard({
                   );
                 })}
                 {/* Closing row: the month's net movement and the closing balance. */}
-                <TableRow className="bg-sky-50/70 hover:bg-sky-50/70 dark:bg-sky-900/20">
+                <TableRow className="bg-sky-50/70 hover:bg-sky-50/70 dark:bg-sky-900/20 dark:hover:bg-sky-500/15">
                   <TableCell colSpan={2} className="p-1.5 text-[10px] font-semibold text-sky-800 sm:p-2 sm:text-xs dark:text-sky-300">
                     {isFiltered ? t('financial.statement.filter.closing') : t('financial.statement.netMovement')}
                   </TableCell>

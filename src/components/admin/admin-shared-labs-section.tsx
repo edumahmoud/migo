@@ -86,7 +86,7 @@ export default function AdminSharedLabsSection() {
         <Button size="sm" onClick={() => { setForm(empty); setEditId(null); }}><Plus className="h-4 w-4" /> {T.add}</Button>
       </div>
 
-      {current?.isShared && <div className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-sm text-emerald-800">{T.registered}</div>}
+      {current?.isShared && <div className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">{T.registered}</div>}
 
       {form && (
         <Card><CardContent className="grid gap-3 p-4 md:grid-cols-2">

@@ -173,7 +173,7 @@ function VerifyingOrbit({ code }: { code: string }) {
           return (
             <motion.div
               key={i}
-              className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-500/80 bg-white text-lg font-mono font-semibold text-sky-800 shadow-md"
+              className="absolute flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-500/80 bg-white text-lg font-mono font-semibold text-sky-800 shadow-md dark:text-sky-300"
               style={{ left: `calc(50% + ${Math.cos(a) * 66}px - 20px)`, top: `calc(50% + ${Math.sin(a) * 66}px - 20px)` }}
               animate={{ rotate: -360 }}
               transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
@@ -254,7 +254,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30"
+                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
                   onClick={async () => {
                     const r = await pasteCodeFromClipboard();
                     if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
@@ -409,7 +409,7 @@ export function AdminMfaSettings() {
   return (
     <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
         <h3 className="font-semibold text-foreground text-sm">{txt('المصادقة الثنائية', 'Two-factor authentication', locale)}</h3>
       </div>
       <div className="space-y-3 p-4 text-sm">

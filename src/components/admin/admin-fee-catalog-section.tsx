@@ -262,7 +262,7 @@ export default function AdminFeeCatalogSection() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Receipt className="h-5 w-5 text-sky-600" />
+            <Receipt className="h-5 w-5 text-sky-600 dark:text-sky-300" />
             {t('feeCatalog.title')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -546,7 +546,7 @@ export default function AdminFeeCatalogSection() {
                           <span className="block text-[11px] text-sky-700 dark:text-sky-300 ms-1">بوابة: {gateways.find((g) => g.provider === fee.gateway_provider)?.display_name ?? fee.gateway_provider}</span>
                         )}
                         {fee.charge_mode === 'deducted' && (
-                          <span className="block text-[11px] text-amber-600 ms-1">تُخصم من المدفوع (المعلم يتحمل {Number(fee.teacher_share_percent ?? 0)}%)</span>
+                          <span className="block text-[11px] text-amber-600 ms-1 dark:text-amber-300">تُخصم من المدفوع (المعلم يتحمل {Number(fee.teacher_share_percent ?? 0)}%)</span>
                         )}
                         {fee.fee_kind === 'percentage' && Number(fee.fixed_value) > 0 && (
                           <span className="text-xs text-muted-foreground ms-1">+ {Number(fee.fixed_value).toFixed(2)} EGP</span>
@@ -577,7 +577,7 @@ export default function AdminFeeCatalogSection() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 text-xs text-amber-600"
+                              className="h-7 text-xs text-amber-600 dark:text-amber-300"
                               onClick={() => handleDeactivate(fee.id)}
                               title={t('feeCatalog.deactivateTitle')}
                             >
@@ -587,7 +587,7 @@ export default function AdminFeeCatalogSection() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="h-7 text-xs text-emerald-600"
+                              className="h-7 text-xs text-emerald-600 dark:text-emerald-300"
                               onClick={() => handleActivate(fee.id)}
                               title={t('feeCatalog.activateTitle')}
                             >
@@ -597,7 +597,7 @@ export default function AdminFeeCatalogSection() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-7 text-xs text-rose-600"
+                            className="h-7 text-xs text-rose-600 dark:text-rose-300"
                             onClick={() => handleDelete(fee.id)}
                             title={t('feeCatalog.deleteTitle')}
                           >

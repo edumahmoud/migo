@@ -1072,7 +1072,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                   </TableHeader>
                   <TableBody>
                     {filteredAndSortedRows.map((row) => (
-                      <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTarget(row)}>
+                      <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15" onClick={() => setDetailTarget(row)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in
@@ -1163,7 +1163,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 gap-1 text-xs text-rose-600 hover:bg-rose-50"
+                                className="h-7 gap-1 text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/15"
                                 onClick={(e) => { e.stopPropagation(); setDetailTarget(row); }}
                                 title={t('adminFinancial.refund.actionLabel')}
                               >

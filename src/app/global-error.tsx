@@ -134,7 +134,7 @@ export default function GlobalError({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
-              className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50"
+              className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 ring-4 ring-red-100/50 dark:bg-red-500/15"
             >
               <AlertTriangle className="h-10 w-10 text-red-500" />
             </motion.div>

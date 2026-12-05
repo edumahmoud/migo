@@ -813,7 +813,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                         <DropdownMenuItem
                           onClick={() => setConfirmDeleteId(file.id)}
                           disabled={deletingId === file.id}
-                          className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer"
+                          className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                         >
                           {deletingId === file.id ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Trash2 className="h-4 w-4 me-2" />}
                           {t('common.delete')}
@@ -854,7 +854,7 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                     <DropdownMenuContent align="start" className="w-48">
                       <DropdownMenuItem
                         onClick={() => setConfirmBulkDelete(true)}
-                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer"
+                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {t('common.delete')}

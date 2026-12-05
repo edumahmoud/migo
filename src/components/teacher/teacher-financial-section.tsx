@@ -805,7 +805,7 @@ export default function TeacherFinancialSection() {
                   </TableHeader>
                   <TableBody>
                     {filteredAndSorted.map((tx) => (
-                      <TableRow key={tx.id} title="تفاصيل العملية" className="cursor-pointer hover:bg-sky-50/50" onClick={() => setDetailTx(tx)}>
+                      <TableRow key={tx.id} title="تفاصيل العملية" className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15" onClick={() => setDetailTx(tx)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
                             NOT the full UUID. The full UUID stays in

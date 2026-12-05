@@ -486,7 +486,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                 <p className="text-[10px] text-amber-700 dark:text-amber-500 mt-0.5">
                   {t('admin.databaseHealth')}
                 </p>
-                <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-amber-300 select-all">
+                <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-amber-300 select-all dark:bg-amber-500/15">
                   ALTER TABLE institution_settings ADD COLUMN IF NOT EXISTS tagline TEXT;
                 </code>
               </div>

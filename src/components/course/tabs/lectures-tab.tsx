@@ -2105,7 +2105,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                             {isActive && (
                               <button
                                 onClick={(e) => handleOpenQrModal(lecture, e)}
-                                className="touch-target flex items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors"
+                                className="touch-target flex items-center justify-center rounded-lg text-sky-700 dark:text-sky-400 hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15"
                                 title={t('viewQrCode')}
                               >
                                 <QrCode className="h-4 w-4" />
@@ -2124,7 +2124,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={(e) => handleDeleteClick(lecture, e)}
                                 disabled={deletingId === lecture.id}
-                                className="touch-target flex items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                                className="touch-target flex items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                                 title={t('deleteLecture')}
                               >
                                 {deletingId === lecture.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -2248,7 +2248,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleGpsCheckIn(lecture.attendance_session!.id); }}
                                 disabled={checkingIn || gpsCheckingIn === lecture.attendance_session!.id || lecture.attendance_session!.teacher_accuracy == null}
-                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 disabled:opacity-60 transition-colors"
+                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-4 py-3 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15"
                               >
                                 {(gpsCheckingIn === lecture.attendance_session!.id || checkingIn) ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -2314,14 +2314,14 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                                         <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
                                         <button
                                           onClick={(e) => { e.stopPropagation(); setStudentPreviewFile({ url: fileRef.url, name: fileRef.name }); }}
-                                          className="flex items-center gap-1.5 text-sm font-medium text-sky-800 dark:text-sky-400 hover:text-sky-900 transition-colors min-w-0"
+                                          className="flex items-center gap-1.5 text-sm font-medium text-sky-800 dark:text-sky-400 hover:text-sky-900 transition-colors min-w-0 dark:hover:text-sky-300"
                                         >
                                           <Eye className="h-3.5 w-3.5 shrink-0" />
                                           <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                                         </button>
                                         <button
                                           onClick={(e) => { e.stopPropagation(); downloadWithCustomName(fileRef.url, fileRef.name); }}
-                                          className="touch-target shrink-0 flex items-center justify-center rounded-md text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors"
+                                          className="touch-target shrink-0 flex items-center justify-center rounded-md text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15"
                                           title={tc('download')}
                                         >
                                           <Download className="h-3.5 w-3.5" />
@@ -2528,7 +2528,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={() => setNewPendingFiles(prev => prev.filter((_, i) => i !== idx))}
                                 disabled={creating}
-                                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors dark:hover:text-rose-300 dark:hover:bg-rose-500/15"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -2865,7 +2865,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               <div className="border-t px-5 py-3 shrink-0 sticky bottom-0 z-10 bg-background">
                 <button
                   onClick={handleStopScan}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-4 py-2.5 text-sm font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-4 py-2.5 text-sm font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-100 transition-colors dark:hover:bg-rose-500/15"
                 >
                   <X className="h-4 w-4" />
                   {t('cancelScan')}

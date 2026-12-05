@@ -182,14 +182,14 @@ export default function AdminDownloads() {
             <CardHeader><CardTitle className="text-sm">{shown.length} صف</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto p-0">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-sky-50 text-xs text-sky-800">
+              <thead className="bg-sky-50 text-xs text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
                 <tr>
                   {['النوع', 'الجهاز / المتصفح', 'النظام', 'الإصدار / التشغيل', 'المنطقة', 'المستخدم', 'آخر ظهور'].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <tr key={r.key} className="border-t align-top transition-colors hover:bg-sky-50/50">
+                  <tr key={r.key} className="border-t align-top transition-colors hover:bg-sky-50/50 dark:hover:bg-sky-500/15">
                     <td className="p-3"><Badge variant="secondary" className="text-[10px]">{r.kind}</Badge></td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.name}</td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.detail}</td>

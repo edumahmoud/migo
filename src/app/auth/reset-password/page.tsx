@@ -214,7 +214,7 @@ export default function ResetPasswordPage() {
   return (
     <div
       dir={direction}
-      className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 via-white to-sky-50/30 px-4 py-8"
+      className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50 via-white to-sky-50/30 px-4 py-8 dark:from-background dark:via-background dark:to-sky-500/10"
     >
       <div className="w-full max-w-md">
         {/* ── Loading ── */}
@@ -287,8 +287,8 @@ export default function ResetPasswordPage() {
             <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               {/* Header */}
               <div className="text-center pt-6 pb-2 px-6">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100">
-                  <Lock className="h-6 w-6 text-sky-600" />
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-500/15">
+                  <Lock className="h-6 w-6 text-sky-600 dark:text-sky-300" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
                   {t('auth.setNewPassword')}
@@ -305,7 +305,7 @@ export default function ResetPasswordPage() {
                   <motion.div
                     initial={{ opacity: 0, y: -5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700 text-center"
+                    className="rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-700 text-center dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300"
                   >
                     {errorMessage}
                   </motion.div>
