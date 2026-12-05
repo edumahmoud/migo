@@ -96,21 +96,21 @@ export default function StatCard({ icon, label, value, color }: StatCardProps) {
       className="group h-full"
     >
       <Card
-        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0`}
+        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:hover:shadow-none`}
         dir={direction}
       >
         <CardContent className="flex items-center gap-3 p-3 sm:p-4">
           {/* Icon */}
           <div
-            className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${colors.iconBg} backdrop-blur-sm transition-transform duration-200 group-hover:scale-110`}
+            className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${colors.iconBg} dark:bg-white/10 backdrop-blur-sm transition-transform duration-200 group-hover:scale-110`}
           >
-            <span className={colors.iconText}>{icon}</span>
+            <span className={`${colors.iconText} dark:text-foreground`}>{icon}</span>
           </div>
 
           {/* Label & Value */}
           <div className="flex flex-col gap-0.5 text-start min-w-0">
-            <span className={`text-xs sm:text-sm font-medium leading-snug break-words ${colors.labelText}`}>{label}</span>
-            <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText}`}>
+            <span className={`text-xs sm:text-sm font-medium leading-snug break-words ${colors.labelText} dark:text-muted-foreground`}>{label}</span>
+            <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText} dark:text-foreground`}>
               {value ?? 0}
             </span>
           </div>
