@@ -59,15 +59,12 @@ const refunds = [
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
-export default function RefundsPreviewPage() {
-  const [flags, setFlags] = useState<null | { screen: string; frame: string | null }>(null);
-
-  useEffect(() => {
-    useLocaleStore.getState().setLocale('ar');
-    const params = new URLSearchParams(window.location.search);
-    const screen = params.get('screen') ?? 'monthly';
-    const frame = params.get('frame');
-    // No network, no database: answer the components' own calls with fake data.
+// Installed at import time: children's effects run before the parent's, so a
+// stub set up inside useEffect would be too late for their first fetch.
+if (typeof window !== 'undefined') {
+  const w = window as unknown as { __refundsPreviewStub?: boolean };
+  if (!w.__refundsPreviewStub) {
+    w.__refundsPreviewStub = true;
     const realFetch = window.fetch.bind(window);
     window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -77,6 +74,17 @@ export default function RefundsPreviewPage() {
       if (url.includes('/api/teacher/monthly-summary')) return ok({ success: true, monthly, open_debits: 96 });
       return realFetch(input as RequestInfo, init);
     }) as typeof window.fetch;
+  }
+}
+
+export default function RefundsPreviewPage() {
+  const [flags, setFlags] = useState<null | { screen: string; frame: string | null }>(null);
+
+  useEffect(() => {
+    useLocaleStore.getState().setLocale('ar');
+    const params = new URLSearchParams(window.location.search);
+    const screen = params.get('screen') ?? 'monthly';
+    const frame = params.get('frame');
     setFlags({ screen, frame });
     if (screen === 'grouped') {
       // Open the details sheet on the grouped purchase so it can be captured.
