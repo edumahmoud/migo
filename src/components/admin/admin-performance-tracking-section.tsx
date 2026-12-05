@@ -77,10 +77,10 @@ const itemVariants = {
 
 // Course status helper
 function getCourseStatusConfig(pct: number, t: (key: string) => string) {
-  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/60', dotClass: 'bg-emerald-500' };
-  if (pct >= 60) return { label: t('admin.performanceTrackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-sky-900/15 dark:text-sky-400 border-sky-100 dark:border-sky-900/60', dotClass: 'bg-sky-500' };
-  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400 border-amber-100 dark:border-amber-900/60', dotClass: 'bg-amber-500' };
-  return { label: t('admin.performanceTrackingAtRisk'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 border-rose-100 dark:border-rose-900/60', dotClass: 'bg-rose-500' };
+  if (pct >= 80) return { label: t('admin.performanceTrackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30', dotClass: 'bg-emerald-500' };
+  if (pct >= 60) return { label: t('admin.performanceTrackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border', dotClass: 'bg-sky-500' };
+  if (pct >= 40) return { label: t('admin.performanceTrackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-100 dark:border-amber-500/30', dotClass: 'bg-amber-500' };
+  return { label: t('admin.performanceTrackingAtRisk'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-100 dark:border-rose-500/30', dotClass: 'bg-rose-500' };
 }
 
 // Pie chart label renderer
@@ -591,11 +591,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-sky-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-900/15">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
                       <Users className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-sky-800 dark:text-sky-400">{overviewStats.totalStudents}</p>
+                      <p className="text-xl font-bold text-sky-800 dark:text-foreground">{overviewStats.totalStudents}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingTotalStudents')}</p>
                     </div>
                   </div>
@@ -604,11 +604,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-teal-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 dark:bg-teal-900/20">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm">
                       <GraduationCap className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-teal-700 dark:text-teal-500">{overviewStats.totalTeachers}</p>
+                      <p className="text-xl font-bold text-teal-700 dark:text-foreground">{overviewStats.totalTeachers}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingTotalTeachers')}</p>
                     </div>
                   </div>
@@ -617,11 +617,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-violet-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-900/20">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm">
                       <BookOpen className="h-4 w-4 text-violet-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-violet-700 dark:text-violet-500">{overviewStats.totalCourses}</p>
+                      <p className="text-xl font-bold text-violet-700 dark:text-foreground">{overviewStats.totalCourses}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingTotalCourses')}</p>
                     </div>
                   </div>
@@ -630,11 +630,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-amber-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-900/20">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15">
                       <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-amber-700 dark:text-amber-500">{Math.round(overviewStats.avgPerformance)}%</p>
+                      <p className="text-xl font-bold text-amber-700 dark:text-amber-300">{Math.round(overviewStats.avgPerformance)}%</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingAvgPerformance')}</p>
                     </div>
                   </div>
@@ -643,11 +643,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-rose-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-900/20">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-500/15">
                       <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-rose-700 dark:text-rose-500">{overviewStats.atRiskCount}</p>
+                      <p className="text-xl font-bold text-rose-700 dark:text-rose-300">{overviewStats.atRiskCount}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingAtRiskCount')}</p>
                     </div>
                   </div>
@@ -656,11 +656,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15">
                       <Award className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-emerald-700 dark:text-emerald-500">{overviewStats.advancedCount}</p>
+                      <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{overviewStats.advancedCount}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingTopPerformers')}</p>
                     </div>
                   </div>
@@ -765,7 +765,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Top 5 */}
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-500">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                     <Award className="h-4 w-4" />
                     {t('admin.adminTrackingTopStudents')}
                   </CardTitle>
@@ -773,11 +773,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="px-4 pb-4">
                   <div className="space-y-2">
                     {topStudents.map(({ student, metrics }, idx) => (
-                      <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">{idx + 1}</span>
+                      <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-500/15">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">{idx + 1}</span>
                         <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{student.name}</span>
-                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{Math.round(metrics.overallPerformance)}%</span>
+                        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{Math.round(metrics.overallPerformance)}%</span>
                       </div>
                     ))}
                     {topStudents.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">{t('common.noData')}</p>}
@@ -788,7 +788,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Bottom 5 */}
               <Card className="border-rose-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-500">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-300">
                     <AlertTriangle className="h-4 w-4" />
                     {t('admin.adminTrackingBottomStudents')}
                   </CardTitle>
@@ -796,11 +796,11 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 <CardContent className="px-4 pb-4">
                   <div className="space-y-2">
                     {bottomStudents.map(({ student, metrics }, idx) => (
-                      <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-rose-50/50 dark:bg-rose-900/10">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 text-[10px] font-bold">{idx + 1}</span>
+                      <div key={student.id} className="flex items-center gap-2 p-2 rounded-lg bg-rose-50/50 dark:bg-rose-500/15">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[10px] font-bold">{idx + 1}</span>
                         <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{student.name}</span>
-                        <span className="text-xs font-bold text-rose-700 dark:text-rose-400">{Math.round(metrics.overallPerformance)}%</span>
+                        <span className="text-xs font-bold text-rose-700 dark:text-rose-300">{Math.round(metrics.overallPerformance)}%</span>
                       </div>
                     ))}
                     {bottomStudents.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">{t('common.noData')}</p>}
@@ -944,7 +944,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                           const perfConfig = getPerformanceLevelConfig(metrics.performanceLevel);
                           return (
                             <div key={student.id} className="flex items-center gap-3 p-2 rounded-lg border border-gray-100 dark:border-gray-800/60">
-                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 text-[10px] font-bold shrink-0">{idx + 1}</span>
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground text-[10px] font-bold shrink-0">{idx + 1}</span>
                               <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                               <div className="flex-1 min-w-0">
                                 <span className="text-xs font-medium truncate block">{student.name}</span>
@@ -1191,7 +1191,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                   <div className="space-y-2 max-h-[400px] overflow-y-auto custom-scrollbar">
                     {engagementData.map((d, idx) => (
                       <div key={d.studentId} className="flex items-center gap-2 p-2 rounded-lg border border-gray-100 dark:border-gray-800/60">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[9px] font-bold shrink-0">{idx + 1}</span>
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-bold shrink-0">{idx + 1}</span>
                         <UserAvatar name={d.studentName} avatarUrl={d.avatarUrl} size="xs" />
                         <span className="text-xs font-medium truncate flex-1">{d.studentName}</span>
                         <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
@@ -1222,7 +1222,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Risk Distribution Pie */}
               <Card className="border-rose-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-500">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-300">
                     <AlertOctagon className="h-4 w-4" />
                     {t('admin.adminTrackingRiskDistribution')}
                   </CardTitle>
@@ -1256,19 +1256,19 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
                   <div className="grid grid-cols-3 gap-3 mb-4">
-                    <div className="text-center p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/10">
+                    <div className="text-center p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15">
                       <ArrowUpRight className="h-5 w-5 text-emerald-600 mx-auto mb-1 dark:text-foreground" />
-                      <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-500">{trendSummary.improved}</p>
+                      <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{trendSummary.improved}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingImproved')}</p>
                     </div>
-                    <div className="text-center p-3 rounded-xl bg-sky-50 dark:bg-sky-900/10">
+                    <div className="text-center p-3 rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
                       <ArrowRight className="h-5 w-5 text-sky-600 mx-auto mb-1 dark:text-foreground" />
-                      <p className="text-2xl font-bold text-sky-700 dark:text-sky-500">{trendSummary.stable}</p>
+                      <p className="text-2xl font-bold text-sky-700 dark:text-foreground">{trendSummary.stable}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingStable')}</p>
                     </div>
-                    <div className="text-center p-3 rounded-xl bg-rose-50 dark:bg-rose-900/10">
+                    <div className="text-center p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15">
                       <ArrowDownRight className="h-5 w-5 text-rose-600 mx-auto mb-1 dark:text-rose-300" />
-                      <p className="text-2xl font-bold text-rose-700 dark:text-rose-500">{trendSummary.declined}</p>
+                      <p className="text-2xl font-bold text-rose-700 dark:text-rose-300">{trendSummary.declined}</p>
                       <p className="text-[10px] text-muted-foreground">{t('admin.adminTrackingDeclined')}</p>
                     </div>
                   </div>
@@ -1286,7 +1286,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                       .map(({ student, metrics }) => {
                         const riskConfig = getRiskLevelConfig(metrics.riskLevel);
                         return (
-                          <div key={student.id} className="flex items-center gap-2 p-1.5 rounded-lg bg-rose-50/50 dark:bg-rose-900/10">
+                          <div key={student.id} className="flex items-center gap-2 p-1.5 rounded-lg bg-rose-50/50 dark:bg-rose-500/15">
                             <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="xs" />
                             <span className="text-xs truncate flex-1">{student.name}</span>
                             <span className={`text-[10px] font-bold ${riskConfig.textColor}`}>{Math.round(metrics.overallPerformance)}%</span>
@@ -1308,13 +1308,13 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Sudden Drop */}
               <Card className="border-rose-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-500">
+                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-rose-700 dark:text-rose-300">
                     <ArrowDownRight className="h-3.5 w-3.5" />
                     {t('admin.adminTrackingSuddenDrop')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
-                  <p className="text-3xl font-bold text-rose-700 dark:text-rose-500 mb-1">{suddenDropStudents.length}</p>
+                  <p className="text-3xl font-bold text-rose-700 dark:text-rose-300 mb-1">{suddenDropStudents.length}</p>
                   <p className="text-[10px] text-muted-foreground mb-2">{locale === 'ar' ? 'انخفاض ≥10% في آخر فترة' : '≥10% drop in last period'}</p>
                   <div className="space-y-1 max-h-[120px] overflow-y-auto custom-scrollbar">
                     {suddenDropStudents.slice(0, 5).map(d => (
@@ -1330,13 +1330,13 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Improvement Streak */}
               <Card className="border-emerald-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-500">
+                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                     <Flame className="h-3.5 w-3.5" />
                     {t('admin.adminTrackingImprovementStreak')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
-                  <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-500 mb-1">{improvementStreakStudents.length}</p>
+                  <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mb-1">{improvementStreakStudents.length}</p>
                   <p className="text-[10px] text-muted-foreground mb-2">{locale === 'ar' ? '3+ فترات تحسن متتالية' : '3+ consecutive periods up'}</p>
                   <div className="space-y-1 max-h-[120px] overflow-y-auto custom-scrollbar">
                     {improvementStreakStudents.slice(0, 5).map(d => (
@@ -1352,7 +1352,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
               {/* Most Improved */}
               <Card className="border-sky-100/50 shadow-sm">
                 <CardHeader className="pb-2 pt-4 px-4">
-                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-sky-700 dark:text-sky-500">
+                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-sky-700 dark:text-foreground">
                     <Award className="h-3.5 w-3.5" />
                     {t('admin.adminTrackingInsightMostImproved')}
                   </CardTitle>
@@ -1365,7 +1365,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
                       .sort((a, b) => b.change - a.change)
                       .slice(0, 5)
                       .map(d => (
-                        <div key={d.studentId} className="flex items-center gap-2 p-1 rounded bg-emerald-50/50 dark:bg-emerald-900/10">
+                        <div key={d.studentId} className="flex items-center gap-2 p-1 rounded bg-emerald-50/50 dark:bg-emerald-500/15">
                           <ArrowUpRight className="h-3 w-3 text-emerald-600 shrink-0 dark:text-foreground" />
                           <span className="text-[10px] truncate flex-1">{d.studentName}</span>
                           <span className="text-[10px] font-bold text-emerald-600 dark:text-foreground">+{d.change}%</span>

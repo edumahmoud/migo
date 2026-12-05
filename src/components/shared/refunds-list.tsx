@@ -60,9 +60,9 @@ export default function RefundsList({ role }: { role: Role }) {
     return t(p ? `refunds.t${k}` : `refunds.${k[0].toLowerCase()}${k.slice(1)}`);
   };
   const stateTone = (r: RefundRow) =>
-    r.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
-    : r.teacher_state === 'deducted' || r.teacher_state === 'not_paid_yet' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-    : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200';
+    r.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
+    : r.teacher_state === 'deducted' || r.teacher_state === 'not_paid_yet' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+    : 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
 
   // One row per purchase: the courses refunded from the same order are one
   // transaction for the student, so they are shown once with a details sheet.
@@ -166,7 +166,7 @@ export default function RefundsList({ role }: { role: Role }) {
                           {!teacher && <td className="p-3">{first.teacher_name ?? '—'}</td>}
                           <td className="p-3 tabular-nums whitespace-nowrap">{money(g.amount, g.currency)}</td>
                           <td className="p-3 tabular-nums whitespace-nowrap">{money(g.teacher_part, g.currency)}</td>
-                          <td className={`p-3 tabular-nums whitespace-nowrap ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`}>
+                          <td className={`p-3 tabular-nums whitespace-nowrap ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-300' : 'text-muted-foreground'}`}>
                             {money(g.teacher_fee, g.currency)}
                           </td>
                           {!teacher && <td className="p-3 tabular-nums whitespace-nowrap">{money(g.platform_part, g.currency)}</td>}
@@ -202,7 +202,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       </div>
                       <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(g.teacher_part, g.currency)}</span></span>
-                        <span>{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{money(g.teacher_fee, g.currency)}</span></span>
+                        <span>{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-300' : ''}`}>{money(g.teacher_fee, g.currency)}</span></span>
                         {!teacher && <span>{t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(g.platform_part, g.currency)}</span></span>}
                         <span>{date(g.latest)}</span>
                       </div>
@@ -234,7 +234,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       <div className="text-sm font-medium break-words">{courseLabel(r.subject_name, r.subject_code)}</div>
                       <div className="text-[11px] text-muted-foreground">
                         {t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span>
-                        {' · '}{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${r.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{money(r.teacher_fee, r.currency)}</span>
+                        {' · '}{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${r.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-300' : ''}`}>{money(r.teacher_fee, r.currency)}</span>
                         {!teacher && <> · {t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(r.platform_part, r.currency)}</span></>}
                       </div>
                     </div>

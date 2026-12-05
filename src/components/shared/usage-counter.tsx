@@ -197,7 +197,7 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
                 {t('usageCounter.freeLabel', { size: formatSize(free_quota, sizeUnits) })}
               </Badge>
               {upgrade_size > 0 && (
-                <Badge variant="outline" className="text-[8px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                <Badge variant="outline" className="text-[8px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                   <Sparkles className="h-2 w-2 me-0.5" />
                   +{formatSize(upgrade_size, sizeUnits)}
                 </Badge>

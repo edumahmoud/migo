@@ -41,7 +41,7 @@ export default function DeployRefresher() {
 
   return (
     <div dir="rtl" className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex justify-center px-3 print:hidden">
-      <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-sky-200 bg-white/95 px-3 py-1.5 text-[11px] text-sky-900 shadow-md dark:border-sky-900/50 dark:bg-slate-900/95 dark:text-sky-200">
+      <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-sky-200 bg-white/95 px-3 py-1.5 text-[11px] text-sky-900 shadow-md dark:border-border dark:bg-slate-900/95 dark:text-foreground">
         <span className="truncate">يتوفر تحديث للتطبيق، ويُطبَّق عند فتحه من جديد.</span>
         <button
           type="button"

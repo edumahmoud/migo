@@ -178,9 +178,9 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-800/40"
+        className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15"
       >
-        <Clock className="h-10 w-10 text-amber-600 dark:text-amber-400" />
+        <Clock className="h-10 w-10 text-amber-600 dark:text-amber-300" />
       </motion.div>
       <p className="text-xl font-bold text-foreground">{t('exams.scheduled')}</p>
       <p className="text-sm text-muted-foreground text-center max-w-sm">{quiz.title}</p>
@@ -203,10 +203,10 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/60 px-4 py-3 mt-2"
+          className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-4 py-3 mt-2"
         >
-          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 animate-pulse" />
-          <span className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-300 animate-pulse" />
+          <span className="text-sm font-semibold text-amber-700 dark:text-amber-300">
             {t('exams.startsIn')} {parts.join(` ${t('exams.and')} `)}
           </span>
         </motion.div>
@@ -215,7 +215,7 @@ function QuizNotStartedScreen({ quiz, startTime, onBack, direction }: {
       <Button
         onClick={onBack}
         variant="outline"
-        className="gap-2 mt-4 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-800 dark:hover:text-sky-400"
+        className="gap-2 mt-4 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-800 dark:hover:text-sky-400"
       >
         <ChevronRight className="h-4 w-4" />
         {t('common.back')}
@@ -1431,15 +1431,15 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (!loading && (error || !quiz)) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-800/40">
-          <XCircle className="h-8 w-8 text-rose-600 dark:text-rose-500" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+          <XCircle className="h-8 w-8 text-rose-600 dark:text-rose-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{error || t('quiz.unexpectedError')}</p>
         <div className="flex gap-2">
           <Button
             onClick={() => { setError(null); hasValidDataRef.current = false; fetchQuiz(); }}
             variant="outline"
-            className="gap-2 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+            className="gap-2 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20"
           >
             <RotateCcw className="h-4 w-4" />
             {t('common.retry')}
@@ -1447,7 +1447,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           <Button
             onClick={onBack}
             variant="outline"
-            className="gap-2 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+            className="gap-2 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20"
           >
             <ChevronRight className="h-4 w-4" />
             {t('common.back')}
@@ -1464,15 +1464,15 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (alreadyTaken && reviewMode && quiz?.show_review === false) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-800/40">
-          <Eye className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15">
+          <Eye className="h-8 w-8 text-amber-600 dark:text-amber-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.reviewNotAvailable')}</p>
         <p className="text-sm text-muted-foreground text-center max-w-sm">{t('quiz.reviewNotAvailableDesc')}</p>
         <Button
           onClick={onBack}
           variant="outline"
-          className="gap-2 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+          className="gap-2 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20"
         >
           <ChevronRight className="h-4 w-4" />
           {t('common.back')}
@@ -1484,15 +1484,15 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
   if (alreadyTaken && !reviewMode) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4" dir={direction}>
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-800/40">
-          <CheckCircle2 className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15">
+          <CheckCircle2 className="h-8 w-8 text-amber-600 dark:text-amber-300" />
         </div>
         <p className="text-lg font-semibold text-foreground">{t('quiz.quizCompleted')}</p>
         <p className="text-sm text-muted-foreground">{t('quiz.quizCompleted')}</p>
         <Button
           onClick={onBack}
           variant="outline"
-          className="gap-2 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+          className="gap-2 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20"
         >
           <ChevronRight className="h-4 w-4" />
           {t('common.returnToApp')}
@@ -1532,20 +1532,20 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
     const hasPassed = hasPassThreshold ? percentage >= (passThreshold as number) : null;
     const scoreColor =
       hasPassed === false
-        ? 'text-rose-600 dark:text-rose-500'
+        ? 'text-rose-600 dark:text-rose-300'
         : percentage >= 80
-        ? 'text-sky-800 dark:text-sky-400'
+        ? 'text-sky-800 dark:text-foreground'
         : percentage >= 60
-          ? 'text-amber-600 dark:text-amber-500'
-          : 'text-rose-600 dark:text-rose-500';
+          ? 'text-amber-600 dark:text-amber-300'
+          : 'text-rose-600 dark:text-rose-300';
     const scoreBg =
       hasPassed === false
-        ? 'bg-rose-100 dark:bg-rose-800/40'
+        ? 'bg-rose-100 dark:bg-rose-500/15'
         : percentage >= 80
-        ? 'bg-sky-100 dark:bg-sky-800/40'
+        ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm'
         : percentage >= 60
-          ? 'bg-amber-100 dark:bg-amber-800/40'
-          : 'bg-rose-100 dark:bg-rose-800/40';
+          ? 'bg-amber-100 dark:bg-amber-500/15'
+          : 'bg-rose-100 dark:bg-rose-500/15';
     const scoreRing =
       hasPassed === false
         ? 'ring-rose-200 dark:ring-rose-800'
@@ -1570,9 +1570,9 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
+              className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
             >
-              <CheckCircle2 className="h-12 w-12 text-sky-700 dark:text-sky-400" />
+              <CheckCircle2 className="h-12 w-12 text-sky-700 dark:text-foreground" />
             </motion.div>
 
             <motion.div variants={fadeInUp} className="text-center">
@@ -1590,7 +1590,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               <Button
                 onClick={handleRetry}
                 variant="outline"
-                className="gap-2 border-teal-300 dark:border-teal-900/60 text-teal-700 dark:text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+                className="gap-2 border-teal-300 dark:border-border text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/20"
                 style={{ display: quiz?.allow_retake ? undefined : 'none' }}
               >
                 <RotateCcw className="h-4 w-4" />
@@ -1599,7 +1599,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1659,7 +1659,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               <Button
                 onClick={handleRetry}
                 variant="outline"
-                className="gap-2 border-teal-300 dark:border-teal-900/60 text-teal-700 dark:text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+                className="gap-2 border-teal-300 dark:border-border text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/20"
                 style={{ display: quiz?.allow_retake ? undefined : 'none' }}
               >
                 <RotateCcw className="h-4 w-4" />
@@ -1668,7 +1668,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1723,7 +1723,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           <Button
             onClick={() => setShowReview(true)}
             variant="outline"
-            className="gap-2 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+            className="gap-2 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20"
           >
             <Eye className="h-4 w-4" />
             {t('quiz.reviewMode')}
@@ -1733,7 +1733,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           <Button
             onClick={handleRetry}
             variant="outline"
-            className="gap-2 border-teal-300 dark:border-teal-900/60 text-teal-700 dark:text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+            className="gap-2 border-teal-300 dark:border-border text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/20"
             style={{ display: quiz?.allow_retake ? undefined : 'none' }}
           >
             <RotateCcw className="h-4 w-4" />
@@ -1742,7 +1742,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           )}
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
             {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1774,13 +1774,13 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                       aria-pressed={showWrongOnly}
                       className={`gap-1.5 h-8 text-xs ${
                         showWrongOnly
-                          ? 'border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/15 hover:bg-rose-100 dark:hover:bg-rose-900/25'
+                          ? 'border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-900/25'
                           : 'border-border text-muted-foreground hover:bg-muted/40'
                       }`}
                     >
                       <ListFilter className="h-3.5 w-3.5" />
                       {showWrongOnly ? t('quiz.allQuestions') : t('quiz.wrongOnly')}
-                      <span className="ms-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-400 px-1.5 text-[10px] font-bold tabular-nums">
+                      <span className="ms-0.5 rounded-full bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1.5 text-[10px] font-bold tabular-nums">
                         {wrongAnswerCount}
                       </span>
                     </Button>
@@ -1829,9 +1829,9 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
-            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
+            className="flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm ring-8 ring-sky-200 dark:ring-sky-800 shadow-lg dark:ring-white/10"
           >
-            <Eye className="h-12 w-12 text-sky-700 dark:text-sky-400" />
+            <Eye className="h-12 w-12 text-sky-700 dark:text-foreground" />
           </motion.div>
 
           <motion.div variants={fadeInUp} className="text-center">
@@ -1866,7 +1866,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         <motion.div variants={fadeInUp} className="flex justify-center">
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
             {t('common.back')}
@@ -1892,15 +1892,15 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-200 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
           <div className="min-w-0 flex-1">
             {loading ? (
               <>
-                <div className="h-5 w-32 animate-pulse rounded bg-sky-100 dark:bg-sky-800/40" />
-                <div className="mt-1.5 h-3 w-20 animate-pulse rounded bg-sky-50 dark:bg-sky-900/15" />
+                <div className="h-5 w-32 animate-pulse rounded bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm" />
+                <div className="mt-1.5 h-3 w-20 animate-pulse rounded bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
               </>
             ) : (
               <>
@@ -1915,10 +1915,10 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           {timeLeft !== null && !showResults && (
             <div className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums transition-all ${
               timerWarning
-                ? 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500 animate-pulse'
+                ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 animate-pulse'
                 : timeLeft <= 300
-                  ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500'
-                  : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                  ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
             }`}>
               <Clock className="h-4 w-4" />
               {Math.floor(timeLeft / 60).toString().padStart(2, '0')}:{(timeLeft % 60).toString().padStart(2, '0')}
@@ -1928,7 +1928,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
 
         {/* Progress bar */}
         <div className="space-y-1.5">
-          <Progress value={pagedPerPage > 0 ? ((pagedPage + 1) / Math.ceil(totalQuestions / pagedPerPage)) * 100 : progressPct} className="h-2.5 bg-sky-100 dark:bg-sky-800/40 [&>div]:bg-sky-700 dark:[&>div]:bg-sky-500" />
+          <Progress value={pagedPerPage > 0 ? ((pagedPage + 1) / Math.ceil(totalQuestions / pagedPerPage)) * 100 : progressPct} className="h-2.5 bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm [&>div]:bg-sky-700 dark:[&>div]:bg-sky-500" />
           <div className="flex justify-between text-xs text-muted-foreground">
             {pagedPerPage > 0 ? (
               <>
@@ -1955,7 +1955,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               aria-pressed={showCorrectnessDuringQuiz}
               className={`gap-1.5 h-8 text-xs ${
                 showCorrectnessDuringQuiz
-                  ? 'border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/15 hover:bg-sky-100 dark:hover:bg-sky-900/25'
+                  ? 'border-sky-300 dark:border-border text-sky-800 dark:text-foreground bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100 dark:hover:bg-sky-900/25'
                   : 'border-border text-muted-foreground hover:bg-muted/40'
               }`}
             >
@@ -1976,7 +1976,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-900/60 dark:border-emerald-900/60 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-500"
+              className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 dark:border-emerald-500/30 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
             >
               <Save className="h-3.5 w-3.5" />
               <span>{t('quiz.progressSaved')} — {userAnswers.length}/{totalQuestions}</span>
@@ -2003,18 +2003,18 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           exit="exit"
         >
           {loading ? (
-            <Card className="border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card shadow-sm">
+            <Card className="border-sky-200 dark:border-border bg-white dark:bg-card shadow-sm">
               <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-5">
                 <MascotLoader kind="book" size={96} label={`${t('common.loading')}...`} />
                 <div className="space-y-3">
-                  <div className="h-5 w-28 animate-pulse rounded bg-sky-100 dark:bg-sky-800/40" />
-                  <div className="h-4 w-full animate-pulse rounded bg-sky-50 dark:bg-sky-900/15" />
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-sky-50 dark:bg-sky-900/15" />
+                  <div className="h-5 w-28 animate-pulse rounded bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm" />
+                  <div className="h-4 w-full animate-pulse rounded bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
                 </div>
                 <div className="space-y-3 pt-2">
-                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-sky-900/15" />
-                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-sky-900/15" />
-                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-sky-900/15" />
+                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
+                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
+                  <div className="h-12 w-full animate-pulse rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm" />
                 </div>
               </CardContent>
             </Card>
@@ -2031,13 +2031,13 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
               submitting={gradingPaged}
             />
           ) : currentQuestion ? (
-            <Card className="border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card shadow-sm">
+            <Card className="border-sky-200 dark:border-border bg-white dark:bg-card shadow-sm">
               <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-5">
                 {/* Type badge + question */}
                 <div className="space-y-3">
                   <Badge
                     variant="outline"
-                    className="gap-1.5 border-sky-300 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400 text-xs"
+                    className="gap-1.5 border-sky-300 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-xs"
                   >
                     {typeIcons[currentQuestion.type]}
                     {typeLabels[currentQuestion.type]}
@@ -2105,8 +2105,8 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                       animate={{ opacity: 1, y: 0 }}
                       className={`flex items-center gap-2 rounded-lg p-3 ${
                         isCorrect
-                          ? 'bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
-                          : 'bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-500'
+                          ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                          : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {isCorrect ? (
@@ -2159,7 +2159,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                         setCurrentIdx(prev => prev - 1);
                       }}
                       variant="outline"
-                      className="gap-1.5 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20 text-xs sm:text-sm"
+                      className="gap-1.5 border-sky-300 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 text-xs sm:text-sm"
                     >
                       <ChevronRight className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('quiz.previousQuestion')}</span>
@@ -2172,7 +2172,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                     <Button
                       onClick={handleChangeAnswer}
                       variant="outline"
-                      className="gap-1.5 border-amber-300 dark:border-amber-900/60 text-amber-700 dark:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-xs sm:text-sm"
+                      className="gap-1.5 border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 text-xs sm:text-sm"
                     >
                       <PenLine className="h-4 w-4" />
                       <span className="hidden sm:inline">{t('quiz.chooseAnswer')}</span>
@@ -2189,7 +2189,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                     >
                       <Button
                         onClick={handleNext}
-                        className="gap-1.5 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="gap-1.5 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                       >
                         {currentIdx < totalQuestions - 1 ? (
                           <>
@@ -2259,23 +2259,23 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
           if (showCorrectness) {
             // Show correct/incorrect colors
             if (isCorrectOption) {
-              btnClass += ' border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400';
+              btnClass += ' border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground';
             } else if (isSelected && !isCorrect) {
-              btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-500';
+              btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
             } else {
               btnClass += ' border-border bg-muted/30 text-muted-foreground';
             }
           } else {
             // Hide correctness — just show selected state
             if (isSelected) {
-              btnClass += ' border-teal-500 bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-500';
+              btnClass += ' border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground';
             } else {
               btnClass += ' border-border bg-muted/30 text-muted-foreground';
             }
           }
         } else {
           btnClass +=
-            ' border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
+            ' border-sky-200 dark:border-border bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
         }
 
         return (
@@ -2296,7 +2296,7 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
                     ? 'bg-rose-600 text-white'
                     : answered && isSelected
                       ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
-                      : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                      : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
               }`}
             >
               {getOptionLabel(idx)}
@@ -2306,10 +2306,10 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
 
             {/* Feedback icon — only when showing correctness */}
             {showCorrectness && answered && isCorrectOption && (
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-sky-700 dark:text-sky-400" />
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-sky-700 dark:text-foreground" />
             )}
             {showCorrectness && answered && isSelected && !isCorrect && (
-              <XCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-500" />
+              <XCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-300" />
             )}
           </motion.button>
         );
@@ -2376,22 +2376,22 @@ function BooleanQuestion({
         if (answered) {
           if (showCorrectness) {
             if (isCorrectOption) {
-              btnClass += ' border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400';
+              btnClass += ' border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground';
             } else if (isSelected && !isCorrect) {
-              btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-500';
+              btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
             } else {
               btnClass += ' border-border bg-muted/30 text-muted-foreground';
             }
           } else {
             if (isSelected) {
-              btnClass += ' border-teal-500 bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-500';
+              btnClass += ' border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground';
             } else {
               btnClass += ' border-border bg-muted/30 text-muted-foreground';
             }
           }
         } else {
           btnClass +=
-            ' border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
+            ' border-sky-200 dark:border-border bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
         }
 
         return (
@@ -2407,10 +2407,10 @@ function BooleanQuestion({
             {opt.icon}
             {opt.label}
             {showCorrectness && answered && isCorrectOption && (
-              <CheckCircle2 className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <CheckCircle2 className="h-4 w-4 text-sky-700 dark:text-foreground" />
             )}
             {showCorrectness && answered && isSelected && !isCorrect && (
-              <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-500" />
+              <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
             )}
           </motion.button>
         );
@@ -2453,7 +2453,7 @@ function CompletionQuestion({
           onChange={(e) => onInputChange(e.target.value)}
           placeholder={t('quiz.typeAnswer')}
           disabled={answered || evaluating}
-          className="h-12 text-base border-sky-200 dark:border-sky-900/60 focus:border-sky-600 dark:focus:border-sky-500 focus:ring-sky-600/20"
+          className="h-12 text-base border-sky-200 dark:border-border focus:border-sky-600 dark:focus:border-sky-500 focus:ring-sky-600/20"
           dir={qDir}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !answered && !evaluating) {
@@ -2466,7 +2466,7 @@ function CompletionQuestion({
         <Button
           onClick={onCheck}
           disabled={evaluating || !inputValue.trim()}
-          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           {evaluating ? (
             <>
@@ -2503,12 +2503,12 @@ interface MatchingQuestionProps {
 
 // Pair colors for visual connection
 const PAIR_COLORS = [
-  { bg: 'bg-sky-100 dark:bg-sky-800/40', border: 'border-sky-400 dark:border-sky-600', text: 'text-sky-800 dark:text-sky-400', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
-  { bg: 'bg-teal-100 dark:bg-teal-800/40', border: 'border-teal-400 dark:border-teal-600', text: 'text-teal-700 dark:text-teal-500', badge: 'bg-teal-500', ring: 'ring-teal-300 dark:ring-teal-700' },
-  { bg: 'bg-amber-100 dark:bg-amber-800/40', border: 'border-amber-400 dark:border-amber-600', text: 'text-amber-700 dark:text-amber-500', badge: 'bg-amber-500', ring: 'ring-amber-300 dark:ring-amber-700' },
-  { bg: 'bg-rose-100 dark:bg-rose-800/40', border: 'border-rose-400 dark:border-rose-600', text: 'text-rose-700 dark:text-rose-500', badge: 'bg-rose-500', ring: 'ring-rose-300 dark:ring-rose-700' },
-  { bg: 'bg-sky-100 dark:bg-sky-800/40', border: 'border-sky-400 dark:border-sky-600', text: 'text-sky-800 dark:text-sky-400', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
-  { bg: 'bg-cyan-100 dark:bg-cyan-900/50', border: 'border-cyan-400 dark:border-cyan-600', text: 'text-cyan-700 dark:text-cyan-300', badge: 'bg-cyan-500', ring: 'ring-cyan-300 dark:ring-cyan-700' },
+  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
+  { bg: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-teal-400 dark:border-border', text: 'text-teal-700 dark:text-foreground', badge: 'bg-teal-500', ring: 'ring-teal-300 dark:ring-teal-700' },
+  { bg: 'bg-amber-100 dark:bg-amber-500/15', border: 'border-amber-400 dark:border-amber-500/30', text: 'text-amber-700 dark:text-amber-300', badge: 'bg-amber-500', ring: 'ring-amber-300 dark:ring-amber-700' },
+  { bg: 'bg-rose-100 dark:bg-rose-500/15', border: 'border-rose-400 dark:border-rose-500/30', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-500', ring: 'ring-rose-300 dark:ring-rose-700' },
+  { bg: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-sky-400 dark:border-border', text: 'text-sky-800 dark:text-foreground', badge: 'bg-sky-600', ring: 'ring-sky-300 dark:ring-sky-700' },
+  { bg: 'bg-cyan-100 dark:bg-card/60 dark:backdrop-blur-sm', border: 'border-cyan-400 dark:border-border', text: 'text-cyan-700 dark:text-foreground', badge: 'bg-cyan-500', ring: 'ring-cyan-300 dark:ring-cyan-700' },
 ];
 
 function MatchingQuestion({
@@ -2615,17 +2615,17 @@ function MatchingQuestion({
               const userValue = matchedPairs[key];
               const isPairCorrect = userValue === correctValue;
               if (isPairCorrect) {
-                btnClass += ' border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400';
+                btnClass += ' border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground';
               } else {
-                btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-500';
+                btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
               }
             } else if (isMatched && color) {
               btnClass += ` ${color.border} ${color.bg} ${color.text}`;
             } else if (isSelected) {
-              btnClass += ' border-sky-600 bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 ring-2 ring-sky-300 dark:ring-sky-700';
+              btnClass += ' border-sky-600 bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground ring-2 ring-sky-300 dark:ring-sky-700';
             } else {
               btnClass +=
-                ' border-sky-200 dark:border-sky-900/60 bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
+                ' border-sky-200 dark:border-border bg-white dark:bg-card text-foreground hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 cursor-pointer';
             }
 
             return (
@@ -2667,8 +2667,8 @@ function MatchingQuestion({
                 {answered && matchedPairs[key] && (
                   <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ${
                     matchedPairs[key] === question.pairs?.find((p) => p.key === key)?.value
-                      ? 'bg-sky-200 dark:bg-sky-800 text-sky-800 dark:text-sky-400'
-                      : 'bg-rose-200 dark:bg-rose-800 text-rose-700 dark:text-rose-500'
+                      ? 'bg-sky-200 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                      : 'bg-rose-200 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                   }`}>
                     {matchedPairs[key] === question.pairs?.find((p) => p.key === key)?.value
                       ? <CheckCircle2 className="h-2.5 w-2.5" />
@@ -2704,17 +2704,17 @@ function MatchingQuestion({
               )?.[0];
               const isPairCorrect = userKey === correctKey;
               if (isPairCorrect) {
-                btnClass += ' border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400';
+                btnClass += ' border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground';
               } else {
-                btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-500';
+                btnClass += ' border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
               }
             } else if (isMatched && color) {
               btnClass += ` ${color.border} ${color.bg} ${color.text}`;
             } else if (isSelected) {
-              btnClass += ' border-teal-500 bg-teal-100 dark:bg-teal-800/40 text-teal-700 dark:text-teal-500 ring-2 ring-teal-300 dark:ring-teal-700';
+              btnClass += ' border-teal-500 bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground ring-2 ring-teal-300 dark:ring-teal-700';
             } else {
               btnClass +=
-                ' border-teal-200 dark:border-teal-900/60 bg-white dark:bg-card text-foreground hover:border-teal-400 dark:hover:border-teal-600 hover:bg-teal-50/50 dark:hover:bg-teal-900/20 cursor-pointer';
+                ' border-teal-200 dark:border-border bg-white dark:bg-card text-foreground hover:border-teal-400 dark:hover:border-teal-600 hover:bg-teal-50/50 dark:hover:bg-teal-900/20 cursor-pointer';
             }
 
             return (
@@ -2768,9 +2768,9 @@ function MatchingQuestion({
                   animate={{ opacity: 1, scale: 1 }}
                   className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${
                     isPairCorrect
-                      ? 'bg-sky-50 dark:bg-sky-900/15 border-sky-300 dark:border-sky-900/60 text-sky-800 dark:text-sky-400'
+                      ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-300 dark:border-border text-sky-800 dark:text-foreground'
                       : isPairWrong
-                        ? 'bg-rose-50 dark:bg-rose-900/20 border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-500'
+                        ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                         : `${color.bg} ${color.border} ${color.text}`
                   }`}
                 >
@@ -2785,7 +2785,7 @@ function MatchingQuestion({
                   {!answered && (
                     <button
                       onClick={() => onRemovePair(key)}
-                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-rose-200 dark:hover:bg-rose-900/50 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-500 transition-colors"
+                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-rose-200 dark:hover:bg-rose-900/50 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-300 transition-colors"
                     >
                       <XCircle className="h-3 w-3" />
                     </button>
@@ -2803,7 +2803,7 @@ function MatchingQuestion({
         <Button
           onClick={onCheck}
           disabled={!allPairsMatched}
-          className="gap-2 bg-sky-700 dark:bg-sky-600 text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="gap-2 bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
         >
           <ArrowLeftRight className="h-4 w-4" />
           {allPairsMatched ? t('common.confirm') : `${t('quiz.matchingLeft')} (${Object.keys(matchedPairs).length}/${question.pairs?.length || 0})`}
@@ -2815,9 +2815,9 @@ function MatchingQuestion({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 p-4"
+          className="rounded-xl border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-4"
         >
-          <p className="text-xs font-bold text-sky-800 dark:text-sky-400 mb-3 flex items-center gap-1.5">
+          <p className="text-xs font-bold text-sky-800 dark:text-foreground mb-3 flex items-center gap-1.5">
             <CheckCircle2 className="h-3.5 w-3.5" />
             {t('quiz.correctAnswer')}:
           </p>
@@ -2825,14 +2825,14 @@ function MatchingQuestion({
             {question.pairs.map((pair, idx) => (
               <div
                 key={pair.key}
-                className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-sky-900/60 px-3 py-2"
+                className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-border px-3 py-2"
               >
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${PAIR_COLORS[idx % PAIR_COLORS.length].badge}`}>
                   {idx + 1}
                 </span>
                 <span className="text-xs font-medium text-foreground">{pair.key}</span>
                 <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-foreground" />
-                <span className="text-xs font-medium text-sky-800 dark:text-sky-400">{pair.value}</span>
+                <span className="text-xs font-medium text-sky-800 dark:text-foreground">{pair.value}</span>
               </div>
             ))}
           </div>
@@ -2876,8 +2876,8 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
         <div
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
             userAnswer?.isCorrect
-              ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
-              : 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500'
+              ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+              : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
           }`}
         >
           {userAnswer?.isCorrect ? (
@@ -2889,7 +2889,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs text-muted-foreground">{t('quiz.question')} {index + 1}</span>
-            <Badge variant="outline" className="text-[10px] border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+            <Badge variant="outline" className="text-[10px] border-sky-300 bg-sky-50 text-sky-800 dark:border-border dark:bg-sky-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
               {typeLabels[question.type]}
             </Badge>
           </div>
@@ -2907,7 +2907,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                       const isPairCorrect = question.pairs?.find(p => p.key === k)?.value === v;
                       return (
                         <div key={k} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs ${
-                          isPairCorrect ? 'bg-sky-50 border border-sky-200' : 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60'
+                          isPairCorrect ? 'bg-sky-50 border border-sky-200' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
                         }`}>
                           <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ${
                             isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500'
@@ -2916,7 +2916,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                           </span>
                           <span className="font-medium" dir={rd}>{k}</span>
                           <Link2 className="h-3 w-3 shrink-0" />
-                          <span className={isPairCorrect ? 'text-sky-800 dark:text-sky-400 font-medium' : 'text-rose-700 dark:text-rose-500 font-medium'} dir={rd}>{v}</span>
+                          <span className={isPairCorrect ? 'text-sky-800 dark:text-foreground font-medium' : 'text-rose-700 dark:text-rose-300 font-medium'} dir={rd}>{v}</span>
                           {isPairCorrect ? <CheckCircle2 className="h-3 w-3 text-sky-600 ms-auto dark:text-foreground" /> : <XCircle className="h-3 w-3 text-rose-500 ms-auto" />}
                         </div>
                       );
@@ -2930,13 +2930,13 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                   <p className="text-xs font-medium text-sky-800 dark:text-foreground mb-1.5">{t('quiz.correctAnswer')}:</p>
                   <div className="space-y-1.5">
                     {question.pairs.map((p, idx) => (
-                      <div key={p.key} className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-sky-900/60 px-2.5 py-1.5 text-xs">
+                      <div key={p.key} className="flex items-center gap-2 rounded-lg bg-white dark:bg-card border border-sky-200 dark:border-border px-2.5 py-1.5 text-xs">
                         <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ${PAIR_COLORS[idx % PAIR_COLORS.length].badge}`}>
                           {idx + 1}
                         </span>
                         <span className="font-medium" dir={rd}>{p.key}</span>
                         <Link2 className="h-3 w-3 text-sky-600 shrink-0 dark:text-foreground" />
-                        <span className="text-sky-800 dark:text-sky-400 font-medium" dir={rd}>{p.value}</span>
+                        <span className="text-sky-800 dark:text-foreground font-medium" dir={rd}>{p.value}</span>
                       </div>
                     ))}
                   </div>
@@ -3026,13 +3026,13 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                     setExplaining(false);
                   }
                 }}
-                className="flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-500 hover:underline"
+                className="flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-300 hover:underline"
               >
                 {explaining ? <Loader2 className="h-3 w-3 animate-spin" /> : <Lightbulb className="h-3 w-3" />}
                 {t('quiz.incorrect')}
               </button>
               {explanation && (
-                <div className="mt-2 rounded-lg bg-rose-50/50 dark:bg-rose-900/15 border border-rose-100 dark:border-rose-900 p-3 text-sm text-rose-800 dark:text-rose-200 leading-relaxed" dir={textDir(explanation)}>
+                <div className="mt-2 rounded-lg bg-rose-50/50 dark:bg-rose-500/15 border border-rose-100 dark:border-rose-500/30 p-3 text-sm text-rose-800 dark:text-rose-300 leading-relaxed" dir={textDir(explanation)}>
                   {explanation}
                 </div>
               )}

@@ -766,7 +766,7 @@ export default function AdminTeachersSection() {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 gap-1 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+          className="h-9 gap-1 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
           onClick={() => handleBulkToggleAutoPayout(true)}
           disabled={bulkToggling}
           title={t('adminTeachers.enableAllTitle')}
@@ -851,7 +851,7 @@ export default function AdminTeachersSection() {
                     {teachers.map((teacher) => (
                       <tr
                         key={teacher.id}
-                        className={`border-b hover:bg-muted/20 cursor-pointer transition-colors ${selectedTeacherIds.has(teacher.id) ? 'bg-emerald-50/50 dark:bg-emerald-900/10' : ''}`}
+                        className={`border-b hover:bg-muted/20 cursor-pointer transition-colors ${selectedTeacherIds.has(teacher.id) ? 'bg-emerald-50/50 dark:bg-emerald-500/15' : ''}`}
                         onClick={() => fetchTeacherDetail(teacher.id)}
                       >
                         {selectMode && <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -1399,7 +1399,7 @@ export default function AdminTeachersSection() {
                             }}
                             className="text-xs font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1"
                           >
-                            <span className="bg-sky-50 dark:bg-sky-900/20 px-1.5 py-0.5 rounded">
+                            <span className="bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 rounded">
                               {tx.transaction_code}
                             </span>
                             <Copy className="h-2.5 w-2.5" />

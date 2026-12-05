@@ -164,7 +164,7 @@ function getFileIcon(fileType: string) {
     lower.includes('spreadsheet') ||
     lower.includes('presentation')
   ) {
-    return <FileText className="h-5 w-5 text-rose-500 dark:text-rose-500" />;
+    return <FileText className="h-5 w-5 text-rose-500 dark:text-rose-300" />;
   }
   if (
     lower.includes('image') ||
@@ -175,13 +175,13 @@ function getFileIcon(fileType: string) {
     lower.includes('svg') ||
     lower.includes('webp')
   ) {
-    return <ImageIcon className="h-5 w-5 text-sky-600 dark:text-sky-400 dark:text-sky-400" />;
+    return <ImageIcon className="h-5 w-5 text-sky-600 dark:text-foreground dark:text-foreground" />;
   }
   if (lower.includes('video') || lower.includes('mp4') || lower.includes('avi') || lower.includes('mov')) {
-    return <FileVideo className="h-5 w-5 text-sky-600 dark:text-sky-400 dark:text-sky-400" />;
+    return <FileVideo className="h-5 w-5 text-sky-600 dark:text-foreground dark:text-foreground" />;
   }
   if (lower.includes('audio') || lower.includes('mp3') || lower.includes('wav') || lower.includes('ogg')) {
-    return <FileAudio className="h-5 w-5 text-amber-500 dark:text-amber-500" />;
+    return <FileAudio className="h-5 w-5 text-amber-500 dark:text-amber-300" />;
   }
   return <File className="h-5 w-5 text-muted-foreground" />;
 }
@@ -2399,7 +2399,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 onClick={() => toggleFileSelection(file.id)}
                 className={`touch-target shrink-0 flex items-center justify-center rounded-md transition-colors ${
                   selectedFileIds.has(file.id)
-                    ? 'text-sky-700 dark:text-sky-400'
+                    ? 'text-sky-700 dark:text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -2485,7 +2485,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => setConfirmDeleteId(file.id)}
-                  className="text-rose-600 dark:text-rose-500 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-900/20/30"
+                  className="text-rose-600 dark:text-rose-300 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-900/20/30"
                 >
                   <Trash2 className="h-4 w-4 me-2" />
                   {t('common.delete')}
@@ -2504,7 +2504,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <span className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase">
               {file.file_type.split('/').pop() || file.file_type}
             </span>
-            <span className="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200 px-1.5 py-0.5 text-[10px] font-medium">
+            <span className="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 text-[10px] font-medium">
               {categoryLabels[fileCategory]}
             </span>
           </div>
@@ -2513,8 +2513,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           <div className="flex items-center gap-1.5 flex-wrap mt-2">
             <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
               file.visibility === 'public'
-                ? 'bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
-                : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-500'
+                ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
             }`}>
               {file.visibility === 'public' ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
               {file.visibility === 'public' ? t('files.public') : t('files.private')}
@@ -2536,7 +2536,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         setCurrentFolderId(deepestFolder.id);
                         setCategoryFilter('all');
                       }}
-                      className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500 flex items-center gap-0.5 hover:bg-amber-200 dark:hover:bg-amber-700/50 transition-colors cursor-pointer dark:bg-white/10 dark:border dark:border-border"
+                      className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center gap-0.5 hover:bg-amber-200 dark:hover:bg-amber-700/50 transition-colors cursor-pointer dark:bg-white/10 dark:border dark:border-border"
                     >
                       <FolderIcon className="h-2.5 w-2.5" />
                       {deepestFolder.name}
@@ -2552,13 +2552,13 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               );
             })()}
             {shareCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-200 px-2 py-0.5 text-[10px] font-medium">
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm text-violet-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
                 <Users className="h-3 w-3" />
                 {shareCount}
               </span>
             )}
             {courseCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-amber-500/15 text-orange-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
                 <FolderPlus className="h-3 w-3" />
                 {courseCount}
               </span>
@@ -2612,7 +2612,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setNewFolderName(''); setCreateFolderDialogOpen(true); }}
-            className="flex items-center gap-1.5 rounded-lg border border-dashed border-amber-300 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-900/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-500 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors"
           >
             <FolderPlus className="h-3.5 w-3.5" />
             {t('files.newFolder')}
@@ -2660,16 +2660,16 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
                 visibilityFilter === vf.key
                   ? vf.key === 'public'
-                    ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                    ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                     : vf.key === 'private'
-                      ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500'
-                      : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                      ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
               {vf.icon}
               {vf.label}
-              <span className={`text-[10px] ${visibilityFilter === vf.key ? (vf.key === 'private' ? 'text-amber-600' : 'text-sky-700 dark:text-sky-400') : 'text-muted-foreground'}`}>
+              <span className={`text-[10px] ${visibilityFilter === vf.key ? (vf.key === 'private' ? 'text-amber-600' : 'text-sky-700 dark:text-foreground') : 'text-muted-foreground'}`}>
                 ({vf.count})
               </span>
             </button>
@@ -2702,14 +2702,14 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
                 isActive
                   ? isFolderCat
-                    ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-800 dark:text-amber-400'
-                    : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                    ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
               {getCategoryIcon()}
               {categoryLabels[cat]}
-              <span className={`text-[10px] ${isActive ? (isFolderCat ? 'text-amber-600' : 'text-sky-700 dark:text-sky-400') : 'text-muted-foreground'}`}>
+              <span className={`text-[10px] ${isActive ? (isFolderCat ? 'text-amber-600' : 'text-sky-700 dark:text-foreground') : 'text-muted-foreground'}`}>
                 ({count})
               </span>
             </button>
@@ -2752,10 +2752,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <span key={f.id} className="flex items-center gap-1.5 shrink-0">
                   <ChevronRight className={`h-3.5 w-3.5 text-muted-foreground/50 ${direction === 'rtl' ? 'rotate-180' : ''}`} />
                   {idx === path.length - 1 ? (
-                    <div className="flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 text-sm font-medium text-amber-800 dark:text-foreground">
+                    <div className="flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-500/15 px-2.5 py-1 text-sm font-medium text-amber-800 dark:text-foreground">
                       <FolderIcon className="h-3.5 w-3.5" />
                       <span>{f.name}</span>
-                      <span className="text-[10px] text-amber-600/70 dark:text-amber-400/70">({filteredFiles.length})</span>
+                      <span className="text-[10px] text-amber-600/70 dark:text-amber-300/70">({filteredFiles.length})</span>
                     </div>
                   ) : (
                     <button
@@ -2791,12 +2791,12 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               >
                 {isInFolderTab
                   ? (selectedFolderIds.size === visibleFolders.length && visibleFolders.length > 0 ? (
-                      <CheckSquare className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                      <CheckSquare className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     ) : (
                       <Square className="h-4 w-4" />
                     ))
                   : (selectedFileIds.size === filteredFiles.length && filteredFiles.length > 0 ? (
-                      <CheckSquare className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                      <CheckSquare className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     ) : (
                       <Square className="h-4 w-4" />
                     ))
@@ -2804,7 +2804,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 {t('course.selectAll')}
               </button>
               {totalSelectedCount > 0 && (
-                <span className="text-xs text-sky-700 dark:text-sky-400 font-medium">
+                <span className="text-xs text-sky-700 dark:text-foreground font-medium">
                   {t('files.selectedCount', { count: totalSelectedCount })}
                 </span>
               )}
@@ -2833,7 +2833,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   }
                 }}
                 className={`group relative flex flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 shadow-sm hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800/60 cursor-pointer transition-all ${
-                  selectionMode && isInFolderTab && selectedFolderIds.has(folder.id) ? 'border-sky-400 dark:border-sky-600 ring-1 ring-sky-400/30 dark:ring-white/10' : ''
+                  selectionMode && isInFolderTab && selectedFolderIds.has(folder.id) ? 'border-sky-400 dark:border-border ring-1 ring-sky-400/30 dark:ring-white/10' : ''
                 }`}
               >
                 {/* Checkbox for multi-select in folder tab — only visible in selection mode */}
@@ -2843,7 +2843,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       onClick={(e) => { e.stopPropagation(); toggleFolderSelection(folder.id); }}
                       className={`flex items-center justify-center rounded-md transition-colors ${
                         selectedFolderIds.has(folder.id)
-                          ? 'text-sky-700 dark:text-sky-400'
+                          ? 'text-sky-700 dark:text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -2851,15 +2851,15 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     </button>
                   </div>
                 )}
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/30">
-                  <FolderIcon className="h-7 w-7 text-amber-600 dark:text-amber-500" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/15">
+                  <FolderIcon className="h-7 w-7 text-amber-600 dark:text-amber-300" />
                 </div>
                 <div className="text-center min-w-0 w-full">
                   <p className="text-sm font-semibold text-foreground truncate">{folder.name}</p>
                   <div className="flex items-center justify-center gap-1.5">
                     <p className="text-[10px] text-muted-foreground">{t('files.folderFileCount', { count: folderFileCounts[folder.id] || 0 })}</p>
                     {folder.visibility === 'private' && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[8px] font-medium bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500">
+                      <span className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[8px] font-medium bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                         <Lock className="h-2 w-2" />
                         {t('files.private')}
                       </span>
@@ -2901,7 +2901,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={e => { e.stopPropagation(); setConfirmDeleteFolderId(folder.id); }}
-                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
+                        className="text-rose-600 dark:text-rose-300 focus:text-rose-600 focus:bg-rose-50 cursor-pointer dark:focus:text-rose-300 dark:focus:bg-rose-500/15"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {t('files.deleteFolder')}
@@ -2919,10 +2919,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       {categoryFilter === 'folders' && activeTab === 'my-files' && visibleFolders.length === 0 && (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-900/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-800/40 mb-4">
-            <FolderIcon className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 mb-4">
+            <FolderIcon className="h-8 w-8 text-amber-600 dark:text-amber-300" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noFoldersYet')}</p>
           <p className="text-sm text-muted-foreground">{t('files.createFolderHint')}</p>
@@ -2937,10 +2937,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       ) : filteredFiles.length === 0 && visibleFolders.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <FileText className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <FileText className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noFilesYet')}</p>
           <p className="text-sm text-muted-foreground">
@@ -2979,7 +2979,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             {selectedFolderIds.size > 0 ? (
               confirmBulkDelete ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-rose-600 dark:text-rose-500 font-medium">{t('files.deleteFolder')}</span>
+                  <span className="text-xs text-rose-600 dark:text-rose-300 font-medium">{t('files.deleteFolder')}</span>
                   <button
                     onClick={handleBulkFolderDelete}
                     disabled={bulkActionLoading}
@@ -3016,7 +3016,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               /* File bulk actions (existing) */
               confirmBulkDelete ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-rose-600 dark:text-rose-500 font-medium">{t('files.deleteSelectedFiles')}</span>
+                  <span className="text-xs text-rose-600 dark:text-rose-300 font-medium">{t('files.deleteSelectedFiles')}</span>
                   <button
                     onClick={handleBulkDelete}
                     disabled={bulkActionLoading}
@@ -3042,7 +3042,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     <DropdownMenuContent align="start" className="w-48">
                       <DropdownMenuItem
                         onClick={() => setConfirmBulkDelete(true)}
-                        className="text-rose-600 dark:text-rose-500 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-900/20/30 cursor-pointer"
+                        className="text-rose-600 dark:text-rose-300 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-900/20/30 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4 me-2" />
                         {t('common.delete')}
@@ -3150,10 +3150,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       ) : sharedWithMe.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <Share2 className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <Share2 className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('files.noSharedFiles')}</p>
           <p className="text-sm text-muted-foreground">{t('files.sharedFilesWillAppear')}</p>
@@ -3174,7 +3174,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       {t('files.sharedBy')}{' '}
                       <button
                         onClick={() => file.shared_by_user?.id && openProfile(file.shared_by_user.id)}
-                        className="font-medium text-foreground hover:text-sky-700 dark:hover:text-sky-300 dark:text-sky-400 transition-colors cursor-pointer"
+                        className="font-medium text-foreground hover:text-sky-700 dark:hover:text-sky-300 dark:text-foreground transition-colors cursor-pointer"
                       >
                         {formatNameWithTitle(file.shared_by_user?.name || t('common.user'), file.shared_by_user?.role, file.shared_by_user?.title_id, file.shared_by_user?.gender, t)}
                       </button>
@@ -3211,7 +3211,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   <div className="mb-3">
                     <button
                       onClick={() => setShowRecipientsFile(file)}
-                      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-sky-700 dark:hover:text-sky-300 dark:text-sky-400 transition-colors w-full"
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-sky-700 dark:hover:text-sky-300 dark:text-foreground transition-colors w-full"
                     >
                       <Users className="h-3.5 w-3.5" />
                       <span>{t('files.sharedWithCount', { count: file.total_recipients_count || (file.other_recipients.length + 1) })}</span>
@@ -3242,7 +3242,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   {/* Preview button */}
                   <button
                     onClick={() => handlePreview(file)}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400 px-3 py-2 text-xs font-medium hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-3 py-2 text-xs font-medium hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
                   >
                     <Maximize2 className="h-3.5 w-3.5" />
                     {t('files.preview')}
@@ -3292,7 +3292,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             {/* Modal header */}
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Upload className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Upload className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.uploadFiles')}
               </h3>
               <button
@@ -3335,7 +3335,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                               return next;
                             });
                           }}
-                          className="rounded border-gray-300 dark:border-border text-sky-700 dark:text-sky-400 focus:ring-sky-600 dark:focus:ring-sky-500"
+                          className="rounded border-gray-300 dark:border-border text-sky-700 dark:text-foreground focus:ring-sky-600 dark:focus:ring-sky-500"
                         />
                         <span className="text-sm text-foreground">{s.name}</span>
                       </label>
@@ -3358,7 +3358,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 p-6 transition-colors hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 active:bg-sky-50/70 dark:active:bg-sky-900/20 touch-manipulation"
+                  className="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-6 transition-colors hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/50 dark:hover:bg-sky-900/20 active:bg-sky-50/70 dark:active:bg-sky-900/20 touch-manipulation"
                 >
                   <Upload className="h-8 w-8 text-sky-400" />
                   <span className="text-sm font-medium text-muted-foreground">{t('files.clickToSelectFiles')}</span>
@@ -3374,8 +3374,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     <div
                       key={item.id}
                       className={`rounded-xl border p-3 space-y-2 ${
-                        item.progress === -1 ? 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-900/15' :
-                        item.done ? 'border-sky-200 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15' :
+                        item.progress === -1 ? 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15' :
+                        item.done ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm' :
                         'bg-card'
                       }`}
                     >
@@ -3403,20 +3403,20 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         {!item.uploading && !item.done && (
                           <button
                             onClick={() => removePendingUpload(item.id)}
-                            className="touch-target shrink-0 flex items-center justify-center rounded text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-500 dark:hover:text-rose-400 dark:text-rose-500"
+                            className="touch-target shrink-0 flex items-center justify-center rounded text-muted-foreground hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-500 dark:hover:text-rose-400 dark:text-rose-300"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
                         )}
                         {/* Status icon */}
                         {item.done && (
-                          <CheckCircle2 className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-sky-600 dark:text-foreground shrink-0" />
                         )}
                         {item.progress === -1 && (
-                          <X className="h-4 w-4 text-rose-500 dark:text-rose-500 shrink-0" />
+                          <X className="h-4 w-4 text-rose-500 dark:text-rose-300 shrink-0" />
                         )}
                         {item.uploading && (
-                          <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-sky-400 shrink-0" />
+                          <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground shrink-0" />
                         )}
                       </div>
                       {/* Progress bar */}
@@ -3427,7 +3427,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                               {formatFileSize(item.fileSize)}
                             </span>
                             <span className={`text-[10px] font-medium ${
-                              item.progress === -1 ? 'text-rose-500' : 'text-sky-700 dark:text-sky-400'
+                              item.progress === -1 ? 'text-rose-500' : 'text-sky-700 dark:text-foreground'
                             }`}>
                               {item.progress === -1 ? t('files.failed') : `${Math.round(item.progress)}%`}
                             </span>
@@ -3509,7 +3509,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           >
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Info className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Info className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.fileDetails')}
               </h3>
               <button
@@ -3577,8 +3577,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         <div className="flex items-center gap-2">
                           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
                             course.visibility === 'public'
-                              ? 'bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
-                              : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-500'
+                              ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                              : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
                           }`}>
                             {course.visibility === 'public' ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
                             {course.visibility === 'public' ? t('files.public') : t('files.private')}
@@ -3658,7 +3658,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             {/* Modal header */}
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Share2 className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Share2 className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.shareFile')}
               </h3>
               <button
@@ -3698,7 +3698,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       onClick={() => setSelectedPermission(perm)}
                       className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                         selectedPermission === perm
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                          ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                           : 'border-border bg-background text-muted-foreground hover:bg-muted'
                       }`}
                     >
@@ -3724,7 +3724,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     disabled={searchingUsers}
                   />
                   {searchingUsers && (
-                    <Loader2 className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-sky-700 dark:text-sky-400" />
+                    <Loader2 className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
                   )}
                 </div>
 
@@ -3792,7 +3792,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         onClick={() => setShareByEmailPermission(perm)}
                         className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                           shareByEmailPermission === perm
-                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                             : 'border-border bg-background text-muted-foreground hover:bg-muted'
                         }`}
                       >
@@ -3855,7 +3855,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {/* Already shared with list */}
               {loadingShares ? (
                 <div className="flex items-center justify-center py-4">
-                  <Loader2 className="h-5 w-5 animate-spin text-sky-700 dark:text-sky-400" />
+                  <Loader2 className="h-5 w-5 animate-spin text-sky-700 dark:text-foreground" />
                 </div>
               ) : fileShares.length > 0 ? (
                 <div>
@@ -3923,7 +3923,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           >
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <FolderPlus className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <FolderPlus className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.assignToCourse')}
               </h3>
               <button
@@ -3937,8 +3937,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {/* File info */}
               {bulkAssignMode ? (
                 <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-800/40">
-                    <FolderPlus className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <FolderPlus className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
                   <p className="text-sm font-medium text-foreground">
                     {t('files.selectedFilesCount', { count: selectedFileIds.size })}
@@ -3981,7 +3981,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                               return next;
                             });
                           }}
-                          className="rounded border-gray-300 dark:border-border text-sky-700 dark:text-sky-400 focus:ring-sky-600 dark:focus:ring-sky-500"
+                          className="rounded border-gray-300 dark:border-border text-sky-700 dark:text-foreground focus:ring-sky-600 dark:focus:ring-sky-500"
                         />
                         <span className="text-sm text-foreground">{s.name}</span>
                       </label>
@@ -3991,7 +3991,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               </div>
 
               {role === 'student' && (
-                <p className="text-xs text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-900/20 rounded-lg p-2">
+                <p className="text-xs text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 rounded-lg p-2">
                   {t('files.fileWillBePublic')}
                 </p>
               )}
@@ -4100,7 +4100,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               ) : previewFile.file_type.toLowerCase().includes('audio') ? (
                 <div className="flex items-center justify-center p-8 min-h-[200px]">
                   <div className="w-full max-w-md text-center space-y-4">
-                    <FileAudio className="h-16 w-16 mx-auto text-sky-600 dark:text-sky-400 dark:text-sky-400" />
+                    <FileAudio className="h-16 w-16 mx-auto text-sky-600 dark:text-foreground dark:text-foreground" />
                     <p className="text-sm font-medium text-foreground truncate">{getFileNameWithoutExt(previewFile.file_name)}</p>
                     <audio
                       src={previewFile.file_url}
@@ -4156,7 +4156,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             {/* Header */}
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Share2 className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Share2 className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.bulkShare')}
               </h3>
               <button
@@ -4171,8 +4171,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar min-h-0">
               {/* Selected files info */}
               <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-800/40">
-                  <Users className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                  <Users className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground">
@@ -4194,7 +4194,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       onClick={() => setBulkSharePermission(perm)}
                       className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                         bulkSharePermission === perm
-                          ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                          ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                           : 'border-border bg-background text-muted-foreground hover:bg-muted'
                       }`}
                     >
@@ -4220,7 +4220,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     disabled={bulkShareSearching}
                   />
                   {bulkShareSearching && (
-                    <Loader2 className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-sky-700 dark:text-sky-400" />
+                    <Loader2 className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
                   )}
                 </div>
                 {/* Search results */}
@@ -4325,7 +4325,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                         onClick={() => setBulkShareByEmailPermission(perm)}
                         className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                           bulkShareByEmailPermission === perm
-                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                             : 'border-border bg-background text-muted-foreground hover:bg-muted'
                         }`}
                       >
@@ -4380,7 +4380,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             {/* Header */}
             <div className="flex items-center justify-between border-b p-5 shrink-0 sticky top-0 z-10 bg-background">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Users className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Users className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('files.recipients')}
               </h3>
               <button
@@ -4491,7 +4491,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
             <span className={`inline-flex items-center justify-center rounded-full text-[10px] font-bold min-w-[18px] h-[18px] px-1 ${
               activeTab === 'shared'
                 ? 'bg-white/20 dark:bg-muted/20 text-white'
-                : 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400'
+                : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
             }`}>
               {sharedWithMe.length}
             </span>
@@ -4526,19 +4526,19 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <AlertDialogContent dir={direction}>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                <FolderPlus className="h-5 w-5 text-amber-600 dark:text-amber-500" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                <FolderPlus className="h-5 w-5 text-amber-600 dark:text-amber-300" />
               </div>
               {t('files.createFolder')}
             </AlertDialogTitle>
           </AlertDialogHeader>
           <div className="relative">
-            <FolderIcon className="absolute start-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-amber-500 dark:text-amber-400" />
+            <FolderIcon className="absolute start-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-amber-500 dark:text-amber-300" />
             <Input
               type="text"
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              className="ps-10 h-12 text-base rounded-lg border-amber-200 dark:border-amber-800/40 focus-visible:ring-amber-400"
+              className="ps-10 h-12 text-base rounded-lg border-amber-200 dark:border-amber-500/30 focus-visible:ring-amber-400"
               placeholder={t('files.folderNamePlaceholder')}
               autoFocus
               onKeyDown={(e) => {
@@ -4567,19 +4567,19 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <AlertDialogContent dir={direction}>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                <Pencil className="h-5 w-5 text-amber-600 dark:text-amber-500" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                <Pencil className="h-5 w-5 text-amber-600 dark:text-amber-300" />
               </div>
               {t('files.renameFolder')}
             </AlertDialogTitle>
           </AlertDialogHeader>
           <div className="relative">
-            <FolderIcon className="absolute start-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-amber-500 dark:text-amber-400" />
+            <FolderIcon className="absolute start-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-amber-500 dark:text-amber-300" />
             <Input
               type="text"
               value={renameFolderValue}
               onChange={(e) => setRenameFolderValue(e.target.value)}
-              className="ps-10 h-12 text-base rounded-lg border-amber-200 dark:border-amber-800/40 focus-visible:ring-amber-400"
+              className="ps-10 h-12 text-base rounded-lg border-amber-200 dark:border-amber-500/30 focus-visible:ring-amber-400"
               placeholder={t('files.folderNamePlaceholder')}
               autoFocus
               onKeyDown={(e) => {
@@ -4633,8 +4633,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         <DialogContent showCloseButton={false} dir={direction} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${folderPickerMode === 'move' ? 'bg-sky-100 dark:bg-sky-900/30' : 'bg-emerald-100 dark:bg-emerald-900/30'}`}>
-                {folderPickerMode === 'move' ? <FolderIcon className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> : <Copy className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
+              <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${folderPickerMode === 'move' ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-emerald-100 dark:bg-emerald-500/15'}`}>
+                {folderPickerMode === 'move' ? <FolderIcon className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" /> : <Copy className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />}
               </div>
               {folderPickerMode === 'move'
                 ? (folderPickerFileIds.length > 1 ? t('files.bulkMoveToFolder', { count: folderPickerFileIds.length }) : t('files.moveToFolder'))
@@ -4736,10 +4736,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                   }
                 }}
                 disabled={folderPickerProgress !== null}
-                className="w-full flex items-center gap-3 rounded-lg border border-dashed border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10 px-3 py-2.5 text-sm font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors mb-2 disabled:opacity-50"
+                className="w-full flex items-center gap-3 rounded-lg border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15 px-3 py-2.5 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors mb-2 disabled:opacity-50"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                  <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-500" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                  <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 </div>
                 {folderPickerMode === 'move' ? t('files.moveHere') : t('files.copyHere')}
               </button>
@@ -4762,8 +4762,8 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                       onClick={() => setFolderPickerCurrentParentId(folder.id)}
                       className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-muted cursor-pointer"
                     >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30 shrink-0">
-                        <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-500" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15 shrink-0">
+                        <FolderIcon className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                       </div>
                       <span className="truncate flex-1 text-start">{folder.name}</span>
                       {subFileCount > 0 && (

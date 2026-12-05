@@ -65,7 +65,7 @@ export default function TeacherFinanceFilters({
             <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
             <CardTitle className="text-base">{t('financial.filters.title')}</CardTitle>
             {hasActiveFilters && (
-              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
                 {t('financial.filters.activeCount', { count: activeCount })}
               </span>
             )}

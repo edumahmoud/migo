@@ -109,13 +109,13 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="max-w-md w-full rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800 shadow-2xl p-6 text-center"
+        className="max-w-md w-full rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-500/15 dark:border-amber-500/30 shadow-2xl p-6 text-center"
       >
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
-          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900"
+          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15"
         >
           <Ban className="h-9 w-9 text-amber-700 dark:text-foreground" />
         </motion.div>
@@ -127,7 +127,7 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           {t('suspensionOverlay.description')}
         </p>
 
-        <div className="rounded-md bg-amber-100 dark:bg-amber-900/50 px-3 py-2 text-xs space-y-1 mb-4 text-amber-900 dark:text-amber-100">
+        <div className="rounded-md bg-amber-100 dark:bg-amber-500/15 px-3 py-2 text-xs space-y-1 mb-4 text-amber-900 dark:text-amber-100">
           <div className="flex items-center justify-center gap-1">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>{t('suspensionOverlay.reasonLabel')}: {reason}</span>
@@ -149,7 +149,7 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
           <Button
             variant="outline"
             onClick={fetchSuspensions}
-            className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-foreground hover:bg-amber-100 dark:hover:bg-amber-900/40"
+            className="border-amber-300 text-amber-700 dark:border-amber-500/30 dark:text-foreground hover:bg-amber-100 dark:hover:bg-amber-900/40"
           >
             <RefreshCw className="h-4 w-4 me-1" />
             {t('suspensionOverlay.recheck')}

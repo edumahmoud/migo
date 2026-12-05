@@ -187,7 +187,7 @@ export default function SectionLockedView({
     <div className="flex items-center justify-center py-12 px-4" dir={direction}>
       <div className="w-full max-w-lg space-y-4">
         {/* Header */}
-        <Card className="border-amber-200 dark:border-amber-900/60">
+        <Card className="border-amber-200 dark:border-amber-500/30">
           <CardHeader className="text-center">
             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg shadow-amber-500/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-md dark:shadow-black/20">
               {isStorage ? <HardDrive className="h-8 w-8 text-white" /> : <Lock className="h-8 w-8 text-white" />}
@@ -203,10 +203,10 @@ export default function SectionLockedView({
 
         {/* ─── Activated state ─── */}
         {showActivated && (
-          <Card className="border-emerald-200 dark:border-emerald-900/60">
+          <Card className="border-emerald-200 dark:border-emerald-500/30">
             <CardContent className="p-6 text-center space-y-2">
               <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto" />
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">{t('lockedSection.sectionActive')}</p>
+              <p className="font-medium text-emerald-700 dark:text-emerald-300">{t('lockedSection.sectionActive')}</p>
               <p className="text-xs text-muted-foreground">{t('lockedSection.canUseNow')}</p>
             </CardContent>
           </Card>
@@ -253,7 +253,7 @@ export default function SectionLockedView({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                  <div className="rounded-md bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{t('lockedSection.storageFull')}</span>
                   </div>
@@ -263,7 +263,7 @@ export default function SectionLockedView({
                     onClick={() => setPlanType('monthly')}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg border p-3 text-start transition-colors ${
                       planType === 'monthly'
-                        ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20'
+                        ? 'border-amber-400 bg-amber-50 dark:bg-amber-500/15'
                         : 'border-border hover:bg-muted/50'
                     }`}
                   >
@@ -273,7 +273,7 @@ export default function SectionLockedView({
                         {storageQuota ?? t('lockedSection.unlimited')} {t('lockedSection.mbUnit')} · {t('lockedSection.days30')}
                       </div>
                     </div>
-                    <div className="font-bold text-amber-700 dark:text-amber-400">
+                    <div className="font-bold text-amber-700 dark:text-amber-300">
                       {Number(monthlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
@@ -283,7 +283,7 @@ export default function SectionLockedView({
                     onClick={() => setPlanType('yearly')}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg border p-3 text-start transition-colors ${
                       planType === 'yearly'
-                        ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20'
+                        ? 'border-amber-400 bg-amber-50 dark:bg-amber-500/15'
                         : 'border-border hover:bg-muted/50'
                     }`}
                   >
@@ -293,11 +293,11 @@ export default function SectionLockedView({
                         {storageQuota ?? t('lockedSection.unlimited')} {t('lockedSection.mbUnit')} · {t('lockedSection.days365')} {savingsText}
                       </div>
                     </div>
-                    <div className="font-bold text-amber-700 dark:text-amber-400">
+                    <div className="font-bold text-amber-700 dark:text-amber-300">
                       {Number(yearlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
-                  <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-foreground">
+                  <div className="rounded-md bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
                     {t('lockedSection.storageIncludesNote')}
                   </div>
                 </CardContent>
@@ -318,7 +318,7 @@ export default function SectionLockedView({
                       onClick={() => setPlanType('monthly')}
                       className={`w-full flex items-center justify-between gap-2 rounded-lg border p-3 text-start transition-colors ${
                         planType === 'monthly'
-                          ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20'
+                          ? 'border-amber-400 bg-amber-50 dark:bg-amber-500/15'
                           : 'border-border hover:bg-muted/50'
                       }`}
                     >
@@ -328,7 +328,7 @@ export default function SectionLockedView({
                           {usageLimit ? `${usageLimit} ${t('lockedSection.operationsUnit')}` : t('lockedSection.unlimited')} · {t('lockedSection.days30')}
                         </div>
                       </div>
-                      <div className="font-bold text-amber-700 dark:text-amber-400">
+                      <div className="font-bold text-amber-700 dark:text-amber-300">
                         {Number(monthlyPrice).toFixed(0)} {config.currency}
                       </div>
                     </button>
@@ -337,7 +337,7 @@ export default function SectionLockedView({
                       onClick={() => setPlanType('yearly')}
                       className={`w-full flex items-center justify-between gap-2 rounded-lg border p-3 text-start transition-colors ${
                         planType === 'yearly'
-                          ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20'
+                          ? 'border-amber-400 bg-amber-50 dark:bg-amber-500/15'
                           : 'border-border hover:bg-muted/50'
                       }`}
                     >
@@ -347,7 +347,7 @@ export default function SectionLockedView({
                           {usageLimit ? `${usageLimit} ${t('lockedSection.operationsUnit')}` : t('lockedSection.unlimited')} · {t('lockedSection.days365')} {savingsText}
                         </div>
                       </div>
-                      <div className="font-bold text-amber-700 dark:text-amber-400">
+                      <div className="font-bold text-amber-700 dark:text-amber-300">
                         {Number(yearlyPrice).toFixed(0)} {config.currency}
                       </div>
                     </button>
@@ -362,7 +362,7 @@ export default function SectionLockedView({
                 <CardTitle className="text-sm">{t('lockedSection.requestFormTitle')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="rounded-md bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 p-3 text-xs text-sky-700 dark:text-foreground">
+                <div className="rounded-md bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
                   {t('lockedSection.requestFormDesc')}
                 </div>
                 <div className="space-y-1">

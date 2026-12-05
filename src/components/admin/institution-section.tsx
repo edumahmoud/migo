@@ -472,18 +472,18 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">
-            <Building2 className="h-6 w-6 text-sky-700 dark:text-sky-400" />
+            <Building2 className="h-6 w-6 text-sky-700 dark:text-foreground" />
             {t('admin.institutionSettings')}
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">{t('admin.institutionSettings')}</p>
 
           {/* Migration banner for tagline column */}
           {taglineMigrationStatus === 'pending' && (
-            <div className="mt-3 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/20 p-3 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
+            <div className="mt-3 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-3 flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-200">{t('admin.databaseHealth')}</p>
-                <p className="text-[10px] text-amber-700 dark:text-amber-500 mt-0.5">
+                <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{t('admin.databaseHealth')}</p>
+                <p className="text-[10px] text-amber-700 dark:text-amber-300 mt-0.5">
                   {t('admin.databaseHealth')}
                 </p>
                 <code className="mt-1 block text-[10px] bg-amber-100/80 rounded p-1.5 font-mono text-amber-900 dark:text-foreground select-all dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
@@ -494,7 +494,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
           )}
         </div>
         {institution.name && (
-          <Badge className="bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 border-sky-200 dark:border-sky-900/60 text-xs">
+          <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
             {typeLabelMap[institution.type]}
           </Badge>
         )}
@@ -513,7 +513,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             custom={0}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <ImagePlus className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <ImagePlus className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('admin.institutionLogo')}</h3>
             </div>
             <div className="p-4 flex flex-col items-center gap-4">
@@ -522,12 +522,12 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                   <img loading="lazy" decoding="async"
                     src={institution.logo_url}
                     alt={t('admin.institutionLogo')}
-                    className="h-28 w-28 rounded-2xl object-cover border-2 border-sky-200 dark:border-sky-900/60 shadow-sm"
+                    className="h-28 w-28 rounded-2xl object-cover border-2 border-sky-200 dark:border-border shadow-sm"
                   />
                 ) : (
-                  <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 border-2 border-dashed border-sky-300 dark:border-sky-900/60 flex flex-col items-center justify-center gap-2 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+                  <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 border-2 border-dashed border-sky-300 dark:border-border flex flex-col items-center justify-center gap-2 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                     <Building2 className="h-10 w-10 text-sky-400" />
-                    <span className="text-[10px] text-sky-600 dark:text-sky-400">{t('common.noData')}</span>
+                    <span className="text-[10px] text-sky-600 dark:text-foreground">{t('common.noData')}</span>
                   </div>
                 )}
                 {uploadingLogo && (
@@ -551,7 +551,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 text-xs text-rose-600 dark:text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                    className="h-8 text-xs text-rose-600 dark:text-rose-300 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/20"
                     onClick={() => handleLogoDelete()}
                     disabled={uploadingLogo || saving}
                   >
@@ -580,7 +580,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             custom={1}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <School className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <School className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('admin.institutionType')}</h3>
             </div>
             <div className="p-4 space-y-2">
@@ -591,19 +591,19 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                   onClick={() => updateField('type', key)}
                   className={`w-full flex items-center gap-3 rounded-xl p-3 border-2 transition-all duration-200 ${
                     institution.type === key
-                      ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/15 text-sky-800 dark:text-sky-400 shadow-sm'
+                      ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                       : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60 hover:bg-sky-50/50 dark:hover:bg-sky-900/20'
                   }`}
                   disabled={saving}
                 >
                   <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    institution.type === key ? 'bg-sky-100 dark:bg-sky-800/40' : 'bg-muted/50'
+                    institution.type === key ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                   }`}>
                     {icon}
                   </div>
                   <span className="text-sm font-medium">{label}</span>
                   {institution.type === key && (
-                    <CheckCircle2 className="h-4 w-4 ms-auto text-sky-600 dark:text-sky-400" />
+                    <CheckCircle2 className="h-4 w-4 ms-auto text-sky-600 dark:text-foreground" />
                   )}
                 </button>
               ))}
@@ -613,7 +613,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
           {/* Quick info card */}
           {institution.name && (
             <motion.div
-              className="rounded-xl border bg-sky-50/50 dark:bg-sky-900/15 shadow-sm overflow-hidden"
+              className="rounded-xl border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm shadow-sm overflow-hidden"
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
@@ -621,8 +621,8 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             >
               <div className="p-4 space-y-2">
                 <div className="flex items-center gap-2 mb-3">
-                  <AlertCircle className="h-4 w-4 text-sky-700 dark:text-sky-400" />
-                  <span className="text-xs font-medium text-sky-800 dark:text-sky-400">{t('summary.summary')}</span>
+                  <AlertCircle className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                  <span className="text-xs font-medium text-sky-800 dark:text-foreground">{t('summary.summary')}</span>
                 </div>
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between">
@@ -672,7 +672,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             custom={3}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('settings.profile.title')}</h3>
             </div>
             <div className="p-4 space-y-4">
@@ -782,7 +782,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             custom={4}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <Phone className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <Phone className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('admin.institutionContact')}</h3>
             </div>
             <div className="p-4 space-y-4">
@@ -908,7 +908,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             custom={5}
           >
             <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
               <h3 className="font-semibold text-foreground text-sm">{t('course.description')}</h3>
             </div>
             <div className="p-4">

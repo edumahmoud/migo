@@ -511,7 +511,7 @@ export default function StudentActivationPage() {
         </Card>
 
         {/* Student Code */}
-        <Card className="border-sky-200 bg-sky-50/40 dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+        <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2"><KeyRound className="h-4 w-4 text-sky-600 dark:text-foreground" />{t('activation.studentCode')}</CardTitle>
           </CardHeader>
@@ -670,8 +670,8 @@ export default function StudentActivationPage() {
                 // Check if ANY order in the group has payment initiated
                 const anyPaymentInitiated = orders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
-                  <div key={sessionId} className="mb-2 rounded-md border border-teal-200 dark:border-teal-900/40 bg-teal-50 dark:bg-teal-900/15 p-3 space-y-2">
-                    <div className="text-sm font-medium text-teal-800 dark:text-teal-200">
+                  <div key={sessionId} className="mb-2 rounded-md border border-teal-200 dark:border-border bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
+                    <div className="text-sm font-medium text-teal-800 dark:text-foreground">
                       {t('student.payment.pendingGroupTitle', { count: orders.length })}
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -686,7 +686,7 @@ export default function StudentActivationPage() {
                       ))}
                     </div>
                     {/* Total + Pay All button OR "تم الدفع" badge */}
-                    <div className="flex items-center justify-between pt-1 border-t border-teal-200 dark:border-teal-900/40">
+                    <div className="flex items-center justify-between pt-1 border-t border-teal-200 dark:border-border">
                       <div className="text-sm">
                         <span className="text-muted-foreground">{t('student.payment.total')}: </span>
                         <span className="font-bold text-teal-700 dark:text-foreground font-mono">
@@ -744,8 +744,8 @@ export default function StudentActivationPage() {
                 // Check if ANY standalone order has payment initiated
                 const anyPaymentInitiated = standalonePendingOrders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
-                  <div className="mb-2 rounded-md border border-sky-200 dark:border-sky-900/40 bg-sky-50 dark:bg-sky-900/15 p-3 space-y-2">
-                    <div className="text-sm font-medium text-sky-800 dark:text-sky-200">
+                  <div className="mb-2 rounded-md border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
+                    <div className="text-sm font-medium text-sky-800 dark:text-foreground">
                       {t('student.payment.pendingGroupTitle', { count: standalonePendingOrders.length })}
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -758,7 +758,7 @@ export default function StudentActivationPage() {
                         </div>
                       ))}
                     </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-sky-200 dark:border-sky-900/40">
+                    <div className="flex items-center justify-between pt-1 border-t border-sky-200 dark:border-border">
                       <div className="text-sm">
                         <span className="text-muted-foreground">{t('student.payment.total')}: </span>
                         <span className="font-bold text-sky-700 dark:text-foreground font-mono">
@@ -835,7 +835,7 @@ export default function StudentActivationPage() {
                     {isFreeOrder ? (
                       // v126: Free order — show "مجاني (duration)" badge + "بانتظار تفعيل"
                       <>
-                        <Badge variant="outline" className="text-xs border-sky-300 text-sky-700 bg-sky-50 dark:border-sky-500/30 dark:text-foreground dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                        <Badge variant="outline" className="text-xs border-sky-300 text-sky-700 bg-sky-50 dark:border-border dark:text-foreground dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
                           <Gift className="h-3 w-3 me-1" />
                           {t('activation.freeWithDuration', { duration: durationLabel })}
                         </Badge>

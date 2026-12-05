@@ -705,7 +705,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                       handleAddMember(addMemberTeamId, student.id);
                     }
                   }}
-                  className="text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-200"
+                  className="text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200"
                 >
                   <UserPlus className="h-4 w-4 me-1" />
                   {t('addMemberBtn')}
@@ -768,7 +768,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                   <MessageSquare className="h-4 w-4 me-2" />
                   {t('sendGroupNote')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleDeleteTeam(team.id)} className="text-red-600 dark:text-red-300">
+                <DropdownMenuItem onClick={() => handleDeleteTeam(team.id)} className="text-red-600 dark:text-rose-300">
                   <Trash2 className="h-4 w-4 me-2" />
                   {t('deleteMenu')}
                 </DropdownMenuItem>
@@ -826,7 +826,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Users className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <Users className="h-5 w-5 text-sky-700 dark:text-foreground" />
             {t('tabTeams')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -957,7 +957,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         <DialogContent className="sm:max-w-md" dir={direction}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <FileSpreadsheet className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+              <FileSpreadsheet className="h-5 w-5 text-sky-700 dark:text-foreground" />
               {t('selectTeamsToExport')}
             </DialogTitle>
           </DialogHeader>
@@ -968,7 +968,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
               className="flex items-center gap-2 w-full rounded-lg border p-3 hover:bg-muted/50 transition-colors text-sm font-medium"
             >
               {selectedTeamIds.size === teams.length ? (
-                <CheckSquare className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                <CheckSquare className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
               ) : (
                 <Square className="h-4 w-4 text-muted-foreground shrink-0" />
               )}
@@ -987,7 +987,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
                   >
                     <div className="flex items-center gap-3">
                       {isSelected ? (
-                        <CheckSquare className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                        <CheckSquare className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
                       ) : (
                         <Square className="h-4 w-4 text-muted-foreground shrink-0" />
                       )}
@@ -1031,7 +1031,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         <DialogContent className="sm:max-w-sm" dir={direction}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+              <BarChart3 className="h-5 w-5 text-sky-700 dark:text-foreground" />
               {t('perfAssignTitle')}
             </DialogTitle>
           </DialogHeader>

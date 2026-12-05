@@ -511,7 +511,7 @@ export default function AgentPortal({
 
     if (isFree) {
       return (
-        <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+        <Badge variant="outline" className="text-[10px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
           <Gift className="h-3 w-3 me-1" />
           {t('agentPortal.free')}
         </Badge>
@@ -655,7 +655,7 @@ export default function AgentPortal({
           The agent CANNOT use the portal at all while the teacher is suspended. */}
       {teacherSuspended && !checkingSuspension && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-card shadow-2xl overflow-hidden">
+          <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-card shadow-2xl overflow-hidden">
             {/* Header */}
             <div className="bg-gradient-to-l from-rose-500 to-rose-600 p-6 text-center dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/20 mb-4">
@@ -671,9 +671,9 @@ export default function AgentPortal({
             <div className="p-6 space-y-4">
               {/* Ban reason */}
               {suspendedReason && (
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-900/40 p-4">
-                  <p className="text-sm font-medium text-rose-700 dark:text-rose-400 mb-1">{t('agentPortal.suspensionReason')}</p>
-                  <p className="text-sm text-rose-600 dark:text-rose-500">{suspendedReason}</p>
+                <div className="rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-4">
+                  <p className="text-sm font-medium text-rose-700 dark:text-rose-300 mb-1">{t('agentPortal.suspensionReason')}</p>
+                  <p className="text-sm text-rose-600 dark:text-rose-300">{suspendedReason}</p>
                 </div>
               )}
 
@@ -716,7 +716,7 @@ export default function AgentPortal({
               {/* Sign out button */}
               <button
                 onClick={() => signOut()}
-                className="flex items-center justify-center gap-2 w-full rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/30 transition-colors"
+                className="flex items-center justify-center gap-2 w-full rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/30 transition-colors"
               >
                 <LogOut className="h-4 w-4" />
                 {t('agentPortal.signOut')}
@@ -835,7 +835,7 @@ export default function AgentPortal({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                        className="h-7 text-xs border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
                         onClick={() => {
                           setViewingStudentId(studentResult.student.id);
                           setViewingStudentName(studentResult.student.name ?? studentResult.student.email ?? '—');
@@ -934,7 +934,7 @@ export default function AgentPortal({
                             } else if (isFreeEnrollment) {
                               // Free/permanent enrollment → show "مجاني".
                               planBadge = (
-                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                                   <Gift className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.free')}
                                 </Badge>
@@ -944,7 +944,7 @@ export default function AgentPortal({
                               const subjectPrice = (sub.subject as { price?: number | null } | null)?.price;
                               const isFreeByPrice = subjectPrice === null || subjectPrice === undefined || subjectPrice === 0;
                               planBadge = isFreeByPrice ? (
-                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                                <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 shrink-0 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                                   <Gift className="h-2.5 w-2.5 me-0.5" />
                                   {t('agentPortal.free')}
                                 </Badge>
@@ -1445,7 +1445,7 @@ function TeacherSectionPreview({ sectionId }: { sectionId: string }) {
 
   if (error) {
     return (
-      <div className="rounded-md border border-rose-200 bg-rose-50 dark:bg-rose-950 dark:border-rose-800 p-3 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
+      <div className="rounded-md border border-rose-200 bg-rose-50 dark:bg-rose-500/15 dark:border-rose-500/30 p-3 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
         <span>{error}</span>
       </div>
@@ -1583,11 +1583,11 @@ function NotificationsView({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="rounded-md border border-border/60 divide-y max-h-[400px] overflow-y-auto">
       {items.map((n) => (
-        <div key={n.id} className={`p-2.5 text-xs ${!n.is_read ? 'bg-sky-50/40 dark:bg-sky-900/15' : ''}`}>
+        <div key={n.id} className={`p-2.5 text-xs ${!n.is_read ? 'bg-sky-50/40 dark:bg-card/60 dark:backdrop-blur-sm' : ''}`}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium truncate">{n.title || '—'}</span>
             {!n.is_read && (
-              <Badge variant="default" className="text-[9px] bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">{t('agentPortal.newBadge')}</Badge>
+              <Badge variant="default" className="text-[9px] bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">{t('agentPortal.newBadge')}</Badge>
             )}
           </div>
           {n.body && (
@@ -1659,16 +1659,16 @@ function TrackingView({ data }: { data: Record<string, unknown> }) {
   // Helper: color a percentage value.
   const rateColor = (rate: number | null): string => {
     if (rate === null) return 'text-muted-foreground';
-    if (rate >= 75) return 'text-emerald-600 dark:text-emerald-400';
-    if (rate >= 50) return 'text-amber-600 dark:text-amber-400';
-    return 'text-rose-600 dark:text-rose-400';
+    if (rate >= 75) return 'text-emerald-600 dark:text-emerald-300';
+    if (rate >= 50) return 'text-amber-600 dark:text-amber-300';
+    return 'text-rose-600 dark:text-rose-300';
   };
 
   const rateBg = (rate: number | null): string => {
     if (rate === null) return 'bg-muted/40';
-    if (rate >= 75) return 'bg-emerald-50 dark:bg-emerald-900/20';
-    if (rate >= 50) return 'bg-amber-50 dark:bg-amber-900/20';
-    return 'bg-rose-50 dark:bg-rose-900/20';
+    if (rate >= 75) return 'bg-emerald-50 dark:bg-emerald-500/15';
+    if (rate >= 50) return 'bg-amber-50 dark:bg-amber-500/15';
+    return 'bg-rose-50 dark:bg-rose-500/15';
   };
 
   const formatActivity = (iso: string | null) => {
@@ -1793,10 +1793,10 @@ function StatTile({ label, value, color, icon }: {
   icon: React.ReactNode;
 }) {
   const colorMap: Record<string, string> = {
-    sky: 'border-sky-200 bg-sky-50/60 text-sky-700 dark:bg-sky-900/20 dark:text-sky-300',
-    teal: 'border-teal-200 bg-teal-50/60 text-teal-700 dark:bg-teal-900/20 dark:text-teal-300',
-    amber: 'border-amber-200 bg-amber-50/60 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300',
-    emerald: 'border-emerald-200 bg-emerald-50/60 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300',
+    sky: 'border-sky-200 bg-sky-50/60 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+    teal: 'border-teal-200 bg-teal-50/60 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+    amber: 'border-amber-200 bg-amber-50/60 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    emerald: 'border-emerald-200 bg-emerald-50/60 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
   };
   const { t } = useTranslations();
   return (
@@ -2068,7 +2068,7 @@ function StudentsView({ data }: { data: Record<string, unknown> }) {
                           student has info worth viewing. */}
                       <Button
                         size="sm" variant="outline"
-                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                        className="h-7 text-[10px] px-2.5 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
                         onClick={() => setViewTarget(s)}
                       >
                         <Eye className="h-3 w-3 me-1" />
@@ -2179,7 +2179,7 @@ function StudentInfoModal({
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {e.is_free ? (
-                        <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                        <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                           <Gift className="h-2.5 w-2.5 me-0.5" />
                           {t('agentPortal.free')}
                         </Badge>
@@ -2314,7 +2314,7 @@ function PendingOrdersView({ data }: { data: Record<string, unknown> }) {
                       dDays === 30 ? t('agentPortal.durMonthly') :
                       t('agentPortal.durDays', { count: dDays });
                     return (
-                      <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                      <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                         <Gift className="h-2.5 w-2.5 me-0.5" />{t('agentPortal.freeWithDuration', { duration: dLabel })}
                       </Badge>
                     );
@@ -2968,7 +2968,7 @@ function StudentPerformanceView({ studentId, studentName, onBack }: {
                             </Badge>
                           )}
                           {isFree ? (
-                            <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-sky-500/30 dark:bg-white/10 dark:border dark:border-border">
+                            <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                               {t('agentPortal.free')}
                             </Badge>
                           ) : (

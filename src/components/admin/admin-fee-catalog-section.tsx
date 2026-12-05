@@ -283,7 +283,7 @@ export default function AdminFeeCatalogSection() {
 
       {/* Create/Edit form (collapsible) */}
       {showCreate && (
-        <Card className="border-sky-200 dark:border-sky-900/40">
+        <Card className="border-sky-200 dark:border-border">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <CardTitle className="text-base">
               {editingId ? t('feeCatalog.editFee') : t('feeCatalog.addNewFee')}
@@ -555,7 +555,7 @@ export default function AdminFeeCatalogSection() {
                       <td className="p-3 text-center">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
                           fee.is_active
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-foreground'
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
                             : 'bg-muted text-muted-foreground'
                         }`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${fee.is_active ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : 'bg-muted-foreground/40'}`} />

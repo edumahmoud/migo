@@ -173,7 +173,7 @@ function BottomNavItemButton({
         <span
           className={`absolute -top-6 z-10 flex items-center justify-center h-12 w-12 rounded-full shadow-lg transition-colors duration-200 ${
             isActive
-              ? 'bg-primary text-primary-foreground shadow-primary/30'
+              ? 'bg-primary text-primary-foreground shadow-primary/30 dark:bg-card/70 dark:backdrop-blur-md dark:border dark:border-border dark:text-foreground dark:shadow-none'
               : 'bg-muted text-muted-foreground shadow-black/10'
           }`}
         >

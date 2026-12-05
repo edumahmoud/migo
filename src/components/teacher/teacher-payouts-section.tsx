@@ -44,9 +44,9 @@ import MascotLoader from '@/components/shared/mascot-loader';
 
 const STATUS_COLOR: Record<string, string> = {
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
-  processing: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-  completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  failed: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+  processing: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  failed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   cancelled: 'bg-muted text-muted-foreground',
 };
 
@@ -167,7 +167,7 @@ export default function TeacherPayoutsSection() {
   if (error && payouts.length === 0) {
     return (
       <div className="flex flex-col items-center py-20 gap-4" dir={direction}>
-        <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-300" />
+        <AlertCircle className="h-6 w-6 text-red-600 dark:text-rose-300" />
         <Button onClick={fetchPayouts} variant="outline" size="sm">
           <RefreshCw className="h-4 w-4 me-2" />
           {t('common.retry') || 'إعادة'}
@@ -192,7 +192,7 @@ export default function TeacherPayoutsSection() {
                 {/* v112: total count badge in the header */}
                 <Badge
                   variant="secondary"
-                  className="ms-2 bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground"
+                  className="ms-2 bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground"
                 >
                   {filteredPayouts.length} {isRTL ? 'عملية' : 'payouts'}
                 </Badge>
@@ -378,7 +378,7 @@ export default function TeacherPayoutsSection() {
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'المرجع الداخلي' : 'Internal reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
                 {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
-                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-red-300">{selected.failure_reason}</p></div>}
+                {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-rose-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (
                 <Button

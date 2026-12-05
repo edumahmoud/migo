@@ -382,10 +382,10 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       ))}
                     </div>
                     <p className={`text-xs font-medium ${
-                      passwordStrength.score <= 1 ? 'text-red-500 dark:text-red-500' :
-                      passwordStrength.score <= 2 ? 'text-yellow-600 dark:text-yellow-400' :
-                      passwordStrength.score <= 3 ? 'text-blue-600 dark:text-blue-400' :
-                      'text-teal-600 dark:text-teal-500'
+                      passwordStrength.score <= 1 ? 'text-red-500 dark:text-rose-300' :
+                      passwordStrength.score <= 2 ? 'text-yellow-600 dark:text-amber-300' :
+                      passwordStrength.score <= 3 ? 'text-blue-600 dark:text-foreground' :
+                      'text-teal-600 dark:text-foreground'
                     }`}>
                       {t('auth.passwordStrengthLabel')}: {passwordStrength.label}
                     </p>
@@ -441,7 +441,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.45 }}
                 className="max-sm:hidden"
               >
-                <div className="rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 p-2 sm:p-3 text-xs text-sky-700 dark:text-sky-400 flex items-start gap-2">
+                <div className="rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-2 sm:p-3 text-xs text-sky-700 dark:text-foreground flex items-start gap-2">
                   <GraduationCap className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     {t('auth.studentNote')}
@@ -477,7 +477,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center dark:border-sky-500/30 dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                className="mt-3 sm:mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-center dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
               >
                 {resendState === 'confirmed' ? (
                   <p className="text-sm text-teal-700 dark:text-foreground">
@@ -500,7 +500,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                       size="sm"
                       onClick={handleResendConfirmation}
                       disabled={resendState === 'sending' || resendCountdown > 0}
-                      className="mt-2 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                      className="mt-2 border-sky-300 text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 dark:border-border"
                     >
                       {resendState === 'sending' ? (
                         <>

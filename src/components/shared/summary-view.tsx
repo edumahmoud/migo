@@ -1609,7 +1609,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           <Button
             onClick={() => fetchSummary()}
             variant="outline"
-            className="gap-2 border-sky-300 text-sky-800 hover:bg-sky-50 dark:border-sky-500/30 dark:text-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+            className="gap-2 border-sky-300 text-sky-800 hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
           >
             <RefreshCw className="h-4 w-4" />
             {t('common.retry')}
@@ -1617,7 +1617,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           <Button
             onClick={onBack}
             variant="outline"
-            className="gap-2 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+            className="gap-2 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
           >
             <ChevronLeft className="h-4 w-4" />
             {t('common.back')}
@@ -1657,7 +1657,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       <motion.div variants={fadeInUp} className="flex items-start gap-3">
         <button
           onClick={onBack}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 transition-colors dark:border-sky-500/30"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 transition-colors dark:border-border"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -1698,7 +1698,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             onClick={handleCopyContent}
             variant="outline"
             size="sm"
-            className="gap-1.5 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden dark:border-sky-500/30"
+            className="gap-1.5 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden dark:border-border"
             title={t('common.copy')}
           >
             {copied ? (
@@ -1713,7 +1713,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             onClick={handlePrint}
             variant="outline"
             size="sm"
-            className="gap-1.5 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden dark:border-sky-500/30"
+            className="gap-1.5 border-sky-300 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 print:hidden dark:border-border"
           >
             <Printer className="h-4 w-4" />
             <span className="hidden sm:inline">{t('common.print')}</span>
@@ -1727,7 +1727,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           onClick={() => setSummaryTab('summary')}
           className={`flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all ${
             summaryTab === 'summary'
-              ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 shadow-sm'
+              ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
         >
@@ -1738,7 +1738,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           onClick={() => setSummaryTab('quiz')}
           className={`flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all ${
             summaryTab === 'quiz'
-              ? 'bg-teal-100 dark:bg-teal-800/40 text-teal-800 dark:text-teal-200 shadow-sm'
+              ? 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-800 dark:text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
         >
@@ -1749,7 +1749,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           onClick={() => setSummaryTab('completed')}
           className={`flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all ${
             summaryTab === 'completed'
-              ? 'bg-violet-100 dark:bg-violet-800/40 text-violet-800 dark:text-violet-200 shadow-sm'
+              ? 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-800 dark:text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
         >
@@ -1807,7 +1807,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
               <button
                 onClick={openVersionsDialog}
                 disabled={restoringVersion}
-                className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-violet-900/50 bg-violet-50/50 dark:bg-violet-900/15 px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-400 transition-colors hover:bg-violet-50 dark:hover:bg-violet-900/25 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-border bg-violet-50/50 dark:bg-card/60 dark:backdrop-blur-sm px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-foreground transition-colors hover:bg-violet-50 dark:hover:bg-violet-900/25 disabled:opacity-50"
                 title={t('summary.versions')}
               >
                 {restoringVersion ? (
@@ -1855,8 +1855,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     disabled={refining || translating || regenerating}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-900/40">
-                      <Wand2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <Wand2 className="h-4 w-4 text-teal-600 dark:text-foreground" />
                     </span>
                     <div className="flex flex-col">
                       <span className="font-medium">{t('summary.refineFormat')}</span>
@@ -1869,8 +1869,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     disabled={refining || translating || regenerating}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-900/40">
-                      <Sparkles className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <Sparkles className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     </span>
                     <div className="flex flex-col">
                       <span className="font-medium">{t('summary.summarizeOption')}</span>
@@ -1883,8 +1883,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       disabled={refining || translating || regenerating}
                       className="gap-2.5 cursor-pointer py-2.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-900/40">
-                        <Languages className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                        <Languages className="h-4 w-4 text-violet-600 dark:text-foreground" />
                       </span>
                       <div className="flex flex-col items-start">
                         <span className="font-medium">{t('summary.translateTo')}</span>
@@ -1912,7 +1912,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                           disabled={translating}
                           className="gap-2 cursor-pointer"
                         >
-                          <Languages className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
+                          <Languages className="h-3.5 w-3.5 text-violet-600 dark:text-foreground" />
                           <span>{t(key)}</span>
                           {translateTargetLang === code && translating && (
                             <Loader2 className="h-3.5 w-3.5 animate-spin ms-auto" />
@@ -1928,8 +1928,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       onClick={openAssignDialog}
                       className="gap-2.5 cursor-pointer py-2.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-500/15">
+                        <GraduationCap className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                       </span>
                       <div className="flex flex-col">
                         <span className="font-medium">{t('summary.assignAsLesson')}</span>
@@ -1942,8 +1942,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={openVersionsDialog}
                     className="gap-2.5 cursor-pointer py-2.5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40">
-                      <History className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-500/15">
+                      <History className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                     </span>
                     <div className="flex flex-col">
                       <span className="font-medium">{t('summary.versions')}</span>
@@ -2054,7 +2054,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
             {relatedQuiz ? (
               <div className="space-y-3">
                 {/* Quiz info */}
-                <div className="flex flex-col gap-3 p-3 rounded-lg bg-teal-50/70 border border-teal-100 dark:bg-teal-500/15 dark:border-teal-500/30 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex flex-col gap-3 p-3 rounded-lg bg-teal-50/70 border border-teal-100 dark:bg-teal-500/15 dark:border-border dark:bg-white/10 dark:border dark:border-border">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-teal-800 dark:text-foreground break-words">{relatedQuiz.title}</p>
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap text-xs text-teal-600 dark:text-foreground">
@@ -2194,7 +2194,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={() => setShowQuizConfig(false)}
                     variant="outline"
                     size="sm"
-                    className="border-teal-300 text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/30 dark:border-teal-500/30"
+                    className="border-teal-300 text-teal-700 dark:text-foreground hover:bg-teal-50 dark:hover:bg-teal-900/30 dark:border-border"
                   >
                     {t('common.cancel')}
                   </Button>
@@ -2250,7 +2250,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
 
             {studentScore ? (
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-lg border border-violet-100 bg-violet-50/30 p-3 dark:border-violet-500/30 dark:bg-violet-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex items-center justify-between rounded-lg border border-violet-100 bg-violet-50/30 p-3 dark:border-border dark:bg-violet-500/15 dark:bg-white/10 dark:border dark:border-border">
                   <div className="flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-700 text-xs font-bold dark:bg-violet-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                       <CheckCircle2 className="h-4 w-4" />
@@ -2291,7 +2291,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     onClick={() => setSummaryTab('quiz')}
                     variant="outline"
                     size="sm"
-                    className="mt-3 gap-1.5 border-violet-300 text-violet-700 dark:text-foreground hover:bg-violet-50 dark:hover:bg-violet-900/30 dark:border-violet-500/30"
+                    className="mt-3 gap-1.5 border-violet-300 text-violet-700 dark:text-foreground hover:bg-violet-50 dark:hover:bg-violet-900/30 dark:border-border"
                   >
                     <Play className="h-4 w-4" />
                     {t('quiz.startQuiz')}
@@ -2309,8 +2309,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         <DialogContent dir={direction} className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-violet-800 dark:text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-900/40">
-                <History className="h-4.5 w-4.5 text-violet-600 dark:text-violet-400" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm">
+                <History className="h-4.5 w-4.5 text-violet-600 dark:text-foreground" />
               </span>
               <span>{t('summary.versions')}</span>
               {versions.length > 0 && (
@@ -2324,7 +2324,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
 
           <div className="space-y-2.5">
             {/* Current version card */}
-            <div className="rounded-xl border-2 border-violet-200 dark:border-violet-800/60 bg-violet-50/40 dark:bg-violet-900/15 p-3.5">
+            <div className="rounded-xl border-2 border-violet-200 dark:border-border bg-violet-50/40 dark:bg-card/60 dark:backdrop-blur-sm p-3.5">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2.5 py-0.5 text-[11px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                   <CheckCircle2 className="h-3 w-3" />
@@ -2339,7 +2339,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
               </p>
               <button
                 onClick={handleCopyContent}
-                className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-violet-800/60 px-2.5 py-1.5 text-[11px] font-medium text-violet-700 dark:text-foreground hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg border border-violet-200 dark:border-border px-2.5 py-1.5 text-[11px] font-medium text-violet-700 dark:text-foreground hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-colors"
               >
                 {copied ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? t('common.copied') : t('common.copy')}
@@ -2374,7 +2374,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                     key={v.id}
                     className={`rounded-xl border p-3.5 transition-colors ${
                       isConfirming
-                        ? 'border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-900/15'
+                        ? 'border-sky-300 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm'
                         : 'border-border bg-card hover:border-violet-200 dark:hover:border-violet-800/60'
                     }`}
                   >
@@ -2382,7 +2382,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           v.version_label === 'original'
-                            ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400'
+                            ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
                             : 'bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'
                         }`}>
                           {v.version_label === 'original' ? <Sparkles className="h-3 w-3" /> : <History className="h-3 w-3" />}
@@ -2438,8 +2438,8 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         <DialogContent showCloseButton={false} dir={direction} className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-emerald-800 dark:text-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40">
-                <GraduationCap className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-500/15">
+                <GraduationCap className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-300" />
               </span>
               <span>{t('summary.assignAsLesson')}</span>
             </DialogTitle>
@@ -2473,7 +2473,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
                       onClick={() => setAssignSelectedSubject(subject.id)}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-start transition-colors ${
                         assignSelectedSubject === subject.id
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
+                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15'
                           : 'border-border bg-card hover:bg-muted/50'
                       }`}
                     >

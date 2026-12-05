@@ -109,7 +109,7 @@ export function SupportDataCard() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <LifeBuoy className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+        <LifeBuoy className="h-5 w-5 text-sky-600 dark:text-foreground" />
         <h3 className="font-bold text-foreground">{t('supportCenter.title')}</h3>
       </div>
       <p className="text-sm text-muted-foreground">{t('supportCenter.desc')}</p>
@@ -123,7 +123,7 @@ export function SupportDataCard() {
               type="button"
               onClick={() => setCategory(c)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                category === c ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-foreground' : 'text-muted-foreground hover:bg-muted'
+                category === c ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground' : 'text-muted-foreground hover:bg-muted'
               }`}
             >
               {t(`supportCenter.cat${c}`)}

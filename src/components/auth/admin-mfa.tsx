@@ -254,7 +254,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+                  className="mx-auto flex h-9 gap-1.5 rounded-full px-4 text-xs border-sky-200 text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
                   onClick={async () => {
                     const r = await pasteCodeFromClipboard();
                     if ('error' in r) { toast.error(pasteErrorMessage(r.error, locale !== 'en')); return; }
@@ -415,12 +415,12 @@ export function AdminMfaSettings() {
       <div className="space-y-3 p-4 text-sm">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : factorId ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر Google Authenticator: يُطلب رمز عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-emerald-300">{txt('مفعّلة عبر Google Authenticator: يُطلب رمز عند كل تسجيل دخول.', 'Enabled with an authenticator app: a code is required at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={disable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : tg.enabled ? (
           <>
-            <p className="text-emerald-700 dark:text-emerald-400">{txt('مفعّلة عبر رمز تليجرام: يصلك رمز على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
+            <p className="text-emerald-700 dark:text-emerald-300">{txt('مفعّلة عبر رمز تليجرام: يصلك رمز على بوت AttenDo عند كل تسجيل دخول.', 'Enabled with a Telegram code: a code is sent to the AttenDo bot at each sign-in.', locale)}</p>
             <Button variant="outline" size="sm" onClick={tgDisable} disabled={busy}>{txt('إيقاف', 'Disable', locale)}</Button>
           </>
         ) : enroll ? (

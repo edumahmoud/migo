@@ -45,9 +45,9 @@ export const ago = (iso: string) => {
 
 const STATUS_STYLE: Record<string, string> = {
   'عادي': 'bg-muted text-muted-foreground',
-  'تحديث مطلوب': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  'محظور': 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
-  'عليه إشعار': 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
+  'تحديث مطلوب': 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
+  'محظور': 'bg-red-100 text-red-800 dark:bg-rose-500/15 dark:text-rose-300',
+  'عليه إشعار': 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
 };
 
 function StatusBadges({ d }: { d: Device }) {

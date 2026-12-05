@@ -483,8 +483,8 @@ export default function TeacherPayoutMethodsSection() {
         className="flex flex-col items-center justify-center py-20 gap-4 text-center"
         dir={direction}
       >
-        <div className="rounded-full bg-red-100 dark:bg-red-900/30 p-3">
-          <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+        <div className="rounded-full bg-red-100 dark:bg-rose-500/15 p-3">
+          <AlertCircle className="h-6 w-6 text-red-600 dark:text-rose-300" />
         </div>
         <p className="font-semibold text-foreground">{t('payoutMethods.errors.loadFailed')}</p>
         <p className="text-xs text-muted-foreground">{error}</p>
@@ -502,7 +502,7 @@ export default function TeacherPayoutMethodsSection() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Wallet className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+            <Wallet className="h-6 w-6 text-emerald-600 dark:text-emerald-300" />
             {t('payoutMethods.title')}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t('payoutMethods.subtitle')}</p>
@@ -553,8 +553,8 @@ export default function TeacherPayoutMethodsSection() {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="rounded-full bg-emerald-100 dark:bg-emerald-900/30 p-2 shrink-0">
-                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <div className="rounded-full bg-emerald-100 dark:bg-emerald-500/15 p-2 shrink-0">
+                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                       </div>
                       <div className="min-w-0">
                         <CardTitle className="text-base truncate">
@@ -567,13 +567,13 @@ export default function TeacherPayoutMethodsSection() {
                     </div>
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                       {method.is_default && (
-                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground gap-1">
                           <Star className="h-3 w-3" />
                           {t('payoutMethods.badges.default')}
                         </Badge>
                       )}
                       {method.verified_at && (
-                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground gap-1">
                           <ShieldCheck className="h-3 w-3" />
                           {t('payoutMethods.badges.verified')}
                         </Badge>
@@ -783,7 +783,7 @@ export default function TeacherPayoutMethodsSection() {
                       </span>
                     )}
                     {field.alternativeGroup && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 ms-1">
+                      <span className="text-[10px] text-amber-600 dark:text-amber-300 ms-1">
                         ({t('payoutMethods.dialog.alternative')})
                       </span>
                     )}

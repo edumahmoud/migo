@@ -463,9 +463,9 @@ export default function ScormLibrarySection({ profile }: ScormLibrarySectionProp
                             variant="outline"
                             className={
                               pkg.status === 'active'
-                                ? 'text-[10px] border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300'
+                                ? 'text-[10px] border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
                                 : pkg.status === 'draft'
-                                ? 'text-[10px] border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300'
+                                ? 'text-[10px] border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                                 : 'text-[10px] border-gray-300 bg-gray-50 text-gray-600 dark:bg-gray-900/20 dark:text-gray-300'
                             }
                           >
@@ -636,8 +636,8 @@ export default function ScormLibrarySection({ profile }: ScormLibrarySectionProp
                 disabled={uploading}
               />
               {uploadFile ? (
-                <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-foreground">
+                <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-500/30 dark:bg-emerald-950/30">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground">
                     <FileBox className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">

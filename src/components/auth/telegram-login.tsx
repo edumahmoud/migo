@@ -165,14 +165,14 @@ export default function TelegramLogin({
               setCode(r.code);
               void verify(r.code);
             }}
-            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-sky-500/30"
+            className="mx-auto flex items-center gap-1.5 rounded-full border border-sky-200 px-4 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
           >
             <ClipboardPaste className="h-4 w-4" />{tr('لصق الرمز', 'Paste code')}
           </button>
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600 dark:text-red-300" role="alert">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-rose-300" role="alert">{error}</p>}
 
       {step === 0 ? (
         <Button type="button" onClick={send} disabled={!validEmail || busy} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">

@@ -334,8 +334,8 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900/30">
-        <ShieldCheck className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+        <ShieldCheck className="h-8 w-8 text-sky-700 dark:text-foreground" />
       </div>
       <div className="space-y-2 max-w-sm">
         <h3 className="text-lg font-semibold text-foreground">
@@ -351,7 +351,7 @@ export default function ExportGoogleFormModal({
           {t('questionBank.googleFormsCheckingAuth') || 'Checking authorization...'}
         </div>
       ) : authStatus?.configured === false ? (
-        <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/15 p-4 text-sm text-amber-700 dark:text-amber-400 max-w-sm">
+        <div className="rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-4 text-sm text-amber-700 dark:text-amber-300 max-w-sm">
           {t('questionBank.googleFormsNotConfigured') || 'Google Forms integration is not configured. Please set up Google OAuth credentials in the admin settings.'}
         </div>
       ) : (
@@ -376,10 +376,10 @@ export default function ExportGoogleFormModal({
       className="space-y-5"
     >
       {/* Question count info */}
-      <div className="rounded-lg border bg-sky-50 dark:bg-sky-900/15 border-sky-200 dark:border-sky-900/60 p-3">
+      <div className="rounded-lg border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border p-3">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400" />
-          <span className="text-sm font-medium text-sky-800 dark:text-sky-400">
+          <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
+          <span className="text-sm font-medium text-sky-800 dark:text-foreground">
             {t('questionBank.googleFormsQuestionCount') || 'Questions to export'}
             : {filteredQuestionCount} / {totalQuestionCount}
           </span>
@@ -406,7 +406,7 @@ export default function ExportGoogleFormModal({
                 key={type}
                 className={`flex items-start gap-2.5 p-3 rounded-lg border transition-colors ${
                   isChecked
-                    ? 'border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15'
+                    ? 'border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
                     : 'border-border bg-background'
                 }`}
               >
@@ -429,12 +429,12 @@ export default function ExportGoogleFormModal({
                     </span>
                   </div>
                   {type === 'matching' && isSupported && (
-                    <p className="text-xs text-sky-700 dark:text-sky-400 mt-1">
+                    <p className="text-xs text-sky-700 dark:text-foreground mt-1">
                       {t('questionBank.googleFormsMatchingConverted') || 'Each pair becomes a dropdown question'}
                     </p>
                   )}
                   {!isSupported && (
-                    <p className="text-xs text-amber-600 dark:text-amber-500 mt-1">
+                    <p className="text-xs text-amber-600 dark:text-amber-300 mt-1">
                       {mapping?.reason}
                     </p>
                   )}
@@ -462,7 +462,7 @@ export default function ExportGoogleFormModal({
           })}
         </div>
         {enabledQuestionTypes.length === 0 && (
-          <p className="text-xs text-rose-600 dark:text-rose-500 mt-1">
+          <p className="text-xs text-rose-600 dark:text-rose-300 mt-1">
             {t('questionBank.googleFormsNoTypesSelected') || 'Select at least one question type to export'}
           </p>
         )}
@@ -622,8 +622,8 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-6"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900/30">
-        <Rocket className="h-8 w-8 text-sky-700 dark:text-sky-400 animate-pulse" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+        <Rocket className="h-8 w-8 text-sky-700 dark:text-foreground animate-pulse" />
       </div>
       <div className="space-y-2 max-w-sm">
         <h3 className="text-lg font-semibold text-foreground">
@@ -652,19 +652,19 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-6 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
-        <CheckCircle2 className="h-8 w-8 text-emerald-700 dark:text-emerald-500" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15">
+        <CheckCircle2 className="h-8 w-8 text-emerald-700 dark:text-emerald-300" />
       </div>
       <div className="space-y-2 max-w-sm">
         <h3 className="text-lg font-semibold text-foreground">
           {t('questionBank.googleFormsExportSuccess') || 'Export Successful!'}
         </h3>
         <div className="flex items-center justify-center gap-4 text-sm">
-          <span className="text-emerald-700 dark:text-emerald-500 font-medium">
+          <span className="text-emerald-700 dark:text-emerald-300 font-medium">
             {t('questionBank.googleFormsExported') || 'Exported'}: {exportResult?.questionsExported ?? 0}
           </span>
           {(exportResult?.questionsSkipped ?? 0) > 0 && (
-            <span className="text-amber-600 dark:text-amber-500 font-medium">
+            <span className="text-amber-600 dark:text-amber-300 font-medium">
               {t('questionBank.googleFormsSkipped') || 'Skipped'}: {exportResult?.questionsSkipped ?? 0}
             </span>
           )}
@@ -676,11 +676,11 @@ export default function ExportGoogleFormModal({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 p-3"
+          className="w-full max-w-sm rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3"
         >
           <div className="flex items-center gap-2 mb-2">
-            <FileText className="h-4 w-4 text-sky-700 dark:text-sky-400" />
-            <span className="text-sm font-semibold text-sky-700 dark:text-sky-400">
+            <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
+            <span className="text-sm font-semibold text-sky-700 dark:text-foreground">
               {t('questionBank.googleFormsExportedQuestionsList') || 'Exported Questions'}
             </span>
           </div>
@@ -707,17 +707,17 @@ export default function ExportGoogleFormModal({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-900/15 p-3"
+          className="w-full max-w-sm rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-3"
         >
           <div className="flex items-center gap-2 mb-2">
-            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-500" />
-            <span className="text-sm font-semibold text-amber-700 dark:text-amber-500">
+            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+            <span className="text-sm font-semibold text-amber-700 dark:text-amber-300">
               {t('questionBank.googleFormsUnsupportedWarning') || 'Some Questions Were Skipped'}
             </span>
           </div>
           <div className="max-h-32 overflow-y-auto space-y-1.5 custom-scrollbar">
             {exportResult.unsupportedQuestions.map((q) => (
-              <div key={q.questionId} className="text-xs text-amber-800 dark:text-amber-400">
+              <div key={q.questionId} className="text-xs text-amber-800 dark:text-amber-300">
                 <span className="font-bold">{q.questionType}</span>
                 {': '}
                 <span className="truncate">{q.reason}</span>
@@ -764,8 +764,8 @@ export default function ExportGoogleFormModal({
       exit="exit"
       className="flex flex-col items-center text-center py-8 space-y-5"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-900/30">
-        <AlertCircle className="h-8 w-8 text-rose-700 dark:text-rose-500" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15">
+        <AlertCircle className="h-8 w-8 text-rose-700 dark:text-rose-300" />
       </div>
       <div className="space-y-2 max-w-sm">
         <h3 className="text-lg font-semibold text-foreground">

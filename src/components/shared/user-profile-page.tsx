@@ -529,7 +529,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
             {/* Name with title */}
             <div className="flex flex-wrap items-center gap-2 mb-1">
               {titleLabel && (
-                <span className="text-sky-700 dark:text-sky-400 text-sm font-semibold bg-sky-50 dark:bg-sky-900/30 px-2 py-0.5 rounded-md">
+                <span className="text-sky-700 dark:text-foreground text-sm font-semibold bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 rounded-md">
                   {titleLabel}
                 </span>
               )}
@@ -547,8 +547,8 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
 
             {/* Student/Teacher code — prominent display */}
             {profile.role === 'student' && profile.student_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-sky-900/15 border border-sky-200 dark:border-sky-900/60 px-3 py-1.5">
-                <Hash className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400 shrink-0" />
+              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5">
+                <Hash className="h-3.5 w-3.5 text-sky-700 dark:text-foreground shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('studentCode')}</span>
                 <code className="font-mono font-bold text-sm text-sky-800 dark:text-foreground" dir="ltr">
                   {profile.student_code}
@@ -561,7 +561,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                       toast.success(t('codeCopied'));
                     }
                   }}
-                  className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 shrink-0"
+                  className="text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-sky-300 shrink-0"
                   title={t('copyCode')}
                 >
                   <Copy className="h-3 w-3" />
@@ -569,8 +569,8 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               </div>
             )}
             {profile.role === 'teacher' && profile.teacher_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-900/60 px-3 py-1.5">
-                <Hash className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-3 py-1.5">
+                <Hash className="h-3.5 w-3.5 text-teal-700 dark:text-foreground shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('teacherCode')}</span>
                 <code className="font-mono font-bold text-sm text-teal-800 dark:text-foreground" dir="ltr">
                   {profile.teacher_code}
@@ -583,7 +583,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                       toast.success(t('codeCopied'));
                     }
                   }}
-                  className="text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 shrink-0"
+                  className="text-teal-600 hover:text-teal-700 dark:text-foreground dark:hover:text-teal-300 shrink-0"
                   title={t('copyCode')}
                 >
                   <Copy className="h-3 w-3" />
@@ -674,7 +674,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <motion.div variants={itemVariants}>
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
+                      <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                         <Inbox className="h-8 w-8 text-sky-600 dark:text-foreground" />
                       </div>
                       <div className="text-center">
@@ -731,7 +731,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                               <div className="mt-auto pt-1">
                                 {file.requestStatus === 'approved' ? (
                                   <Badge
-                                    className="w-full justify-center gap-1.5 bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 border-0 text-xs py-1.5"
+                                    className="w-full justify-center gap-1.5 bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-0 text-xs py-1.5"
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     {t('requestApproved')}
@@ -740,7 +740,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="w-full gap-1.5 text-xs h-8 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-500 dark:hover:bg-amber-900/30"
+                                    className="w-full gap-1.5 text-xs h-8 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-300 dark:hover:bg-amber-900/30"
                                     disabled={processingRequestId === file.requestId}
                                     onClick={async () => {
                                       if (!file.requestId) return;
@@ -781,7 +781,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="w-full gap-1.5 text-xs h-8 border-red-300 text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-500 dark:hover:bg-red-900/30"
+                                    className="w-full gap-1.5 text-xs h-8 border-red-300 text-red-700 hover:bg-red-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-red-900/30"
                                     disabled={processingRequestId === file.requestId}
                                     onClick={async () => {
                                       if (!file.requestId) return;
@@ -931,7 +931,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               ) : teacherSubjects.length === 0 ? (
                 <Card className="border-dashed border-2 bg-muted/20">
                   <CardContent className="py-12 flex flex-col items-center gap-3">
-                    <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                       <BookOpen className="h-7 w-7 text-sky-600 dark:text-foreground" />
                     </div>
                     <p className="text-muted-foreground text-sm">{t('noCoursesYet')}</p>
@@ -957,13 +957,13 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                   <p className="text-sm font-semibold text-foreground truncate">{subject.name}</p>
                                   <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                     {subject.level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] text-blue-700 dark:bg-blue-500/15 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                         <GraduationCap className="h-2.5 w-2.5" />
                                         {subject.level}
                                       </span>
                                     )}
                                     {subject.sub_level && (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] text-sky-800 dark:bg-sky-500/15 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                                         {subject.sub_level}
                                       </span>
                                     )}
@@ -996,7 +996,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 ) : fileRequests.length === 0 ? (
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
+                      <div className="h-16 w-16 rounded-2xl bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                         <CheckCircle2 className="h-8 w-8 text-teal-500" />
                       </div>
                       <div className="text-center">
@@ -1052,7 +1052,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-8 text-xs gap-1.5 border-sky-300 text-sky-800 hover:bg-sky-50 dark:border-sky-900/60 dark:text-sky-400 dark:hover:bg-sky-900/30"
+                                  className="h-8 text-xs gap-1.5 border-sky-300 text-sky-800 hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-sky-900/30"
                                   disabled={processingRequestId === req.id}
                                   onClick={() => handleRequestAction(req.id, 'approve')}
                                 >
@@ -1066,7 +1066,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-8 text-xs gap-1.5 border-red-300 text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-500 dark:hover:bg-red-900/30"
+                                  className="h-8 text-xs gap-1.5 border-red-300 text-red-700 hover:bg-red-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-red-900/30"
                                   disabled={processingRequestId === req.id}
                                   onClick={() => handleRequestAction(req.id, 'reject')}
                                 >

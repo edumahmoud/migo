@@ -149,10 +149,10 @@ function scorePercentage(score: number, total: number): number {
 }
 
 function pctColorClass(pct: number): string {
-  if (pct >= 90) return 'text-teal-700 dark:text-teal-500 bg-teal-100 dark:bg-teal-800/40';
-  if (pct >= 75) return 'text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-800/40';
-  if (pct >= 60) return 'text-amber-700 dark:text-amber-500 bg-amber-100 dark:bg-amber-800/40';
-  return 'text-rose-700 dark:text-rose-500 bg-rose-100 dark:bg-rose-800/40';
+  if (pct >= 90) return 'text-teal-700 dark:text-foreground bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm';
+  if (pct >= 75) return 'text-sky-700 dark:text-foreground bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm';
+  if (pct >= 60) return 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15';
+  return 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15';
 }
 
 // Pie chart colors
@@ -1311,7 +1311,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={handleCopyTeacherCode}
-          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 shadow-sm transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 dark:hover:border-sky-500/30"
+          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground shadow-sm transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 dark:hover:border-sky-500/30"
           title={t('teacher.clickToCopy')}
         >
           <Copy className="h-3 w-3" />
@@ -1401,25 +1401,25 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 <>
                   {/* ── Compact Stat Bar ── */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40">
-                      <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{aggregateStats.avgAttendance}%</span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-500">{locale === 'ar' ? 'الحضور' : 'Attendance'}</span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+                      <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{aggregateStats.avgAttendance}%</span>
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-300">{locale === 'ar' ? 'الحضور' : 'Attendance'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-900/40">
-                      <Zap className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                      <span className="text-xs font-bold text-teal-700 dark:text-teal-400">{aggregateStats.avgEfficiency}%</span>
-                      <span className="text-[10px] text-teal-600 dark:text-teal-500">{locale === 'ar' ? 'الكفاءة' : 'Efficiency'}</span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
+                      <Zap className="h-3.5 w-3.5 text-teal-600 dark:text-foreground" />
+                      <span className="text-xs font-bold text-teal-700 dark:text-foreground">{aggregateStats.avgEfficiency}%</span>
+                      <span className="text-[10px] text-teal-600 dark:text-foreground">{locale === 'ar' ? 'الكفاءة' : 'Efficiency'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-900/40">
-                      <ShieldCheck className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                      <span className="text-xs font-bold text-violet-700 dark:text-violet-400">{aggregateStats.avgDiscipline}%</span>
-                      <span className="text-[10px] text-violet-600 dark:text-violet-500">{locale === 'ar' ? 'الانضباط' : 'Discipline'}</span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
+                      <ShieldCheck className="h-3.5 w-3.5 text-violet-600 dark:text-foreground" />
+                      <span className="text-xs font-bold text-violet-700 dark:text-foreground">{aggregateStats.avgDiscipline}%</span>
+                      <span className="text-[10px] text-violet-600 dark:text-foreground">{locale === 'ar' ? 'الانضباط' : 'Discipline'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40">
-                      <TrendingUp className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{avgPerformance}%</span>
-                      <span className="text-[10px] text-amber-600 dark:text-amber-500">{locale === 'ar' ? 'الأداء' : 'Performance'}</span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-100 dark:border-amber-500/30">
+                      <TrendingUp className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
+                      <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{avgPerformance}%</span>
+                      <span className="text-[10px] text-amber-600 dark:text-amber-300">{locale === 'ar' ? 'الأداء' : 'Performance'}</span>
                     </div>
                   </div>
 
@@ -1738,7 +1738,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           {/* Pending Link Requests Button */}
           <button
             onClick={() => setPendingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-500 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-500/30 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
           >
             <UserPlus className="h-4 w-4" />
             <span>{t('teacher.linkRequests')}</span>
@@ -1747,14 +1747,14 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 {pendingStudents.length}
               </span>
             ) : (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-500 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
                 0
               </span>
             )}
           </button>
           <button
             onClick={() => setSendRequestOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-2 text-sm font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+            className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
           >
             <UserPlus className="h-4 w-4" />
             {t('teacher.sendRequestToStudent')}
@@ -1840,7 +1840,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-teal-100 shadow-sm shadow-sky-200/50 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
-                      <UserPlus className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                      <UserPlus className="h-5 w-5 text-sky-700 dark:text-foreground" />
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-foreground">{t('teacher.linkRequests')}</h3>
@@ -1877,7 +1877,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                     <button
                       onClick={() => setConfirmRejectAllOpen(true)}
                       disabled={processingBulk}
-                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-900/20 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:border-rose-300 transition-all duration-200 disabled:opacity-50 dark:hover:border-rose-500/30"
+                      className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/80 dark:bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/30 hover:border-rose-300 transition-all duration-200 disabled:opacity-50 dark:hover:border-rose-500/30"
                     >
                       {processingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-4 w-4" />}
                       {t('common.rejectAll')}
@@ -1889,7 +1889,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
                 {pendingStudents.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/20 mb-4">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/15 mb-4">
                       <UserPlus className="h-7 w-7 text-amber-300" />
                     </div>
                     <p className="text-sm font-medium text-muted-foreground">{t('teacher.noPendingRequestsShort')}</p>
@@ -1931,7 +1931,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                         <button
                           onClick={() => handleRejectStudent(student.id)}
                           disabled={processingRequestId === student.id || processingBulk}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 text-rose-500 hover:bg-rose-100 hover:border-rose-300 disabled:opacity-50 transition-all duration-200 active:scale-90 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 text-rose-500 hover:bg-rose-100 hover:border-rose-300 disabled:opacity-50 transition-all duration-200 active:scale-90 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
                           title={t('common.reject')}
                         >
                           {processingRequestId === student.id ? (
@@ -1968,7 +1968,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-800/40 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-500/15 mb-4">
                   <CheckCircle2 className="h-7 w-7 text-amber-600 dark:text-foreground" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('teacher.confirmAcceptAllTitle')}</h3>
@@ -2015,7 +2015,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-800/40 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
                   <AlertTriangle className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('teacher.confirmRejectAllTitle')}</h3>
@@ -2085,8 +2085,8 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               </button>
 
               <div className="flex flex-col items-center text-center mb-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-3">
-                  <UserPlus className="h-6 w-6 text-sky-700 dark:text-sky-400" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-3">
+                  <UserPlus className="h-6 w-6 text-sky-700 dark:text-foreground" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground">{t('teacher.sendLinkRequestTitle')}</h3>
                 <p className="text-xs text-muted-foreground mt-1">{t('teacher.sendLinkRequestDesc')}</p>
@@ -2183,10 +2183,10 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
       {filteredStudents.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <Users className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">
             {studentSearch ? t('teacher.noSearchResults') : t('teacher.noRegisteredStudents')}
@@ -2286,7 +2286,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                               setSelectedStudent(student);
                               setStudentDetailOpen(true);
                             }}
-                            className="flex items-center gap-1 text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-200 font-medium"
+                            className="flex items-center gap-1 text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200 font-medium"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             {t('common.view')}
@@ -2331,7 +2331,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         <motion.div variants={itemVariants}>
           <div className="rounded-xl border bg-card p-4 sm:p-5 shadow-sm">
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <TrendingUp className="h-4 w-4 text-sky-700 dark:text-foreground" />
               {t('teacher.avgPerQuiz')}
             </h3>
             {barChartData.length === 0 ? (
@@ -2450,7 +2450,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                       <tr key={quiz.id} className="hover:bg-muted/30 transition-colors">
                         <td className="p-3">
                           <div className="flex items-center gap-2">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-800/40">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm">
                               <ClipboardList className="h-4 w-4 text-teal-600 dark:text-foreground" />
                             </div>
                             <span className="text-sm font-medium text-foreground truncate">{quiz.title}</span>
@@ -2468,7 +2468,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                           <button
                             onClick={() => handleExportQuizData(quiz)}
                             disabled={qScores.length === 0}
-                            className="flex items-center gap-1 text-xs text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-200 font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1 text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200 font-medium disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Download className="h-3.5 w-3.5" />
                             Excel
@@ -2654,7 +2654,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                   {/* Back to scores list */}
                   <button
                     onClick={() => { setViewingScore(null); setViewingQuiz(null); setAiGradingResults({}); }}
-                    className="flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-200 mb-2"
+                    className="flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-sky-200 mb-2"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                     {t('teacher.backToResults')}
@@ -2685,14 +2685,14 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                           {/* Question header */}
                           <div className="flex items-start gap-2">
                             <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                              ans?.isCorrect ? 'bg-teal-100 dark:bg-teal-800/40 text-teal-700 dark:text-teal-500' : 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500'
+                              ans?.isCorrect ? 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground' : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                             }`}>
                               {ans?.isCorrect ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 mb-1">
                                 <span className="text-[10px] text-muted-foreground">{t('teacher.questionLabel')} {idx + 1}</span>
-                                <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 dark:border-teal-900/60 bg-teal-50 dark:bg-teal-900/20 px-1.5 py-0.5 text-[9px] font-medium text-teal-700 dark:text-teal-500">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 dark:border-border bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 text-[9px] font-medium text-teal-700 dark:text-foreground">
                                   {typeIcon}
                                   {typeLabel}
                                 </span>
@@ -2709,7 +2709,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                 const isPairCorrect = q.pairs?.find(p => p.key === k)?.value === v;
                                 return (
                                   <div key={k} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] ${
-                                    isPairCorrect ? 'bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-900/60' : 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60'
+                                    isPairCorrect ? 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
                                   }`}>
                                     <span className="font-medium">{k}</span>
                                     <Link2 className="h-2.5 w-2.5" />
@@ -2803,7 +2803,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                     }
                                   }}
                                   disabled={aiGradingIdx !== null}
-                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-900/15 px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors disabled:opacity-50 dark:hover:border-sky-500/30"
+                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors disabled:opacity-50 dark:hover:border-sky-500/30"
                                 >
                                   {aiGradingIdx === idx ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -2815,7 +2815,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                               ) : (
                                 <div className="space-y-1.5">
                                   <div className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs ${
-                                    aiResult.isCorrect ? 'bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-900/60 text-teal-700 dark:text-teal-500' : 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-500'
+                                    aiResult.isCorrect ? 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border text-teal-700 dark:text-foreground' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                                   }`}>
                                     <Sparkles className="h-3 w-3" />
                                     <span className="font-medium">{aiResult.isCorrect ? t('teacher.aiCorrect') : t('teacher.aiIncorrect')}</span>
@@ -2834,7 +2834,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                         }));
                                         toast.success(t('teacher.toastAdjustCorrect'));
                                       }}
-                                      className="flex items-center gap-1 rounded-md bg-teal-100 dark:bg-teal-800/40 px-2 py-1 text-[10px] font-medium text-teal-700 dark:text-teal-500 hover:bg-teal-200 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                      className="flex items-center gap-1 rounded-md bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-1 text-[10px] font-medium text-teal-700 dark:text-foreground hover:bg-teal-200 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
                                     >
                                       <CheckCircle2 className="h-2.5 w-2.5" />
                                       {t('teacher.adjustCorrect')}
@@ -2848,7 +2848,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                         }));
                                         toast.success(t('teacher.toastAdjustIncorrect'));
                                       }}
-                                      className="flex items-center gap-1 rounded-md bg-rose-100 dark:bg-rose-800/40 px-2 py-1 text-[10px] font-medium text-rose-700 dark:text-rose-500 hover:bg-rose-200 transition-colors dark:hover:bg-rose-500/15"
+                                      className="flex items-center gap-1 rounded-md bg-rose-100 dark:bg-rose-500/15 px-2 py-1 text-[10px] font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-200 transition-colors dark:hover:bg-rose-500/15"
                                     >
                                       <XCircle className="h-2.5 w-2.5" />
                                       {t('teacher.adjustIncorrect')}
@@ -2879,7 +2879,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                       const pct = scorePercentage(score.score, score.total);
                       return (
                         <div key={score.id} className="flex items-center gap-3 rounded-lg border p-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-teal-900/20">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm">
                             <ClipboardList className="h-4 w-4 text-teal-600 dark:text-foreground" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -2896,7 +2896,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                 const quiz = quizzes.find(q => q.id === score.quiz_id);
                                 setViewingQuiz(quiz || null);
                               }}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-700 dark:text-sky-400 transition-colors dark:hover:text-sky-300"
+                              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-sky-50 dark:hover:bg-sky-900/20 hover:text-sky-700 dark:text-foreground transition-colors dark:hover:text-sky-300"
                               title={t('teacher.viewAnswers')}
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -2926,7 +2926,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 <button
                   onClick={() => setConfirmRemoveOpen(true)}
                   disabled={processingRequestId === selectedStudent.id}
-                  className="flex items-center gap-1.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-900/20 px-2.5 py-1.5 text-xs font-medium text-rose-500 transition-colors hover:bg-rose-100 hover:border-rose-300 disabled:opacity-60 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
+                  className="flex items-center gap-1.5 rounded-md border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-500 transition-colors hover:bg-rose-100 hover:border-rose-300 disabled:opacity-60 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/30"
                 >
                   {processingRequestId === selectedStudent.id ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -2969,7 +2969,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               dir={direction}
             >
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-800/40 mb-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 mb-4">
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">{t('teacher.removeStudentTitle')}</h3>

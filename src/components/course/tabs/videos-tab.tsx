@@ -976,10 +976,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       ) : videos.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16 mt-6"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16 mt-6"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-            <FileVideo className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+            <FileVideo className="h-8 w-8 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-semibold text-foreground mb-1">{t('course.noVideos')}</p>
           <p className="text-sm text-muted-foreground">{t('course.noVideosUploaded')}</p>
@@ -1003,7 +1003,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <FileVideo className="h-12 w-12 text-sky-500 dark:text-sky-400 opacity-60" />
+                        <FileVideo className="h-12 w-12 text-sky-500 dark:text-foreground opacity-60" />
                       </div>
                     )}
                     {/* Processing overlay for optimistic videos */}
@@ -1114,7 +1114,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               }}
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 playbackSpeed === speed
-                  ? 'bg-sky-700 text-white dark:bg-sky-600 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
               }`}
             >
@@ -1189,7 +1189,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               variant="outline"
               size="sm"
               onClick={() => setConfirmDeleteId(selectedVideo.id)}
-              className="flex items-center gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-500 dark:hover:bg-rose-900/20 border-rose-200 dark:border-rose-900/60 dark:hover:text-rose-300"
+              className="flex items-center gap-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/20 border-rose-200 dark:border-rose-500/30 dark:hover:text-rose-300"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t('common.delete')}
@@ -1201,10 +1201,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
         {selectedVideo.comments_enabled && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+              <MessageSquare className="h-5 w-5 text-sky-700 dark:text-foreground" />
               <h3 className="text-base font-bold text-foreground">{t('course.commentsTitle')}</h3>
               {comments.length > 0 && (
-                <span className="rounded-full bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400 px-2 py-0.5 text-[11px] font-medium">
+                <span className="rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
                   {comments.length}
                 </span>
               )}
@@ -1439,7 +1439,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               {/* Header */}
               <div className="flex items-center justify-between border-b p-5 shrink-0">
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                  <Upload className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                  <Upload className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   {t('course.uploadVideo')}
                 </h3>
                 <button
@@ -1503,7 +1503,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     <div className="mt-2 space-y-1.5">
                       {videoFiles.map((f, i) => (
                         <div key={i} className="flex items-center gap-2 rounded-lg border bg-muted/30 p-2.5">
-                          <FileVideo className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                          <FileVideo className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-medium text-foreground truncate">{f.name}</p>
                             <p className="text-[11px] text-muted-foreground">{formatFileSize(f.size)}</p>
@@ -1543,7 +1543,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                   </div>
                   {thumbnailFile && (
                     <div className="mt-2 flex items-center gap-2 rounded-lg border bg-muted/30 p-2.5">
-                      <ImageIcon className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" />
+                      <ImageIcon className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium text-foreground truncate">{thumbnailFile.name}</p>
                         <p className="text-[11px] text-muted-foreground">{formatFileSize(thumbnailFile.size)}</p>
@@ -1561,9 +1561,9 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
 
                 {/* Info note about background upload */}
                 {videoFiles.length > 0 && (
-                  <div className="flex items-start gap-2 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-900/15 p-2.5">
-                    <Upload className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
-                    <p className="text-xs text-sky-700 dark:text-sky-400">{t('course.uploadInBackground')}</p>
+                  <div className="flex items-start gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-2.5">
+                    <Upload className="h-4 w-4 text-sky-600 dark:text-foreground shrink-0 mt-0.5" />
+                    <p className="text-xs text-sky-700 dark:text-foreground">{t('course.uploadInBackground')}</p>
                   </div>
                 )}
               </div>
@@ -1608,7 +1608,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               {/* Header */}
               <div className="flex items-center justify-between border-b p-5">
                 <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                  <Pencil className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                  <Pencil className="h-5 w-5 text-sky-700 dark:text-foreground" />
                   {t('course.editVideo')}
                 </h3>
                 <button
@@ -1655,7 +1655,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                 <div className="flex items-center justify-between rounded-lg border p-3">
                   <div className="flex items-center gap-2">
                     {editCommentsEnabled ? (
-                      <MessageSquare className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                      <MessageSquare className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     ) : (
                       <MessageSquareOff className="h-4 w-4 text-muted-foreground" />
                     )}

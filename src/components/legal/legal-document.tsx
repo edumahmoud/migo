@@ -43,14 +43,14 @@ export default function LegalDocument({ doc, slug }: { doc: LegalDoc; slug: Poli
     <div className="print:bg-white min-h-screen bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950" dir="rtl">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none print:hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-sky-900/15 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-teal-900/20 rounded-full blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
       </div>
 
       <AutoPrint />
       <div className="relative z-10 max-w-3xl mx-auto px-4 py-10 sm:py-14 print:py-0 print:px-0 print:max-w-none">
         <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-6 sm:p-10 print:shadow-none print:border-0 print:rounded-none print:p-0 print:bg-white">
-          <p className="text-sm font-semibold text-sky-700 dark:text-sky-400 mb-2">AttenDo | أتيندو</p>
+          <p className="text-sm font-semibold text-sky-700 dark:text-foreground mb-2">AttenDo | أتيندو</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-50 mb-1">
             {doc.title}
           </h1>

@@ -44,25 +44,25 @@ interface DifficultySelectorProps {
 /** Per-level tailwind classes (badge-style buttons). */
 const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; dot: string }> = {
   easy: {
-    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
     dot: 'bg-emerald-500',
   },
   medium: {
-    active: 'bg-sky-100 border-sky-500 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+    active: 'bg-sky-100 border-sky-500 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
     dot: 'bg-sky-500',
   },
   hard: {
-    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
     dot: 'bg-amber-500',
   },
   very_hard: {
-    active: 'bg-rose-100 border-rose-500 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+    active: 'bg-rose-100 border-rose-500 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
     dot: 'bg-rose-500',
   },
 };
 
 const MIX_STYLE = {
-  active: 'bg-violet-100 border-violet-500 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+  active: 'bg-violet-100 border-violet-500 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
   dot: 'bg-violet-500',
 };
 
@@ -136,7 +136,7 @@ export function DifficultySelector({
 
       {/* Mixed-mode distribution (teacher-controlled) */}
       {difficulty === 'mixed' && (
-        <div className="space-y-2 rounded-lg border border-violet-200 bg-violet-50/50 p-2.5 dark:border-violet-900 dark:bg-violet-950/30">
+        <div className="space-y-2 rounded-lg border border-violet-200 bg-violet-50/50 p-2.5 dark:border-border dark:bg-violet-950/30">
           <div className="flex items-center justify-between">
             <label className="text-sm font-medium text-foreground">{t('quiz.mixDistribution')}</label>
             <span className="text-xs font-bold text-violet-700 dark:text-foreground">
@@ -187,7 +187,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'file_only'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'file_only'
-                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-foreground'
+                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >
@@ -200,7 +200,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'beyond_file'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'beyond_file'
-                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-foreground'
+                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >

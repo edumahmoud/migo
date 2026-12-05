@@ -82,18 +82,18 @@ const itemVariants = {
 // Priority badge color map
 // -------------------------------------------------------
 const priorityBadgeClasses: Record<TodoPriority, string> = {
-  task: 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500',
-  medium: 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500',
-  low: 'bg-emerald-100 dark:bg-emerald-800/40 text-emerald-700 dark:text-emerald-500',
+  task: 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300',
+  medium: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  low: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
 };
 
 // -------------------------------------------------------
 // Category badge color map
 // -------------------------------------------------------
 const categoryBadgeClasses: Record<TodoCategory, string> = {
-  study: 'bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400',
-  assignment: 'bg-violet-100 dark:bg-violet-800/40 text-violet-700 dark:text-violet-500',
-  task: 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500',
+  study: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground',
+  assignment: 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground',
+  task: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
   personal: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500',
 };
 
@@ -1125,7 +1125,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
 
     if (running) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-800/40 text-emerald-700 dark:text-emerald-400 animate-pulse">
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 animate-pulse">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />
@@ -1166,7 +1166,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
         layout
         className={`group relative rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md ${
           todo.completed ? 'opacity-60' : ''
-        } ${isUnsubmittedPastDue ? 'border-rose-400 dark:border-rose-700 bg-rose-50/50 dark:bg-rose-900/10' : overdue ? 'border-rose-300 dark:border-rose-900/60' : ''}`}
+        } ${isUnsubmittedPastDue ? 'border-rose-400 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/15' : overdue ? 'border-rose-300 dark:border-rose-500/30' : ''}`}
       >
         <div className="flex items-start gap-3" dir={direction}>
           {/* Checkbox */}
@@ -1179,7 +1179,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             {isToggling ? (
               <Loader2 className="h-5 w-5 animate-spin text-sky-600 dark:text-foreground" />
             ) : todo.completed ? (
-              <CheckCircle2 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <CheckCircle2 className="h-5 w-5 text-sky-600 dark:text-foreground" />
             ) : (
               <Circle className="h-5 w-5 text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400 transition-colors" />
             )}
@@ -1194,7 +1194,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                   todo.completed || isSubmittedAssignment
                     ? 'line-through text-muted-foreground'
                     : isUnsubmittedPastDue
-                      ? 'text-rose-600 dark:text-rose-400 font-bold'
+                      ? 'text-rose-600 dark:text-rose-300 font-bold'
                       : 'text-foreground'
                 }`}
               >
@@ -1273,9 +1273,9 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                     overdue
-                      ? 'bg-rose-100 dark:bg-rose-800/40 text-rose-700 dark:text-rose-500'
+                      ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                       : dueSoon
-                        ? 'bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-500'
+                        ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-500'
                   }`}
                 >
@@ -1292,7 +1292,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
 
               {/* Subject name */}
               {todo.subject_name && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 dark:bg-sky-800/40 text-sky-700 dark:text-sky-400 px-2 py-0.5 text-[10px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground px-2 py-0.5 text-[10px] font-semibold">
                   {todo.subject_name}
                 </span>
               )}
@@ -1301,9 +1301,9 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               {todo.source === 'auto' && (
                 <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
                   todo.id.startsWith('auto-quiz')
-                    ? 'bg-rose-100 dark:bg-rose-800/30 text-rose-600 dark:text-rose-400'
+                    ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
                     : todo.id.startsWith('auto-assignment')
-                      ? 'bg-violet-100 dark:bg-violet-800/30 text-violet-600 dark:text-violet-400'
+                      ? 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-600 dark:text-foreground'
                       : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-500'
                 }`}>
                   <Clock className="h-2 w-2" />
@@ -1318,8 +1318,8 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               {todo.submissionStatus && (
                 <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
                   todo.submissionStatus === 'submitted'
-                    ? 'bg-emerald-100 dark:bg-emerald-800/30 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-rose-100 dark:bg-rose-800/30 text-rose-600 dark:text-rose-400'
+                    ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                    : 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
                 }`}>
                   {todo.submissionStatus === 'submitted' ? t('todos.submitted') || 'تم التسليم' : t('todos.notSubmitted') || 'غير مسلّمة'}
                 </span>
@@ -1487,7 +1487,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             {/* Modal header */}
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                <Plus className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Plus className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('todos.addTodo')}
               </h3>
               <button
@@ -1560,7 +1560,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
             {/* Modal header */}
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                <Pencil className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+                <Pencil className="h-5 w-5 text-sky-700 dark:text-foreground" />
                 {t('todos.editTodo')}
               </h3>
               <button
@@ -1614,10 +1614,10 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
   const renderEmptyState = () => (
     <motion.div
       variants={itemVariants}
-      className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-sky-900/60 bg-sky-50/30 dark:bg-sky-900/15 py-16"
+      className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-800/40 mb-4">
-        <ListTodo className="h-8 w-8 text-sky-700 dark:text-sky-400" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+        <ListTodo className="h-8 w-8 text-sky-700 dark:text-foreground" />
       </div>
       <p className="text-lg font-semibold text-foreground mb-1">
         {t('todos.noTodos')}
@@ -1643,13 +1643,13 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-sky-800/40">
-            <ListTodo className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <ListTodo className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div>
             <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
               {t('todos.title')}
-              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
                 {pendingCount}
               </span>
             </h2>

@@ -60,7 +60,7 @@ export function TeacherRefundFeeCell({
         onCheckedChange={save}
         aria-label={t('adminTeachers.refundFee')}
       />
-      <span className={`text-[10px] ${on ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`}>
+      <span className={`text-[10px] ${on ? 'text-rose-600 dark:text-rose-300' : 'text-muted-foreground'}`}>
         {on ? t('adminTeachers.refundFeeOn') : t('adminTeachers.refundFeeOff')}
       </span>
     </div>

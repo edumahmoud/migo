@@ -186,7 +186,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
       <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir={direction}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <User className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+            <User className="h-5 w-5 text-sky-700 dark:text-foreground" />
             {t("studentProfileTitle")}
           </DialogTitle>
         </DialogHeader>
@@ -213,9 +213,9 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               />
 
               {/* Overall performance card */}
-              <div className="rounded-xl border bg-sky-50/50 dark:bg-sky-900/15 p-4 space-y-3">
+              <div className="rounded-xl border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
                 <h5 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Award className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                  <Award className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   {t("overallPerformance")}
                 </h5>
                 <div className="flex items-center gap-4">
@@ -237,7 +237,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                         />
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-sm font-bold text-sky-800 dark:text-sky-400">{Math.round(metrics.overallPerformance)}%</span>
+                        <span className="text-sm font-bold text-sky-800 dark:text-foreground">{Math.round(metrics.overallPerformance)}%</span>
                       </div>
                     </div>
                     {levelConfig && (
@@ -304,7 +304,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                 {/* Discipline */}
                 <div className="rounded-lg border p-3 text-center">
                   <Shield className="h-4 w-4 mx-auto text-teal-600 mb-1 dark:text-foreground" />
-                  <p className="text-lg font-bold text-teal-700 dark:text-teal-500">{Math.round(metrics.disciplineScore)}%</p>
+                  <p className="text-lg font-bold text-teal-700 dark:text-foreground">{Math.round(metrics.disciplineScore)}%</p>
                   <p className="text-[10px] text-muted-foreground">{t('teacher.trackingDisciplineScore')}</p>
                 </div>
 
@@ -338,15 +338,15 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
 
               {/* Risk Reasons + Suggested Actions (Phase 2A) */}
               {(metrics.riskReasons.length > 0 || metrics.riskDataSufficiency === 'insufficient') && (
-                <div className="rounded-lg border border-rose-100 dark:border-rose-900/30 bg-rose-50/50 dark:bg-rose-900/10 p-3">
+                <div className="rounded-lg border border-rose-100 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/15 p-3">
                   <div className="flex items-center gap-2 mb-2">
                     <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
-                    <span className="text-xs font-medium text-rose-700 dark:text-rose-500">{t('teacher.trackingRiskLevel')}</span>
+                    <span className="text-xs font-medium text-rose-700 dark:text-rose-300">{t('teacher.trackingRiskLevel')}</span>
                   </div>
 
                   {/* Phase 2A: data insufficiency warning when no reasons but data insufficient */}
                   {metrics.riskDataSufficiency === 'insufficient' && metrics.riskReasons.length === 0 && (
-                    <p className="text-xs text-amber-700 dark:text-amber-500 flex items-center gap-1.5 mb-1">
+                    <p className="text-xs text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-1">
                       <span>⚠</span>
                       <span>{t('teacher.trackingRiskDataInsufficient')}</span>
                       <span className="text-muted-foreground" title={t('teacher.trackingRiskDataInsufficientTooltip')}>ⓘ</span>
@@ -359,7 +359,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                       const action = RISK_ACTIONS[reason];
                       const reasonLabel = t(`teacher.trackingRiskReason${reason.charAt(0).toUpperCase() + reason.slice(1)}` as Parameters<typeof t>[0]);
                       return (
-                        <li key={idx} className="text-xs text-rose-600 dark:text-rose-500">
+                        <li key={idx} className="text-xs text-rose-600 dark:text-rose-300">
                           <div className="flex items-center gap-1.5">
                             <span className="h-1 w-1 rounded-full bg-rose-400" />
                             <span>{reasonLabel}</span>
@@ -386,19 +386,19 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                 <div className="grid grid-cols-4 gap-2 text-center">
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.examPerformance}%</p>
-                    <p className="text-xs font-bold text-sky-700 dark:text-sky-400">{Math.round(metrics.examPerformance * DEFAULT_WEIGHTS.examPerformance / 100)}</p>
+                    <p className="text-xs font-bold text-sky-700 dark:text-foreground">{Math.round(metrics.examPerformance * DEFAULT_WEIGHTS.examPerformance / 100)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.attendanceScore}%</p>
-                    <p className="text-xs font-bold text-teal-700 dark:text-teal-500">{Math.round(metrics.attendanceScore * DEFAULT_WEIGHTS.attendanceScore / 100)}</p>
+                    <p className="text-xs font-bold text-teal-700 dark:text-foreground">{Math.round(metrics.attendanceScore * DEFAULT_WEIGHTS.attendanceScore / 100)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.assignmentCompliance}%</p>
-                    <p className="text-xs font-bold text-amber-700 dark:text-amber-500">{Math.round(metrics.assignmentCompliance * DEFAULT_WEIGHTS.assignmentCompliance / 100)}</p>
+                    <p className="text-xs font-bold text-amber-700 dark:text-amber-300">{Math.round(metrics.assignmentCompliance * DEFAULT_WEIGHTS.assignmentCompliance / 100)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] text-muted-foreground">{DEFAULT_WEIGHTS.assignmentQuality}%</p>
-                    <p className="text-xs font-bold text-violet-700 dark:text-violet-500">{Math.round(metrics.assignmentQuality * DEFAULT_WEIGHTS.assignmentQuality / 100)}</p>
+                    <p className="text-xs font-bold text-violet-700 dark:text-foreground">{Math.round(metrics.assignmentQuality * DEFAULT_WEIGHTS.assignmentQuality / 100)}</p>
                   </div>
                 </div>
               </div>
@@ -407,7 +407,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               {scores.length > 0 && (
                 <div className="space-y-2">
                   <h5 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                    <BarChart3 className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     {t("quizResults")}
                   </h5>
                   <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
@@ -422,7 +422,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="text-sm font-bold text-foreground">{score.score}/{score.total}</span>
                             <Badge className={`text-[10px] ${
-                              pct >= 80 ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400' :
+                              pct >= 80 ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' :
                               pct >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
                             }`}>
                               {pct}%
@@ -439,7 +439,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
               {submissions.length > 0 && (
                 <div className="space-y-2">
                   <h5 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <ClipboardList className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+                    <ClipboardList className="h-4 w-4 text-sky-700 dark:text-foreground" />
                     {t("submissionsLabel")}
                   </h5>
                   <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
@@ -453,10 +453,10 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           {sub.status === 'graded' && sub.score !== undefined && sub.score !== null ? (
-                            <span className="text-sm font-bold text-sky-800 dark:text-sky-400">{sub.score}</span>
+                            <span className="text-sm font-bold text-sky-800 dark:text-foreground">{sub.score}</span>
                           ) : null}
                           <Badge className={`text-[10px] ${
-                            sub.status === 'graded' ? 'bg-sky-100 dark:bg-sky-800/40 text-sky-800 dark:text-sky-400' :
+                            sub.status === 'graded' ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' :
                             sub.status === 'submitted' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
                           }`}>
                             {sub.status === 'graded' ? t('gradedStatus') : sub.status === 'submitted' ? t('submittedStatus') : t('returnedStatus')}

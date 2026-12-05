@@ -298,7 +298,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
       case 'passed':
         return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.passed') || 'Passed'}</span>;
       case 'failed':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-red-300"><AlertCircle className="h-3 w-3" />{t('scorm.failed') || 'Failed'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-rose-300"><AlertCircle className="h-3 w-3" />{t('scorm.failed') || 'Failed'}</span>;
       default:
         return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-medium dark:bg-muted dark:text-muted-foreground">{t('scorm.notAttempted') || 'Not Attempted'}</span>;
     }
@@ -413,7 +413,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
                         onClick={() => setExportContentType(option.value as 'lesson' | 'subject' | 'questionBank')}
                         className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition-all text-sm ${
                           exportContentType === option.value
-                            ? 'border-sky-700 bg-sky-50 text-sky-700 dark:bg-sky-900/20'
+                            ? 'border-sky-700 bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm'
                             : 'border-border hover:border-sky-700/50'
                         }`}
                       >
@@ -462,7 +462,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
                             onClick={() => toggleBankSelection(bank.id)}
                             className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-all ${
                               selectedBankIds.includes(bank.id)
-                                ? 'bg-sky-50 border-sky-700 dark:bg-sky-900/20'
+                                ? 'bg-sky-50 border-sky-700 dark:bg-card/60 dark:backdrop-blur-sm'
                                 : 'bg-muted/30 hover:bg-muted/50'
                             }`}
                           >
@@ -507,7 +507,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
                         onClick={() => setExportVersion(option.value as ScormVersion)}
                         className={`p-3 rounded-lg border transition-all text-sm ${
                           exportVersion === option.value
-                            ? 'border-sky-700 bg-sky-50 text-sky-700 dark:bg-sky-900/20'
+                            ? 'border-sky-700 bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm'
                             : 'border-border hover:border-sky-700/50'
                         }`}
                       >
@@ -572,8 +572,8 @@ function ScormPackageCard({
       {/* ── Package Header ── */}
       <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setExpanded(!expanded)}>
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="flex-shrink-0 p-2 rounded-lg bg-sky-100 dark:bg-sky-900/20">
-            <Package className="h-5 w-5 text-sky-700 dark:text-sky-400" />
+          <div className="flex-shrink-0 p-2 rounded-lg bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm">
+            <Package className="h-5 w-5 text-sky-700 dark:text-foreground" />
           </div>
           <div className="min-w-0">
             <h4 className="font-medium text-sm truncate">{pkg.title}</h4>
@@ -598,7 +598,7 @@ function ScormPackageCard({
                 <div className="flex items-center gap-1">
                   <button
                     onClick={(e) => { e.stopPropagation(); onDelete(pkg.id); }}
-                    className="p-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition-colors text-xs font-medium dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/15"
+                    className="p-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition-colors text-xs font-medium dark:bg-red-500/15 dark:text-rose-300 dark:hover:bg-red-500/15"
                   >
                     {t('scorm.confirmDelete') || 'Confirm'}
                   </button>
@@ -659,11 +659,11 @@ function ScormPackageCard({
                         style={{ marginInlineStart: Math.min(resource.depth, 6) * 16 }}
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <div className={`flex-shrink-0 p-1 rounded ${isFolder ? 'bg-amber-100 dark:bg-amber-900/20' : resource.type === 'sco' ? 'bg-sky-100 dark:bg-sky-900/20' : 'bg-gray-100 dark:bg-gray-800'}`}>
+                          <div className={`flex-shrink-0 p-1 rounded ${isFolder ? 'bg-amber-100 dark:bg-amber-500/15' : resource.type === 'sco' ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-gray-100 dark:bg-gray-800'}`}>
                             {isFolder
                               ? <ListChecks className="h-3.5 w-3.5 text-amber-600 dark:text-foreground" />
                               : resource.type === 'sco'
-                              ? <Play className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" />
+                              ? <Play className="h-3.5 w-3.5 text-sky-700 dark:text-foreground" />
                               : <Eye className="h-3.5 w-3.5 text-gray-500 dark:text-muted-foreground" />
                             }
                           </div>
@@ -727,7 +727,7 @@ function renderStatusBadge(status: string): React.ReactNode {
     case 'passed':
       return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />Passed</span>;
     case 'failed':
-      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-red-300"><AlertCircle className="h-3 w-3" />Failed</span>;
+      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-rose-300"><AlertCircle className="h-3 w-3" />Failed</span>;
     default:
       return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-medium dark:bg-muted dark:text-muted-foreground">Not Attempted</span>;
   }
