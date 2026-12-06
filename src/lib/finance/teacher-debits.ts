@@ -60,7 +60,7 @@ export function applyDebitsFifo(debits: DebitSlice[], budgetCents: number): Debi
 export async function recordRefundDebit(refundId: string): Promise<{ created: boolean; amount?: number }> {
   const { data: refund, error } = await supabaseServer
     .from('refunds')
-    .select('id, teacher_id, ledger_id, amount, teacher_part, gateway_fee, status, currency, initiated_by')
+    .select('id, teacher_id, ledger_id, amount, teacher_part, gateway_fee, status, currency, initiated_by, teacher_was_settled')
     .eq('id', refundId)
     .maybeSingle();
   if (error || !refund) {
@@ -69,7 +69,7 @@ export async function recordRefundDebit(refundId: string): Promise<{ created: bo
   }
   const r = refund as {
     id: string; teacher_id: string; ledger_id: string; amount: number; teacher_part: number;
-    gateway_fee: number; status: string; currency: string | null;
+    gateway_fee: number; status: string; currency: string | null; teacher_was_settled: boolean | null;
   };
   if (r.status !== 'completed') return { created: false };
 
@@ -86,21 +86,25 @@ export async function recordRefundDebit(refundId: string): Promise<{ created: bo
     ? Math.round(toCents(l.teacher_share) * toCents(r.amount) / grossC)
     : 0;
   const feeC = feeBorneByTeacher(r.teacher_part, fromCents(sharePortionC));
-  if (feeC <= 0) return { created: false };
+  // When the share had already been paid out, the money is gone: the whole
+  // teacher_part has to come back from the next settlement, not just the fee.
+  const settledShareC = r.teacher_was_settled === true ? toCents(r.teacher_part) : 0;
+  const owedC = Math.max(feeC, settledShareC);
+  if (owedC <= 0) return { created: false };
 
   const { error: insErr } = await supabaseServer.from('teacher_debits').insert({
     teacher_id: r.teacher_id,
     refund_id: r.id,
     currency: r.currency ?? 'EGP',
-    amount: fromCents(feeC),
-    reason: 'gateway_fee_on_teacher_refund',
+    amount: fromCents(owedC),
+    reason: settledShareC > 0 ? 'settled_share_on_refund' : 'gateway_fee_on_teacher_refund',
   });
   if (insErr) {
     if (insErr.code === '23505') return { created: false }; // already booked
     console.warn('[teacher-debits] insert failed:', insErr.message);
     return { created: false };
   }
-  return { created: true, amount: fromCents(feeC) };
+  return { created: true, amount: fromCents(owedC) };
 }
 
 /** What the teacher still owes, in cents (open rows only). */

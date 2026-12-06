@@ -79,6 +79,10 @@ const LABELS = {
     close: 'إغلاق',
     done: 'تم استرداد المبلغ وإغلاق الطلب',
     fail: 'تعذّر تنفيذ الاسترداد',
+    stPending: 'قيد المراجعة',
+    stApproved: 'تمت الموافقة',
+    stRejected: 'مرفوض',
+    stRefunded: 'تم الاسترداد',
   },
   en: {
     tx: 'Payment transaction',
@@ -109,6 +113,10 @@ const LABELS = {
     close: 'Close',
     done: 'Refunded and the request is closed',
     fail: 'The refund could not be executed',
+    stPending: 'Under review',
+    stApproved: 'Approved',
+    stRejected: 'Rejected',
+    stRefunded: 'Refunded',
   },
 };
 
@@ -144,6 +152,32 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
   };
   const money = (n: number | null, cur: string | null) =>
     n === null ? L.none : `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur ?? ''}`.trim();
+
+  /** The request status in the app's own words, never the raw DB value. */
+  const statusLabel = (status: string): string =>
+    status === 'approved' ? L.stApproved
+      : status === 'rejected' ? L.stRejected
+        : status === 'refunded' ? L.stRefunded
+          : L.stPending;
+
+  /** A short, readable order number: the reference when there is one, else the first block of the id. */
+  const orderLabel = (row: RefundRequestRow): string => row.order_ref ?? `#${row.order_id.slice(0, 8)}`;
+
+  /**
+   * The purchase facts that are actually known. A field with no value is left
+   * out rather than printed as a dash, so the card never looks half-filled.
+   */
+  const fieldsOf = (row: RefundRequestRow): Array<{ label: string; value: string; mono?: boolean }> => ([
+    { label: L.tx, value: row.tx_code ?? '', mono: true },
+    { label: L.order, value: orderLabel(row), mono: true },
+    { label: L.course, value: row.subject_code ?? '', mono: true },
+    { label: L.student, value: row.student_code ?? '', mono: true },
+    { label: L.method, value: row.payment_method ?? '' },
+    { label: L.plan, value: row.plan_days ? `${row.plan_days} ${L.days}` : '' },
+    { label: L.paidAt, value: row.paid_at ? dateFmt(row.paid_at) : '' },
+    { label: L.activatedAt, value: row.activated_at ? dateFmt(row.activated_at) : '' },
+    { label: L.requestedAt, value: dateFmt(row.created_at) },
+  ]).filter((f) => !!f.value);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -287,21 +321,17 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold tabular-nums" dir="ltr">{money(row.amount, row.currency)}</span>
-                    <Badge variant="secondary" className="text-[10px]">{row.status}</Badge>
+                    {row.amount !== null && (
+                      <span className="text-sm font-bold tabular-nums" dir="ltr">{money(row.amount, row.currency)}</span>
+                    )}
+                    <Badge variant="secondary" className="text-[10px]">{statusLabel(row.status)}</Badge>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  <Field label={L.tx} value={row.tx_code ?? L.none} mono />
-                  <Field label={L.order} value={row.order_ref ?? row.order_id} mono />
-                  <Field label={L.course} value={row.subject_code ?? L.none} mono />
-                  <Field label={L.student} value={row.student_code ?? L.none} mono />
-                  <Field label={L.method} value={row.payment_method ?? L.none} />
-                  <Field label={L.plan} value={row.plan_days ? `${row.plan_days} ${L.days}` : L.none} />
-                  <Field label={L.paidAt} value={dateFmt(row.paid_at)} />
-                  <Field label={L.activatedAt} value={dateFmt(row.activated_at)} />
-                  <Field label={L.requestedAt} value={dateFmt(row.created_at)} />
+                  {fieldsOf(row).map((f) => (
+                    <Field key={f.label} label={f.label} value={f.value} mono={f.mono} />
+                  ))}
                 </div>
 
                 {row.reason ? (
@@ -361,10 +391,9 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
                   <span className="text-base font-bold tabular-nums" dir="ltr">{money(refundTarget.amount, refundTarget.currency)}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Field label={L.tx} value={refundTarget.tx_code ?? L.none} mono />
-                  <Field label={L.order} value={refundTarget.order_ref ?? refundTarget.order_id} mono />
-                  <Field label={L.method} value={refundTarget.payment_method ?? L.none} />
-                  <Field label={L.paidAt} value={dateFmt(refundTarget.paid_at)} />
+                  {fieldsOf(refundTarget).map((f) => (
+                    <Field key={f.label} label={f.label} value={f.value} mono={f.mono} />
+                  ))}
                 </div>
               </div>
 

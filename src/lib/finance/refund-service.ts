@@ -214,9 +214,11 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   }
 
   // 4. Tell the teacher (best effort).
-  const { data: subj } = await supabaseServer.from('subjects').select('name, code').eq('id', ledger.subject_id).maybeSingle();
-  const subjectName = (subj as { name?: string; code?: string | null } | null)?.name ?? '';
-  const subjectCode = ((subj as { code?: string | null } | null)?.code ?? '').trim();
+  // `subjects` carries the course code in join_code; asking for a `code` column
+  // failed the whole select, which is why the course name came out empty.
+  const { data: subj } = await supabaseServer.from('subjects').select('name, join_code').eq('id', ledger.subject_id).maybeSingle();
+  const subjectName = (subj as { name?: string } | null)?.name?.trim() || 'المقرر';
+  const subjectCode = (((subj as { join_code?: string | null } | null)?.join_code) ?? '').trim();
   const subjectRef = subjectCode ? `«${subjectName}» (كود: ${subjectCode})` : `«${subjectName}»`;
   const { data: stuRow } = await supabaseServer.from('users').select('name').eq('id', ledger.student_id).maybeSingle();
   const studentName = (stuRow as { name?: string } | null)?.name?.trim() || 'طالب';
@@ -289,6 +291,23 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       : 'inquiry after refund not available (no legacy API key or Paymob unreachable)' });
   }
   logPaymentEvent({ level: 'info', operation: 'refundPayment', provider: mode === 'gateway' ? 'paymob' : 'manual', orderId: ledger.order_id, paymentReference: txRef || undefined, success: true, message: `refund completed: ${amount.toFixed(2)} ${ledger.currency}, ledger ${ledger.id}, mode ${mode}, by ${opts.actor.role}` });
+
+  // A refund executed from the ledger screen (or a batch) also closes the student's
+  // request for it, so the request list and the student's own list stop showing it
+  // as approved-but-pending money.
+  try {
+    await supabaseServer
+      .from('refund_requests')
+      .update({
+        status: 'refunded',
+        refunded_at: new Date().toISOString(),
+        refunded_by: opts.actor.id,
+        refund_mode: mode,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('ledger_id', ledger.id)
+      .in('status', ['approved', 'pending']);
+  } catch (e) { console.warn('[refund] closing the refund request failed (non-fatal):', e instanceof Error ? e.message : e); }
 
   return { status: 200, body: {
     success: true,

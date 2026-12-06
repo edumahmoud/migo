@@ -56,13 +56,24 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   try {
     const { data: subj } = row.subject_id
-      ? await supabaseServer.from('subjects').select('name').eq('id', row.subject_id).maybeSingle()
+      ? await supabaseServer.from('subjects').select('name, join_code').eq('id', row.subject_id).maybeSingle()
       : { data: null };
     const subjectName = (subj as { name?: string } | null)?.name ?? 'المقرر';
+    const subjectCode = (((subj as { join_code?: string | null } | null)?.join_code) ?? '').trim();
+    const subjectRef = subjectCode ? `«${subjectName}» (كود: ${subjectCode})` : `«${subjectName}»`;
+    const { data: orderRow } = await supabaseServer
+      .from('orders')
+      .select('amount, currency')
+      .eq('id', row.order_id)
+      .maybeSingle();
+    const orderAmount = (orderRow as { amount?: number | string | null; currency?: string | null } | null);
+    const amountLine = orderAmount?.amount != null
+      ? ` المبلغ: ${Number(orderAmount.amount).toFixed(2)} ${orderAmount.currency ?? 'EGP'}.`
+      : '';
     const title = status === 'approved' ? 'تمت الموافقة على طلب الاسترداد' : 'تم رفض طلب الاسترداد';
     const message = status === 'approved'
-      ? `وافقنا على طلب استرداد قيمة «${subjectName}». سيتم تنفيذ الاسترداد من الإدارة.`
-      : `تم رفض طلب استرداد قيمة «${subjectName}».${note ? ` السبب: ${note}` : ''}`;
+      ? `تمت الموافقة على طلب استرداد قيمة ${subjectRef}.${amountLine} سيتم تنفيذ الاسترداد من الإدارة.`
+      : `تم رفض طلب استرداد قيمة ${subjectRef}.${amountLine}${note ? ` السبب: ${note}` : ''}`;
     await notifyUser(row.student_id, 'refund_request_result', title, message, '/dashboard');
   } catch {
     // The decision is saved; a failed notification must not undo it.

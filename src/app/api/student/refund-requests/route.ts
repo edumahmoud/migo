@@ -141,11 +141,27 @@ export async function POST(request: NextRequest) {
   try {
     const { data: studentRow } = await supabaseServer.from('users').select('name').eq('id', auth.user.id).maybeSingle();
     const studentName = (studentRow as { name?: string } | null)?.name ?? 'طالب';
-    const { data: subj } = await supabaseServer.from('subjects').select('name').eq('id', order.subject_id).maybeSingle();
+    const { data: subj } = await supabaseServer.from('subjects').select('name, join_code').eq('id', order.subject_id).maybeSingle();
     const subjectName = (subj as { name?: string } | null)?.name ?? 'مقرر';
+    const subjectCode = (((subj as { join_code?: string | null } | null)?.join_code) ?? '').trim();
+    const { data: paidPayment } = await supabaseServer
+      .from('payments')
+      .select('provider_payment_id')
+      .eq('order_id', orderId)
+      .eq('status', 'paid')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const rawTx = ((paidPayment as { provider_payment_id?: string | null } | null)?.provider_payment_id ?? '').trim();
+    const txHead = rawTx.split(':')[0];
+    const txCode = /^[0-9]{5,}$/.test(txHead) ? txHead : rawTx || null;
     const { data: admins } = await supabaseServer.from('users').select('id').in('role', ['admin', 'superadmin']);
     const adminIds = ((admins ?? []) as Array<{ id: string }>).map((a) => a.id);
-    const message = `${studentName} طلب استرداد قيمة «${subjectName}» بمبلغ ${Number(order.amount).toFixed(2)} ${order.currency}.`;
+    const message = [
+      `${studentName} طلب استرداد قيمة «${subjectName}»${subjectCode ? ` (كود: ${subjectCode})` : ''} بمبلغ ${Number(order.amount).toFixed(2)} ${order.currency}.`,
+      `رقم عملية البوابة: ${txCode ?? 'لا يوجد (دفع نقدي أو تفعيل يدوي)'}`,
+      ...(reason ? [`سبب الطالب: ${reason}`] : []),
+    ].join('\n');
     if (ledger?.teacher_id) await notifyUsers([ledger.teacher_id], 'refund_request', 'طلب استرداد جديد', message, '/dashboard');
     if (adminIds.length > 0) await notifyUsers(adminIds, 'refund_request', 'طلب استرداد جديد', message, '/dashboard');
   } catch {
