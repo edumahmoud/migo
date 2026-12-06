@@ -25,6 +25,7 @@ import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refu
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import RefundsList from '@/components/shared/refunds-list';
+import RefundRequestsCard from '@/components/admin/refund-requests-card';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
@@ -471,6 +472,8 @@ export default function TeacherFinancialSection() {
   }, [transactions, searchQuery, periodFilter, sortDir]);
 
   const [detailTx, setDetailTx] = useState<TransactionRow | null>(null);
+  // Refunds tab: the list of refunds, or the requests students filed.
+  const [refundSubTab, setRefundSubTab] = useState<'list' | 'requests'>('list');
 
   // ─── Loading state ───
   if (loading && !data) {
@@ -957,7 +960,17 @@ export default function TeacherFinancialSection() {
             loading={monthlyLoading}
             openDebits={openDebits}
           />
-          <RefundsList role="teacher" />
+          <div className="flex gap-1 rounded-xl bg-muted p-1 w-fit" role="tablist">
+            <button role="tab" aria-selected={refundSubTab === 'list'} onClick={() => setRefundSubTab('list')}
+              className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === 'list' ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+              {t('financeDash.tabRefundsList')}
+            </button>
+            <button role="tab" aria-selected={refundSubTab === 'requests'} onClick={() => setRefundSubTab('requests')}
+              className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === 'requests' ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+              {t('financeDash.tabRefundRequests')}
+            </button>
+          </div>
+          {refundSubTab === 'list' ? <RefundsList role="teacher" /> : <RefundRequestsCard role="teacher" />}
         </TabsContent>
       </Tabs>
     </div>
