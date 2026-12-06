@@ -53,10 +53,12 @@ import {
   createIntention,
   buildUnifiedCheckoutUrl,
   getTransaction,
+  getOrderTransactions,
+  inspectTransaction,
   probeIntentionAuth,
   refundTransaction,
 } from './client';
-import { verifyPaymobHmac } from './hmac';
+import { verifyPaymobHmac, verifyRedirectHmacFromUrlParams } from './hmac';
 import { buildAttemptReference, stripAttemptSuffix } from './reference';
 import { appendGatewayIdToUrl, paymobTransactionIdFromReference } from '../../utils';
 import type {
@@ -74,6 +76,11 @@ import type {
   PaymentStatus,
   RefundInput,
   RefundResult,
+  PaymentMethodId,
+  ProviderTransaction,
+  RedirectVerificationResult,
+  ProviderPaymentFacts,
+  StoredPaymentMethod,
 } from '../../types';
 import type { PaymobCredentials, PaymobConfiguration, PaymobCallbackPayload } from './types';
 
@@ -168,6 +175,125 @@ function castConfiguration(config?: GatewayConfiguration): PaymobConfiguration {
 export class PaymobAdapter implements PaymentGateway {
   readonly provider = 'paymob';
   readonly capabilities = PAYMOB_CAPABILITIES;
+
+  // ─── Provider hooks for the shared payment routes ───
+
+  /** Cards always; the mobile wallet only when an integration id is saved. */
+  listMethods(credentials: GatewayCredentials): PaymentMethodId[] {
+    const creds = credentials as unknown as { walletIntegrationId?: number | string | null };
+    const methods: PaymentMethodId[] = ['card'];
+    if (Number(creds.walletIntegrationId) > 0) methods.push('wallet');
+    return methods;
+  }
+
+  /** Paymob puts its order id in the redirect's `order` param. */
+  extractRedirectOrderRef(params: Record<string, string>): string | null {
+    const ref = (params.order ?? '').trim();
+    return /^[0-9]+$/.test(ref) ? ref : null;
+  }
+
+  /**
+   * The signed redirect back from Paymob. Same rule as before: the HMAC (same
+   * secret as the webhook) is the only thing trusted; the unsigned params
+   * (payment_callback, merchant_order_id) prove nothing.
+   */
+  async verifyRedirect(
+    params: Record<string, string>,
+    credentials: GatewayCredentials,
+  ): Promise<RedirectVerificationResult> {
+    const creds = credentials as unknown as { hmacSecret?: string };
+    const empty: RedirectVerificationResult = {
+      valid: false,
+      successful: false,
+      providerOrderRef: '',
+      transactionRef: '',
+      amountCents: 0,
+    };
+    if (!creds.hmacSecret || !params.hmac) return empty;
+    if (!verifyRedirectHmacFromUrlParams(params, creds.hmacSecret)) return empty;
+
+    const flag = (v?: string) => v === 'true' || v === '1';
+    const successful = flag(params.success) && !flag(params.pending) && !flag(params.is_refunded)
+      && !flag(params.is_voided) && !flag(params.error_occured);
+
+    return {
+      valid: true,
+      successful,
+      providerOrderRef: (params.order ?? '').trim(),
+      transactionRef: (params.id ?? '').trim(),
+      amountCents: Number(params.amount_cents),
+      currency: params.currency || undefined,
+    };
+  }
+
+  /** Paymob's transactions for one of its orders (needs the legacy API key). */
+  async listTransactions(
+    providerOrderRef: string,
+    credentials: GatewayCredentials,
+  ): Promise<ProviderTransaction[]> {
+    const creds = credentials as unknown as { apiKey?: string };
+    if (!creds.apiKey) return [];
+    const token = await getAuthToken(creds.apiKey);
+    const rows = await getOrderTransactions(token, providerOrderRef);
+    return rows.map((t) => ({
+      id: String(t.id),
+      success: t.success === true,
+      pending: t.pending === true,
+      refunded: t.is_refunded === true,
+      amountCents: Number(t.amount_cents ?? 0),
+      currency: t.currency ?? undefined,
+      merchantOrderId: t.order?.merchant_order_id ?? undefined,
+      sourceData: (t as unknown as { source_data?: unknown }).source_data,
+    }));
+  }
+
+  /** One transaction by its id (the redirect carries only the id). */
+  async getTransaction(
+    transactionRef: string,
+    credentials: GatewayCredentials,
+  ): Promise<ProviderTransaction | null> {
+    const creds = credentials as unknown as { apiKey?: string };
+    if (!creds.apiKey) return null;
+    const token = await getAuthToken(creds.apiKey);
+    const t = await getTransaction(token, transactionRef);
+    if (!t) return null;
+    return {
+      id: String(t.id),
+      success: t.success === true,
+      pending: t.pending === true,
+      refunded: t.is_refunded === true,
+      amountCents: Number(t.amount_cents ?? 0),
+      currency: t.currency ?? undefined,
+      merchantOrderId: t.order?.merchant_order_id ?? undefined,
+      sourceData: (t as unknown as { source_data?: unknown }).source_data,
+    };
+  }
+
+  /** Paymob's own record for a transaction (used to confirm a refund). */
+  async inspectPayment(
+    transactionRef: string,
+    credentials: GatewayCredentials,
+  ): Promise<ProviderPaymentFacts> {
+    const creds = credentials as unknown as { apiKey?: string };
+    if (!creds.apiKey) return { checked: false, refundedCents: null, isRefunded: null };
+    const token = await getAuthToken(creds.apiKey);
+    const facts = await inspectTransaction(token, transactionRef);
+    return {
+      checked: true,
+      refundedCents: facts.refundedAmountCents ?? 0,
+      isRefunded: !!facts.isRefunded,
+      paymentMethod: facts.paymentMethod,
+    };
+  }
+
+  /** We store "<txId>" or "<txId>:<orderUuid>" in provider_payment_id. */
+  parsePaymentReference(reference: string): string | null {
+    return paymobTransactionIdFromReference(reference) ?? null;
+  }
+
+  paymentMethodFromData(data: unknown): StoredPaymentMethod | undefined {
+    return paymentMethodFromSourceData(data);
+  }
 
   /**
    * Create a Paymob payment via the Accept API.

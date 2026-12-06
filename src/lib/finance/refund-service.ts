@@ -2,12 +2,11 @@ import { splitRefund } from '@/lib/finance/refund-split';
 import { supabaseServer } from '@/lib/supabase-server';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
 import '@/lib/payment/providers/paymob';
+import '@/lib/payment/providers/fawry';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
-import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
-import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
-import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
+import { inspectProviderPayment, providerTransactionRef } from '@/lib/payment/provider-bridge';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
 import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
 
@@ -15,9 +14,10 @@ import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
  * Refund of ONE ledger row (= one course of one purchase), always for the full amount
  * the student paid for that course (minus anything already refunded on it).
  *
- *  - Paymob payments: the platform calls Paymob's refund API. The ledger row becomes
- *    'refunded' only after Paymob accepts the request.
- *  - Payments with no Paymob transaction (cash, agent, manual activation): the caller
+ *  - Gateway payments: the platform calls the gateway adapter's refund API (any provider
+ *    whose capabilities declare refunds). The ledger row becomes 'refunded' only after
+ *    the gateway accepts the request.
+ *  - Payments with no gateway transaction (cash, agent, manual activation): the caller
  *    must send manual = true. Nothing is sent to a gateway; the refund is only recorded.
  *
  * Who bears the refund:
@@ -65,10 +65,11 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     return { status: 400, body: { success: false, error: `لا يمكن استرداد سجل بحالة: ${ledger.status}` } };
   }
 
-  // Is there a real Paymob transaction to refund?
-  // provider_payment_id may be "<txId>" or "<txId>:<orderUuid>"; Paymob needs the bare txId.
-  const txRef = paymobTransactionIdFromReference(ledger.provider_payment_id) ?? '';
-  const hasGatewayTx = !!ledger.gateway_id && txRef !== '';
+  // Is there a real gateway transaction to refund?
+  // provider_payment_id may be "<txId>" or "<txId>:<orderUuid>"; the gateway's
+  // own adapter says what its transaction id looks like.
+  const rawReference = ledger.provider_payment_id ?? '';
+  const hasGatewayTx = !!ledger.gateway_id && rawReference !== '';
   let gatewayAdapter: Awaited<ReturnType<typeof resolveGatewayById>> | null = null;
   if (hasGatewayTx && !manual) {
     try {
@@ -77,12 +78,16 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       const code = (resolveErr as { code?: string } | null)?.code ?? 'UNKNOWN';
       return { status: 502, body: { success: false, error: 'تعذّر الوصول إلى بوابة الدفع الخاصة بهذه العملية', code } };
     }
-    if (gatewayAdapter.gateway.provider !== 'paymob' || !gatewayAdapter.adapter.refundPayment) {
+    // Any gateway that declares and implements refunds can be refunded here.
+    if (!gatewayAdapter.adapter.capabilities.supportsRefund || !gatewayAdapter.adapter.refundPayment) {
       return { status: 400, body: { success: false, code: 'manual_required', error: 'بوابة هذه العملية لا تدعم الاسترداد الآلي. أعد المبلغ من لوحة البوابة ثم سجّل الاسترداد يدوياً.' } };
     }
   } else if (!hasGatewayTx && !manual) {
     return { status: 409, body: { success: false, code: 'manual_required', error: 'لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). يمكن تسجيل الاسترداد يدوياً فقط.' } };
   }
+  const providerName = gatewayAdapter?.gateway.provider ?? null;
+  const gatewayLabel = gatewayAdapter?.gateway.displayName ?? providerName ?? 'بوابة الدفع';
+  const txRef = providerTransactionRef(providerName, rawReference) ?? '';
 
   const gross = money(Number(ledger.gross_amount));
   const { data: prior } = await supabaseServer.from('refunds').select('amount').eq('ledger_id', ledger.id).in('status', ['completed', 'pending']);
@@ -142,18 +147,18 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       );
       if (!result.success) {
         await supabaseServer.from('refunds').update({
-          status: 'failed', error_message: 'رفضت Paymob طلب الاسترداد', updated_at: new Date().toISOString(),
+          status: 'failed', error_message: `رفضت ${gatewayLabel} طلب الاسترداد`, updated_at: new Date().toISOString(),
         }).eq('id', refundId);
-        logPaymentEvent({ level: 'warn', operation: 'refundPayment', provider: 'paymob', paymentReference: txRef, success: false, message: 'Paymob rejected refund' });
-        return { status: 502, body: { success: false, error: 'رفضت Paymob طلب الاسترداد. تأكد أن المعاملة ناجحة ولم تُسترد سابقاً.' } };
+        logPaymentEvent({ level: 'warn', operation: 'refundPayment', provider: providerName ?? 'gateway', paymentReference: txRef, success: false, message: 'the gateway rejected the refund' });
+        return { status: 502, body: { success: false, error: `رفضت ${gatewayLabel} طلب الاسترداد. تأكد أن المعاملة ناجحة ولم تُسترد سابقاً.` } };
       }
       providerRefundId = result.refundReference ?? null;
     } catch (err) {
       await supabaseServer.from('refunds').update({
-        status: 'failed', error_message: 'تعذّر الاتصال بـ Paymob أو رُفض الطلب', updated_at: new Date().toISOString(),
+        status: 'failed', error_message: `تعذّر الاتصال بـ${gatewayLabel} أو رُفض الطلب`, updated_at: new Date().toISOString(),
       }).eq('id', refundId);
-      logPaymentEvent({ level: 'error', operation: 'refundPayment', provider: 'paymob', paymentReference: txRef, success: false, message: err instanceof Error ? err.message : 'refund failed' });
-      return { status: 502, body: { success: false, error: 'تعذّر تنفيذ الاسترداد لدى Paymob. لم يتغير شيء في السجل.' } };
+      logPaymentEvent({ level: 'error', operation: 'refundPayment', provider: providerName ?? 'gateway', paymentReference: txRef, success: false, message: err instanceof Error ? err.message : 'refund failed' });
+      return { status: 502, body: { success: false, error: `تعذّر تنفيذ الاسترداد لدى ${gatewayLabel}. لم يتغير شيء في السجل.` } };
     }
     // Keep the gateway's refund id even if the next step fails.
     await supabaseServer.from('refunds').update({ provider_refund_id: providerRefundId }).eq('id', refundId);
@@ -168,7 +173,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     return { status: 500, body: {
       success: false,
       error: gatewayAdapter
-        ? 'تم الاسترداد لدى Paymob لكن فشل تسجيله في النظام. لا تكرر العملية، وراجع المطور برقم الاسترداد.'
+        ? `تم الاسترداد لدى ${gatewayLabel} لكن فشل تسجيله في النظام. لا تكرر العملية، وراجع المطور برقم الاسترداد.`
         : 'فشل تسجيل الاسترداد',
       refund_id: refundId,
     } };
@@ -277,28 +282,25 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
   // Receipt email to the student (after the response; never blocks or fails the refund).
   triggerReceiptSweep();
-  // 4. Read Paymob's own record (Transaction Inquiry) instead of trusting the call reply or the
-  //    webhook alone. Best effort: needs the optional legacy API key; never blocks the refund.
-  let paymobCheck: { refunded_cents: number | null; is_refunded: boolean | null; checked: boolean } = { refunded_cents: null, is_refunded: null, checked: false };
+  // 4. Read the gateway's own record (inquiry) instead of trusting the call reply or the
+  //    webhook alone. Best effort: the adapter reports when it cannot check; never blocks
+  //    the refund.
+  let gatewayCheck: { refunded_cents: number | null; is_refunded: boolean | null; checked: boolean } = { refunded_cents: null, is_refunded: null, checked: false };
   if (gatewayAdapter) {
-    try {
-      const creds = gatewayAdapter.gateway.credentials as unknown as PaymobCredentials;
-      if (creds.apiKey) {
-        const token = await getAuthToken(creds.apiKey);
-        const facts = await inspectTransaction(token, txRef);
-        paymobCheck = { refunded_cents: facts.refundedAmountCents ?? 0, is_refunded: !!facts.isRefunded, checked: true };
-        await supabaseServer.from('refunds').update({
-          verified_at: new Date().toISOString(),
-          verified_paymob_refunded_cents: facts.refundedAmountCents ?? 0,
-          updated_at: new Date().toISOString(),
-        }).eq('id', refundId);
-      }
-    } catch (e) { console.warn('[refund] inquiry failed (non-fatal):', e instanceof Error ? e.message : e); }
-    logPaymentEvent({ level: paymobCheck.checked ? 'info' : 'warn', operation: 'refundPayment', provider: 'paymob', orderId: ledger.order_id, paymentReference: txRef, success: paymobCheck.checked, message: paymobCheck.checked
-      ? `inquiry after refund: Paymob cumulative refunded ${(paymobCheck.refunded_cents ?? 0) / 100} ${ledger.currency}, is_refunded ${paymobCheck.is_refunded}, this refund ${amount.toFixed(2)}`
-      : 'inquiry after refund not available (no legacy API key or Paymob unreachable)' });
+    const facts = await inspectProviderPayment(gatewayAdapter, txRef);
+    gatewayCheck = { refunded_cents: facts.refundedCents, is_refunded: facts.isRefunded, checked: facts.checked };
+    if (facts.checked) {
+      await supabaseServer.from('refunds').update({
+        verified_at: new Date().toISOString(),
+        verified_paymob_refunded_cents: facts.refundedCents ?? 0,
+        updated_at: new Date().toISOString(),
+      }).eq('id', refundId);
+    }
+    logPaymentEvent({ level: gatewayCheck.checked ? 'info' : 'warn', operation: 'refundPayment', provider: providerName ?? 'gateway', orderId: ledger.order_id, paymentReference: txRef, success: gatewayCheck.checked, message: gatewayCheck.checked
+      ? `inquiry after refund: cumulative refunded ${(gatewayCheck.refunded_cents ?? 0) / 100} ${ledger.currency}, is_refunded ${gatewayCheck.is_refunded}, this refund ${amount.toFixed(2)}`
+      : 'inquiry after refund not available (gateway cannot check, or unreachable)' });
   }
-  logPaymentEvent({ level: 'info', operation: 'refundPayment', provider: mode === 'gateway' ? 'paymob' : 'manual', orderId: ledger.order_id, paymentReference: txRef || undefined, success: true, message: `refund completed: ${amount.toFixed(2)} ${ledger.currency}, ledger ${ledger.id}, mode ${mode}, by ${opts.actor.role}` });
+  logPaymentEvent({ level: 'info', operation: 'refundPayment', provider: mode === 'gateway' ? (providerName ?? 'gateway') : 'manual', orderId: ledger.order_id, paymentReference: txRef || undefined, success: true, message: `refund completed: ${amount.toFixed(2)} ${ledger.currency}, ledger ${ledger.id}, mode ${mode}, by ${opts.actor.role}` });
 
   // A refund executed from the ledger screen (or a batch) also closes the student's
   // request for it, so the request list and the student's own list stop showing it
@@ -327,7 +329,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     access_revoked: accessRevoked,
     mode,
     amount,
-    paymob_check: paymobCheck,
+    gateway_check: gatewayCheck,
     teacher_part: teacherPart,
     platform_part: platformPart,
     teacher_was_settled: teacherWasSettled,

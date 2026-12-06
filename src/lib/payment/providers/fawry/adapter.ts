@@ -21,6 +21,8 @@
 
 import type {
   PaymentGateway,
+  PaymentMethodId,
+  StoredPaymentMethod,
   GatewayCapabilities,
   CreatePaymentInput,
   CreatePaymentResult,
@@ -85,6 +87,24 @@ function mapFawryStatus(status: string | undefined): 'pending' | 'paid' | 'faile
 export class FawryAdapter implements PaymentGateway {
   readonly provider = 'fawry';
   readonly capabilities = CAPABILITIES;
+
+  // ─── Provider hooks for the shared payment routes ───
+
+  /** Fawry Code is its own checkout method: a reference code paid at a machine. */
+  listMethods(): PaymentMethodId[] {
+    return ['fawry'];
+  }
+
+  /** A Fawry reference is the code itself; there is no gateway transaction id. */
+  parsePaymentReference(reference: string): string | null {
+    const ref = (reference ?? '').trim();
+    return ref === '' ? null : ref;
+  }
+
+  /** Fawry reports no card or wallet detail — the payment is cash at a machine. */
+  paymentMethodFromData(): StoredPaymentMethod | undefined {
+    return { kind: 'other' };
+  }
 
   /**
    * Create a Fawry reference-code payment.

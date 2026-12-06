@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
-// Import the payment core (registers the Paymob adapter)
+// Register the provider adapters (the registry resolves them by name)
 import '@/lib/payment/providers/paymob';
 import '@/lib/payment/providers/fawry';
-import { resolveDefaultGateway } from '@/lib/payment/resolver';
-import { getOrderTransactions } from '@/lib/payment/providers/paymob/client';
+import { gatewayForOrder, listProviderTransactions } from '@/lib/payment/provider-bridge';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { raiseOpsAlert } from '@/lib/ops-alert';
 
@@ -126,37 +125,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ── Step 2: Resolve the default gateway to get the Paymob secretKey ──
-    // (The Paymob credentials are stored in the payment_gateways DB table, not env vars.)
-    // The Transaction Inquiry API needs the LEGACY "API Key" (apiKey),
-    // not the Intention Secret Key — fall back to secretKey when unset.
-    let secretKey: string;
-    try {
-      const resolvedAdapter = await resolveDefaultGateway();
-      const creds = resolvedAdapter.gateway.credentials as unknown as { secretKey: string; apiKey?: string };
-      secretKey = creds.apiKey ?? creds.secretKey;
-    } catch (err) {
-      console.error('[cron:reconcile-pending-orders] failed to resolve default gateway:', err);
-      return NextResponse.json(
-        { error: 'Payment gateway not configured', details: err instanceof Error ? err.message : String(err) },
-        { status: 503 },
-      );
-    }
-
-    // ── Step 3: Get Paymob auth token ──
-    // We import this dynamically to avoid loading the Paymob client in test environments
-    // where Paymob isn't configured.
-    const { getAuthToken } = await import('@/lib/payment/providers/paymob/client');
-    let authToken: string;
-    try {
-      authToken = await getAuthToken(secretKey);
-    } catch (err) {
-      console.error('[cron:reconcile-pending-orders] failed to get Paymob auth token:', err);
-      return NextResponse.json(
-        { error: 'Paymob auth failed', details: err instanceof Error ? err.message : String(err) },
-        { status: 502 },
-      );
-    }
+    // ── Step 2: Every provider query goes through the order's own adapter ──
+    //    (gatewayForOrder + listProviderTransactions), so this cron never
+    //    imports a provider client and a new gateway needs no change here.
 
     // ── Step 4: For each pending order, query Paymob for transactions ──
     const summary = {
@@ -186,9 +157,10 @@ export async function GET(request: NextRequest) {
           continue;
         }
 
-        // Query Paymob for transactions on this order
-        const paymobOrderId = o.provider_order_ref!;
-        const transactions = await getOrderTransactions(authToken, paymobOrderId);
+        // Ask this order's gateway for its transactions
+        const providerOrderRef = o.provider_order_ref!;
+        const orderGateway = await gatewayForOrder(o);
+        const transactions = await listProviderTransactions(orderGateway, providerOrderRef);
 
         // Find a successful transaction
         const successfulTx = transactions.find((t) => t.success === true);
@@ -214,8 +186,8 @@ export async function GET(request: NextRequest) {
             p_status: 'paid',
             p_raw_payload: {
               cron_reconciliation: true,
-              paymob_transaction_id: String(successfulTx.id),
-              paymob_order_id: paymobOrderId,
+              provider_transaction_id: String(successfulTx.id),
+              provider_order_ref: providerOrderRef,
               activated_at: new Date().toISOString(),
               reason: 'Auto-reconciliation via Vercel Cron (webhook fallback)',
             },
@@ -276,7 +248,7 @@ export async function GET(request: NextRequest) {
                 amount: amountToPass,
                 currency: o.currency,
                 status: 'paid',
-                raw_payload: { cron_reconciliation: true, fallback: true, paymob_transaction_id: String(successfulTx.id) },
+                raw_payload: { cron_reconciliation: true, fallback: true, provider_transaction_id: String(successfulTx.id) },
                 confirmed_by: null,
               })
               .then(({ error }) => {
@@ -289,7 +261,7 @@ export async function GET(request: NextRequest) {
             logPaymentEvent({
               level: 'info',
               operation: 'cron_reconcile',
-              provider: 'paymob',
+              provider: orderGateway.gateway.provider,
               orderId: o.id,
               paymentReference: perOrderPaymentId,
               success: true,
@@ -315,7 +287,7 @@ export async function GET(request: NextRequest) {
         logPaymentEvent({
           level: 'info',
           operation: 'cron_reconcile',
-          provider: 'paymob',
+          provider: orderGateway.gateway.provider,
           orderId: o.id,
           paymentReference: perOrderPaymentId,
           success: true,

@@ -10,9 +10,7 @@
 import { paymentMethodRows } from '@/lib/payment/payment-method';
 import '@/lib/payment/providers/paymob';
 import { resolveGatewayById } from '@/lib/payment/resolver';
-import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
-import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';
-import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
+import { inspectProviderPayment, providerTransactionRef } from '@/lib/payment/provider-bridge';
 import { fileServeUrl } from '@/lib/serve-url';
 import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -69,17 +67,15 @@ async function backfillPaymentMethods(): Promise<void> {
       const { data: p } = await supabaseServer.from('payments').select('raw_payload').eq('id', r.payment_id).maybeSingle();
       const raw = ((p as { raw_payload?: Record<string, unknown> | null } | null)?.raw_payload ?? {}) as Record<string, unknown>;
       if (raw.paymentMethod || raw.paymentMethodChecked) continue;
-      const txId = paymobTransactionIdFromReference(r.provider_payment_id);
+      // The gateway's own adapter names the payment method; no provider is
+      // hardcoded here, so a new gateway's receipts carry its method too.
+      const txId = providerTransactionRef(null, r.provider_payment_id);
       if (!txId) continue;
       done++;
       let method: unknown = undefined;
       try {
         const gw = await resolveGatewayById(r.gateway_id);
-        const creds = gw.gateway.credentials as unknown as PaymobCredentials;
-        if (gw.gateway.provider === 'paymob' && creds.apiKey) {
-          const token = await getAuthToken(creds.apiKey);
-          method = (await inspectTransaction(token, txId)).paymentMethod;
-        }
+        method = (await inspectProviderPayment(gw, txId)).paymentMethod;
       } catch {
         // best effort: a failed lookup is not retried and never blocks anything
       }

@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { decrypt } from '@/lib/payment/crypto';
+// Register the provider adapters so the bridge can resolve them by name.
+import '@/lib/payment/providers/paymob';
+import '@/lib/payment/providers/fawry';
+import { listProviderMethods } from '@/lib/payment/provider-bridge';
 
 /**
  * GET /api/payment/available-methods
@@ -36,7 +40,7 @@ export async function GET(request: NextRequest) {
     // Fetch all enabled gateways.
     const { data: gateways, error } = await supabaseServer
       .from('payment_gateways')
-      .select('id, provider, display_name, is_enabled, is_default, capabilities, credentials_encrypted')
+      .select('id, provider, display_name, is_enabled, is_default, capabilities, credentials_encrypted, configuration_encrypted')
       .eq('is_enabled', true);
 
     if (error) {
@@ -52,30 +56,28 @@ export async function GET(request: NextRequest) {
 
     const enabledGateways = gateways ?? [];
 
-    // Determine availability.
-    const hasCardGateway = enabledGateways.some(
-      (g: Record<string, unknown>) =>
-        g.provider === 'paymob' || g.provider === 'stripe' ||
-        (typeof g.capabilities === 'object' && g.capabilities !== null &&
-         (g.capabilities as Record<string, unknown>)?.card === true)
-    );
-
-    // Wallet is offered only when an enabled Paymob gateway has a Wallet
-    // Integration ID saved. Only a boolean is derived; credentials are
-    // never returned to the client.
-    const hasWalletIntegration = enabledGateways.some((g: Record<string, unknown>) => {
-      if (g.provider !== 'paymob' || typeof g.credentials_encrypted !== 'string') return false;
+    // Availability comes from each gateway's own adapter: it knows which methods
+    // its saved settings enable (a wallet needs a wallet integration id, Fawry is
+    // its own method, …). No provider is named here, so a new gateway shows up on
+    // its own. Only booleans leave this route; credentials never do.
+    const offered = new Set<string>();
+    for (const g of enabledGateways as Array<Record<string, unknown>>) {
+      const provider = typeof g.provider === 'string' ? g.provider : '';
+      if (!provider || typeof g.credentials_encrypted !== 'string') continue;
       try {
         const creds = decrypt(g.credentials_encrypted);
-        return Number(creds.walletIntegrationId) > 0;
+        const configuration = typeof g.configuration_encrypted === 'string'
+          ? (decrypt(g.configuration_encrypted) as Record<string, unknown>)
+          : undefined;
+        for (const method of listProviderMethods(provider, creds, configuration)) offered.add(method);
       } catch {
-        return false;
+        // A gateway with unreadable credentials offers nothing.
       }
-    });
+    }
 
-    const hasFawryGateway = enabledGateways.some(
-      (g: Record<string, unknown>) => g.provider === 'fawry'
-    );
+    const hasCardGateway = offered.has('card');
+    const hasWalletIntegration = offered.has('wallet');
+    const hasFawryGateway = offered.has('fawry');
 
     const methods: Array<{
       id: string; label: string; icon: string; available: boolean;
