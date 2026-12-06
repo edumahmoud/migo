@@ -80,6 +80,65 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  // ── Teacher-code lookup (read-only) ──
+  // Searching by teacher code creates nothing: no teacher_student_links row, no
+  // order. The 'prospect' row is written at the buy tap and the approved link
+  // only after a confirmed payment.
+  const teacherParam = (request.nextUrl.searchParams.get('teacher') ?? '').trim().toUpperCase();
+  if (teacherParam) {
+    const { data: teacherRow, error: teacherErr } = await supabaseServer
+      .from('users')
+      .select('id, name, teacher_code, role')
+      .eq('teacher_code', teacherParam)
+      .maybeSingle();
+
+    if (teacherErr) {
+      return NextResponse.json({ success: false, error: 'تعذّر البحث عن المعلم' }, { status: 500 });
+    }
+    if (!teacherRow || (teacherRow as { role?: string }).role !== 'teacher') {
+      return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
+    }
+
+    const teacher = teacherRow as { id: string; name: string | null; teacher_code: string | null };
+    const banned = await getBannedTeacherIds([teacher.id]);
+    if (banned.has(teacher.id)) {
+      return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
+    }
+
+    const { data: subjectRows, error: subjectsErr } = await supabaseServer
+      .from('subjects')
+      .select('id, name, description, level, sub_level, price, currency, join_code, teacher_id, is_paused, subscription_open, created_at')
+      .eq('teacher_id', teacher.id)
+      .eq('is_paused', false)
+      .eq('subscription_open', true)
+      .order('created_at', { ascending: false });
+
+    if (subjectsErr) {
+      return NextResponse.json({ success: false, error: 'تعذّر تحميل مقررات المعلم' }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      success: true,
+      teacher: { id: teacher.id, name: teacher.name, teacher_code: teacher.teacher_code },
+      courses: ((subjectRows ?? []) as Array<{
+        id: string; name: string; description: string | null; level: string | null; sub_level: string | null;
+        price: number; currency: string; join_code: string | null; teacher_id: string;
+        is_paused: boolean; subscription_open: boolean;
+      }>).map((s) => ({
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        level: s.level,
+        sub_level: s.sub_level,
+        price: Number(s.price),
+        currency: s.currency,
+        join_code: s.join_code,
+        teacher_id: s.teacher_id,
+        teacher_name: teacher.name,
+      })),
+    });
+  }
+
   // 1. Get the student's approved teacher links.
   const { data: links } = await supabaseServer
     .from('teacher_student_links')

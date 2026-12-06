@@ -5783,6 +5783,8 @@
     "courseCodeNotFound": "No course with this code",
     "courseCodeFound": "Found the course \"{name}\"",
     "courseSearchResultTitle": "The course you found",
+    "teacherFound": "Found the teacher \"{name}\"",
+    "teacherCodeNotFound": "No teacher with this code",
     "courseSearchResultDesc": "Review the course details, then press continue to payment.",
     "search": "Search"
   },
