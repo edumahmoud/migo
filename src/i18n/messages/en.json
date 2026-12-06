@@ -7479,7 +7479,6 @@
     "tPartlyDeducted": "Partly deducted, rest on your next payout",
     "tDeducted": "Fully deducted",
     "remaining": "Remaining",
-    "note": "A refund is split between teacher and platform, each by their own share. The teacher bears the gateway fee only when that is agreed on their account; otherwise the platform bears it.",
     "failedLoad": "Could not load refunds",
     "groupCourses": "courses",
     "details": "Details",

@@ -4,14 +4,21 @@ import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 
 import { cn } from "@/lib/utils"
+import { useLocaleStore } from "@/i18n/locale-store"
 
 function Tabs({
   className,
+  dir,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  // Radix defaults to LTR and stamps dir="ltr" on the root, which reversed the
+  // tab order on Arabic pages (the teacher financial tabs read left to right
+  // while the admin's own tab bar read right to left). Follow the app language.
+  const appDir = useLocaleStore((s) => s.direction)
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
+      dir={dir ?? appDir}
       className={cn("flex flex-col gap-2", className)}
       {...props}
     />
