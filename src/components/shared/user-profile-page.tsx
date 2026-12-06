@@ -38,6 +38,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PROFILE_VISIBILITY_ALL, type ProfileVisibility } from '@/lib/profile-visibility';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
@@ -228,6 +229,8 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
   const [stats, setStats] = useState<Record<string, number | null> | null>(null);
   // v237: counters show only when the profile owner allows it (owner and admins always).
   const [statsVisible, setStatsVisible] = useState(false);
+  // v238: which items the owner lets visitors see (the API resolves it; the owner gets all).
+  const [visibility, setVisibility] = useState<ProfileVisibility>(PROFILE_VISIBILITY_ALL);
   const [storage, setStorage] = useState<{ usedMb: number; quotaMb: number; pct: number } | null>(null);
   const [showAllInfo, setShowAllInfo] = useState(false);
   const [activeTab, setActiveTab] = useState('files');
@@ -259,6 +262,9 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
       }
       const data = await res.json();
       setProfile(data.profile);
+      if (data.visibility) {
+        setVisibility({ ...PROFILE_VISIBILITY_ALL, ...(data.visibility as Partial<ProfileVisibility>) });
+      }
 
       // Use server-side file request statuses (bypasses RLS)
       const fileRequestStatuses: Record<string, { status: string; requestId: string }> = data.fileRequestStatuses || {};
@@ -511,14 +517,23 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
     ];
   })();
 
+  const accountStatusTone = profile.account_status === 'active'
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-foreground'
+    : profile.account_status === 'pending' || profile.account_status === 'pending_verification'
+      ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-foreground'
+      : profile.account_status === 'suspended' || profile.account_status === 'banned'
+        ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-foreground'
+        : 'border-border bg-muted/60 text-muted-foreground dark:border-border dark:bg-white/10';
+
   const accountStatusLabel = profile.account_status === 'active' ? t('accountStatusActive')
     : profile.account_status === 'pending' || profile.account_status === 'pending_verification' ? t('accountStatusPending')
     : profile.account_status === 'suspended' ? t('accountStatusSuspended')
     : profile.account_status === 'banned' ? t('accountStatusBanned')
     : (profile.account_status || '—');
 
-  const infoRows: Array<{ key: string; label: string; value: string; icon: typeof Mail; ltr?: boolean; copy?: boolean }> = [
-    // Email and phone are owner-only; never render an empty row for another user.
+  // v238: a row exists only when the owner allows that item (or for the owner
+  // and admins, who receive every field). No empty rows for visitors.
+  const infoRows: Array<{ key: string; label: string; value: string; icon: typeof Mail; ltr?: boolean; copy?: boolean; badge?: boolean }> = [
     ...(profile.email ? [{ key: 'email', label: t('emailLabel'), value: profile.email, icon: Mail, ltr: true }] : []),
     ...(profile.phone ? [{ key: 'phone', label: t('phoneLabel'), value: profile.phone, icon: Phone, ltr: true }] : []),
     ...(profile.role === 'student' && profile.student_code
@@ -527,12 +542,16 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
     ...(profile.role === 'teacher' && profile.teacher_code
       ? [{ key: 'code', label: t('teacherCode'), value: profile.teacher_code, icon: Hash, ltr: true, copy: true }]
       : []),
-    { key: 'joined', label: t('joinedAt'), value: formatDate(profile.created_at), icon: CalendarDays },
-    { key: 'status', label: t('accountStatusLabel'), value: accountStatusLabel, icon: Activity },
+    ...(visibility.joined && profile.created_at
+      ? [{ key: 'joined', label: t('joinedAt'), value: formatDate(profile.created_at), icon: CalendarDays }]
+      : []),
+    ...(visibility.status
+      ? [{ key: 'status', label: t('accountStatusLabel'), value: accountStatusLabel, icon: Activity, badge: true }]
+      : []),
   ];
 
   return (
-    <div dir={direction} className="relative max-w-5xl mx-auto pb-8 px-2 sm:px-0">
+    <div dir={direction} className="relative mx-auto w-full max-w-5xl overflow-x-hidden px-2 pb-8 sm:px-0">
       {/* ─── Header: greeting, name, avatar ───────────── */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -555,7 +574,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                     {titleLabel}
                   </span>
                 )}
-                {profileUserStatus && profileUserStatus !== 'invisible' && (
+                {visibility.presence && profileUserStatus && profileUserStatus !== 'invisible' && (
                   <Badge
                     variant="outline"
                     className={`gap-1.5 text-[11px] font-medium ${getStatusBorderColor(profileUserStatus)} ${getStatusTextColor(profileUserStatus)}`}
@@ -587,11 +606,13 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                   size="xl"
                   className="ring-2 ring-border/60 dark:ring-white/10"
                 />
-                <span
-                  className={`absolute bottom-1 start-1 h-3.5 w-3.5 rounded-full ring-2 ring-background ${
-                    profileUserStatus ? getStatusColor(profileUserStatus) : 'bg-muted-foreground/40'
-                  } ${profileUserStatus === 'online' ? 'animate-pulse' : ''}`}
-                />
+                {visibility.presence && (
+                  <span
+                    className={`absolute bottom-1 start-1 h-3.5 w-3.5 rounded-full ring-2 ring-background ${
+                      profileUserStatus ? getStatusColor(profileUserStatus) : 'bg-muted-foreground/40'
+                    } ${profileUserStatus === 'online' ? 'animate-pulse' : ''}`}
+                  />
+                )}
               </button>
             </div>
           </div>
@@ -690,12 +711,18 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-muted-foreground">{row.label}</p>
-                  <p
-                    className={`truncate text-sm font-medium text-foreground ${row.ltr ? 'font-mono' : ''}`}
-                    dir={row.ltr ? 'ltr' : undefined}
-                  >
-                    {row.value}
-                  </p>
+                  {row.badge ? (
+                    <Badge variant="outline" className={`mt-0.5 gap-1 text-[11px] font-medium ${accountStatusTone}`}>
+                      {row.value}
+                    </Badge>
+                  ) : (
+                    <p
+                      className={`truncate text-sm font-medium text-foreground ${row.ltr ? 'font-mono' : ''}`}
+                      dir={row.ltr ? 'ltr' : undefined}
+                    >
+                      {row.value}
+                    </p>
+                  )}
                 </div>
                 {row.copy ? (
                   <button
@@ -709,9 +736,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                   >
                     <Copy className="h-4 w-4" />
                   </button>
-                ) : (
-                  <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground/50 rtl:rotate-180" />
-                )}
+                ) : null}
               </div>
             );
           })}
@@ -730,12 +755,15 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
         transition={{ duration: 0.4, delay: 0.4 }}
         className="px-4 sm:px-10 mt-5"
       >
-        <Tabs value={activeTab} onValueChange={setActiveTab} dir={direction} className="w-full">
-          <TabsList className="mb-5 bg-muted/60">
+        {(visibility.files || isOwnProfile || (profile.role === 'teacher' && visibility.courses)) && (
+        <Tabs value={activeTab} onValueChange={setActiveTab} dir={direction} className="w-full min-w-0">
+          <TabsList className="mb-5 w-full max-w-full justify-start overflow-x-auto bg-muted/60 sm:w-auto">
+            {visibility.files && (
             <TabsTrigger value="files" className="gap-1.5 text-xs sm:text-sm">
               <FolderOpen className="h-4 w-4" />
               {isOwnProfile ? t('myPublicFiles') : t('publicFiles')}
             </TabsTrigger>
+            )}
             {isOwnProfile && (
               <TabsTrigger value="requests" className="gap-1.5 text-xs sm:text-sm">
                 <Download className="h-4 w-4" />
@@ -747,7 +775,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 )}
               </TabsTrigger>
             )}
-            {profile?.role === 'teacher' && (
+            {profile?.role === 'teacher' && visibility.courses && (
               <TabsTrigger value="courses" className="gap-1.5 text-xs sm:text-sm">
                 <BookOpen className="h-4 w-4" />
                 {tc('subjects')}
@@ -756,6 +784,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
           </TabsList>
 
           {/* ─── Public Files Tab ──────────────────────── */}
+          {visibility.files && (
           <TabsContent value="files">
             <motion.section
               variants={containerVariants}
@@ -1012,9 +1041,10 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               )}
             </motion.section>
           </TabsContent>
+          )}
 
           {/* ─── Courses Tab (teacher profile only) ────── */}
-          {profile?.role === 'teacher' && (
+          {profile?.role === 'teacher' && visibility.courses && (
             <TabsContent value="courses">
               {loadingSubjects ? (
                 <div className="flex items-center justify-center py-12">
@@ -1187,6 +1217,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
             </TabsContent>
           )}
         </Tabs>
+        )}
       </motion.div>
 
       {/* Photo enlargement dialog */}

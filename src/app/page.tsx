@@ -1198,7 +1198,7 @@ onSignOut={async () => {
           onSectionChange={profileSectionChangeHandler}
         />
         <main
-          className={`flex-1 pt-14 sm:pt-16 pb-20 md:pb-0 transition-[margin,padding] duration-300 ease-in-out ${isRTL ? '' : ''} ${
+          className={`flex-1 min-w-0 overflow-x-hidden pt-14 sm:pt-16 pb-20 md:pb-0 transition-[margin,padding] duration-300 ease-in-out ${
             sidebarOpen ? 'md:ps-64' : 'md:ps-[68px]'
           }`}
           style={{ marginTop: profileBannerHeight ? `${profileBannerHeight}px` : 0 }}

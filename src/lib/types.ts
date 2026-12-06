@@ -20,6 +20,7 @@ export interface UserProfile {
   show_email?: boolean;           // v237: owner allows others to see their email
   show_phone?: boolean;           // v237: owner allows others to see their phone
   show_stats?: boolean;           // v237: owner allows others to see their counters
+  profile_visibility?: Record<string, boolean>; // v238: per-item visibility for visitors
   teacher_code?: string;
   student_code?: string | null;
   avatar_url?: string | null;

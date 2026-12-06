@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, verifyOwnership } from '@/lib/auth-helpers';
+import { resolveProfileVisibility, sanitizeProfileVisibility } from '@/lib/profile-visibility';
 
 // Allowed fields that can be updated
-const ALLOWED_FIELDS = ['name', 'gender', 'title_id', 'avatar_url', 'username', 'show_email', 'show_phone', 'show_stats'] as const;
+const ALLOWED_FIELDS = ['name', 'gender', 'title_id', 'avatar_url', 'username', 'show_email', 'show_phone', 'show_stats', 'profile_visibility'] as const;
 type AllowedField = (typeof ALLOWED_FIELDS)[number];
 
 // Input sanitization
@@ -93,6 +94,26 @@ export async function POST(request: NextRequest) {
             sanitizedUpdates.avatar_url = null;
           }
           break;
+
+        case 'profile_visibility': {
+          // v238: merge with what is stored, so a partial save never wipes the
+          // items the owner did not touch.
+          const clean = sanitizeProfileVisibility(value);
+          if (Object.keys(clean).length === 0) {
+            return NextResponse.json({ error: 'قيم إعداد الخصوصية غير صالحة' }, { status: 400 });
+          }
+          const { data: currentRow } = await supabaseServer
+            .from('users')
+            .select('profile_visibility, show_email, show_phone, show_stats')
+            .eq('id', userId)
+            .maybeSingle();
+          const merged = {
+            ...resolveProfileVisibility(currentRow as Parameters<typeof resolveProfileVisibility>[0]),
+            ...clean,
+          };
+          sanitizedUpdates.profile_visibility = merged;
+          break;
+        }
 
         case 'show_email':
         case 'show_phone':
