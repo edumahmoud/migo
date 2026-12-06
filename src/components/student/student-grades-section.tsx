@@ -14,7 +14,7 @@ import MascotLoader from '@/components/shared/mascot-loader';
 function letterColor(p: number | null): string {
   if (p === null) return 'bg-muted text-muted-foreground';
   if (p >= 90) return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground';
-  if (p >= 80) return 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
+  if (p >= 80) return 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
   if (p >= 70) return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground';
   if (p >= 60) return 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-foreground';
   return 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300';

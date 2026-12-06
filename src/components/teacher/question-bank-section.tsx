@@ -139,9 +139,9 @@ function difficultyLabel(d: string | null | undefined, t: (key: string) => strin
 
 function difficultyColor(d?: string | null): string {
   switch (d) {
-    case 'easy': return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30';
-    case 'medium': return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
-    case 'hard': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30';
+    case 'easy': return 'bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border';
+    case 'medium': return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
+    case 'hard': return 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border';
     case 'very_hard': return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
     default: return 'bg-muted/50 text-muted-foreground border-border';
   }
@@ -1136,7 +1136,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               onClick={() => setCurrentQuestionType(opt.type)}
               className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                 currentQuestionType === opt.type
-                  ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                  ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                   : 'border-border text-muted-foreground hover:bg-muted/50'
               }`}
             >
@@ -1196,7 +1196,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
             <button
               onClick={() => setBooleanCorrect(true)}
               className={`rounded-lg border px-5 py-2.5 text-sm font-medium transition-all ${
-                booleanCorrect ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' : 'border-border text-muted-foreground hover:bg-muted/50'
+                booleanCorrect ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' : 'border-border text-muted-foreground hover:bg-muted/50'
               }`}
             >{t('quiz.booleanTrue')}</button>
             <button
@@ -1594,7 +1594,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                 <BarChart3 className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 <span className="text-sm font-semibold text-foreground">{t('questionBank.relatedQuizzes')}</span>
                 {relatedQuizzes.length > 0 && (
-                  <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+                  <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
                     {relatedQuizzes.length}
                   </span>
                 )}
@@ -1648,7 +1648,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                                     {qScores.length} {t('questionBank.participants')}
                                   </span>
                                   {quiz.is_finished && (
-                                    <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground">
+                                    <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground">
                                       {t('exams.finished') || 'Finished'}
                                     </span>
                                   )}
@@ -1728,7 +1728,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               </button>
               <button
                 onClick={() => { setAiModalOpen(true); loadCourseFiles(selectedBank.subject_id); }}
-                className="flex items-center gap-1.5 rounded-lg bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground px-3 py-2 text-xs font-medium hover:bg-violet-200 dark:hover:bg-violet-900/50 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground px-3 py-2 text-xs font-medium hover:bg-violet-200 dark:hover:bg-violet-900/50 transition-colors"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('questionBank.generateWithAiShort')}
@@ -1751,7 +1751,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="text-sm font-bold text-foreground">{q.question}</p>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
+                      <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
                         {questionTypeLabel(q.type, t)}
                       </span>
                       {q.difficulty && (
@@ -1773,7 +1773,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                             key={oi}
                             className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] ${
                               opt === q.correct_answer
-                                ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30 font-medium'
+                                ? 'bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-border font-medium'
                                 : 'bg-muted/50 text-muted-foreground border border-border'
                             }`}
                           >
@@ -1786,21 +1786,21 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                     {q.type === 'boolean' && q.correct_answer && (
                       <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium ${
                         q.correct_answer === 'صح'
-                          ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30'
+                          ? 'bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-border'
                           : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
                       }`}>
                         {q.correct_answer}
                       </span>
                     )}
                     {q.type === 'completion' && q.correct_answer && (
-                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-emerald-500/30">
+                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border border-emerald-200 dark:border-border">
                         {t('questionBank.answerLabel')} {q.correct_answer}
                       </span>
                     )}
                     {q.type === 'matching' && q.pairs && (
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {(q.pairs as { key: string; value: string }[]).map((pair, pi) => (
-                          <span key={pi} className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border border-amber-200 dark:border-amber-500/30">
+                          <span key={pi} className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border border-amber-200 dark:border-border">
                             {pair.key} ← {pair.value}
                           </span>
                         ))}
@@ -1821,7 +1821,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
         )}
 
         {/* Go to course exams tab */}
-        <motion.div variants={itemVariants} className="rounded-lg border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border p-4">
+        <motion.div variants={itemVariants} className="rounded-lg border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-sky-700 dark:text-foreground" />
@@ -1959,7 +1959,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
               <button
                 onClick={handleAddQuestion}
                 disabled={addingQuestion}
-                className="w-full mt-5 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-50"
+                className="w-full mt-5 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-50"
               >
                 {addingQuestion ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 {t('questionBank.addQuestionBtn')}
@@ -2022,7 +2022,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                         onClick={() => setSelectedCourseFile(file)}
                         className={`w-full flex items-center gap-2 rounded-lg border p-2.5 text-end transition-all ${
                           selectedCourseFile?.id === file.id
-                            ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                             : 'border-border hover:bg-muted/50'
                         }`}
                       >
@@ -2234,7 +2234,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
                               ? 'bg-violet-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                               : isActive
                                 ? 'bg-violet-500 text-white ring-2 ring-violet-300 dark:ring-violet-600 ring-offset-1 ring-offset-white dark:ring-offset-background dark:ring-white/10 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
-                                : 'bg-violet-200 dark:bg-card/60 dark:backdrop-blur-sm text-violet-500 dark:text-foreground'
+                                : 'bg-violet-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-500 dark:text-foreground'
                           }`}>
                             {isDone ? '✓' : idx + 1}
                           </div>
@@ -2250,7 +2250,7 @@ export default function QuestionBankSection({ profile, onNavigateToCourse }: Que
 
                   {/* Progress bar */}
                   {aiBackgroundTask.status && (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-200 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                       <motion.div
                         className="h-full rounded-full bg-gradient-to-l from-violet-500 to-violet-400 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                         initial={{ width: aiBackgroundTask.status === 'extracting' ? '5%' : aiBackgroundTask.status === 'generating' ? '40%' : '80%' }}

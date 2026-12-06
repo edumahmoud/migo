@@ -22,7 +22,7 @@ function getPasswordStrength(password: string): number {
   return Math.min(score, 3);
 }
 
-const strengthColors = ['bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'];
+const strengthColors = ['bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'];
 const strengthTextColors = ['text-rose-600', 'text-amber-600', 'text-emerald-600'];
 
 type PageState = 'loading' | 'invalid' | 'form' | 'success' | 'error';
@@ -236,7 +236,7 @@ export default function ResetPasswordPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
+            <div className="bg-white dark:bg-none dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               <div className="flex flex-col items-center py-10 px-6 text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                   <ShieldCheck className="h-8 w-8 text-rose-600 dark:text-rose-300" />
@@ -265,7 +265,7 @@ export default function ResetPasswordPage() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
           >
-            <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
+            <div className="bg-white dark:bg-none dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               <div className="flex flex-col items-center py-10 px-6 text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                   <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-foreground" />
@@ -284,7 +284,7 @@ export default function ResetPasswordPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="bg-white dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
+            <div className="bg-white dark:bg-none dark:bg-card rounded-2xl shadow-2xl border-0 overflow-hidden">
               {/* Header */}
               <div className="text-center pt-6 pb-2 px-6">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">

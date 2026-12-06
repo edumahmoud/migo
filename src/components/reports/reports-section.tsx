@@ -88,8 +88,8 @@ function getReasonLabel(value: string, t: (key: string) => string): string {
 function StatusBadge({ status, t }: { status: ReportStatus; t: (key: string) => string }) {
   const config: Record<ReportStatus, { label: string; className: string }> = {
     pending: { label: t('reports.status.pending'), className: 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30' },
-    in_progress: { label: t('reports.status.in_progress'), className: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border' },
-    resolved: { label: t('reports.status.resolved'), className: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border' },
+    in_progress: { label: t('reports.status.in_progress'), className: 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border' },
+    resolved: { label: t('reports.status.resolved'), className: 'bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border' },
     dismissed: { label: t('reports.status.dismissed'), className: 'bg-gray-100 dark:bg-gray-800/40 text-gray-600 dark:text-gray-500 border-gray-200 dark:border-gray-800/60' },
   };
   const c = config[status] || config.pending;
@@ -1060,7 +1060,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               onClick={() => fetchReportDetail(report.id)}
               className={`w-full text-start rounded-xl border p-3 transition-all hover:shadow-md ${
                 selectedReport?.id === report.id
-                  ? 'border-sky-300 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                  ? 'border-sky-300 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                   : 'border-border bg-card hover:border-sky-200 dark:hover:border-sky-900/60'
               }`}
             >
@@ -1069,12 +1069,12 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                   <div className="flex items-center gap-2 mb-1.5">
                     <StatusBadge status={report.status} t={t} />
                     {(report.reopen_count ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border border-violet-200 dark:border-border">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border border-violet-200 dark:border-border">
                         <RotateCcw className="h-2.5 w-2.5" />
                         {t('reports.reopened')}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
                       <Hash className="h-2.5 w-2.5" />
                       {report.report_number}
                     </span>
@@ -1427,13 +1427,13 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
         {/* ─── Report Header Card ─── */}
         <div className="rounded-xl border border-border bg-card p-3 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
               <Hash className="h-3 w-3" />
               {selectedReport.report_number}
             </span>
             <StatusBadge status={selectedReport.status} t={t} />
             {isReopened && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border border-violet-200 dark:border-border">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border border-violet-200 dark:border-border">
                 <RotateCcw className="h-3 w-3" />
                 {t('reports.reopened')}
               </span>
@@ -1521,7 +1521,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
         )}
 
         {(selectedReport as any).accused_view && (
-          <div className="rounded-xl border border-fuchsia-200 dark:border-border bg-fuchsia-50/40 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
+          <div className="rounded-xl border border-fuchsia-200 dark:border-border bg-fuchsia-50/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
             <p className="text-sm font-semibold text-foreground">{tr('اعتراض', 'Objection')}</p>
             {(selectedReport as any).has_objection ? (
               <p className="text-xs text-muted-foreground">{tr('قدّمت اعتراضا على هذه الشكوى وتم تسجيله في سجل الإجراءات. لا يمكن تقديم أكثر من اعتراض واحد.', 'You already filed an objection on this complaint and it is recorded in the activity log. Only one objection is allowed.')}</p>
@@ -2001,7 +2001,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                       isWarning
                         ? 'bg-orange-200 dark:bg-amber-500/15 text-orange-700 dark:text-foreground'
                         : msg.recipient_role === 'reporter'
-                          ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                          ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : msg.recipient_role === 'reported'
                             ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                             : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
@@ -2028,7 +2028,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                     </span>
                   )}
                   {msg.recipient_role === 'handler' && msg.from_party !== 'staff' && (
-                    <span className="inline-flex items-center gap-1 mt-1 ms-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground">
+                    <span className="inline-flex items-center gap-1 mt-1 ms-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground">
                       {msg.from_party === 'reporter' ? tr('محادثة المبلغ', "Reporter's thread") : tr('محادثة المشكو منه', "Reported person's thread")}
                     </span>
                   )}
@@ -2038,7 +2038,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               {/* Report info (reporter, reported user, report number) */}
               {msg.report && (
                 <div className="mt-1.5 ms-11 bg-muted/50 rounded-md px-2 py-1 flex items-center gap-3 flex-wrap text-xs">
-                  <span className="inline-flex items-center gap-1 font-mono font-medium bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground px-1.5 py-0.5 rounded-full text-[10px]">
+                  <span className="inline-flex items-center gap-1 font-mono font-medium bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground px-1.5 py-0.5 rounded-full text-[10px]">
                     <Hash className="h-2.5 w-2.5" />
                     {msg.report.report_number}
                   </span>
@@ -2095,7 +2095,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               {Array.isArray(msg.replies) && msg.replies.length > 0 && (
                 <div className="mt-2 ms-11 space-y-1.5 border-s-2 border-sky-200 dark:border-border ps-3">
                   {msg.replies.map((rp: any) => (
-                    <div key={rp.id} className={`rounded-lg px-2.5 py-1.5 text-xs ${rp.mine ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-foreground' : 'bg-muted/40 text-foreground'}`}>
+                    <div key={rp.id} className={`rounded-lg px-2.5 py-1.5 text-xs ${rp.mine ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-foreground' : 'bg-muted/40 text-foreground'}`}>
                       <div className="flex items-center gap-2 text-[10px] text-muted-foreground mb-0.5">
                         <span className="font-semibold">{rp.mine ? tr('ردك', 'Your reply') : tr('رد', 'Reply')}</span>
                         <span>{formatDate(rp.created_at)}</span>
@@ -2247,7 +2247,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <StatusBadge status={report.status} t={t} />
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground">
                       <Hash className="h-2.5 w-2.5" />
                       {report.report_number}
                     </span>

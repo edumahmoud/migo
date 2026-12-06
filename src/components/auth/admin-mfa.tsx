@@ -234,7 +234,7 @@ export function MfaChallengeCard({ code, setCode, busy, success, onSubmit, onSig
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-3 sm:p-6 flex items-center justify-center" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-md">
-        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm overflow-hidden">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm overflow-hidden">
           <CardHeader className="text-center pb-1 pt-6">
             <motion.div
               initial={{ scale: 0 }} animate={{ scale: 1 }}

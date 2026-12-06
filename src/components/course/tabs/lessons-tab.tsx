@@ -1038,7 +1038,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
 
         {/* v102: Lesson summary (if set) */}
         {viewingLesson.summary && (
-          <motion.div variants={itemVariants} className="rounded-2xl border bg-sky-50/40 dark:bg-card/60 dark:backdrop-blur-sm p-4">
+          <motion.div variants={itemVariants} className="rounded-2xl border bg-sky-50/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4">
             <h3 className="text-sm font-bold text-sky-700 dark:text-foreground mb-2 flex items-center gap-2">
               <BookMarked className="h-4 w-4" />
               {t('summaryLabel') || 'ملخص الدرس'}
@@ -1560,7 +1560,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           variants={itemVariants}
           className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
         >
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
             <BookOpen className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">
@@ -1689,7 +1689,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                     isUnitLocked
                       ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
-                      : 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
+                      : 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                   }`}>
                     {isUnitLocked ? <Lock className="h-5 w-5" /> : unitNumber}
                   </div>
@@ -2531,7 +2531,7 @@ function StudentNotesPanel({ lessonId, dir, labels }: StudentNotesPanelProps) {
                   type="button"
                   onClick={() => saveNote(content)}
                   disabled={saving || !content.trim()}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/40 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/40 disabled:opacity-50 transition-colors"
                 >
                   <Save className="h-3 w-3" />
                   {labels.saved}

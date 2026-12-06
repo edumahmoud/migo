@@ -439,11 +439,11 @@ export default function NotificationBell() {
                       layout
                       onClick={() => handleNotificationClick(notif)}
                       className={`group flex items-start gap-3 p-3 cursor-pointer transition-colors hover:bg-muted/30 ${
-                        !notif.read ? 'bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm' : ''
+                        !notif.read ? 'bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : ''
                       } ${notif.link ? 'hover:bg-muted/50' : ''}`}
                     >
                       <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                        !notif.read ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
+                        !notif.read ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                       }`}>
                         {getNotifIcon(notif.type, notif.title, t)}
                       </div>

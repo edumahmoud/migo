@@ -100,12 +100,12 @@ export default function ErrorPage({
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4" dir={direction}>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 w-full max-w-md mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
+        <div className="bg-white/90 dark:bg-none dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
           <div className="mx-auto mb-4">
             <BrandLogo size="md" withShadow={true} />
           </div>
@@ -139,7 +139,7 @@ export default function ErrorPage({
 
             <button
               onClick={handleReload}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
             >
               <RefreshCw className="h-4 w-4" />
               {t('common.refreshPage')}
@@ -148,7 +148,7 @@ export default function ErrorPage({
             {hasActiveSession && (
               <button
                 onClick={reset}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-teal-200 dark:bg-card px-6 py-2.5 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50 active:bg-teal-100 transition-all duration-200 w-full sm:w-auto dark:border-border dark:text-foreground dark:hover:bg-teal-500/15 dark:active:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-teal-200 dark:bg-none dark:bg-card px-6 py-2.5 text-sm font-semibold text-teal-700 shadow-sm hover:bg-teal-50 active:bg-teal-100 transition-all duration-200 w-full sm:w-auto dark:border-border dark:text-foreground dark:hover:bg-teal-500/15 dark:active:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
               >
                 <GraduationCap className="h-4 w-4" />
                 {t('common.returnToApp')}
@@ -157,7 +157,7 @@ export default function ErrorPage({
 
             <button
               onClick={handleFullReset}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-amber-200 dark:bg-card px-6 py-2.5 text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50 active:bg-amber-100 transition-all duration-200 w-full sm:w-auto dark:border-amber-500/30 dark:text-foreground dark:hover:bg-amber-500/15 dark:active:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-amber-200 dark:bg-none dark:bg-card px-6 py-2.5 text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50 active:bg-amber-100 transition-all duration-200 w-full sm:w-auto dark:border-amber-500/30 dark:text-foreground dark:hover:bg-amber-500/15 dark:active:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
             >
               <AlertTriangle className="h-4 w-4" />
               {t('common.resetApp')}

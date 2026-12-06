@@ -407,7 +407,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                         </p>
                       </div>
                       {file.category && (
-                        <span className="shrink-0 rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
+                        <span className="shrink-0 rounded-full bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[10px] font-medium">
                           {file.category}
                         </span>
                       )}
@@ -434,7 +434,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
               {isOwner && (
                 <button
                   onClick={() => setAddCoTeacherOpen(true)}
-                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   {t('addCoTeacher')}
@@ -445,7 +445,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
             <div className="p-4">
               {/* Co-teacher badge for current user */}
               {isCoTeacher && (
-                <div className="mb-4 flex items-center justify-between gap-2 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-4 py-2.5">
+                <div className="mb-4 flex items-center justify-between gap-2 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-4 py-2.5">
                   <div className="flex items-center gap-2 text-sm text-teal-700 dark:text-foreground">
                     <Shield className="h-4 w-4 shrink-0" />
                     <span>{t('youAreCoTeacher')}</span>
@@ -517,7 +517,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                         <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           ct.role === 'owner'
                             ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
-                            : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                            : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                         }`}>
                           {ct.role === 'owner' ? (
                             <><Shield className="h-3 w-3" /> {t('owner')}</>

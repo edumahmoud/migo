@@ -678,7 +678,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'card'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -697,7 +697,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'wallet'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -736,7 +736,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === m.id
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-sky-500 dark:ring-white/10'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-sky-500 dark:ring-white/10'
                           : 'border-muted hover:border-sky-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -753,7 +753,7 @@ export function PaymentSummaryDialog({
           </div>
 
           {/* v110 — Payment details breakdown (show in BOTH single and multi mode) */}
-          <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-border py-2 my-2 bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3">
+          <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-border py-2 my-2 bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3">
             {/* Base subscription price */}
             <div className="flex justify-between font-medium text-foreground">
               <span>{t('paymentSummary.basePrice')}</span>
@@ -781,7 +781,7 @@ export function PaymentSummaryDialog({
           </div>
 
           {/* Total — prominent */}
-          <div className="flex items-center justify-between bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm rounded-md p-3 border border-teal-200 dark:border-border">
+          <div className="flex items-center justify-between bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md p-3 border border-teal-200 dark:border-border">
             <span className="text-sm font-semibold text-teal-800 dark:text-foreground">
               {t('student.payment.total')}
             </span>
@@ -796,7 +796,7 @@ export function PaymentSummaryDialog({
 
           {/* State label */}
           {state !== 'ready' && state !== 'error' && (
-            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
+            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{stateLabel}</span>
             </div>

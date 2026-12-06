@@ -123,7 +123,7 @@ export function SupportDataCard() {
               type="button"
               onClick={() => setCategory(c)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                category === c ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground' : 'text-muted-foreground hover:bg-muted'
+                category === c ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground' : 'text-muted-foreground hover:bg-muted'
               }`}
             >
               {t(`supportCenter.cat${c}`)}

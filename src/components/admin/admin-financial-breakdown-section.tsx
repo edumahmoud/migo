@@ -291,7 +291,7 @@ export default function AdminFinancialBreakdownSection() {
                     </tr>
                   ))}
                   {/* Total row */}
-                  <tr className="border-t-2 border-sky-200 bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
+                  <tr className="border-t-2 border-sky-200 bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
                     <td className="p-3 text-start font-bold">{t('financialBreakdown.total')}</td>
                     <td className="p-3 text-end font-mono font-bold">{summary.total_gross.toFixed(2)}</td>
                     <td className="p-3 text-end font-mono font-bold text-sky-600 dark:text-foreground">{summary.total_platform.toFixed(2)}</td>

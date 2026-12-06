@@ -47,9 +47,9 @@ function getPasswordStrength(password: string, t: (key: string) => string): {
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
   if (score <= 1) return { score, label: t('auth.passwordStrength.weak'), color: 'bg-red-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' };
-  if (score <= 2) return { score, label: t('auth.passwordStrength.fair'), color: 'bg-yellow-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
-  if (score <= 3) return { score, label: t('auth.passwordStrength.good'), color: 'bg-blue-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
-  return { score, label: t('auth.passwordStrength.strong'), color: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (score <= 2) return { score, label: t('auth.passwordStrength.fair'), color: 'bg-yellow-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  if (score <= 3) return { score, label: t('auth.passwordStrength.good'), color: 'bg-blue-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
+  return { score, label: t('auth.passwordStrength.strong'), color: 'bg-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' };
 }
 
 export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
@@ -228,7 +228,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' as const }}
       >
-        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block overflow-y-auto">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block overflow-y-auto">
           <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
             {displayLogo && (
               <motion.div
@@ -441,7 +441,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                 transition={{ delay: 0.45 }}
                 className="max-sm:hidden"
               >
-                <div className="rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-2 sm:p-3 text-xs text-sky-700 dark:text-foreground flex items-start gap-2">
+                <div className="rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-2 sm:p-3 text-xs text-sky-700 dark:text-foreground flex items-start gap-2">
                   <GraduationCap className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     {t('auth.studentNote')}

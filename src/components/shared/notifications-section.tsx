@@ -264,7 +264,7 @@ export default function NotificationsSection() {
         {/* Notifications list */}
         {bellNotifications.length === 0 ? (
           <motion.div variants={itemVariants}>
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                 <BellOff className="h-8 w-8 text-sky-400" />
               </div>
@@ -288,11 +288,11 @@ export default function NotificationsSection() {
                   }
                 }}
                 className={`group flex items-start gap-4 rounded-xl border p-4 cursor-pointer transition-all hover:shadow-md ${
-                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border' : 'bg-card hover:bg-muted/30'
+                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border' : 'bg-card hover:bg-muted/30'
                 } ${notif.link ? 'hover:border-sky-300 dark:hover:border-sky-600' : ''}`}
               >
                 <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  !notif.read ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
+                  !notif.read ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                 }`}>
                   {getNotifIcon(notif.type, notif.title, t)}
                 </div>
@@ -302,7 +302,7 @@ export default function NotificationsSection() {
                       {notif.title}
                     </p>
                     {!notif.read && (
-                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border" />
+                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border" />
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 break-words whitespace-pre-line">

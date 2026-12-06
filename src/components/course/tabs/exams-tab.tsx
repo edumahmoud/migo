@@ -178,7 +178,7 @@ function QuizCountdown({ scheduledDate, scheduledTime }: { scheduledDate: string
 
   if (started) {
     return (
-      <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border">
+      <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border">
         <Play className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />
         <span className="text-xs font-bold text-sky-700 dark:text-foreground">{t('exams.availableNow')}</span>
       </div>
@@ -1454,14 +1454,14 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         );
       case 'active':
         return (
-          <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px]">
+          <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px]">
             <Play className="h-2.5 w-2.5 me-1" />
             {t('exams.available')}
           </Badge>
         );
       case 'completed':
         return (
-          <Badge variant="outline" className="text-teal-700 dark:text-foreground border-teal-300 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-[10px] dark:border-border">
+          <Badge variant="outline" className="text-teal-700 dark:text-foreground border-teal-300 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-[10px] dark:border-border">
             <Trophy className="h-2.5 w-2.5 me-1" />
             {t('exams.completed')}
           </Badge>
@@ -1534,7 +1534,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               disabled={savingQuiz}
               className={`rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                 currentQuestionType === opt.type
-                  ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                  ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                   : 'border-border text-muted-foreground hover:bg-muted/50'
               }`}
             >
@@ -1608,7 +1608,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               disabled={savingQuiz}
               className={`rounded-lg border px-5 py-2.5 text-sm font-medium transition-all ${
                 booleanCorrect
-                  ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                  ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                   : 'border-border text-muted-foreground hover:bg-muted/50'
               }`}
             >
@@ -1707,7 +1707,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
       <button
         onClick={handleAddQuestion}
         disabled={savingQuiz}
-        className="flex items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm px-4 py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors w-full justify-center"
+        className="flex items-center gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-4 py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors w-full justify-center"
       >
         <Plus className="h-4 w-4" />
         {t('exams.addQuestion')}
@@ -1743,7 +1743,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       q.difficulty === 'easy'
                         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
                         : q.difficulty === 'medium'
-                          ? 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
+                          ? 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                           : q.difficulty === 'hard'
                             ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
                             : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
@@ -1821,7 +1821,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               </div>
 
               {/* Duration & date/time — Schedule Section */}
-              <div className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
+              <div className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   <span className="text-sm font-bold text-sky-800 dark:text-foreground">{t('exams.scheduleSection') || 'مواعيد الاختبار'}</span>
@@ -1862,7 +1862,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                 </div>
                 {/* End time hint (computed from start + duration) */}
                 {quizDate && quizTime && quizDuration && parseInt(quizDuration) > 0 && (
-                  <div className="flex items-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-100/50 dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3 py-2">
+                  <div className="flex items-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-100/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3 py-2">
                     <Clock className="h-3.5 w-3.5" />
                     <span>
                       {t('exams.endTimeHint') || 'ينتهي في'}: {(() => {
@@ -1945,7 +1945,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       disabled={savingQuiz || generatingFromAi}
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         quizInputMode === 'manual'
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -1960,7 +1960,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       disabled={savingQuiz || generatingFromAi}
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         quizInputMode === 'ai-file'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -1975,7 +1975,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       disabled={savingQuiz || generatingFromAi}
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         quizInputMode === 'bank'
-                          ? 'border-violet-500 bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground'
+                          ? 'border-violet-500 bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -1988,7 +1988,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
 
               {/* ─── AI File Quiz Generation Section ─── */}
               {quizInputMode === 'ai-file' && !editingQuiz && (
-                <div className="space-y-4 rounded-xl border border-teal-200 dark:border-border bg-teal-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4">
+                <div className="space-y-4 rounded-xl border border-teal-200 dark:border-border bg-teal-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4">
                   {/* Section header */}
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
@@ -2055,7 +2055,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                         <span className="text-sm text-muted-foreground">{t('exams.loadingFiles')}</span>
                       </div>
                     ) : courseFiles.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-6 gap-2 rounded-lg border-2 border-dashed border-teal-300 dark:border-border bg-teal-50/30 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <div className="flex flex-col items-center justify-center py-6 gap-2 rounded-lg border-2 border-dashed border-teal-300 dark:border-border bg-teal-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                         <FolderOpen className="h-8 w-8 text-teal-400" />
                         <span className="text-sm text-muted-foreground">{t('exams.noDocumentFiles')}</span>
                         <span className="text-xs text-muted-foreground/60">{t('exams.uploadDocsHint')}</span>
@@ -2071,12 +2071,12 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                               disabled={generatingFromAi}
                               className={`flex items-center gap-3 w-full rounded-lg border p-3 text-end transition-all ${
                                 selectedCourseFile?.id === file.id
-                                  ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                                  ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                                   : 'border-border hover:bg-muted/50'
                               }`}
                             >
                               <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                                isPdf ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-blue-100 dark:bg-card/60 dark:backdrop-blur-sm'
+                                isPdf ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-blue-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                               }`}>
                                 {isPdf ? (
                                   <FileText className="h-4 w-4 text-rose-600 dark:text-rose-300" />
@@ -2125,7 +2125,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
 
               {/* ─── Import from Bank Section ─── */}
               {quizInputMode === 'bank' && !editingQuiz && (
-                <div className="space-y-4 rounded-xl border border-violet-200 dark:border-border bg-violet-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4">
+                <div className="space-y-4 rounded-xl border border-violet-200 dark:border-border bg-violet-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4">
                   {/* Section header */}
                   <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 dark:bg-white/15 dark:border dark:border-border">
@@ -2144,7 +2144,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                       <span className="text-sm text-muted-foreground">{t('exams.loadingBanks')}</span>
                     </div>
                   ) : subjectBanks.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-6 gap-2 rounded-lg border-2 border-dashed border-violet-300 dark:border-border bg-violet-50/30 dark:bg-card/60 dark:backdrop-blur-sm">
+                    <div className="flex flex-col items-center justify-center py-6 gap-2 rounded-lg border-2 border-dashed border-violet-300 dark:border-border bg-violet-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                       <Database className="h-8 w-8 text-violet-400" />
                       <span className="text-sm text-muted-foreground">{t('exams.noBanksInCourse')}</span>
                       <span className="text-xs text-muted-foreground/60">{t('exams.createBankHint')}</span>
@@ -2229,7 +2229,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                 disabled={importingFromBank}
                                 className={`w-full flex items-start gap-2.5 rounded-lg border p-2.5 text-end transition-all ${
                                   isSelected
-                                    ? 'border-violet-400 bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                                    ? 'border-violet-400 bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                                     : 'border-border hover:bg-muted/50'
                                 }`}
                               >
@@ -2251,7 +2251,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                         q.difficulty === 'easy'
                                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
                                           : q.difficulty === 'medium'
-                                            ? 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
+                                            ? 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                                             : q.difficulty === 'hard'
                                               ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
                                               : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
@@ -2459,7 +2459,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               disabled={togglingQuizId === quiz.id}
               className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 isFinishedTab
-                  ? 'text-sky-800 dark:text-foreground border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100'
+                  ? 'text-sky-800 dark:text-foreground border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100'
                   : 'text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100'
               }`}
             >
@@ -2470,7 +2470,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
             {isFinishedTab && qScores.length > 0 && (
               <button
                 onClick={() => handleExportQuizResults(quiz)}
-                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-teal-700 dark:text-foreground border-teal-200 dark:border-border bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm hover:bg-teal-100 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+                className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-teal-700 dark:text-foreground border-teal-200 dark:border-border bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:bg-teal-100 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t('exams.exportResults')}
@@ -2651,7 +2651,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         activeQuizzes.length === 0 ? (
           <motion.div
             variants={itemVariants}
-            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-8"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-8"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-2">
               <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
@@ -2703,7 +2703,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         finishedQuizzes.length === 0 ? (
           <motion.div
             variants={itemVariants}
-            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-8"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-8"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted-100 mb-4">
               <ClipboardList className="h-8 w-8 text-muted-400" />

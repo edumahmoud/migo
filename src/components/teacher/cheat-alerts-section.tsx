@@ -167,7 +167,7 @@ export default function CheatAlertsSection() {
               <tbody>
                 {alerts.map((a) => (
                   <tr key={a.id} className="border-t align-top">
-                    <td className="p-2"><span className={`rounded px-2 py-0.5 text-xs ${a.severity === 'strong' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{a.severity === 'strong' ? T.strong : T.review}</span></td>
+                    <td className="p-2"><span className={`rounded px-2 py-0.5 text-xs ${a.severity === 'strong' ? 'bg-red-100 dark:bg-white/15 dark:border dark:border-border text-red-700' : 'bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-800'}`}>{a.severity === 'strong' ? T.strong : T.review}</span></td>
                     <td className="whitespace-nowrap p-2">{fmt(a.created_at)}</td>
                     <td className="p-2"><div>{a.context_label || '-'}</div><div className="text-xs text-muted-foreground">{a.context_type === 'quiz' ? T.exam : T.att}{a.subject_name ? ` - ${a.subject_name}` : ''}</div></td>
                     <td className="max-w-[260px] p-2"><div className="font-medium">{T.kinds[a.kind] || a.kind}</div>{a.summary && <div className="text-xs text-muted-foreground">{a.summary}</div>}</td>

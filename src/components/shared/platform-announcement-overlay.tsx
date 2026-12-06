@@ -78,7 +78,7 @@ function getTypeBadgeStyle(type: PlatformAnnouncementType): string {
     case 'celebration':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-foreground';
     case 'announcement':
-      return 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
+      return 'bg-sky-100 text-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     case 'alert':
       return 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300';
     case 'maintenance':

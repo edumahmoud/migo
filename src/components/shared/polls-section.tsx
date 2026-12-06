@@ -116,13 +116,13 @@ function toUTCISOString(localDatetime: string): string {
 // Badge color maps
 // -------------------------------------------------------
 const typeBadgeColors: Record<PollType, string> = {
-  vote: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  rating: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
-  open: 'bg-violet-100 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  vote: 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  rating: 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground',
+  open: 'bg-violet-100 text-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
 };
 
 const statusBadgeColors: Record<PollStatus, string> = {
-  active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
+  active: 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground',
   closed: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-500',
 };
 
@@ -706,7 +706,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                   disabled={creating}
                   className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm font-medium transition-all ${
                     newType === type
-                      ? 'border-sky-600 bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground dark:border-border'
+                      ? 'border-sky-600 bg-sky-50 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground dark:border-border'
                       : 'border-border text-muted-foreground hover:border-foreground/20 hover:bg-muted/50'
                   }`}
                 >
@@ -740,7 +740,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                         type="button"
                         onClick={() => handleRemoveOption(index)}
                         disabled={creating}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-colors"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-100 dark:bg-white/15 dark:border dark:border-border hover:text-rose-600 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-colors"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -943,7 +943,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                   initial={{ width: 0 }}
                   animate={{ width: `${percentage}%` }}
                   transition={{ duration: 0.6, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-sky-600 dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border"
+                  className="h-full rounded-full bg-sky-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border"
                 />
               </div>
             </div>
@@ -1079,7 +1079,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
             key={option.id}
             className={`flex items-center gap-3 rounded-xl border p-3 cursor-pointer transition-all ${
               selectedOptionId === option.id
-                ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border'
+                ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border'
                 : 'border-border hover:border-foreground/20 hover:bg-muted/30'
             }`}
           >
@@ -1265,7 +1265,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
                 variant="outline"
                 size="sm"
                 onClick={() => handleClosePoll(poll.id)}
-                className="text-amber-600 border-amber-300 hover:bg-amber-50 dark:text-foreground dark:border-amber-500/30 dark:hover:bg-amber-900/30"
+                className="text-amber-600 border-amber-300 hover:bg-amber-50 dark:text-foreground dark:border-border dark:hover:bg-amber-900/30"
               >
                 <Clock className="h-3.5 w-3.5" />
                 {t('closePoll')}
@@ -1372,7 +1372,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
               {/* Already responded indicator */}
               {poll.user_has_responded && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground">
                   <CheckCircle className="h-2.5 w-2.5" />
                   {t('responded') || 'Responded'}
                 </span>
@@ -1380,7 +1380,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
               {/* Results hidden indicator */}
               {poll.hide_results && !isCreator && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-violet-100 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-violet-100 text-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
                   <EyeOff className="h-2.5 w-2.5" />
                   {t('resultsHidden') || 'النتائج مخفية'}
                 </span>
@@ -1514,7 +1514,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       ) : filteredPolls.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <BarChart3 className="h-8 w-8 text-sky-700 dark:text-foreground" />

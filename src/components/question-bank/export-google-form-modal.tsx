@@ -376,7 +376,7 @@ export default function ExportGoogleFormModal({
       className="space-y-5"
     >
       {/* Question count info */}
-      <div className="rounded-lg border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border p-3">
+      <div className="rounded-lg border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border p-3">
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
           <span className="text-sm font-medium text-sky-800 dark:text-foreground">
@@ -406,7 +406,7 @@ export default function ExportGoogleFormModal({
                 key={type}
                 className={`flex items-start gap-2.5 p-3 rounded-lg border transition-colors ${
                   isChecked
-                    ? 'border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                    ? 'border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                     : 'border-border bg-background'
                 }`}
               >
@@ -676,7 +676,7 @@ export default function ExportGoogleFormModal({
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3"
+          className="w-full max-w-sm rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3"
         >
           <div className="flex items-center gap-2 mb-2">
             <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />

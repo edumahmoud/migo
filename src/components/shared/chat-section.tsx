@@ -126,7 +126,7 @@ function TypingIndicator({ names, t }: { names: string[]; t: (key: string, param
         : t('chat.typingMultiple', { name: names[0] });
 
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 border border-sky-100 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
+    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 border border-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
       <div className="flex items-center gap-1">
         <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '0ms' }} />
         <span className="h-1.5 w-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '150ms' }} />
@@ -1969,7 +1969,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               </div>
             ) : conversations.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center px-6">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-4">
                   <MessageCircle className="h-8 w-8 text-sky-400" />
                 </div>
                 <p className="text-sm font-semibold text-foreground mb-1">{t('chat.noConversations')}</p>
@@ -2032,7 +2032,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                       }}
                       className={`w-full flex items-center gap-3 p-3 text-end transition-all hover:bg-muted/50 cursor-pointer ${
                         isActive
-                          ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-s-2 border-sky-600'
+                          ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-s-2 border-sky-600'
                           : 'border-s-2 border-transparent'
                       }`}
                     >
@@ -2443,7 +2443,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
             /* ─── Empty state: no conversation selected ─── */
             <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
               <motion.div variants={slideInRight} className="flex flex-col items-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm mb-4">
+                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-4">
                   <MessageCircle className="h-10 w-10 text-sky-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{t('chat.welcome')}</h3>

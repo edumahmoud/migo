@@ -103,7 +103,7 @@ const TYPE_BADGE_MAP: Record<PlatformAnnouncementType, { labelAr: string; labelE
   announcement: {
     labelAr: 'إعلان',
     labelEn: 'Announcement',
-    classes: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border',
+    classes: 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border',
   },
   alert: {
     labelAr: 'تنبيه',
@@ -552,7 +552,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
               {t('platformAnnouncements.title') || 'المعايدات والإعلانات العامة'}
             </h2>
           </div>
-          <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
+          <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
             {totalCount}
           </Badge>
         </div>
@@ -958,7 +958,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           onClick={() => setForm((f) => ({ ...f, display_location: opt.value }))}
                           className={`rounded-lg p-2 border-2 transition-all text-[10px] sm:text-xs font-medium ${
                             form.display_location === opt.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                               : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60'
                           }`}
                         >
@@ -980,7 +980,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                           onClick={() => setForm((f) => ({ ...f, display_size: opt.value }))}
                           className={`rounded-lg p-2 border-2 transition-all text-[10px] sm:text-xs font-medium ${
                             form.display_size === opt.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                               : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60'
                           }`}
                         >

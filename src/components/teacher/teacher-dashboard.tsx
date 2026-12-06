@@ -149,9 +149,9 @@ function scorePercentage(score: number, total: number): number {
 }
 
 function pctColorClass(pct: number): string {
-  if (pct >= 90) return 'text-teal-700 dark:text-foreground bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm';
-  if (pct >= 75) return 'text-sky-700 dark:text-foreground bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm';
-  if (pct >= 60) return 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-amber-500/15';
+  if (pct >= 90) return 'text-teal-700 dark:text-foreground bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm';
+  if (pct >= 75) return 'text-sky-700 dark:text-foreground bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm';
+  if (pct >= 60) return 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-white/10';
   return 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15';
 }
 
@@ -1311,7 +1311,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={handleCopyTeacherCode}
-          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground shadow-sm transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 dark:hover:border-sky-500/30"
+          className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground shadow-sm transition-colors hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 dark:hover:border-sky-500/30"
           title={t('teacher.clickToCopy')}
         >
           <Copy className="h-3 w-3" />
@@ -1401,22 +1401,22 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 <>
                   {/* ── Compact Stat Bar ── */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-white/10 border border-emerald-100 dark:border-border">
                       <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-foreground" />
                       <span className="text-xs font-bold text-emerald-700 dark:text-foreground">{aggregateStats.avgAttendance}%</span>
                       <span className="text-[10px] text-emerald-600 dark:text-foreground">{locale === 'ar' ? 'الحضور' : 'Attendance'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
                       <Zap className="h-3.5 w-3.5 text-teal-600 dark:text-foreground" />
                       <span className="text-xs font-bold text-teal-700 dark:text-foreground">{aggregateStats.avgEfficiency}%</span>
                       <span className="text-[10px] text-teal-600 dark:text-foreground">{locale === 'ar' ? 'الكفاءة' : 'Efficiency'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
                       <ShieldCheck className="h-3.5 w-3.5 text-violet-600 dark:text-foreground" />
                       <span className="text-xs font-bold text-violet-700 dark:text-foreground">{aggregateStats.avgDiscipline}%</span>
                       <span className="text-[10px] text-violet-600 dark:text-foreground">{locale === 'ar' ? 'الانضباط' : 'Discipline'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-100 dark:border-amber-500/30">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-100 dark:border-border">
                       <TrendingUp className="h-3.5 w-3.5 text-amber-600 dark:text-foreground" />
                       <span className="text-xs font-bold text-amber-700 dark:text-foreground">{avgPerformance}%</span>
                       <span className="text-[10px] text-amber-600 dark:text-foreground">{locale === 'ar' ? 'الأداء' : 'Performance'}</span>
@@ -1738,7 +1738,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           {/* Pending Link Requests Button */}
           <button
             onClick={() => setPendingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-amber-500/30 bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-foreground hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-border bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-foreground hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
           >
             <UserPlus className="h-4 w-4" />
             <span>{t('teacher.linkRequests')}</span>
@@ -1754,7 +1754,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           </button>
           <button
             onClick={() => setSendRequestOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+            className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
           >
             <UserPlus className="h-4 w-4" />
             {t('teacher.sendRequestToStudent')}
@@ -2183,7 +2183,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
       {filteredStudents.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -2685,14 +2685,14 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                           {/* Question header */}
                           <div className="flex items-start gap-2">
                             <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                              ans?.isCorrect ? 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground' : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              ans?.isCorrect ? 'bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground' : 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
                             }`}>
                               {ans?.isCorrect ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 mb-1">
                                 <span className="text-[10px] text-muted-foreground">{t('teacher.questionLabel')} {idx + 1}</span>
-                                <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 dark:border-border bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 text-[9px] font-medium text-teal-700 dark:text-foreground">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 dark:border-border bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 text-[9px] font-medium text-teal-700 dark:text-foreground">
                                   {typeIcon}
                                   {typeLabel}
                                 </span>
@@ -2709,7 +2709,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                 const isPairCorrect = q.pairs?.find(p => p.key === k)?.value === v;
                                 return (
                                   <div key={k} className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] ${
-                                    isPairCorrect ? 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
+                                    isPairCorrect ? 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
                                   }`}>
                                     <span className="font-medium">{k}</span>
                                     <Link2 className="h-2.5 w-2.5" />
@@ -2803,7 +2803,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                     }
                                   }}
                                   disabled={aiGradingIdx !== null}
-                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors disabled:opacity-50 dark:hover:border-sky-500/30"
+                                  className="flex items-center gap-1.5 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30 hover:border-sky-300 transition-colors disabled:opacity-50 dark:hover:border-sky-500/30"
                                 >
                                   {aiGradingIdx === idx ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -2815,7 +2815,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                               ) : (
                                 <div className="space-y-1.5">
                                   <div className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs ${
-                                    aiResult.isCorrect ? 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border text-teal-700 dark:text-foreground' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
+                                    aiResult.isCorrect ? 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border text-teal-700 dark:text-foreground' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                                   }`}>
                                     <Sparkles className="h-3 w-3" />
                                     <span className="font-medium">{aiResult.isCorrect ? t('teacher.aiCorrect') : t('teacher.aiIncorrect')}</span>
@@ -2834,7 +2834,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                                         }));
                                         toast.success(t('teacher.toastAdjustCorrect'));
                                       }}
-                                      className="flex items-center gap-1 rounded-md bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-1 text-[10px] font-medium text-teal-700 dark:text-foreground hover:bg-teal-200 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                      className="flex items-center gap-1 rounded-md bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-1 text-[10px] font-medium text-teal-700 dark:text-foreground hover:bg-teal-200 transition-colors dark:hover:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
                                     >
                                       <CheckCircle2 className="h-2.5 w-2.5" />
                                       {t('teacher.adjustCorrect')}

@@ -177,7 +177,7 @@ interface GatewayOption {
 // ─── Status color map ───
 const STATUS_COLOR: Record<LedgerRow['status'], string> = {
   paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
-  settled: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  settled: 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
   refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
@@ -1307,7 +1307,7 @@ function SummaryCard({
     <motion.div
       whileHover={{ scale: 1.03, y: -2 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`rounded-xl shadow-md ${color} border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
+      className={`rounded-xl shadow-md ${color} border-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
     >
       <div className="flex items-center gap-3 p-3 sm:p-4">
         <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-white/25 backdrop-blur-sm dark:bg-white/15 dark:border dark:border-border dark:text-foreground">

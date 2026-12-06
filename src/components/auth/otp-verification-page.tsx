@@ -286,7 +286,7 @@ export default function OtpVerificationPage() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm">
           <CardHeader className="text-center pb-1 pt-6">
             <motion.div
               initial={{ scale: 0 }}
@@ -323,7 +323,7 @@ export default function OtpVerificationPage() {
 
             {/* Phone edit form */}
             {editingPhone && (
-              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2 dark:border-border">
+              <div className="rounded-lg border border-sky-200 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2 dark:border-border">
                 <Label htmlFor="new-phone" className="text-xs font-medium">
                   {t('otp.enterCorrectNumber')}
                 </Label>
@@ -372,7 +372,7 @@ export default function OtpVerificationPage() {
             {/* STEP 1: Open Telegram */}
             {status === 'pending_start' && deepLink && !editingPhone && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-sm text-sky-700 dark:text-foreground space-y-1">
+                <div className="rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-sm text-sky-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.step1OpenTelegram')}</div>
                   <div className="text-xs opacity-80">
                     {t('otp.step1Desc')}
@@ -396,7 +396,7 @@ export default function OtpVerificationPage() {
             {/* STEP 2: Enter OTP */}
             {status === 'otp_sent' && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
+                <div className="rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
                   <div className="font-semibold">{t('otp.codeSentTitle')}</div>
                   <div className="text-xs opacity-80">{t('otp.enterCodeFromBot')}</div>
                 </div>
@@ -449,7 +449,7 @@ export default function OtpVerificationPage() {
 
             {/* Verified — redirecting */}
             {status === 'verified' && (
-              <div className="rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-2 text-center">
+              <div className="rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-2 text-center">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto" />
                 <div>{t('otp.verifiedRedirecting')}</div>
               </div>

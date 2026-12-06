@@ -2043,8 +2043,8 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
       {loading ? (
         <div className="flex items-center justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-sky-700 dark:text-foreground" /></div>
       ) : lectures.length === 0 ? (
-        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-20">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-5">
+        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-20">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-5">
             <BookOpen className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">{t('noLectures')}</p>
@@ -2076,14 +2076,14 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                       <>
                         {/* Row 1: Title + Status + Action Buttons */}
                         <div className="flex items-start gap-3 mb-3">
-                          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted'}`}>
+                          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted'}`}>
                             <BookOpen className={`h-5 w-5 ${isActive ? 'text-sky-700 dark:text-foreground' : 'text-muted-foreground'}`} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <h4 className="font-bold text-foreground truncate">{lecture.title}</h4>
                               {isActive ? (
-                                <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px] shrink-0">
+                                <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px] shrink-0">
                                   <span className="relative flex h-2 w-2 me-1">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
                                     <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
@@ -2188,14 +2188,14 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                       <>
                         {/* ─── Student Card Layout ─── */}
                         <div className="flex items-start gap-3 mb-3">
-                          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted'}`}>
+                          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted'}`}>
                             <BookOpen className={`h-5 w-5 ${isActive ? 'text-sky-700 dark:text-foreground' : 'text-muted-foreground'}`} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <h4 className="font-bold text-foreground truncate">{lecture.title}</h4>
                               {isActive ? (
-                                <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px] shrink-0">
+                                <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-[10px] shrink-0">
                                   <span className="relative flex h-2 w-2 me-1">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
                                     <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
@@ -2248,7 +2248,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleGpsCheckIn(lecture.attendance_session!.id); }}
                                 disabled={checkingIn || gpsCheckingIn === lecture.attendance_session!.id || lecture.attendance_session!.teacher_accuracy == null}
-                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-4 py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                className="flex items-center justify-center gap-2 rounded-xl border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-4 py-3 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                               >
                                 {(gpsCheckingIn === lecture.attendance_session!.id || checkingIn) ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -2264,7 +2264,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                         {/* Student: Already checked in */}
                         {role === 'student' && isCheckedIn && (
                           <div className="mt-4 pt-4 border-t">
-                            <div className="flex items-center justify-center gap-2 rounded-xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-4 py-3 text-sm font-semibold text-sky-800 dark:text-foreground">
+                            <div className="flex items-center justify-center gap-2 rounded-xl bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-4 py-3 text-sm font-semibold text-sky-800 dark:text-foreground">
                               <CheckCircle2 className="h-5 w-5" />
                               {t('attendanceRegistered')}
                             </div>
@@ -2305,7 +2305,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                                 const fileRef = parseFileNote(note.content);
                                 if (fileRef.isFile) {
                                   return (
-                                    <div key={note.id} className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3">
+                                    <div key={note.id} className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3">
                                       <div className="flex items-center gap-2 mb-1">
                                         <span className="text-xs font-medium text-foreground">{note.author_name}</span>
                                         <span className="text-[10px] text-muted-foreground">{formatTime(note.created_at, direction === 'rtl' ? 'ar-SA' : 'en-US')}</span>
@@ -2499,7 +2499,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                       fileInputRef.current?.click();
                     }}
                     disabled={creating}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm px-4 py-4 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-60"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-4 py-4 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-50 dark:hover:bg-sky-900/30 hover:border-sky-400 transition-colors disabled:opacity-60"
                   >
                     <Upload className="h-5 w-5" />
                     {t('uploadFiles')}
@@ -2510,7 +2510,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                         <div
                           key={idx}
                           className={`rounded-lg border p-3 ${
-                            pf.status === 'done' ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm' :
+                            pf.status === 'done' ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' :
                             pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'border-amber-300 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/15' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15') :
                             pf.status === 'uploading' ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15' :
                             'border-border bg-muted/20'
@@ -2720,7 +2720,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               {/* QR Code with auto-refresh */}
               <div className="flex justify-center mb-4">
                 {qrDataUrl ? (
-                  <div className="relative rounded-2xl border-2 border-sky-200 dark:border-border bg-white dark:bg-card p-4 shadow-lg">
+                  <div className="relative rounded-2xl border-2 border-sky-200 dark:border-border bg-white dark:bg-none dark:bg-card p-4 shadow-lg">
                     <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code" className="w-64 h-64 rounded-lg" />
                     {/* Refresh countdown ring */}
                     <div className="absolute -top-2 -end-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-700 text-white text-xs font-bold shadow-lg dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
@@ -2740,7 +2740,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               </p>
 
               {/* Attendee count */}
-              <div className="inline-flex items-center gap-3 rounded-2xl border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-6 py-3">
+              <div className="inline-flex items-center gap-3 rounded-2xl border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-6 py-3">
                 <Users className="h-6 w-6 text-sky-700 dark:text-foreground" />
                 <div className="text-end">
                   <p className="text-2xl font-bold text-sky-800 dark:text-foreground">{qrAttendeeCount}</p>

@@ -47,7 +47,7 @@ const STATUS_STYLE: Record<string, string> = {
   'عادي': 'bg-muted text-muted-foreground',
   'تحديث مطلوب': 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-foreground',
   'محظور': 'bg-red-100 text-red-800 dark:bg-rose-500/15 dark:text-rose-300',
-  'عليه إشعار': 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  'عليه إشعار': 'bg-sky-100 text-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
 };
 
 function StatusBadges({ d }: { d: Device }) {

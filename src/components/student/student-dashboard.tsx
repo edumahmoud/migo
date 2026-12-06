@@ -250,7 +250,7 @@ function StudentQuizCountdown({ targetDate }: { targetDate: Date }) {
 
   if (started) {
     return (
-      <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border">
+      <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border">
         <Play className="h-3.5 w-3.5 text-teal-600 dark:text-foreground" />
         <span className="text-xs font-bold text-teal-700 dark:text-foreground">{t('exams.availableNow')}</span>
       </div>
@@ -3198,7 +3198,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             <div className="max-h-80 overflow-y-auto custom-scrollbar">
               {/* Pending summaries banner */}
               {pendingSummaries.length > 0 && (
-                <div className="p-3 border-b bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm">
+                <div className="p-3 border-b bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                   {pendingSummaries.map(ps => (
                     <div key={ps.id} className="flex items-center gap-2 text-xs text-sky-800 dark:text-foreground py-1">
                       {ps.status !== 'cancelled' ? (
@@ -3294,7 +3294,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     const pct = scorePercentage(score.score, score.total);
                     const pctColor =
                       pct >= 80
-                        ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                        ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                         : pct >= 60
                           ? 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-amber-500/15'
                           : 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15';
@@ -3346,7 +3346,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
       {/* Pending summaries progress */}
       {pendingSummaries.length > 0 && (
-        <motion.div variants={itemVariants} className="rounded-xl border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-4">
+        <motion.div variants={itemVariants} className="rounded-xl border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4">
           <div className="flex items-center gap-2 mb-2">
             <Loader2 className="h-4 w-4 animate-spin text-sky-700 dark:text-foreground" />
             <span className="text-sm font-medium text-sky-800 dark:text-foreground">
@@ -3381,7 +3381,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {summaries.length === 0 && pendingSummaries.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <FileText className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -3532,7 +3532,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               {/* Modal body */}
               <div className="p-5 space-y-5">
                 {/* Summary title */}
-                <div className="rounded-lg bg-teal-50/70 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 p-3 dark:border-border">
+                <div className="rounded-lg bg-teal-50/70 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 p-3 dark:border-border">
                   <p className="text-xs text-teal-600 dark:text-foreground mb-1">{t('student.summaryLabel')}</p>
                   <p className="text-sm font-medium text-teal-800 dark:text-foreground truncate">{quizConfigSummaryTitle}</p>
                 </div>
@@ -3696,7 +3696,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         summaryInputMode === 'text'
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -3709,7 +3709,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         summaryInputMode === 'file'
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -3722,7 +3722,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         summaryInputMode === 'transcribe'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -3756,7 +3756,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                       className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                         summaryInputMode === 'existing'
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -3781,7 +3781,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                           onClick={() => setExistingFileTranscribe(false)}
                           className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all ${
                             !existingFileTranscribe
-                              ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                              ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                               : 'border-border text-muted-foreground hover:bg-muted/50'
                           }`}
                         >
@@ -3793,7 +3793,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                           onClick={() => setExistingFileTranscribe(true)}
                           className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all ${
                             existingFileTranscribe
-                              ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
+                              ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
                               : 'border-border text-muted-foreground hover:bg-muted/50'
                           }`}
                         >
@@ -3853,8 +3853,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                       className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors ${
                         summaryInputMode === 'transcribe'
-                          ? 'border-teal-300 bg-teal-50/30 dark:bg-card/60 dark:backdrop-blur-sm hover:border-teal-400 hover:bg-teal-50/50'
-                          : 'border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm hover:border-sky-400 hover:bg-sky-50/50'
+                          ? 'border-teal-300 bg-teal-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:border-teal-400 hover:bg-teal-50/50'
+                          : 'border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:border-sky-400 hover:bg-sky-50/50'
                       }`}
                     >
                       {summaryFile ? (
@@ -3888,7 +3888,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         <span className="text-sm text-muted-foreground">{t('student.loadingFiles')}</span>
                       </div>
                     ) : existingFiles.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-8 gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm">
+                      <div className="flex flex-col items-center justify-center py-8 gap-2 rounded-lg border-2 border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                         <FolderOpen className="h-8 w-8 text-sky-400" />
                         <span className="text-sm text-muted-foreground">{t('student.noDocFiles')}</span>
                         <span className="text-xs text-muted-foreground/60">{t('student.uploadFromFiles')}</span>
@@ -3904,12 +3904,12 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               onClick={() => setSelectedExistingFile(file)}
                               className={`flex items-center gap-3 w-full rounded-lg border p-3 text-end transition-all ${
                                 selectedExistingFile?.id === file.id
-                                  ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                                  ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                                   : 'border-border hover:bg-muted/50'
                               }`}
                             >
                               <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                                isPdf ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-blue-100 dark:bg-card/60 dark:backdrop-blur-sm'
+                                isPdf ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-blue-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                               }`}>
                                 {isPdf ? (
                                   <FileText className="h-4 w-4 text-rose-600 dark:text-rose-300" />
@@ -3992,7 +3992,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {quizzes.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16 dark:border-border"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16 dark:border-border"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <ClipboardList className="h-8 w-8 text-teal-600 dark:text-foreground" />
@@ -4054,7 +4054,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         <div className="group rounded-xl border bg-card p-5 shadow-sm hover:shadow-md transition-shadow relative">
                           {/* Completed badge */}
                           {isCompleted && (
-                            <span className="absolute top-3 start-3 flex items-center gap-1 rounded-full bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:text-foreground">
+                            <span className="absolute top-3 start-3 flex items-center gap-1 rounded-full bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:text-foreground">
                               <CheckCircle2 className="h-3 w-3" />
                               {t('common.completed')}
                             </span>
@@ -4084,7 +4084,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               <span
                                 className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
                                   pct >= 80
-                                    ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                                    ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                                     : pct >= 60
                                       ? 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-amber-500/15'
                                       : 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15'
@@ -4101,7 +4101,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 {quiz.show_results !== false && (
                                   <button
                                     onClick={() => setViewingQuizId(quiz.id, true)}
-                                    className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                    className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                     {t('student.viewResults')}
@@ -4240,7 +4240,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 <span
                                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
                                     pct >= 80
-                                      ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                                      ? 'text-teal-700 dark:text-foreground bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                                       : pct >= 60
                                         ? 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-amber-500/15'
                                         : 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15'
@@ -4254,7 +4254,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               {quiz.show_results !== false && (
                                 <button
                                   onClick={() => setViewingQuizId(quiz.id, true)}
-                                  className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                  className="flex items-center gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground transition-colors hover:bg-sky-100 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                                 >
                                   <Eye className="h-3.5 w-3.5" />
                                   {t('student.viewResults')}
@@ -4321,7 +4321,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {!hasAnyTeachers && (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -4778,7 +4778,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       <MascotLoader kind="ai" size={72} />
                     </div>
                   ) : teacherSubjects.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4 text-center">
+                    <div className="rounded-lg border border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4 text-center">
                       <p className="text-sm text-muted-foreground">{t('student.noSubjectsForTeacher')}</p>
                     </div>
                   ) : (
@@ -4936,7 +4936,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                 {/* Step 2: Teacher preview card */}
                 {teacherPreview && (
-                  <div className="rounded-xl border border-sky-200 dark:border-border bg-sky-50/40 dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
+                  <div className="rounded-xl border border-sky-200 dark:border-border bg-sky-50/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
                     <UserLink
                       userId={teacherPreview.id}
                       name={teacherPreview.name || t('roles.teacher')}
@@ -4948,7 +4948,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       showAvatar={true}
                       showUsername={false}
                     />
-                    <div className="flex items-center gap-2 rounded-lg bg-sky-100/60 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-lg bg-sky-100/60 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2">
                       <CheckCircle2 className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
                       <span className="text-xs text-sky-800 dark:text-foreground font-medium">{t('student.teacherFound')}</span>
                     </div>

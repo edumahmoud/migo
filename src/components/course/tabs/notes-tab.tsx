@@ -599,7 +599,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : note.visibility === 'public' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-sky-300 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground"
+                  className="text-[10px] border-sky-300 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground"
                 >
                   <Globe className="h-2.5 w-2.5 me-1" />
                   {isGeneral ? t('announcement') : t('publicNote')}
@@ -712,7 +712,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <div className="rounded-xl border-2 border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
+            <div className="rounded-xl border-2 border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
                   <StickyNote className="h-4 w-4 text-sky-700 dark:text-foreground" />
@@ -733,7 +733,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('public')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'public'
-                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
+                      ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -830,8 +830,8 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
           <MascotLoader kind="book" size={96} />
         </div>
       ) : visibleNotes.length === 0 ? (
-        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-20">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm mb-5">
+        <motion.div variants={itemVariants} className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-20">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-5">
             <StickyNote className="h-10 w-10 text-sky-700 dark:text-foreground" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">{t('noNotesYetFull')}</p>
@@ -847,7 +847,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               <div className="flex items-center gap-2 mb-3">
                 <Megaphone className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 <h4 className="text-sm font-bold text-foreground">{t('announcementsAndNotes')}</h4>
-                <Badge variant="outline" className="text-[10px] border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+                <Badge variant="outline" className="text-[10px] border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
                   {generalNotes.length}
                 </Badge>
               </div>

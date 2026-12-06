@@ -26,7 +26,7 @@ function getPasswordStrength(password: string): number {
   return Math.min(score, 3);
 }
 
-const strengthColors = ['bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'];
+const strengthColors = ['bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30', 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'];
 const strengthTextColors = ['text-rose-600', 'text-amber-600', 'text-emerald-600'];
 
 export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProps) {
@@ -213,7 +213,7 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' as const }}
         >
-          <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
+          <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm">
             <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border">
                 <ShieldCheck className="h-7 w-7 text-rose-600 dark:text-rose-300" />
@@ -249,7 +249,7 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
         >
-          <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm">
+          <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm">
             <CardContent className="flex flex-col items-center justify-center py-12 gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
                 <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-foreground" />
@@ -271,7 +271,7 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' as const }}
       >
-        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block">
+        <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block">
           <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
               <Lock className="h-6 w-6 text-sky-600 dark:text-foreground" />
