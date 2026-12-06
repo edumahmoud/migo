@@ -281,14 +281,18 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
     const teacherSubjectIds = (teacherSubjects ?? []).map((s: { id: string }) => s.id);
 
     let subjectStudentIds: string[] = [];
+    let nonEnrolledIds: string[] = [];
     if (teacherSubjectIds.length > 0) {
       const { data: ssData, error: ssErr } = await supabase
         .from('subject_students')
-        .select('student_id')
-        .in('subject_id', teacherSubjectIds)
-        .eq('status', 'approved');
+        .select('student_id, status')
+        .in('subject_id', teacherSubjectIds);
       if (!ssErr && ssData) {
-        subjectStudentIds = [...new Set(ssData.map((s: { student_id: string }) => s.student_id))];
+        const rows = ssData as Array<{ student_id: string; status?: string }>;
+        subjectStudentIds = [...new Set(rows.filter((s) => s.status === 'approved').map((s) => s.student_id))];
+        // A student whose enrollment here is not approved (refunded, rejected)
+        // is not one of the teacher's students, even while the link stays approved.
+        nonEnrolledIds = [...new Set(rows.filter((s) => s.status !== 'approved').map((s) => s.student_id))];
       }
     }
 
@@ -298,6 +302,9 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
     const linkStudentIds = (allLinks ?? [])
       .filter((l: { status?: string }) => l.status !== 'prospect')
       .map((l: { student_id: string }) => l.student_id);
+    // The count is enrolled students only: a link that stays approved after a
+    // refund does not make someone a student of this teacher.
+    const notEnrolled = new Set(nonEnrolledIds.filter((id) => !subjectStudentIds.includes(id)));
     const allStudentIds = [...new Set([...linkStudentIds, ...subjectStudentIds])];
 
     // 4. Separate approved vs pending (from teacher_student_links)
@@ -323,7 +330,8 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
 
           // Approved students = approved link IDs + all subject_students IDs
           // (subject_students with status='approved' ARE approved students)
-          const approvedIds = [...new Set([...approvedLinkIds, ...subjectStudentIds])];
+          const approvedIds = [...new Set([...approvedLinkIds, ...subjectStudentIds])]
+            .filter((id) => !notEnrolled.has(id));
           setStudents(approvedIds.map(id => userMap.get(id)).filter(Boolean) as UserProfile[]);
           setPendingStudents(pendingLinkIds.map(id => userMap.get(id)).filter(Boolean) as UserProfile[]);
         }
