@@ -18,6 +18,8 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminFinancialSection from '@/components/admin/admin-financial-section';
 import RefundsList from '@/components/shared/refunds-list';
+import RefundWindowCard from '@/components/admin/refund-window-card';
+import RefundRequestsCard from '@/components/admin/refund-requests-card';
 import type { UserProfile } from '@/lib/types';
 
 type Period = 'today' | '7d' | 'month' | 'last_month' | 'year' | 'all' | 'custom';
@@ -102,6 +104,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const { t, direction, locale } = useTranslations();
   const isRTL = direction === 'rtl';
   const [tab, setTab] = useState<SubTab>('overview');
+  const [refundSubTab, setRefundSubTab] = useState<'list' | 'requests'>('list');
   const [marginOpen, setMarginOpen] = useState(false);
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
@@ -440,7 +443,27 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     return (<div className="space-y-6" dir={direction}>{header}{tabsBar}<AdminFinancialSection profile={profile} transactionsOnly /></div>);
   }
   if (tab === 'refunds') {
-    return (<div className="space-y-6" dir={direction}>{header}{tabsBar}<RefundsList role="admin" /></div>);
+    const refundSubs: Array<{ id: 'list' | 'requests'; label: string }> = [
+      { id: 'list', label: t('financeDash.tabRefundsList') },
+      { id: 'requests', label: t('financeDash.tabRefundRequests') },
+    ];
+    return (
+      <div className="space-y-6" dir={direction}>
+        {header}{tabsBar}
+        <div className="space-y-4">
+          <RefundWindowCard mode="request" />
+          <div className="flex gap-1 rounded-xl bg-muted p-1 w-fit" role="tablist">
+            {refundSubs.map((s) => (
+              <button key={s.id} role="tab" aria-selected={refundSubTab === s.id} onClick={() => setRefundSubTab(s.id)}
+                className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === s.id ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {refundSubTab === 'list' ? <RefundsList role="admin" /> : <RefundRequestsCard />}
+        </div>
+      </div>
+    );
   }
 
   const body = () => {

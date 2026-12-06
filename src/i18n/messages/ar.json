@@ -7439,7 +7439,9 @@
     "m_reset": "إعادة الضبط",
     "m_axisZero": "المحور من الصفر",
     "m_axisAuto": "محور مكبّر",
-    "m_range": "النطاق المعروض"
+    "m_range": "النطاق المعروض",
+    "tabRefundsList": "المستردات",
+    "tabRefundRequests": "طلبات الاسترداد"
   },
   "refunds": {
     "title": "المستردات",

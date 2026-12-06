@@ -7439,7 +7439,9 @@
     "m_reset": "Reset",
     "m_axisZero": "Zero-based axis",
     "m_axisAuto": "Zoomed axis",
-    "m_range": "Visible range"
+    "m_range": "Visible range",
+    "tabRefundsList": "Refunds",
+    "tabRefundRequests": "Refund requests"
   },
   "refunds": {
     "title": "Refunds",
