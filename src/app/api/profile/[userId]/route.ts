@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { PROFILE_VISIBILITY_ALL, resolveProfileVisibility } from '@/lib/profile-visibility';
 
 // Auth helper
 async function getAuthUser(request: Request) {
@@ -42,9 +43,9 @@ export async function GET(
     let profile = null;
     const isOwner = authUser?.id === userId;
     const codeFields = isOwner ? ', student_code, teacher_code' : '';
-    // v237: contact details are read for the owner and for admins; for anyone
-    // else they are stripped below unless the owner turned the field on.
-    const contactFields = ', email, phone, show_email, show_phone';
+    // v237/v238: contact details and the rest of the profile are read here and
+    // stripped below according to the owner's visibility settings.
+    const contactFields = ', email, phone, show_email, show_phone, show_stats, account_status, status, profile_visibility';
     const { data: profileWithUsername, error: profileError } = await supabaseServer
       .from('users')
       .select(`id, name, username, role, avatar_url, title_id, gender, created_at${codeFields}${contactFields}`)
@@ -75,20 +76,27 @@ export async function GET(
       profile = profileWithUsername;
     }
 
-    // v237: contact details follow the owner's visibility flags. Admins see
-    // everything; everyone else sees a field only when the owner allowed it.
-    if (!isOwner) {
+    // v238: the owner decides which items a visitor sees. The owner sees their
+    // own profile in full and admins always see everything.
+    let visibility = resolveProfileVisibility(profile as Parameters<typeof resolveProfileVisibility>[0]);
+    if (isOwner) {
+      visibility = { ...PROFILE_VISIBILITY_ALL };
+    } else {
       const { data: viewerRow } = await supabaseServer
         .from('users')
         .select('role')
         .eq('id', authUser.id)
         .maybeSingle();
       const viewerRole = (viewerRow as { role?: string } | null)?.role ?? '';
-      const viewerIsAdmin = viewerRole === 'admin' || viewerRole === 'superadmin';
-      const row = profile as unknown as Record<string, unknown>;
-      if (!viewerIsAdmin) {
-        if (row.show_email !== true) delete row.email;
-        if (row.show_phone !== true) delete row.phone;
+      if (viewerRole === 'admin' || viewerRole === 'superadmin') {
+        visibility = { ...PROFILE_VISIBILITY_ALL };
+      } else {
+        const row = profile as unknown as Record<string, unknown>;
+        if (!visibility.email) delete row.email;
+        if (!visibility.phone) delete row.phone;
+        if (!visibility.joined) delete row.created_at;
+        if (!visibility.status) delete row.account_status;
+        if (!visibility.presence) delete row.status;
       }
     }
 
@@ -104,7 +112,7 @@ export async function GET(
       console.error('[profile] Error fetching files:', filesError);
     }
 
-    const files = publicFiles || [];
+    const files = visibility.files ? (publicFiles || []) : [];
 
     // If the requester is viewing someone else's profile, check their file request statuses
     let fileRequestStatuses: Record<string, { status: string; requestId: string }> = {};
@@ -130,6 +138,7 @@ export async function GET(
       profile,
       publicFiles: files,
       fileRequestStatuses,
+      visibility,
     });
   } catch (err) {
     console.error('[profile] Unexpected error:', err);

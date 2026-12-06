@@ -162,10 +162,10 @@ export default function ReportButton({ targetType, targetId, compact, className,
       <button
         onClick={() => { setOpen(true); setConfirming(false); }}
         className={`text-muted-foreground hover:text-rose-500 transition-colors ${compact ? 'p-1' : 'flex items-center gap-1.5 px-2 py-1 rounded-md text-xs'} ${className || ''}`}
-        title={t('reports.report')}
+        title={t('reports.reportAction')}
       >
         <ShieldAlert className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-        {!compact && <span>{t('reports.report')}</span>}
+        {!compact && <span>{t('reports.reportAction')}</span>}
       </button>
 
       {/* Modal */}
@@ -190,7 +190,7 @@ export default function ReportButton({ targetType, targetId, compact, className,
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5 text-rose-500" />
-                  <h3 className="text-base font-bold text-foreground">{t('reports.report')}</h3>
+                  <h3 className="text-base font-bold text-foreground">{t('reports.reportAction')}</h3>
                 </div>
                 <button onClick={() => { setOpen(false); setConfirming(false); }} className="p-1 rounded-md hover:bg-muted transition-colors">
                   <X className="h-4 w-4" />

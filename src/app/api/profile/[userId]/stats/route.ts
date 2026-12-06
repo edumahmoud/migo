@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
+import { resolveProfileVisibility } from '@/lib/profile-visibility';
 
 /**
  * GET /api/profile/[userId]/stats
@@ -25,7 +26,7 @@ export async function GET(
 
   const { data: targetRow } = await supabaseServer
     .from('users')
-    .select('id, role, show_stats')
+    .select('id, role, show_stats, profile_visibility')
     .eq('id', userId)
     .maybeSingle();
 
@@ -33,7 +34,12 @@ export async function GET(
     return NextResponse.json({ success: false, error: 'المستخدم غير موجود' }, { status: 404 });
   }
 
-  const target = targetRow as { id: string; role: string; show_stats?: boolean };
+  const target = targetRow as {
+    id: string;
+    role: string;
+    show_stats?: boolean | null;
+    profile_visibility?: unknown;
+  };
   const isOwner = auth.user.id === userId;
 
   if (!isOwner) {
@@ -48,7 +54,7 @@ export async function GET(
     }
     // v237: the owner decides whether others see their counters. Admins always do.
     const viewerIsAdmin = viewerRole === 'admin' || viewerRole === 'superadmin';
-    if (!viewerIsAdmin && target.show_stats !== true) {
+    if (!viewerIsAdmin && !resolveProfileVisibility(target).stats) {
       return NextResponse.json({ success: true, visible: false, counts: {} });
     }
   }

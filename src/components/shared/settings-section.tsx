@@ -52,6 +52,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { resolveProfileVisibility, type ProfileVisibility } from '@/lib/profile-visibility';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -85,9 +86,14 @@ interface SettingsSectionProps {
 // -------------------------------------------------------
 // v237: what other users may see on this user's profile. All default to off.
 const PRIVACY_FIELDS = [
-  { key: 'show_email', labelKey: 'settings.privacy.showEmail', hintKey: 'settings.privacy.showEmailHint' },
-  { key: 'show_phone', labelKey: 'settings.privacy.showPhone', hintKey: 'settings.privacy.showPhoneHint' },
-  { key: 'show_stats', labelKey: 'settings.privacy.showStats', hintKey: 'settings.privacy.showStatsHint' },
+  { key: 'email', labelKey: 'settings.privacy.email', hintKey: 'settings.privacy.emailHint' },
+  { key: 'phone', labelKey: 'settings.privacy.phone', hintKey: 'settings.privacy.phoneHint' },
+  { key: 'stats', labelKey: 'settings.privacy.stats', hintKey: 'settings.privacy.statsHint' },
+  { key: 'joined', labelKey: 'settings.privacy.joined', hintKey: 'settings.privacy.joinedHint' },
+  { key: 'status', labelKey: 'settings.privacy.status', hintKey: 'settings.privacy.statusHint' },
+  { key: 'presence', labelKey: 'settings.privacy.presence', hintKey: 'settings.privacy.presenceHint' },
+  { key: 'files', labelKey: 'settings.privacy.files', hintKey: 'settings.privacy.filesHint' },
+  { key: 'courses', labelKey: 'settings.privacy.courses', hintKey: 'settings.privacy.coursesHint' },
 ] as const;
 
 type PrivacyKey = (typeof PRIVACY_FIELDS)[number]['key'];
@@ -479,18 +485,17 @@ export default function SettingsSection({
   };
 
   // ─── Privacy (v237): per-field visibility for other users ───
-  const [privacy, setPrivacy] = useState<Record<PrivacyKey, boolean>>({
-    show_email: profile.show_email === true,
-    show_phone: profile.show_phone === true,
-    show_stats: profile.show_stats === true,
-  });
+  const [privacy, setPrivacy] = useState<ProfileVisibility>(() =>
+    resolveProfileVisibility(profile as Parameters<typeof resolveProfileVisibility>[0]),
+  );
   const [privacySaving, setPrivacySaving] = useState<PrivacyKey | null>(null);
 
   const handlePrivacyToggle = async (key: PrivacyKey, value: boolean) => {
     const previous = privacy;
-    setPrivacy({ ...privacy, [key]: value });
+    const next = { ...privacy, [key]: value };
+    setPrivacy(next);
     setPrivacySaving(key);
-    const result = await updateProfileServer({ [key]: value } as Partial<UserProfile>);
+    const result = await updateProfileServer({ profile_visibility: next } as Partial<UserProfile>);
     setPrivacySaving(null);
     if (result.error) {
       setPrivacy(previous);
