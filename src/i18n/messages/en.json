@@ -5754,7 +5754,14 @@
     "coursePrice": "· Course price:",
     "freeWithDuration": "Free ({duration})",
     "waitingAgentActivation": "Waiting for agent/teacher activation",
-    "pendingPayment": "Pending payment"
+    "pendingPayment": "Pending payment",
+    "searchModeTeacher": "Search by teacher code",
+    "searchModeCourse": "Search by course code",
+    "courseCodeExample": "Example: ICT-101",
+    "enterCourseCode": "Enter the course code",
+    "courseCodeNotFound": "No course with this code",
+    "courseCodeFound": "Found \"{name}\" and linked you to its teacher",
+    "search": "Search"
   },
   "lockedSection": {
     "saveMonths": "(Save {count, plural, one {# month} other {# months}})",

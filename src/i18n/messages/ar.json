@@ -5754,7 +5754,14 @@
     "coursePrice": "· سعر المقرر:",
     "freeWithDuration": "مجاني ({duration})",
     "waitingAgentActivation": "بانتظار تفعيل الوكيل/المعلم",
-    "pendingPayment": "قيد الدفع"
+    "pendingPayment": "قيد الدفع",
+    "searchModeTeacher": "بحث بكود المعلم",
+    "searchModeCourse": "بحث بكود المقرر",
+    "courseCodeExample": "مثال: ICT-101",
+    "enterCourseCode": "أدخل كود المقرر",
+    "courseCodeNotFound": "لا يوجد مقرر بهذا الكود",
+    "courseCodeFound": "تم العثور على مقرر «{name}» وربطك بمعلمه",
+    "search": "بحث"
   },
   "lockedSection": {
     "saveMonths": "(وفّر {count, plural, one {شهر} two {شهرين} few {# أشهر} many {# شهر} other {# شهر})}",

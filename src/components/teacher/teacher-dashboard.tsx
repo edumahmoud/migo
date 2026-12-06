@@ -292,8 +292,12 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
       }
     }
 
-    // 3. Merge: combine student IDs from both sources
-    const linkStudentIds = (allLinks ?? []).map((l: { student_id: string }) => l.student_id);
+    // 3. Merge: combine student IDs from both sources.
+    //    A 'prospect' row only records that a student looked a teacher up by code;
+    //    it grants nothing and must never show up in the teacher's student list or count.
+    const linkStudentIds = (allLinks ?? [])
+      .filter((l: { status?: string }) => l.status !== 'prospect')
+      .map((l: { student_id: string }) => l.student_id);
     const allStudentIds = [...new Set([...linkStudentIds, ...subjectStudentIds])];
 
     // 4. Separate approved vs pending (from teacher_student_links)
