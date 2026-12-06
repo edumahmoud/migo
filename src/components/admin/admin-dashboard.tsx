@@ -326,7 +326,7 @@ function scorePercentage(score: number, total: number): number {
 function pctColorClass(pct: number): string {
   if (pct >= 90) return 'text-teal-700 dark:text-foreground bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm';
   if (pct >= 75) return 'text-sky-700 dark:text-foreground bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm';
-  if (pct >= 60) return 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-amber-500/15';
+  if (pct >= 60) return 'text-amber-700 dark:text-foreground bg-amber-100 dark:bg-white/10';
   return 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-500/15';
 }
 
@@ -462,7 +462,7 @@ const SupervisorLinksManager = React.memo(function SupervisorLinksManager({ teac
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{link.supervisor?.name || t('admin.unknown')}</span>
                 {link.is_primary && (
-                  <span className="text-[10px] font-medium text-amber-600 dark:text-foreground bg-amber-50 dark:bg-amber-500/15 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-500/30">{t('admin.primary')}</span>
+                  <span className="text-[10px] font-medium text-amber-600 dark:text-foreground bg-amber-50 dark:bg-white/10 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-border">{t('admin.primary')}</span>
                 )}
               </div>
               <div className="flex items-center gap-1">
@@ -2201,7 +2201,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                             className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                               selectedUser.role === role
                                 ? 'bg-sky-700 text-white cursor-default dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
-                                : 'border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/50 disabled:opacity-50'
+                                : 'border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:hover:bg-sky-900/50 disabled:opacity-50'
                             }`}
                           >
                             {changingRole ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
@@ -2260,7 +2260,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   const isBanExpired = userBan?.ban_until ? new Date(userBan.ban_until) <= new Date() : false;
                   const isUserBanned = !!userBan && !isBanExpired;
                   return (
-                  <div className={`rounded-lg border p-4 mt-4 ${isUserBanned ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/15'}`}>
+                  <div className={`rounded-lg border p-4 mt-4 ${isUserBanned ? 'border-amber-200 dark:border-border bg-amber-50/50 dark:bg-white/10' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/15'}`}>
                     <div className="flex items-center gap-2 mb-2">
                       {isUserBanned ? (
                         <Gavel className="h-4 w-4 text-amber-500" />
@@ -2273,11 +2273,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     </div>
 
                     {isUserBanned && userBan && (
-                      <div className="rounded-lg bg-amber-100/60 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3 mb-3 space-y-1.5">
+                      <div className="rounded-lg bg-amber-100/60 dark:bg-white/10 border border-amber-200 dark:border-border p-3 mb-3 space-y-1.5">
                         <div className="flex items-center gap-2">
                           <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold border ${
                             userBan.ban_until
-                              ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30'
+                              ? 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border'
                               : 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
                           }`}>
                             {userBan.ban_until ? t('admin.temporaryBan') : t('admin.permanentBan')}
@@ -2353,7 +2353,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
                 {/* Self-action notice */}
                 {isSelf(selectedUser.id) && (
-                  <div className="rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/15 p-4">
+                  <div className="rounded-lg border border-amber-200 dark:border-border bg-amber-50/50 dark:bg-white/10 p-4">
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4 text-amber-500" />
                       <span className="text-sm font-semibold text-amber-700 dark:text-foreground">{t('admin.cannotActionOwnAccount')}</span>
@@ -2437,7 +2437,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         onClick={() => setBanDuration(opt.value)}
                         className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-all ${
                           banDuration === opt.value
-                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                            ? 'border-amber-500 bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
                         }`}
                       >
@@ -2451,7 +2451,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     onClick={() => setBanDuration('custom')}
                     className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-all mt-2 w-full ${
                       banDuration === 'custom'
-                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                        ? 'border-amber-500 bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
                     }`}
                   >
@@ -2470,7 +2470,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 </div>
 
                 {/* Warning */}
-                <div className="rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3">
+                <div className="rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-200 dark:border-border p-3">
                   <p className="text-xs text-amber-700 dark:text-foreground">
                     {banDuration === 'permanent'
                       ? t('admin.permanentBanWarning')
@@ -2620,7 +2620,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       {allSubjects.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <BookOpen className="h-8 w-8 text-teal-600 dark:text-foreground" />
@@ -2631,7 +2631,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       ) : filteredSubjects.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-teal-300 bg-teal-50/30 py-16 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Search className="h-8 w-8 text-teal-600 dark:text-foreground" />
@@ -2667,7 +2667,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold text-foreground truncate">{subject.name}</h3>
                         {subject.is_paused && (
-                          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-foreground">
+                          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-white/10 dark:text-foreground">
                             {t('course.paused')}
                           </span>
                         )}
@@ -2831,7 +2831,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         <button
                           onClick={() => handleToggleSubjectPause(selectedSubject)}
                           disabled={togglingPauseSubjectId === selectedSubject.id || deletingSubjectId === selectedSubject.id}
-                          className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-foreground dark:hover:bg-amber-900/50"
+                          className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-60 dark:border-border dark:bg-white/10 dark:text-foreground dark:hover:bg-amber-900/50"
                         >
                           {togglingPauseSubjectId === selectedSubject.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2962,7 +2962,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       ) : flaggedComments.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-border bg-amber-50/30 dark:bg-white/10 py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <MessageSquare className="h-8 w-8 text-amber-600 dark:text-foreground" />
@@ -2972,7 +2972,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         </motion.div>
       ) : (
         <motion.div variants={containerVariants} className="space-y-4">
-          <div className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-4 py-3">
+          <div className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-200 dark:border-border px-4 py-3">
             <Flag className="h-4 w-4 text-amber-600 dark:text-foreground" />
             <p className="text-sm text-amber-700 dark:text-foreground font-medium">
               {t('admin.flaggedCount', { count: flaggedComments.length })}
@@ -2994,7 +2994,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <span className="text-[11px] text-muted-foreground">
                         {new Date(comment.created_at).toLocaleDateString('ar-EG-u-nu-latn')}
                       </span>
-                      <span className="rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground px-2 py-0.5 text-[10px] font-medium flex items-center gap-1">
+                      <span className="rounded-full bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground px-2 py-0.5 text-[10px] font-medium flex items-center gap-1">
                         <Flag className="h-2.5 w-2.5" />
                         {t('admin.flagged')}
                       </span>
@@ -3018,7 +3018,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     onClick={() => handleUnflagComment(comment.id)}
-                    className="flex items-center gap-1.5 rounded-lg border border-emerald-200 dark:border-emerald-500/30 px-3 py-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-foreground dark:hover:bg-emerald-900/20 transition-colors dark:hover:text-foreground"
+                    className="flex items-center gap-1.5 rounded-lg border border-emerald-200 dark:border-border px-3 py-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-foreground dark:hover:bg-emerald-900/20 transition-colors dark:hover:text-foreground"
                   >
                     <Unlock className="h-3.5 w-3.5" />
                     {t('admin.dismissReport')}
@@ -3150,7 +3150,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       isActive
                         ? isPermanent
                           ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                          : 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground'
                         : 'bg-gray-100 dark:bg-gray-800/40 text-gray-500 dark:text-gray-500'
                     }`}>
                       {isPermanent ? <Ban className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
@@ -3173,7 +3173,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       isActive
                         ? isPermanent
                           ? 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
-                          : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30'
+                          : 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border'
                         : 'bg-gray-100 dark:bg-gray-800/40 text-gray-500 dark:text-gray-500 border-gray-200 dark:border-gray-800/60'
                     }`}>
                       {isActive
@@ -3249,7 +3249,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     const priorityClass = (p: string) => {
       switch (p) {
         case 'urgent': return 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30';
-        case 'high': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30';
+        case 'high': return 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border';
         case 'normal': return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
         case 'low': return 'bg-gray-100 dark:bg-gray-800/40 text-gray-700 dark:text-gray-500 border-gray-200 dark:border-gray-800/60';
         default: return 'bg-gray-100 dark:bg-gray-800/40 text-gray-700 dark:text-gray-500 border-gray-200 dark:border-gray-800/60';
