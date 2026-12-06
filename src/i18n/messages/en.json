@@ -1602,6 +1602,18 @@
     "usageLimitReachedNoCount": "Cannot create new summaries. Enable the section to continue."
   },
   "settings": {
+    "privacy": {
+      "title": "Privacy",
+      "desc": "Choose what other users see on your profile.",
+      "showEmail": "Show my email",
+      "showEmailHint": "Anyone who opens your profile sees your email",
+      "showPhone": "Show my phone number",
+      "showPhoneHint": "Anyone who opens your profile sees your phone",
+      "showStats": "Show my counters",
+      "showStatsHint": "Course, quiz and file counts on your profile",
+      "alwaysVisible": "You always see your own data, and admins see everything. These settings are about other users only.",
+      "saved": "Privacy setting saved"
+    },
     "settings": "Settings",
     "account": "Account",
     "profile": {

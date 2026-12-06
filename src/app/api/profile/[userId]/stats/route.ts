@@ -25,7 +25,7 @@ export async function GET(
 
   const { data: targetRow } = await supabaseServer
     .from('users')
-    .select('id, role')
+    .select('id, role, show_stats')
     .eq('id', userId)
     .maybeSingle();
 
@@ -33,7 +33,7 @@ export async function GET(
     return NextResponse.json({ success: false, error: 'المستخدم غير موجود' }, { status: 404 });
   }
 
-  const target = targetRow as { id: string; role: string };
+  const target = targetRow as { id: string; role: string; show_stats?: boolean };
   const isOwner = auth.user.id === userId;
 
   if (!isOwner) {
@@ -45,6 +45,11 @@ export async function GET(
     const viewerRole = (viewerRow as { role?: string } | null)?.role ?? '';
     if (!['admin', 'superadmin', 'teacher'].includes(viewerRole)) {
       return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
+    }
+    // v237: the owner decides whether others see their counters. Admins always do.
+    const viewerIsAdmin = viewerRole === 'admin' || viewerRole === 'superadmin';
+    if (!viewerIsAdmin && target.show_stats !== true) {
+      return NextResponse.json({ success: true, visible: false, counts: {} });
     }
   }
 
@@ -87,5 +92,5 @@ export async function GET(
     counts.pending = pending.count ?? 0;
   }
 
-  return NextResponse.json({ success: true, role: target.role, counts });
+  return NextResponse.json({ success: true, visible: true, role: target.role, counts });
 }
