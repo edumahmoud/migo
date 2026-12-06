@@ -329,7 +329,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
     access_revoked: accessRevoked,
     mode,
     amount,
-    paymob_check: paymobCheck,
+    gateway_check: gatewayCheck,
     teacher_part: teacherPart,
     platform_part: platformPart,
     teacher_was_settled: teacherWasSettled,
