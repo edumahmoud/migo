@@ -18,6 +18,66 @@ export async function GET(request: NextRequest) {
 
   const studentId = auth.user.id;
 
+  // ── Course-code lookup ──
+  // The pre-activation screen can search by course code instead of teacher code.
+  // A code match is returned on its own (no teacher link needed yet): paying for the
+  // course is what links the student to its teacher, see /activation/link-teacher.
+  const codeParam = (request.nextUrl.searchParams.get('code') ?? '').trim().toUpperCase();
+  if (codeParam) {
+    const { data: found, error: findErr } = await supabaseServer
+      .from('subjects')
+      .select('id, name, description, level, sub_level, price, currency, join_code, teacher_id, is_paused, subscription_open, created_at')
+      .eq('join_code', codeParam)
+      .maybeSingle();
+
+    if (findErr) {
+      return NextResponse.json({ success: false, error: 'تعذّر البحث عن المقرر' }, { status: 500 });
+    }
+    if (!found) {
+      return NextResponse.json({ success: false, error: 'لا يوجد مقرر بهذا الكود' }, { status: 404 });
+    }
+
+    const subject = found as {
+      id: string; name: string; description: string | null; level: string | null; sub_level: string | null;
+      price: number; currency: string; join_code: string | null; teacher_id: string;
+      is_paused: boolean; subscription_open: boolean; created_at: string;
+    };
+
+    if (subject.is_paused || !subject.subscription_open) {
+      return NextResponse.json({ success: false, error: 'الاشتراك في هذا المقرر غير متاح حالياً' }, { status: 409 });
+    }
+
+    const bannedTeachers = await getBannedTeacherIds([subject.teacher_id]);
+    if (bannedTeachers.has(subject.teacher_id)) {
+      return NextResponse.json({ success: false, error: 'لا يوجد مقرر بهذا الكود' }, { status: 404 });
+    }
+
+    // Teacher code is returned so the client can create the approved link after payment.
+    const { data: teacher } = await supabaseServer
+      .from('users')
+      .select('id, name, teacher_code')
+      .eq('id', subject.teacher_id)
+      .maybeSingle();
+
+    return NextResponse.json({
+      success: true,
+      courses: [{
+        id: subject.id,
+        name: subject.name,
+        description: subject.description,
+        level: subject.level,
+        sub_level: subject.sub_level,
+        price: Number(subject.price),
+        currency: subject.currency,
+        join_code: subject.join_code,
+        teacher_id: subject.teacher_id,
+        is_paused: subject.is_paused,
+        subscription_open: subject.subscription_open,
+      }],
+      teacher: (teacher as { id: string; name: string; teacher_code: string | null } | null) ?? null,
+    });
+  }
+
   // 1. Get the student's approved teacher links.
   const { data: links } = await supabaseServer
     .from('teacher_student_links')
