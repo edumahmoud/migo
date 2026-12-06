@@ -832,7 +832,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
   const getStatusBadge = (status: 'submitted' | 'graded' | 'returned') => {
     switch (status) {
       case 'submitted':
-        return <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
+        return <Badge className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
       case 'graded':
         return <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 me-1" />{t('gradedStatus')}</Badge>;
       case 'returned':
@@ -979,7 +979,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
 
                   <div className="flex items-center gap-3 mb-3 mt-1">
                     <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                      pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-amber-500/15' : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
+                      pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-white/10' : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                     }`}>
                       <ClipboardCheck className={`h-5 w-5 ${
                         pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'
@@ -1022,7 +1022,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('expiredStatus')}
                           </Badge>
                         ) : (
-                          <Badge className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground text-[10px]">
+                          <Badge className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground text-[10px]">
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('notSubmittedStatus')}
                           </Badge>
                         )

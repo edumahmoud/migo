@@ -1048,7 +1048,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     </span>
                   )}
                   {subject.is_paused && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-border dark:bg-white/10 dark:border dark:border-border">
                       <Pause className="h-3 w-3" />
                       {t('course.paused')}
                     </span>
@@ -1108,7 +1108,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         {role === 'student' && subject.is_paused && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
             <div className="text-center px-6 py-8 max-w-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/15">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-white/10">
                 <Pause className="h-8 w-8 text-amber-600 dark:text-foreground" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-1">

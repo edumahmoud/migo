@@ -516,7 +516,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
                         {/* Role badge */}
                         <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           ct.role === 'owner'
-                            ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                            ? 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground'
                             : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                         }`}>
                           {ct.role === 'owner' ? (

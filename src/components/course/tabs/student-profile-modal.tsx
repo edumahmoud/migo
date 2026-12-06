@@ -423,7 +423,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                             <span className="text-sm font-bold text-foreground">{score.score}/{score.total}</span>
                             <Badge className={`text-[10px] ${
                               pct >= 80 ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' :
-                              pct >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'
+                              pct >= 60 ? 'bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700' : 'bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-700'
                             }`}>
                               {pct}%
                             </Badge>
@@ -457,7 +457,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
                           ) : null}
                           <Badge className={`text-[10px] ${
                             sub.status === 'graded' ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground' :
-                            sub.status === 'submitted' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
+                            sub.status === 'submitted' ? 'bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-700' : 'bg-blue-100 dark:bg-white/15 dark:border dark:border-border text-blue-700'
                           }`}>
                             {sub.status === 'graded' ? t('gradedStatus') : sub.status === 'submitted' ? t('submittedStatus') : t('returnedStatus')}
                           </Badge>

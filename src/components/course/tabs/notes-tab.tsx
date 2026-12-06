@@ -561,7 +561,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         layout
         className={`rounded-xl border bg-card shadow-sm hover:shadow-md transition-all overflow-hidden ${
           note.visibility === 'sticky'
-            ? 'border-amber-300/80 dark:border-amber-500/30'
+            ? 'border-amber-300/80 dark:border-border'
             : note.visibility === 'public' && isGeneral
               ? 'border-sky-200/60'
               : note.visibility === 'public'
@@ -580,7 +580,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         )}
         {/* Top bar for sticky notes */}
         {note.visibility === 'sticky' && (
-          <div className="h-1 bg-amber-400 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border" />
+          <div className="h-1 bg-amber-400 dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border" />
         )}
 
         <div className="p-4">
@@ -591,7 +591,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               {note.visibility === 'sticky' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground"
+                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground"
                 >
                   <Pin className="h-2.5 w-2.5 me-1" />
                   {t('stickyNote')}
@@ -607,7 +607,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground"
+                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground"
                 >
                   <Lock className="h-2.5 w-2.5 me-1" />
                   {t('draft')}
@@ -744,7 +744,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('sticky')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'sticky'
-                      ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-foreground border border-amber-300 dark:border-amber-500/30'
+                      ? 'bg-amber-100 dark:bg-white/10 text-amber-800 dark:text-foreground border border-amber-300 dark:border-border'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -755,7 +755,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                   onClick={() => setNoteVisibility('private')}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                     noteVisibility === 'private'
-                      ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border border-amber-200 dark:border-amber-500/30'
+                      ? 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border border-amber-200 dark:border-border'
                       : 'text-muted-foreground hover:bg-muted border border-transparent'
                   }`}
                 >
@@ -765,7 +765,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               </div>
               {/* Sticky note description */}
               {noteVisibility === 'sticky' && (
-                <p className="text-[11px] text-amber-600 dark:text-foreground bg-amber-50 dark:bg-amber-500/15 rounded-lg px-3 py-1.5 border border-amber-200/50 dark:border-amber-500/30">
+                <p className="text-[11px] text-amber-600 dark:text-foreground bg-amber-50 dark:bg-white/10 rounded-lg px-3 py-1.5 border border-amber-200/50 dark:border-border">
                   {t('stickyNoteDesc')}
                 </p>
               )}
@@ -865,7 +865,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               <div className="flex items-center gap-2 mb-3">
                 <BookOpen className="h-4 w-4 text-amber-600 dark:text-foreground" />
                 <h4 className="text-sm font-bold text-foreground">{t('lectureNotesTitle')}</h4>
-                <Badge variant="outline" className="text-[10px] border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground">
+                <Badge variant="outline" className="text-[10px] border-amber-200 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground">
                   {lectureNotes.length}
                 </Badge>
               </div>

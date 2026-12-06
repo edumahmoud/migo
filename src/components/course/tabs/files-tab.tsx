@@ -171,11 +171,11 @@ function getFileTypeBadgeColor(fileType: string): string {
   const lower = fileType.toLowerCase();
   if (lower.includes('pdf')) return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
   if (lower.includes('word') || lower.includes('document') && lower.includes('wordprocessing') || lower.includes('doc')) return 'bg-blue-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-blue-700 dark:text-foreground';
-  if (lower.includes('spreadsheet') || lower.includes('excel') || lower.includes('sheet')) return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground';
-  if (lower.includes('presentation') || lower.includes('powerpoint')) return 'bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-foreground';
+  if (lower.includes('spreadsheet') || lower.includes('excel') || lower.includes('sheet')) return 'bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground';
+  if (lower.includes('presentation') || lower.includes('powerpoint')) return 'bg-orange-100 dark:bg-white/10 text-orange-700 dark:text-foreground';
   if (lower.includes('image/')) return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground';
   if (lower.includes('video/')) return 'bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground';
-  if (lower.includes('audio/')) return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground';
+  if (lower.includes('audio/')) return 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground';
   if (lower.includes('zip') || lower.includes('compressed') || lower.includes('rar') || lower.includes('7z')) return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500';
   return 'bg-muted text-muted-foreground';
 }
@@ -185,7 +185,7 @@ function getCategoryBadgeColor(category: FileCategory): string {
     case 'images': return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground';
     case 'documents': return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300';
     case 'videos': return 'bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground';
-    case 'audio': return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground';
+    case 'audio': return 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground';
     case 'other': return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-500';
     default: return 'bg-muted text-muted-foreground';
   }

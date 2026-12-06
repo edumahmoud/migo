@@ -117,7 +117,7 @@ function ConfirmDialog({
           >
             <div className="flex flex-col items-center text-center">
               <div className={`flex h-14 w-14 items-center justify-center rounded-full mb-4 ${
-                variant === 'danger' ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-amber-100 dark:bg-amber-500/15'
+                variant === 'danger' ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-amber-100 dark:bg-white/10'
               }`}>
                 {variant === 'danger' ? (
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
@@ -1161,7 +1161,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                             return (
                               <div key={i} className="flex items-center gap-3 rounded-lg border p-3">
                                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                                  pct >= 75 ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : pct >= 50 ? 'bg-amber-50 dark:bg-amber-500/15' : 'bg-rose-50 dark:bg-rose-500/15'
+                                  pct >= 75 ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : pct >= 50 ? 'bg-amber-50 dark:bg-white/10' : 'bg-rose-50 dark:bg-rose-500/15'
                                 }`}>
                                   <span className={`text-xs font-bold ${
                                     pct >= 75 ? 'text-sky-700 dark:text-foreground' : pct >= 50 ? 'text-amber-600 dark:text-foreground' : 'text-rose-600 dark:text-rose-300'

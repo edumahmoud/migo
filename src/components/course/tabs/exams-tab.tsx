@@ -194,7 +194,7 @@ function QuizCountdown({ scheduledDate, scheduledTime }: { scheduledDate: string
   parts.push(t('exams.secondUnit', { n: remaining.s }));
 
   return (
-    <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30">
+    <div className="flex items-center gap-1.5 mt-2 p-2 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-200 dark:border-border">
       <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-foreground animate-pulse" />
       <span className="text-xs font-semibold text-amber-700 dark:text-foreground">
         {t('exams.startsIn')} {parts.join(` ${t('exams.and')} `)}
@@ -1447,7 +1447,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
     switch (status) {
       case 'scheduled':
         return (
-          <Badge variant="outline" className="text-amber-700 dark:text-foreground border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-[10px]">
+          <Badge variant="outline" className="text-amber-700 dark:text-foreground border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-[10px]">
             <Clock className="h-2.5 w-2.5 me-1" />
             {t('exams.scheduled')}
           </Badge>
@@ -1468,7 +1468,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         );
       case 'expired':
         return (
-          <Badge variant="outline" className="text-orange-700 border-orange-300 bg-orange-50 dark:bg-amber-500/15 text-[10px] dark:text-foreground dark:border-amber-500/30">
+          <Badge variant="outline" className="text-orange-700 border-orange-300 bg-orange-50 dark:bg-white/10 text-[10px] dark:text-foreground dark:border-border">
             <Clock className="h-2.5 w-2.5 me-1" />
             {t('exams.timeExpired')}
           </Badge>
@@ -1741,11 +1741,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                   {q.difficulty && (
                     <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                       q.difficulty === 'easy'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground'
                         : q.difficulty === 'medium'
                           ? 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                           : q.difficulty === 'hard'
-                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
+                            ? 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground'
                             : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                     }`}>
                       {q.difficulty === 'easy' ? t('quiz.difficultyEasy') : q.difficulty === 'medium' ? t('quiz.difficultyMedium') : q.difficulty === 'hard' ? t('quiz.difficultyHard') : t('quiz.difficultyVeryHard')}
@@ -2249,11 +2249,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                                     {q.difficulty && (
                                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                                         q.difficulty === 'easy'
-                                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
+                                          ? 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground'
                                           : q.difficulty === 'medium'
                                             ? 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                                             : q.difficulty === 'hard'
-                                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
+                                              ? 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground'
                                               : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                                       }`}>
                                         {q.difficulty === 'easy' ? t('quiz.difficultyEasy') : q.difficulty === 'medium' ? t('quiz.difficultyMedium') : q.difficulty === 'hard' ? t('quiz.difficultyHard') : t('quiz.difficultyVeryHard')}
@@ -2354,7 +2354,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               <button
                 onClick={() => handleReleaseResults(quiz)}
                 disabled={releasingId === quiz.id}
-                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-foreground hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors disabled:opacity-50 dark:border-emerald-500/30"
+                className="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-white/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-foreground hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors disabled:opacity-50 dark:border-border"
               >
                 {releasingId === quiz.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
                 <span>{t('exams.releaseResults')}</span>
@@ -2460,7 +2460,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 isFinishedTab
                   ? 'text-sky-800 dark:text-foreground border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100'
-                  : 'text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100'
+                  : 'text-amber-700 dark:text-foreground border-amber-200 dark:border-border bg-amber-50 dark:bg-white/10 hover:bg-amber-100'
               }`}
             >
               {isFinishedTab ? t('exams.reactivate') : t('exams.finishQuiz')}
@@ -2677,7 +2677,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         scheduledQuizzes.length === 0 ? (
           <motion.div
             variants={itemVariants}
-            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 py-8"
+            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-300 dark:border-border bg-amber-50/30 dark:bg-white/10 py-8"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border mb-4">
               <Clock className="h-8 w-8 text-amber-600 dark:text-foreground" />

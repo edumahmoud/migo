@@ -716,7 +716,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'fawry'
-                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 ring-1 ring-amber-500 dark:ring-white/10'
+                          ? 'border-amber-500 bg-amber-50 dark:bg-white/10 ring-1 ring-amber-500 dark:ring-white/10'
                           : 'border-muted hover:border-amber-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -812,7 +812,7 @@ export function PaymentSummaryDialog({
 
           {/* v88+ — Fawry Code display */}
           {state === 'fawry_pending' && fawryReferenceCode && (
-            <div className="space-y-3 border-2 border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 rounded-lg p-4">
+            <div className="space-y-3 border-2 border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 rounded-lg p-4">
               <div className="text-center">
                 <h4 className="text-sm font-semibold text-amber-800 dark:text-foreground mb-1">
                   {t('paymentSummary.fawryCodeTitle')}
@@ -820,7 +820,7 @@ export function PaymentSummaryDialog({
                 <p className="text-xs text-amber-700 dark:text-foreground mb-3">
                   {t('paymentSummary.fawryCodeDesc')}
                 </p>
-                <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-amber-500/30">
+                <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-border">
                   <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-foreground select-all" dir="ltr">
                     {fawryReferenceCode}
                   </code>
@@ -838,7 +838,7 @@ export function PaymentSummaryDialog({
                 </Button>
               </div>
 
-              <div className="text-xs space-y-1 border-t border-amber-200 dark:border-amber-500/30 pt-2">
+              <div className="text-xs space-y-1 border-t border-amber-200 dark:border-border pt-2">
                 <div className="flex justify-between text-amber-800 dark:text-foreground">
                   <span>{t('paymentSummary.amountDue')}:</span>
                   <span className="font-mono font-bold">{totalAmount.toFixed(2)} {currency}</span>

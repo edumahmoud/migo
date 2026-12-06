@@ -292,11 +292,11 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
   const renderStatusBadge = (status: string) => {
     switch (status) {
       case 'completed':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.completed') || 'Completed'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.completed') || 'Completed'}</span>;
       case 'incomplete':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-yellow-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3" />{t('scorm.inProgress') || 'In Progress'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3" />{t('scorm.inProgress') || 'In Progress'}</span>;
       case 'passed':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.passed') || 'Passed'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.passed') || 'Passed'}</span>;
       case 'failed':
         return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-rose-300"><AlertCircle className="h-3 w-3" />{t('scorm.failed') || 'Failed'}</span>;
       default:
@@ -584,7 +584,7 @@ function ScormPackageCard({
               <span>•</span>
               <span>{sizeMB} MB</span>
               {pkg.status !== 'active' && (
-                <span className="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs dark:bg-yellow-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">{pkg.status}</span>
+                <span className="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">{pkg.status}</span>
               )}
             </div>
           </div>
@@ -659,7 +659,7 @@ function ScormPackageCard({
                         style={{ marginInlineStart: Math.min(resource.depth, 6) * 16 }}
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <div className={`flex-shrink-0 p-1 rounded ${isFolder ? 'bg-amber-100 dark:bg-amber-500/15' : resource.type === 'sco' ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-gray-100 dark:bg-gray-800'}`}>
+                          <div className={`flex-shrink-0 p-1 rounded ${isFolder ? 'bg-amber-100 dark:bg-white/10' : resource.type === 'sco' ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-gray-100 dark:bg-gray-800'}`}>
                             {isFolder
                               ? <ListChecks className="h-3.5 w-3.5 text-amber-600 dark:text-foreground" />
                               : resource.type === 'sco'
@@ -721,11 +721,11 @@ function ScormPackageCard({
 function renderStatusBadge(status: string): React.ReactNode {
   switch (status) {
     case 'completed':
-      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />Completed</span>;
+      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />Completed</span>;
     case 'incomplete':
-      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-yellow-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3" />In Progress</span>;
+      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3" />In Progress</span>;
     case 'passed':
-      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-green-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />Passed</span>;
+      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />Passed</span>;
     case 'failed':
       return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-rose-300"><AlertCircle className="h-3 w-3" />Failed</span>;
     default:

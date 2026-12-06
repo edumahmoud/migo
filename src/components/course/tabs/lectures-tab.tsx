@@ -2511,8 +2511,8 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                           key={idx}
                           className={`rounded-lg border p-3 ${
                             pf.status === 'done' ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' :
-                            pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'border-amber-300 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/15' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15') :
-                            pf.status === 'uploading' ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15' :
+                            pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'border-amber-300 dark:border-border bg-amber-50/40 dark:bg-white/10' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15') :
+                            pf.status === 'uploading' ? 'border-amber-200 dark:border-border bg-amber-50/30 dark:bg-white/10' :
                             'border-border bg-muted/20'
                           }`}
                         >

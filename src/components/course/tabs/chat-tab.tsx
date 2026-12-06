@@ -1028,7 +1028,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
           </p>
           {setupInfo ? (
             <div className="mt-5 max-w-sm w-full space-y-3">
-              <div className="rounded-xl border bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 p-4 text-end">
+              <div className="rounded-xl border bg-amber-50 dark:bg-white/10 border-amber-200 dark:border-border p-4 text-end">
                 <p className="text-sm font-semibold text-amber-800 dark:text-foreground mb-2">{t('chat.chatTablesNotExist')}</p>
                 <p className="text-xs text-amber-700 dark:text-foreground mb-3">{t('chat.chatTablesHint')}</p>
                 {setupInfo.steps && (

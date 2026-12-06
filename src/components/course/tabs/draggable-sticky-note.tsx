@@ -139,7 +139,7 @@ export default function DraggableStickyNote({
     return (
       <button
         onClick={() => setMinimized(false)}
-        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-amber-500/15 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-foreground text-xs font-medium border border-amber-400 dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border"
+        className="fixed z-40 flex items-center gap-1.5 rounded-full bg-amber-300 dark:bg-white/10 px-3 py-1.5 shadow-lg hover:shadow-xl transition-all text-amber-900 dark:text-foreground text-xs font-medium border border-amber-400 dark:border-border dark:bg-white/10 dark:border dark:border-border"
         style={{ left: position.x, top: position.y }}
         dir={direction}
       >
@@ -152,7 +152,7 @@ export default function DraggableStickyNote({
   return (
     <div
       ref={cardRef}
-      className={`fixed z-40 w-64 rounded-xl shadow-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-amber-950 dark:text-foreground transition-shadow ${
+      className={`fixed z-40 w-64 rounded-xl shadow-xl border border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-950 dark:text-foreground transition-shadow ${
         dragging ? 'shadow-2xl cursor-grabbing' : 'shadow-lg cursor-grab'
       }`}
       style={{ left: position.x, top: position.y }}
@@ -160,7 +160,7 @@ export default function DraggableStickyNote({
     >
       {/* Header / drag handle */}
       <div
-        className="flex items-center justify-between px-3 py-2 bg-amber-200/60 dark:bg-amber-500/15 rounded-t-xl border-b border-amber-300/50 dark:border-amber-500/30 select-none"
+        className="flex items-center justify-between px-3 py-2 bg-amber-200/60 dark:bg-white/10 rounded-t-xl border-b border-amber-300/50 dark:border-border select-none"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
       >
@@ -195,7 +195,7 @@ export default function DraggableStickyNote({
 
       {/* Footer */}
       {authorName && (
-        <div className="px-3 py-1.5 border-t border-amber-200/50 dark:border-amber-500/30">
+        <div className="px-3 py-1.5 border-t border-amber-200/50 dark:border-border">
           <p className="text-[10px] text-amber-600 dark:text-foreground truncate">{authorName}</p>
         </div>
       )}

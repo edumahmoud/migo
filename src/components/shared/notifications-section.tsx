@@ -46,6 +46,20 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
   return date.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US');
 }
 
+/** Exact date + time of the notification itself, in the same ar-EG / latin-digits form the
+ *  finance notices already use server-side, so there is one date language across the app. */
+function exactDateTime(dateStr: string | undefined, locale: string): string {
+  if (!dateStr) return '';
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(new Date(dateStr));
+  } catch {
+    return '';
+  }
+}
+
 function getNotifIcon(type: string, title: string | undefined, t: (key: string) => string) {
   if (type === 'link_request' || title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))) {
     return <UserPlus className="h-5 w-5 text-amber-600 dark:text-foreground" />;
@@ -308,8 +322,14 @@ export default function NotificationsSection() {
                   <p className="text-xs text-muted-foreground mt-1 break-words whitespace-pre-line">
                     {notif.message}
                   </p>
-                  <p className="text-[11px] text-muted-foreground/60 mt-2">
-                    {timeAgo(notif.createdAt, t, locale)}
+                  <p className="text-[11px] text-muted-foreground/60 mt-2 flex flex-wrap items-center gap-x-1.5">
+                    <span>{timeAgo(notif.createdAt, t, locale)}</span>
+                    {exactDateTime(notif.createdAt, locale) && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{exactDateTime(notif.createdAt, locale)}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <button

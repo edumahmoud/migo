@@ -215,7 +215,7 @@ export default function StudentSuspendDialog({
         ) : current ? (
           // Currently suspended
           <div className="space-y-3">
-            <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs space-y-1 dark:border-amber-500/30">
+            <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-white/10 px-3 py-2 text-xs space-y-1 dark:border-border">
               <div className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-foreground">
                 <AlertCircle className="h-3.5 w-3.5" />
                 {t('suspendDialog.currentlySuspended')}
@@ -258,7 +258,7 @@ export default function StudentSuspendDialog({
                       onClick={() => { setUseCustom(false); setDurationHours(p.hours); }}
                       className={`rounded-md border px-2 py-1.5 text-xs font-medium transition-colors ${
                         selected
-                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                          ? 'border-amber-500 bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground'
                           : 'border-border hover:bg-muted'
                       }`}
                     >
