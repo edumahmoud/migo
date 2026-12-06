@@ -205,8 +205,16 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       .eq('student_id', ledger.student_id).eq('subject_id', ledger.subject_id)
       .in('status', ['paid', 'settled']).neq('id', ledger.id);
     if ((otherPaid ?? 0) === 0) {
+      // The period goes with the access: leaving current_period_end behind let a
+      // later purchase extend from the refunded period's end instead of from the
+      // new payment date (v243 also guards the activation RPC).
       const { error: revErr } = await supabaseServer
-        .from('subject_students').update({ status: 'rejected' })
+        .from('subject_students').update({
+          status: 'rejected',
+          current_period_start: null,
+          current_period_end: null,
+          next_billing_at: null,
+        })
         .eq('subject_id', ledger.subject_id).eq('student_id', ledger.student_id).eq('status', 'approved');
       accessRevoked = !revErr;
       if (revErr) console.warn('[refund] enrollment revoke failed (non-fatal):', revErr.message);

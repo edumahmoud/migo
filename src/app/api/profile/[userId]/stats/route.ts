@@ -79,13 +79,16 @@ export async function GET(
     counts.quizzes = quizzes.count ?? 0;
     counts.files = files.count ?? 0;
   } else if (target.role === 'teacher') {
-    const [courses, students, quizzes] = await Promise.all([
+    const [courses, enrolled, quizzes] = await Promise.all([
       supabaseServer.from('subjects').select('id', head).eq('teacher_id', userId),
-      supabaseServer.from('teacher_student_links').select('id', head).eq('teacher_id', userId).eq('status', 'approved'),
+      // Students of this teacher = an approved enrollment in one of their
+      // courses. The link stays approved after a refund, so counting links
+      // counted students who no longer have any course with this teacher.
+      supabaseServer.from('subject_students').select('student_id, subjects!inner(teacher_id)').eq('status', 'approved').eq('subjects.teacher_id', userId),
       supabaseServer.from('quizzes').select('id', head).eq('user_id', userId),
     ]);
     counts.courses = courses.count ?? 0;
-    counts.students = students.count ?? 0;
+    counts.students = new Set(((enrolled.data ?? []) as Array<{ student_id: string }>).map((r) => r.student_id)).size;
     counts.quizzes = quizzes.count ?? 0;
   } else {
     const [users, courses, pending] = await Promise.all([
