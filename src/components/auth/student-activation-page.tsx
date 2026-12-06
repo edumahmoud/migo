@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import {
   Loader2, KeyRound, Copy, Link as LinkIcon, BookOpen, CreditCard,
   CheckCircle2, AlertCircle, RefreshCw, LogOut, Check, X,
-  Clock, Gift,
+  Clock, Gift, Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,6 +68,10 @@ export default function StudentActivationPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [silentRefreshing, setSilentRefreshing] = useState(false);
   const [teacherCode, setTeacherCode] = useState('');
+  // Pre-activation search: by teacher code (as before) or by course code, which also
+  // creates the approved teacher link so a purchase needs no link request.
+  const [searchMode, setSearchMode] = useState<'teacher' | 'course'>('teacher');
+  const [searchingCourse, setSearchingCourse] = useState(false);
   const [linking, setLinking] = useState(false);
   const [selectedCourses, setSelectedCourses] = useState<Set<string>>(new Set());
   // v116: per-course selected plan + plans map (mirrors the subjects-section
@@ -272,6 +276,40 @@ export default function StudentActivationPage() {
       else toast.error(json.error || t('common.unexpectedError'));
     } catch { toast.error(t('common.unexpectedError')); }
     finally { setLinking(false); }
+  };
+
+  const handleSearchCourse = async () => {
+    if (!teacherCode.trim()) { toast.error(t('activation.enterCourseCode')); return; }
+    setSearchingCourse(true);
+    try {
+      const res = await fetch(
+        `/api/student/activation/courses?code=${encodeURIComponent(teacherCode.trim())}`,
+        { headers: await getCachedAuthHeaders() },
+      );
+      const json = await res.json();
+      if (!json.success || !json.courses?.length) {
+        toast.error(json.error || t('activation.courseCodeNotFound'));
+        return;
+      }
+      const course = json.courses[0] as { id: string; name: string };
+      const teacherCodeFound = (json.teacher as { teacher_code?: string | null } | null)?.teacher_code ?? '';
+      // The course carries its teacher: link straight away (approved link, same record the
+      // teacher-code path creates) so buying it needs no link request.
+      if (teacherCodeFound) {
+        const linkRes = await fetch('/api/student/activation/link-teacher', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+          body: JSON.stringify({ teacherCode: teacherCodeFound }),
+        });
+        const linkJson = await linkRes.json();
+        if (!linkJson.success) { toast.error(linkJson.error || t('common.unexpectedError')); return; }
+      }
+      setSelectedCourses(new Set([course.id]));
+      setTeacherCode('');
+      await silentReload();
+      toast.success(t('activation.courseCodeFound', { name: course.name }));
+    } catch { toast.error(t('common.unexpectedError')); }
+    finally { setSearchingCourse(false); }
   };
 
   const toggleCourse = (id: string) => {
@@ -529,11 +567,45 @@ export default function StudentActivationPage() {
             <CardTitle className="text-base flex items-center gap-2"><LinkIcon className="h-4 w-4 text-sky-600 dark:text-foreground" />{t('activation.linkWithTeacher')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            {/* Two search modes: teacher code, or course code (which links the teacher too) */}
+            <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/30 p-1" role="radiogroup">
+              {([['teacher', 'activation.searchModeTeacher'], ['course', 'activation.searchModeCourse']] as const).map(([mode, key]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={searchMode === mode}
+                  onClick={() => { setSearchMode(mode); setTeacherCode(''); }}
+                  disabled={linking || searchingCourse}
+                  className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+                    searchMode === mode
+                      ? 'bg-card text-foreground shadow-sm border border-border'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t(key)}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
-              <Input value={teacherCode} onChange={e => setTeacherCode(e.target.value.toUpperCase())} placeholder={t('activation.teacherCodeExample')} dir="ltr" maxLength={40} className="font-mono tracking-widest" disabled={linking} />
-              <Button onClick={handleLinkTeacher} disabled={linking || !teacherCode.trim()}>
-                {linking ? <Loader2 className="h-4 w-4 animate-spin" /> : <LinkIcon className="h-4 w-4" />}{t('activation.link')}
-              </Button>
+              <Input
+                value={teacherCode}
+                onChange={e => setTeacherCode(e.target.value.toUpperCase())}
+                placeholder={searchMode === 'teacher' ? t('activation.teacherCodeExample') : t('activation.courseCodeExample')}
+                dir="ltr"
+                maxLength={40}
+                className="font-mono tracking-widest"
+                disabled={linking || searchingCourse}
+              />
+              {searchMode === 'teacher' ? (
+                <Button onClick={handleLinkTeacher} disabled={linking || !teacherCode.trim()}>
+                  {linking ? <Loader2 className="h-4 w-4 animate-spin" /> : <LinkIcon className="h-4 w-4" />}{t('activation.link')}
+                </Button>
+              ) : (
+                <Button onClick={handleSearchCourse} disabled={searchingCourse || !teacherCode.trim()}>
+                  {searchingCourse ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}{t('activation.search')}
+                </Button>
+              )}
             </div>
             {linkedTeachers.length > 0 && (
               <div className="space-y-1">
