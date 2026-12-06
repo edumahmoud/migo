@@ -513,8 +513,9 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
     : (profile.account_status || '—');
 
   const infoRows: Array<{ key: string; label: string; value: string; icon: typeof Mail; ltr?: boolean; copy?: boolean }> = [
-    { key: 'email', label: t('emailLabel'), value: profile.email || '—', icon: Mail, ltr: true },
-    { key: 'phone', label: t('phoneLabel'), value: profile.phone || '—', icon: Phone, ltr: true },
+    // Email and phone are owner-only; never render an empty row for another user.
+    ...(profile.email ? [{ key: 'email', label: t('emailLabel'), value: profile.email, icon: Mail, ltr: true }] : []),
+    ...(profile.phone ? [{ key: 'phone', label: t('phoneLabel'), value: profile.phone, icon: Phone, ltr: true }] : []),
     ...(profile.role === 'student' && profile.student_code
       ? [{ key: 'code', label: t('studentCode'), value: profile.student_code, icon: Hash, ltr: true, copy: true }]
       : []),
