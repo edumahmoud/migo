@@ -6,9 +6,7 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { getEffectiveCommissionRate, calculateSharesFromOrderFees, OrderFeesSnapshotError } from '@/lib/payment/commission';
 
 // Import the payment core (registers the Paymob adapter)
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { resolveDefaultGateway } from '@/lib/payment/resolver';
 import {
   gatewayForOrder,

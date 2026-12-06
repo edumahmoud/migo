@@ -3,8 +3,7 @@ import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
 // Register the provider adapters (the registry resolves them by name)
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { gatewayForOrder, listProviderTransactions } from '@/lib/payment/provider-bridge';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { raiseOpsAlert } from '@/lib/ops-alert';

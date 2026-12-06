@@ -1,8 +1,7 @@
 import { splitRefund } from '@/lib/finance/refund-split';
 import { supabaseServer } from '@/lib/supabase-server';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';

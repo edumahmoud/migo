@@ -1,0 +1,330 @@
+/**
+ * Kashier Adapter — implements PaymentGateway
+ *
+ * Flow (hosted checkout):
+ *   1. POST /v3/payment/sessions with the amount as "100.00", our order id in
+ *      `order`, and merchantRedirect back to us. Kashier answers with
+ *      sessionUrl — we send the student there.
+ *   2. Kashier posts events to serverWebhook (or a configured webhook) signed
+ *      with x-kashier-signature. `event` alone is not success: data.status
+ *      (SUCCESS / FAILURE / PENDING) is what decides.
+ *   3. data.merchantOrderId is our order id; data.transactionId is the
+ *      reference we keep.
+ *
+ * Written from Kashier's public API reference. NOT yet exercised against a
+ * live Kashier account.
+ */
+
+import type {
+  PaymentGateway,
+  PaymentMethodId,
+  StoredPaymentMethod,
+  GatewayCapabilities,
+  CreatePaymentInput,
+  CreatePaymentResult,
+  VerifyPaymentInput,
+  VerifyPaymentResult,
+  WebhookInput,
+  WebhookResult,
+  GatewayConnectionTestResult,
+  GatewayCredentials,
+  GatewayConfiguration,
+} from '../../types';
+import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
+import { verifyKashierSignature } from './hmac';
+import { createPaymentSession, KashierApiError } from './client';
+import { logPaymentEvent } from '../../logger';
+
+const CAPABILITIES: GatewayCapabilities = {
+  // The refund endpoint (PUT /v3/payment/refund/{orderId}) is documented but
+  // stays switched off until it is verified against a live account.
+  supportsRefund: false,
+  supportsVerify: true,
+  supportsWebhook: true,
+  supportsTestConnection: true,
+  supportsRedirectCheckout: true,
+  supportsEmbeddedCheckout: false,
+};
+
+function asConfig(configuration?: GatewayConfiguration): KashierConfiguration {
+  return (configuration ?? {}) as unknown as KashierConfiguration;
+}
+
+function toMinorUnits(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+function fromMinorUnits(amount: number | null | undefined): number {
+  return typeof amount === 'number' ? amount / 100 : 0;
+}
+
+export class KashierAdapter implements PaymentGateway {
+  readonly provider = 'kashier';
+  readonly capabilities = CAPABILITIES;
+
+  listMethods(_credentials: GatewayCredentials, configuration?: GatewayConfiguration): PaymentMethodId[] {
+    const allowed = asConfig(configuration).allowedMethods;
+    if (typeof allowed === 'string' && allowed.trim()) {
+      return allowed.split(',').map((m) => m.trim()).filter(Boolean) as PaymentMethodId[];
+    }
+    return ['card', 'wallet'];
+  }
+
+  parsePaymentReference(reference: string): string | null {
+    const [head] = reference.split(':');
+    return head || null;
+  }
+
+  paymentMethodFromData(data: unknown): StoredPaymentMethod | undefined {
+    const payload = data as { method?: string; card?: { cardInfo?: { maskedCard?: string } } } | undefined;
+    const method = payload?.method?.toLowerCase();
+    if (!method) return undefined;
+    const kind: StoredPaymentMethod['kind'] = method === 'card' ? 'card' : 'wallet';
+    const masked = payload?.card?.cardInfo?.maskedCard;
+    return masked ? { kind, masked } : { kind };
+  }
+
+  async createPayment(
+    input: CreatePaymentInput,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<CreatePaymentResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    const config = asConfig(configuration);
+
+    if (!creds?.secretKey || !creds?.apiKey || !creds?.merchantId) {
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: 'kashier',
+        orderId: input.orderId,
+        success: false,
+        errorCode: 'MISSING_CREDENTIALS',
+        message: 'Kashier adapter called with missing secretKey / apiKey / merchantId',
+      });
+      return {
+        success: false,
+        provider: 'kashier',
+        metadata: { errorCode: 'MISSING_CREDENTIALS', message: 'بيانات اعتماد كاشير غير مكتملة — المفتاح السري و api-key ومعرّف التاجر مطلوبة' },
+      };
+    }
+
+    const merchantRedirect = input.redirectUrl || config.merchantRedirect;
+    if (!merchantRedirect) {
+      return {
+        success: false,
+        provider: 'kashier',
+        metadata: { errorCode: 'MISSING_REDIRECT_URL', message: 'رابط الرجوع بعد الدفع غير مضبوط في إعدادات بوابة كاشير' },
+      };
+    }
+
+    const body: Record<string, unknown> = {
+      expireAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      maxFailureAttempts: 3,
+      paymentType: 'credit',
+      amount: input.amount.toFixed(2),
+      currency: input.currency || 'EGP',
+      order: input.orderId,
+      merchantRedirect,
+      display: config.display ?? 'ar',
+      type: 'one-time',
+      allowedMethods: config.allowedMethods || 'card,wallet',
+      merchantId: creds.merchantId,
+      description: input.description || 'Attendo subscription',
+    };
+    if (config.serverWebhook) body.serverWebhook = config.serverWebhook;
+    if (input.customerEmail) body.customer = { email: input.customerEmail, reference: input.orderId };
+
+    const startedAt = Date.now();
+    try {
+      const session = await createPaymentSession(body, creds, config);
+      const sessionUrl = typeof session.sessionUrl === 'string' ? session.sessionUrl : undefined;
+      if (!sessionUrl) {
+        return {
+          success: false,
+          provider: 'kashier',
+          metadata: { errorCode: 'NO_SESSION_URL', message: 'كاشير لم يُرجع رابط صفحة الدفع — تحقق من إعدادات البوابة' },
+        };
+      }
+      logPaymentEvent({
+        level: 'info',
+        operation: 'createPayment',
+        provider: 'kashier',
+        orderId: input.orderId,
+        success: true,
+        paymentReference: session._id ?? input.orderId,
+        message: `Kashier session created for order ${input.orderId}`,
+        durationMs: Date.now() - startedAt,
+      });
+      return {
+        success: true,
+        provider: 'kashier',
+        paymentReference: session._id ?? input.orderId,
+        providerOrderReference: input.orderId,
+        checkoutUrl: sessionUrl,
+        metadata: { sessionId: session._id ?? null, orderReference: input.orderId },
+      };
+    } catch (error) {
+      const apiError = error instanceof KashierApiError ? error : null;
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: 'kashier',
+        orderId: input.orderId,
+        success: false,
+        errorCode: apiError ? `KASHIER_${apiError.status}` : 'KASHIER_NETWORK',
+        message: `Kashier session failed: ${error instanceof Error ? error.message : 'unknown'}`,
+        durationMs: Date.now() - startedAt,
+      });
+      return {
+        success: false,
+        provider: 'kashier',
+        metadata: {
+          errorCode: apiError ? `KASHIER_${apiError.status}` : 'KASHIER_NETWORK',
+          message: `فشل إنشاء جلسة دفع كاشير: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`,
+        },
+      };
+    }
+  }
+
+  /**
+   * Kashier's payment sessions have no documented read-back endpoint in the
+   * public reference, so the webhook is the source of truth. We report
+   * "pending" instead of guessing at an endpoint.
+   */
+  async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
+    return {
+      success: false,
+      status: 'pending',
+      amount: 0,
+      currency: 'EGP',
+      metadata: {
+        message: 'كاشير لا يوفّر قراءة مباشرة لحالة الجلسة — الحالة تأتي من الـ webhook الموقّع',
+        orderReference: input.providerOrderReference ?? input.paymentReference,
+      },
+    };
+  }
+
+  async handleWebhook(
+    input: WebhookInput,
+    credentials: GatewayCredentials,
+  ): Promise<WebhookResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    if (!creds?.apiKey) {
+      logPaymentEvent({
+        level: 'error',
+        operation: 'handleWebhook',
+        provider: 'kashier',
+        success: false,
+        errorCode: 'MISSING_CREDENTIALS',
+        message: 'Kashier webhook received but apiKey (Payment API Key) is missing',
+      });
+      return { success: false, provider: 'kashier', status: 'pending', metadata: { message: 'مفتاح الـ API غير محفوظ' } };
+    }
+
+    let payload: KashierWebhookPayload;
+    try {
+      payload = JSON.parse(input.rawBody) as KashierWebhookPayload;
+    } catch {
+      return { success: false, provider: 'kashier', status: 'pending', metadata: { message: 'Invalid JSON body' } };
+    }
+
+    const data = payload.data ?? {};
+    const signatureKeys = Array.isArray(data.signatureKeys) ? data.signatureKeys : [];
+    const header = input.headers['x-kashier-signature'] ?? input.headers['X-Kashier-Signature'];
+    const valid = verifyKashierSignature(
+      data as unknown as Record<string, unknown>,
+      signatureKeys,
+      creds.apiKey,
+      header,
+    );
+
+    if (!valid) {
+      logPaymentEvent({
+        level: 'error',
+        operation: 'handleWebhook',
+        provider: 'kashier',
+        success: false,
+        orderId: data.merchantOrderId,
+        errorCode: 'WEBHOOK_VERIFICATION_FAILED',
+        message: `Kashier signature mismatch for merchantOrderId=${data.merchantOrderId ?? 'unknown'}`,
+      });
+      return {
+        success: false,
+        provider: 'kashier',
+        orderId: data.merchantOrderId,
+        status: 'pending',
+        metadata: { message: 'signature mismatch' },
+      };
+    }
+
+    const event = payload.event ?? '';
+    const txStatus = (data.status ?? '').toUpperCase();
+    // `event` alone is never success — data.status decides.
+    const status = txStatus === 'SUCCESS'
+      ? (event === 'refund' || event === 'partial_refund' || event === 'reversal' ? 'refunded' : 'paid')
+      : txStatus === 'FAILURE'
+        ? 'failed'
+        : 'pending';
+
+    logPaymentEvent({
+      level: 'info',
+      operation: 'handleWebhook',
+      provider: 'kashier',
+      orderId: data.merchantOrderId,
+      success: true,
+      paymentReference: data.transactionId,
+      message: `Kashier webhook ${event || '(no event)'} → ${status}`,
+    });
+
+    return {
+      success: true,
+      provider: 'kashier',
+      orderId: data.merchantOrderId,
+      status,
+      amount: fromMinorUnits(data.amount),
+      currency: data.currency || 'EGP',
+      paymentReference: data.transactionId ?? data.orderReference,
+      providerTransactionId: data.transactionId,
+      paidAt: status === 'paid' ? new Date().toISOString() : undefined,
+      metadata: {
+        event,
+        kashierOrderId: data.kashierOrderId,
+        orderReference: data.orderReference,
+        method: data.method,
+        transactionStatus: data.status,
+      },
+    };
+  }
+
+  /**
+   * Kashier's public reference has no key-probe endpoint, so this only checks
+   * that the three values look like the keys the dashboard issues. The first
+   * real call is the first payment.
+   */
+  async testConnection(credentials: GatewayCredentials): Promise<GatewayConnectionTestResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    const testedAt = new Date().toISOString();
+    const missing: string[] = [];
+    if (!creds?.secretKey) missing.push('المفتاح السري');
+    if (!creds?.apiKey) missing.push('مفتاح الـ API');
+    if (!creds?.merchantId) missing.push('معرّف التاجر');
+    if (missing.length > 0) {
+      return {
+        success: false,
+        provider: 'kashier',
+        message: `ناقص: ${missing.join('، ')}`,
+        testedAt,
+      };
+    }
+    return {
+      success: true,
+      provider: 'kashier',
+      message: 'المفاتيح محفوظة — كاشير لا يوفّر فحص اتصال مباشر، والتحقق الفعلي يحدث مع أول عملية دفع',
+      testedAt,
+      details: { checkedAgainstApi: false },
+    };
+  }
+}
+
+export const kashierAdapter = new KashierAdapter();

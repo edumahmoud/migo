@@ -3,8 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { decrypt } from '@/lib/payment/crypto';
 // Register the provider adapters so the bridge can resolve them by name.
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { listProviderMethods } from '@/lib/payment/provider-bridge';
 
 /**

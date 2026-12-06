@@ -3,8 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 // Import payment core (registers Paymob adapter)
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import {
   listGateways,
   createGateway,

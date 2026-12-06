@@ -6479,6 +6479,7 @@
     "addTitle": "إضافة بوابة دفع",
     "addDesc": "أدخل بيانات البوابة الجديدة. تُشفَّر البيانات الحساسة تلقائياً.",
     "provider": "المزود",
+    "providerPlaceholder": "اختر بوابة الدفع",
     "displayName": "الاسم المعروض",
     "displayNamePlaceholder": "مثال: Paymob Sandbox",
     "environment": "البيئة",

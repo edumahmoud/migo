@@ -4,8 +4,7 @@ import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
 // Import the payment core (this also registers the Paymob adapter)
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';

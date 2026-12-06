@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import '@/lib/payment/providers/paymob';
+import '@/lib/payment/providers/all';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { getAuthToken, inspectTransaction } from '@/lib/payment/providers/paymob/client';
 import type { PaymobCredentials } from '@/lib/payment/providers/paymob/types';

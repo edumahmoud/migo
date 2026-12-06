@@ -62,6 +62,40 @@ schemas.set('fawry', {
   ],
 });
 
+// ─── XPay schema (hosted checkout) ───
+schemas.set('xpay', {
+  provider: 'xpay',
+  displayName: 'XPay',
+  credentialFields: [
+    { name: 'secretKey', label: 'Secret Key', type: 'password', required: true, placeholder: 'sk_test_... / sk_live_...', helpText: 'المفتاح السري من لوحة XPay → Developers → API Keys. يُرسَل كـ Bearer مع كل طلب.' },
+    { name: 'webhookSecret', label: 'Webhook Secret', type: 'password', required: true, placeholder: 'whsec_...', helpText: 'سر نقطة الـ webhook من XPay — يُستخدم للتحقق من توقيع XPay-Signature. بدونه تُرفض كل الإشعارات.' },
+  ],
+  configurationFields: [
+    { name: 'redirectUrl', label: 'Redirect URL (after checkout)', type: 'text', required: true, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'رابط تحويل الطالب بعد إتمام الدفع (لتجربة المستخدم — الحالة الفعلية تأتي من الـ webhook).' },
+    { name: 'webhookUrl', label: 'Webhook URL', type: 'text', required: false, placeholder: 'https://your-domain.com/api/payment/webhook?provider=xpay', helpText: 'سجّل هذا الرابط في لوحة XPay لاستقبال الإشعارات الموقّعة.' },
+    { name: 'locale', label: 'Checkout Language', type: 'text', required: false, placeholder: 'ar', helpText: 'لغة صفحة الدفع عند XPay: ar أو en. الافتراضي ar.' },
+    { name: 'paymentMethodTypes', label: 'Payment Methods', type: 'array', required: false, placeholder: 'card, wallet', helpText: 'اختياري: قصر صفحة الدفع على وسائل محددة (card, fawry, valu, apple_pay). اتركه فارغاً لعرض كل الوسائل المفعّلة في حسابك.' },
+  ],
+});
+
+// ─── Kashier schema (hosted checkout) ───
+schemas.set('kashier', {
+  provider: 'kashier',
+  displayName: 'Kashier',
+  credentialFields: [
+    { name: 'secretKey', label: 'Secret Key', type: 'password', required: true, placeholder: '...', helpText: 'المفتاح السري من لوحة كاشير → Integrations. يُرسَل كما هو في ترويسة Authorization (بدون Bearer).' },
+    { name: 'apiKey', label: 'Payment API Key', type: 'password', required: true, placeholder: '...', helpText: 'مفتاح الـ API من نفس صفحة Integrations — يُرسَل في ترويسة api-key وهو نفسه مفتاح توقيع الـ webhook.' },
+    { name: 'merchantId', label: 'Merchant ID (MID)', type: 'text', required: true, placeholder: 'MID-...', helpText: 'معرّف التاجر (MID) من لوحة كاشير — مطلوب في كل جلسة دفع.' },
+  ],
+  configurationFields: [
+    { name: 'mode', label: 'Mode (test/live)', type: 'text', required: false, placeholder: 'live', helpText: 'اكتب test لاستخدام test-api.kashier.io. اتركه فارغاً أو live للإنتاج.' },
+    { name: 'merchantRedirect', label: 'Redirect URL (after checkout)', type: 'text', required: true, placeholder: 'https://your-domain.com/?payment_callback=success', helpText: 'رابط تحويل الطالب بعد الدفع (لتجربة المستخدم — الحالة الفعلية تأتي من الـ webhook).' },
+    { name: 'serverWebhook', label: 'Webhook URL', type: 'text', required: false, placeholder: 'https://your-domain.com/api/payment/webhook?provider=kashier', helpText: 'رابط استقبال إشعارات كاشير — يُمرَّر مع كل جلسة، ويمكن أيضاً تسجيله من لوحة كاشير.' },
+    { name: 'display', label: 'Checkout Language', type: 'text', required: false, placeholder: 'ar', helpText: 'لغة صفحة الدفع عند كاشير: ar أو en. الافتراضي ar.' },
+    { name: 'allowedMethods', label: 'Allowed Methods', type: 'text', required: false, placeholder: 'card,wallet', helpText: 'الوسائل المسموح بها في صفحة الدفع: card,wallet (مفصولة بفاصلة). الافتراضي الاثنان.' },
+  ],
+});
+
 export function getProviderSchema(provider: string): ProviderSchema | null {
   return schemas.get(provider) ?? null;
 }
