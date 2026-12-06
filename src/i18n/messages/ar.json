@@ -3143,9 +3143,23 @@
     "statusBlocked": "محظور",
     "accountStatusUpdated": "تم تحديث حالة الحساب",
     "accountStatusHint": "نشط: وصول عادي. قيد الانتظار: للطلاب فقط، يرجع الطالب لصفحة التفعيل. محظور: لا يستطيع الدخول أو استخدام المنصة.",
-    "refundWindowHours": "مدة حجز التسويات ونافذة الاسترداد (بالساعات)",
-    "refundWindowHoursHint": "تُحتجز حصة المعلم من كل عملية بيع هذه المدة قبل أن تصبح قابلة للتسوية، وهي نفس المدة المتاحة للطالب لطلب استرداد المبلغ. المسموح من 1 إلى 720 ساعة.",
-    "refundWindowHoursInvalid": "المدة يجب أن تكون رقماً صحيحاً بين 1 و720 ساعة"
+    "refundWindowHours": "مدة حجز التسويات (بالساعات)",
+    "refundWindowHoursHint": "تُحتجز حصة المعلم من كل عملية بيع هذه المدة قبل أن تصبح قابلة للتسوية.",
+    "refundWindowHoursInvalid": "المدة يجب أن تكون رقماً صحيحاً بين 1 و720 ساعة",
+    "windowSettingsTitle": "مدد الاسترداد والتسويات",
+    "refundRequestWindowHours": "مدة السماح بطلب الاسترداد (بالساعات)",
+    "refundRequestWindowHoursHint": "المدة التي يستطيع الطالب بعدها طلب استرداد قيمة المقرر، محسوبة من وقت التفعيل.",
+    "windowSettingsLockedHint": "الحقول مقفولة حتى تضغط «تعديل».",
+    "editSettings": "تعديل",
+    "lockSettings": "قفل",
+    "confirmWindowTitle": "تأكيد تغيير المدد",
+    "confirmWindowDesc": "راجع القيمة الحالية والجديدة قبل الحفظ. التغيير يسري فوراً على كل العمليات الجديدة.",
+    "refundRequestsTitle": "طلبات الاسترداد",
+    "refundRequestsEmpty": "لا توجد طلبات استرداد مفتوحة",
+    "refundRequestApprove": "موافقة",
+    "refundRequestReject": "رفض",
+    "refundRequestApproved": "تمت الموافقة على الطلب",
+    "refundRequestRejected": "تم رفض الطلب"
   },
   "adminFinancial": {
     "title": "اللوحة المالية",
@@ -7470,5 +7484,16 @@
     "groupTitle": "تفاصيل الاسترداد",
     "groupClose": "إغلاق",
     "groupCoursesList": "المقررات المستردة"
+  },
+  "refundRequests": {
+    "button": "طلب استرداد",
+    "confirmTitle": "تأكيد طلب الاسترداد",
+    "confirmDesc": "سيُرسل الطلب إلى المعلم والإدارة للمراجعة. لن يُسترد المبلغ تلقائياً.",
+    "confirmLabel": "إرسال الطلب",
+    "sent": "تم إرسال طلب الاسترداد",
+    "pending": "طلب استرداد قيد المراجعة",
+    "approved": "تمت الموافقة على طلب الاسترداد",
+    "rejected": "تم رفض طلب الاسترداد",
+    "fail": "تعذر إرسال الطلب"
   }
 }

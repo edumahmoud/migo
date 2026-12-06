@@ -3143,9 +3143,23 @@
     "statusBlocked": "Blocked",
     "accountStatusUpdated": "Account status updated",
     "accountStatusHint": "Active: normal access. Pending: students only, sends the student back to activation. Blocked: cannot sign in or use the platform.",
-    "refundWindowHours": "Settlement hold / refund window (hours)",
-    "refundWindowHoursHint": "A teacher share stays pending for this many hours before it can be settled; the same window is what the student has to request a refund. Allowed range 1 to 720 hours.",
-    "refundWindowHoursInvalid": "The window must be a whole number between 1 and 720 hours"
+    "refundWindowHours": "Settlement hold (hours)",
+    "refundWindowHoursHint": "A teacher share stays pending this many hours before it can be settled.",
+    "refundWindowHoursInvalid": "The window must be a whole number between 1 and 720 hours",
+    "windowSettingsTitle": "Refund and settlement windows",
+    "refundRequestWindowHours": "Refund request window (hours)",
+    "refundRequestWindowHoursHint": "How long after activation a student may ask for a refund.",
+    "windowSettingsLockedHint": "Fields are locked until you press Edit.",
+    "editSettings": "Edit",
+    "lockSettings": "Lock",
+    "confirmWindowTitle": "Confirm the new windows",
+    "confirmWindowDesc": "Check the current and the new value before saving. The change applies to new activity immediately.",
+    "refundRequestsTitle": "Refund requests",
+    "refundRequestsEmpty": "No open refund requests",
+    "refundRequestApprove": "Approve",
+    "refundRequestReject": "Reject",
+    "refundRequestApproved": "Request approved",
+    "refundRequestRejected": "Request rejected"
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
@@ -7470,5 +7484,16 @@
     "groupTitle": "Refund details",
     "groupClose": "Close",
     "groupCoursesList": "Refunded courses"
+  },
+  "refundRequests": {
+    "button": "Request a refund",
+    "confirmTitle": "Confirm the refund request",
+    "confirmDesc": "The request goes to the teacher and the admin for review. No money is refunded automatically.",
+    "confirmLabel": "Send request",
+    "sent": "Refund request sent",
+    "pending": "Refund request under review",
+    "approved": "Refund request approved",
+    "rejected": "Refund request rejected",
+    "fail": "Could not send the request"
   }
 }

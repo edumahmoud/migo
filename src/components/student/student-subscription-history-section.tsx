@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, History, RefreshCw, Search, BookOpen, Filter, Copy, FileDown } from 'lucide-react';
+import { Loader2, History, RefreshCw, Search, BookOpen, Filter, Copy, FileDown, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { useTranslations } from '@/i18n/use-translations';
 import type { UserProfile } from '@/lib/types';
 import { useReceiptViewer } from '@/components/shared/receipt-viewer';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 interface OrderHistory {
@@ -52,6 +53,11 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'paid' | 'cancelled' | 'failed'>('all');
+  // Student refund requests: one per purchase, status shown on the row.
+  const [refundRequests, setRefundRequests] = useState<Record<string, { id: string; status: string }>>({});
+  const [requestWindowHours, setRequestWindowHours] = useState(48);
+  const [requestingId, setRequestingId] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -78,6 +84,23 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
       }
 
       setOrders(ordersData as OrderHistory[]);
+
+      // Refund requests + the request window, in the same round trip.
+      try {
+        const rRes = await fetch('/api/student/refund-requests', { headers });
+        const rJson = await rRes.json();
+        if (rJson.success) {
+          const map: Record<string, { id: string; status: string }> = {};
+          for (const r of (rJson.requests ?? []) as Array<{ id: string; order_id: string; status: string }>) {
+            map[r.order_id] = { id: r.id, status: r.status };
+          }
+          setRefundRequests(map);
+          const w = Number(rJson.window_hours);
+          if (Number.isFinite(w) && w >= 1) setRequestWindowHours(w);
+        }
+      } catch {
+        // The history still renders without the request state.
+      }
     } catch (err) {
       console.error('[sub-history] fetch failed:', err);
       toast.error(t('common.unexpectedError'));
@@ -134,6 +157,42 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
       case 'failed': return t('subscriptionHistory.statusFailed');
       case 'refunded': return t('subscriptionHistory.statusRefunded');
       default: return status;
+    }
+  };
+
+  /** Ask for a refund — this only files the request; the money is not moved here. */
+  const requestRefund = async (order: OrderHistory) => {
+    const ok = await confirm({
+      title: t('refundRequests.confirmTitle'),
+      description: t('refundRequests.confirmDesc'),
+      details: [
+        { label: t('subscriptionHistory.unknownCourse'), value: order.subject?.name ?? '—' },
+        { label: t('subscriptionHistory.totalPaidLabel'), value: `${Number(order.amount ?? 0).toFixed(2)} ${order.currency}` },
+      ],
+      confirmLabel: t('refundRequests.confirmLabel'),
+      cancelLabel: t('common.cancel'),
+    });
+    if (!ok) return;
+    setRequestingId(order.id);
+    try {
+      const { getCachedAuthHeaders } = await import('@/lib/client-auth');
+      const headers = await getCachedAuthHeaders();
+      const res = await fetch('/api/student/refund-requests', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ order_id: order.id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.error || t('refundRequests.fail'));
+        return;
+      }
+      setRefundRequests((prev) => ({ ...prev, [order.id]: { id: json.request?.id ?? '', status: 'pending' } }));
+      toast.success(t('refundRequests.sent'));
+    } catch {
+      toast.error(t('refundRequests.fail'));
+    } finally {
+      setRequestingId(null);
     }
   };
 
@@ -303,7 +362,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                       </div>
                     </div>
                     {o.status === 'paid' && (
-                      <div className="mt-2">
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -315,6 +374,38 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           <FileDown className="h-3.5 w-3.5" />
                           {locale === 'en' ? 'View / download receipt' : 'عرض / تنزيل الإيصال'}
                         </Button>
+                        {refundRequests[o.id] ? (
+                          <Badge
+                            variant={refundRequests[o.id].status === 'approved' ? 'default' : refundRequests[o.id].status === 'rejected' ? 'outline' : 'secondary'}
+                            className="text-xs"
+                          >
+                            {refundRequests[o.id].status === 'approved'
+                              ? t('refundRequests.approved')
+                              : refundRequests[o.id].status === 'rejected'
+                                ? t('refundRequests.rejected')
+                                : t('refundRequests.pending')}
+                          </Badge>
+                        ) : (
+                          (() => {
+                            const anchor = o.activated_at || o.paid_at;
+                            const withinWindow = anchor
+                              ? Date.now() - new Date(anchor).getTime() <= requestWindowHours * 3600_000
+                              : false;
+                            if (!withinWindow) return null;
+                            return (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 gap-1.5 text-xs"
+                                onClick={() => requestRefund(o)}
+                                disabled={requestingId === o.id}
+                              >
+                                {requestingId === o.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
+                                {t('refundRequests.button')}
+                              </Button>
+                            );
+                          })()
+                        )}
                       </div>
                     )}
                   </div>
@@ -325,6 +416,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
         </CardContent>
       </Card>
       {receiptViewer}
+      {confirmDialog}
     </div>
   );
 }
