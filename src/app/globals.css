@@ -1411,19 +1411,27 @@ body.quiz-capture-detected {
   .glass-skeleton::after { animation: none; }
 }
 
-/* ── Dark mode: the selected tab / segment is a solid, raised chip ──────────
-   In dark mode the old active state was a 10% white wash, which reads as
-   "almost nothing" against the near-black page. The selected control is now a
-   solid slate chip with a thin inner edge, so it is obvious which tab is on.
-   #434c5a sits ~1.5x brighter than the muted tray (oklch 0.31) and still keeps
-   white label text at ~8.7:1.
+/* ── Dark mode: the selected tab / segment is the app's standard chip ───────
+   One look for every tab-ish control, taken from the chips already used across
+   the app (e.g. the teacher and admin financial tab bars):
+     background: a 10% white wash   (dark:bg-white/10)
+     edge:       1px of --border    (dark:border-border)
+     label:      the foreground colour
+   Drawn as an inset ring instead of a real border, so tabs that already carry a
+   transparent border keep their size and nothing shifts by 2px.
+   Covers: Radix TabsTrigger, any element marked role="tab" + aria-selected,
+   and any [data-seg="on"]. Bars that sit inside a muted tray (TabsList) get a
+   slightly stronger wash so the chip still stands off the tray.
    Light mode is untouched: every rule below is scoped to .dark. */
 .dark [data-slot="tabs-trigger"][data-state="active"],
 .dark [role="tab"][aria-selected="true"],
 .dark [data-seg="on"] {
-  background-color: #434c5a;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10), 0 1px 2px rgba(0, 0, 0, 0.45);
+  background-color: rgba(255, 255, 255, 0.10);
+  background-image: none;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.dark [data-slot="tabs-list"] [data-slot="tabs-trigger"][data-state="active"],
+.dark [data-slot="tabs-list"] [role="tab"][aria-selected="true"] {
+  background-color: rgba(255, 255, 255, 0.16);
 }
