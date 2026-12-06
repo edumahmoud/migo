@@ -67,21 +67,25 @@ export async function enrichRefundRequests(rows: RefundRequestBase[]): Promise<R
       : Promise.resolve({ data: [] }),
     orderIds.length
       ? supabaseServer
+          // `orders` has no payment_method_id column (it carries gateway_id), and
+          // asking for one made PostgREST fail the whole select, which is why every
+          // order-derived field used to come back empty.
           .from('orders')
-          .select('id, amount, currency, provider_order_ref, status, created_at, paid_at, activated_at, payment_method_id, plan_duration_days')
+          .select('id, amount, grand_total, currency, provider_order_ref, status, created_at, paid_at, activated_at, gateway_id, plan_duration_days')
           .in('id', orderIds)
       : Promise.resolve({ data: [] }),
   ]);
 
   const orderRows = (orders.data ?? []) as Array<{
-    id: string; amount: number | string | null; currency: string | null; provider_order_ref: string | null;
-    status: string | null; created_at: string | null; paid_at: string | null; activated_at: string | null;
-    payment_method_id: string | null; plan_duration_days: number | null;
+    id: string; amount: number | string | null; grand_total: number | string | null; currency: string | null;
+    provider_order_ref: string | null; status: string | null; created_at: string | null;
+    paid_at: string | null; activated_at: string | null;
+    gateway_id: string | null; plan_duration_days: number | null;
   }>;
 
-  const methodIds = uniq(orderRows.map((o) => o.payment_method_id ?? ''));
+  const gatewayIds = uniq(orderRows.map((o) => o.gateway_id ?? ''));
   const [methods, payments] = await Promise.all([
-    methodIds.length ? supabaseServer.from('payment_methods').select('id, name').in('id', methodIds) : Promise.resolve({ data: [] }),
+    gatewayIds.length ? supabaseServer.from('payment_gateways').select('id, display_name, provider').in('id', gatewayIds) : Promise.resolve({ data: [] }),
     orderIds.length
       ? supabaseServer
           .from('payments')
@@ -94,11 +98,17 @@ export async function enrichRefundRequests(rows: RefundRequestBase[]): Promise<R
 
   const studentName = new Map(((students.data ?? []) as Array<{ id: string; name: string | null; student_code: string | null }>).map((s) => [s.id, s]));
   const subjectInfo = new Map(((subjects.data ?? []) as Array<{ id: string; name: string | null; join_code: string | null }>).map((s) => [s.id, s]));
-  const methodName = new Map(((methods.data ?? []) as Array<{ id: string; name: string | null }>).map((m) => [m.id, m.name]));
+  const methodName = new Map<string, string>();
+  for (const m of (methods.data ?? []) as Array<{ id: string; display_name: string | null; provider: string | null }>) {
+    const label = m.display_name ?? m.provider;
+    if (label) methodName.set(m.id, label);
+  }
   const orderById = new Map(orderRows.map((o) => [o.id, o]));
 
   const txByOrder = new Map<string, string>();
-  for (const p of (payments.data ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
+  const paidAtByOrder = new Map<string, string>();
+  for (const p of (payments.data ?? []) as Array<{ order_id: string; provider_payment_id: string | null; created_at: string | null }>) {
+    if (p.created_at && !paidAtByOrder.has(p.order_id)) paidAtByOrder.set(p.order_id, p.created_at);
     if (txByOrder.has(p.order_id)) continue; // newest first
     const tx = txOf(p.provider_payment_id);
     if (tx) txByOrder.set(p.order_id, tx);
@@ -115,13 +125,13 @@ export async function enrichRefundRequests(rows: RefundRequestBase[]): Promise<R
       student_code: s?.student_code ?? null,
       subject_name: sub?.name ?? null,
       subject_code: sub?.join_code ?? null,
-      amount: o?.amount != null ? Number(o.amount) : null,
+      amount: o?.amount != null ? Number(o.amount) : o?.grand_total != null ? Number(o.grand_total) : null,
       currency: o?.currency ?? null,
-      payment_method: o?.payment_method_id ? methodName.get(o.payment_method_id) ?? null : null,
+      payment_method: o?.gateway_id ? methodName.get(o.gateway_id) ?? null : null,
       order_ref: fallbackRef,
       order_status: o?.status ?? null,
       order_created_at: o?.created_at ?? null,
-      paid_at: o?.paid_at ?? null,
+      paid_at: o?.paid_at ?? paidAtByOrder.get(r.order_id) ?? null,
       activated_at: o?.activated_at ?? null,
       plan_days: o?.plan_duration_days ?? null,
       tx_code: txByOrder.get(r.order_id) ?? fallbackRef,
