@@ -72,6 +72,7 @@ export default function StudentActivationPage() {
   // creates the approved teacher link so a purchase needs no link request.
   const [searchMode, setSearchMode] = useState<'teacher' | 'course'>('teacher');
   const [searchingCourse, setSearchingCourse] = useState(false);
+  const [courseTeacherCode, setCourseTeacherCode] = useState('');
   const [linking, setLinking] = useState(false);
   const [selectedCourses, setSelectedCourses] = useState<Set<string>>(new Set());
   // v116: per-course selected plan + plans map (mirrors the subjects-section
@@ -292,18 +293,10 @@ export default function StudentActivationPage() {
         return;
       }
       const course = json.courses[0] as { id: string; name: string };
-      const teacherCodeFound = (json.teacher as { teacher_code?: string | null } | null)?.teacher_code ?? '';
-      // The course carries its teacher: link straight away (approved link, same record the
-      // teacher-code path creates) so buying it needs no link request.
-      if (teacherCodeFound) {
-        const linkRes = await fetch('/api/student/activation/link-teacher', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-          body: JSON.stringify({ teacherCode: teacherCodeFound }),
-        });
-        const linkJson = await linkRes.json();
-        if (!linkJson.success) { toast.error(linkJson.error || t('common.unexpectedError')); return; }
-      }
+      // Searching a course code creates nothing: no link, no order. The teacher code is
+      // only kept so checkout can record the lookup row the orders API requires. The
+      // approved link itself is created by the enrollment trigger after a paid purchase.
+      setCourseTeacherCode((json.teacher as { teacher_code?: string | null } | null)?.teacher_code ?? '');
       setSelectedCourses(new Set([course.id]));
       setTeacherCode('');
       await silentReload();
@@ -338,6 +331,22 @@ export default function StudentActivationPage() {
         if (pid && !pid.startsWith('default-monthly-')) {
           planIds[sid] = pid;
         }
+      }
+      // A course found by its own code has no teacher row yet, and the orders API
+      // requires one. This records the 'prospect' lookup row (grants nothing); the
+      // approved link is created by the trigger once the purchase is confirmed.
+      if (courseTeacherCode) {
+        const linkRes = await fetch('/api/student/activation/link-teacher', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+          body: JSON.stringify({ teacherCode: courseTeacherCode }),
+        });
+        const linkJson = await linkRes.json();
+        if (!linkJson.success) {
+          toast.error(linkJson.error || t('common.unexpectedError'));
+          setSubmitting(false);
+          return;
+        }
+        setCourseTeacherCode('');
       }
       const res = await fetch('/api/student/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },

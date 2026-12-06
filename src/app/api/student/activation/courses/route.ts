@@ -20,8 +20,9 @@ export async function GET(request: NextRequest) {
 
   // ── Course-code lookup ──
   // The pre-activation screen can search by course code instead of teacher code.
-  // A code match is returned on its own (no teacher link needed yet): paying for the
-  // course is what links the student to its teacher, see /activation/link-teacher.
+  // A code match is returned on its own and creates nothing: the student buys the
+  // course, and the enrollment trigger creates the approved teacher link only after
+  // that purchase is confirmed.
   const codeParam = (request.nextUrl.searchParams.get('code') ?? '').trim().toUpperCase();
   if (codeParam) {
     const { data: found, error: findErr } = await supabaseServer
@@ -52,7 +53,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'لا يوجد مقرر بهذا الكود' }, { status: 404 });
     }
 
-    // Teacher code is returned so the client can create the approved link after payment.
+    // Teacher code is returned so checkout can record the lookup row the orders API
+    // needs; the approved link itself comes from the enrollment trigger after payment.
     const { data: teacher } = await supabaseServer
       .from('users')
       .select('id, name, teacher_code')
