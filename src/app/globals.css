@@ -1415,11 +1415,13 @@ body.quiz-capture-detected {
    In dark mode the old active state was a 10% white wash, which reads as
    "almost nothing" against the near-black page. The selected control is now a
    solid slate chip with a thin inner edge, so it is obvious which tab is on.
+   #434c5a sits ~1.5x brighter than the muted tray (oklch 0.31) and still keeps
+   white label text at ~8.7:1.
    Light mode is untouched: every rule below is scoped to .dark. */
 .dark [data-slot="tabs-trigger"][data-state="active"],
 .dark [role="tab"][aria-selected="true"],
 .dark [data-seg="on"] {
-  background-color: #343b45;
+  background-color: #434c5a;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.14);
