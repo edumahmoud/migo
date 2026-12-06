@@ -115,7 +115,6 @@ export default function RefundsList({ role }: { role: Role }) {
   return (
     <div className="space-y-4" dir={direction}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">{t('refunds.note')}</p>
         <div className="relative w-full sm:w-64">
           <Search className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground end-3" />
           <Input
