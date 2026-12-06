@@ -38,6 +38,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Wallet,
+  Undo2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
@@ -59,6 +60,7 @@ import {
   type CheckoutSessionItem,
 } from '@/lib/student/payment-action';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { useRefundEligibility } from '@/hooks/use-refund-eligibility';
 
 // -------------------------------------------------------
 // Auth helpers
@@ -295,6 +297,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
   // ─── Cancel / Leave loading state ───
   const [leavingSubjectId, setLeavingSubjectId] = useState<string | null>(null);
+  // Smart card action: inside the refund request window the card offers a
+  // request instead of leaving the course.
+  const refund = useRefundEligibility(role === 'student');
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState<{ subjectId: string; subjectName: string } | null>(null);
 
   // ─── Filter state ───
@@ -2441,17 +2446,49 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                   <span className="truncate">{teacherNames[subject.teacher_id]}</span>
                                 </div>
                               )}
-                              {role === 'student' && !isPaused && (
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); handleSubjectAction(subject.id, 'leave'); }}
-                                  disabled={leavingSubjectId === subject.id}
-                                  className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[11px] text-rose-600 hover:bg-rose-100 transition-colors disabled:opacity-50 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/15"
-                                  title={t('course.leaveSubject')}
-                                >
-                                  {leavingSubjectId === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
-                                  {t('course.leaveSubject')}
-                                </button>
-                              )}
+                              {role === 'student' && !isPaused && (() => {
+                                const refundState = refund.stateFor(subject.id);
+                                if (refundState === 'can_request') {
+                                  return (
+                                    <button
+                                      onClick={async (e) => {
+                                        e.stopPropagation();
+                                        const r = await refund.requestRefund(subject.id);
+                                        if (r.ok) toast.success(t('refundRequests.sent'));
+                                        else toast.error(r.error || t('refundRequests.fail'));
+                                      }}
+                                      disabled={refund.busy === subject.id}
+                                      className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[11px] text-sky-700 hover:bg-sky-100 transition-colors disabled:opacity-50 dark:bg-white/10 dark:border-border dark:text-foreground"
+                                      title={t('refundRequests.button')}
+                                    >
+                                      {refund.busy === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Undo2 className="h-3 w-3" />}
+                                      {t('refundRequests.button')}
+                                    </button>
+                                  );
+                                }
+                                if (refundState !== 'closed') {
+                                  return (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                                      {refundState === 'requested'
+                                        ? t('refundRequests.pending')
+                                        : refundState === 'approved'
+                                          ? t('refundRequests.approved')
+                                          : t('subscriptionHistory.statusRefunded')}
+                                    </span>
+                                  );
+                                }
+                                return (
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); handleSubjectAction(subject.id, 'leave'); }}
+                                    disabled={leavingSubjectId === subject.id}
+                                    className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[11px] text-rose-600 hover:bg-rose-100 transition-colors disabled:opacity-50 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/15"
+                                    title={t('course.leaveSubject')}
+                                  >
+                                    {leavingSubjectId === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
+                                    {t('course.leaveSubject')}
+                                  </button>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>

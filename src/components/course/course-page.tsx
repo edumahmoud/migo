@@ -37,6 +37,7 @@ import {
   Plus,
   Package,
   BookMarked,
+  Undo2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
@@ -47,6 +48,7 @@ import type { UserProfile, Subject, SubjectTeacher, CourseTab, Category } from '
 import { useTranslations } from '@/i18n/use-translations';
 import SubscriptionPlansSection from '@/components/teacher/subscription-plans-section';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { useRefundEligibility } from '@/hooks/use-refund-eligibility';
 
 // -------------------------------------------------------
 // Lazy-load tab components for performance
@@ -274,6 +276,9 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   // ─── Leave course state (student only) ───
   const [leavingCourse, setLeavingCourse] = useState(false);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  // Inside the refund request window the course header offers a refund request
+  // instead of leaving; outside it, leaving stays as it was.
+  const refund = useRefundEligibility(role === 'student');
 
   // Subject color with fallback
   const subjectColor = subject?.color || '#0D9488';
@@ -931,16 +936,47 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               )}
 
               {/* Student: Leave course button (hidden for paused courses) */}
-              {role === 'student' && !subject.is_paused && (
-                <button
-                  onClick={() => setLeaveConfirmOpen(true)}
-                  className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-rose-500/40 hover:text-white transition-colors"
-                  title={t('course.leaveSubject')}
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  {t('course.leave')}
-                </button>
-              )}
+              {role === 'student' && !subject.is_paused && (() => {
+                const refundState = refund.stateFor(subject.id);
+                if (refundState === 'can_request') {
+                  return (
+                    <button
+                      onClick={async () => {
+                        const r = await refund.requestRefund(subject.id);
+                        if (r.ok) toast.success(t('refundRequests.sent'));
+                        else toast.error(r.error || t('refundRequests.fail'));
+                      }}
+                      disabled={refund.busy === subject.id}
+                      className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-sky-500/40 hover:text-white transition-colors disabled:opacity-50"
+                      title={t('refundRequests.button')}
+                    >
+                      {refund.busy === subject.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
+                      {t('refundRequests.button')}
+                    </button>
+                  );
+                }
+                if (refundState !== 'closed') {
+                  return (
+                    <span className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90">
+                      {refundState === 'requested'
+                        ? t('refundRequests.pending')
+                        : refundState === 'approved'
+                          ? t('refundRequests.approved')
+                          : t('subscriptionHistory.statusRefunded')}
+                    </span>
+                  );
+                }
+                return (
+                  <button
+                    onClick={() => setLeaveConfirmOpen(true)}
+                    className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-rose-500/40 hover:text-white transition-colors"
+                    title={t('course.leaveSubject')}
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    {t('course.leave')}
+                  </button>
+                );
+              })()}
 
               {/* Join code pill badge — teachers only */}
               {role === 'teacher' && subject.join_code && (
