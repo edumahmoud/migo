@@ -27,6 +27,7 @@ import AdminTeachersSection from '@/components/admin/admin-teachers-section';
 import PaymentGatewaysSection from '@/components/admin/payment-gateways-section';
 import AdminFinancialBreakdownSection from '@/components/admin/admin-financial-breakdown-section';
 import AdminFeeCatalogSection from '@/components/admin/admin-fee-catalog-section';
+import RefundWindowCard from '@/components/admin/refund-window-card';
 import type { UserProfile } from '@/lib/types';
 
 type FinancialTab = 'dashboard' | 'breakdown' | 'payouts' | 'teachers' | 'fees' | 'gateways';
@@ -88,7 +89,12 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
       <div>
         {activeTab === 'dashboard' && <AdminFinanceDashboard profile={profile} />}
         {activeTab === 'breakdown' && <AdminFinancialBreakdownSection />}
-        {activeTab === 'payouts' && <AdminPayoutsSection />}
+        {activeTab === 'payouts' && (
+          <div className="space-y-4">
+            <RefundWindowCard />
+            <AdminPayoutsSection />
+          </div>
+        )}
         {activeTab === 'teachers' && <AdminTeachersSection />}
         {activeTab === 'fees' && <AdminFeeCatalogSection />}
         {activeTab === 'gateways' && isSuperadmin && <PaymentGatewaysSection />}
