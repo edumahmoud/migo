@@ -32,7 +32,6 @@ import {
   Globe,
   KeyRound,
   Phone,
-  Eye,
 } from 'lucide-react';
 import AvatarCropDialog from '@/components/shared/avatar-crop-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
