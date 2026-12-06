@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 
 /**
  * GET /api/admin/teachers/[id]
@@ -51,22 +52,32 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   // 3. Fetch financial summary from financial_ledger
   const { data: ledgerSummary } = await supabaseServer
     .from('financial_ledger')
-    .select('teacher_share, status, currency')
+    .select('teacher_share, status, currency, created_at')
     .eq('teacher_id', teacherId);
+
+  // Same hold window the settle routes apply, so "available" here equals what
+  // a settle would actually pick up.
+  const cutoffMs = Date.parse(await refundWindowCutoffIso());
 
   // Aggregate the summary
   const summary = {
     total_revenue: 0,
     total_settled: 0,
     total_pending: 0,
+    total_available: 0,
+    total_held: 0,
     transaction_count: 0,
     currency: 'EGP',
   };
 
-  for (const row of (ledgerSummary ?? []) as Array<{ teacher_share: number; status: string; currency: string }>) {
+  for (const row of (ledgerSummary ?? []) as Array<{ teacher_share: number; status: string; currency: string; created_at: string }>) {
     summary.total_revenue += Number(row.teacher_share);
     if (row.status === 'settled') summary.total_settled += Number(row.teacher_share);
-    if (row.status === 'paid') summary.total_pending += Number(row.teacher_share);
+    if (row.status === 'paid') {
+      summary.total_pending += Number(row.teacher_share);
+      if (Date.parse(row.created_at) <= cutoffMs) summary.total_available += Number(row.teacher_share);
+      else summary.total_held += Number(row.teacher_share);
+    }
     summary.transaction_count++;
     summary.currency = row.currency;
   }
@@ -74,6 +85,8 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   summary.total_revenue = Number(summary.total_revenue.toFixed(2));
   summary.total_settled = Number(summary.total_settled.toFixed(2));
   summary.total_pending = Number(summary.total_pending.toFixed(2));
+  summary.total_available = Number(summary.total_available.toFixed(2));
+  summary.total_held = Number(summary.total_held.toFixed(2));
 
   // 4. Fetch recent financial transactions (last 10)
   const { data: recentTransactions } = await supabaseServer

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { escapePostgrestIlike } from '@/lib/api-security';
@@ -94,9 +95,14 @@ export async function GET(request: NextRequest) {
   // 'settled' = money actually sent to teacher
   const { data: revenueData } = await supabaseServer
     .from('financial_ledger')
-    .select('teacher_id, teacher_share, status')
+    .select('teacher_id, teacher_share, status, created_at')
     .in('teacher_id', teacherIds)
     .in('status', ['paid', 'settled']);
+
+  // Hold window (the same cutoff the settle routes use): a 'paid' row is only
+  // settleable once the refund window has passed. Splitting here is a DISPLAY
+  // change — no ledger value is touched.
+  const cutoffMs = Date.parse(await refundWindowCutoffIso());
 
   // Compute three separate amounts per teacher:
   // - total_earned: ALL money (paid + settled) — what the teacher earned
@@ -105,13 +111,20 @@ export async function GET(request: NextRequest) {
   const earnedMap = new Map<string, number>();
   const settledMap = new Map<string, number>();
   const pendingMap = new Map<string, number>();
-  for (const r of (revenueData ?? []) as Array<{ teacher_id: string; teacher_share: number; status: string }>) {
+  const availableMap = new Map<string, number>();
+  const heldMap = new Map<string, number>();
+  for (const r of (revenueData ?? []) as Array<{ teacher_id: string; teacher_share: number; status: string; created_at: string }>) {
     const share = Number(r.teacher_share);
     earnedMap.set(r.teacher_id, (earnedMap.get(r.teacher_id) ?? 0) + share);
     if (r.status === 'settled') {
       settledMap.set(r.teacher_id, (settledMap.get(r.teacher_id) ?? 0) + share);
     } else if (r.status === 'paid') {
       pendingMap.set(r.teacher_id, (pendingMap.get(r.teacher_id) ?? 0) + share);
+      if (Date.parse(r.created_at) <= cutoffMs) {
+        availableMap.set(r.teacher_id, (availableMap.get(r.teacher_id) ?? 0) + share);
+      } else {
+        heldMap.set(r.teacher_id, (heldMap.get(r.teacher_id) ?? 0) + share);
+      }
     }
   }
 
@@ -187,7 +200,10 @@ export async function GET(request: NextRequest) {
       // Renamed from 'total_revenue' to be more accurate:
       total_earned: Number((earnedMap.get(teacher.id) ?? 0).toFixed(2)),     // paid + settled
       total_settled: Number((settledMap.get(teacher.id) ?? 0).toFixed(2)),  // actually sent to teacher
-      total_pending: Number((pendingMap.get(teacher.id) ?? 0).toFixed(2)),  // available for payout
+      total_pending: Number((pendingMap.get(teacher.id) ?? 0).toFixed(2)),  // paid but not settled yet (available + held)
+      // Split of total_pending by the hold window: available = settleable now, held = still inside the window.
+      total_available: Number((availableMap.get(teacher.id) ?? 0).toFixed(2)),
+      total_held: Number((heldMap.get(teacher.id) ?? 0).toFixed(2)),
       total_debits: Number(((debitMap.get(teacher.id) ?? 0) / 100).toFixed(2)),  // refund fees owed
       payable: (Math.max(0, Math.round((pendingMap.get(teacher.id) ?? 0) * 100) - (debitMap.get(teacher.id) ?? 0)) / 100).toFixed(2),
       // Keep backward-compat alias

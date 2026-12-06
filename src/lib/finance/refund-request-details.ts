@@ -16,6 +16,8 @@ export interface RefundRequestBase {
   student_id: string;
   subject_id: string | null;
   teacher_id?: string | null;
+  /** The ledger row the money comes back from (saved when the request was made). */
+  ledger_id?: string | null;
   reason: string | null;
   status: string;
   created_at: string;

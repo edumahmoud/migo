@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await supabaseServer
     .from('refund_requests')
-    .select('id, order_id, student_id, subject_id, teacher_id, reason, status, created_at, reviewed_at, review_note')
+    .select('id, order_id, student_id, subject_id, teacher_id, ledger_id, reason, status, created_at, reviewed_at, review_note')
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
     .limit(100);

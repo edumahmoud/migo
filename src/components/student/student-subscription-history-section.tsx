@@ -376,14 +376,24 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                         </Button>
                         {refundRequests[o.id] ? (
                           <Badge
-                            variant={refundRequests[o.id].status === 'approved' ? 'default' : refundRequests[o.id].status === 'rejected' ? 'outline' : 'secondary'}
-                            className="text-xs"
+                            variant={
+                              refundRequests[o.id].status === 'refunded'
+                                ? 'default'
+                                : refundRequests[o.id].status === 'approved'
+                                  ? 'secondary'
+                                  : refundRequests[o.id].status === 'rejected'
+                                    ? 'outline'
+                                    : 'secondary'
+                            }
+                            className={`text-xs ${refundRequests[o.id].status === 'refunded' ? 'bg-emerald-600 text-white hover:bg-emerald-600' : ''}`}
                           >
-                            {refundRequests[o.id].status === 'approved'
-                              ? t('refundRequests.approved')
-                              : refundRequests[o.id].status === 'rejected'
-                                ? t('refundRequests.rejected')
-                                : t('refundRequests.pending')}
+                            {refundRequests[o.id].status === 'refunded'
+                              ? t('refundRequests.refunded')
+                              : refundRequests[o.id].status === 'approved'
+                                ? t('refundRequests.approved')
+                                : refundRequests[o.id].status === 'rejected'
+                                  ? t('refundRequests.rejected')
+                                  : t('refundRequests.pending')}
                           </Badge>
                         ) : (
                           (() => {

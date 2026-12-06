@@ -68,7 +68,9 @@ interface TeacherRow {
   total_revenue: number;        // backward compat (alias of total_earned)
   total_earned: number;         // ALL money (paid + settled)
   total_settled: number;        // actually sent to teacher
-  total_pending: number;        // available for payout (in platform account)
+  total_pending: number;        // paid but not settled yet (available + held)
+  total_available?: number;     // paid rows past the hold window — settleable now
+  total_held?: number;          // paid rows still inside the hold window
   // v111: per-teacher platform commission percentage (null = use global rate).
   commission_rate: number | null;
   // v207: fixed amount (EGP) deducted per payment on top of the percentage (null = global default).
@@ -840,9 +842,6 @@ export default function AdminTeachersSection() {
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colFixedFee')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colGwShare')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colRefundFee')}</th>
-                      <th className="p-3 text-end font-medium text-emerald-600 dark:text-foreground">{t('adminTeachers.colSettled')}</th>
-                      <th className="p-3 text-end font-medium text-amber-600 dark:text-foreground">{t('adminTeachers.colAvailable')}</th>
-                      <th className="p-3 text-end font-medium">{t('adminTeachers.colTotal')}</th>
                       <th className="p-3 text-center font-medium text-sky-600 dark:text-foreground">{t('adminTeachers.colAutopay')}</th>
                       <th className="p-3 text-center font-medium"></th>
                     </tr>
@@ -973,15 +972,6 @@ export default function AdminTeachersSection() {
                             onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, bears_refund_gateway_fee: v } : x))}
                           />
                         </td>
-                        <td className="p-3 text-end font-mono text-xs text-emerald-600 dark:text-foreground">
-                          {Number(teacher.total_settled ?? 0).toFixed(2)}
-                        </td>
-                        <td className="p-3 text-end font-mono text-xs text-amber-600 dark:text-foreground">
-                          {Number(teacher.total_pending ?? teacher.total_revenue).toFixed(2)}
-                        </td>
-                        <td className="p-3 text-end font-mono text-xs font-bold">
-                          {Number(teacher.total_earned ?? teacher.total_revenue).toFixed(2)}
-                        </td>
                         <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
                           {/* Auto-payout per-teacher toggle */}
                           <button
@@ -1029,7 +1019,7 @@ export default function AdminTeachersSection() {
                               {t('common.view') || 'عرض'}
                             </Button>
                             {/* تسوية — settle (manual) */}
-                            {Number(teacher.total_pending ?? 0) > 0 && (
+                            {Number(teacher.total_available ?? 0) > 0 && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -1037,7 +1027,7 @@ export default function AdminTeachersSection() {
                                 disabled={settlingTeacherId === teacher.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSettle(teacher.id, Number(teacher.total_pending ?? 0));
+                                  handleSettle(teacher.id, Number(teacher.total_available ?? 0));
                                 }}
                                 title={t('adminTeachers.settleManualTitle')}
                               >
@@ -1185,26 +1175,37 @@ export default function AdminTeachersSection() {
                       <DollarSign className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                       {t('admin.financialSummary') || 'الملخص المالي'}
                     </h3>
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div>
-                        <p className="text-xs text-muted-foreground">{t('admin.totalRevenue') || 'الإيراد'}</p>
-                        <p className="text-lg font-bold font-mono text-emerald-700 dark:text-foreground">
-                          {Number(teacherDetail.financial_summary?.total_revenue ?? 0).toFixed(2)}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="rounded-lg border bg-background/60 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">{t('adminTeachers.finTotal')}</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums">
+                          {Number(teacherDetail.financial_summary?.total_earned ?? 0).toFixed(2)}
                         </p>
+                        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.finTotalHint')}</p>
                       </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">{t('admin.settled') || 'مُسوّى'}</p>
-                        <p className="text-lg font-bold font-mono text-sky-700 dark:text-foreground">
+                      <div className="rounded-lg border bg-background/60 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">{t('adminTeachers.finAvailable')}</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-foreground">
+                          {Number(teacherDetail.financial_summary?.total_available ?? 0).toFixed(2)}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.finAvailableHint')}</p>
+                      </div>
+                      <div className="rounded-lg border bg-background/60 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">{t('adminTeachers.finHeld')}</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums text-amber-700 dark:text-foreground">
+                          {Number(teacherDetail.financial_summary?.total_held ?? 0).toFixed(2)}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.finHeldHint')}</p>
+                      </div>
+                      <div className="rounded-lg border bg-background/60 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">{t('adminTeachers.finSettled')}</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums text-sky-700 dark:text-foreground">
                           {Number(teacherDetail.financial_summary?.total_settled ?? 0).toFixed(2)}
                         </p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">{t('admin.pending') || 'معلّق'}</p>
-                        <p className="text-lg font-bold font-mono text-amber-700 dark:text-foreground">
-                          {Number(teacherDetail.financial_summary?.total_pending ?? 0).toFixed(2)}
-                        </p>
+                        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.finSettledHint')}</p>
                       </div>
                     </div>
+                    <p className="text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.finIdentity')}</p>
                     <div className="text-xs text-muted-foreground text-center pt-1">
                       {teacherDetail.financial_summary?.transaction_count ?? 0} {t('admin.transactions') || 'معاملة'}
                     </div>
