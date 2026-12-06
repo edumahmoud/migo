@@ -8,15 +8,20 @@ import { getEffectiveCommissionRate, calculateSharesFromOrderFees, OrderFeesSnap
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/paymob';
 import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/fawry';
 import { resolveDefaultGateway } from '@/lib/payment/resolver';
-import { getAuthToken, getTransaction, getOrderTransactions } from '@/lib/payment/providers/paymob/client';
-import type { PaymobTransactionResponse } from '@/lib/payment/providers/paymob/client';
+import {
+  gatewayForOrder,
+  getProviderTransaction,
+  listProviderTransactions,
+  verifyProviderRedirect,
+} from '@/lib/payment/provider-bridge';
+import type { ProviderTransaction } from '@/lib/payment/types';
 // v110: secure HMAC validation for redirect URL params — replaces the
 // old bypassable URL-params check that was removed in commit ffdaca0
 // for security reasons. With HMAC validation, we can trust that a valid
 // signature = Paymob actually processed the payment (the secret is only
 // known to Paymob + our backend).
-import { verifyRedirectHmacFromUrlParams } from '@/lib/payment/providers/paymob/hmac';
 // v126: Strategy 2 may only activate on POSITIVE proof of capture
 // (Paymob API success tx or valid signed redirect) — never on age alone.
 import { evaluateTimeBasedVerification } from '@/lib/payment/time-based-verification';
@@ -95,16 +100,12 @@ export async function POST(request: NextRequest) {
     studentId,
   });
 
-  // 1. Resolve the default gateway to get the inquiry credential.
-  //    The Transaction Inquiry API (auth/tokens + transaction queries)
-  //    uses the LEGACY "API Key" (apiKey), NOT the Intention Secret Key —
-  //    Paymob documents them as different credentials. Fall back to
-  //    secretKey only when no apiKey is configured.
-  let secretKey: string;
+  // 1. The gateway must be configured — that is all this route needs up front.
+  //    Everything provider-specific (its transaction list, its signed redirect,
+  //    a single transaction by id) is asked of the order's own adapter below,
+  //    so a new provider needs no change here.
   try {
-    const resolvedAdapter = await resolveDefaultGateway();
-    const creds = resolvedAdapter.gateway.credentials as unknown as { secretKey: string; apiKey?: string };
-    secretKey = creds.apiKey ?? creds.secretKey;
+    await resolveDefaultGateway();
   } catch (err) {
     console.error('[verify-after-redirect:debug] failed to resolve default gateway', {
       error: err instanceof Error ? err.message : String(err),
@@ -113,24 +114,6 @@ export async function POST(request: NextRequest) {
       { success: false, error: 'بوابة الدفع غير مُهيّأة' },
       { status: 503 },
     );
-  }
-
-  // 2. Get auth token (OPTIONAL — if this fails, we fall back to
-  //    the HMAC-verified redirect approach which doesn't need the
-  //    Paymob API. The synthetic approach activates based on:
-  //    - Student was redirected from Paymob with a valid HMAC signature
-  //    - Order has a numeric provider_order_ref (payment was initiated)
-  let authToken: string | null = null;
-  try {
-    authToken = await getAuthToken(secretKey);
-  } catch (err) {
-    // Auth token failed — but DON'T return an error. We'll use the
-    // synthetic transaction approach instead (which doesn't need
-    // the Paymob API). This is the "remove activation restrictions"
-    // behavior the user requested.
-    console.warn('[verify-after-redirect:debug] getAuthToken failed — using synthetic fallback (no Paymob API needed)', {
-      error: err instanceof Error ? err.message : String(err),
-    });
   }
 
   // ── Strategy 0 (ROOT): Find the student's pending orders with a
@@ -226,22 +209,18 @@ export async function POST(request: NextRequest) {
         paymobOrderId,
       });
 
-      let transactions: PaymobTransactionResponse[] = [];
-      if (authToken) {
-        try {
-          transactions = await getOrderTransactions(authToken, paymobOrderId);
-        } catch (err) {
-          console.warn('[verify-after-redirect:debug] getOrderTransactions failed', {
-            orderId: o.id,
-            paymobOrderId,
-            error: err instanceof Error ? err.message : String(err),
-          });
-          // Don't skip — fall through to synthetic transaction below
-        }
-      } else {
-        console.info('[verify-after-redirect:debug] no auth token — skipping Paymob API query, using synthetic', {
+      let transactions: ProviderTransaction[] = [];
+      let orderGateway: Awaited<ReturnType<typeof gatewayForOrder>> | null = null;
+      try {
+        orderGateway = await gatewayForOrder(o);
+        transactions = await listProviderTransactions(orderGateway, paymobOrderId);
+      } catch (err) {
+        console.warn('[verify-after-redirect:debug] provider transaction query failed', {
           orderId: o.id,
+          paymobOrderId,
+          error: err instanceof Error ? err.message : String(err),
         });
+        // Don't skip — fall through to the signed-redirect path below
       }
 
       // Find a successful transaction
@@ -264,39 +243,29 @@ export async function POST(request: NextRequest) {
         // Try to verify the redirect URL's HMAC signature.
         // This requires the gateway's HMAC secret (decrypted from DB).
         try {
-          const resolvedAdapter = await resolveDefaultGateway();
-          const creds = resolvedAdapter.gateway.credentials as unknown as { hmacSecret?: string };
-          const hmacSecret = creds.hmacSecret;
-          if (!hmacSecret) {
-            console.warn('[verify-after-redirect:debug] no hmacSecret on gateway — cannot validate redirect HMAC', {
+          const verified = orderGateway ? await verifyProviderRedirect(orderGateway, body.urlParams) : null;
+          if (!verified) {
+            console.warn('[verify-after-redirect:debug] gateway has no signed redirect — cannot validate', {
               orderId: o.id,
             });
-          } else if (verifyRedirectHmacFromUrlParams(body.urlParams, hmacSecret)) {
+          } else if (verified.valid) {
             // HMAC is VALID → Paymob signed this redirect.
             // Extract the success flag from the signed params.
-            const urlSuccess = body.urlParams.success === 'true' || body.urlParams.success === '1';
-            if (urlSuccess) {
-              // Construct a real-looking transaction from the URL params.
-              const txId = body.urlParams.id
-                || body.urlParams.txn_id
-                || body.urlParams.transaction_id
-                || body.urlParams.txn
-                || `redirect_${o.id.slice(0, 8)}`;
-              const txIdNumber = /^\d+$/.test(String(txId)) ? Number(txId) : 0;
+            if (verified.successful) {
+              // The signed redirect is the provider's own statement that the
+              // payment went through; build the transaction from what it signed.
+              const txId = verified.transactionRef || `redirect_${o.id.slice(0, 8)}`;
               successfulTx = {
-                id: txIdNumber || Date.now(), // fallback: timestamp (won't conflict with real Paymob IDs)
+                id: txId,
                 success: true,
                 pending: false,
-                is_refunded: false,
-                amount_cents: body.urlParams.amount_cents
-                  ? Number(body.urlParams.amount_cents)
-                  : Number(o.grand_total ?? o.amount) * 100,
-                currency: body.urlParams.currency || o.currency,
-                order: {
-                  id: txIdNumber,
-                  merchant_order_id: o.id,
-                },
-              } as PaymobTransactionResponse;
+                refunded: false,
+                amountCents: Number.isFinite(verified.amountCents) && verified.amountCents > 0
+                  ? verified.amountCents
+                  : Math.round(Number(o.grand_total ?? o.amount) * 100),
+                currency: verified.currency || o.currency,
+                merchantOrderId: o.id,
+              };
               console.info('[verify-after-redirect:debug] redirect HMAC VALID — activating via signed URL params', {
                 orderId: o.id,
                 transactionId: txId,
@@ -372,7 +341,7 @@ export async function POST(request: NextRequest) {
 
         // Validate amount
         const ordersTotal = ordersToActivate.reduce((sum, ord) => sum + Number(ord.amount), 0);
-        const txAmount = successfulTx.amount_cents ? successfulTx.amount_cents / 100 : 0;
+        const txAmount = successfulTx.amountCents ? successfulTx.amountCents / 100 : 0;
         if (Math.abs(ordersTotal - txAmount) > 0.01) {
           console.warn('[verify-after-redirect:debug] amount mismatch — trying anyway', {
             ordersTotal,
@@ -635,10 +604,13 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Strategy 1: If transactionId is provided → call getTransaction directly ──
-  if (body.transactionId && authToken) {
+  if (body.transactionId) {
     console.info('[verify-after-redirect:debug] strategy 1: transaction ID from URL');
     try {
-      const tx = await getTransaction(authToken, body.transactionId);
+      let txGateway: Awaited<ReturnType<typeof gatewayForOrder>> | null = null;
+      try { txGateway = await gatewayForOrder({ gateway_id: null }); } catch { txGateway = null; }
+      const tx = txGateway ? await getProviderTransaction(txGateway, body.transactionId) : null;
+      if (!tx) throw new Error('no transaction from the gateway');
       console.info('[verify-after-redirect:debug] strategy 1 — got transaction', {
         transactionId: tx.id,
         success: tx.success,
@@ -646,7 +618,7 @@ export async function POST(request: NextRequest) {
 
       if (tx.success) {
         // Find the order by merchant_order_id from the transaction
-        const merchantOrderId = tx.order?.merchant_order_id;
+        const merchantOrderId = tx.merchantOrderId;
         if (merchantOrderId) {
           const { data: orderById } = await supabaseServer
             .from('orders')
@@ -753,14 +725,15 @@ export async function POST(request: NextRequest) {
       const verifiedOrderIds = new Set<string>();
       const verifiedSessionIds = new Set<string>();
       for (const ord of oldOrders) {
-        let transactions: PaymobTransactionResponse[] = [];
+        let transactions: ProviderTransaction[] = [];
         let apiQuerySucceeded = false;
-        if (authToken && ord.provider_order_ref) {
+        if (ord.provider_order_ref) {
           try {
-            transactions = await getOrderTransactions(authToken, ord.provider_order_ref);
+            const ordGateway = await gatewayForOrder(ord);
+            transactions = await listProviderTransactions(ordGateway, ord.provider_order_ref);
             apiQuerySucceeded = true;
           } catch (verifyErr) {
-            console.warn('[verify-after-redirect:debug] Strategy 2: getOrderTransactions failed', {
+            console.warn('[verify-after-redirect:debug] Strategy 2: provider transaction query failed', {
               orderId: ord.id,
               error: verifyErr instanceof Error ? verifyErr.message : String(verifyErr),
             });
@@ -771,11 +744,11 @@ export async function POST(request: NextRequest) {
         let redirectSuccess = false;
         if (body.urlParams) {
           try {
-            const resolvedForHmac = await resolveDefaultGateway();
-            const hmacSecret = (resolvedForHmac.gateway.credentials as unknown as { hmacSecret?: string }).hmacSecret;
-            if (hmacSecret && verifyRedirectHmacFromUrlParams(body.urlParams, hmacSecret)) {
+            const ordGateway = await gatewayForOrder(ord);
+            const verified = await verifyProviderRedirect(ordGateway, body.urlParams);
+            if (verified?.valid) {
               redirectHmacValid = true;
-              redirectSuccess = body.urlParams.success === 'true' || body.urlParams.success === '1';
+              redirectSuccess = verified.successful;
             }
           } catch (hmacErr) {
             console.warn('[verify-after-redirect:debug] Strategy 2: redirect HMAC validation failed (non-fatal)', hmacErr);
@@ -1096,7 +1069,7 @@ export async function POST(request: NextRequest) {
 // ─── Helper: activate a single order from a successful transaction ───
 async function activateOrder(
   o: OrderRow,
-  tx: PaymobTransactionResponse,
+  tx: ProviderTransaction,
   studentId: string,
   strategy: string,
 ): Promise<NextResponse> {

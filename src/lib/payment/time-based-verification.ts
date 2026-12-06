@@ -26,7 +26,7 @@ export interface TimeBasedVerificationInput {
   /** true when the Paymob API query returned without a network/auth error */
   apiQuerySucceeded: boolean;
   /** transactions returned by the Paymob API for the provider_order_ref */
-  transactions: Array<{ success?: boolean; pending?: boolean; is_refunded?: boolean }>;
+  transactions: Array<{ success?: boolean; pending?: boolean; is_refunded?: boolean; refunded?: boolean }>;
   /** true when the redirect URL params carry a valid Paymob HMAC */
   redirectHmacValid: boolean;
   /** the success flag from the (only meaningful when HMAC-valid) redirect params */
@@ -38,7 +38,8 @@ export function evaluateTimeBasedVerification(input: TimeBasedVerificationInput)
   if (input.redirectHmacValid && input.redirectSuccess) return 'verified';
 
   if (input.apiQuerySucceeded) {
-    const captured = input.transactions.some((t) => t.success === true && t.is_refunded !== true);
+    const isRefunded = (t: { is_refunded?: boolean; refunded?: boolean }) => t.is_refunded === true || t.refunded === true;
+    const captured = input.transactions.some((t) => t.success === true && !isRefunded(t));
     if (captured) return 'verified';
     if (input.transactions.length > 0) {
       // Transactions exist but none captured: still-pending means the

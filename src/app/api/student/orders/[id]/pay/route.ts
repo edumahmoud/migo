@@ -151,6 +151,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   //    the `paymentMethod` query param. Default: 'card'.
   let checkoutUrl: string | null = null;
   let paymentReference: string | null = null;
+  // Filled from the adapter's own result: the gateway that served this payment.
+  let servedProvider: string | null = null;
+  let paymentMetadata: Record<string, unknown> | undefined;
 
   // Parse the requested payment method from the query string
   // (sent by the client-side payment method picker)
@@ -227,6 +230,19 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     if (result.success) {
       checkoutUrl = result.checkoutUrl ?? null;
       paymentReference = result.paymentReference ?? null;
+      servedProvider = result.provider ?? null;
+      // The adapter's own metadata (Fawry's reference code, …), with the same
+      // instruction line the UI showed before.
+      const md = result.metadata;
+      if (result.provider === 'fawry') {
+        paymentMetadata = {
+          ...(md ?? {}),
+          referenceCode: (md?.referenceCode as string | undefined) ?? paymentReference ?? undefined,
+          instructions: (md?.instructions as string | undefined) ?? 'خذ الرمز لأقرب ماكينة فوري',
+        };
+      } else {
+        paymentMetadata = md;
+      }
 
       // Update the order with the new payment reference + gateway snapshot.
       // This is only saved AFTER the gateway accepted the request — the
@@ -298,15 +314,16 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   // 6. Return the checkout URL for the student to redirect to
   //    v88+ — also return provider + metadata for the Fawry UI branch
+  // The provider label is the gateway that actually served this payment, not a
+  // guess from the requested method: a new provider needs no change here.
+  const providerLabel = servedProvider ?? 'card';
   return NextResponse.json({
     success: true,
     checkout_url: checkoutUrl,
     payment_reference: paymentReference,
-    provider: requestedPaymentMethod === 'fawry' ? 'fawry' : 'paymob',
-    metadata: requestedPaymentMethod === 'fawry' && paymentReference
-      ? { referenceCode: paymentReference, instructions: 'خذ الرمز لأقرب ماكينة فوري' }
-      : undefined,
-    message: requestedPaymentMethod === 'fawry'
+    provider: providerLabel,
+    metadata: paymentMetadata,
+    message: providerLabel === 'fawry'
       ? 'تم إنشاء رمز فوري — خذه لأقرب ماكينة'
       : 'تم إنشاء دفعة. سيتم تحويلك لبوابة الدفع.',
   });

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import '@/lib/payment/providers/paymob';
-import { resolveDefaultGateway, resolveGatewayById } from '@/lib/payment/resolver';
-import { verifyRedirectHmacFromUrlParams } from '@/lib/payment/providers/paymob/hmac';
+import '@/lib/payment/providers/fawry';
+import { GatewayRegistry } from '@/lib/payment';
+import { gatewayForOrder, providerRedirectOrderRef, verifyProviderRedirect } from '@/lib/payment/provider-bridge';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
@@ -10,14 +11,17 @@ import { triggerReceiptSweep } from '@/lib/email/receipts';
 /**
  * POST /api/payment/redirect-confirm   (no login required)
  *
- * Safety net for the return trip from Paymob. When the student pays from the app, the gateway
- * page can open in the phone's browser, which has no session; the signed redirect then lands
- * there and the session-based verify-after-redirect call cannot run.
+ * Safety net for the return trip from a redirect gateway. When the student pays from the app,
+ * the gateway page can open in the phone's browser, which has no session; the signed redirect
+ * then lands there and the session-based verify-after-redirect call cannot run.
  *
- * Trust comes ONLY from Paymob's HMAC on the redirect params (same secret as the webhook):
- * a valid signature + success=true + matching Paymob order id, amount and currency.
+ * Trust comes ONLY from the gateway's own signature on the redirect params (the adapter checks
+ * it): a valid signature + success=true + matching provider order id, amount and currency.
  * Nothing in the unsigned params (payment_callback, merchant_order_id) is trusted.
  * Activation goes through the same atomic, idempotent RPC the webhook uses.
+ *
+ * Which provider signed it comes from the query string, and everything provider-specific is
+ * the adapter's job — a new gateway needs no change here.
  *
  * Body: { urlParams: Record<string,string> }
  */
@@ -34,39 +38,54 @@ export async function POST(request: NextRequest) {
   for (const [k, v] of Object.entries(raw)) {
     if (typeof v === 'string' && v.length <= 500 && Object.keys(p).length < 60) p[k] = v;
   }
-  const paymobOrderId = p.order;
-  const txId = p.id;
-  if (!p.hmac || !paymobOrderId || !/^[0-9]+$/.test(paymobOrderId) || !txId || !/^[0-9]{5,}$/.test(txId)) {
+
+  // Which provider signed this redirect: ?provider= when the gateway puts it on
+  // its return URL, otherwise the adapter that recognises these params.
+  let provider = (request.nextUrl.searchParams.get('provider') ?? '').trim();
+  if (provider && !GatewayRegistry.has(provider)) provider = '';
+  if (!provider) {
+    provider = GatewayRegistry.listProviders().find((candidate) => providerRedirectOrderRef(candidate, p) !== null) ?? '';
+  }
+  // The provider's order reference is only a lookup key here — trust comes from
+  // the signature checked below.
+  const providerOrderRef = provider ? providerRedirectOrderRef(provider, p) : null;
+  if (!provider || !providerOrderRef) {
     return NextResponse.json({ ok: false, error: 'missing_params' }, { status: 400 });
   }
 
-  // The order Paymob created is stored on orders.provider_order_ref.
+  // The order the gateway created is stored on orders.provider_order_ref.
   const { data: order } = await supabaseServer
     .from('orders')
     .select('id, status, amount, grand_total, currency, gateway_id, checkout_session_id')
-    .eq('provider_order_ref', paymobOrderId)
+    .eq('provider_order_ref', providerOrderRef)
     .maybeSingle();
   if (!order) return NextResponse.json({ ok: true, status: 'unknown_order' });
   if (order.status === 'paid') return NextResponse.json({ ok: true, status: 'already_paid' });
   if (order.status !== 'pending') return NextResponse.json({ ok: true, status: order.status });
 
   // Verify the signature with the secret of the gateway that created the payment.
-  let hmacSecret: string | undefined;
+  let resolved;
   try {
-    const resolved = order.gateway_id ? await resolveGatewayById(order.gateway_id) : await resolveDefaultGateway();
-    hmacSecret = (resolved.gateway.credentials as unknown as { hmacSecret?: string }).hmacSecret;
+    resolved = await gatewayForOrder(order);
   } catch {
     return NextResponse.json({ ok: false, error: 'gateway_unavailable' }, { status: 503 });
   }
-  if (!hmacSecret || !verifyRedirectHmacFromUrlParams(p, hmacSecret)) {
-    logPaymentEvent({ level: 'warn', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: false, errorCode: 'HMAC_INVALID', message: 'redirect-confirm rejected: invalid signature' });
+  if (resolved.gateway.provider !== provider) {
     return NextResponse.json({ ok: false, error: 'invalid_signature' }, { status: 403 });
   }
-
-  const flag = (v?: string) => v === 'true' || v === '1';
-  if (!flag(p.success) || flag(p.pending) || flag(p.is_refunded) || flag(p.is_voided) || flag(p.error_occured)) {
+  const verified = await verifyProviderRedirect(resolved, p).catch(() => null);
+  if (!verified) {
+    // This gateway does not return the student with a signed redirect.
+    return NextResponse.json({ ok: false, error: 'unsupported_provider' }, { status: 400 });
+  }
+  if (!verified.valid) {
+    logPaymentEvent({ level: 'warn', operation: 'verifyPayment', provider, orderId: order.id, success: false, errorCode: 'HMAC_INVALID', message: 'redirect-confirm rejected: invalid signature' });
+    return NextResponse.json({ ok: false, error: 'invalid_signature' }, { status: 403 });
+  }
+  if (!verified.successful) {
     return NextResponse.json({ ok: true, status: 'not_successful' });
   }
+  const txId = verified.transactionRef;
 
   // Orders to activate: the one found, plus its checkout-session siblings still pending.
   let orders = [order];
@@ -79,9 +98,10 @@ export async function POST(request: NextRequest) {
     if (siblings && siblings.length > 0) orders = siblings;
   }
   const expected = orders.reduce((s, o) => s + Number(o.grand_total ?? o.amount), 0);
-  const paid = Number(p.amount_cents) / 100;
-  if (!Number.isFinite(paid) || Math.abs(paid - expected) > 0.01 || (p.currency && orders.some((o) => o.currency !== p.currency))) {
-    logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: false, errorCode: 'AMOUNT_MISMATCH', message: `Expected ${expected} got ${paid}` });
+  const paid = verified.amountCents / 100;
+  const paidCurrency = verified.currency;
+  if (!Number.isFinite(paid) || Math.abs(paid - expected) > 0.01 || (paidCurrency && orders.some((o) => o.currency !== paidCurrency))) {
+    logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider, orderId: order.id, success: false, errorCode: 'AMOUNT_MISMATCH', message: `Expected ${expected} got ${paid}` });
     return NextResponse.json({ ok: true, status: 'amount_mismatch' });
   }
 
@@ -93,14 +113,14 @@ export async function POST(request: NextRequest) {
       p_amount: Number(o.grand_total ?? o.amount),
       p_currency: o.currency,
       p_status: 'paid',
-      p_raw_payload: { redirect_confirm: true, paymob_order_id: paymobOrderId },
+      p_raw_payload: { redirect_confirm: true, provider, provider_order_ref: providerOrderRef },
       p_confirmed_by: null,
     });
     const r = (res as { success?: boolean } | null) ?? {};
     if (!error && r.success === true) activated++;
-    else logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider: 'paymob', orderId: o.id, success: false, errorCode: 'RPC_ERROR', message: error?.message ?? 'rpc returned success=false' });
+    else logPaymentEvent({ level: 'error', operation: 'verifyPayment', provider, orderId: o.id, success: false, errorCode: 'RPC_ERROR', message: error?.message ?? 'rpc returned success=false' });
   }
-  logPaymentEvent({ level: 'info', operation: 'verifyPayment', provider: 'paymob', orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
+  logPaymentEvent({ level: 'info', operation: 'verifyPayment', provider, orderId: order.id, success: true, message: `redirect-confirm activated ${activated}/${orders.length}` });
   return NextResponse.json({ ok: true, status: activated > 0 ? 'activated' : 'not_activated', activated });
 }
 

@@ -9,8 +9,12 @@
  * adapter via the GatewayCredentials container.
  */
 
+import type { StoredPaymentMethod } from './payment-method';
+
 // ─── Provider identifiers (extensible — new providers added in future) ───
 export type GatewayProvider = string; // 'paymob' | 'fawry' | 'stripe' | ...
+
+export type { StoredPaymentMethod } from './payment-method';
 export type GatewayEnvironment = 'sandbox' | 'live';
 
 // ─── Capability flags — each gateway declares what it supports ───
@@ -184,4 +188,94 @@ export interface PaymentGateway {
     credentials: GatewayCredentials,
     configuration?: GatewayConfiguration,
   ): Promise<RefundResult>;
+
+  // ─── Optional provider hooks used by the shared payment routes ───
+  // A route never asks "is this Paymob?" — it asks the gateway's adapter
+  // through these hooks, so a new provider is one adapter file plus its
+  // schema entry.
+
+  /** Payment methods this gateway offers with its saved settings. */
+  listMethods?(
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): PaymentMethodId[];
+
+  /** The provider's order reference carried by a redirect back to us. */
+  extractRedirectOrderRef?(params: Record<string, string>): string | null;
+
+  /** Verify a signed redirect back from the gateway (throws nothing; returns validity). */
+  verifyRedirect?(
+    params: Record<string, string>,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<RedirectVerificationResult>;
+
+  /** The provider's own list of transactions for one of its orders. */
+  listTransactions?(
+    providerOrderRef: string,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<ProviderTransaction[]>;
+
+  /** One transaction by its id, when a redirect carries only the id. */
+  getTransaction?(
+    transactionRef: string,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<ProviderTransaction | null>;
+
+  /** The provider's own record for one transaction (refund confirmation). */
+  inspectPayment?(
+    transactionRef: string,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<ProviderPaymentFacts>;
+
+  /** The transaction id inside the reference we stored in provider_payment_id. */
+  parsePaymentReference?(reference: string): string | null;
+
+  /** Payment method + masked number from a provider callback payload. */
+  paymentMethodFromData?(data: unknown): StoredPaymentMethod | undefined;
+}
+
+/** A payment method the checkout offers, as the gateway names it. */
+export type PaymentMethodId = 'card' | 'wallet' | 'fawry' | (string & {});
+
+/** One transaction as the provider reports it, normalised for our routes. */
+export interface ProviderTransaction {
+  id: string;
+  success: boolean;
+  /** The provider still considers the money flow undecided. */
+  pending?: boolean;
+  /** The provider says this transaction was refunded. */
+  refunded?: boolean;
+  amountCents: number;
+  currency?: string;
+  /** Our order id, when the provider echoes it back. */
+  merchantOrderId?: string;
+  /** Provider-specific method detail (card type, wallet, …). Never a full number. */
+  sourceData?: unknown;
+}
+
+/** What a signed redirect from the gateway proves. */
+export interface RedirectVerificationResult {
+  /** The signature is the provider's own. */
+  valid: boolean;
+  /** The signed parameters say the payment went through. */
+  successful: boolean;
+  /** The provider's order reference (the key we stored in provider_order_ref). */
+  providerOrderRef: string;
+  /** The provider's transaction id. */
+  transactionRef: string;
+  amountCents: number;
+  currency?: string;
+}
+
+/** The provider's record for one transaction. */
+export interface ProviderPaymentFacts {
+  checked: boolean;
+  refundedCents: number | null;
+  isRefunded: boolean | null;
+  /** How the student paid, as the gateway reports it (masked; never a full number). */
+  paymentMethod?: StoredPaymentMethod;
 }
