@@ -1790,7 +1790,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     <span className="text-sm font-bold text-foreground">{teacherCount}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="h-3 w-3 rounded-full bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
+                    <div className="h-3 w-3 rounded-full bg-teal-500 dark:bg-white/10 dark:border dark:border-border" />
                     <span className="text-sm text-muted-foreground flex-1">{t('admin.supervisors')}</span>
                     <span className="text-sm font-bold text-foreground">{adminCount}</span>
                   </div>
