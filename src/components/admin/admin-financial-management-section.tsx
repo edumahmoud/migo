@@ -70,6 +70,8 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
           return (
             <Button
               key={tab.id}
+              role="tab"
+              aria-selected={isActive}
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
               className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : ''}`}
