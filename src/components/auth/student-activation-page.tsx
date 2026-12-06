@@ -73,6 +73,9 @@ export default function StudentActivationPage() {
   const [searchMode, setSearchMode] = useState<'teacher' | 'course'>('teacher');
   const [searchingCourse, setSearchingCourse] = useState(false);
   const [courseTeacherCode, setCourseTeacherCode] = useState('');
+  // The course found by a course-code search. It is shown on its own card, and
+  // the courses card stays hidden until a search actually returns something.
+  const [courseResult, setCourseResult] = useState<AvailableCourse | null>(null);
   const [linking, setLinking] = useState(false);
   const [selectedCourses, setSelectedCourses] = useState<Set<string>>(new Set());
   // v116: per-course selected plan + plans map (mirrors the subjects-section
@@ -148,7 +151,8 @@ export default function StudentActivationPage() {
         }
       } catch { /* ignore — no plans for this subject */ }
     }));
-    setSubjectPlans(plansMap);
+    // Merge, so a course found by its own code keeps its plans.
+    setSubjectPlans(prev => ({ ...prev, ...plansMap }));
   }, []);
 
   // Initial load — shows the full-page spinner (only on first mount).
@@ -292,13 +296,24 @@ export default function StudentActivationPage() {
         toast.error(json.error || t('activation.courseCodeNotFound'));
         return;
       }
-      const course = json.courses[0] as { id: string; name: string };
+      const course = json.courses[0] as AvailableCourse;
       // Searching a course code creates nothing: no link, no order. The teacher code is
       // only kept so checkout can record the lookup row the orders API requires. The
       // approved link itself is created by the enrollment trigger after a paid purchase.
       setCourseTeacherCode((json.teacher as { teacher_code?: string | null } | null)?.teacher_code ?? '');
+      setCourseResult({ ...course, teacher_name: (json.teacher as { name?: string | null } | null)?.name ?? null });
       setSelectedCourses(new Set([course.id]));
       setTeacherCode('');
+      // Plans for the found course (the search result is not part of
+      // available_courses, so the usual plan loader never sees it).
+      try {
+        const pres = await fetchWithTimeout(`/api/subjects/${course.id}/subscription-plans`, {}, 8000);
+        const pjson = await pres.json();
+        const list = pjson.success && pjson.data?.length > 0
+          ? pjson.data
+          : [{ id: `default-monthly-${course.id}`, period_type: 'monthly', period_label: '', duration_days: 30, price: Number(course.price) || 0, currency: course.currency || 'EGP' }];
+        setSubjectPlans(prev => ({ ...prev, [course.id]: list }));
+      } catch { /* plans are optional — the API resolves the default plan */ }
       await silentReload();
       toast.success(t('activation.courseCodeFound', { name: course.name }));
     } catch { toast.error(t('common.unexpectedError')); }
@@ -508,6 +523,12 @@ export default function StudentActivationPage() {
 
   const studentCode = data.student.student_code ?? '—';
   const linkedTeachers = data.linked_teachers;
+  // Course-code mode: the card shows exactly the course the search returned.
+  // Teacher-code mode: it lists the courses of the teacher the student linked to.
+  const visibleCourses: AvailableCourse[] = searchMode === 'course'
+    ? (courseResult ? [courseResult] : [])
+    : data.available_courses;
+  const showCoursesCard = searchMode === 'course' ? courseResult !== null : linkedTeachers.length > 0;
   const pendingOrders = data.recent_orders.filter(o => o.status === 'pending');
   // Phase 14: Split pending orders into session-grouped + standalone.
   // Orders WITH a checkout_session_id should NOT show individual "استكمال الدفع"
@@ -584,7 +605,7 @@ export default function StudentActivationPage() {
                   type="button"
                   role="radio"
                   aria-checked={searchMode === mode}
-                  onClick={() => { setSearchMode(mode); setTeacherCode(''); }}
+                  onClick={() => { setSearchMode(mode); setTeacherCode(''); setCourseResult(null); setCourseTeacherCode(''); setSelectedCourses(new Set()); setSelectedPlanIds({}); }}
                   disabled={linking || searchingCourse}
                   className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
                     searchMode === mode
@@ -629,23 +650,24 @@ export default function StudentActivationPage() {
           </CardContent>
         </Card>
 
-        {/* Available courses — multi-select */}
+        {/* Courses card — renders only after a search returns a result:
+            course-code mode shows just the found course, teacher-code mode
+            lists that teacher's courses. Hidden entirely before a search. */}
+        {showCoursesCard && (
         <Card>
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base flex items-center gap-2"><BookOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />{t('activation.availableCourses')}</CardTitle>
-              <CardDescription className="text-xs">{t('activation.availableCoursesDesc')}</CardDescription>
+              <CardTitle className="text-base flex items-center gap-2"><BookOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />{searchMode === 'course' ? t('activation.courseSearchResultTitle') : t('activation.availableCourses')}</CardTitle>
+              <CardDescription className="text-xs">{searchMode === 'course' ? t('activation.courseSearchResultDesc') : t('activation.availableCoursesDesc')}</CardDescription>
             </div>
             <Button variant="ghost" size="icon" onClick={load} title={t('common.refresh')}><RefreshCw className="h-4 w-4" /></Button>
           </CardHeader>
           <CardContent className="space-y-2">
-            {linkedTeachers.length === 0 ? (
-              <div className="text-center text-sm text-muted-foreground py-6">{t('activation.linkTeacherFirst')}</div>
-            ) : data.available_courses.length === 0 ? (
+            {visibleCourses.length === 0 ? (
               <div className="text-center text-sm text-muted-foreground py-6">{t('activation.noCoursesAvailable')}</div>
             ) : (
               <>
-                {data.available_courses.map(c => {
+                {visibleCourses.map(c => {
                   const sub = data.subscriptions?.find(s => s.subject_id === c.id);
                   const isSubActive = sub?.current_period_end && new Date(sub.current_period_end) > new Date();
                   const isSelected = selectedCourses.has(c.id);
@@ -727,6 +749,7 @@ export default function StudentActivationPage() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Pending orders — "قيد الدفع" list */}
         {pendingOrders.length > 0 && (

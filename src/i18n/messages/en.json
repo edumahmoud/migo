@@ -5781,7 +5781,9 @@
     "courseCodeExample": "Example: ICT-101",
     "enterCourseCode": "Enter the course code",
     "courseCodeNotFound": "No course with this code",
-    "courseCodeFound": "Found \"{name}\" and linked you to its teacher",
+    "courseCodeFound": "Found the course \"{name}\"",
+    "courseSearchResultTitle": "The course you found",
+    "courseSearchResultDesc": "Review the course details, then press continue to payment.",
     "search": "Search"
   },
   "lockedSection": {
