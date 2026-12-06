@@ -10,7 +10,9 @@ import { verifyXPaySignature } from '../hmac';
 import { XPayAdapter } from '../adapter';
 
 const SECRET = 'whsec_test_only';
-const NOW = 1_800_000_000;
+// Real time: handleWebhook enforces a 5-minute replay window, so a frozen
+// timestamp in the past would be rejected as stale.
+const NOW = Math.floor(Date.now() / 1000);
 
 function sign(rawBody: string, secret: string, t: number): string {
   const v1 = createHmac('sha256', secret).update(`${t}.${rawBody}`).digest('hex');
