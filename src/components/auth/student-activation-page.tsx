@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Loader2, KeyRound, Copy, Link as LinkIcon, BookOpen, CreditCard,
   CheckCircle2, AlertCircle, RefreshCw, LogOut, Check, X,
-  Clock, Gift, Search,
+  Clock, Gift, Search, ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,6 +84,10 @@ export default function StudentActivationPage() {
   // Teacher-code search shows the teacher first; their courses open only when
   // the student asks for them.
   const [showTeacherCourses, setShowTeacherCourses] = useState(false);
+  // Pending-orders card: one pending item opens by default, two or more start
+  // collapsed with a count badge. null means "use the default".
+  const [pendingOpenManual, setPendingOpenManual] = useState<boolean | null>(null);
+  const reduceMotion = useReducedMotion();
   const [selectedCourses, setSelectedCourses] = useState<Set<string>>(new Set());
   // v116: per-course selected plan + plans map (mirrors the subjects-section
   // logic so the activation page can show the same plan selector + send
@@ -568,6 +572,9 @@ export default function StudentActivationPage() {
   // buy tap and grants nothing, so it must not be shown as a linked teacher.
   const approvedTeachers = linkedTeachers.filter(lt => lt.status === 'approved');
   const pendingOrders = data.recent_orders.filter(o => o.status === 'pending');
+  // Collapsible "pending payment" card: expanded for a single item, collapsed
+  // from two items up unless the student opened it.
+  const pendingOpen = pendingOpenManual ?? pendingOrders.length <= 1;
   // Phase 14: Split pending orders into session-grouped + standalone.
   // Orders WITH a checkout_session_id should NOT show individual "استكمال الدفع"
   // buttons — they should be paid via the grouped "Complete Payment for All"
@@ -828,10 +835,45 @@ export default function StudentActivationPage() {
         {/* Pending orders — "قيد الدفع" list */}
         {pendingOrders.length > 0 && (
           <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2"><Clock className="h-4 w-4 text-amber-600 dark:text-foreground" />{t('activation.pendingPaymentCourses')}</CardTitle>
-              <CardDescription className="text-xs">{t('activation.pendingPaymentDesc')}</CardDescription>
-            </CardHeader>
+            <div
+              role="button"
+              tabIndex={0}
+              aria-expanded={pendingOpen}
+              aria-controls="pending-orders-body"
+              onClick={() => setPendingOpenManual(!pendingOpen)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPendingOpenManual(!pendingOpen);
+                }
+              }}
+              className="cursor-pointer select-none rounded-t-xl transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
+            >
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-amber-600 dark:text-foreground" />
+                  <span className="flex-1">{t('activation.pendingPaymentCourses')}</span>
+                  {!pendingOpen && (
+                    <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">{pendingOrders.length}</Badge>
+                  )}
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${pendingOpen ? 'rotate-180' : ''}`}
+                  />
+                </CardTitle>
+                <CardDescription className="text-xs">{t('activation.pendingPaymentDesc')}</CardDescription>
+              </CardHeader>
+            </div>
+            <AnimatePresence initial={false}>
+              {pendingOpen && (
+                <motion.div
+                  key="pending-orders-body"
+                  id="pending-orders-body"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.25, ease: 'easeInOut' }}
+                  className="overflow-hidden"
+                >
             <CardContent className="space-y-1">
               {/* ─── Phase 14: Session-grouped pending orders ─── */}
               {/* Orders WITH a checkout_session_id are part of a multi-subject
@@ -1066,6 +1108,9 @@ export default function StudentActivationPage() {
                 );
               })}
             </CardContent>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </Card>
         )}
       </div>
