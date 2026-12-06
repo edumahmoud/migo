@@ -16,7 +16,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { useTranslations } from '@/i18n/use-translations';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import MascotLoader from '@/components/shared/mascot-loader';
 
@@ -402,18 +402,26 @@ function AddGatewayDialog({
           {/* Provider selection */}
           <div className="space-y-2">
             <Label>{t('paymentGateways.provider')}</Label>
-            <div className="grid grid-cols-2 gap-2">
-              {providers.map(p => (
-                <button
-                  key={p.provider}
-                  type="button"
-                  onClick={() => { setSelectedProvider(p.provider); setDisplayName(p.displayName); setCredentials({}); setConfiguration({}); }}
-                  className={`rounded-lg border p-2 text-sm transition-colors ${selectedProvider === p.provider ? 'border-sky-400 bg-sky-50' : 'border-gray-200 hover:bg-gray-50'}`}
-                >
-                  {p.displayName}
-                </button>
-              ))}
-            </div>
+            <Select
+              value={selectedProvider}
+              onValueChange={(value) => {
+                const chosen = providers.find(p => p.provider === value);
+                if (!chosen) return;
+                setSelectedProvider(chosen.provider);
+                setDisplayName(chosen.displayName);
+                setCredentials({});
+                setConfiguration({});
+              }}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t('paymentGateways.providerPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {providers.map(p => (
+                  <SelectItem key={p.provider} value={p.provider}>{p.displayName}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {selectedSchema && (

@@ -8,7 +8,7 @@
  * callers run it after the response with triggerReceiptSweep().
  */
 import { paymentMethodRows } from '@/lib/payment/payment-method';
-import '@/lib/payment/providers/paymob';
+import '@/lib/payment/providers/all';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { inspectProviderPayment, providerTransactionRef } from '@/lib/payment/provider-bridge';
 import { fileServeUrl } from '@/lib/serve-url';

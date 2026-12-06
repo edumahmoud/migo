@@ -6479,6 +6479,7 @@
     "addTitle": "Add payment gateway",
     "addDesc": "Enter the new gateway details. Sensitive data is encrypted automatically.",
     "provider": "Provider",
+    "providerPlaceholder": "Choose a payment gateway",
     "displayName": "Display name",
     "displayNamePlaceholder": "Example: Paymob Sandbox",
     "environment": "Environment",

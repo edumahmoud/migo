@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import '@/lib/payment/providers/paymob';
-import '@/lib/payment/providers/fawry';
+import '@/lib/payment/providers/all';
 import { GatewayRegistry } from '@/lib/payment';
 import { gatewayForOrder, providerRedirectOrderRef, verifyProviderRedirect } from '@/lib/payment/provider-bridge';
 import { logPaymentEvent } from '@/lib/payment/logger';

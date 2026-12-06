@@ -1,0 +1,157 @@
+// =====================================================
+// Kashier Adapter — signature + webhook mapping tests
+// =====================================================
+// Signature rule comes from developers.kashier.io/docs/webhooks: sort
+// data.signatureKeys, build "k=urlencoded(v)&…", HMAC-SHA256 with the
+// Payment API Key, compare with x-kashier-signature. No real keys are used.
+
+import { describe, test, expect } from 'bun:test';
+import { createHmac } from 'crypto';
+import { buildKashierSignaturePayload, computeKashierSignature, verifyKashierSignature } from '../hmac';
+import { KashierAdapter } from '../adapter';
+
+const API_KEY = 'payment_api_key_test_only';
+
+const DATA = {
+  amount: 25000,
+  channel: 'online | e-commerce',
+  currency: 'EGP',
+  kashierOrderId: '9ad06b17-755b-4e21-9774-aff3e2726ac9',
+  merchantOrderId: 'order-uuid-1',
+  method: 'card',
+  orderReference: 'TEST-ORD-38855',
+  status: 'SUCCESS',
+  transactionId: 'TX-249893963',
+  transactionResponseCode: '00',
+  signatureKeys: [
+    'amount',
+    'channel',
+    'currency',
+    'kashierOrderId',
+    'merchantOrderId',
+    'method',
+    'orderReference',
+    'status',
+    'transactionId',
+    'transactionResponseCode',
+  ],
+};
+
+describe('Kashier signature payload', () => {
+  test('sorts keys and URL-encodes values only', () => {
+    const payload = buildKashierSignaturePayload(DATA, DATA.signatureKeys);
+    expect(payload).toBe(
+      'amount=25000&channel=online%20%7C%20e-commerce&currency=EGP&kashierOrderId=9ad06b17-755b-4e21-9774-aff3e2726ac9&merchantOrderId=order-uuid-1&method=card&orderReference=TEST-ORD-38855&status=SUCCESS&transactionId=TX-249893963&transactionResponseCode=00',
+    );
+  });
+
+  test('skips keys the payload does not carry', () => {
+    const payload = buildKashierSignaturePayload({ a: 1 }, ['a', 'missing']);
+    expect(payload).toBe('a=1');
+  });
+});
+
+describe('Kashier signature verification', () => {
+  function sign(data: typeof DATA): string {
+    return createHmac('sha256', API_KEY).update(buildKashierSignaturePayload(data, data.signatureKeys)).digest('hex');
+  }
+
+  test('accepts the computed signature', () => {
+    expect(verifyKashierSignature(DATA, DATA.signatureKeys, API_KEY, sign(DATA))).toBe(true);
+  });
+
+  test('rejects a tampered amount', () => {
+    const tampered = { ...DATA, amount: 1 };
+    expect(verifyKashierSignature(tampered, tampered.signatureKeys, API_KEY, sign(DATA))).toBe(false);
+  });
+
+  test('rejects a missing header or empty key list', () => {
+    expect(verifyKashierSignature(DATA, DATA.signatureKeys, API_KEY, undefined)).toBe(false);
+    expect(verifyKashierSignature(DATA, [], API_KEY, sign(DATA))).toBe(false);
+  });
+
+  test('computeKashierSignature matches the manual HMAC', () => {
+    expect(computeKashierSignature(DATA, DATA.signatureKeys, API_KEY)).toBe(sign(DATA));
+  });
+});
+
+describe('Kashier adapter webhook mapping', () => {
+  const adapter = new KashierAdapter();
+  const creds = { secretKey: 'secret_test', apiKey: API_KEY, merchantId: 'MID-TEST' };
+
+  function sign(data: typeof DATA): string {
+    return createHmac('sha256', API_KEY).update(buildKashierSignaturePayload(data, data.signatureKeys)).digest('hex');
+  }
+
+  test('maps a SUCCESS card payment to our order', async () => {
+    const raw = JSON.stringify({ event: 'pay', data: DATA });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': sign(DATA) } },
+      creds,
+    );
+    expect(result.success).toBe(true);
+    expect(result.status).toBe('paid');
+    expect(result.orderId).toBe('order-uuid-1');
+    expect(result.amount).toBe(250);
+    expect(result.providerTransactionId).toBe('TX-249893963');
+  });
+
+  test('event=pay with FAILURE is failed, not paid', async () => {
+    const data = { ...DATA, status: 'FAILURE' };
+    const raw = JSON.stringify({ event: 'pay', data });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': sign(data) } },
+      creds,
+    );
+    expect(result.status).toBe('failed');
+  });
+
+  test('PENDING stays pending', async () => {
+    const data = { ...DATA, status: 'PENDING' };
+    const raw = JSON.stringify({ event: 'pay', data });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': sign(data) } },
+      creds,
+    );
+    expect(result.status).toBe('pending');
+  });
+
+  test('a refund event with SUCCESS maps to refunded', async () => {
+    const data = { ...DATA, status: 'SUCCESS' };
+    const raw = JSON.stringify({ event: 'refund', data });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': sign(data) } },
+      creds,
+    );
+    expect(result.status).toBe('refunded');
+  });
+
+  test('a bad signature never reaches the order', async () => {
+    const raw = JSON.stringify({ event: 'pay', data: DATA });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': 'deadbeef' } },
+      creds,
+    );
+    expect(result.success).toBe(false);
+    expect(result.orderId).toBe('order-uuid-1');
+    expect(result.status).toBe('pending');
+  });
+
+  test('missing api key refuses the event', async () => {
+    const raw = JSON.stringify({ event: 'pay', data: DATA });
+    const result = await adapter.handleWebhook(
+      { rawBody: raw, headers: { 'x-kashier-signature': sign(DATA) } },
+      { secretKey: 'secret_test', merchantId: 'MID-TEST' } as never,
+    );
+    expect(result.success).toBe(false);
+  });
+
+  test('methods come from the saved allowedMethods setting', () => {
+    expect(adapter.listMethods({}, { allowedMethods: 'card' })).toEqual(['card']);
+    expect(adapter.listMethods({}, {})).toEqual(['card', 'wallet']);
+  });
+
+  test('refunds stay off until verified live', () => {
+    expect(adapter.capabilities.supportsRefund).toBe(false);
+  });
+});
