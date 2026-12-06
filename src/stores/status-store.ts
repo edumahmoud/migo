@@ -58,10 +58,11 @@ interface StatusState {
 
 export function getStatusColor(status: UserStatus): string {
   switch (status) {
-    case 'online': return 'bg-sky-600';
-    case 'busy': return 'bg-amber-500';
-    case 'away': return 'bg-orange-500';
-    default: return 'bg-gray-400';
+    case 'online': return 'bg-sky-600 dark:bg-emerald-400';
+    case 'busy': return 'bg-amber-500 dark:bg-rose-400';
+    case 'away': return 'bg-orange-500 dark:bg-amber-400';
+    case 'invisible': return 'bg-gray-400 dark:bg-slate-400';
+    default: return 'bg-gray-400 dark:bg-slate-600';
   }
 }
 
