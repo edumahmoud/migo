@@ -26,7 +26,7 @@ interface RefundRequestRow {
   created_at: string;
 }
 
-export default function RefundRequestsCard() {
+export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' | 'teacher' }) {
   const { t, locale } = useTranslations();
   const { confirm, confirmDialog } = useConfirmDialog();
   const [rows, setRows] = useState<RefundRequestRow[]>([]);
@@ -37,7 +37,7 @@ export default function RefundRequestsCard() {
     setLoading(true);
     try {
       const headers = await getCachedAuthHeaders();
-      const res = await fetch('/api/admin/refund-requests', { headers });
+      const res = await fetch(role === 'teacher' ? '/api/teacher/refund-requests' : '/api/admin/refund-requests', { headers });
       const json = await res.json();
       if (!json.success) {
         toast.error(json.error || t('common.unexpectedError'));
@@ -49,7 +49,7 @@ export default function RefundRequestsCard() {
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, role]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -65,7 +65,7 @@ export default function RefundRequestsCard() {
     setBusyId(row.id);
     try {
       const headers = await getCachedAuthHeaders();
-      const res = await fetch(`/api/admin/refund-requests/${row.id}/review`, {
+      const res = await fetch(`${role === 'teacher' ? '/api/teacher' : '/api/admin'}/refund-requests/${row.id}/review`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ action }),
