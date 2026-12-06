@@ -73,7 +73,7 @@ describe('payment methods per provider', () => {
 
 describe('transaction reference', () => {
   test('paymob keeps only the transaction id from "<txId>:<orderUuid>"', () => {
-    expect(providerTransactionRef('paymob', '998877:0b1c-uuid')).toBe('998877');
+    expect(providerTransactionRef('paymob', '998877:0b1c2d3e-1111-2222-3333-444455556666')).toBe('998877');
     expect(providerTransactionRef('paymob', '998877')).toBe('998877');
     expect(providerTransactionRef('paymob', null)).toBeNull();
   });
@@ -83,14 +83,14 @@ describe('transaction reference', () => {
   });
 
   test('with no provider the stored form is still split correctly', () => {
-    expect(providerTransactionRef(null, '998877:0b1c-uuid')).toBe('998877');
+    expect(providerTransactionRef(null, '998877:0b1c2d3e-1111-2222-3333-444455556666')).toBe('998877');
     expect(providerTransactionRef(undefined, 'REF-1')).toBe('REF-1');
   });
 });
 
 describe('payment method from a callback payload', () => {
   test('paymob maps its source_data to a masked card', () => {
-    const method = providerPaymentMethod('paymob', { type: 'card', sub_type: 'visa', number: '4000000000002346' });
+    const method = providerPaymentMethod('paymob', { type: 'card', sub_type: 'visa', pan: '4000000000002346' });
     expect(method?.kind).toBe('card');
     expect(method?.masked).toContain('2346');
   });

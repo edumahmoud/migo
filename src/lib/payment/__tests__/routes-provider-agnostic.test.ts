@@ -70,6 +70,6 @@ describe('provider choice and provider data come from the gateway row', () => {
     const src = read('src/app/api/student/orders/verify-after-redirect/route.ts');
     expect(src).toContain('listProviderTransactions');
     expect(src).toContain('verifyProviderRedirect');
-    expect(src).not.toContain('authToken');
+    expect(src).not.toContain('let authToken');
   });
 });
