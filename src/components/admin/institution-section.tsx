@@ -76,6 +76,10 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
+  // Platform refund window (hours) — the same number drives the teacher
+  // settlement hold and the student's refund window.
+  const [refundWindowHours, setRefundWindowHours] = useState<number>(48);
+  const [refundWindowSaved, setRefundWindowSaved] = useState<number>(48);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [institution, setInstitution] = useState<InstitutionData>({
     name: '',
@@ -132,10 +136,26 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
     fetchInstitution();
   }, [fetchInstitution]);
 
+  // ─── Load the refund window setting ───
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/finance/refund-window')
+      .then((r) => r.json())
+      .then((d) => {
+        const h = Number(d?.refund_window_hours);
+        if (alive && Number.isFinite(h) && h >= 1) {
+          setRefundWindowHours(h);
+          setRefundWindowSaved(h);
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   // ─── Track changes ───
   useEffect(() => {
-    setHasChanges(JSON.stringify(institution) !== originalData);
-  }, [institution, originalData]);
+    setHasChanges(JSON.stringify(institution) !== originalData || refundWindowHours !== refundWindowSaved);
+  }, [institution, originalData, refundWindowHours, refundWindowSaved]);
 
   // ─── Update field helper ───
   const updateField = (field: keyof InstitutionData, value: string | null) => {
@@ -368,6 +388,26 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
 
     setSaving(true);
     try {
+      // Platform refund window first: a bad value blocks the whole save.
+      {
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token || '';
+        const rwRes = await fetch('/api/finance/refund-window', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ hours: refundWindowHours }),
+        });
+        const rwResult = await rwRes.json();
+        if (!rwRes.ok || rwResult.error) {
+          toast.error(rwResult.error || t('common.unexpectedError'));
+          return;
+        }
+        setRefundWindowSaved(refundWindowHours);
+      }
+
       // Get auth token for the request
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token || '';
@@ -727,6 +767,25 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                   <FileText className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 </div>
                 <p className="text-[10px] text-muted-foreground">{t('admin.institutionTagline')}</p>
+              </div>
+
+              {/* Refund window (hours) — settlement hold + student refund window */}
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">{t('admin.refundWindowHours')}</Label>
+                <div className="relative">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={720}
+                    step={1}
+                    dir="ltr"
+                    value={Number.isFinite(refundWindowHours) ? refundWindowHours : ''}
+                    onChange={(e) => setRefundWindowHours(Number(e.target.value))}
+                    className="h-10 text-sm"
+                    disabled={saving}
+                  />
+                </div>
+                <p className="text-[10px] text-muted-foreground">{t('admin.refundWindowHoursHint')}</p>
               </div>
 
               {/* Country + City */}

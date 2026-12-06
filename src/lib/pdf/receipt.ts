@@ -84,6 +84,9 @@ export interface ReceiptData {
 
   // ── Optional notes ──
   notes?: string;
+
+  /** Platform refund window in hours (institution setting); 48 when absent. */
+  refundWindowHours?: number;
 }
 
 export type ReceiptLang = 'ar' | 'en';
@@ -109,7 +112,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
     gatewayFee: 'Gateway fee', feeTeacher: 'of it borne by the teacher', feePlatform: 'of it borne by the platform',
     commission: 'Platform commission', platformNet: 'Platform net', teacherNet: 'Teacher net',
-    refundNote: 'The standard window to request a refund is 48 hours from subscription activation, without prejudice to consumer rights under applicable law.',
+    refundNote: 'The standard window to request a refund is {hours} hours from subscription activation, without prejudice to consumer rights under applicable law.',
     footer1: 'This receipt was generated automatically by AttenDo.',
     footer2: 'For questions, contact support@attendo.local',
   },
@@ -124,7 +127,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المعلم', notes: 'ملاحظات:',
     gatewayFee: 'رسوم بوابة الدفع', feeTeacher: 'منها يتحملها المعلم', feePlatform: 'منها تتحملها المنصة',
     commission: 'عمولة المنصة', platformNet: 'صافي المنصة', teacherNet: 'صافي المعلم',
-    refundNote: 'المدة المعتادة لطلب استرداد قيمة المقرر 48 ساعة من وقت تفعيل الاشتراك، دون الإخلال بحقوق المستهلك المقررة وفق القانون المعمول به.',
+    refundNote: 'المدة المعتادة لطلب استرداد قيمة المقرر {hours} ساعة من وقت تفعيل الاشتراك، دون الإخلال بحقوق المستهلك المقررة وفق القانون المعمول به.',
     footer1: 'تم إنشاء هذا الإيصال تلقائياً بواسطة AttenDo.',
     footer2: 'للاستفسار تواصل معنا على support@attendo.local',
   },
@@ -369,7 +372,11 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
 
   // ── Footer ──
   gap(6);
-  if (data.receiptType === 'student_payment') await block(T.refundNote, 7, false, SOFT);
+  if (data.receiptType === 'student_payment') {
+    const hours = Number(data.refundWindowHours);
+    const windowHours = Number.isFinite(hours) && hours >= 1 ? Math.round(hours) : 48;
+    await block(T.refundNote.replace('{hours}', String(windowHours)), 7, false, SOFT);
+  }
   await block(T.footer1, 6.5, false, SOFT);
   await block(T.footer2, 6.5, false, SOFT);
 

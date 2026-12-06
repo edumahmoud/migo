@@ -3142,7 +3142,9 @@
     "statusPending": "Pending",
     "statusBlocked": "Blocked",
     "accountStatusUpdated": "Account status updated",
-    "accountStatusHint": "Active: normal access. Pending: students only, sends the student back to activation. Blocked: cannot sign in or use the platform."
+    "accountStatusHint": "Active: normal access. Pending: students only, sends the student back to activation. Blocked: cannot sign in or use the platform.",
+    "refundWindowHours": "Settlement hold / refund window (hours)",
+    "refundWindowHoursHint": "A teacher share stays pending for this many hours before it can be settled; the same window is what the student has to request a refund. Allowed range 1 to 720 hours."
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
@@ -5906,7 +5908,7 @@
     "contactAdmin": "Please contact the administration."
   },
   "paymentSummary": {
-    "refundWindowNote": "The standard window to request a refund of the course fee is 48 hours from subscription activation, without prejudice to consumer rights under applicable law.",
+    "refundWindowNote": "The standard window to request a refund of the course fee is {hours} hours from subscription activation, without prejudice to consumer rights under applicable law.",
     "walletLabel": "Mobile wallet",
     "walletDesc": "Vodafone Cash and others",
     "cardLabel": "Card",

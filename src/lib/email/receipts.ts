@@ -18,6 +18,7 @@ import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { isMailConfigured, sendMail } from './mailer';
 import { buildPurchaseReceipt, buildRefundReceipt } from './receipt-templates';
+import { getRefundWindowHours } from '@/lib/finance/refund-window';
 
 const PURCHASE_WINDOW_HOURS = 12;
 const REFUND_WINDOW_HOURS = 24;
@@ -179,6 +180,7 @@ async function sweepPurchases(): Promise<number> {
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
       methodRows: await methodRowsFor(list[0].payment_id),
+      refundWindowHours: await getRefundWindowHours(),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('purchase', key, res.ok, res.ok ? undefined : res.error);
@@ -233,6 +235,7 @@ async function sweepRefunds(): Promise<number> {
       baseUrl: baseUrl(),
       logoUrl: await institutionLogoUrl(),
       methodRows: await methodRowsFor(r.payment_id),
+      refundWindowHours: await getRefundWindowHours(),
     });
     const res = await sendMail({ to: (user!.email as string).trim(), ...mail });
     await finish('refund', r.id, res.ok, res.ok ? undefined : res.error);

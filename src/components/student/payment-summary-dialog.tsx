@@ -115,6 +115,20 @@ export function PaymentSummaryDialog({
 }: PaymentSummaryDialogProps) {
   const { t, direction } = useTranslations();
   const [state, setState] = useState<PaymentState>('ready');
+  // Platform refund window (hours) — the note under the total reads from it.
+  const [refundWindowHours, setRefundWindowHours] = useState<number>(48);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    fetch('/api/finance/refund-window')
+      .then((r) => r.json())
+      .then((d) => {
+        const h = Number(d?.refund_window_hours);
+        if (alive && Number.isFinite(h) && h >= 1) setRefundWindowHours(h);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [open]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [removingOrderId, setRemovingOrderId] = useState<string | null>(null);
   // Payment method picker: card | wallet | fawry
@@ -791,7 +805,7 @@ export function PaymentSummaryDialog({
           </div>
 
           <p className="text-xs text-center text-muted-foreground" data-testid="refund-window-note">
-            {t('paymentSummary.refundWindowNote')}
+            {t('paymentSummary.refundWindowNote', { hours: refundWindowHours })}
           </p>
 
           {/* State label */}
