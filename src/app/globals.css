@@ -642,6 +642,21 @@
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 
+  /* A dialog that ends in a footer: the footer is the last thing in the modal and
+     sticks to its bottom edge, so the container must not keep padding under it —
+     that padding is what left the footer floating above the modal edge with the
+     scrolling content visible in the gap. The footer carries the safe-area space
+     itself instead. */
+  [data-slot="dialog-content"]:has([data-slot="dialog-footer"]),
+  [data-slot="alert-dialog-content"]:has([data-slot="alert-dialog-footer"]) {
+    padding-bottom: 0 !important;
+  }
+
+  [data-slot="dialog-content"]:has([data-slot="dialog-footer"]) [data-slot="dialog-footer"],
+  [data-slot="alert-dialog-content"]:has([data-slot="alert-dialog-footer"]) [data-slot="alert-dialog-footer"] {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
   /* Sheet content from bottom — add safe area */
   [data-slot="sheet-content"][data-side="bottom"] {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
