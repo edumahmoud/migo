@@ -277,7 +277,7 @@ export async function POST(request: NextRequest) {
     sqlStatements.push(`CREATE POLICY "Users can read own profile" ON public.users FOR SELECT USING (id = auth.uid());`);
     sqlStatements.push(`CREATE POLICY "Users can insert own profile" ON public.users FOR INSERT WITH CHECK (id = auth.uid());`);
     sqlStatements.push(`CREATE POLICY "Users can update own profile" ON public.users FOR UPDATE USING (id = auth.uid());`);
-    sqlStatements.push(`CREATE POLICY "Teachers can read linked students" ON public.users FOR SELECT USING (EXISTS (SELECT 1 FROM public.teacher_student_links tsl WHERE tsl.teacher_id = auth.uid() AND tsl.student_id = users.id));`);
+    sqlStatements.push(`CREATE POLICY "Teachers can read linked students" ON public.users FOR SELECT USING (EXISTS (SELECT 1 FROM public.teacher_student_links tsl WHERE tsl.teacher_id = auth.uid() AND tsl.student_id = users.id AND tsl.status = 'approved'));`);
     sqlStatements.push(`CREATE POLICY "Anyone authenticated can find teachers" ON public.users FOR SELECT USING (role = 'teacher');`);
     sqlStatements.push(`CREATE POLICY "Authenticated users can read profiles" ON public.users FOR SELECT USING (public.is_admin() OR id = auth.uid());`);
 
