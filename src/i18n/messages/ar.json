@@ -5781,7 +5781,11 @@
     "courseCodeExample": "مثال: ICT-101",
     "enterCourseCode": "أدخل كود المقرر",
     "courseCodeNotFound": "لا يوجد مقرر بهذا الكود",
-    "courseCodeFound": "تم العثور على مقرر «{name}» وربطك بمعلمه",
+    "courseCodeFound": "تم العثور على المقرر «{name}»",
+    "courseSearchResultTitle": "المقرر الذي وجدته",
+    "teacherFound": "تم العثور على المعلم «{name}»",
+    "teacherCodeNotFound": "لا يوجد معلم بهذا الكود",
+    "courseSearchResultDesc": "راجع تفاصيل المقرر ثم اضغط متابعة الدفع.",
     "search": "بحث"
   },
   "lockedSection": {
