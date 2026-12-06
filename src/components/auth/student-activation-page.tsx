@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
@@ -79,7 +80,10 @@ export default function StudentActivationPage() {
   const [searchingTeacher, setSearchingTeacher] = useState(false);
   // The teacher found by a teacher-code search, with their open courses.
   // Searching writes nothing: no link row, no order.
-  const [teacherResult, setTeacherResult] = useState<{ teacher: { id: string; name: string | null; teacher_code: string | null }; courses: AvailableCourse[] } | null>(null);
+  const [teacherResult, setTeacherResult] = useState<{ teacher: { id: string; name: string | null; teacher_code: string | null; avatar_url: string | null }; courses: AvailableCourse[] } | null>(null);
+  // Teacher-code search shows the teacher first; their courses open only when
+  // the student asks for them.
+  const [showTeacherCourses, setShowTeacherCourses] = useState(false);
   const [selectedCourses, setSelectedCourses] = useState<Set<string>>(new Set());
   // v116: per-course selected plan + plans map (mirrors the subjects-section
   // logic so the activation page can show the same plan selector + send
@@ -288,9 +292,10 @@ export default function StudentActivationPage() {
         toast.error(json.error || t('activation.teacherCodeNotFound'));
         return;
       }
-      const teacher = json.teacher as { id: string; name: string | null; teacher_code: string | null };
+      const teacher = json.teacher as { id: string; name: string | null; teacher_code: string | null; avatar_url: string | null };
       const courses = (json.courses ?? []) as AvailableCourse[];
       setTeacherResult({ teacher, courses });
+      setShowTeacherCourses(false);
       // Kept only so the buy tap can record the lookup row the orders API needs.
       setCourseTeacherCode(teacher?.teacher_code ?? '');
       setSelectedCourses(new Set());
@@ -308,7 +313,6 @@ export default function StudentActivationPage() {
         } catch { /* plans are optional — the API resolves the default plan */ }
       }));
       setSubjectPlans(prev => ({ ...prev, ...plansMap }));
-      toast.success(t('activation.teacherFound', { name: teacher?.name ?? t('activation.theTeacher') }));
     } catch { toast.error(t('common.unexpectedError')); }
     finally { setSearchingTeacher(false); }
   };
@@ -345,7 +349,6 @@ export default function StudentActivationPage() {
         setSubjectPlans(prev => ({ ...prev, [course.id]: list }));
       } catch { /* plans are optional — the API resolves the default plan */ }
       await silentReload();
-      toast.success(t('activation.courseCodeFound', { name: course.name }));
     } catch { toast.error(t('common.unexpectedError')); }
     finally { setSearchingCourse(false); }
   };
@@ -558,7 +561,9 @@ export default function StudentActivationPage() {
   const visibleCourses: AvailableCourse[] = searchMode === 'course'
     ? (courseResult ? [courseResult] : [])
     : (teacherResult?.courses ?? []);
-  const showCoursesCard = searchMode === 'course' ? courseResult !== null : teacherResult !== null;
+  const showCoursesCard = searchMode === 'course'
+    ? courseResult !== null
+    : teacherResult !== null && showTeacherCourses;
   // Only a confirmed (approved) link is a link. A 'prospect' row exists after the
   // buy tap and grants nothing, so it must not be shown as a linked teacher.
   const approvedTeachers = linkedTeachers.filter(lt => lt.status === 'approved');
@@ -638,7 +643,7 @@ export default function StudentActivationPage() {
                   type="button"
                   role="radio"
                   aria-checked={searchMode === mode}
-                  onClick={() => { setSearchMode(mode); setTeacherCode(''); setCourseResult(null); setTeacherResult(null); setCourseTeacherCode(''); setSelectedCourses(new Set()); setSelectedPlanIds({}); }}
+                  onClick={() => { setSearchMode(mode); setTeacherCode(''); setCourseResult(null); setTeacherResult(null); setShowTeacherCourses(false); setCourseTeacherCode(''); setSelectedCourses(new Set()); setSelectedPlanIds({}); }}
                   disabled={searchingTeacher || searchingCourse}
                   className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
                     searchMode === mode
@@ -653,7 +658,16 @@ export default function StudentActivationPage() {
             <div className="flex gap-2">
               <Input
                 value={teacherCode}
-                onChange={e => setTeacherCode(e.target.value.toUpperCase())}
+                onChange={e => {
+                  setTeacherCode(e.target.value.toUpperCase());
+                  // A new query clears the previous result: nothing stays on screen.
+                  setCourseResult(null);
+                  setTeacherResult(null);
+                  setShowTeacherCourses(false);
+                  setCourseTeacherCode('');
+                  setSelectedCourses(new Set());
+                  setSelectedPlanIds({});
+                }}
                 placeholder={searchMode === 'teacher' ? t('activation.teacherCodeExample') : t('activation.courseCodeExample')}
                 dir="ltr"
                 maxLength={40}
@@ -670,6 +684,33 @@ export default function StudentActivationPage() {
                 </Button>
               )}
             </div>
+            {/* Teacher-code result: photo + name, and the courses only on request */}
+            {searchMode === 'teacher' && teacherResult && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/40 p-3 dark:border-border dark:bg-white/5">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-11 w-11 shrink-0">
+                    <AvatarImage src={teacherResult.teacher.avatar_url ?? undefined} alt={teacherResult.teacher.name ?? ''} />
+                    <AvatarFallback>{(teacherResult.teacher.name ?? '?').charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {teacherResult.teacher.name ?? t('activation.theTeacher')}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">{t('activation.teacherResultHint')}</p>
+                  </div>
+                  {!showTeacherCourses && (
+                    <Button
+                      size="sm"
+                      onClick={() => setShowTeacherCourses(true)}
+                      className="shrink-0 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    >
+                      {t('activation.showTeacherCourses')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {approvedTeachers.length > 0 && (
               <div className="space-y-1">
                 {approvedTeachers.map((lt, i) => (

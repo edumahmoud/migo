@@ -5794,6 +5794,8 @@
     "enterCourseCode": "Enter the course code",
     "courseCodeNotFound": "No course with this code",
     "courseCodeFound": "Found the course \"{name}\"",
+    "teacherResultHint": "Tap to see the courses this teacher offers.",
+    "showTeacherCourses": "Show available courses",
     "courseSearchResultTitle": "The course you found",
     "teacherFound": "Found the teacher \"{name}\"",
     "teacherCodeNotFound": "No teacher with this code",

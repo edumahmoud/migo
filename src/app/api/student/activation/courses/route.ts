@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
   if (teacherParam) {
     const { data: teacherRow, error: teacherErr } = await supabaseServer
       .from('users')
-      .select('id, name, teacher_code, role')
+      .select('id, name, teacher_code, role, avatar_url')
       .eq('teacher_code', teacherParam)
       .maybeSingle();
 
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
     }
 
-    const teacher = teacherRow as { id: string; name: string | null; teacher_code: string | null };
+    const teacher = teacherRow as { id: string; name: string | null; teacher_code: string | null; avatar_url: string | null };
     const banned = await getBannedTeacherIds([teacher.id]);
     if (banned.has(teacher.id)) {
       return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      teacher: { id: teacher.id, name: teacher.name, teacher_code: teacher.teacher_code },
+      teacher: { id: teacher.id, name: teacher.name, teacher_code: teacher.teacher_code, avatar_url: teacher.avatar_url },
       courses: ((subjectRows ?? []) as Array<{
         id: string; name: string; description: string | null; level: string | null; sub_level: string | null;
         price: number; currency: string; join_code: string | null; teacher_id: string;

@@ -5794,6 +5794,8 @@
     "enterCourseCode": "أدخل كود المقرر",
     "courseCodeNotFound": "لا يوجد مقرر بهذا الكود",
     "courseCodeFound": "تم العثور على المقرر «{name}»",
+    "teacherResultHint": "اضغط لعرض المقررات المتاحة.",
+    "showTeacherCourses": "عرض المقررات المتاحة",
     "courseSearchResultTitle": "المقرر الذي وجدته",
     "teacherFound": "تم العثور على المعلم «{name}»",
     "teacherCodeNotFound": "لا يوجد معلم بهذا الكود",
