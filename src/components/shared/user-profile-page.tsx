@@ -31,6 +31,8 @@ import {
   GraduationCap,
   Hash,
   Copy,
+  Phone,
+  ChevronLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -221,6 +223,12 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
 
   // Photo enlargement state
   const [photoEnlarged, setPhotoEnlarged] = useState(false);
+
+  // ─── Redesign: real counters, storage usage, list expansion ───
+  const [stats, setStats] = useState<Record<string, number | null> | null>(null);
+  const [storage, setStorage] = useState<{ usedMb: number; quotaMb: number; pct: number } | null>(null);
+  const [showAllInfo, setShowAllInfo] = useState(false);
+  const [activeTab, setActiveTab] = useState('files');
 
   // Teacher subjects state
   const [teacherSubjects, setTeacherSubjects] = useState<Subject[]>([]);
@@ -413,6 +421,42 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
   const roleLabel = profile ? getRoleLabel(profile.role, profile.gender, profile.title_id, t) : '';
   const titleLabel = profile?.role === 'teacher' ? getTitleLabel(profile.title_id, profile.gender, t) : null;
 
+  // ─── Real counters + storage usage ────────────────────
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const headers = await getCachedAuthHeaders();
+        const res = await fetch(`/api/profile/${userId}/stats`, { headers });
+        if (res.ok) {
+          const json = await res.json();
+          if (!cancelled && json?.success) setStats(json.counts as Record<string, number | null>);
+        }
+      } catch {
+        // Counters are optional chrome; the page still works without them.
+      }
+      if (!isOwnProfile) return;
+      try {
+        const headers = await getCachedAuthHeaders();
+        const res = await fetch('/api/storage/check', { headers });
+        if (res.ok) {
+          const json = await res.json();
+          const src2 = (json?.data ?? json) as { used_mb?: number; total_quota?: number; pct?: number };
+          if (!cancelled && typeof src2?.used_mb === 'number') {
+            setStorage({
+              usedMb: Number(src2.used_mb),
+              quotaMb: Number(src2.total_quota ?? 0),
+              pct: Number(src2.pct ?? 0),
+            });
+          }
+        }
+      } catch {
+        // Storage card stays empty rather than showing a made-up number.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [userId, isOwnProfile]);
+
   // ─── Loading state ────────────────────────────────────
   if (loading) {
     return (
@@ -437,194 +481,234 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
     );
   }
 
+  // ─── Greeting, stat cards, account rows ───────────────
+  const greeting = new Date().getHours() < 12 ? t('greetingMorning') : t('greetingEvening');
+
+  const statItems: Array<{ key: string; label: string; value: number | null | undefined; icon: typeof BookOpen }> = (() => {
+    if (profile.role === 'student') {
+      return [
+        { key: 'courses', label: t('statCourses'), value: stats?.courses, icon: BookOpen },
+        { key: 'quizzes', label: t('statQuizzes'), value: stats?.quizzes, icon: GraduationCap },
+        { key: 'files', label: t('statFiles'), value: stats?.files ?? publicFiles.length, icon: FolderOpen },
+      ];
+    }
+    if (profile.role === 'teacher') {
+      return [
+        { key: 'courses', label: t('statCourses'), value: stats?.courses, icon: BookOpen },
+        { key: 'students', label: t('statStudents'), value: stats?.students, icon: User },
+        { key: 'quizzes', label: t('statQuizzes'), value: stats?.quizzes, icon: GraduationCap },
+      ];
+    }
+    return [
+      { key: 'users', label: t('statUsers'), value: stats?.users, icon: User },
+      { key: 'courses', label: t('statCourses'), value: stats?.courses, icon: BookOpen },
+      { key: 'pending', label: t('statPending'), value: stats?.pending, icon: Clock },
+    ];
+  })();
+
+  const accountStatusLabel = profile.account_status === 'active' ? t('accountStatusActive')
+    : profile.account_status === 'pending' || profile.account_status === 'pending_verification' ? t('accountStatusPending')
+    : profile.account_status === 'suspended' ? t('accountStatusSuspended')
+    : profile.account_status === 'banned' ? t('accountStatusBanned')
+    : (profile.account_status || '—');
+
+  const infoRows: Array<{ key: string; label: string; value: string; icon: typeof Mail; ltr?: boolean; copy?: boolean }> = [
+    { key: 'email', label: t('emailLabel'), value: profile.email || '—', icon: Mail, ltr: true },
+    { key: 'phone', label: t('phoneLabel'), value: profile.phone || '—', icon: Phone, ltr: true },
+    ...(profile.role === 'student' && profile.student_code
+      ? [{ key: 'code', label: t('studentCode'), value: profile.student_code, icon: Hash, ltr: true, copy: true }]
+      : []),
+    ...(profile.role === 'teacher' && profile.teacher_code
+      ? [{ key: 'code', label: t('teacherCode'), value: profile.teacher_code, icon: Hash, ltr: true, copy: true }]
+      : []),
+    { key: 'joined', label: t('joinedAt'), value: formatDate(profile.created_at), icon: CalendarDays },
+    { key: 'status', label: t('accountStatusLabel'), value: accountStatusLabel, icon: Activity },
+  ];
+
   return (
     <div dir={direction} className="relative max-w-5xl mx-auto pb-8 px-2 sm:px-0">
-      {/* ─── Cover Banner ─────────────────────────────── */}
+      {/* ─── Header: greeting, name, avatar ───────────── */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="relative"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="px-4 sm:px-10 pt-4"
       >
-        {/* Back button - positioned over the banner */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onBack}
-          className="absolute top-4 end-4 gap-2 text-white/90 hover:text-white hover:bg-white/20 bg-black/20 backdrop-blur-sm z-10"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span className="hidden sm:inline">{tc("back")}</span>
-        </Button>
+        <div className="rounded-3xl border border-border/60 bg-muted/40 p-5 dark:bg-none dark:bg-white/5 dark:border-border dark:backdrop-blur-md">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{greeting}</p>
+              <h1 className="mt-1 truncate text-2xl font-bold text-foreground">{profile.name}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Badge variant={getRoleBadgeVariant(profile.role)} className="gap-1 text-xs font-medium">
+                  <Shield className="h-3 w-3" />
+                  {roleLabel}
+                </Badge>
+                {titleLabel && (
+                  <span className="rounded-md bg-background/70 px-2 py-0.5 text-[11px] font-semibold text-foreground/80 dark:bg-white/10">
+                    {titleLabel}
+                  </span>
+                )}
+                {profileUserStatus && profileUserStatus !== 'invisible' && (
+                  <Badge
+                    variant="outline"
+                    className={`gap-1.5 text-[11px] font-medium ${getStatusBorderColor(profileUserStatus)} ${getStatusTextColor(profileUserStatus)}`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${getStatusColor(profileUserStatus)}`} />
+                    {getStatusLabel(profileUserStatus)}
+                  </Badge>
+                )}
+              </div>
+            </div>
 
-        {/* Report this user (any visitor, never on your own profile) */}
-        {!isOwnProfile && (
-          <div className="absolute top-4 start-4 z-10">
-            <ReportButton
-              targetType="user"
-              targetId={userId}
-              className="!text-white/90 hover:!text-white bg-black/20 backdrop-blur-sm !px-3 !py-1.5 text-sm"
-            />
+            <div className="flex shrink-0 items-start gap-2">
+              {!isOwnProfile && (
+                <ReportButton
+                  targetType="user"
+                  targetId={userId}
+                  className="!px-2 !py-1 text-xs"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => profile.avatar_url && setPhotoEnlarged(true)}
+                className="relative rounded-full"
+                aria-label={profile.name}
+              >
+                <UserAvatar
+                  name={profile.name}
+                  avatarUrl={profile.avatar_url}
+                  size="xl"
+                  className="ring-2 ring-border/60 dark:ring-white/10"
+                />
+                <span
+                  className={`absolute bottom-1 start-1 h-3.5 w-3.5 rounded-full ring-2 ring-background ${
+                    profileUserStatus ? getStatusColor(profileUserStatus) : 'bg-muted-foreground/40'
+                  } ${profileUserStatus === 'online' ? 'animate-pulse' : ''}`}
+                />
+              </button>
+            </div>
           </div>
-        )}
 
-        {/* Banner gradient */}
-        <div className="h-40 sm:h-52 rounded-b-2xl bg-gradient-to-bl from-sky-700 via-teal-500 to-sky-800 relative overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
-          {/* Decorative patterns */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-0 start-0 w-64 h-64 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 end-0 w-48 h-48 bg-white rounded-full translate-x-1/4 translate-y-1/4" />
-            <div className="absolute top-1/2 start-1/2 w-32 h-32 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <Button variant="outline" size="sm" onClick={onBack} className="gap-2 rounded-xl">
+              <ArrowRight className="h-4 w-4" />
+              {tc('back')}
+            </Button>
+            {profile.username && (
+              <span className="truncate text-xs text-muted-foreground" dir="ltr">@{profile.username}</span>
+            )}
           </div>
-          {/* Subtle grid pattern */}
-          <div className="absolute inset-0 opacity-5" style={{
-            backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',
-            backgroundSize: '24px 24px'
-          }} />
         </div>
+      </motion.div>
 
-        {/* Avatar - overlapping the banner */}
-        <div className="absolute -bottom-16 end-6 sm:end-10 sm:-bottom-20">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="relative cursor-pointer group"
-            onClick={() => profile.avatar_url && setPhotoEnlarged(true)}
-          >
-            <div className="rounded-full p-1 bg-white dark:bg-gray-900 shadow-xl">
-              <UserAvatar
-                name={profile.name}
-                avatarUrl={profile.avatar_url}
-                size="xl"
-                className="ring-4 ring-sky-400/30 dark:ring-white/10"
+      {/* ─── Stat cards (real counters per role) ──────── */}
+      <div className="mt-3 grid grid-cols-3 gap-2.5 px-4 sm:gap-3 sm:px-10">
+        {statItems.map((item) => {
+          const StatIcon = item.icon;
+          return (
+            <div
+              key={item.key}
+              className="rounded-2xl border border-border/60 bg-muted/40 p-3 dark:bg-none dark:bg-white/5 dark:border-border dark:backdrop-blur-md"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-background/70 dark:bg-white/10">
+                <StatIcon className="h-4 w-4 text-foreground/70" />
+              </div>
+              <p className="mt-2 text-xl font-bold leading-none text-foreground">
+                {item.value === null || item.value === undefined ? '—' : item.value}
+              </p>
+              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{item.label}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ─── Highlight card: storage usage (own profile) ─ */}
+      {isOwnProfile && (
+        <div className="mt-3 px-4 sm:px-10">
+          <div className="rounded-2xl border border-border/60 bg-muted/40 p-4 dark:bg-none dark:bg-white/5 dark:border-border dark:backdrop-blur-md">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] text-muted-foreground">{t('storageTitle')}</p>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {storage ? t('storageOf', { used: Math.round(storage.usedMb), quota: Math.round(storage.quotaMb) }) : '—'}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{t('storageHint')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('files')}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground/70 transition hover:bg-background dark:bg-white/10"
+                aria-label={t('seeAll')}
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-background/70 dark:bg-white/10">
+              <div
+                className="h-2 rounded-full bg-sky-700 dark:bg-white/40"
+                style={{ width: `${Math.min(100, Math.max(0, storage?.pct ?? 0))}%` }}
               />
             </div>
-            {/* Zoom overlay */}
-            {profile.avatar_url && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/30 transition-all duration-200 p-1">
-                <ZoomIn className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-              </div>
-            )}
-            {/* Status indicator */}
-            <span className={`absolute bottom-2 start-2 h-5 w-5 rounded-full ring-3 ring-white dark:ring-gray-900 ${
-              getStatusColor(profileUserStatus)
-            } ${profileUserStatus === 'online' ? 'animate-pulse' : ''}`} />
-          </motion.div>
+            <p className="mt-1 text-[11px] text-muted-foreground">{Math.round(storage?.pct ?? 0)}%</p>
+          </div>
         </div>
-      </motion.div>
+      )}
 
-      {/* ─── Profile Info Section ──────────────────────── */}
-      {/* Back button on the banner (right-4) is the primary way back.
-          The profile info section is spaced to clear the avatar overlay. */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="mt-20 sm:mt-24 px-4 sm:px-10"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          {/* Name & identity */}
-          <div className="flex-1 min-w-0">
-            {/* Name with title */}
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              {titleLabel && (
-                <span className="text-sky-700 dark:text-foreground text-sm font-semibold bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 rounded-md">
-                  {titleLabel}
-                </span>
-              )}
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                {profile.name}
-              </h1>
-            </div>
-
-            {/* Username */}
-            {profile.username && (
-              <p className="text-muted-foreground text-sm mb-2 flex items-center gap-1.5">
-                <span dir="ltr">@{profile.username}</span>
-              </p>
-            )}
-
-            {/* Student/Teacher code — prominent display */}
-            {profile.role === 'student' && profile.student_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5">
-                <Hash className="h-3.5 w-3.5 text-sky-700 dark:text-foreground shrink-0" />
-                <span className="text-xs text-muted-foreground">{t('studentCode')}</span>
-                <code className="font-mono font-bold text-sm text-sky-800 dark:text-foreground" dir="ltr">
-                  {profile.student_code}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (profile.student_code) {
-                      navigator.clipboard?.writeText(profile.student_code);
-                      toast.success(t('codeCopied'));
-                    }
-                  }}
-                  className="text-sky-600 hover:text-sky-700 dark:text-foreground dark:hover:text-foreground shrink-0"
-                  title={t('copyCode')}
-                >
-                  <Copy className="h-3 w-3" />
-                </button>
-              </div>
-            )}
-            {profile.role === 'teacher' && profile.teacher_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-3 py-1.5">
-                <Hash className="h-3.5 w-3.5 text-teal-700 dark:text-foreground shrink-0" />
-                <span className="text-xs text-muted-foreground">{t('teacherCode')}</span>
-                <code className="font-mono font-bold text-sm text-teal-800 dark:text-foreground" dir="ltr">
-                  {profile.teacher_code}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (profile.teacher_code) {
-                      navigator.clipboard?.writeText(profile.teacher_code);
-                      toast.success(t('codeCopied'));
-                    }
-                  }}
-                  className="text-teal-600 hover:text-teal-700 dark:text-foreground dark:hover:text-foreground shrink-0"
-                  title={t('copyCode')}
-                >
-                  <Copy className="h-3 w-3" />
-                </button>
-              </div>
-            )}
-
-            {/* Badges row */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant={getRoleBadgeVariant(profile.role)}
-                className="text-xs font-medium gap-1"
+      {/* ─── Account info: heading + rows ─────────────── */}
+      <div className="mt-5 px-4 sm:px-10">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-base font-bold text-foreground">{t('accountInfo')}</h2>
+          {infoRows.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllInfo((v) => !v)}
+              className="text-xs font-medium text-sky-700 dark:text-foreground/80"
+            >
+              {showAllInfo ? t('showLess') : t('seeAll')}
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-2">
+          {(showAllInfo ? infoRows : infoRows.slice(0, 3)).map((row) => {
+            const RowIcon = row.icon;
+            return (
+              <div
+                key={row.key}
+                className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 px-3 py-2.5 dark:bg-none dark:bg-white/5 dark:border-border"
               >
-                <Shield className="h-3 w-3" />
-                {roleLabel}
-              </Badge>
-              {profileUserStatus && profileUserStatus !== 'invisible' && (
-                <Badge
-                  variant="outline"
-                  className={`text-[11px] font-medium gap-1.5 ${getStatusBorderColor(profileUserStatus)} ${getStatusTextColor(profileUserStatus)}`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${getStatusColor(profileUserStatus)}`} />
-                  {getStatusLabel(profileUserStatus)}
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          {/* Quick info cards */}
-          <div className="flex items-center gap-3 text-sm text-muted-foreground shrink-0">
-            <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <CalendarDays className="h-4 w-4 text-sky-600 dark:text-foreground" />
-              <span className="text-xs">{formatDate(profile.created_at)}</span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-muted/50 rounded-lg px-3 py-1.5">
-              <FolderOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />
-              <span className="text-xs">{t("fileCount", { count: publicFiles.length })}</span>
-            </div>
-          </div>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/70 dark:bg-white/10">
+                  <RowIcon className="h-4 w-4 text-foreground/70" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">{row.label}</p>
+                  <p
+                    className={`truncate text-sm font-medium text-foreground ${row.ltr ? 'font-mono' : ''}`}
+                    dir={row.ltr ? 'ltr' : undefined}
+                  >
+                    {row.value}
+                  </p>
+                </div>
+                {row.copy ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(row.value);
+                      toast.success(t('codeCopied'));
+                    }}
+                    className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground"
+                    title={t('copyCode')}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground/50 rtl:rotate-180" />
+                )}
+              </div>
+            );
+          })}
         </div>
-      </motion.div>
+      </div>
 
       {/* ─── Separator ─────────────────────────────────── */}
       <div className="px-4 sm:px-10 mt-5">
@@ -638,7 +722,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
         transition={{ duration: 0.4, delay: 0.4 }}
         className="px-4 sm:px-10 mt-5"
       >
-        <Tabs defaultValue="files" dir={direction} className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} dir={direction} className="w-full">
           <TabsList className="mb-5 bg-muted/60">
             <TabsTrigger value="files" className="gap-1.5 text-xs sm:text-sm">
               <FolderOpen className="h-4 w-4" />
