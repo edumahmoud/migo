@@ -687,7 +687,7 @@ export default function StudentActivationPage() {
             {/* Teacher-code result: photo + name, and the courses only on request */}
             {searchMode === 'teacher' && teacherResult && (
               <div className="rounded-xl border border-sky-200 bg-sky-50/40 p-3 dark:border-border dark:bg-white/5">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <Avatar className="h-11 w-11 shrink-0">
                     <AvatarImage src={teacherResult.teacher.avatar_url ?? undefined} alt={teacherResult.teacher.name ?? ''} />
                     <AvatarFallback>{(teacherResult.teacher.name ?? '?').charAt(0)}</AvatarFallback>
@@ -702,7 +702,7 @@ export default function StudentActivationPage() {
                     <Button
                       size="sm"
                       onClick={() => setShowTeacherCourses(true)}
-                      className="shrink-0 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="w-full shrink-0 bg-sky-700 text-white hover:bg-sky-800 sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
                       {t('activation.showTeacherCourses')}
                     </Button>
