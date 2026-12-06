@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { enrichRefundRequests, type RefundRequestBase } from '@/lib/finance/refund-request-details';
 
-/** GET /api/admin/refund-requests — open student refund requests for review. */
+/**
+ * GET /api/admin/refund-requests — open student refund requests for review.
+ * Same detail payload as the teacher route, across every course.
+ */
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
@@ -15,30 +19,8 @@ export async function GET(request: NextRequest) {
     .limit(100);
 
   if (error) return NextResponse.json({ success: false, error: 'تعذر تحميل الطلبات' }, { status: 500 });
-  const rows = (data ?? []) as Array<{ student_id: string; subject_id: string | null; order_id: string }>;
+  const rows = (data ?? []) as unknown as RefundRequestBase[];
+  if (rows.length === 0) return NextResponse.json({ success: true, requests: [] });
 
-  const studentIds = [...new Set(rows.map((r) => r.student_id))];
-  const subjectIds = [...new Set(rows.map((r) => r.subject_id).filter(Boolean))] as string[];
-  const orderIds = [...new Set(rows.map((r) => r.order_id))];
-
-  const [students, subjects, orders] = await Promise.all([
-    studentIds.length ? supabaseServer.from('users').select('id, name').in('id', studentIds) : Promise.resolve({ data: [] }),
-    subjectIds.length ? supabaseServer.from('subjects').select('id, name').in('id', subjectIds) : Promise.resolve({ data: [] }),
-    orderIds.length ? supabaseServer.from('orders').select('id, amount, currency').in('id', orderIds) : Promise.resolve({ data: [] }),
-  ]);
-
-  const studentName = new Map(((students.data ?? []) as Array<{ id: string; name: string }>).map((s) => [s.id, s.name]));
-  const subjectName = new Map(((subjects.data ?? []) as Array<{ id: string; name: string }>).map((s) => [s.id, s.name]));
-  const orderAmount = new Map(((orders.data ?? []) as Array<{ id: string; amount: number; currency: string }>).map((o) => [o.id, o]));
-
-  return NextResponse.json({
-    success: true,
-    requests: rows.map((r) => ({
-      ...r,
-      student_name: studentName.get(r.student_id) ?? null,
-      subject_name: r.subject_id ? subjectName.get(r.subject_id) ?? null : null,
-      amount: orderAmount.get(r.order_id)?.amount ?? null,
-      currency: orderAmount.get(r.order_id)?.currency ?? null,
-    })),
-  });
+  return NextResponse.json({ success: true, requests: await enrichRefundRequests(rows) });
 }
