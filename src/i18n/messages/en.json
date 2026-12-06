@@ -6793,6 +6793,15 @@
     }
   },
   "adminTeachers": {
+    "finTotal": "Total",
+    "finTotalHint": "The teacher's share across all paid and settled transactions, before any refund-fee debt is deducted.",
+    "finAvailable": "Available",
+    "finAvailableHint": "The teacher's share from transactions past the hold window, settleable now.",
+    "finHeld": "Pending",
+    "finHeldHint": "The teacher's share from transactions still inside the hold window; not settleable until it ends.",
+    "finSettled": "Settled",
+    "finSettledHint": "Already settled and transferred to the teacher.",
+    "finIdentity": "Total = Available + Pending + Settled.",
     "field": {
       "walletNumber": "Wallet number",
       "bankName": "Bank name",
@@ -7495,6 +7504,7 @@
     "pending": "Refund request under review",
     "approved": "Refund request approved",
     "rejected": "Refund request rejected",
+    "refunded": "Refund completed",
     "fail": "Could not send the request"
   }
 }
