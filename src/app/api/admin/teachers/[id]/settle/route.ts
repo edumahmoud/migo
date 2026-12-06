@@ -9,6 +9,7 @@ import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
 import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
+import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -69,7 +70,20 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'المبلغ مطلوب ويجب أن يكون موجبًا' }, { status: 400 });
   }
 
-  const { amount: requestedAmount, payout_method_id, notes } = parsed.data;
+  const { amount: requestedAmountRaw, payout_method_id, notes } = parsed.data;
+  // What the teacher still owes us (a refund of an already-settled share, or a
+  // gateway fee he bore) comes off this settlement, exactly as the auto-payout
+  // path does. Nothing is withheld when he owes nothing.
+  const openDebitCents = await getOpenDebitCents(teacherId, 'EGP');
+  const requestedCents = debitToCents(requestedAmountRaw);
+  const withheldCents = Math.min(openDebitCents, requestedCents);
+  const requestedAmount = debitFromCents(requestedCents - withheldCents);
+  if (requestedAmount <= 0) {
+    return NextResponse.json({
+      success: false,
+      error: `كل المبلغ المطلوب مسوّى بالفعل في صورة مديونية مستحقة (${debitFromCents(openDebitCents).toFixed(2)} EGP).`,
+    }, { status: 400 });
+  }
 
   // ── AUTO-PAYOUT (real money, no confirmation click) ──
   // Only when: teacher toggle ON + AUTO_PAYOUT_FEATURE_ENABLED + Paymob
@@ -222,6 +236,16 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const payoutId = (payout as { id: string }).id;
+
+  // The withheld part clears the open debits, oldest first — same call the
+  // auto-payout completion uses, so both paths leave the same balance.
+  if (withheldCents > 0) {
+    try {
+      await applyDebitsFromPayout({ teacherId, currency, payoutCents: withheldCents });
+    } catch (e) {
+      console.warn('[settle] clearing withheld debits failed (non-fatal):', e instanceof Error ? e.message : e);
+    }
+  }
 
   // 5. Link ledger entries to the payout + mark as 'settled'
   for (const entry of selectedEntries) {

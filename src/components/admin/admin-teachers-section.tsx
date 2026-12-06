@@ -71,6 +71,7 @@ interface TeacherRow {
   total_pending: number;        // paid but not settled yet (available + held)
   total_available?: number;     // paid rows past the hold window — settleable now
   total_held?: number;          // paid rows still inside the hold window
+  payable?: string;             // available minus open refund debits — what a settlement can send
   // v111: per-teacher platform commission percentage (null = use global rate).
   commission_rate: number | null;
   // v207: fixed amount (EGP) deducted per payment on top of the percentage (null = global default).
@@ -1019,7 +1020,7 @@ export default function AdminTeachersSection() {
                               {t('common.view') || 'عرض'}
                             </Button>
                             {/* تسوية — settle (manual) */}
-                            {Number(teacher.total_available ?? 0) > 0 && (
+                            {Number(teacher.payable ?? teacher.total_available ?? 0) > 0 && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -1027,7 +1028,7 @@ export default function AdminTeachersSection() {
                                 disabled={settlingTeacherId === teacher.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSettle(teacher.id, Number(teacher.total_available ?? 0));
+                                  handleSettle(teacher.id, Number(teacher.payable ?? teacher.total_available ?? 0));
                                 }}
                                 title={t('adminTeachers.settleManualTitle')}
                               >

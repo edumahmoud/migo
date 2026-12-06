@@ -205,7 +205,8 @@ export async function GET(request: NextRequest) {
       total_available: Number((availableMap.get(teacher.id) ?? 0).toFixed(2)),
       total_held: Number((heldMap.get(teacher.id) ?? 0).toFixed(2)),
       total_debits: Number(((debitMap.get(teacher.id) ?? 0) / 100).toFixed(2)),  // refund fees owed
-      payable: (Math.max(0, Math.round((pendingMap.get(teacher.id) ?? 0) * 100) - (debitMap.get(teacher.id) ?? 0)) / 100).toFixed(2),
+      // What a settlement can actually send today: the settleable balance minus what he owes.
+      payable: (Math.max(0, Math.round((availableMap.get(teacher.id) ?? 0) * 100) - (debitMap.get(teacher.id) ?? 0)) / 100).toFixed(2),
       // Keep backward-compat alias
       total_revenue: Number((earnedMap.get(teacher.id) ?? 0).toFixed(2)),
     };
