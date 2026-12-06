@@ -3,7 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, verifyOwnership } from '@/lib/auth-helpers';
 
 // Allowed fields that can be updated
-const ALLOWED_FIELDS = ['name', 'gender', 'title_id', 'avatar_url', 'username'] as const;
+const ALLOWED_FIELDS = ['name', 'gender', 'title_id', 'avatar_url', 'username', 'show_email', 'show_phone', 'show_stats'] as const;
 type AllowedField = (typeof ALLOWED_FIELDS)[number];
 
 // Input sanitization
@@ -92,6 +92,16 @@ export async function POST(request: NextRequest) {
           } else if (value === null) {
             sanitizedUpdates.avatar_url = null;
           }
+          break;
+
+        case 'show_email':
+        case 'show_phone':
+        case 'show_stats':
+          // v237: profile visibility flags are booleans the owner sets for themselves.
+          if (typeof value !== 'boolean') {
+            return NextResponse.json({ error: 'قيمة إعداد الخصوصية غير صالحة' }, { status: 400 });
+          }
+          sanitizedUpdates[key] = value;
           break;
 
         case 'username':

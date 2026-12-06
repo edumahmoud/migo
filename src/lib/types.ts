@@ -17,6 +17,9 @@ export interface UserProfile {
   account_status?: AccountStatus;
   phone?: string | null;          // v73: phone number for OTP verification
   phone_verified?: boolean;       // v73: whether the phone was OTP-verified
+  show_email?: boolean;           // v237: owner allows others to see their email
+  show_phone?: boolean;           // v237: owner allows others to see their phone
+  show_stats?: boolean;           // v237: owner allows others to see their counters
   teacher_code?: string;
   student_code?: string | null;
   avatar_url?: string | null;

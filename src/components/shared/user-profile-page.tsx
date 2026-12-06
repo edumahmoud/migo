@@ -226,6 +226,8 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
 
   // ─── Redesign: real counters, storage usage, list expansion ───
   const [stats, setStats] = useState<Record<string, number | null> | null>(null);
+  // v237: counters show only when the profile owner allows it (owner and admins always).
+  const [statsVisible, setStatsVisible] = useState(false);
   const [storage, setStorage] = useState<{ usedMb: number; quotaMb: number; pct: number } | null>(null);
   const [showAllInfo, setShowAllInfo] = useState(false);
   const [activeTab, setActiveTab] = useState('files');
@@ -430,7 +432,10 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
         const res = await fetch(`/api/profile/${userId}/stats`, { headers });
         if (res.ok) {
           const json = await res.json();
-          if (!cancelled && json?.success) setStats(json.counts as Record<string, number | null>);
+          if (!cancelled && json?.success) {
+            setStats(json.counts as Record<string, number | null>);
+            setStatsVisible(json.visible !== false);
+          }
         }
       } catch {
         // Counters are optional chrome; the page still works without them.
@@ -604,6 +609,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
       </motion.div>
 
       {/* ─── Stat cards (real counters per role) ──────── */}
+      {statsVisible && (
       <div className="mt-3 grid grid-cols-3 gap-2.5 px-4 sm:gap-3 sm:px-10">
         {statItems.map((item) => {
           const StatIcon = item.icon;
@@ -623,6 +629,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
           );
         })}
       </div>
+      )}
 
       {/* ─── Highlight card: storage usage (own profile) ─ */}
       {isOwnProfile && (

@@ -32,6 +32,7 @@ import {
   Globe,
   KeyRound,
   Phone,
+  Eye,
 } from 'lucide-react';
 import AvatarCropDialog from '@/components/shared/avatar-crop-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -51,6 +52,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -82,6 +84,15 @@ interface SettingsSectionProps {
 // -------------------------------------------------------
 // Constants
 // -------------------------------------------------------
+// v237: what other users may see on this user's profile. All default to off.
+const PRIVACY_FIELDS = [
+  { key: 'show_email', labelKey: 'settings.privacy.showEmail', hintKey: 'settings.privacy.showEmailHint' },
+  { key: 'show_phone', labelKey: 'settings.privacy.showPhone', hintKey: 'settings.privacy.showPhoneHint' },
+  { key: 'show_stats', labelKey: 'settings.privacy.showStats', hintKey: 'settings.privacy.showStatsHint' },
+] as const;
+
+type PrivacyKey = (typeof PRIVACY_FIELDS)[number]['key'];
+
 const GENDER_OPTIONS = [
   { value: 'male', labelKey: 'settings.profile.genderMale' },
   { value: 'female', labelKey: 'settings.profile.genderFemale' },
@@ -466,6 +477,28 @@ export default function SettingsSection({
     } catch {
       return { error: t('settings.errorUnexpected') };
     }
+  };
+
+  // ─── Privacy (v237): per-field visibility for other users ───
+  const [privacy, setPrivacy] = useState<Record<PrivacyKey, boolean>>({
+    show_email: profile.show_email === true,
+    show_phone: profile.show_phone === true,
+    show_stats: profile.show_stats === true,
+  });
+  const [privacySaving, setPrivacySaving] = useState<PrivacyKey | null>(null);
+
+  const handlePrivacyToggle = async (key: PrivacyKey, value: boolean) => {
+    const previous = privacy;
+    setPrivacy({ ...privacy, [key]: value });
+    setPrivacySaving(key);
+    const result = await updateProfileServer({ [key]: value } as Partial<UserProfile>);
+    setPrivacySaving(null);
+    if (result.error) {
+      setPrivacy(previous);
+      toast.error(result.error);
+      return;
+    }
+    toast.success(t('settings.privacy.saved'));
   };
 
   // ─── Save handler ───
@@ -1172,6 +1205,43 @@ export default function SettingsSection({
                   )}
                 </Button>
               </div>
+            </div>
+          </motion.div>
+
+          {/* ─── Privacy Card (v237): what other users can see ─── */}
+          <motion.div
+            className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            custom={1}
+          >
+            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
+              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
+                <Eye className="h-3 w-3 text-sky-700 dark:text-foreground" />
+              </div>
+              <h3 className="font-semibold text-foreground text-sm">{t('settings.privacy.title')}</h3>
+            </div>
+
+            <div className="p-4 space-y-3">
+              <p className="text-[11px] text-muted-foreground">{t('settings.privacy.desc')}</p>
+              {PRIVACY_FIELDS.map((field) => (
+                <div
+                  key={field.key}
+                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground">{t(field.labelKey)}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{t(field.hintKey)}</p>
+                  </div>
+                  <Switch
+                    checked={privacy[field.key]}
+                    onCheckedChange={(value) => { void handlePrivacyToggle(field.key, value); }}
+                    disabled={privacySaving === field.key}
+                  />
+                </div>
+              ))}
+              <p className="text-[10px] text-muted-foreground">{t('settings.privacy.alwaysVisible')}</p>
             </div>
           </motion.div>
 

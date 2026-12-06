@@ -42,8 +42,9 @@ export async function GET(
     let profile = null;
     const isOwner = authUser?.id === userId;
     const codeFields = isOwner ? ', student_code, teacher_code' : '';
-    // Email and phone belong to the owner only; other viewers never receive them.
-    const contactFields = isOwner ? ', email, phone' : '';
+    // v237: contact details are read for the owner and for admins; for anyone
+    // else they are stripped below unless the owner turned the field on.
+    const contactFields = ', email, phone, show_email, show_phone';
     const { data: profileWithUsername, error: profileError } = await supabaseServer
       .from('users')
       .select(`id, name, username, role, avatar_url, title_id, gender, created_at${codeFields}${contactFields}`)
@@ -72,6 +73,23 @@ export async function GET(
       }
     } else {
       profile = profileWithUsername;
+    }
+
+    // v237: contact details follow the owner's visibility flags. Admins see
+    // everything; everyone else sees a field only when the owner allowed it.
+    if (!isOwner) {
+      const { data: viewerRow } = await supabaseServer
+        .from('users')
+        .select('role')
+        .eq('id', authUser.id)
+        .maybeSingle();
+      const viewerRole = (viewerRow as { role?: string } | null)?.role ?? '';
+      const viewerIsAdmin = viewerRole === 'admin' || viewerRole === 'superadmin';
+      const row = profile as unknown as Record<string, unknown>;
+      if (!viewerIsAdmin) {
+        if (row.show_email !== true) delete row.email;
+        if (row.show_phone !== true) delete row.phone;
+      }
     }
 
     // Fetch public files
