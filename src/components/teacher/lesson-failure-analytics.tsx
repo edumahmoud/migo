@@ -485,10 +485,10 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                           <tr key={u.unit_id} className="border-b hover:bg-muted/30">
                             <td className="py-2.5 px-2 font-medium">{u.unit_title}</td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">{u.completed}</Badge>
+                              <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">{u.completed}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
-                              <Badge variant="outline" className="text-blue-700 bg-blue-50 dark:text-foreground dark:bg-blue-500/15 dark:bg-white/10 dark:border dark:border-border">{u.in_progress}</Badge>
+                              <Badge variant="outline" className="text-blue-700 bg-blue-50 dark:text-foreground dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">{u.in_progress}</Badge>
                             </td>
                             <td className="py-2.5 px-2 text-center">
                               <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{u.failed}</Badge>
@@ -556,7 +556,7 @@ export default function LessonFailureAnalytics({ subjects }: LessonFailureAnalyt
                             )}
                           </td>
                           <td className="py-2 px-2 text-center">
-                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">{l.completed}</Badge>
+                            <Badge variant="outline" className="text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">{l.completed}</Badge>
                           </td>
                           <td className="py-2 px-2 text-center">
                             <Badge variant="outline" className="text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15">{l.failed}</Badge>

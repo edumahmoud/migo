@@ -28,9 +28,9 @@ const pct = (n: number) => `${Math.round(n)}%`;
 const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
 const KPI_TONES = {
-  sky: { card: 'border-sky-100/50', tile: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-sky-600', value: 'text-sky-800 dark:text-foreground' },
-  teal: { card: 'border-teal-100/50', tile: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-teal-600', value: 'text-teal-700 dark:text-foreground' },
-  violet: { card: 'border-violet-100/50', tile: 'bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-violet-600', value: 'text-violet-700 dark:text-foreground' },
+  sky: { card: 'border-sky-100/50', tile: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-sky-600', value: 'text-sky-800 dark:text-foreground' },
+  teal: { card: 'border-teal-100/50', tile: 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-teal-600', value: 'text-teal-700 dark:text-foreground' },
+  violet: { card: 'border-violet-100/50', tile: 'bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm', icon: 'text-violet-600', value: 'text-violet-700 dark:text-foreground' },
   emerald: { card: 'border-emerald-100/50', tile: 'bg-emerald-50 dark:bg-emerald-500/15', icon: 'text-emerald-600', value: 'text-emerald-700 dark:text-foreground' },
 } as const;
 
@@ -154,7 +154,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
 
       <div className="hidden overflow-x-auto rounded-xl border border-sky-100/50 shadow-sm md:block">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="bg-sky-50/60 dark:bg-card/60 dark:backdrop-blur-sm text-xs text-sky-800 dark:text-foreground">
+          <thead className="bg-sky-50/60 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-xs text-sky-800 dark:text-foreground">
             <tr>
               {['المعلم', 'المؤشر العام', 'مقررات', 'طلاب', 'نتائج الطلاب', 'الحضور', 'دروس (منشور)', 'اختبارات', 'تكليفات', 'نسبة التصحيح', 'متأخر', 'متوسط الرد'].map((h) => (
                 <th key={h} className="p-3 text-start font-medium">{h}</th>

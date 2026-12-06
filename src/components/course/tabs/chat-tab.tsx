@@ -1019,7 +1019,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
         className="flex flex-col items-center justify-center py-20"
       >
         <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 mb-5 dark:border-border">
+          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 mb-5 dark:border-border">
             <MessageCircle className="h-10 w-10 text-sky-400" />
           </div>
           <h3 className="text-lg font-bold text-foreground mb-2">{t('chat.title')}</h3>
@@ -1028,7 +1028,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
           </p>
           {setupInfo ? (
             <div className="mt-5 max-w-sm w-full space-y-3">
-              <div className="rounded-xl border bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 p-4 text-end">
+              <div className="rounded-xl border bg-amber-50 dark:bg-white/10 border-amber-200 dark:border-border p-4 text-end">
                 <p className="text-sm font-semibold text-amber-800 dark:text-foreground mb-2">{t('chat.chatTablesNotExist')}</p>
                 <p className="text-xs text-amber-700 dark:text-foreground mb-3">{t('chat.chatTablesHint')}</p>
                 {setupInfo.steps && (
@@ -1140,7 +1140,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4, pointerEvents: 'none' as const }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-50/80 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border"
             >
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce dark:bg-white/10 dark:border dark:border-border" style={{ animationDelay: '0ms' }} />

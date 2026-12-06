@@ -100,8 +100,8 @@ export default function GlobalError({
       <body className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-background dark:via-background dark:to-background p-4">
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-sky-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-teal-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
         </div>
 
         <motion.div
@@ -111,7 +111,7 @@ export default function GlobalError({
           className="relative z-10 w-full max-w-md mx-auto"
           style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
         >
-          <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
+          <div className="bg-white/90 dark:bg-none dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
             {/* Brand icon — institution logo if available, else fallback */}
             <motion.div
               initial={{ scale: 0 }}
@@ -188,7 +188,7 @@ export default function GlobalError({
 
               <button
                 onClick={handleReload}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
               >
                 <RefreshCw className="h-4 w-4" />
                 {t('globalError.refreshPage')}
@@ -196,7 +196,7 @@ export default function GlobalError({
 
               <button
                 onClick={handleExit}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-red-200 dark:border-rose-500/30 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-rose-300 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-red-200 dark:border-rose-500/30 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-rose-300 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
               >
                 <X className="h-4 w-4" />
                 {t('globalError.exitApp')}

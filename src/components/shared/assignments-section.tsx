@@ -903,21 +903,21 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
     switch (status) {
       case 'submitted':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 font-medium dark:bg-amber-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border ${sizeClasses}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border ${sizeClasses}`}>
             <Clock className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             {t('submittedStatus')}
           </span>
         );
       case 'graded':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground font-medium ${sizeClasses}`}>
             <CheckCircle2 className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             {t('gradedStatus')}
           </span>
         );
       case 'returned':
         return (
-          <span className={`inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 font-medium dark:bg-blue-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border ${sizeClasses}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border ${sizeClasses}`}>
             <MessageSquare className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
             {t('returnedStatus')}
           </span>
@@ -1054,7 +1054,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
       ) : displayAssignments.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <ClipboardList className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -1127,7 +1127,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
 
                   <div className="flex items-center gap-3 mb-3 mt-1">
                     <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                      pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-amber-500/15' : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm'
+                      pastDue ? 'bg-rose-100 dark:bg-rose-500/15' : countdown?.urgent ? 'bg-amber-100 dark:bg-white/10' : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                     }`}>
                       <ClipboardList className={`h-5 w-5 ${
                         pastDue ? 'text-rose-600 dark:text-rose-300' : countdown?.urgent ? 'text-amber-600 dark:text-foreground' : 'text-sky-700 dark:text-foreground'
@@ -1316,7 +1316,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
             <MascotLoader kind="book" size={96} />
           </div>
         ) : submissions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-12">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-12">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-3">
               <Users className="h-7 w-7 text-sky-700 dark:text-foreground" />
             </div>
@@ -1393,7 +1393,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                           const { data } = await supabase.from('user_files').select('file_url, file_name').eq('id', sub.file_id!).single();
                           if (data) window.open((data as { file_url: string }).file_url, '_blank');
                         }}
-                        className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
+                        className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
                       >
                         <FileText className="h-3 w-3" />
                         {t('filePreview')}
@@ -1573,14 +1573,14 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                   const { data } = await supabase.from('user_files').select('file_url, file_name').eq('id', mySub.file_id!).single();
                   if (data) window.open((data as { file_url: string }).file_url, '_blank');
                 }}
-                className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors"
               >
                 <FileText className="h-3 w-3" />
                 {t('filePreview')}
               </button>
             )}
             {mySub.score !== undefined && mySub.score !== null && selectedAssignment!.show_grade !== false && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
                 <Award className="h-4 w-4 text-sky-700 dark:text-foreground" />
                 <span className={`text-sm font-bold ${getScoreColor(mySub.score, selectedAssignment!.max_score)}`}>
                   {mySub.score} / {selectedAssignment!.max_score}
@@ -1610,7 +1610,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 onClick={() => setSubmitMode('text')}
                 className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                   submitMode === 'text'
-                    ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                    ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                     : 'border-border text-muted-foreground hover:bg-muted/50'
                 }`}
               >
@@ -1623,7 +1623,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     onClick={() => setSubmitMode('upload')}
                     className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                       submitMode === 'upload'
-                        ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                        ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
                     }`}
                   >
@@ -1634,7 +1634,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                     onClick={() => { setSubmitMode('existing'); fetchMyFiles(); }}
                     className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                       submitMode === 'existing'
-                        ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                        ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
                     }`}
                   >
@@ -1665,7 +1665,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                  isDragOver ? 'border-sky-600 bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm' : 'border-muted-foreground/20 hover:border-sky-300 dark:hover:border-sky-900/60'
+                  isDragOver ? 'border-sky-600 bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'border-muted-foreground/20 hover:border-sky-300 dark:hover:border-sky-900/60'
                 }`}
               >
                 {submitFile ? (
@@ -1725,7 +1725,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                       onClick={() => setSelectedExistingFile(selectedExistingFile?.id === file.id ? null : file)}
                       className={`w-full flex items-center gap-3 rounded-lg border p-3 text-end transition-all ${
                         selectedExistingFile?.id === file.id
-                          ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm'
+                          ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm'
                           : 'hover:bg-muted/50'
                       }`}
                     >

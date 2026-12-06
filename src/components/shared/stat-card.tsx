@@ -25,7 +25,7 @@ const colorMap = {
     iconText: 'text-white',
     valueText: 'text-white',
     labelText: 'text-sky-100',
-    cardBg: 'bg-sky-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    cardBg: 'bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     border: 'border-sky-400',
     shadow: 'shadow-sky-200/50 hover:shadow-sky-300/60',
   },
@@ -35,7 +35,7 @@ const colorMap = {
     iconText: 'text-white',
     valueText: 'text-white',
     labelText: 'text-teal-100',
-    cardBg: 'bg-teal-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    cardBg: 'bg-teal-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     border: 'border-teal-400',
     shadow: 'shadow-teal-200/50 hover:shadow-teal-300/60',
   },
@@ -45,7 +45,7 @@ const colorMap = {
     iconText: 'text-white',
     valueText: 'text-white',
     labelText: 'text-amber-100',
-    cardBg: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    cardBg: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     border: 'border-amber-300',
     shadow: 'shadow-amber-200/50 hover:shadow-amber-300/60',
   },
@@ -65,7 +65,7 @@ const colorMap = {
     iconText: 'text-white',
     valueText: 'text-white',
     labelText: 'text-violet-100',
-    cardBg: 'bg-violet-600 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    cardBg: 'bg-violet-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     border: 'border-violet-400',
     shadow: 'shadow-violet-200/50 hover:shadow-violet-300/60',
   },
@@ -75,7 +75,7 @@ const colorMap = {
     iconText: 'text-white',
     valueText: 'text-white',
     labelText: 'text-sky-100',
-    cardBg: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    cardBg: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
     border: 'border-sky-300',
     shadow: 'shadow-sky-200/50 hover:shadow-sky-300/60',
   },
@@ -96,7 +96,7 @@ export default function StatCard({ icon, label, value, color }: StatCardProps) {
       className="group h-full"
     >
       <Card
-        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:hover:shadow-none`}
+        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:hover:shadow-none`}
         dir={direction}
       >
         <CardContent className="flex items-center gap-3 p-3 sm:p-4">

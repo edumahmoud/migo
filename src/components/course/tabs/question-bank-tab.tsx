@@ -115,11 +115,11 @@ function difficultyLabel(d: string | null | undefined, t: (key: string) => strin
 function difficultyColor(d?: string | null): string {
   switch (d) {
     case 'easy':
-      return 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30';
+      return 'bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border';
     case 'medium':
-      return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
+      return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
     case 'hard':
-      return 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30';
+      return 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border';
     case 'very_hard':
       return 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
     default:
@@ -134,21 +134,21 @@ function correctRateColor(rate: number): string {
 }
 
 function correctRateBg(rate: number): string {
-  if (rate >= 70) return 'bg-emerald-100 dark:bg-emerald-500/15';
-  if (rate >= 40) return 'bg-amber-100 dark:bg-amber-500/15';
+  if (rate >= 70) return 'bg-emerald-100 dark:bg-white/10';
+  if (rate >= 40) return 'bg-amber-100 dark:bg-white/10';
   return 'bg-rose-100 dark:bg-rose-500/15';
 }
 
 function typeBadgeColor(type: string): string {
   switch (type) {
     case 'mcq':
-      return 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
+      return 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
     case 'boolean':
-      return 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border-violet-200 dark:border-border';
+      return 'bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border-violet-200 dark:border-border';
     case 'completion':
-      return 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border';
+      return 'bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border';
     case 'matching':
-      return 'bg-orange-100 dark:bg-amber-500/15 text-orange-700 dark:text-foreground border-orange-200 dark:border-amber-500/30';
+      return 'bg-orange-100 dark:bg-white/10 text-orange-700 dark:text-foreground border-orange-200 dark:border-border';
     default:
       return 'bg-muted/50 text-muted-foreground border-border';
   }
@@ -547,12 +547,12 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                       className={`flex items-center gap-3 p-3 rounded-lg border text-sm transition-all duration-200
                         ${showFeedback
                           ? showCorrectHighlight
-                            ? 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/30 text-emerald-700 dark:text-foreground'
+                            ? 'bg-emerald-100 dark:bg-white/10 border-emerald-400 dark:border-border text-emerald-700 dark:text-foreground'
                             : isSelected && !isCorrectOption
                               ? 'bg-rose-100 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                               : 'bg-muted/30 border-border text-muted-foreground'
                           : isSelected
-                            ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm border-sky-400 dark:border-border text-sky-700 dark:text-foreground'
+                            ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-400 dark:border-border text-sky-700 dark:text-foreground'
                             : 'bg-muted/30 border-border hover:bg-muted/50'
                         }`}
                     >
@@ -602,12 +602,12 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                       className={`flex items-center gap-3 p-3 rounded-lg border text-sm transition-all duration-200
                         ${showFeedback
                           ? showCorrectHighlight
-                            ? 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/30 text-emerald-700 dark:text-foreground'
+                            ? 'bg-emerald-100 dark:bg-white/10 border-emerald-400 dark:border-border text-emerald-700 dark:text-foreground'
                             : isSelected && !isCorrectOption
                               ? 'bg-rose-100 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                               : 'bg-muted/30 border-border text-muted-foreground'
                           : isSelected
-                            ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm border-sky-400 dark:border-border text-sky-700 dark:text-foreground'
+                            ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-400 dark:border-border text-sky-700 dark:text-foreground'
                             : 'bg-muted/30 border-border hover:bg-muted/50'
                         }`}
                     >
@@ -650,7 +650,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 ) : (
                   <div className={`p-3 rounded-lg border text-sm transition-colors duration-200
                     ${practiceAnswers[currentQuestionIndex]?.isCorrect
-                      ? 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/30 text-emerald-700 dark:text-foreground'
+                      ? 'bg-emerald-100 dark:bg-white/10 border-emerald-400 dark:border-border text-emerald-700 dark:text-foreground'
                       : 'bg-rose-100 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                     }`}
                   >
@@ -701,7 +701,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         ) : (
                           <span className={`flex-1 p-2 rounded-lg border text-sm
                             ${userValue.trim().toLowerCase() === pair.value.trim().toLowerCase()
-                              ? 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-400 dark:border-emerald-500/30 text-emerald-700 dark:text-foreground'
+                              ? 'bg-emerald-100 dark:bg-white/10 border-emerald-400 dark:border-border text-emerald-700 dark:text-foreground'
                               : 'bg-rose-100 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                             }`}
                           >
@@ -812,7 +812,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           <Button
             onClick={() => setPhase('practice-review')}
             variant="outline"
-            className="border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/15 transition-colors duration-200"
+            className="border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:hover:bg-sky-900/15 transition-colors duration-200"
           >
             <Eye className="h-4 w-4 mr-2" />
             {t('practiceReview')}
@@ -873,7 +873,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
 
               return (
                 <motion.div key={question.id} variants={itemVariants}>
-                  <Card className={`border rounded-lg transition-colors duration-200 ${answer.isCorrect ? 'border-emerald-300 dark:border-emerald-500/30' : 'border-rose-300 dark:border-rose-500/30'}`}>
+                  <Card className={`border rounded-lg transition-colors duration-200 ${answer.isCorrect ? 'border-emerald-300 dark:border-border' : 'border-rose-300 dark:border-rose-500/30'}`}>
                     <CardHeader className="pb-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Badge variant="outline" className={difficultyColor(question.difficulty)}>
@@ -883,7 +883,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                           {questionTypeLabel(question.type, t)}
                         </Badge>
                         {answer.isCorrect ? (
-                          <Badge className="bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30">
+                          <Badge className="bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border">
                             <CheckCircle2 className="h-3 w-3 mr-1" /> {t('practiceCorrect')}
                           </Badge>
                         ) : (
@@ -980,22 +980,22 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
 
         {/* Stats Badges */}
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
+          <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
             <ListChecks className="h-3 w-3 mr-1" />
             {questions.length} {t('bankQuestionsCount')}
           </Badge>
           {breakdown.easy > 0 && (
-            <Badge variant="outline" className="bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30">
+            <Badge variant="outline" className="bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border">
               {t('difficultyEasy')}: {breakdown.easy}
             </Badge>
           )}
           {breakdown.medium > 0 && (
-            <Badge variant="outline" className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30">
+            <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border">
               {t('difficultyMedium')}: {breakdown.medium}
             </Badge>
           )}
           {breakdown.hard > 0 && (
-            <Badge variant="outline" className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30">
+            <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border">
               {t('difficultyHard')}: {breakdown.hard}
             </Badge>
           )}
@@ -1072,7 +1072,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                   <span className="text-sm font-bold text-sky-800 dark:text-foreground">
                     📊 {t('relatedQuizzes')}
                   </span>
-                  <Badge variant="outline" className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border text-[11px]">
+                  <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border text-[11px]">
                     {relatedQuizzes.length}
                   </Badge>
                 </div>
@@ -1185,7 +1185,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
 
         {/* Teacher: Quick Create Quiz */}
         {role === 'teacher' && questions.length > 0 && (
-          <Card className="border rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border">
+          <Card className="border rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Zap className="h-5 w-5 text-sky-700 dark:text-foreground" />
@@ -1213,7 +1213,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 w-7 p-0 border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/15"
+                          className="h-7 w-7 p-0 border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:hover:bg-sky-900/15"
                           onClick={() => setQuizTypeCounts(prev => ({
                             ...prev,
                             [type]: Math.max(0, (prev[type] || 0) - 1),
@@ -1226,7 +1226,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 w-7 p-0 border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/15"
+                          className="h-7 w-7 p-0 border-sky-200 dark:border-border text-sky-700 dark:text-foreground hover:bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:hover:bg-sky-900/15"
                           onClick={() => setQuizTypeCounts(prev => ({
                             ...prev,
                             [type]: Math.min(availableCount, (prev[type] || 0) + 1),
@@ -1260,7 +1260,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
 
         {/* Student: Start Practice Button */}
         {role === 'student' && questions.length > 0 && (
-          <Card className="border rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border">
+          <Card className="border rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="h-10 w-10 rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border flex items-center justify-center flex-shrink-0">
                 <Play className="h-5 w-5 text-sky-700 dark:text-foreground" />
@@ -1386,7 +1386,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         <h3 className="text-lg font-bold text-sky-800 dark:text-foreground">
           {t('questionBank.title')}
         </h3>
-        <Badge variant="outline" className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
+        <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
           {banks.length} {t('banksCount').replace('{count}', String(banks.length))}
         </Badge>
       </div>
@@ -1413,7 +1413,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                         </div>
                         <h4 className="text-sm font-bold text-sky-800 dark:text-foreground truncate">{bank.name}</h4>
                       </div>
-                      <Badge variant="outline" className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border flex-shrink-0">
+                      <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border flex-shrink-0">
                         <ListChecks className="h-3 w-3 mr-1" />
                         {questionCount} {t('bankQuestionsCount')}
                       </Badge>
@@ -1454,17 +1454,17 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                     {questionCount > 0 && (
                       <div className="flex items-center gap-2 flex-wrap">
                         {breakdown.easy > 0 && (
-                          <Badge variant="outline" className="bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30 text-[10px]">
+                          <Badge variant="outline" className="bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border text-[10px]">
                             {t('difficultyEasy')}: {breakdown.easy}
                           </Badge>
                         )}
                         {breakdown.medium > 0 && (
-                          <Badge variant="outline" className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30 text-[10px]">
+                          <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border text-[10px]">
                             {t('difficultyMedium')}: {breakdown.medium}
                           </Badge>
                         )}
                         {breakdown.hard > 0 && (
-                          <Badge variant="outline" className="bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30 text-[10px]">
+                          <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border text-[10px]">
                             {t('difficultyHard')}: {breakdown.hard}
                           </Badge>
                         )}
@@ -1490,7 +1490,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-sky-700 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/15 text-xs transition-colors duration-200"
+                        className="text-sky-700 dark:text-foreground hover:bg-sky-100 dark:bg-white/15 dark:border dark:border-border dark:hover:bg-sky-900/15 text-xs transition-colors duration-200"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedBankId(bank.id);

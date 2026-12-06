@@ -166,7 +166,7 @@ export default function AppHeader({
   }, [dropdownOpen]);
 
   return (
-    <header className={`fixed top-0 start-0 end-0 z-40 h-14 md:h-16 border-b bg-background/95 backdrop-blur-md shadow-sm dark:bg-card dark:backdrop-blur-none dark:border-border transition-[inset-inline-start] duration-300 ease-in-out ${
+    <header className={`fixed top-0 start-0 end-0 z-40 h-14 md:h-16 border-b bg-background/95 backdrop-blur-md shadow-sm dark:bg-none dark:bg-card dark:backdrop-blur-none dark:border-border transition-[inset-inline-start] duration-300 ease-in-out ${
       sidebarCollapsed ? 'md:start-[68px]' : 'md:start-64'
     }`} dir={direction}>
       <div className="flex h-full items-center justify-between px-2 md:px-5">
@@ -317,7 +317,7 @@ export default function AppHeader({
                         setDropdownOpen(false);
                         onSignOut();
                       }}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 active:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/25 transition-colors dark:active:bg-rose-500/15"
+                      className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 active:bg-rose-100 dark:bg-white/15 dark:border dark:border-border dark:text-rose-300 dark:hover:bg-rose-900/25 transition-colors dark:active:bg-rose-500/15"
                     >
                       <LogOut className="h-4 w-4" />
                       {t('auth.logout')}

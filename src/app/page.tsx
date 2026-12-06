@@ -52,7 +52,7 @@ function RouteLoading() {
 function DashboardSkeleton() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-background" aria-busy="true">
-      <div className="h-14 border-b bg-white dark:bg-card px-4 flex items-center gap-3">
+      <div className="h-14 border-b bg-white dark:bg-none dark:bg-card px-4 flex items-center gap-3">
         <div className="h-8 w-8 rounded-lg bg-gray-200 dark:bg-muted animate-pulse" />
         <div className="h-4 w-32 rounded bg-gray-200 dark:bg-muted animate-pulse" />
         <div className="ms-auto h-8 w-8 rounded-full bg-gray-200 dark:bg-muted animate-pulse" />
@@ -61,11 +61,11 @@ function DashboardSkeleton() {
         <div className="h-6 w-48 rounded bg-gray-200 dark:bg-muted animate-pulse" />
         <div className="grid grid-cols-2 gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-24 rounded-xl bg-white dark:bg-card border animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-white dark:bg-none dark:bg-card border animate-pulse" />
           ))}
         </div>
-        <div className="h-40 rounded-xl bg-white dark:bg-card border animate-pulse" />
-        <div className="h-40 rounded-xl bg-white dark:bg-card border animate-pulse" />
+        <div className="h-40 rounded-xl bg-white dark:bg-none dark:bg-card border animate-pulse" />
+        <div className="h-40 rounded-xl bg-white dark:bg-none dark:bg-card border animate-pulse" />
       </div>
     </div>
   );
@@ -184,7 +184,7 @@ class AppErrorBoundary extends React.Component<
                 {labels.retry}
               </button>
               {this.props.onFallbackToLogin && (
-                <button onClick={this.props.onFallbackToLogin} className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 w-full sm:w-auto">
+                <button onClick={this.props.onFallbackToLogin} className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 w-full sm:w-auto">
                   <LogOut className="h-4 w-4" />
                   {labels.returnToLogin}
                 </button>
@@ -1045,7 +1045,7 @@ function HomeContent() {
       : '#';
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50/30 dark:from-background dark:via-background dark:to-background p-4" dir={direction}>
-        <div className="w-full max-w-sm rounded-2xl border bg-white dark:bg-card p-6 text-center shadow-sm space-y-4">
+        <div className="w-full max-w-sm rounded-2xl border bg-white dark:bg-none dark:bg-card p-6 text-center shadow-sm space-y-4">
           <BrandLogo />
           <h1 className="text-lg font-bold text-slate-900 dark:text-foreground">{isRTL ? 'تمت العملية في بوابة الدفع' : 'Payment completed at the gateway'}</h1>
           <p className="text-sm text-slate-600 dark:text-muted-foreground">
@@ -1537,7 +1537,7 @@ function AuthPageContent({
         )}
 
         {/* Auth form with mode toggle */}
-        <div data-mode={authMode} className={`auth-sheet relative z-10 w-full max-w-md mx-auto max-lg:max-w-none max-lg:flex-1 max-lg:flex max-lg:flex-col max-lg:bg-white max-lg:dark:bg-card max-lg:rounded-t-[2rem] max-lg:shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] max-lg:px-0 max-lg:pt-2 max-lg:pb-4 max-lg:[&_[data-slot=card]]:bg-transparent max-lg:[&_[data-slot=card]]:shadow-none max-lg:[&_[data-slot=card]]:rounded-none ${hasFullscreenAnnouncement ? 'max-lg:mt-4' : 'max-lg:-mt-8'}`}>
+        <div data-mode={authMode} className={`auth-sheet relative z-10 w-full max-w-md mx-auto max-lg:max-w-none max-lg:flex-1 max-lg:flex max-lg:flex-col max-lg:bg-white max-lg:dark:bg-none dark:bg-card max-lg:rounded-t-[2rem] max-lg:shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] max-lg:px-0 max-lg:pt-2 max-lg:pb-4 max-lg:[&_[data-slot=card]]:bg-transparent max-lg:[&_[data-slot=card]]:shadow-none max-lg:[&_[data-slot=card]]:rounded-none ${hasFullscreenAnnouncement ? 'max-lg:mt-4' : 'max-lg:-mt-8'}`}>
           <AnimatePresence mode="wait">
             {authMode === 'login' ? (
               <motion.div

@@ -74,7 +74,7 @@ function ConfirmInner() {
       dir="rtl"
       className="flex min-h-screen items-center justify-center bg-gradient-to-b from-sky-50 to-teal-50 p-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
     >
-      <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white dark:bg-card p-8 text-center shadow-lg">
+      <div className="w-full max-w-md rounded-2xl border border-sky-100 bg-white dark:bg-none dark:bg-card p-8 text-center shadow-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/api/icon/192" alt="AttenDo" className="mx-auto mb-4 h-16 w-16 rounded-2xl" />
         {status === 'verifying' && (

@@ -678,7 +678,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'card'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -697,7 +697,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'wallet'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
                           : 'border-muted hover:border-teal-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -716,7 +716,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === 'fawry'
-                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 ring-1 ring-amber-500 dark:ring-white/10'
+                          ? 'border-amber-500 bg-amber-50 dark:bg-white/10 ring-1 ring-amber-500 dark:ring-white/10'
                           : 'border-muted hover:border-amber-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -736,7 +736,7 @@ export function PaymentSummaryDialog({
                       disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
                         paymentMethod === m.id
-                          ? 'border-sky-500 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-sky-500 dark:ring-white/10'
+                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-sky-500 dark:ring-white/10'
                           : 'border-muted hover:border-sky-400 hover:bg-muted/30'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -753,7 +753,7 @@ export function PaymentSummaryDialog({
           </div>
 
           {/* v110 — Payment details breakdown (show in BOTH single and multi mode) */}
-          <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-border py-2 my-2 bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3">
+          <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-border py-2 my-2 bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3">
             {/* Base subscription price */}
             <div className="flex justify-between font-medium text-foreground">
               <span>{t('paymentSummary.basePrice')}</span>
@@ -781,7 +781,7 @@ export function PaymentSummaryDialog({
           </div>
 
           {/* Total — prominent */}
-          <div className="flex items-center justify-between bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm rounded-md p-3 border border-teal-200 dark:border-border">
+          <div className="flex items-center justify-between bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md p-3 border border-teal-200 dark:border-border">
             <span className="text-sm font-semibold text-teal-800 dark:text-foreground">
               {t('student.payment.total')}
             </span>
@@ -796,7 +796,7 @@ export function PaymentSummaryDialog({
 
           {/* State label */}
           {state !== 'ready' && state !== 'error' && (
-            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
+            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{stateLabel}</span>
             </div>
@@ -812,7 +812,7 @@ export function PaymentSummaryDialog({
 
           {/* v88+ — Fawry Code display */}
           {state === 'fawry_pending' && fawryReferenceCode && (
-            <div className="space-y-3 border-2 border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 rounded-lg p-4">
+            <div className="space-y-3 border-2 border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 rounded-lg p-4">
               <div className="text-center">
                 <h4 className="text-sm font-semibold text-amber-800 dark:text-foreground mb-1">
                   {t('paymentSummary.fawryCodeTitle')}
@@ -820,7 +820,7 @@ export function PaymentSummaryDialog({
                 <p className="text-xs text-amber-700 dark:text-foreground mb-3">
                   {t('paymentSummary.fawryCodeDesc')}
                 </p>
-                <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-amber-500/30">
+                <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-border">
                   <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-foreground select-all" dir="ltr">
                     {fawryReferenceCode}
                   </code>
@@ -838,7 +838,7 @@ export function PaymentSummaryDialog({
                 </Button>
               </div>
 
-              <div className="text-xs space-y-1 border-t border-amber-200 dark:border-amber-500/30 pt-2">
+              <div className="text-xs space-y-1 border-t border-amber-200 dark:border-border pt-2">
                 <div className="flex justify-between text-amber-800 dark:text-foreground">
                   <span>{t('paymentSummary.amountDue')}:</span>
                   <span className="font-mono font-bold">{totalAmount.toFixed(2)} {currency}</span>

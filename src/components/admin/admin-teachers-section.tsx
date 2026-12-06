@@ -1399,7 +1399,7 @@ export default function AdminTeachersSection() {
                             }}
                             className="text-xs font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1"
                           >
-                            <span className="bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 rounded">
+                            <span className="bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-1.5 py-0.5 rounded">
                               {tx.transaction_code}
                             </span>
                             <Copy className="h-2.5 w-2.5" />

@@ -94,7 +94,7 @@ export default function InstallPrompt() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 80, pointerEvents: 'none' as const }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-50 flex items-center overflow-hidden rounded-full border border-sky-200 bg-white dark:bg-card shadow-lg sm:bottom-6 sm:end-6"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-50 flex items-center overflow-hidden rounded-full border border-sky-200 bg-white dark:bg-none dark:bg-card shadow-lg sm:bottom-6 sm:end-6"
           dir={direction}
         >
           <button

@@ -46,6 +46,20 @@ function timeAgo(dateStr: string, t: (key: string, params?: Record<string, strin
   return date.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US');
 }
 
+/** Exact date + time of the notification itself, in the same ar-EG / latin-digits form the
+ *  finance notices already use server-side, so there is one date language across the app. */
+function exactDateTime(dateStr: string | undefined, locale: string): string {
+  if (!dateStr) return '';
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(new Date(dateStr));
+  } catch {
+    return '';
+  }
+}
+
 function getNotifIcon(type: string, title: string | undefined, t: (key: string) => string) {
   if (type === 'link_request' || title?.includes(t('notifications.keywordLinkRequest')) || title?.includes(t('notifications.keywordLink'))) {
     return <UserPlus className="h-5 w-5 text-amber-600 dark:text-foreground" />;
@@ -264,7 +278,7 @@ export default function NotificationsSection() {
         {/* Notifications list */}
         {bellNotifications.length === 0 ? (
           <motion.div variants={itemVariants}>
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
                 <BellOff className="h-8 w-8 text-sky-400" />
               </div>
@@ -288,11 +302,11 @@ export default function NotificationsSection() {
                   }
                 }}
                 className={`group flex items-start gap-4 rounded-xl border p-4 cursor-pointer transition-all hover:shadow-md ${
-                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border' : 'bg-card hover:bg-muted/30'
+                  !notif.read ? 'bg-sky-50/50 border-sky-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border' : 'bg-card hover:bg-muted/30'
                 } ${notif.link ? 'hover:border-sky-300 dark:hover:border-sky-600' : ''}`}
               >
                 <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  !notif.read ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
+                  !notif.read ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                 }`}>
                   {getNotifIcon(notif.type, notif.title, t)}
                 </div>
@@ -302,14 +316,20 @@ export default function NotificationsSection() {
                       {notif.title}
                     </p>
                     {!notif.read && (
-                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border" />
+                      <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border" />
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 break-words whitespace-pre-line">
                     {notif.message}
                   </p>
-                  <p className="text-[11px] text-muted-foreground/60 mt-2">
-                    {timeAgo(notif.createdAt, t, locale)}
+                  <p className="text-[11px] text-muted-foreground/60 mt-2 flex flex-wrap items-center gap-x-1.5">
+                    <span>{timeAgo(notif.createdAt, t, locale)}</span>
+                    {exactDateTime(notif.createdAt, locale) && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{exactDateTime(notif.createdAt, locale)}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <button

@@ -88,8 +88,8 @@ function DashboardErrorUI({
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-teal-50 dark:from-slate-900 dark:via-card dark:to-teal-900 p-4" dir={direction}>
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -end-40 w-80 h-80 bg-sky-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -start-40 w-80 h-80 bg-teal-100/40 dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -top-40 -end-40 w-80 h-80 bg-sky-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -start-40 w-80 h-80 bg-teal-100/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-full blur-3xl" />
       </div>
 
       <motion.div
@@ -98,7 +98,7 @@ function DashboardErrorUI({
         transition={{ duration: 0.5, ease: 'easeOut' as const }}
         className="relative z-10 w-full max-w-md mx-auto"
       >
-        <div className="bg-white/90 dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
+        <div className="bg-white/90 dark:bg-none dark:bg-card/90 backdrop-blur-sm rounded-3xl shadow-xl border border-sky-100/50 dark:border-border p-8 text-center">
           {/* Brand icon — institution logo if available */}
           <motion.div
             initial={{ scale: 0 }}
@@ -179,7 +179,7 @@ function DashboardErrorUI({
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
               <button
                 onClick={onGoToLogin}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-gray-200 dark:border-border px-6 py-2.5 text-sm font-semibold text-gray-700 dark:text-foreground shadow-sm hover:bg-gray-50 dark:hover:bg-muted/50 active:bg-gray-100 dark:active:bg-muted transition-all duration-200 w-full sm:w-auto"
               >
                 <LogOut className="h-4 w-4" />
                 {t('dashboard.backToLogin')}
@@ -187,7 +187,7 @@ function DashboardErrorUI({
 
               <button
                 onClick={onResetApp}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-card border border-red-200 dark:border-rose-500/30 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-rose-300 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-none dark:bg-card border border-red-200 dark:border-rose-500/30 px-6 py-2.5 text-sm font-semibold text-red-600 dark:text-rose-300 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/25 active:bg-red-100 dark:active:bg-red-900/20 transition-all duration-200 w-full sm:w-auto"
               >
                 <RotateCcw className="h-4 w-4" />
                 {t('dashboard.resetApp')}

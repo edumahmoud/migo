@@ -1583,7 +1583,7 @@ function NotificationsView({ data }: { data: Record<string, unknown> }) {
   return (
     <div className="rounded-md border border-border/60 divide-y max-h-[400px] overflow-y-auto">
       {items.map((n) => (
-        <div key={n.id} className={`p-2.5 text-xs ${!n.is_read ? 'bg-sky-50/40 dark:bg-card/60 dark:backdrop-blur-sm' : ''}`}>
+        <div key={n.id} className={`p-2.5 text-xs ${!n.is_read ? 'bg-sky-50/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : ''}`}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium truncate">{n.title || '—'}</span>
             {!n.is_read && (
@@ -1793,8 +1793,8 @@ function StatTile({ label, value, color, icon }: {
   icon: React.ReactNode;
 }) {
   const colorMap: Record<string, string> = {
-    sky: 'border-sky-200 bg-sky-50/60 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-    teal: 'border-teal-200 bg-teal-50/60 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+    sky: 'border-sky-200 bg-sky-50/60 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+    teal: 'border-teal-200 bg-teal-50/60 text-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
     amber: 'border-amber-200 bg-amber-50/60 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
     emerald: 'border-emerald-200 bg-emerald-50/60 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
   };

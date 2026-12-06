@@ -117,7 +117,7 @@ function ConfirmDialog({
           >
             <div className="flex flex-col items-center text-center">
               <div className={`flex h-14 w-14 items-center justify-center rounded-full mb-4 ${
-                variant === 'danger' ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-amber-100 dark:bg-amber-500/15'
+                variant === 'danger' ? 'bg-rose-100 dark:bg-rose-500/15' : 'bg-amber-100 dark:bg-white/10'
               }`}>
                 {variant === 'danger' ? (
                   <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
@@ -721,8 +721,8 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
             onClick={() => setShowAddSearch(!showAddSearch)}
             className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
               showAddSearch
-                ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
-                : 'border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground hover:bg-sky-100'
+                ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
+                : 'border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground hover:bg-sky-100'
             }`}
           >
             <UserPlus className="h-4 w-4" />
@@ -831,7 +831,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       ) : students.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <Users className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -842,7 +842,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       ) : filteredStudents.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-12"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-12"
         >
           <Search className="h-8 w-8 text-muted-foreground mb-3" />
           <p className="text-sm text-muted-foreground">{t('studentsTab.noMatchingResults')}</p>
@@ -873,7 +873,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                 key={student.id}
                 variants={itemVariants}
                 className={`px-4 py-3 md:grid md:grid-cols-12 md:gap-2 md:items-center space-y-2 md:space-y-0 transition-colors ${
-                  selectedStudentIds.has(student.id) ? 'bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm' : 'hover:bg-muted/30'
+                  selectedStudentIds.has(student.id) ? 'bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'hover:bg-muted/30'
                 }`}
               >
                 <div className="col-span-1 flex items-center justify-center">
@@ -1161,7 +1161,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                             return (
                               <div key={i} className="flex items-center gap-3 rounded-lg border p-3">
                                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                                  pct >= 75 ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm' : pct >= 50 ? 'bg-amber-50 dark:bg-amber-500/15' : 'bg-rose-50 dark:bg-rose-500/15'
+                                  pct >= 75 ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : pct >= 50 ? 'bg-amber-50 dark:bg-white/10' : 'bg-rose-50 dark:bg-rose-500/15'
                                 }`}>
                                   <span className={`text-xs font-bold ${
                                     pct >= 75 ? 'text-sky-700 dark:text-foreground' : pct >= 50 ? 'text-amber-600 dark:text-foreground' : 'text-rose-600 dark:text-rose-300'

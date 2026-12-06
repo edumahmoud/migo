@@ -969,7 +969,7 @@ export default function LectureModal({
                   <div className="flex items-center gap-2 shrink-0">
                     {/* Status badge */}
                     {isActive ? (
-                      <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border">
+                      <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border">
                         <span className="relative flex h-2 w-2 me-1">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
                           <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
@@ -996,7 +996,7 @@ export default function LectureModal({
 
                 {/* ─── No session yet (teacher) ─── */}
                 {!hasSession && role === 'teacher' && (
-                  <div className="rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-8 text-center">
+                  <div className="rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-8 text-center">
                     <Users className="h-10 w-10 text-sky-400 mx-auto mb-3" />
                     <p className="text-sm font-semibold text-foreground mb-1">{t('lecture.notOpenedYet')}</p>
                     <p className="text-xs text-muted-foreground">{t('lecture.pressStartToBegin')}</p>
@@ -1014,7 +1014,7 @@ export default function LectureModal({
                 {/* ─── Attendance Stats Cards ─── */}
                 {hasSession && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="rounded-xl border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3 text-center">
+                    <div className="rounded-xl border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 text-center">
                       <UserCheck className="h-5 w-5 text-sky-700 dark:text-foreground mx-auto mb-1" />
                       <p className="text-xl font-bold text-sky-800 dark:text-foreground">{presentCount}</p>
                       <p className="text-[10px] text-sky-700 dark:text-foreground font-medium">{t('lecture.present')}</p>
@@ -1024,12 +1024,12 @@ export default function LectureModal({
                       <p className="text-xl font-bold text-rose-700 dark:text-rose-300">{absentCount}</p>
                       <p className="text-[10px] text-rose-600 dark:text-rose-300 font-medium">{t('lecture.absent')}</p>
                     </div>
-                    <div className="rounded-xl border bg-amber-50/50 dark:bg-amber-500/15 p-3 text-center">
+                    <div className="rounded-xl border bg-amber-50/50 dark:bg-white/10 p-3 text-center">
                       <Users className="h-5 w-5 text-amber-600 dark:text-foreground mx-auto mb-1" />
                       <p className="text-xl font-bold text-amber-700 dark:text-foreground">{totalStudents}</p>
                       <p className="text-[10px] text-amber-600 dark:text-foreground font-medium">{t('lecture.total')}</p>
                     </div>
-                    <div className="rounded-xl border bg-teal-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3 text-center">
+                    <div className="rounded-xl border bg-teal-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 text-center">
                       <Percent className="h-5 w-5 text-teal-600 dark:text-foreground mx-auto mb-1" />
                       <p className="text-xl font-bold text-teal-700 dark:text-foreground">{attendancePercent}%</p>
                       <p className="text-[10px] text-teal-600 dark:text-foreground font-medium">{t('lecture.attendanceRate')}</p>
@@ -1048,7 +1048,7 @@ export default function LectureModal({
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploadingFiles}
-                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                        className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-800 dark:text-foreground border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm hover:bg-sky-100 disabled:opacity-60 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         {t('lecture.addFiles')}
@@ -1071,9 +1071,9 @@ export default function LectureModal({
                             <div
                               key={idx}
                               className={`rounded-lg border p-3 ${
-                                pf.status === 'done' ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm' :
-                                pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'border-amber-300 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/15' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15') :
-                                pf.status === 'uploading' ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15' :
+                                pf.status === 'done' ? 'border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' :
+                                pf.status === 'error' ? (pf.errorCode === 'duplicate_name' ? 'border-amber-300 dark:border-border bg-amber-50/40 dark:bg-white/10' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15') :
+                                pf.status === 'uploading' ? 'border-amber-200 dark:border-border bg-amber-50/30 dark:bg-white/10' :
                                 'border-border bg-muted/20'
                               }`}
                             >
@@ -1316,7 +1316,7 @@ export default function LectureModal({
                             return (
                               <div
                                 key={note.id}
-                                className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3"
+                                className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3"
                               >
                                 <div className="flex items-center gap-2 mb-1">
                                   <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
@@ -1369,7 +1369,7 @@ export default function LectureModal({
                         return (
                           <div
                             key={note.id}
-                            className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-3"
+                            className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3"
                           >
                             <div className="flex items-center gap-2">
                               <FileText className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
@@ -1412,7 +1412,7 @@ export default function LectureModal({
                             onClick={() => setNoteVisibility('public')}
                             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                               noteVisibility === 'public'
-                                ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                                ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                                 : 'border-border text-muted-foreground hover:bg-muted/50'
                             }`}
                           >
@@ -1423,7 +1423,7 @@ export default function LectureModal({
                             onClick={() => setNoteVisibility('private')}
                             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                               noteVisibility === 'private'
-                                ? 'border-amber-500 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground'
+                                ? 'border-amber-500 bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground'
                                 : 'border-border text-muted-foreground hover:bg-muted/50'
                             }`}
                           >
@@ -1464,13 +1464,13 @@ export default function LectureModal({
                           <div
                             key={note.id}
                             className={`rounded-lg border p-3 ${
-                              note.visibility === 'private' ? 'bg-amber-50/50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30' : 'bg-muted/30'
+                              note.visibility === 'private' ? 'bg-amber-50/50 dark:bg-white/10 border-amber-200 dark:border-border' : 'bg-muted/30'
                             }`}
                           >
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-xs font-medium text-foreground">{note.author_name}</span>
                               {note.visibility === 'private' && (
-                                <Badge variant="outline" className="text-amber-700 dark:text-foreground border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 text-[9px] py-0">
+                                <Badge variant="outline" className="text-amber-700 dark:text-foreground border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-[9px] py-0">
                                   <Lock className="h-2.5 w-2.5 ms-0.5" />{t('lecture.privateLabel')}
                                 </Badge>
                               )}
@@ -1501,7 +1501,7 @@ export default function LectureModal({
                               setManualDialogOpen(true);
                               fetchAbsentStudents();
                             }}
-                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-foreground hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
+                            className="flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-border bg-amber-50 dark:bg-white/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-foreground hover:bg-amber-100 transition-colors dark:hover:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             {t('lecture.manualRegister')}

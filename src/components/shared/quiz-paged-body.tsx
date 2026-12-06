@@ -90,7 +90,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
 
   const navigator = (
     <aside className="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 lg:self-start">
-      <div className="rounded-2xl border border-sky-200 dark:border-border bg-white dark:bg-card p-4 shadow-sm">
+      <div className="rounded-2xl border border-sky-200 dark:border-border bg-white dark:bg-none dark:bg-card p-4 shadow-sm">
         <button
           type="button"
           onClick={() => setNavOpen((o) => !o)}
@@ -147,7 +147,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
         const num = page * perPage + n + 1;
         const a = answers[qi];
         return (
-          <Card key={qi} className="border-sky-200 dark:border-border bg-white dark:bg-card shadow-sm">
+          <Card key={qi} className="border-sky-200 dark:border-border bg-white dark:bg-none dark:bg-card shadow-sm">
             <CardContent className="p-4 sm:p-6 space-y-3">
               <h3 className="text-base font-semibold leading-relaxed" dir={dir}>
                 <span className="me-2 text-sky-700 dark:text-foreground">{num}.</span>{q.question}
@@ -165,7 +165,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
                       onClick={() => setAns(qi, o.v)}
                       className={`rounded-xl border-2 p-3 text-sm font-medium text-start transition-all ${
                         a === o.v
-                          ? 'border-teal-500 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
+                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground'
                           : 'border-sky-200 dark:border-border hover:border-sky-400'
                       }`}
                       dir={dir}

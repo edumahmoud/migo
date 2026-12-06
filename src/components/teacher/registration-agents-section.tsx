@@ -436,7 +436,7 @@ export default function RegistrationAgentsSection() {
       {/* Aggregate dashboard cards */}
       {!loading && agents.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+          <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t('regAgents.totalAgents')}</span>
@@ -446,7 +446,7 @@ export default function RegistrationAgentsSection() {
               <div className="text-xs text-muted-foreground">{t('regAgents.activeCount', { count: activeAgents })}</div>
             </CardContent>
           </Card>
-          <Card className="border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
+          <Card className="border-emerald-200 bg-emerald-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t('regAgents.totalRegistrations')}</span>
@@ -456,7 +456,7 @@ export default function RegistrationAgentsSection() {
               <div className="text-xs text-muted-foreground">{t('regAgents.registrationsInCourses')}</div>
             </CardContent>
           </Card>
-          <Card className="border-teal-200 bg-teal-50/40 dark:border-border dark:bg-teal-500/15 dark:bg-white/10 dark:border dark:border-border">
+          <Card className="border-teal-200 bg-teal-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t('regAgents.uniqueStudents')}</span>
@@ -466,7 +466,7 @@ export default function RegistrationAgentsSection() {
               <div className="text-xs text-muted-foreground">{t('regAgents.studentsAcrossAgents')}</div>
             </CardContent>
           </Card>
-          <Card className="border-purple-200 bg-purple-50/40 dark:border-border dark:bg-purple-500/15 dark:bg-white/10 dark:border dark:border-border">
+          <Card className="border-purple-200 bg-purple-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t('regAgents.centersCount')}</span>
@@ -478,7 +478,7 @@ export default function RegistrationAgentsSection() {
               <div className="text-xs text-muted-foreground">{t('regAgents.mainCenter')}</div>
             </CardContent>
           </Card>
-          <Card className="border-amber-200 bg-amber-50/40 dark:border-amber-500/30 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+          <Card className="border-amber-200 bg-amber-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t('regAgents.externalOffices')}</span>
@@ -610,7 +610,7 @@ export default function RegistrationAgentsSection() {
 
                   {/* Stats: registrations (rows in subject_students) + unique students */}
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="rounded-md bg-emerald-50/60 dark:bg-emerald-500/15 border border-emerald-200/50 px-2 py-1.5 dark:border-emerald-500/30">
+                    <div className="rounded-md bg-emerald-50/60 dark:bg-white/10 border border-emerald-200/50 px-2 py-1.5 dark:border-border">
                       <div className="text-[10px] text-muted-foreground">{t('regAgents.registrations')}</div>
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-emerald-700 dark:text-foreground">
@@ -619,7 +619,7 @@ export default function RegistrationAgentsSection() {
                         <span className="text-[10px] text-muted-foreground">{t('regAgents.inCourses')}</span>
                       </div>
                     </div>
-                    <div className="rounded-md bg-teal-50/60 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200/50 px-2 py-1.5 dark:border-border">
+                    <div className="rounded-md bg-teal-50/60 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200/50 px-2 py-1.5 dark:border-border">
                       <div className="text-[10px] text-muted-foreground">{t('regAgents.uniqueStudents')}</div>
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-teal-700 dark:text-foreground">
@@ -928,7 +928,7 @@ export default function RegistrationAgentsSection() {
                           key={sec.id}
                           className={`flex items-start gap-2 rounded px-2 py-2 text-xs cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                              ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                           }`}
                         >
@@ -989,7 +989,7 @@ export default function RegistrationAgentsSection() {
           </DialogHeader>
           {createdCreds && (
             <div className="space-y-3">
-              <div className="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 flex items-start gap-2 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+              <div className="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 flex items-start gap-2 dark:bg-white/10 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>
                   {t('regAgents.credsWarning')}
@@ -1021,7 +1021,7 @@ export default function RegistrationAgentsSection() {
                   </Button>
                 </div>
               </div>
-              <div className="rounded-md bg-sky-50 border border-sky-200 text-sky-900 text-xs p-3 dark:bg-sky-500/15 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+              <div className="rounded-md bg-sky-50 border border-sky-200 text-sky-900 text-xs p-3 dark:bg-white/10 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                 {t('regAgents.loginNote')}
               </div>
             </div>
@@ -1111,7 +1111,7 @@ export default function RegistrationAgentsSection() {
             <div className="space-y-5">
               {/* Totals */}
               <div className="grid grid-cols-3 gap-3">
-                <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.totalRegistrations')}</div>
                     <div className="text-2xl font-bold text-sky-700 dark:text-foreground">
@@ -1119,7 +1119,7 @@ export default function RegistrationAgentsSection() {
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <Card className="border-emerald-200 bg-emerald-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.uniqueStudentsCount')}</div>
                     <div className="text-2xl font-bold text-emerald-700 dark:text-foreground">
@@ -1127,7 +1127,7 @@ export default function RegistrationAgentsSection() {
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="border-purple-200 bg-purple-50/40 dark:border-border dark:bg-purple-500/15 dark:bg-white/10 dark:border dark:border-border">
+                <Card className="border-purple-200 bg-purple-50/40 dark:border-border dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border">
                   <CardContent className="p-3">
                     <div className="text-xs text-muted-foreground">{t('regAgents.coursesCount')}</div>
                     <div className="text-2xl font-bold text-purple-700 dark:text-foreground">

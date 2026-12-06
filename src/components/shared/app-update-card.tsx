@@ -81,7 +81,7 @@ export default function AppUpdateCard() {
             <Smartphone className="h-4 w-4 text-sky-600 dark:text-foreground" />
             {tr('تحديث التطبيق', 'App update')}
             {hasUpdate && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky-500 dark:bg-white/10 dark:border dark:border-border" />
                 {tr('جديد', 'New')}
               </span>

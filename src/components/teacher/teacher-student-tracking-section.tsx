@@ -151,17 +151,17 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '90-100',
     label: 'teacher.trackingRangeExcellent',
     range: '90% - 100%',
-    color: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgColor: 'bg-emerald-50 dark:bg-emerald-500/15',
+    color: 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgColor: 'bg-emerald-50 dark:bg-white/10',
     textColor: 'text-emerald-700 dark:text-foreground',
-    borderColor: 'border-emerald-200 dark:border-emerald-500/30',
+    borderColor: 'border-emerald-200 dark:border-border',
   },
   {
     key: '80-89',
     label: 'teacher.trackingRangeVeryGood',
     range: '80% - 89%',
-    color: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    color: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgColor: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textColor: 'text-sky-700 dark:text-foreground',
     borderColor: 'border-sky-200 dark:border-border',
   },
@@ -169,8 +169,8 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '70-79',
     label: 'teacher.trackingRangeGood',
     range: '70% - 79%',
-    color: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgColor: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    color: 'bg-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgColor: 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textColor: 'text-teal-700 dark:text-foreground',
     borderColor: 'border-teal-200 dark:border-border',
   },
@@ -178,10 +178,10 @@ const PERCENTAGE_RANGES: PercentageRangeConfig[] = [
     key: '60-69',
     label: 'teacher.trackingRangeAcceptable',
     range: '60% - 69%',
-    color: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgColor: 'bg-amber-50 dark:bg-amber-500/15',
+    color: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgColor: 'bg-amber-50 dark:bg-white/10',
     textColor: 'text-amber-700 dark:text-foreground',
-    borderColor: 'border-amber-200 dark:border-amber-500/30',
+    borderColor: 'border-amber-200 dark:border-border',
   },
   {
     key: 'below-60',
@@ -1106,10 +1106,10 @@ export default function TeacherStudentTrackingSection({
                   : 'Each student\'s performance is calculated from 4 weighted components. If data is missing for a component, its weight is automatically redistributed to the available ones.'}
               </p>
               <div className="space-y-2">
-                <div className="p-3 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border">
+                <div className="p-3 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-sm font-medium text-sky-700 dark:text-foreground">📝 {locale === 'ar' ? 'أداء الاختبارات' : 'Exam Performance'}</p>
-                    <span className="text-xs font-bold bg-sky-200 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 rounded-full">35%</span>
+                    <span className="text-xs font-bold bg-sky-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 rounded-full">35%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1117,10 +1117,10 @@ export default function TeacherStudentTrackingSection({
                       : 'Formula: (Total Earned Marks ÷ Total Possible Marks) × 100 — Weighted by total marks so major exams carry more weight.'}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-white/10 border border-emerald-100 dark:border-border">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-sm font-medium text-emerald-700 dark:text-foreground">🏫 {locale === 'ar' ? 'درجة الحضور' : 'Attendance Score'}</p>
-                    <span className="text-xs font-bold bg-emerald-200 dark:bg-emerald-500/15 text-emerald-800 dark:text-foreground px-2 py-0.5 rounded-full">20%</span>
+                    <span className="text-xs font-bold bg-emerald-200 dark:bg-white/10 text-emerald-800 dark:text-foreground px-2 py-0.5 rounded-full">20%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1128,10 +1128,10 @@ export default function TeacherStudentTrackingSection({
                       : 'Points: Present = 100, Late = 75, Partial = 50, Absent = 0. Then: (Total ÷ Max) × 100.'}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-100 dark:border-amber-500/30">
+                <div className="p-3 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-100 dark:border-border">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-sm font-medium text-amber-700 dark:text-foreground">✅ {locale === 'ar' ? 'الالتزام بالمهام' : 'Assignment Compliance'}</p>
-                    <span className="text-xs font-bold bg-amber-200 dark:bg-amber-500/15 text-amber-800 dark:text-foreground px-2 py-0.5 rounded-full">15%</span>
+                    <span className="text-xs font-bold bg-amber-200 dark:bg-white/10 text-amber-800 dark:text-foreground px-2 py-0.5 rounded-full">15%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1139,10 +1139,10 @@ export default function TeacherStudentTrackingSection({
                       : 'Formula: (Submitted ÷ Due Assignments) × 100 — Measures submission commitment. Assignments with no deadline are excluded from the denominator.'}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
+                <div className="p-3 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-sm font-medium text-teal-700 dark:text-foreground">🎯 {locale === 'ar' ? 'جودة المهام' : 'Assignment Quality'}</p>
-                    <span className="text-xs font-bold bg-teal-200 dark:bg-card/60 dark:backdrop-blur-sm text-teal-800 dark:text-foreground px-2 py-0.5 rounded-full">30%</span>
+                    <span className="text-xs font-bold bg-teal-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-800 dark:text-foreground px-2 py-0.5 rounded-full">30%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1172,31 +1172,31 @@ export default function TeacherStudentTrackingSection({
                   : 'A student is NOT classified as at-risk or healthy based on insufficient data. Each indicator requires a sufficient sample before being triggered:'}
               </p>
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-amber-500/15">
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-white/10">
                   <span className="text-amber-600 dark:text-foreground font-bold">≥ 3</span>
                   <span className="text-muted-foreground">{locale === 'ar' ? 'جلسات حضور لتفعيل مؤشرات الحضور' : 'attendance sessions to trigger attendance indicators'}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-amber-500/15">
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-white/10">
                   <span className="text-amber-600 dark:text-foreground font-bold">≥ 1</span>
                   <span className="text-muted-foreground">{locale === 'ar' ? 'عنصر أداء متوفر لتفعيل مؤشرات الأداء العام' : 'performance component to trigger overall-performance indicators'}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-amber-500/15">
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-white/10">
                   <span className="text-amber-600 dark:text-foreground font-bold">≥ 2</span>
                   <span className="text-muted-foreground">{locale === 'ar' ? 'درجة اختبار لتفعيل مؤشر اتجاه الأداء' : 'quiz scores to trigger the declining-trend indicator'}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-amber-500/15">
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50/50 dark:bg-white/10">
                   <span className="text-amber-600 dark:text-foreground font-bold">≥ 3</span>
                   <span className="text-muted-foreground">{locale === 'ar' ? 'مهام مستحقة لتفعيل مؤشر تفويت آخر 3 مهام' : 'due assignments to trigger the missed-last-3 indicator'}</span>
                 </div>
               </div>
-              <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30">
+              <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-200 dark:bg-white/10 dark:border-border">
                 <p className="text-xs text-amber-800 dark:text-foreground leading-relaxed">
                   {locale === 'ar'
                     ? '⚠ الطالب الجديد بلا تاريخ دراسي لا يُصنَّف "في خطر" تلقائياً. بدلاً من ذلك يظهر بجانب اسمه تنبيه "بيانات غير كافية" حتى يجمع النظام تاريخاً كافياً.'
                     : '⚠ A new student with no study history is NOT auto-classified as "at-risk". Instead, an "Insufficient data" notice appears next to their name until enough history accumulates.'}
                 </p>
               </div>
-              <div className="mt-2 p-2.5 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
+              <div className="mt-2 p-2.5 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
                 <p className="text-xs text-sky-800 dark:text-foreground leading-relaxed">
                   {locale === 'ar'
                     ? '📊 متوسطات القسم وتوزيع مستويات الأداء تستبعد الطلاب غير المكتفين تلقائياً، فلا تنخفض المتوسطات كاذبةً بسبب طلاب جدد.'
@@ -1217,9 +1217,9 @@ export default function TeacherStudentTrackingSection({
                   : 'Shows a quick summary of section health based on average performance (sufficient-data students only) and risk distribution:'}
               </p>
               <div className="grid grid-cols-2 gap-1.5">
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/15"><span className="text-emerald-600 dark:text-foreground">●</span>{locale === 'ar' ? 'ممتاز (المتوسط ≥80%)' : 'Excellent (Avg ≥80%)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground">●</span>{locale === 'ar' ? 'جيد (المتوسط 60-79%)' : 'Good (Avg 60-79%)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="text-amber-600 dark:text-foreground">●</span>{locale === 'ar' ? 'يحتاج تحسين (المتوسط 40-59%)' : 'Needs Improvement (Avg 40-59%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-white/10"><span className="text-emerald-600 dark:text-foreground">●</span>{locale === 'ar' ? 'ممتاز (المتوسط ≥80%)' : 'Excellent (Avg ≥80%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground">●</span>{locale === 'ar' ? 'جيد (المتوسط 60-79%)' : 'Good (Avg 60-79%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-white/10"><span className="text-amber-600 dark:text-foreground">●</span>{locale === 'ar' ? 'يحتاج تحسين (المتوسط 40-59%)' : 'Needs Improvement (Avg 40-59%)'}</div>
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="text-rose-600 dark:text-rose-300">●</span>{locale === 'ar' ? 'حرج (المتوسط <40%)' : 'Critical (Avg <40%)'}</div>
               </div>
             </div>
@@ -1245,12 +1245,12 @@ export default function TeacherStudentTrackingSection({
                 <div className="flex items-center gap-2 text-xs"><span className="text-orange-600 dark:text-foreground font-bold w-8">+2</span><span className="text-muted-foreground">{locale === 'ar' ? 'عدم النشاط لأكثر من 14 يوماً' : 'Inactive for more than 14 days'}</span></div>
               </div>
               <div className="grid grid-cols-2 gap-1.5 mb-3">
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/15"><span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'سليم (< 2 نقطة)' : 'Healthy (< 2 pts)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'مراقبة (2-3 نقاط)' : 'Monitor (2-3 pts)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-orange-50 dark:bg-amber-500/15"><span className="h-2 w-2 rounded-full bg-orange-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'قلق (4-5 نقاط)' : 'Concern (4-5 pts)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-white/10"><span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'سليم (< 2 نقطة)' : 'Healthy (< 2 pts)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-white/10"><span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'مراقبة (2-3 نقاط)' : 'Monitor (2-3 pts)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-orange-50 dark:bg-white/10"><span className="h-2 w-2 rounded-full bg-orange-500 dark:bg-white/10 dark:border dark:border-border" />{locale === 'ar' ? 'قلق (4-5 نقاط)' : 'Concern (4-5 pts)'}</div>
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30" />{locale === 'ar' ? 'في خطر (≥ 6 نقاط)' : 'At Risk (≥ 6 pts)'}</div>
               </div>
-              <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-500/15 border border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30">
+              <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-white/10 border border-amber-200 dark:bg-white/10 dark:border-border">
                 <p className="text-[11px] text-amber-800 dark:text-foreground leading-relaxed">
                   {locale === 'ar'
                     ? '⚠ المؤشرات غير المُستوفاة للعينة لا تُضاف للنقاط. الطالب يبقى "سليماً" لكن يظهر تنبيه "بيانات غير كافية" بدل تصنيف مضلل.'
@@ -1271,12 +1271,12 @@ export default function TeacherStudentTrackingSection({
                   : 'Inside the student detail modal, the system shows a suggested pedagogical action for each risk reason, categorized by type:'}
               </p>
               <div className="space-y-1.5 mb-2">
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-sky-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'تواصل' : 'Contact'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'تواصل مع الطالب أو ولي الأمر' : 'Reach out to the student or parent/guardian'}</span></div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'مراجعة' : 'Review'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'راجع آخر اختبار أو واجب لتحديد المشكلة' : 'Review recent quiz/assignment to identify the issue'}</span></div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-violet-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'دعم' : 'Support'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'خصص جلسة مراجعة فردية أو دعماً إضافياً' : 'Schedule a 1-on-1 review session or extra support'}</span></div>
-                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="text-amber-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'متابعة' : 'Monitor'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'تابع التطور دون تدخل فوري' : 'Watch developments without immediate intervention'}</span></div>
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-sky-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'تواصل' : 'Contact'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'تواصل مع الطالب أو ولي الأمر' : 'Reach out to the student or parent/guardian'}</span></div>
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'مراجعة' : 'Review'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'راجع آخر اختبار أو واجب لتحديد المشكلة' : 'Review recent quiz/assignment to identify the issue'}</span></div>
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-violet-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'دعم' : 'Support'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'خصص جلسة مراجعة فردية أو دعماً إضافياً' : 'Schedule a 1-on-1 review session or extra support'}</span></div>
+                <div className="flex items-center gap-2 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-white/10"><span className="text-amber-600 dark:text-foreground font-bold w-16">{locale === 'ar' ? 'متابعة' : 'Monitor'}</span><span className="text-muted-foreground">{locale === 'ar' ? 'تابع التطور دون تدخل فوري' : 'Watch developments without immediate intervention'}</span></div>
               </div>
-              <div className="p-2.5 rounded-lg bg-violet-50/50 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-200 dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
+              <div className="p-2.5 rounded-lg bg-violet-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
                 <p className="text-[11px] text-violet-800 dark:text-foreground leading-relaxed">
                   {locale === 'ar'
                     ? 'ℹ الإجراء المقترح هو اقتراح استشاري للمعلم فقط — لا يُطبَّق تلقائياً على درجة الطالب أو سجله الأكاديمي.'
@@ -1297,9 +1297,9 @@ export default function TeacherStudentTrackingSection({
                   : 'For each student, per-course performance is calculated using the same formula. Helps you quickly identify problematic courses:'}
               </p>
               <div className="grid grid-cols-2 gap-1.5">
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/15"><span className="text-emerald-600 dark:text-foreground">●</span>{locale === 'ar' ? 'متقدم (≥80%)' : 'Advanced (≥80%)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground">●</span>{locale === 'ar' ? 'على المسار (60-79%)' : 'On Track (60-79%)'}</div>
-                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-amber-500/15"><span className="text-amber-600 dark:text-foreground">●</span>{locale === 'ar' ? 'يحتاج متابعة (40-59%)' : 'Needs Attention (40-59%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-emerald-50 dark:bg-white/10"><span className="text-emerald-600 dark:text-foreground">●</span>{locale === 'ar' ? 'متقدم (≥80%)' : 'Advanced (≥80%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm"><span className="text-teal-600 dark:text-foreground">●</span>{locale === 'ar' ? 'على المسار (60-79%)' : 'On Track (60-79%)'}</div>
+                <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 dark:bg-white/10"><span className="text-amber-600 dark:text-foreground">●</span>{locale === 'ar' ? 'يحتاج متابعة (40-59%)' : 'Needs Attention (40-59%)'}</div>
                 <div className="flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/15"><span className="text-rose-600 dark:text-rose-300">●</span>{locale === 'ar' ? 'في خطر (<40%)' : 'At Risk (<40%)'}</div>
               </div>
             </div>
@@ -1311,20 +1311,20 @@ export default function TeacherStudentTrackingSection({
                 {locale === 'ar' ? 'المقاييس الإضافية' : 'Additional Metrics'}
               </h3>
               <div className="space-y-2">
-                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-white/10 border border-emerald-100 dark:border-border">
                   <p className="text-sm font-medium text-emerald-700 dark:text-foreground mb-1">📈 {locale === 'ar' ? 'مؤشر النمو' : 'Growth Index'}</p>
                   <p className="text-xs text-muted-foreground mb-1.5">
                     {locale === 'ar'
                       ? 'يقارن متوسط درجات الثلث الأخير بالثلث الأول زمنياً. ≥ 1.1 = تحسن، 0.9-1.1 = ثابت، < 0.9 = تراجع.'
                       : 'Compares the last third\'s average scores to the first third chronologically. ≥ 1.1 = improving, 0.9-1.1 = stable, < 0.9 = declining.'}
                   </p>
-                  <p className="text-[11px] text-amber-700 dark:text-foreground bg-amber-50/50 dark:bg-amber-500/15 px-2 py-1 rounded">
+                  <p className="text-[11px] text-amber-700 dark:text-foreground bg-amber-50/50 dark:bg-white/10 px-2 py-1 rounded">
                     {locale === 'ar'
                       ? '⚠ حالة خاصة: إذا بدأ الطالب من صفر ثم تحسن، يظهر "تحسن مطلق" بدل نسبة مضللة (لأن القسمة على صفر غير معرفة).'
                       : '⚠ Special case: if the student started from zero then improved, "Absolute improvement" is shown instead of a misleading ratio (division by zero is undefined).'}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
+                <div className="p-3 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
                   <p className="text-sm font-medium text-teal-700 dark:text-foreground mb-1">⚡ {locale === 'ar' ? 'الكفاءة' : 'Efficiency'}</p>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1332,7 +1332,7 @@ export default function TeacherStudentTrackingSection({
                       : 'Formula: (Overall Performance ÷ Effort) × 100. Effort = (Attendance × 50% + Compliance × 50%). Measures how well the student utilizes their effort. Shows "Insufficient data" when effort < 40.'}
                   </p>
                 </div>
-                <div className="p-3 rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
+                <div className="p-3 rounded-lg bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
                   <p className="text-sm font-medium text-violet-700 dark:text-foreground mb-1">📋 {locale === 'ar' ? 'الانضباط' : 'Discipline'}</p>
                   <p className="text-xs text-muted-foreground">
                     {locale === 'ar'
@@ -1344,7 +1344,7 @@ export default function TeacherStudentTrackingSection({
             </div>
 
             {/* ── Teacher Action Tip ── */}
-            <div className="p-3 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border">
+            <div className="p-3 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border">
               <p className="text-xs font-medium text-sky-700 dark:text-foreground mb-1">💡 {locale === 'ar' ? 'نصيحة للمعلم' : 'Teacher Tip'}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {locale === 'ar'
@@ -1372,7 +1372,7 @@ export default function TeacherStudentTrackingSection({
               onClick={() => setActiveTrackingTab(tab.key)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                 activeTrackingTab === tab.key
-                  ? 'bg-white dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
+                  ? 'bg-white dark:bg-none dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
                   : 'text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:hover:text-gray-300'
               }`}
             >
@@ -1768,9 +1768,9 @@ export default function TeacherStudentTrackingSection({
       <motion.div variants={itemVariants}>
         <div className={`rounded-xl border shadow-sm overflow-hidden ${
           overviewStats.atRiskStudents === 0 && overviewStats.avgPerformance >= 70
-            ? 'border-emerald-200/60 dark:border-emerald-500/30 bg-gradient-to-l from-emerald-50/40 via-card to-card dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
+            ? 'border-emerald-200/60 dark:border-border bg-gradient-to-l from-emerald-50/40 via-card to-card dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
             : overviewStats.avgPerformance >= 50
-            ? 'border-amber-200/60 dark:border-amber-500/30 bg-gradient-to-l from-amber-50/40 via-card to-card dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
+            ? 'border-amber-200/60 dark:border-border bg-gradient-to-l from-amber-50/40 via-card to-card dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
             : 'border-rose-200/60 dark:border-rose-500/30 bg-gradient-to-l from-rose-50/40 via-card to-card dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
         }`}>
           {/* Health status header */}
@@ -1778,9 +1778,9 @@ export default function TeacherStudentTrackingSection({
             <div className="flex items-center gap-2.5">
               <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 overviewStats.atRiskStudents === 0 && overviewStats.avgPerformance >= 70
-                  ? 'bg-emerald-100 dark:bg-emerald-500/15'
+                  ? 'bg-emerald-100 dark:bg-white/10'
                   : overviewStats.avgPerformance >= 50
-                  ? 'bg-amber-100 dark:bg-amber-500/15'
+                  ? 'bg-amber-100 dark:bg-white/10'
                   : 'bg-rose-100 dark:bg-rose-500/15'
               }`}>
                 {overviewStats.atRiskStudents === 0 && overviewStats.avgPerformance >= 70 ? (
@@ -1795,9 +1795,9 @@ export default function TeacherStudentTrackingSection({
                 <h3 className="text-xs font-bold text-foreground">{t('teacher.trackingSectionHealth')}</h3>
                 <Badge className={`text-[9px] px-1.5 py-0 border-0 mt-0.5 ${
                   overviewStats.atRiskStudents === 0 && overviewStats.avgPerformance >= 70
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground'
                     : overviewStats.avgPerformance >= 50
-                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground'
+                    ? 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground'
                     : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                 }`}>
                   {overviewStats.atRiskStudents === 0 && overviewStats.avgPerformance >= 70
@@ -1818,28 +1818,28 @@ export default function TeacherStudentTrackingSection({
           </div>
           {/* Compact stat pills */}
           <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-100 dark:border-border">
               <Users className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />
               <span className="text-xs font-bold text-sky-700 dark:text-foreground">{overviewStats.totalStudents}</span>
               <span className="text-[10px] text-sky-600 dark:text-foreground">{t('teacher.trackingTotalStudents')}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-100 dark:border-border">
               <TrendingUp className="h-3.5 w-3.5 text-teal-600 dark:text-foreground" />
               <span className="text-xs font-bold text-teal-700 dark:text-foreground">{Math.round(overviewStats.avgPerformance)}%</span>
               <span className="text-[10px] text-teal-600 dark:text-foreground">{t('teacher.trackingAvgPerformance')}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-100 dark:border-amber-500/30">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-white/10 border border-amber-100 dark:border-border">
               <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-foreground" />
               <span className="text-xs font-bold text-amber-700 dark:text-foreground">{Math.round(overviewStats.avgAttendance)}%</span>
               <span className="text-[10px] text-amber-600 dark:text-foreground">{t('teacher.trackingAttendanceRate')}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100 dark:border-border">
               <ShieldCheck className="h-3.5 w-3.5 text-violet-600 dark:text-foreground" />
               <span className="text-xs font-bold text-violet-700 dark:text-foreground">{Math.round(overviewStats.avgDiscipline)}%</span>
               <span className="text-[10px] text-violet-600 dark:text-foreground">{t('teacher.trackingDisciplineScore')}</span>
             </div>
             {overviewStats.topPerformers > 0 && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/30">
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-white/10 border border-emerald-100 dark:border-border">
                 <Award className="h-3.5 w-3.5 text-emerald-600 dark:text-foreground" />
                 <span className="text-xs font-bold text-emerald-700 dark:text-foreground">{overviewStats.topPerformers}</span>
                 <span className="text-[10px] text-emerald-600 dark:text-foreground">{t('teacher.trackingTopPerformers')}</span>
@@ -1864,7 +1864,7 @@ export default function TeacherStudentTrackingSection({
                   onClick={() => setActiveFilterTab('level')}
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
                     activeFilterTab === 'level'
-                      ? 'bg-white dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
+                      ? 'bg-white dark:bg-none dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
                       : 'text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:text-foreground'
                   }`}
                 >
@@ -1874,7 +1874,7 @@ export default function TeacherStudentTrackingSection({
                   onClick={() => setActiveFilterTab('range')}
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
                     activeFilterTab === 'range'
-                      ? 'bg-white dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
+                      ? 'bg-white dark:bg-none dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
                       : 'text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:text-foreground'
                   }`}
                 >
@@ -1884,7 +1884,7 @@ export default function TeacherStudentTrackingSection({
                   onClick={() => setActiveFilterTab('risk')}
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
                     activeFilterTab === 'risk'
-                      ? 'bg-white dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
+                      ? 'bg-white dark:bg-none dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
                       : 'text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:text-foreground'
                   }`}
                 >
@@ -1894,7 +1894,7 @@ export default function TeacherStudentTrackingSection({
                   onClick={() => setActiveFilterTab('charts')}
                   className={`flex items-center gap-1 px-3 py-1 rounded-md text-xs font-medium transition-all ${
                     activeFilterTab === 'charts'
-                      ? 'bg-white dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
+                      ? 'bg-white dark:bg-none dark:bg-card text-gray-900 dark:text-gray-100 shadow-sm'
                       : 'text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:text-foreground'
                   }`}
                 >
@@ -1927,7 +1927,7 @@ export default function TeacherStudentTrackingSection({
                           className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
                             isActive
                               ? `${level.bgColor} ${level.ringColor} ring-2 border-current ${level.textColor}`
-                              : 'bg-white dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
+                              : 'bg-white dark:bg-none dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
                           }`}
                         >
                           <span className={`text-3xl font-bold ${isActive ? level.textColor : 'text-gray-400 dark:text-muted-foreground'}`}>
@@ -1973,7 +1973,7 @@ export default function TeacherStudentTrackingSection({
                           className={`relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all duration-200 ${
                             isActive
                               ? `${range.bgColor} ${range.borderColor} border-current ${range.textColor}`
-                              : 'bg-white dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
+                              : 'bg-white dark:bg-none dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
                           }`}
                         >
                           <span className={`text-2xl font-bold ${isActive ? range.textColor : 'text-gray-400 dark:text-muted-foreground'}`}>
@@ -2047,7 +2047,7 @@ export default function TeacherStudentTrackingSection({
                           className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
                             isActive
                               ? `${risk.bgColor} ${risk.borderColor} border-current ${risk.textColor}`
-                              : 'bg-white dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
+                              : 'bg-white dark:bg-none dark:bg-card border-gray-100 hover:border-gray-200 text-gray-600 dark:text-muted-foreground dark:text-gray-500'
                           }`}
                         >
                           <span className={`flex h-3 w-3 rounded-full ${risk.dotColor} mb-1`} />
@@ -2115,7 +2115,7 @@ export default function TeacherStudentTrackingSection({
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Area Chart: Performance Trend */}
-                    <div className="rounded-xl border border-sky-100/60 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm p-3">
+                    <div className="rounded-xl border border-sky-100/60 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3">
                       <div className="flex items-center gap-2 mb-2">
                         <TrendingUp className="h-4 w-4 text-sky-600 dark:text-foreground" />
                         <p className="text-xs font-medium text-foreground">{t('teacher.performanceTrend')}</p>
@@ -2150,7 +2150,7 @@ export default function TeacherStudentTrackingSection({
                     </div>
 
                     {/* Pie Chart: Student Level Distribution */}
-                    <div className="rounded-xl border border-amber-100/60 dark:border-amber-500/30 bg-amber-50/30 dark:bg-amber-500/15 p-3">
+                    <div className="rounded-xl border border-amber-100/60 dark:border-border bg-amber-50/30 dark:bg-white/10 p-3">
                       <div className="flex items-center gap-2 mb-2">
                         <Award className="h-4 w-4 text-amber-500" />
                         <p className="text-xs font-medium text-foreground">{t('teacher.studentLevelDistribution')}</p>
@@ -2276,7 +2276,7 @@ export default function TeacherStudentTrackingSection({
                         <button
                           type="button"
                           onClick={() => toggleExpand(student.id)}
-                          className="w-full flex items-center gap-2.5 p-2 rounded-lg bg-gradient-to-l from-amber-50/80 to-transparent border border-amber-100/60 dark:border-amber-500/30 hover:shadow-sm transition-shadow text-start dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+                          className="w-full flex items-center gap-2.5 p-2 rounded-lg bg-gradient-to-l from-amber-50/80 to-transparent border border-amber-100/60 dark:border-border hover:shadow-sm transition-shadow text-start dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
                         >
                           <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold shrink-0 ${
                             idx === 0 ? 'bg-amber-400 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : idx === 1 ? 'bg-gray-300 text-gray-700 dark:bg-gray-600 dark:text-gray-200' : idx === 2 ? 'bg-amber-700 text-amber-100 dark:bg-white/10 dark:border dark:border-border' : 'bg-muted text-muted-foreground'
@@ -2301,7 +2301,7 @@ export default function TeacherStudentTrackingSection({
                               transition={{ duration: 0.25, ease: 'easeInOut' }}
                               className="overflow-hidden"
                             >
-                              <div className="px-3 py-2.5 mt-1 rounded-lg bg-amber-50/40 dark:bg-amber-500/15 border border-amber-100/40 dark:border-amber-500/30 space-y-2">
+                              <div className="px-3 py-2.5 mt-1 rounded-lg bg-amber-50/40 dark:bg-white/10 border border-amber-100/40 dark:border-border space-y-2">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <UserAvatar name={student.name} avatarUrl={student.avatar_url} size="sm" />
                                   <div className="min-w-0">
@@ -2311,19 +2311,19 @@ export default function TeacherStudentTrackingSection({
                                   <Badge variant="secondary" className={`text-[9px] px-1.5 py-0 border-0 font-bold ${levelCfg.bgColor} ${levelCfg.textColor}`}>{t(getPerformanceLevelLabel(getPerformanceLevel(metrics.overallPerformance)))}</Badge>
                                 </div>
                                 <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الاختبارات' : 'Exams'}</span>
                                     <span className="font-bold text-sky-600 dark:text-foreground">{Math.round(metrics.examPerformance)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الحضور' : 'Attend.'}</span>
                                     <span className="font-bold text-emerald-600 dark:text-foreground">{Math.round(metrics.attendanceScore)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الالتزام' : 'Compl.'}</span>
                                     <span className="font-bold text-amber-600 dark:text-foreground">{Math.round(metrics.assignmentCompliance)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الجودة' : 'Quality'}</span>
                                     <span className="font-bold text-teal-600 dark:text-foreground">{Math.round(metrics.assignmentQuality)}%</span>
                                   </div>
@@ -2423,19 +2423,19 @@ export default function TeacherStudentTrackingSection({
                                   <Badge variant="secondary" className={`text-[9px] px-1.5 py-0 border-0 font-bold ${levelCfg.bgColor} ${levelCfg.textColor}`}>{t(getPerformanceLevelLabel(getPerformanceLevel(metrics.overallPerformance)))}</Badge>
                                 </div>
                                 <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الاختبارات' : 'Exams'}</span>
                                     <span className="font-bold text-sky-600 dark:text-foreground">{Math.round(metrics.examPerformance)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الحضور' : 'Attend.'}</span>
                                     <span className="font-bold text-emerald-600 dark:text-foreground">{Math.round(metrics.attendanceScore)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الالتزام' : 'Compl.'}</span>
                                     <span className="font-bold text-amber-600 dark:text-foreground">{Math.round(metrics.assignmentCompliance)}%</span>
                                   </div>
-                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                                  <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                                     <span className="text-muted-foreground">{locale === 'ar' ? 'الجودة' : 'Quality'}</span>
                                     <span className="font-bold text-teal-600 dark:text-foreground">{Math.round(metrics.assignmentQuality)}%</span>
                                   </div>
@@ -2505,7 +2505,7 @@ export default function TeacherStudentTrackingSection({
                     placeholder={t('teacher.trackingSearchStudent')}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full sm:w-48 h-9 pe-9 ps-3 rounded-lg border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-card text-sm focus:outline-none focus:ring-2 focus:ring-sky-200 focus:border-sky-300 transition-all"
+                    className="w-full sm:w-48 h-9 pe-9 ps-3 rounded-lg border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-none dark:bg-card text-sm focus:outline-none focus:ring-2 focus:ring-sky-200 focus:border-sky-300 transition-all"
                     dir={direction}
                   />
                 </div>
@@ -2514,7 +2514,7 @@ export default function TeacherStudentTrackingSection({
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-muted-foreground whitespace-nowrap">{t('teacher.trackingSortBy')}</span>
                   <Select value={sortBy} onValueChange={(val) => setSortBy(val as SortOption)} dir={direction}>
-                    <SelectTrigger className="h-9 w-auto min-w-[120px] ps-3 pe-8 rounded-lg border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-card text-sm focus:ring-2 focus:ring-sky-200 focus:border-sky-300">
+                    <SelectTrigger className="h-9 w-auto min-w-[120px] ps-3 pe-8 rounded-lg border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-none dark:bg-card text-sm focus:ring-2 focus:ring-sky-200 focus:border-sky-300">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="rounded-lg">
@@ -2824,7 +2824,7 @@ export default function TeacherStudentTrackingSection({
                     <p className="text-sm font-semibold text-foreground">{locale === 'ar' ? 'ملخص الاتجاهات' : 'Trends Summary'}</p>
                   </div>
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/15">
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 dark:bg-white/10">
                       <ArrowUpRight className="h-5 w-5 text-emerald-600 dark:text-foreground" />
                       <div className="flex-1">
                         <p className="text-sm font-bold text-emerald-700 dark:text-foreground">{trendSummary.improved}</p>
@@ -3013,7 +3013,7 @@ export default function TeacherStudentTrackingSection({
                   <>
                     {/* Summary Stats Bar */}
                     <div className="flex items-center gap-3 mb-4 flex-wrap">
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground text-xs font-medium">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-white/10 text-emerald-700 dark:text-foreground text-xs font-medium">
                         <ArrowUpRight className="h-3.5 w-3.5" />
                         {t('teacher.trendStudentsImproved').replace('{count}', String(trendSummary.improved))}
                       </div>
@@ -3196,16 +3196,16 @@ function SubjectPerformanceCard({ subject }: { subject: SubjectPerformanceData }
   const growthConfig = getGrowthTrendConfig(subject.growthTrend);
 
   const getCourseStatusConfig = (pct: number) => {
-    if (pct >= 80) return { label: t('teacher.trackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground border-emerald-100 dark:border-emerald-500/30' };
-    if (pct >= 60) return { label: t('teacher.trackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border' };
-    if (pct >= 40) return { label: t('teacher.trackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-foreground border-amber-100 dark:border-amber-500/30' };
+    if (pct >= 80) return { label: t('teacher.trackingAdvanced'), className: 'bg-emerald-50 text-emerald-700 dark:bg-white/10 dark:text-foreground border-emerald-100 dark:border-border' };
+    if (pct >= 60) return { label: t('teacher.trackingOnTrack'), className: 'bg-sky-50 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-sky-100 dark:border-border' };
+    if (pct >= 40) return { label: t('teacher.trackingNeedsAttention'), className: 'bg-amber-50 text-amber-700 dark:bg-white/10 dark:text-foreground border-amber-100 dark:border-border' };
     return { label: t('teacher.trackingAtRiskCourse'), className: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-100 dark:border-rose-500/30' };
   };
 
   const courseStatus = getCourseStatusConfig(subject.overallPerformance);
 
   return (
-    <div className="p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80 space-y-2">
+    <div className="p-3 rounded-xl bg-white/80 dark:bg-none dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80 space-y-2">
       <div className="flex items-center gap-2 justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <BookOpen className="h-3.5 w-3.5 text-sky-600 shrink-0 dark:text-foreground" />
@@ -3315,10 +3315,10 @@ function StudentCard({
 
   // Percentile badge
   const percentileBadgeMap: Record<string, { label: string; className: string }> = {
-    top5: { label: t('teacher.trackingPercentileTop5'), className: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-emerald-500/30' },
-    top10: { label: t('teacher.trackingPercentileTop10'), className: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border' },
-    top25: { label: t('teacher.trackingPercentileTop25'), className: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border' },
-    top50: { label: t('teacher.trackingPercentileTop50'), className: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30' },
+    top5: { label: t('teacher.trackingPercentileTop5'), className: 'bg-emerald-50 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border' },
+    top10: { label: t('teacher.trackingPercentileTop10'), className: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border' },
+    top25: { label: t('teacher.trackingPercentileTop25'), className: 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-200 dark:border-border' },
+    top50: { label: t('teacher.trackingPercentileTop50'), className: 'bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border' },
     below50: { label: t('teacher.trackingPercentileBelow50'), className: 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30' },
   };
   const percentileBadge = percentileBadgeMap[data.percentileLabel] || percentileBadgeMap.below50;
@@ -3537,7 +3537,7 @@ function StudentCard({
           return (
             <div className={`hidden lg:flex items-center gap-0.5 px-1.5 py-1 rounded-md text-[9px] font-bold shrink-0 ${
               diff > 0
-                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border border-emerald-200/60 dark:border-emerald-500/30'
+                ? 'bg-emerald-50 dark:bg-white/10 text-emerald-700 dark:text-foreground border border-emerald-200/60 dark:border-border'
                 : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-500/30'
             }`}>
               {diff > 0 ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
@@ -3572,7 +3572,7 @@ function StudentCard({
                     e.stopPropagation();
                     handleDownloadStudentReport(data);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground text-xs font-medium border border-sky-200 dark:border-border hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground text-xs font-medium border border-sky-200 dark:border-border hover:bg-sky-100 dark:hover:bg-sky-900/30 transition-colors"
                 >
                   <Download className="h-3 w-3" />
                   {t('teacher.trackingDownloadReport')}
@@ -3581,7 +3581,7 @@ function StudentCard({
               {/* 4 Metric Cards: Exam, Attendance, Compliance, Quality */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                 {/* Exam Performance */}
-                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
+                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-none dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
                     <BarChart3 className="h-4 w-4 text-sky-700 dark:text-foreground" />
                   </div>
@@ -3593,7 +3593,7 @@ function StudentCard({
                 </div>
 
                 {/* Attendance Score */}
-                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
+                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-none dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
                     <CheckCircle2 className="h-4 w-4 text-teal-700 dark:text-foreground" />
                   </div>
@@ -3605,7 +3605,7 @@ function StudentCard({
                 </div>
 
                 {/* Assignment Compliance */}
-                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
+                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-none dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
                     <ClipboardList className="h-4 w-4 text-amber-700 dark:text-foreground" />
                   </div>
@@ -3617,7 +3617,7 @@ function StudentCard({
                 </div>
 
                 {/* Assignment Quality */}
-                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
+                <div className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/80 dark:bg-none dark:bg-card/80 border border-gray-100/80 dark:border-gray-800/60/80">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-white/15 dark:border dark:border-border">
                     <FileText className="h-4 w-4 text-orange-700 dark:text-foreground" />
                   </div>
@@ -3646,7 +3646,7 @@ function StudentCard({
                   />
                   {/* Efficiency breakdown */}
                   <div className="flex-1 space-y-2">
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/60 dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
+                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/60 dark:bg-none dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
                       <span className="text-[11px] text-gray-600 dark:text-muted-foreground">{t('teacher.trackingEffort')}</span>
                       <div className="flex items-center gap-2">
                         <Progress value={Math.round(metrics.effortScore)} className="h-1.5 w-16" />
@@ -3656,7 +3656,7 @@ function StudentCard({
                     <div className="text-[9px] text-gray-400 dark:text-muted-foreground pe-2">
                       {t('teacher.trackingEffortFormula', { attendance: Math.round(metrics.attendanceScore), assignments: Math.round(metrics.assignmentCompliance) })}
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/60 dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
+                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/60 dark:bg-none dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
                       <span className="text-[11px] text-gray-600 dark:text-muted-foreground">{t('teacher.trackingResults')}</span>
                       <div className="flex items-center gap-2">
                         <Progress value={Math.round(metrics.resultScore)} className="h-1.5 w-16" />
@@ -3700,7 +3700,7 @@ function StudentCard({
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {/* Attendance consistency */}
-                  <div className="p-2 rounded-lg bg-white/60 dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
+                  <div className="p-2 rounded-lg bg-white/60 dark:bg-none dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
                     <p className="text-[10px] text-muted-foreground">{t('teacher.trackingAttendance')}</p>
                     <p className="text-sm font-bold text-teal-700 dark:text-foreground">{metrics.onTimeCount + metrics.lateCount}/{metrics.totalSessions}</p>
                     <p className="text-[9px] text-muted-foreground">
@@ -3708,7 +3708,7 @@ function StudentCard({
                     </p>
                   </div>
                   {/* On-time rate */}
-                  <div className="p-2 rounded-lg bg-white/60 dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
+                  <div className="p-2 rounded-lg bg-white/60 dark:bg-none dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
                     <p className="text-[10px] text-muted-foreground">{t('teacher.trackingAttendance')}</p>
                     <p className="text-sm font-bold text-emerald-700 dark:text-foreground">{metrics.onTimeCount}/{metrics.onTimeCount + metrics.lateCount}</p>
                     <p className="text-[9px] text-muted-foreground">
@@ -3716,7 +3716,7 @@ function StudentCard({
                     </p>
                   </div>
                   {/* Deadline respect */}
-                  <div className="p-2 rounded-lg bg-white/60 dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
+                  <div className="p-2 rounded-lg bg-white/60 dark:bg-none dark:bg-card/60 border border-gray-100/50 dark:border-gray-800/60/50">
                     <p className="text-[10px] text-muted-foreground">{t('teacher.trackingAssignments')}</p>
                     <p className="text-sm font-bold text-amber-700 dark:text-foreground">
                       {metrics.totalAssignments > 0 ? metrics.totalAssignments - metrics.missedDeadlines : 0}/{metrics.totalAssignments}
@@ -3795,13 +3795,13 @@ function StudentCard({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {/* Current period */}
-                      <div className="p-2.5 rounded-lg bg-white/70 dark:bg-card/70 border border-gray-100/60 dark:border-gray-800/40">
+                      <div className="p-2.5 rounded-lg bg-white/70 dark:bg-none dark:bg-card/70 border border-gray-100/60 dark:border-gray-800/40">
                         <p className="text-[9px] text-muted-foreground mb-1">{locale === 'ar' ? 'آخر 30 يوم' : 'Last 30 days'}</p>
                         <p className="text-lg font-bold text-sky-700 dark:text-foreground">{overallRecent !== null ? `${overallRecent}%` : '—'}</p>
                         <p className="text-[8px] text-muted-foreground">{recentScores.length} {locale === 'ar' ? 'اختبار' : 'quiz(zes)'}</p>
                       </div>
                       {/* Previous period */}
-                      <div className="p-2.5 rounded-lg bg-white/70 dark:bg-card/70 border border-gray-100/60 dark:border-gray-800/40">
+                      <div className="p-2.5 rounded-lg bg-white/70 dark:bg-none dark:bg-card/70 border border-gray-100/60 dark:border-gray-800/40">
                         <p className="text-[9px] text-muted-foreground mb-1">{locale === 'ar' ? 'الـ 30 يوم السابقة' : 'Prior 30 days'}</p>
                         <p className="text-lg font-bold text-gray-700 dark:text-gray-400">{overallPrev !== null ? `${overallPrev}%` : '—'}</p>
                         <p className="text-[8px] text-muted-foreground">{prevScores.length} {locale === 'ar' ? 'اختبار' : 'quiz(zes)'}</p>
@@ -3810,11 +3810,11 @@ function StudentCard({
                       <div className={`p-2.5 rounded-lg border ${
                         diffLast30 !== null
                           ? diffLast30 > 0
-                            ? 'bg-emerald-50/70 dark:bg-emerald-500/15 border-emerald-200/60 dark:border-emerald-500/30'
+                            ? 'bg-emerald-50/70 dark:bg-white/10 border-emerald-200/60 dark:border-border'
                             : diffLast30 < 0
                               ? 'bg-rose-50/70 dark:bg-rose-500/15 border-rose-200/60 dark:border-rose-500/30'
                               : 'bg-gray-50/70 dark:bg-gray-900/10 border-gray-200/60 dark:border-gray-800/40'
-                          : 'bg-white/70 dark:bg-card/70 border-gray-100/60 dark:border-gray-800/40'
+                          : 'bg-white/70 dark:bg-none dark:bg-card/70 border-gray-100/60 dark:border-gray-800/40'
                       }`}>
                         <p className="text-[9px] text-muted-foreground mb-1">{locale === 'ar' ? 'التغير' : 'Change'}</p>
                         <p className={`text-lg font-bold ${
@@ -3860,7 +3860,7 @@ function StudentCard({
                           {scores.slice(-12).map((s, i) => {
                             const pct = (s.score / s.total) * 100;
                             const h = Math.max(4, Math.round((pct / 100) * 32));
-                            const barColor = pct >= 80 ? 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 60 ? 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 40 ? 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
+                            const barColor = pct >= 80 ? 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 60 ? 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : pct >= 40 ? 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
                             return (
                               <div key={i} className="flex-1 flex flex-col items-center gap-0.5 min-w-[6px]">
                                 <div className={`w-full rounded-sm ${barColor}`} style={{ height: `${h}px` }} title={`${Math.round(pct)}% — ${s.quiz_title}`} />
@@ -3951,7 +3951,7 @@ function StudentCard({
                   <div className="flex items-center gap-2 mb-3">
                     <BookOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />
                     <span className="text-sm font-medium text-gray-900 dark:text-foreground">{t('teacher.trackingPerformanceBySubject')}</span>
-                    <Badge variant="secondary" className="text-[9px] px-1.5 py-0 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border">
+                    <Badge variant="secondary" className="text-[9px] px-1.5 py-0 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border">
                       {t('teacher.trackingSubjectCount', { count: data.subjectPerformances.length })}
                     </Badge>
                   </div>
@@ -3999,7 +3999,7 @@ function StudentCard({
                     <div className="flex items-center gap-2">
                       <Route className="h-4 w-4 text-teal-600 dark:text-foreground" />
                       <span className="text-sm font-medium text-gray-900 dark:text-foreground">{t('teacher.trackingStudentPath')}</span>
-                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0 bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-100 dark:border-border">
+                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-100 dark:border-border">
                         {t('teacher.trackingActivityCount', { count: data.recentActivities.length })}
                       </Badge>
                     </div>
@@ -4020,7 +4020,7 @@ function StudentCard({
                         onClick={() => setTimelineFilter(filter.key)}
                         className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-all ${
                           timelineFilter === filter.key
-                            ? 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground ring-1 ring-teal-200 dark:ring-teal-900/60 dark:ring-white/10'
+                            ? 'bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground ring-1 ring-teal-200 dark:ring-teal-900/60 dark:ring-white/10'
                             : 'bg-gray-50 dark:bg-gray-800/40 text-gray-500 dark:text-muted-foreground hover:bg-gray-100 dark:hover:bg-gray-800/60'
                         }`}
                       >
@@ -4049,13 +4049,13 @@ function StudentCard({
                           feedback: <FileText className="h-3.5 w-3.5 text-sky-600 dark:text-foreground" />,
                         };
                         const bgMap: Record<ActivityType, string> = {
-                          attendance: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm ring-teal-100',
-                          quiz: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-sky-100',
-                          assignment: 'bg-amber-50 dark:bg-amber-500/15 ring-amber-100',
-                          grading: 'bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm ring-violet-100',
+                          attendance: 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-teal-100',
+                          quiz: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-sky-100',
+                          assignment: 'bg-amber-50 dark:bg-white/10 ring-amber-100',
+                          grading: 'bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-violet-100',
                           risk: 'bg-rose-50 dark:bg-rose-500/15 ring-rose-100',
-                          achievement: 'bg-emerald-50 dark:bg-emerald-500/15 ring-emerald-100',
-                          feedback: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-sky-100',
+                          achievement: 'bg-emerald-50 dark:bg-white/10 ring-emerald-100',
+                          feedback: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-sky-100',
                         };
                         const dotColorMap: Record<ActivityType, string> = {
                           attendance: 'bg-teal-400',
@@ -4067,13 +4067,13 @@ function StudentCard({
                           feedback: 'bg-sky-400',
                         };
                         const badgeMap: Record<ActivityType, { label: string; className: string }> = {
-                          attendance: { label: t('teacher.trackingAttendanceBadge'), className: 'bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-100 dark:border-border' },
-                          quiz: { label: t('teacher.trackingQuizBadge'), className: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border' },
-                          assignment: { label: t('teacher.trackingAssignmentBadge'), className: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-100 dark:border-amber-500/30' },
-                          grading: { label: t('teacher.trackingTimelineFilterGrading'), className: 'bg-violet-50 dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border-violet-100 dark:border-border' },
+                          attendance: { label: t('teacher.trackingAttendanceBadge'), className: 'bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-teal-700 dark:text-foreground border-teal-100 dark:border-border' },
+                          quiz: { label: t('teacher.trackingQuizBadge'), className: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border' },
+                          assignment: { label: t('teacher.trackingAssignmentBadge'), className: 'bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-100 dark:border-border' },
+                          grading: { label: t('teacher.trackingTimelineFilterGrading'), className: 'bg-violet-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-violet-700 dark:text-foreground border-violet-100 dark:border-border' },
                           risk: { label: t('teacher.trackingTimelineFilterRisk'), className: 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-100 dark:border-rose-500/30' },
-                          achievement: { label: t('teacher.trackingTimelineAchievement'), className: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-foreground border-emerald-100 dark:border-emerald-500/30' },
-                          feedback: { label: t('teacher.trackingQuizBadge'), className: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border' },
+                          achievement: { label: t('teacher.trackingTimelineAchievement'), className: 'bg-emerald-50 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-100 dark:border-border' },
+                          feedback: { label: t('teacher.trackingQuizBadge'), className: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-100 dark:border-border' },
                         };
 
                         return (
@@ -4180,9 +4180,9 @@ function CourseRankingCard({
   // Background gradients for top 3
   const rankBgClass = (idx: number): string => {
     if (courseSortBy !== 'performance') return '';
-    if (idx === 0) return 'bg-gradient-to-l from-amber-50/80 via-yellow-50/40 to-transparent dark:from-amber-900/10 dark:via-yellow-900/5 border-amber-200/50 dark:border-amber-500/30';
+    if (idx === 0) return 'bg-gradient-to-l from-amber-50/80 via-yellow-50/40 to-transparent dark:from-amber-900/10 dark:via-yellow-900/5 border-amber-200/50 dark:border-border';
     if (idx === 1) return 'bg-gradient-to-l from-gray-50/80 via-slate-50/40 to-transparent dark:from-gray-800/10 dark:via-slate-800/5 border-gray-200/50 dark:border-gray-700/30';
-    if (idx === 2) return 'bg-gradient-to-l from-orange-50/80 via-amber-50/40 to-transparent dark:from-orange-900/10 dark:via-amber-900/5 border-orange-200/50 dark:border-amber-500/30';
+    if (idx === 2) return 'bg-gradient-to-l from-orange-50/80 via-amber-50/40 to-transparent dark:from-orange-900/10 dark:via-amber-900/5 border-orange-200/50 dark:border-border';
     return '';
   };
 
@@ -4200,7 +4200,7 @@ function CourseRankingCard({
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] text-muted-foreground whitespace-nowrap">{t('teacher.trackingRankingBy')}:</span>
           <Select value={courseSortBy} onValueChange={(val) => setCourseSortBy(val as CourseSortOption)} dir={direction}>
-            <SelectTrigger className="h-7 w-auto min-w-[90px] ps-2 pe-6 rounded-md border border-violet-200 dark:border-border bg-white dark:bg-card text-[11px] focus:ring-1 focus:ring-violet-200">
+            <SelectTrigger className="h-7 w-auto min-w-[90px] ps-2 pe-6 rounded-md border border-violet-200 dark:border-border bg-white dark:bg-none dark:bg-card text-[11px] focus:ring-1 focus:ring-violet-200">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="rounded-lg">
@@ -4230,7 +4230,7 @@ function CourseRankingCard({
                 : metrics.efficiency;
 
             // Performance bar color based on value
-            const barColor = sortValue >= 80 ? 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 60 ? 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 40 ? 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
+            const barColor = sortValue >= 80 ? 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 60 ? 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : sortValue >= 40 ? 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
 
             return (
               <div key={student.id}>
@@ -4297,7 +4297,7 @@ function CourseRankingCard({
                       transition={{ duration: 0.25, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
-                      <div className="px-3 py-2.5 mt-1 mx-1 rounded-lg bg-violet-50/40 dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100/40 dark:border-border space-y-2">
+                      <div className="px-3 py-2.5 mt-1 mx-1 rounded-lg bg-violet-50/40 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-100/40 dark:border-border space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-foreground truncate">{student.name}</p>
@@ -4308,19 +4308,19 @@ function CourseRankingCard({
                           </Badge>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                             <span className="text-muted-foreground">{locale === 'ar' ? 'الاختبارات' : 'Exams'}</span>
                             <span className="font-bold text-sky-600 dark:text-foreground">{Math.round(metrics.examPerformance)}%</span>
                           </div>
-                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                             <span className="text-muted-foreground">{locale === 'ar' ? 'الحضور' : 'Attend.'}</span>
                             <span className="font-bold text-emerald-600 dark:text-foreground">{Math.round(metrics.attendanceScore)}%</span>
                           </div>
-                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                             <span className="text-muted-foreground">{locale === 'ar' ? 'الالتزام' : 'Compl.'}</span>
                             <span className="font-bold text-amber-600 dark:text-foreground">{Math.round(metrics.assignmentCompliance)}%</span>
                           </div>
-                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-card/60">
+                          <div className="flex items-center justify-between px-2 py-1 rounded bg-white/60 dark:bg-none dark:bg-card/60">
                             <span className="text-muted-foreground">{locale === 'ar' ? 'الجودة' : 'Quality'}</span>
                             <span className="font-bold text-teal-600 dark:text-foreground">{Math.round(metrics.assignmentQuality)}%</span>
                           </div>

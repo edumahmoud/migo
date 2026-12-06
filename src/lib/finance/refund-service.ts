@@ -214,8 +214,10 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   }
 
   // 4. Tell the teacher (best effort).
-  const { data: subj } = await supabaseServer.from('subjects').select('name').eq('id', ledger.subject_id).maybeSingle();
-  const subjectName = (subj as { name?: string } | null)?.name ?? '';
+  const { data: subj } = await supabaseServer.from('subjects').select('name, code').eq('id', ledger.subject_id).maybeSingle();
+  const subjectName = (subj as { name?: string; code?: string | null } | null)?.name ?? '';
+  const subjectCode = ((subj as { code?: string | null } | null)?.code ?? '').trim();
+  const subjectRef = subjectCode ? `«${subjectName}» (كود: ${subjectCode})` : `«${subjectName}»`;
   const { data: stuRow } = await supabaseServer.from('users').select('name').eq('id', ledger.student_id).maybeSingle();
   const studentName = (stuRow as { name?: string } | null)?.name?.trim() || 'طالب';
   const cairo = (d: Date | string) => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' }).format(new Date(d));
@@ -231,6 +233,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const teacherMsg = [
     `الطالب: ${studentName}`,
     `المقرر: «${subjectName}»`,
+    ...(subjectCode ? [`كود المقرر: ${subjectCode}`] : []),
     `رقم عملية البوابة: ${txRef || 'لا يوجد (دفع نقدي أو تفعيل يدوي)'}`,
     ...(paidAt ? [`تاريخ الدفع: ${cairo(paidAt)}`] : []),
     `تاريخ الاسترداد: ${cairo(new Date())}`,
@@ -259,7 +262,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       ledger.student_id,
       'enrollment',
       'تم استرداد مبلغ اشتراكك',
-      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر «${subjectName}»${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' يُعاد المبلغ إلى وسيلة الدفع نفسها التي استُخدمت في عملية الشراء.'}`,
+      `تم استرداد ${amount.toFixed(2)} ${ledger.currency} عن مقرر ${subjectRef}${accessRevoked ? ' وتم إغلاق المقرر لديك' : ''}.${mode === 'gateway' ? ' يصل المبلغ إلى وسيلة الدفع نفسها وقد يستغرق ذلك عدة أيام حسب البنك.' : ' يُعاد المبلغ إلى وسيلة الدفع نفسها التي استُخدمت في عملية الشراء.'}`,
     );
   } catch (e) { console.warn('[refund] student notify failed (non-fatal):', e instanceof Error ? e.message : e); }
   // Receipt email to the student (after the response; never blocks or fails the refund).

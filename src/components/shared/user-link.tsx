@@ -24,11 +24,11 @@ function getRoleBadgeColor(role: string): string {
     case 'superadmin':
       return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground';
     case 'admin':
-      return 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
+      return 'bg-sky-100 text-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     case 'teacher':
-      return 'bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
+      return 'bg-sky-100 text-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     case 'student':
-      return 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
+      return 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground';
     default:
       return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-500';
   }

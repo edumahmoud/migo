@@ -976,7 +976,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       ) : videos.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16 mt-6"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16 mt-6"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <FileVideo className="h-8 w-8 text-sky-700 dark:text-foreground" />
@@ -1114,7 +1114,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               }}
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 playbackSpeed === speed
-                  ? 'bg-sky-700 text-white dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
               }`}
             >
@@ -1204,7 +1204,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               <MessageSquare className="h-5 w-5 text-sky-700 dark:text-foreground" />
               <h3 className="text-base font-bold text-foreground">{t('course.commentsTitle')}</h3>
               {comments.length > 0 && (
-                <span className="rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
+                <span className="rounded-full bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
                   {comments.length}
                 </span>
               )}
@@ -1561,7 +1561,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
 
                 {/* Info note about background upload */}
                 {videoFiles.length > 0 && (
-                  <div className="flex items-start gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm p-2.5">
+                  <div className="flex items-start gap-2 rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-2.5">
                     <Upload className="h-4 w-4 text-sky-600 dark:text-foreground shrink-0 mt-0.5" />
                     <p className="text-xs text-sky-700 dark:text-foreground">{t('course.uploadInBackground')}</p>
                   </div>

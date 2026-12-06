@@ -447,7 +447,7 @@ export default function StudentActivationPage() {
   if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-6" dir={direction}>
-        <div className="w-full max-w-sm space-y-3 rounded-xl border border-sky-100 bg-white/90 p-6 text-center dark:border-border dark:bg-card">
+        <div className="w-full max-w-sm space-y-3 rounded-xl border border-sky-100 bg-white/90 p-6 text-center dark:border-border dark:bg-none dark:bg-card">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
           <p className="text-sm text-muted-foreground">{loadError || t('common.unexpectedError')}</p>
           <div className="flex items-center justify-center gap-2">
@@ -517,7 +517,7 @@ export default function StudentActivationPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <code className="flex-1 font-mono text-2xl tracking-widest bg-white dark:bg-card border border-sky-200 px-3 py-2 rounded text-center">{studentCode}</code>
+              <code className="flex-1 font-mono text-2xl tracking-widest bg-white dark:bg-none dark:bg-card border border-sky-200 px-3 py-2 rounded text-center">{studentCode}</code>
               <Button size="icon" variant="outline" onClick={() => copy(studentCode, t('activation.studentCode'))} title={t('common.copy')}><Copy className="h-4 w-4" /></Button>
             </div>
           </CardContent>
@@ -670,7 +670,7 @@ export default function StudentActivationPage() {
                 // Check if ANY order in the group has payment initiated
                 const anyPaymentInitiated = orders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
-                  <div key={sessionId} className="mb-2 rounded-md border border-teal-200 dark:border-border bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
+                  <div key={sessionId} className="mb-2 rounded-md border border-teal-200 dark:border-border bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
                     <div className="text-sm font-medium text-teal-800 dark:text-foreground">
                       {t('student.payment.pendingGroupTitle', { count: orders.length })}
                     </div>
@@ -744,7 +744,7 @@ export default function StudentActivationPage() {
                 // Check if ANY standalone order has payment initiated
                 const anyPaymentInitiated = standalonePendingOrders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
-                  <div className="mb-2 rounded-md border border-sky-200 dark:border-border bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
+                  <div className="mb-2 rounded-md border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
                     <div className="text-sm font-medium text-sky-800 dark:text-foreground">
                       {t('student.payment.pendingGroupTitle', { count: standalonePendingOrders.length })}
                     </div>

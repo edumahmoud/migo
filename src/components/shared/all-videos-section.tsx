@@ -445,7 +445,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
               <MessageSquare className="h-5 w-5 text-sky-700 dark:text-foreground" />
               <h3 className="text-base font-bold text-foreground">{t('videos.comments')}</h3>
               {comments.length > 0 && (
-                <span className="rounded-full bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
+                <span className="rounded-full bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground px-2 py-0.5 text-[11px] font-medium">
                   {comments.length}
                 </span>
               )}
@@ -530,7 +530,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
             variant="outline"
             size="icon"
             onClick={() => setShowFilters(!showFilters)}
-            className={showFilters ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border' : ''}
+            className={showFilters ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border-sky-200 dark:border-border' : ''}
           >
             <Filter className="h-4 w-4" />
           </Button>
@@ -585,7 +585,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
       ) : filteredVideos.length === 0 ? (
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-card/60 dark:backdrop-blur-sm py-16"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm py-16"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 dark:bg-white/15 dark:border dark:border-border mb-4">
             <FileVideo className="h-8 w-8 text-sky-700 dark:text-foreground" />

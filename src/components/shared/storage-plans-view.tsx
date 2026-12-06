@@ -174,10 +174,10 @@ export default function StoragePlansView() {
 
   // ─── Plan card accent colors (rotating palette) ───
   const planAccents = [
-    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-foreground', btn: 'bg-sky-600 hover:bg-sky-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
-    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-foreground', btn: 'bg-violet-600 hover:bg-violet-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
-    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-foreground', btn: 'bg-emerald-600 hover:bg-emerald-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
-    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-foreground', btn: 'bg-amber-600 hover:bg-amber-700 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-sky-50 to-sky-100/50 dark:from-sky-900/20 dark:to-sky-900/5', icon: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-sky-200 dark:ring-sky-800', text: 'text-sky-700 dark:text-foreground', btn: 'bg-sky-600 hover:bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-violet-50 to-violet-100/50 dark:from-violet-900/20 dark:to-violet-900/5', icon: 'bg-violet-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-violet-200 dark:ring-violet-800', text: 'text-violet-700 dark:text-foreground', btn: 'bg-violet-600 hover:bg-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-900/5', icon: 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-emerald-200 dark:ring-emerald-800', text: 'text-emerald-700 dark:text-foreground', btn: 'bg-emerald-600 hover:bg-emerald-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
+    { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-900/5', icon: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', ring: 'ring-amber-200 dark:ring-amber-800', text: 'text-amber-700 dark:text-foreground', btn: 'bg-amber-600 hover:bg-amber-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' },
   ];
 
   return (
@@ -189,9 +189,9 @@ export default function StoragePlansView() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <div className={`flex h-9 w-9 items-center justify-center rounded-lg shrink-0 ${
-                is_full ? 'bg-rose-100 text-rose-600' :
-                isWarning ? 'bg-amber-100 text-amber-600' :
-                'bg-sky-100 text-sky-600'
+                is_full ? 'bg-rose-100 dark:bg-white/15 dark:border dark:border-border text-rose-600' :
+                isWarning ? 'bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-600' :
+                'bg-sky-100 dark:bg-white/15 dark:border dark:border-border text-sky-600'
               }`}>
                 <HardDrive className="h-5 w-5" />
               </div>
@@ -254,11 +254,11 @@ export default function StoragePlansView() {
 
               {/* Breakdown: free + purchased (+ subscription expiry) */}
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
+                <Badge variant="outline" className="text-[9px] bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-white/10 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                   {t('storagePlans.freeLabel')}: {formatSize(free_quota, t)}
                 </Badge>
                 {upgrade_size > 0 && (
-                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
+                  <Badge variant="outline" className="text-[9px] bg-sky-50 text-sky-700 border-sky-200 dark:bg-white/10 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                     <Sparkles className="h-2.5 w-2.5 me-0.5" />
                     {t('storagePlans.purchasedLabel')}: +{formatSize(upgrade_size, t)}
                   </Badge>
@@ -441,7 +441,7 @@ export default function StoragePlansView() {
 
                         {/* Action area */}
                         {isCurrent ? (
-                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 w-full justify-center py-1 text-[9px] dark:bg-emerald-500/15 dark:text-foreground dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
+                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 w-full justify-center py-1 text-[9px] dark:bg-white/10 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                             <CheckCircle2 className="h-3 w-3 me-0.5" />
                             {status.active_upgrade?.duration_type === 'permanent'
                               ? t('storagePlans.yourCurrentPlanPermanent')
@@ -450,7 +450,7 @@ export default function StoragePlansView() {
                                 : t('storagePlans.yourCurrentPlan')}
                           </Badge>
                         ) : isSubmitted ? (
-                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 w-full justify-center py-1 text-[9px] dark:bg-amber-500/15 dark:text-foreground dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
+                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 w-full justify-center py-1 text-[9px] dark:bg-white/10 dark:text-foreground dark:border-border dark:bg-white/10 dark:border dark:border-border">
                             <Clock className="h-3 w-3 me-0.5" />
                             {t('storagePlans.requestSubmitted')}
                           </Badge>

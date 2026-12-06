@@ -529,7 +529,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
             {/* Name with title */}
             <div className="flex flex-wrap items-center gap-2 mb-1">
               {titleLabel && (
-                <span className="text-sky-700 dark:text-foreground text-sm font-semibold bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 rounded-md">
+                <span className="text-sky-700 dark:text-foreground text-sm font-semibold bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 rounded-md">
                   {titleLabel}
                 </span>
               )}
@@ -547,7 +547,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
 
             {/* Student/Teacher code — prominent display */}
             {profile.role === 'student' && profile.student_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border px-3 py-1.5">
                 <Hash className="h-3.5 w-3.5 text-sky-700 dark:text-foreground shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('studentCode')}</span>
                 <code className="font-mono font-bold text-sm text-sky-800 dark:text-foreground" dir="ltr">
@@ -569,7 +569,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               </div>
             )}
             {profile.role === 'teacher' && profile.teacher_code && (
-              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-3 py-1.5">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border px-3 py-1.5">
                 <Hash className="h-3.5 w-3.5 text-teal-700 dark:text-foreground shrink-0" />
                 <span className="text-xs text-muted-foreground">{t('teacherCode')}</span>
                 <code className="font-mono font-bold text-sm text-teal-800 dark:text-foreground" dir="ltr">
@@ -674,7 +674,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <motion.div variants={itemVariants}>
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
+                      <div className="h-16 w-16 rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                         <Inbox className="h-8 w-8 text-sky-600 dark:text-foreground" />
                       </div>
                       <div className="text-center">
@@ -731,7 +731,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                               <div className="mt-auto pt-1">
                                 {file.requestStatus === 'approved' ? (
                                   <Badge
-                                    className="w-full justify-center gap-1.5 bg-sky-100 text-sky-800 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-0 text-xs py-1.5"
+                                    className="w-full justify-center gap-1.5 bg-sky-100 text-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground border-0 text-xs py-1.5"
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     {t('requestApproved')}
@@ -931,7 +931,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
               ) : teacherSubjects.length === 0 ? (
                 <Card className="border-dashed border-2 bg-muted/20">
                   <CardContent className="py-12 flex flex-col items-center gap-3">
-                    <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                       <BookOpen className="h-7 w-7 text-sky-600 dark:text-foreground" />
                     </div>
                     <p className="text-muted-foreground text-sm">{t('noCoursesYet')}</p>
@@ -996,7 +996,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 ) : fileRequests.length === 0 ? (
                   <Card className="border-dashed border-2 bg-muted/20">
                     <CardContent className="py-16 flex flex-col items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
+                      <div className="h-16 w-16 rounded-2xl bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm flex items-center justify-center">
                         <CheckCircle2 className="h-8 w-8 text-teal-500" />
                       </div>
                       <div className="text-center">

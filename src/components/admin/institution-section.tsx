@@ -494,7 +494,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
           )}
         </div>
         {institution.name && (
-          <Badge className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
+          <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border text-xs">
             {typeLabelMap[institution.type]}
           </Badge>
         )}
@@ -591,13 +591,13 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
                   onClick={() => updateField('type', key)}
                   className={`w-full flex items-center gap-3 rounded-xl p-3 border-2 transition-all duration-200 ${
                     institution.type === key
-                      ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
+                      ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
                       : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60 hover:bg-sky-50/50 dark:hover:bg-sky-900/20'
                   }`}
                   disabled={saving}
                 >
                   <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    institution.type === key ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
+                    institution.type === key ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' : 'bg-muted/50'
                   }`}>
                     {icon}
                   </div>
@@ -613,7 +613,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
           {/* Quick info card */}
           {institution.name && (
             <motion.div
-              className="rounded-xl border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm shadow-sm overflow-hidden"
+              className="rounded-xl border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm shadow-sm overflow-hidden"
               variants={sectionVariants}
               initial="hidden"
               animate="visible"

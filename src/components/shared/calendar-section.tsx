@@ -69,46 +69,46 @@ interface EventTypeConfig {
 
 const eventTypeConfig: Record<CalendarEventType, EventTypeConfig> = {
   lecture: {
-    dotClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm',
+    dotClass: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-sky-700 dark:text-foreground',
     borderClass: 'border-sky-200 dark:border-border',
-    pillClass: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    pillClass: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   quiz: {
-    dotClass: 'bg-indigo-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-indigo-100 dark:bg-card/60 dark:backdrop-blur-sm',
+    dotClass: 'bg-indigo-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-indigo-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-indigo-700 dark:text-foreground',
     borderClass: 'border-indigo-200 dark:border-border',
-    pillClass: 'bg-indigo-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    pillClass: 'bg-indigo-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   assignment: {
-    dotClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-amber-100 dark:bg-amber-500/15',
+    dotClass: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-amber-100 dark:bg-white/10',
     textClass: 'text-amber-700 dark:text-foreground',
-    borderClass: 'border-amber-200 dark:border-amber-500/30',
-    pillClass: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    borderClass: 'border-amber-200 dark:border-border',
+    pillClass: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   todo: {
-    dotClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-emerald-100 dark:bg-emerald-500/15',
+    dotClass: 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-emerald-100 dark:bg-white/10',
     textClass: 'text-emerald-700 dark:text-foreground',
-    borderClass: 'border-emerald-200 dark:border-emerald-500/30',
-    pillClass: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    borderClass: 'border-emerald-200 dark:border-border',
+    pillClass: 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   poll: {
-    dotClass: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-violet-100 dark:bg-card/60 dark:backdrop-blur-sm',
+    dotClass: 'bg-violet-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-violet-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-violet-700 dark:text-foreground',
     borderClass: 'border-violet-200 dark:border-border',
-    pillClass: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    pillClass: 'bg-violet-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   attendance: {
-    dotClass: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    bgClass: 'bg-teal-100 dark:bg-card/60 dark:backdrop-blur-sm',
+    dotClass: 'bg-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    bgClass: 'bg-teal-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     textClass: 'text-teal-700 dark:text-foreground',
     borderClass: 'border-teal-200 dark:border-border',
-    pillClass: 'bg-teal-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    pillClass: 'bg-teal-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
 };
 
@@ -117,8 +117,8 @@ const eventTypeConfig: Record<CalendarEventType, EventTypeConfig> = {
 // -------------------------------------------------------
 const priorityConfig: Record<TodoPriority, { icon: typeof AlertCircle; className: string; label: string }> = {
   task: { icon: AlertCircle, className: 'text-red-600 dark:text-rose-300 bg-red-100 dark:bg-rose-500/15', label: '🔴' },
-  medium: { icon: MinusCircle, className: 'text-amber-600 dark:text-foreground bg-amber-100 dark:bg-amber-500/15', label: '🟡' },
-  low: { icon: ArrowDownCircle, className: 'text-sky-600 dark:text-foreground bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm', label: '🔵' },
+  medium: { icon: MinusCircle, className: 'text-amber-600 dark:text-foreground bg-amber-100 dark:bg-white/10', label: '🟡' },
+  low: { icon: ArrowDownCircle, className: 'text-sky-600 dark:text-foreground bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm', label: '🔵' },
 };
 
 const categoryConfig: Record<TodoCategory, { icon: typeof BookMarked; className: string }> = {
@@ -697,7 +697,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
         {/* "All" badge */}
         <button
           onClick={() => setExpandedBadge('all')}
-          className={`inline-flex items-center rounded-full text-xs font-medium transition-all duration-200 bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground ring-1 border-sky-200 dark:border-border ${
+          className={`inline-flex items-center rounded-full text-xs font-medium transition-all duration-200 bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground ring-1 border-sky-200 dark:border-border ${
             isExpandedAll ? 'gap-1.5 px-2.5 py-1.5' : 'gap-1 px-1.5 py-1.5 sm:gap-1.5 sm:px-2.5'
           }`}
         >
@@ -769,11 +769,11 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   onClick={() => setSelectedDate(cell.date)}
                   className={`relative flex flex-col items-center justify-start py-1.5 sm:py-2 px-0.5 transition-all rounded-lg sm:rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 min-h-[44px] sm:min-h-[72px] md:min-h-[90px] lg:min-h-[100px] ${
                     !cell.isCurrentMonth ? 'text-muted-foreground/30' : isPast && !isToday ? (allCompleted ? 'text-emerald-600/60 dark:text-foreground/60' : 'text-foreground') : 'text-foreground'
-                  } ${isToday ? 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm ring-2 ring-sky-500 dark:ring-sky-400 dark:ring-white/10' : ''} ${
+                  } ${isToday ? 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-2 ring-sky-500 dark:ring-sky-400 dark:ring-white/10' : ''} ${
                     isSelected && !isToday ? 'bg-muted/60 ring-1 ring-sky-400/50 dark:ring-white/10' : ''
                   } ${!isToday && !isSelected ? 'hover:bg-muted/30' : ''} ${
                     hasOverdue && cell.isCurrentMonth ? 'bg-rose-50/50 dark:bg-rose-500/15 ring-1 ring-rose-300/50 dark:ring-rose-800/40 dark:ring-white/10' : ''
-                  } ${allCompleted && isPast && !isToday && cell.isCurrentMonth ? 'bg-emerald-50/30 dark:bg-emerald-500/15' : ''}`}
+                  } ${allCompleted && isPast && !isToday && cell.isCurrentMonth ? 'bg-emerald-50/30 dark:bg-white/10' : ''}`}
                   aria-label={`${cell.day} - ${dayEvents.length} ${t('calendar.eventCount', { count: dayEvents.length })}`}
                   aria-current={isToday ? 'date' : undefined}
                 >
@@ -783,7 +783,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   </span>
 
                   {/* Today dot */}
-                  {isToday && <span className="h-1 w-4 rounded-full bg-sky-600 dark:bg-card/60 dark:backdrop-blur-sm mb-0.5 dark:bg-white/10 dark:border dark:border-border" />}
+                  {isToday && <span className="h-1 w-4 rounded-full bg-sky-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-0.5 dark:bg-white/10 dark:border dark:border-border" />}
 
                   {/* Status indicator for past dates with events */}
                   {hasEvents && cell.isCurrentMonth && isPast && !isToday && (
@@ -816,7 +816,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                           const isDone = ev.completed;
                           return (
                             <div key={ev.id} className={`flex items-center gap-1 rounded px-1 py-px ${
-                              isOverdue ? 'bg-rose-100 dark:bg-rose-500/15' : isDone ? 'bg-emerald-100 dark:bg-emerald-500/15' : cfg.bgClass
+                              isOverdue ? 'bg-rose-100 dark:bg-rose-500/15' : isDone ? 'bg-emerald-100 dark:bg-white/10' : cfg.bgClass
                             } ${isDone ? 'opacity-60' : ''}`}>
                               <span className={`h-1 w-1 rounded-full shrink-0 ${isOverdue ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : isDone ? 'bg-emerald-500 dark:bg-white/10 dark:border dark:border-border' : cfg.dotClass}`} />
                               <span className={`text-[9px] md:text-[10px] truncate leading-tight ${
@@ -859,7 +859,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
             variants={itemVariants}
             onClick={() => setSelectedDate(day.date)}
             className={`rounded-xl border p-3 sm:p-4 cursor-pointer transition-all hover:shadow-sm ${
-              isToday ? 'border-sky-300 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm' :
+              isToday ? 'border-sky-300 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm' :
               isSelected ? 'border-sky-200 dark:border-border bg-muted/30' :
               'border-border/50 bg-card hover:border-border'
             } ${isPast ? 'opacity-70' : ''}`}
@@ -888,7 +888,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
 
                   return (
                     <div key={event.id} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${
-                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15' : config.bgClass
+                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15' : event.completed ? 'bg-emerald-100 dark:bg-white/10' : config.bgClass
                     } ${event.completed ? 'opacity-60' : ''}`}>
                       {isTodo && todoId ? (
                         <button
@@ -1007,7 +1007,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                   key={event.id}
                   variants={itemVariants}
                   className={`flex items-start gap-3 rounded-xl border p-3 transition-all ${
-                    isOverdue ? 'border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15' : event.completed ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15' : config.borderClass + ' ' + config.bgClass
+                    isOverdue ? 'border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15' : event.completed ? 'border-emerald-200 dark:border-border bg-emerald-50 dark:bg-white/10' : config.borderClass + ' ' + config.bgClass
                   } ${event.completed ? 'opacity-70' : ''}`}
                 >
                   {/* Todo: interactive checkbox | Others: static icon */}
@@ -1016,7 +1016,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                       onClick={() => handleToggleTodo(todoId, !!event.completed)}
                       disabled={isToggling}
                       className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg ${
-                        isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
+                        isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-white/10 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
                       } hover:opacity-80 transition-opacity cursor-pointer ${isToggling ? 'animate-pulse' : ''}`}
                       aria-label={event.completed ? t('todos.markIncomplete') || 'Mark incomplete' : t('todos.markComplete') || 'Mark complete'}
                     >
@@ -1030,7 +1030,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
                     </button>
                   ) : (
                     <div className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg ${
-                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
+                      isOverdue ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300' : event.completed ? 'bg-emerald-100 dark:bg-white/10 text-emerald-600 dark:text-foreground' : config.bgClass + ' ' + config.textClass
                     }`}>
                       {event.completed ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-500" />

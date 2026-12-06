@@ -553,7 +553,7 @@ export default function TeacherPayoutMethodsSection() {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="rounded-full bg-emerald-100 dark:bg-emerald-500/15 p-2 shrink-0">
+                      <div className="rounded-full bg-emerald-100 dark:bg-white/10 p-2 shrink-0">
                         <Smartphone className="h-4 w-4 text-emerald-600 dark:text-foreground" />
                       </div>
                       <div className="min-w-0">
@@ -567,13 +567,13 @@ export default function TeacherPayoutMethodsSection() {
                     </div>
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                       {method.is_default && (
-                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground gap-1">
                           <Star className="h-3 w-3" />
                           {t('payoutMethods.badges.default')}
                         </Badge>
                       )}
                       {method.verified_at && (
-                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground gap-1">
                           <ShieldCheck className="h-3 w-3" />
                           {t('payoutMethods.badges.verified')}
                         </Badge>

@@ -44,16 +44,16 @@ interface DifficultySelectorProps {
 /** Per-level tailwind classes (badge-style buttons). */
 const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; dot: string }> = {
   easy: {
-    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
-    dot: 'bg-emerald-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    active: 'bg-emerald-100 border-emerald-500 text-emerald-700 dark:bg-white/10 dark:text-foreground',
+    dot: 'bg-emerald-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   medium: {
-    active: 'bg-sky-100 border-sky-500 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-    dot: 'bg-sky-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    active: 'bg-sky-100 border-sky-500 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+    dot: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   hard: {
-    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
-    dot: 'bg-amber-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+    active: 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-white/10 dark:text-foreground',
+    dot: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
   },
   very_hard: {
     active: 'bg-rose-100 border-rose-500 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
@@ -62,8 +62,8 @@ const LEVEL_STYLES: Record<Exclude<DifficultyMode, 'mixed'>, { active: string; d
 };
 
 const MIX_STYLE = {
-  active: 'bg-violet-100 border-violet-500 text-violet-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  dot: 'bg-violet-500 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
+  active: 'bg-violet-100 border-violet-500 text-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  dot: 'bg-violet-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
 };
 
 export function DifficultySelector({
@@ -187,7 +187,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'file_only'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'file_only'
-                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
+                ? 'border-teal-500 bg-teal-100 text-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >
@@ -200,7 +200,7 @@ export function DifficultySelector({
             aria-pressed={contentScope === 'beyond_file'}
             className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               contentScope === 'beyond_file'
-                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
+                ? 'border-fuchsia-500 bg-fuchsia-100 text-fuchsia-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground'
                 : 'border-border bg-card text-muted-foreground hover:bg-muted'
             }`}
           >

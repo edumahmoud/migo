@@ -114,8 +114,8 @@ const STATUS_OPTIONS: {
     color: 'bg-sky-600 dark:bg-emerald-400',
     textColor: 'text-sky-800 dark:text-emerald-300',
     borderColor: 'border-sky-600 dark:border-emerald-400/60',
-    bgColor: 'bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm',
-    haloColor: 'dark:border dark:border-emerald-400/25',
+    bgColor: 'bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-border',
     descriptionKey: 'settings.status.onlineDesc',
   },
   {
@@ -124,7 +124,7 @@ const STATUS_OPTIONS: {
     color: 'bg-amber-500 dark:bg-rose-400',
     textColor: 'text-amber-700 dark:text-rose-300',
     borderColor: 'border-amber-500 dark:border-rose-400/60',
-    bgColor: 'bg-amber-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    bgColor: 'bg-amber-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     haloColor: 'dark:border dark:border-rose-400/25',
     descriptionKey: 'settings.status.busyDesc',
   },
@@ -134,8 +134,8 @@ const STATUS_OPTIONS: {
     color: 'bg-orange-500 dark:bg-amber-400',
     textColor: 'text-orange-700 dark:text-amber-300',
     borderColor: 'border-orange-500 dark:border-amber-400/60',
-    bgColor: 'bg-orange-50 dark:bg-card/60 dark:backdrop-blur-sm',
-    haloColor: 'dark:border dark:border-amber-400/25',
+    bgColor: 'bg-orange-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
+    haloColor: 'dark:border dark:border-border',
     descriptionKey: 'settings.status.awayDesc',
   },
   {
@@ -144,7 +144,7 @@ const STATUS_OPTIONS: {
     color: 'bg-gray-400 dark:bg-slate-400',
     textColor: 'text-gray-600 dark:text-slate-300',
     borderColor: 'border-gray-400 dark:border-slate-400/60',
-    bgColor: 'bg-gray-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    bgColor: 'bg-gray-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     haloColor: 'dark:border dark:border-slate-400/25',
     descriptionKey: 'settings.status.invisibleDesc',
   },
@@ -154,7 +154,7 @@ const STATUS_OPTIONS: {
     color: 'bg-gray-400 dark:bg-slate-600',
     textColor: 'text-gray-500 dark:text-slate-400',
     borderColor: 'border-gray-400 dark:border-slate-600/60',
-    bgColor: 'bg-gray-50 dark:bg-card/60 dark:backdrop-blur-sm',
+    bgColor: 'bg-gray-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm',
     haloColor: 'dark:border dark:border-slate-600/25',
     descriptionKey: 'settings.status.offlineDesc',
   },
@@ -439,12 +439,12 @@ export default function SettingsSection({
   const roleLabel = getRoleLabel(profile.role, gender || profile.gender, titleId || profile.title_id);
 
   const roleBadgeClass = profile.role === 'superadmin'
-    ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-foreground border-amber-200 dark:border-amber-500/30'
+    ? 'bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border'
     : profile.role === 'admin'
-      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
+      ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
       : profile.role === 'teacher'
-        ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
-        : 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
+        ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border-sky-200 dark:border-border'
+        : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border';
 
   // ─── Server-side profile update (bypasses RLS) ───
   const updateProfileServer = async (updates: Partial<UserProfile>): Promise<{ error: string | null }> => {
@@ -886,7 +886,7 @@ export default function SettingsSection({
                     onClick={() => profile.avatar_url && setAvatarPreviewOpen(true)}
                   >
                     <AvatarImage src={avatarSrc} alt={profile.name} className="object-cover" />
-                    <AvatarFallback className="bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
+                    <AvatarFallback className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground">
                       <User className="h-8 w-8" />
                     </AvatarFallback>
                   </Avatar>
@@ -994,7 +994,7 @@ export default function SettingsSection({
                         onClick={() => setGender(gender === opt.value ? '' : opt.value)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                           gender === opt.value
-                            ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                            ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
                         }`}
                         disabled={isSaving}
@@ -1129,7 +1129,7 @@ export default function SettingsSection({
                           onClick={() => setTitleId(title.value)}
                           className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                             titleId === title.value
-                              ? 'border-sky-600 bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                              ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
                               : 'border-border text-muted-foreground hover:bg-muted/50'
                           }`}
                           disabled={isSaving}
@@ -1313,10 +1313,10 @@ export default function SettingsSection({
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     pushPermission === 'granted'
-                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                      ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
                       : pushPermission === 'denied'
                         ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
-                        : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-foreground'
+                        : 'bg-amber-100 dark:bg-white/10 text-amber-600 dark:text-foreground'
                   }`}>
                     {pushPermission === 'granted' ? (
                       <BellRing className="h-4 w-4" />
@@ -1365,7 +1365,7 @@ export default function SettingsSection({
               {pushPermission === 'granted' && (
                 <button
                   onClick={handleTestNotification}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-border bg-sky-50/50 dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-sky-300 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-xs font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 dark:hover:bg-sky-900/30/60 active:bg-sky-100 transition-colors dark:active:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
                 >
                   <BellRing className="h-3.5 w-3.5" />
                   {t('settings.push.testButton')}
@@ -1380,8 +1380,8 @@ export default function SettingsSection({
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     orientationLocked
-                      ? 'bg-sky-100 dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
-                      : 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-foreground'
+                      ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground'
+                      : 'bg-amber-100 dark:bg-white/10 text-amber-600 dark:text-foreground'
                   }`}>
                     {orientationLocked ? (
                       <Lock className="h-4 w-4" />

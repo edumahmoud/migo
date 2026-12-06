@@ -156,13 +156,13 @@ interface RevenueResponse {
 // ─── Status color map ───
 // We intentionally do NOT invent new statuses — only the 6 the DB CHECK allows.
 const STATUS_COLOR: Record<TransactionRow['status'], string> = {
-  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-foreground',
-  settled: 'bg-sky-100 text-sky-700 dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
-  refunded: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-foreground',
+  paid: 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground',
+  settled: 'bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground',
+  refunded: 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground',
   reversed: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-900/40 dark:text-slate-300',
   failed: 'bg-red-100 text-red-700 dark:bg-rose-500/15 dark:text-rose-300',
-  partial: 'bg-orange-100 text-orange-700 dark:bg-amber-500/15 dark:text-foreground',
+  partial: 'bg-orange-100 text-orange-700 dark:bg-white/10 dark:text-foreground',
 };
 
 const STATUS_OPTIONS: TransactionRow['status'][] = [
@@ -932,7 +932,7 @@ export default function TeacherFinancialSection() {
           />
           {/* Inline error with previous data still visible */}
           {error && data && (
-            <div className="border-t border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-3 flex items-center justify-between gap-2">
+            <div className="border-t border-amber-200 dark:border-border bg-amber-50 dark:bg-white/10 p-3 flex items-center justify-between gap-2">
               <p className="text-xs text-amber-700 dark:text-foreground flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5" />
                 {error}
@@ -995,7 +995,7 @@ export function SummaryCard({
     <motion.div
       whileHover={{ scale: 1.03, y: -2 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`rounded-xl shadow-md ${color} border-0 dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
+      className={`rounded-xl shadow-md ${color} border-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
     >
       <div className="flex items-center gap-3 p-3 sm:p-4">
         <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${iconBg} backdrop-blur-sm dark:bg-white/10 dark:text-foreground`}>

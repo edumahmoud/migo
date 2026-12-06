@@ -297,7 +297,7 @@ export default function SectionLockedView({
                       {Number(yearlyPrice).toFixed(0)} {config.currency}
                     </div>
                   </button>
-                  <div className="rounded-md bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
+                  <div className="rounded-md bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
                     {t('lockedSection.storageIncludesNote')}
                   </div>
                 </CardContent>
@@ -362,7 +362,7 @@ export default function SectionLockedView({
                 <CardTitle className="text-sm">{t('lockedSection.requestFormTitle')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="rounded-md bg-sky-50 dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
+                <div className="rounded-md bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-xs text-sky-700 dark:text-foreground">
                   {t('lockedSection.requestFormDesc')}
                 </div>
                 <div className="space-y-1">
