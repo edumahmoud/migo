@@ -31,10 +31,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const { data: rowData } = await supabaseServer
     .from('refund_requests')
-    .select('id, student_id, subject_id, status, teacher_id')
+    .select('id, order_id, student_id, subject_id, status, teacher_id')
     .eq('id', id)
     .maybeSingle();
-  const row = rowData as { id: string; student_id: string; subject_id: string | null; status: string; teacher_id: string | null } | null;
+  const row = rowData as { id: string; order_id: string; student_id: string; subject_id: string | null; status: string; teacher_id: string | null } | null;
   if (!row) return NextResponse.json({ success: false, error: 'الطلب غير موجود' }, { status: 404 });
   if (row.teacher_id !== auth.user.id) {
     return NextResponse.json({ success: false, error: 'هذا الطلب ليس لمقرراتك' }, { status: 403 });
@@ -60,13 +60,24 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   try {
     const { data: subj } = row.subject_id
-      ? await supabaseServer.from('subjects').select('name').eq('id', row.subject_id).maybeSingle()
+      ? await supabaseServer.from('subjects').select('name, join_code').eq('id', row.subject_id).maybeSingle()
       : { data: null };
     const subjectName = (subj as { name?: string } | null)?.name ?? 'المقرر';
+    const subjectCode = (((subj as { join_code?: string | null } | null)?.join_code) ?? '').trim();
+    const subjectRef = subjectCode ? `«${subjectName}» (كود: ${subjectCode})` : `«${subjectName}»`;
+    const { data: orderRow } = await supabaseServer
+      .from('orders')
+      .select('amount, currency')
+      .eq('id', row.order_id)
+      .maybeSingle();
+    const orderAmount = (orderRow as { amount?: number | string | null; currency?: string | null } | null);
+    const amountLine = orderAmount?.amount != null
+      ? ` المبلغ: ${Number(orderAmount.amount).toFixed(2)} ${orderAmount.currency ?? 'EGP'}.`
+      : '';
     const title = status === 'approved' ? 'تمت الموافقة على طلب الاسترداد' : 'تم رفض طلب الاسترداد';
     const message = status === 'approved'
-      ? `وافق معلم «${subjectName}» على طلب الاسترداد. سيتم تنفيذ الاسترداد من الإدارة.`
-      : `تم رفض طلب استرداد قيمة «${subjectName}».${note ? ` السبب: ${note}` : ''}`;
+      ? `وافق معلم ${subjectRef} على طلب الاسترداد.${amountLine} سيتم تنفيذ الاسترداد من الإدارة.`
+      : `تم رفض طلب استرداد قيمة ${subjectRef}.${amountLine}${note ? ` السبب: ${note}` : ''}`;
     await notifyUser(row.student_id, 'refund_request_result', title, message, '/dashboard');
   } catch {
     // The decision is saved; a failed notification must not undo it.

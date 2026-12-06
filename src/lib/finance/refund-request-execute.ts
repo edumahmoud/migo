@@ -96,14 +96,18 @@ export async function executeApprovedRefundRequest(opts: ExecuteRefundRequestOpt
 
   try {
     const { data: subj } = row.subject_id
-      ? await supabaseServer.from('subjects').select('name').eq('id', row.subject_id).maybeSingle()
+      ? await supabaseServer.from('subjects').select('name, join_code').eq('id', row.subject_id).maybeSingle()
       : { data: null };
     const subjectName = (subj as { name?: string } | null)?.name ?? 'المقرر';
+    const subjectCode = (((subj as { join_code?: string | null } | null)?.join_code) ?? '').trim();
+    const subjectRef = subjectCode ? `«${subjectName}» (كود: ${subjectCode})` : `«${subjectName}»`;
+    const refundedAmount = Number((out.body as { amount?: number | string }).amount ?? 0);
+    const amountText = refundedAmount > 0 ? ` بمبلغ ${refundedAmount.toFixed(2)}` : '';
     await notifyUser(
       row.student_id,
       'refund_request_result',
       'تم استرداد المبلغ',
-      `تم استرداد قيمة «${subjectName}» وإرجاعها لك.`,
+      `تم استرداد قيمة ${subjectRef}${amountText} وإرجاعها لك.`,
       '/dashboard',
     );
   } catch {
