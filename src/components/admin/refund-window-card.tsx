@@ -26,7 +26,9 @@ import { toast } from 'sonner';
 const MIN_HOURS = 1;
 const MAX_HOURS = 720;
 
-export default function RefundWindowCard() {
+type WindowMode = 'hold' | 'request';
+
+export default function RefundWindowCard({ mode = 'hold' }: { mode?: WindowMode }) {
   const { t } = useTranslations();
   const { confirm, confirmDialog } = useConfirmDialog();
   const [hold, setHold] = useState<number>(48);
@@ -53,9 +55,17 @@ export default function RefundWindowCard() {
     return () => { alive = false; };
   }, []);
 
+  const isHold = mode === 'hold';
+  const value = isHold ? hold : request;
+  const savedValue = isHold ? savedHold : savedRequest;
+  const setValue = isHold ? setHold : setRequest;
+  const label = isHold ? t('admin.refundWindowHours') : t('admin.refundRequestWindowHours');
+  const hint = isHold ? t('admin.refundWindowHoursHint') : t('admin.refundRequestWindowHoursHint');
+  const inputId = isHold ? 'refund-window-hours' : 'refund-request-window-hours';
+
   const validNumber = (n: number) => Number.isInteger(n) && n >= MIN_HOURS && n <= MAX_HOURS;
-  const valid = validNumber(hold) && validNumber(request);
-  const changed = valid && (hold !== savedHold || request !== savedRequest);
+  const valid = validNumber(value);
+  const changed = valid && value !== savedValue;
 
   const handleSave = async () => {
     if (!valid) {
@@ -65,10 +75,7 @@ export default function RefundWindowCard() {
     const ok = await confirm({
       title: t('admin.confirmWindowTitle'),
       description: t('admin.confirmWindowDesc'),
-      details: [
-        { label: t('admin.refundWindowHours'), value: `${savedHold} → ${hold}`, strong: savedHold !== hold },
-        { label: t('admin.refundRequestWindowHours'), value: `${savedRequest} → ${request}`, strong: savedRequest !== request },
-      ],
+      details: [{ label, value: `${savedValue} → ${value}`, strong: true }],
       confirmLabel: t('common.save'),
       cancelLabel: t('common.cancel'),
       variant: 'destructive',
@@ -81,15 +88,14 @@ export default function RefundWindowCard() {
       const res = await fetch('/api/finance/refund-window', {
         method: 'PUT',
         headers,
-        body: JSON.stringify({ refund_window_hours: hold, refund_request_window_hours: request }),
+        body: JSON.stringify(isHold ? { refund_window_hours: value } : { refund_request_window_hours: value }),
       });
       const result = await res.json();
       if (!res.ok || result.error) {
         toast.error(result.error || t('common.unexpectedError'));
         return;
       }
-      setSavedHold(hold);
-      setSavedRequest(request);
+      if (isHold) setSavedHold(value); else setSavedRequest(value);
       setEditing(false);
       toast.success(t('common.success'));
     } catch {
@@ -105,7 +111,7 @@ export default function RefundWindowCard() {
         <CardTitle className="flex items-center justify-between gap-2 text-sm font-semibold">
           <span className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-sky-700 dark:text-foreground" />
-            {t('admin.windowSettingsTitle')}
+            {label}
           </span>
           <Button
             type="button"
@@ -121,43 +127,20 @@ export default function RefundWindowCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="refund-window-hours" className="text-xs text-muted-foreground">
-              {t('admin.refundWindowHours')}
-            </Label>
-            <Input
-              id="refund-window-hours"
-              type="number"
-              min={MIN_HOURS}
-              max={MAX_HOURS}
-              step={1}
-              dir="ltr"
-              value={Number.isFinite(hold) ? hold : ''}
-              onChange={(e) => setHold(Number(e.target.value))}
-              className="h-10 text-sm"
-              disabled={!editing || saving || loading}
-            />
-            <p className="text-[10px] text-muted-foreground">{t('admin.refundWindowHoursHint')}</p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="refund-request-window-hours" className="text-xs text-muted-foreground">
-              {t('admin.refundRequestWindowHours')}
-            </Label>
-            <Input
-              id="refund-request-window-hours"
-              type="number"
-              min={MIN_HOURS}
-              max={MAX_HOURS}
-              step={1}
-              dir="ltr"
-              value={Number.isFinite(request) ? request : ''}
-              onChange={(e) => setRequest(Number(e.target.value))}
-              className="h-10 text-sm"
-              disabled={!editing || saving || loading}
-            />
-            <p className="text-[10px] text-muted-foreground">{t('admin.refundRequestWindowHoursHint')}</p>
-          </div>
+        <div className="space-y-1.5 max-w-xs">
+          <Input
+            id={inputId}
+            type="number"
+            min={MIN_HOURS}
+            max={MAX_HOURS}
+            step={1}
+            dir="ltr"
+            value={Number.isFinite(value) ? value : ''}
+            onChange={(e) => setValue(Number(e.target.value))}
+            className="h-10 text-sm"
+            disabled={!editing || saving || loading}
+          />
+          <p className="text-[10px] text-muted-foreground">{hint}</p>
         </div>
         {editing && (
           <div className="flex items-center gap-2">
