@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
+import { getRefundWindowHours } from '@/lib/finance/refund-window';
 import { resolveTransactionCode } from '@/lib/pdf/tx-code';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 
@@ -166,6 +167,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
     receiptType: 'student_payment',
+    refundWindowHours: await getRefundWindowHours(),
     totalOnly: true,
     lang,
     status: o.status === 'settled' ? 'settled' : 'paid',

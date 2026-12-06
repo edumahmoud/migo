@@ -1,7 +1,11 @@
 /** Receipt emails (purchase + refund). Modern Standard Arabic, RTL, AttenDo sky/teal look. */
 
-export const REFUND_WINDOW_TEXT =
-  'المدة المعتادة لطلب استرداد قيمة المقرر 48 ساعة من وقت تفعيل الاشتراك، دون الإخلال بحقوق المستهلك المقررة وفق القانون المعمول به';
+/** Refund-window wording; the number is the platform setting (hours). */
+export function refundWindowText(hours: number = 48): string {
+  const n = Number(hours);
+  const h = Number.isFinite(n) && n >= 1 ? Math.round(n) : 48;
+  return `المدة المعتادة لطلب استرداد قيمة المقرر ${h} ساعة من وقت تفعيل الاشتراك، دون الإخلال بحقوق المستهلك المقررة وفق القانون المعمول به`;
+}
 
 export interface MailContent { subject: string; html: string; text: string }
 
@@ -18,6 +22,8 @@ export interface PurchaseReceiptInput {
   logoUrl?: string | null;
   /** Payment method rows (type + masked number); empty or absent when not stored. */
   methodRows?: Array<[string, string]>;
+  /** Platform refund window in hours (institution setting); 48 when absent. */
+  refundWindowHours?: number;
 }
 
 export interface RefundReceiptInput {
@@ -36,6 +42,8 @@ export interface RefundReceiptInput {
   logoUrl?: string | null;
   /** Payment method rows (type + masked number); empty or absent when not stored. */
   methodRows?: Array<[string, string]>;
+  /** Platform refund window in hours (institution setting); 48 when absent. */
+  refundWindowHours?: number;
 }
 
 export function esc(s: string): string {
@@ -91,7 +99,7 @@ export function buildPurchaseReceipt(i: PurchaseReceiptInput): MailContent {
   if (i.transactionId) rows.push(['رقم العملية', i.transactionId]);
   if (i.orderCode) rows.push(['رقم الطلب', i.orderCode]);
   rows.push(['تاريخ الدفع', formatDateTime(i.paidAt)]);
-  const notes = [REFUND_WINDOW_TEXT + '.', 'احتفظ بهذه الرسالة كإثبات للدفع.'];
+  const notes = [refundWindowText(i.refundWindowHours) + '.', 'احتفظ بهذه الرسالة كإثبات للدفع.'];
   return { subject: 'إيصال اشتراكك في AttenDo', html: shell(title, intro, rows, notes, i.baseUrl, i.logoUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
 }
 
@@ -113,7 +121,7 @@ export function buildRefundReceipt(i: RefundReceiptInput): MailContent {
       ? 'يعود المبلغ إلى وسيلة الدفع نفسها التي استخدمتها في الشراء، وقد يستغرق ظهوره عدة أيام عمل حسب البنك أو مُصدر البطاقة.'
       : 'سُجّل الاسترداد في المنصة، وستتواصل معك الإدارة لتسليم المبلغ بالوسيلة المتفق عليها.',
     'تم إغلاق المقرر لديك بعد الاسترداد.',
-    REFUND_WINDOW_TEXT + '.',
+    refundWindowText(i.refundWindowHours) + '.',
   ];
   return { subject: 'إيصال استرداد من AttenDo', html: shell(title, intro, rows, notes, i.baseUrl, i.logoUrl), text: plain(title, intro, rows, notes, i.baseUrl) };
 }

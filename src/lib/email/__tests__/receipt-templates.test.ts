@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'bun:test';
-import { REFUND_WINDOW_TEXT, buildPurchaseReceipt, buildRefundReceipt, esc } from '../receipt-templates';
+import { refundWindowText, buildPurchaseReceipt, buildRefundReceipt, esc } from '../receipt-templates';
 
 const base = 'https://example.test';
 
 describe('receipt emails', () => {
-  it('purchase receipt has course, amount, transaction, date and the 48h wording', () => {
+  it('purchase receipt has course, amount, transaction, date and the refund wording', () => {
     const m = buildPurchaseReceipt({
       studentName: 'أحمد', courses: [{ name: 'فيزياء', amount: 400 }], total: 400, currency: 'EGP',
       transactionId: '588023934', orderCode: '669989592', paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
     });
     expect(m.subject).toContain('إيصال');
-    for (const s of ['فيزياء', '400.00 EGP', '588023934', '669989592', REFUND_WINDOW_TEXT, `${base}/refund`]) {
+    for (const s of ['فيزياء', '400.00 EGP', '588023934', '669989592', refundWindowText(48), `${base}/refund`]) {
       expect(m.html).toContain(esc(s));
       expect(m.text).toContain(s);
     }
@@ -25,7 +25,7 @@ describe('receipt emails', () => {
     const g = buildRefundReceipt({ ...input, mode: 'gateway' });
     expect(g.text).toContain('وسيلة الدفع نفسها');
     expect(g.text).toContain('588116974');
-    expect(g.text).toContain(REFUND_WINDOW_TEXT);
+    expect(g.text).toContain(refundWindowText(48));
     const m = buildRefundReceipt({ ...input, mode: 'manual' });
     expect(m.text).not.toContain('وسيلة الدفع نفسها');
   });
@@ -66,5 +66,14 @@ describe('receipt emails', () => {
     expect(buildPurchaseReceipt(base0).text).not.toContain('وسيلة الدفع');
     const r = buildRefundReceipt({ studentName: 'a', courseName: 'c', amount: 1, currency: 'EGP', mode: 'gateway', transactionId: null, refundTransactionId: null, paidAt: null, refundedAt: '2026-12-04T13:01:00Z', baseUrl: base, methodRows: [['وسيلة الدفع', 'محفظة إلكترونية'], ['رقم المحفظة', '01•••••5678']] });
     expect(r.text).toContain('رقم المحفظة: 01•••••5678');
+  });
+
+  it('refund wording follows the platform setting', () => {
+    const m = buildPurchaseReceipt({
+      studentName: 'a', courses: [{ name: 'c', amount: 1 }], total: 1, currency: 'EGP',
+      transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base, refundWindowHours: 24,
+    });
+    expect(m.text).toContain('24 ساعة');
+    expect(m.text).not.toContain('48 ساعة');
   });
 });
