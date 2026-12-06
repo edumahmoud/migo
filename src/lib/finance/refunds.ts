@@ -39,6 +39,8 @@ export interface RefundRow {
   subject_code: string | null;
   order_id: string | null;
   order_code: string | null;
+  /** The gateway transaction number the student sees on their receipt (search key). */
+  tx_code: string | null;
   error_message: string | null;
 }
 
@@ -74,6 +76,26 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
   const sName = new Map(((subjects ?? []) as { id: string; name: string }[]).map((u) => [u.id, u.name]));
   const sCode = new Map(((subjects ?? []) as { id: string; join_code?: string | null }[]).map((u) => [u.id, u.join_code ?? null]));
   const oCode = new Map(((orders ?? []) as { id: string; provider_order_ref?: string | number | null }[]).map((o) => [o.id, o.provider_order_ref != null ? String(o.provider_order_ref) : null]));
+
+  // The transaction number the student reads off their receipt: the numeric head of the
+  // paid payment row's provider_payment_id, else the order's own provider reference.
+  const paidOrders = uniq('order_id');
+  const { data: paidRows } = paidOrders.length
+    ? await supabaseServer
+        .from('payments')
+        .select('order_id, provider_payment_id, created_at')
+        .in('order_id', paidOrders)
+        .eq('status', 'paid')
+        .order('created_at', { ascending: false })
+    : { data: [] as Array<{ order_id: string; provider_payment_id: string | null }> };
+  const txByOrder = new Map<string, string>();
+  for (const p of (paidRows ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
+    if (txByOrder.has(p.order_id)) continue; // newest first
+    const raw = (p.provider_payment_id ?? '').trim();
+    if (!raw) continue;
+    const head = raw.split(':')[0];
+    txByOrder.set(p.order_id, /^[0-9]{5,}$/.test(head) ? head : raw);
+  }
 
   // The gateway fee a teacher bears on each refund lives on `teacher_debits` —
   // the rows payouts deduct from. No row means the platform bore the fee.
@@ -116,6 +138,7 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
       subject_code: sCode.get(r.subject_id) ?? null,
       order_id: (r.order_id as string | null) ?? null,
       order_code: r.order_id ? oCode.get(r.order_id) ?? null : null,
+      tx_code: r.order_id ? txByOrder.get(r.order_id) ?? (oCode.get(r.order_id) ?? null) : null,
       error_message: (r.error_message as string | null) ?? null,
     };
   });

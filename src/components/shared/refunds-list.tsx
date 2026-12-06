@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
@@ -23,6 +24,7 @@ export default function RefundsList({ role }: { role: Role }) {
   const [rows, setRows] = useState<RefundRow[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
   const teacher = role === 'teacher';
 
   const load = useCallback(async () => {
@@ -67,9 +69,22 @@ export default function RefundsList({ role }: { role: Role }) {
   // One row per purchase: the courses refunded from the same order are one
   // transaction for the student, so they are shown once with a details sheet.
   type Group = { key: string; rows: RefundRow[]; latest: string; amount: number; teacher_part: number; platform_part: number; teacher_fee: number; remaining: number; currency: string };
+  // The reviewer usually has one number in hand (the transaction the student read
+  // off their receipt, the course code, or the order reference), so the list is
+  // filtered on those before it is grouped.
+  const searched = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) =>
+      [r.tx_code, r.order_code, r.order_id, r.subject_code, r.student_name, r.teacher_name]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q)),
+    );
+  }, [rows, query]);
+
   const groups = useMemo<Group[]>(() => {
     const map = new Map<string, Group>();
-    for (const r of rows) {
+    for (const r of searched) {
       const key = r.order_id ?? r.id;
       const g = map.get(key);
       if (g) {
@@ -85,7 +100,7 @@ export default function RefundsList({ role }: { role: Role }) {
       }
     }
     return Array.from(map.values()).sort((a, b) => (a.latest < b.latest ? 1 : -1));
-  }, [rows]);
+  }, [searched]);
   const [openGroup, setOpenGroup] = useState<Group | null>(null);
   const groupState = (g: Group) => (g.rows.some((r) => r.status === 'pending') ? t('refunds.pending') : stateLabel(g.rows[0]));
 
@@ -99,8 +114,19 @@ export default function RefundsList({ role }: { role: Role }) {
 
   return (
     <div className="space-y-4" dir={direction}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t('refunds.note')}</p>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground end-3" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={direction === 'rtl'
+              ? 'بحث برقم عملية الدفع أو كود المقرر أو رقم الطلب'
+              : 'Search by payment transaction, course code or order number'}
+            className="h-8 pe-9 text-xs"
+          />
+        </div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading} className="h-8 shrink-0">
           <RefreshCw className={`h-3.5 w-3.5 me-1 ${loading ? 'animate-spin' : ''}`} />
           {t('refunds.refresh')}
@@ -121,7 +147,7 @@ export default function RefundsList({ role }: { role: Role }) {
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-base">{t('refunds.title')}</CardTitle></CardHeader>
         <CardContent className="p-0 sm:p-0">
-          {rows.length === 0 ? (
+          {searched.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">{loading ? '…' : t('refunds.empty')}</p>
           ) : (
             <>
