@@ -40,45 +40,49 @@ export async function GET(
     // SECURITY: only expose student_code/teacher_code to the profile owner.
     // These codes are activation secrets — leaking them lets an attacker
     // link students to teachers without auth.
-    let profile = null;
     const isOwner = authUser?.id === userId;
     const codeFields = isOwner ? ', student_code, teacher_code' : '';
     // v237/v238: contact details and the rest of the profile are read here and
     // stripped below according to the owner's visibility settings.
-    const contactFields = ', email, phone, show_email, show_phone, show_stats, account_status, status, profile_visibility';
-    const { data: profileWithUsername, error: profileError } = await supabaseServer
+    const contactFields = ', email, phone, show_email, show_phone, show_stats, account_status, profile_visibility';
+    const baseSelect = `id, name, role, avatar_url, title_id, gender, created_at${codeFields}`;
+    const fullSelect = `${baseSelect}, username${contactFields}`;
+
+    type UserRow = Record<string, unknown>;
+    let profile: UserRow | null = null;
+
+    const full = await supabaseServer
       .from('users')
-      .select(`id, name, username, role, avatar_url, title_id, gender, created_at${codeFields}${contactFields}`)
+      .select(fullSelect)
       .eq('id', userId)
       .single();
 
-    if (profileError) {
-      // If username column doesn't exist, try without it
-      if (profileError.message?.includes('username') || profileError.code === 'PGRST204') {
-        const { data: profileNoUsername, error: fallbackError } = await supabaseServer
-          .from('users')
-          .select(`id, name, role, avatar_url, title_id, gender, created_at${codeFields}${contactFields}`)
-          .eq('id', userId)
-          .single();
-
-        if (fallbackError || !profileNoUsername) {
-          return NextResponse.json({ error: 'المستخدم غير موجود' }, { status: 404 });
-        }
-        // Spread requires an object type. Cast through `unknown` to
-        // satisfy TypeScript's strict spread check (the .single() data
-        // type is a complex ParserError-typed union that doesn't narrow
-        // cleanly after the !profileNoUsername check).
-        profile = { ...(profileNoUsername as unknown as Record<string, unknown>), username: null };
-      } else {
-        return NextResponse.json({ error: 'المستخدم غير موجود' }, { status: 404 });
+    if (!full.error && full.data) {
+      profile = full.data as unknown as UserRow;
+    } else if (full.error?.code !== 'PGRST116') {
+      // A missing column or a changed table shape must never blank the whole
+      // profile page (that is how a stale column name shows up as
+      // "المستخدم غير موجود" for every visitor). Retry with the base columns.
+      console.error('[profile] full select failed, retrying with base columns:', full.error?.message);
+      const reduced = await supabaseServer
+        .from('users')
+        .select(baseSelect)
+        .eq('id', userId)
+        .single();
+      if (!reduced.error && reduced.data) {
+        profile = { ...(reduced.data as unknown as UserRow), username: null };
       }
-    } else {
-      profile = profileWithUsername;
+    }
+
+    if (!profile) {
+      return NextResponse.json({ error: 'المستخدم غير موجود' }, { status: 404 });
     }
 
     // v238: the owner decides which items a visitor sees. The owner sees their
     // own profile in full and admins always see everything.
-    let visibility = resolveProfileVisibility(profile as Parameters<typeof resolveProfileVisibility>[0]);
+    let visibility = resolveProfileVisibility(
+      profile as unknown as Parameters<typeof resolveProfileVisibility>[0],
+    );
     if (isOwner) {
       visibility = { ...PROFILE_VISIBILITY_ALL };
     } else {
@@ -91,12 +95,11 @@ export async function GET(
       if (viewerRole === 'admin' || viewerRole === 'superadmin') {
         visibility = { ...PROFILE_VISIBILITY_ALL };
       } else {
-        const row = profile as unknown as Record<string, unknown>;
+        const row = profile;
         if (!visibility.email) delete row.email;
         if (!visibility.phone) delete row.phone;
         if (!visibility.joined) delete row.created_at;
         if (!visibility.status) delete row.account_status;
-        if (!visibility.presence) delete row.status;
       }
     }
 
