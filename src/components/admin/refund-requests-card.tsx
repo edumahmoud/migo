@@ -256,7 +256,7 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
                   </Button>
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="destructive"
                     className="h-8 text-xs"
                     onClick={() => review(row, 'reject')}
                     disabled={busyId === row.id}
