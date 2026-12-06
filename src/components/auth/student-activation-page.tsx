@@ -705,15 +705,13 @@ export default function StudentActivationPage() {
                     </p>
                     <p className="text-[11px] text-muted-foreground">{t('activation.teacherResultHint')}</p>
                   </div>
-                  {!showTeacherCourses && (
-                    <Button
-                      size="sm"
-                      onClick={() => setShowTeacherCourses(true)}
-                      className="w-full shrink-0 bg-sky-700 text-white hover:bg-sky-800 sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-                    >
-                      {t('activation.showTeacherCourses')}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => setShowTeacherCourses((v) => !v)}
+                    className="w-full shrink-0 bg-sky-700 text-white hover:bg-sky-800 sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  >
+                    {showTeacherCourses ? t('activation.hideTeacherCourses') : t('activation.showTeacherCourses')}
+                  </Button>
                 </div>
               </div>
             )}

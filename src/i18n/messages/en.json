@@ -5820,7 +5820,8 @@
     "teacherFound": "Found the teacher \"{name}\"",
     "teacherCodeNotFound": "No teacher with this code",
     "courseSearchResultDesc": "Review the course details, then press continue to payment.",
-    "search": "Search"
+    "search": "Search",
+    "hideTeacherCourses": "Hide courses"
   },
   "lockedSection": {
     "saveMonths": "(Save {count, plural, one {# month} other {# months}})",

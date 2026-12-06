@@ -5820,7 +5820,8 @@
     "teacherFound": "تم العثور على المعلم «{name}»",
     "teacherCodeNotFound": "لا يوجد معلم بهذا الكود",
     "courseSearchResultDesc": "راجع تفاصيل المقرر ثم اضغط متابعة الدفع.",
-    "search": "بحث"
+    "search": "بحث",
+    "hideTeacherCourses": "إخفاء المقررات"
   },
   "lockedSection": {
     "saveMonths": "(وفّر {count, plural, one {شهر} two {شهرين} few {# أشهر} many {# شهر} other {# شهر})}",
