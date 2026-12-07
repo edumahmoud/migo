@@ -6513,7 +6513,8 @@
     "providerEnv": "Provider: {provider} · Environment: {env}",
     "credentialsEditLabel": "Credentials (leave empty to keep current)",
     "settingsLabel": "Settings",
-    "save": "Save"
+    "save": "Save",
+    "noWebhook": "No webhook URL"
   },
   "paidServices": {
     "unexpected": "An unexpected error occurred",

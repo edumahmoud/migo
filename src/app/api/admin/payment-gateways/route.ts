@@ -6,6 +6,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import '@/lib/payment/providers/all';
 import {
   listGateways,
+  getGatewayById,
   createGateway,
   getDefaultGateway,
   setGatewayEnabled,
@@ -15,6 +16,7 @@ import { GatewayRegistry } from '@/lib/payment';
 import { listProviderSchemas, getProviderSchema, validateRequiredCredentialFields } from '@/lib/payment/provider-schemas';
 import { auditGatewayCreated } from '@/lib/payment/audit';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { configuredWebhookUrl, requiresWebhook } from '@/lib/payment/webhook-requirement';
 
 /**
  * GET /api/admin/payment-gateways
@@ -25,7 +27,19 @@ export async function GET(request: NextRequest) {
   if (!authResult.success) return authErrorResponse(authResult);
 
   const gateways = await listGateways();
-  return NextResponse.json({ success: true, gateways });
+  // Whether each gateway has a webhook URL, so the admin can see a gateway that
+  // would take money without ever confirming it.
+  const withWebhookState = await Promise.all(gateways.map(async (g) => {
+    let webhookConfigured: boolean | null = null;
+    try {
+      const resolved = await getGatewayById(g.id);
+      webhookConfigured = !!configuredWebhookUrl(resolved?.configuration as Record<string, unknown> | undefined);
+    } catch {
+      webhookConfigured = null;
+    }
+    return { ...g, needsWebhook: requiresWebhook(g.provider), webhookConfigured };
+  }));
+  return NextResponse.json({ success: true, gateways: withWebhookState });
 }
 
 /**
