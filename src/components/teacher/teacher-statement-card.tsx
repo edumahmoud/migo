@@ -177,6 +177,10 @@ export default function TeacherStatementCard({
   // take it once the window passes (available + held is not the closing balance
   // when a debt eats the balance — the debt is its own line).
   const heldValue = totals?.heldInWindow ?? 0;
+  // What he owes: a refund after he was already paid leaves a debt that the
+  // next settlements take out of his share. Without this line the statement
+  // shows "available 0" and never says why.
+  const debtValue = totals?.openDebits ?? 0;
   // Sum of the balance movements shown, in cents so long decimals never drift.
   const viewMovement = viewRows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
   /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets; a payout has no course. */
@@ -329,6 +333,26 @@ export default function TeacherStatementCard({
                 {loading && !statement ? '…' : money(heldValue)}
               </p>
             </div>
+          </div>
+        )}
+
+        {!isFiltered && heldValue > 0 && debtValue > 0 && (
+          <p className="text-[11px] leading-relaxed text-amber-700 dark:text-foreground">
+            {t('financial.statement.totals.heldDebtHint', { amount: money(heldValue) })}
+          </p>
+        )}
+
+        {!isFiltered && debtValue > 0 && (
+          <div className="rounded-lg border-2 border-rose-200/70 bg-rose-50/40 p-2.5 dark:border-border dark:bg-white/10">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[11px] font-medium text-rose-800 dark:text-rose-300">{t('financial.statement.totals.debt')}</p>
+              <p dir="ltr" className="text-base font-bold font-mono tabular-nums text-rose-700 dark:text-rose-300">
+                {money(debtValue)}
+              </p>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-rose-800/80 dark:text-rose-300/80">
+              {t('financial.statement.totals.debtHint')}
+            </p>
           </div>
         )}
 

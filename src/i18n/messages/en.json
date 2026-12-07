@@ -4068,7 +4068,10 @@
         "payouts": "Total payouts",
         "closing": "Closing balance",
         "available": "Available to withdraw",
-        "held": "Held balance"
+        "held": "Held balance",
+        "debt": "You owe (deducted from upcoming settlements)",
+        "debtHint": "A refund after you were paid leaves a debt on your account. It is taken out of your upcoming settlements, so \"available\" can stay at zero until it is settled.",
+        "heldDebtHint": "The held amount ({amount}) will be netted against what you owe when the refund window closes, so available stays at zero."
       },
       "netMovement": "Net movement this month",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
