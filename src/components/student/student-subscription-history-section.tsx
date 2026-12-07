@@ -328,9 +328,9 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                           number instead — the same code the admin and the teacher see, so the
                           student can quote it when following up. */}
                       <div>
-                        <span className="text-muted-foreground">
+                        <p className="text-muted-foreground">
                           {hasTransaction ? t('subscriptionHistory.transactionIdLabel') : t('subscriptionHistory.orderIdLabel')}
-                        </span>
+                        </p>
                         <button
                           type="button"
                           onClick={() => copyCode(hasTransaction ? (o.transaction_id as string) : orderCode)}
