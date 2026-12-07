@@ -153,16 +153,20 @@ export async function GET(request: NextRequest) {
 
     // ── by gateway / by fee mode ──
     const gwName = new Map<string, string>(((gateways.data ?? []) as Array<{ id: string; display_name: string }>).map((g) => [g.id, g.display_name]));
-    const byGateway = new Map<string, { name: string; count: number; gross: number; fees: number }>();
-    const byMode = new Map<string, { count: number; gross: number; fees: number }>();
+    const byGateway = new Map<string, { name: string; count: number; gross: number; fees: number; refunded: number }>();
+    const byMode = new Map<string, { count: number; gross: number; fees: number; refunded: number }>();
     const byTeacher = new Map<string, { count: number; gross: number; teacher: number; platform: number }>();
     const bySubject = new Map<string, { count: number; gross: number; teacher: number; platform: number }>();
     for (const r of cur) {
-      if (r.kind !== 'paid') continue;
+      if (r.kind === 'pending' || r.kind === 'failed') continue;
+      // A refunded order still ran through its gateway and paid its fee, so the
+      // gateway and fee-mode breakdowns include it (the money columns stay what was
+      // charged); the teacher/subject breakdowns stay on the money that stuck.
       const gk = r.row.gateway_id ?? 'none';
-      const g = byGateway.get(gk) ?? { name: r.row.gateway_id ? (gwName.get(r.row.gateway_id) ?? '—') : '', count: 0, gross: 0, fees: 0 };
-      g.count++; g.gross += r.grossC; g.fees += r.feeC; byGateway.set(gk, g);
-      const m = byMode.get(r.feeMode) ?? { count: 0, gross: 0, fees: 0 }; m.count++; m.gross += r.grossC; m.fees += r.feeC; byMode.set(r.feeMode, m);
+      const g = byGateway.get(gk) ?? { name: r.row.gateway_id ? (gwName.get(r.row.gateway_id) ?? '—') : '', count: 0, gross: 0, fees: 0, refunded: 0 };
+      g.count++; g.gross += r.grossC; g.fees += r.feeC; if (r.kind === 'refund') g.refunded++; byGateway.set(gk, g);
+      const m = byMode.get(r.feeMode) ?? { count: 0, gross: 0, fees: 0, refunded: 0 }; m.count++; m.gross += r.grossC; m.fees += r.feeC; if (r.kind === 'refund') m.refunded++; byMode.set(r.feeMode, m);
+      if (r.kind !== 'paid') continue;
       if (r.row.teacher_id) { const t = byTeacher.get(r.row.teacher_id) ?? { count: 0, gross: 0, teacher: 0, platform: 0 }; t.count++; t.gross += r.grossC; t.teacher += r.teacherC; t.platform += r.platformC; byTeacher.set(r.row.teacher_id, t); }
       if (r.row.subject_id) { const s = bySubject.get(r.row.subject_id) ?? { count: 0, gross: 0, teacher: 0, platform: 0 }; s.count++; s.gross += r.grossC; s.teacher += r.teacherC; s.platform += r.platformC; bySubject.set(r.row.subject_id, s); }
     }
@@ -226,8 +230,8 @@ export async function GET(request: NextRequest) {
         refunds: { count: T.refundCount, amount: m(T.refundsC) },
         pendingPayments: T.pendingCount + (ordersPending.count ?? 0), failedPayments: T.failedCount,
         renewals: T.renewals, newSubscriptions: T.newSubs, activeSubscriptionsNow: activeHead.count ?? 0,
-        byGateway: [...byGateway.values()].map((g) => ({ name: g.name, count: g.count, gross: m(g.gross), fees: m(g.fees) })),
-        byFeeMode: [...byMode.entries()].map(([mode, v]) => ({ mode, count: v.count, gross: m(v.gross), fees: m(v.fees) })),
+        byGateway: [...byGateway.values()].map((g) => ({ name: g.name, count: g.count, refunded: g.refunded, gross: m(g.gross), fees: m(g.fees) })),
+        byFeeMode: [...byMode.entries()].map(([mode, v]) => ({ mode, count: v.count, refunded: v.refunded, gross: m(v.gross), fees: m(v.fees) })),
         topTeachers: topTeachers.map(([id, v]) => ({ name: uName.get(id) ?? '—', count: v.count, revenue: m(v.gross), teacherShare: m(v.teacher), platformShare: m(v.platform) })),
         topCourses: topSubjects.map(([id, v]) => ({ name: sName.get(id) ?? '—', count: v.count, revenue: m(v.gross), teacherShare: m(v.teacher), platformShare: m(v.platform) })),
         payouts: { owedToTeachers: m(owedC), settledAllTime: m(settledAllC), settledInPeriod: m(settledInPeriodC) },

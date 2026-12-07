@@ -40,8 +40,8 @@ interface Overview {
   };
   extras: {
     refunds: { count: number; amount: number }; pendingPayments: number; failedPayments: number; renewals: number; newSubscriptions: number; activeSubscriptionsNow: number;
-    byGateway: Array<{ name: string; count: number; gross: number; fees: number }>;
-    byFeeMode: Array<{ mode: string; count: number; gross: number; fees: number }>;
+    byGateway: Array<{ name: string; count: number; refunded: number; gross: number; fees: number }>;
+    byFeeMode: Array<{ mode: string; count: number; refunded: number; gross: number; fees: number }>;
     topTeachers: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
     topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
     payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
@@ -720,14 +720,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <Section title={t('financeDash.secBreakdown')} subtitle={`${t('financeDash.secBreakdownSub')} (${t('financeDash.inEgp')})`}>
           <div className="grid grid-cols-1 gap-4">
             <Card><CardContent className="p-0">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byGateway')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byGateway')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRefunded')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
               {x.byGateway.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byGateway.map((g, i) => (
-                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{g.name || t('financeDash.na')}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
+                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{g.name || t('financeDash.na')}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end tabular-nums text-muted-foreground">{num(g.refunded)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
             <Card><CardContent className="p-0">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byMode')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byMode')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRefunded')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
               {x.byFeeMode.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byFeeMode.map((g) => (
-                <div key={g.mode} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{modeLabel(g.mode)}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
+                <div key={g.mode} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{modeLabel(g.mode)}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end tabular-nums text-muted-foreground">{num(g.refunded)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
           </div>
         </Section>
