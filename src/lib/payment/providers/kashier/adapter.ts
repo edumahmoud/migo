@@ -122,7 +122,10 @@ export class KashierAdapter implements PaymentGateway {
       expireAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
       maxFailureAttempts: 3,
       paymentType: 'credit',
-      amount: input.amount.toFixed(2),
+      // Kashier reads the amount in the currency's smallest unit: 350.00 EGP is
+      // 35000, not "350.00" (which it takes as 350 piastres = 3.50 EGP). The
+      // webhook reports the same minor units, so both sides now agree.
+      amount: toMinorUnits(input.amount),
       currency: input.currency || 'EGP',
       order: input.orderId,
       merchantRedirect,

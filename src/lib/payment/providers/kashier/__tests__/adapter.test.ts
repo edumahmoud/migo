@@ -155,3 +155,30 @@ describe('Kashier adapter webhook mapping', () => {
     expect(adapter.capabilities.supportsRefund).toBe(false);
   });
 });
+
+describe('Kashier session amount', () => {
+  test('sends the amount in the currency smallest unit', async () => {
+    // 350.00 EGP must reach Kashier as 35000; sending "350.00" makes it charge
+    // 350 piastres (3.50 EGP) and the webhook then reports 350 minor units,
+    // which never matches the order's 350.00.
+    const calls: Array<Record<string, unknown>> = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      calls.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+      return new Response(JSON.stringify({ _id: 'sess-1', sessionUrl: 'https://pay.kashier.io/sess-1' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    try {
+      await new KashierAdapter().createPayment(
+        { orderId: 'order-1', amount: 350, currency: 'EGP' },
+        { secretKey: 'sk', apiKey: 'ak', merchantId: 'MID-1' },
+        { mode: 'test', merchantRedirect: 'https://app.example/?payment_callback=success' },
+      );
+    } finally {
+      globalThis.fetch = original;
+    }
+    expect(calls[0]?.amount).toBe(35000);
+  });
+});

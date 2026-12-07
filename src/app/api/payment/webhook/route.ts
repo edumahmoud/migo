@@ -204,6 +204,32 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // 3b. The provider named in the URL decides which adapter verifies the
+  // delivery when the order could not be resolved (a payload shape we do not
+  // parse yet, or an order created before the gateway existed). Falling back to
+  // the *default* gateway here meant a Kashier delivery was verified with the
+  // Paymob secret and rejected as "missing hmac".
+  if (!resolvedGatewayId && provider) {
+    const { data: providerGateway } = await supabaseServer
+      .from('payment_gateways')
+      .select('id')
+      .eq('provider', provider)
+      .eq('is_enabled', true)
+      .order('is_default', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (providerGateway) {
+      resolvedGatewayId = (providerGateway as { id: string }).id;
+      logPaymentEvent({
+        level: 'info',
+        operation: 'handleWebhook',
+        provider,
+        success: true,
+        message: `Gateway resolved from the URL provider (${provider}): ${resolvedGatewayId}`,
+      });
+    }
+  }
+
   // 4. Call PaymentService.handleWebhook → adapter verifies HMAC + parses
   //    PaymentService.resolveAdapter() handles:
   //      - resolvedGatewayId set → resolveGatewayById() (Priority 1 or 2)
