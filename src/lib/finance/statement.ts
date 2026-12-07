@@ -4,14 +4,21 @@
  *
  * Income statement for a period:
  *   gross collected (what students paid, incl. any fee surcharge)
- *   - gateway fees (per-order saved snapshot)
+ *   - gateway fees (per-order saved snapshot, including the fee on refunded orders)
  *   - refunds
  *   = net received
  *   - teachers' share
  *   = platform gross income
+ *   - the gateway fee of refunded orders (the gateway keeps it; nobody gives it back)
  *   - expenses (recurring ones counted once per occurrence inside the period)
  *   = net profit
- * Check: teachers + platform gross income + gateway fees + refunds = gross collected.
+ *
+ * A fully refunded order still cost its gateway fee: the student got every piastre back, the teacher's
+ * share was reversed, the platform's commission was reversed, but the fee was charged on the original
+ * payment and stays paid. So a refund row contributes its fee to `feesC` and to `refundFeesC`, and it is
+ * that second total (not the commission, which is gone) that is subtracted from the platform's income.
+ *
+ * Check: (gross collected - gateway fees - refunds) = teachers' share + platform gross income - refund fees.
  */
 
 export const toCents = (n: number | string | null | undefined): number => Math.round(Number(n ?? 0) * 100);
@@ -84,6 +91,8 @@ export function groupKey(date: string, group: Group): string {
 
 export interface StatementTotals {
   grossC: number; feesC: number; refundsC: number; netReceivedC: number; teachersC: number;
+  /** Gateway fees charged on orders that were later refunded — paid, never returned. */
+  refundFeesC: number;
   platformGrossC: number; expensesC: number; netProfitC: number; courseRevenueC: number; platformSharePaidC: number;
   paidCount: number; refundCount: number; pendingCount: number; failedCount: number;
   uniqueStudents: number; coursesSold: number; renewals: number; newSubs: number;
@@ -114,14 +123,18 @@ export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, re
 }
 
 export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
-  let grossC = 0, feesC = 0, refundsC = 0, teachersC = 0, platformGrossC = 0, courseRevenueC = 0, platformSharePaidC = 0;
+  let grossC = 0, feesC = 0, refundsC = 0, refundFeesC = 0, teachersC = 0, platformGrossC = 0, courseRevenueC = 0, platformSharePaidC = 0;
   let paidCount = 0, refundCount = 0, pendingCount = 0, failedCount = 0, renewals = 0, newSubs = 0, noGatewayDataCount = 0, noGatewayDataGrossC = 0;
   const students = new Set<string>(); const courses = new Set<string>();
   for (const r of rows) {
     if (r.kind === 'pending') { pendingCount++; continue; }
     if (r.kind === 'failed') { failedCount++; continue; }
     grossC += r.grossC;
-    if (r.kind === 'refund') { refundsC += r.grossC; refundCount++; continue; }
+    if (r.kind === 'refund') {
+      // The order was reversed, but its gateway fee was already charged and stays paid.
+      refundsC += r.grossC; feesC += r.feeC; refundFeesC += r.feeC; refundCount++;
+      continue;
+    }
     paidCount++;
     feesC += r.feeC; teachersC += r.teacherC; platformGrossC += r.platformC; courseRevenueC += r.baseC;
     platformSharePaidC += toCents(r.row.platform_share);
@@ -131,10 +144,10 @@ export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
     if (r.noGatewayData) { noGatewayDataCount++; noGatewayDataGrossC += r.grossC; }
   }
   const netReceivedC = grossC - feesC - refundsC;
-  const checkDiffC = grossC - (teachersC + platformGrossC + feesC + refundsC);
-  const netProfitC = platformGrossC - expensesC;
+  const checkDiffC = netReceivedC - (teachersC + platformGrossC - refundFeesC);
+  const netProfitC = platformGrossC - refundFeesC - expensesC;
   return {
-    grossC, feesC, refundsC, netReceivedC, teachersC, platformGrossC, expensesC, netProfitC, courseRevenueC, platformSharePaidC,
+    grossC, feesC, refundsC, netReceivedC, teachersC, refundFeesC, platformGrossC, expensesC, netProfitC, courseRevenueC, platformSharePaidC,
     paidCount, refundCount, pendingCount, failedCount, uniqueStudents: students.size, coursesSold: courses.size, renewals, newSubs,
     noGatewayDataCount, noGatewayDataGrossC, checkDiffC, checkOk: checkDiffC === 0,
     marginPct: netReceivedC > 0 ? Math.round((netProfitC / netReceivedC) * 10000) / 100 : null,

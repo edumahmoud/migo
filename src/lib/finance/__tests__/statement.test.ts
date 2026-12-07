@@ -42,7 +42,7 @@ describe('statement', () => {
     expect(t.feesC).toBe(0);
   });
 
-  it('refunds only hit gross and refunds; pending and failed are counted', () => {
+  it('a refunded order keeps costing its gateway fee; pending and failed are counted', () => {
     const rf = { ...onTop(1), status: 'refunded' };
     const pe = { ...onTop(2), status: 'pending' };
     const fa = { ...onTop(3), status: 'failed' };
@@ -50,6 +50,40 @@ describe('statement', () => {
     expect(t.refundCount).toBe(1); expect(t.pendingCount).toBe(1); expect(t.failedCount).toBe(1);
     expect(fromCents(t.refundsC)).toBe(465.38);
     expect(t.teachersC).toBe(0);
+    // The commission is gone with the refund, the gateway fee is not: it stays a cost.
+    expect(fromCents(t.feesC)).toBe(15.38);
+    expect(fromCents(t.refundFeesC)).toBe(15.38);
+    expect(fromCents(t.netReceivedC)).toBe(-15.38);
+    expect(fromCents(t.netProfitC)).toBe(-15.38);
+    expect(t.checkDiffC).toBe(0);
+    expect(t.checkOk).toBe(true);
+  });
+
+  // The real case from production: two purchases, both fully refunded, no expenses.
+  //   350.00 (teacher 252.50, platform 84.87, fee 12.63) and 300.00 (teacher 215.00, platform 73.75, fee 11.25)
+  // Net profit must be the two gateway fees the platform paid and never got back: -23.88, not zero.
+  it('production refunded pair: net profit is minus the gateway fees (-23.88)', () => {
+    const a: LedgerInput = { ...base, id: 'r1', order_id: 'o1', status: 'refunded', gross_amount: 350, teacher_share: 252.5, platform_share: 84.87, gateway_fee: 12.63, gateway_fee_mode: 'deducted' };
+    const b: LedgerInput = { ...base, id: 'r2', order_id: 'o2', status: 'refunded', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' };
+    const t = summarize([a, b].map((r) => classifyRow(r, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false)), 0);
+    expect(fromCents(t.grossC)).toBe(650);
+    expect(fromCents(t.feesC)).toBe(23.88);
+    expect(fromCents(t.refundFeesC)).toBe(23.88);
+    expect(fromCents(t.refundsC)).toBe(650);
+    expect(fromCents(t.netReceivedC)).toBe(-23.88);
+    expect(fromCents(t.platformGrossC)).toBe(0);
+    expect(fromCents(t.netProfitC)).toBe(-23.88);
+    expect(t.checkDiffC).toBe(0);
+    expect(t.checkOk).toBe(true);
+  });
+
+  it('a paid sale next to a refunded one still balances and keeps the sale profit', () => {
+    const paid: LedgerInput = { ...base, id: 'p', order_id: 'op', gross_amount: 450, teacher_share: 200, platform_share: 238.4, gateway_fee: 11.6, gateway_fee_mode: 'deducted' };
+    const refunded: LedgerInput = { ...base, id: 'r', order_id: 'or', status: 'refunded', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' };
+    const t = summarize([paid, refunded].map((r) => classifyRow(r, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false)), 0);
+    expect(fromCents(t.platformGrossC)).toBe(238.4);
+    expect(fromCents(t.refundFeesC)).toBe(11.25);
+    expect(fromCents(t.netProfitC)).toBe(227.15);
     expect(t.checkDiffC).toBe(0);
   });
 

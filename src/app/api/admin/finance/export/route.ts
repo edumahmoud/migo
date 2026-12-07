@@ -187,6 +187,7 @@ export async function GET(request: NextRequest) {
       ['(=) صافي المستلم', st.netReceived],
       ['(−) نصيب المعلمين', st.teachersShare],
       ['(=) إجمالي دخل المنصة', st.platformGrossIncome],
+      ['(−) رسوم على عمليات مرتجعة', st.refundFees ?? 0],
       ['(−) مصروفات المنصة', st.expenses, SHEET_EXPENSES],
       ['(=) صافي الربح', st.netProfit],
       ['هامش صافي الربح %', st.marginPct ?? '—'],
