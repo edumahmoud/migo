@@ -92,15 +92,19 @@ export interface InAppCheckoutSheetProps {
 type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed';
 type Method = 'card' | 'wallet';
 
+// The dialog primitive caps its width at `calc(100% - 2rem)`, which left a
+// gutter on a phone and squeezed the pay button until its label was clipped.
+// `max-w-none!` is deliberate and must survive every variant: the phone sheet is
+// full-bleed, and only the `sm` cap differs per variant.
 const SHELL =
-  'inset-0 h-[100dvh] max-h-none! w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
+  'inset-0 h-[100dvh] max-h-none! w-full max-w-none! translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
   'sm:top-[50%] sm:left-[50%] sm:h-[min(93dvh,620px)] sm:max-h-[93dvh]! sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95';
 
-const SHELL_WIDE = SHELL.replace('sm:max-w-none', 'sm:max-w-3xl').replace('sm:h-[min(93dvh,620px)]', 'sm:h-[min(93dvh,570px)]');
+const SHELL_WIDE = `${SHELL} sm:max-w-4xl!`.replace('sm:h-[min(93dvh,620px)]', 'sm:h-[min(93dvh,660px)]');
 
 const SURFACE: Record<InAppSheetVariant, string> = {
   bank: SHELL_WIDE,
-  full: SHELL.replace('sm:max-w-none', 'sm:max-w-md'),
+  full: `${SHELL} sm:max-w-md!`,
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -406,7 +410,7 @@ export default function InAppCheckoutSheet({
           </div>
 
           {/* Where am I? Three steps; the current one is named in plain words. */}
-          <div className="shrink-0 px-4 pt-3">
+          <div className="shrink-0 px-4 pt-2.5">
             <div className="flex gap-1.5" aria-hidden="true">
               {[1, 2, 3].map((n) => (
                 <span
@@ -422,9 +426,9 @@ export default function InAppCheckoutSheet({
 
           {/* Phone: one column, full screen. Desktop: summary beside the form. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3 dark:border-border sm:w-[42%] sm:overflow-y-auto sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-6 sm:py-6 dark:sm:bg-sky-950/15">
+            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3 dark:border-border sm:w-[40%] sm:overflow-hidden sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-5 sm:py-5 dark:sm:bg-sky-950/15">
               {/* What the student is paying for, and how much — before anything else. */}
-              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 px-4 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
+              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 px-4 py-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
                 <p className="text-[13px] font-semibold text-gray-500 dark:text-muted-foreground">
                   {t('paymentSummary.inApp.orderSummary')}
                 </p>
@@ -443,26 +447,11 @@ export default function InAppCheckoutSheet({
                 </div>
               </div>
 
-              <p className="mb-1.5 mt-3 text-[14px] font-bold text-gray-900 dark:text-foreground sm:mt-5">
-                {t('paymentSummary.inApp.method')}
-              </p>
-              <div className="flex items-center justify-between rounded-2xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 dark:border-teal-900/40 dark:bg-teal-950/25">
-                <span className="flex items-center gap-2 text-[15px] font-bold text-gray-900 dark:text-foreground">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full border-[6px] border-teal-600 bg-white" />
-                  {method === 'wallet' ? t('paymentSummary.inApp.walletMethod') : t('paymentSummary.inApp.cardMethod')}
-                </span>
-                {method === 'wallet' ? (
-                  <Wallet className="h-5 w-5 text-teal-600" />
-                ) : (
-                  <CreditCard className="h-5 w-5 text-teal-600" />
-                )}
-              </div>
-
               {/* Illustrative card — decorative, never filled with real digits.
                   dir=ltr so the brand stays on the left, as a bank card reads. */}
               <div
                 dir="ltr"
-                className={`relative mt-3 flex h-[96px] flex-col justify-between overflow-hidden rounded-2xl bg-sky-700 p-3 text-white shadow-xl transition-all duration-300 [@media(max-height:700px)]:hidden sm:mt-4 sm:block sm:h-auto sm:p-4 ${
+                className={`relative mt-2.5 flex h-[88px] flex-col justify-between overflow-hidden rounded-2xl bg-sky-700 p-3 text-white shadow-xl transition-all duration-300 [@media(max-height:700px)]:hidden sm:mt-4 sm:flex sm:h-[168px] sm:p-4 ${
                   cardValid && method === 'card'
                     ? 'ring-2 ring-teal-300 ring-offset-2 ring-offset-white shadow-teal-500/30'
                     : 'shadow-sky-500/25'
@@ -477,9 +466,6 @@ export default function InAppCheckoutSheet({
                         {t('paymentSummary.inApp.cardReady')}
                       </span>
                     )}
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-medium">
-                      {t('paymentSummary.inApp.illustrative')}
-                    </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -488,7 +474,7 @@ export default function InAppCheckoutSheet({
                     •••• •••• •••• ••••
                   </p>
                 </div>
-                <div className="hidden items-end justify-between sm:mt-2.5 sm:flex">
+                <div className="hidden items-end justify-between sm:mt-2 sm:flex">
                   <div>
                     <p className="text-[9px] uppercase tracking-wider text-white/55">CARD HOLDER</p>
                     <p className="text-[12px] font-medium text-white/85">—</p>
@@ -520,7 +506,7 @@ export default function InAppCheckoutSheet({
                         }
                       }}
                       disabled={phase === 'confirming'}
-                      className={`flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition-colors disabled:opacity-60 ${
+                      className={`flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition-colors disabled:opacity-60 sm:h-12 ${
                         method === option
                           ? 'bg-white text-gray-900 shadow-sm dark:bg-card dark:text-foreground'
                           : 'text-gray-500 dark:text-muted-foreground'
@@ -535,7 +521,11 @@ export default function InAppCheckoutSheet({
                 </div>
               )}
 
-              <div className="min-h-0 flex-none">
+              {/* The one method picker lives below the card; this column never
+                  repeats it. If the form ever grows past the screen it scrolls
+                  inside this box, so the button and the security note below
+                  can never be pushed out of view. */}
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 {phase === 'failed' ? (
                   /* One sentence, one action. The technical reason stays in the
                      console for whoever inspects the device. */
@@ -547,7 +537,7 @@ export default function InAppCheckoutSheet({
                       {t('paymentSummary.inApp.loadFailedAction')}
                     </p>
                     <Button
-                      className="h-14 w-full text-[17px] font-bold"
+                      className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700"
                       onClick={() => setReloadKey((n) => n + 1)}
                     >
                       {t('paymentSummary.inApp.retry')}
@@ -631,30 +621,52 @@ export default function InAppCheckoutSheet({
                   </p>
                 )}
 
-                {method === 'card' ? (
-                  <button
-                    type="button"
-                    disabled={phase !== 'ready' || !cardValid}
-                    onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
-                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 text-[17px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50"
-                  >
-                    <Check className="h-5 w-5" />
-                    {t('paymentSummary.inApp.confirmPay')}
-                    <span dir="ltr" className="font-mono">{amountLabel}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!walletNumber || busy || walletBusy}
-                    onClick={() => void submitWallet()}
-                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 text-[17px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50"
-                  >
-                    {walletBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wallet className="h-5 w-5" />}
-                    {t('paymentSummary.inApp.walletPay')}
-                    <span dir="ltr" className="font-mono">{amountLabel}</span>
-                  </button>
-                )}
-                <p className="mt-2 flex items-start justify-center gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center text-[12.5px] leading-snug text-gray-500 dark:text-muted-foreground">
+                {/* One primary action per state. A failed load has its own
+                    single button inside the failure card, so this one steps
+                    aside instead of offering a second, identical-looking try. */}
+                {phase !== 'failed' && phase !== 'paid' &&
+                  (method === 'card' ? (
+                    <button
+                      type="button"
+                      disabled={phase !== 'ready' || !cardValid}
+                      onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
+                      className="flex h-14 w-full items-center justify-between gap-2 rounded-2xl bg-teal-600 ps-4 pe-3 text-[16px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:text-[17px]"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+                        <Check className="h-5 w-5 shrink-0" />
+                        <span className="truncate">{t('paymentSummary.inApp.confirmPay')}</span>
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="shrink-0 whitespace-nowrap rounded-xl bg-white/15 px-2.5 py-1 font-mono text-[14px] font-bold tabular-nums sm:text-[15px]"
+                      >
+                        {amountLabel}
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!walletNumber || busy || walletBusy}
+                      onClick={() => void submitWallet()}
+                      className="flex h-14 w-full items-center justify-between gap-2 rounded-2xl bg-teal-600 ps-4 pe-3 text-[16px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:text-[17px]"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+                        {walletBusy ? (
+                          <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
+                        ) : (
+                          <Wallet className="h-5 w-5 shrink-0" />
+                        )}
+                        <span className="truncate">{t('paymentSummary.inApp.walletPay')}</span>
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="shrink-0 whitespace-nowrap rounded-xl bg-white/15 px-2.5 py-1 font-mono text-[14px] font-bold tabular-nums sm:text-[15px]"
+                      >
+                        {amountLabel}
+                      </span>
+                    </button>
+                  ))}
+                <p className="mt-2 flex items-start justify-center gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-center text-[12.5px] leading-snug text-gray-500 dark:text-muted-foreground">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                   <span>{t('paymentSummary.inApp.securityNote')}</span>
                 </p>
