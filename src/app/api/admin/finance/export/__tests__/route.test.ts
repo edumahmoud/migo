@@ -10,7 +10,7 @@ mock.module('@/lib/auth-helpers', () => ({
 const OVERVIEW = {
   success: true,
   period: { from: '2026-12-01', to: '2026-12-03' },
-  statement: { grossCollected: 1000, gatewayFees: 30, refunds: 100, netReceived: 870, teachersShare: 700, platformGrossIncome: 170, expenses: 50, netProfit: 120, marginPct: 12 },
+  statement: { grossCollected: 1000, gatewayFees: 30, refunds: 100, netReceived: 870, teachersShare: 700, platformGrossIncome: 170, refundFees: 0, expenses: 50, netProfit: 120, marginPct: 12 },
   cards: {},
   extras: { byGateway: [], byFeeMode: [], topTeachers: [], topCourses: [] },
   comparison: { revenue: { current: 1000, previous: 900, changePct: 11 } },

@@ -196,7 +196,7 @@ export async function GET(request: NextRequest) {
       period: { key: periodKey, from, to, prev, group },
       statement: {
         grossCollected: m(T.grossC), gatewayFees: m(T.feesC), refunds: m(T.refundsC), netReceived: m(T.netReceivedC),
-        teachersShare: m(T.teachersC), platformGrossIncome: m(T.platformGrossC), expenses: m(T.expensesC), netProfit: m(T.netProfitC),
+        teachersShare: m(T.teachersC), platformGrossIncome: m(T.platformGrossC), refundFees: m(T.refundFeesC), expenses: m(T.expensesC), netProfit: m(T.netProfitC),
         marginPct: T.marginPct,
         check: { difference: m(T.checkDiffC), ok: T.checkOk },
         noGatewayData: { orders: T.noGatewayDataCount, gross: m(T.noGatewayDataGrossC) },

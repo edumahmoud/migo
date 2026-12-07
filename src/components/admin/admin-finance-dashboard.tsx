@@ -30,7 +30,7 @@ interface Overview {
   period: { key: Period; from: string; to: string; prev: { from: string; to: string }; group: Group };
   statement: {
     grossCollected: number; gatewayFees: number; refunds: number; netReceived: number; teachersShare: number; platformGrossIncome: number;
-    expenses: number; netProfit: number; marginPct: number | null; check: { difference: number; ok: boolean }; noGatewayData: { orders: number; gross: number };
+    refundFees: number; expenses: number; netProfit: number; marginPct: number | null; check: { difference: number; ok: boolean }; noGatewayData: { orders: number; gross: number };
   };
   cards: {
     courseRevenue: number; grossCollected: number; teachersShare: number; platformShare: number; gatewayFees: number;
@@ -477,6 +477,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       { label: t('financeDash.s_net'), value: s.netReceived, strong: true },
       { label: t('financeDash.s_teachers'), value: s.teachersShare, negative: true },
       { label: t('financeDash.s_platformGross'), value: s.platformGrossIncome, strong: true },
+      { label: t('financeDash.s_refundFees'), value: s.refundFees, negative: true },
       { label: t('financeDash.s_expenses'), value: s.expenses, negative: true },
       { label: t('financeDash.s_profit'), value: s.netProfit, strong: true },
     ];
