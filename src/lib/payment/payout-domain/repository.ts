@@ -27,6 +27,12 @@ export interface CreatePayoutInput {
   payoutMethodDisplayLabel: string;
   payoutMethodMasked: string;
   amount: number;
+  /**
+   * The part of the settled ledger that pays off the teacher's open debts
+   * instead of being transferred. `amount` stays the money that actually
+   * moves; the ledger consumed by this payout is `amount + withheldAmount`.
+   */
+  withheldAmount?: number;
   currency: string;
   idempotencyKey: string;
   internalReference: string;
@@ -55,9 +61,9 @@ export async function createPayout(
       payout_method_display_label: input.payoutMethodDisplayLabel,
       payout_method_masked: input.payoutMethodMasked,
       amount: input.amount,
+      withheld_amount: input.withheldAmount ?? 0,
       currency: input.currency,
-      status: 'pending',
-      idempotency_key: input.idempotencyKey,
+      status: 'pending',      idempotency_key: input.idempotencyKey,
       internal_reference: input.internalReference,
       initiated_by: /^[0-9a-f-]{36}$/i.test(input.initiatedBy) ? input.initiatedBy : null, // system runs have no user id
     })
@@ -140,15 +146,18 @@ export async function updatePayoutStatus(
     try {
       const { data: payout } = await supabaseServer
         .from('teacher_payouts')
-        .select('teacher_id, currency, amount')
+        .select('teacher_id, currency, amount, withheld_amount')
         .eq('id', payoutId)
         .maybeSingle();
-      const p = payout as { teacher_id: string; currency: string | null; amount: number | string } | null;
+      const p = payout as { teacher_id: string; currency: string | null; amount: number | string; withheld_amount: number | string | null } | null;
       if (p) {
+        // The withheld part is what this payout already took off the transfer to
+        // pay the debts; the rest of the amount is the teacher's money.
+        const withheldCents = toCents(p.withheld_amount ?? 0);
         await applyDebitsFromPayout({
           teacherId: p.teacher_id,
           currency: p.currency ?? 'EGP',
-          payoutCents: toCents(p.amount),
+          payoutCents: withheldCents > 0 ? withheldCents : toCents(p.amount),
         });
       }
     } catch (e) {

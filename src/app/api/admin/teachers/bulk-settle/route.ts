@@ -7,6 +7,8 @@ import { generateTransactionCode, generateInternalReference } from '@/lib/paymen
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { netCompletedRefunds } from '@/lib/payment/payout-domain/repository';
+import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
+import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
 
 /**
  * POST /api/admin/teachers/bulk-settle
@@ -80,6 +82,8 @@ export async function POST(request: NextRequest) {
     teacher_id: string;
     success: boolean;
     settled_amount?: number;
+    transfer_amount?: number;
+    withheld_amount?: number;
     currency?: string;
     transaction_code?: string;
     payout_id?: string;
@@ -135,20 +139,13 @@ export async function POST(request: NextRequest) {
         continue;
       }
 
-      // 2. Select entries up to the requested amount
-      let remaining = requestedAmount;
-      const selectedEntries: Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }> = [];
-      for (const e of unlinkedEntries as Array<typeof selectedEntries[number]>) {
-        if (remaining <= 0) break;
-        const share = Number(e.teacher_share);
-        if (share <= remaining) {
-          selectedEntries.push(e);
-          remaining -= share;
-        } else {
-          selectedEntries.push({ ...e, teacher_share: remaining });
-          remaining = 0;
-        }
-      }
+      // 2. Select whole entries up to the requested (gross) amount. A row bigger
+      //    than what is left is skipped, never part-settled: the row is marked
+      //    settled as a whole, so a partial pick would delete the rest of its money.
+      const { picked: selectedEntries } = pickWholeEntries(
+        (unlinkedEntries as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>),
+        debitToCents(requestedAmount),
+      );
 
       if (selectedEntries.length === 0) {
         results.push({ teacher_id: teacherId, success: false, error: 'لا توجد مبالغ كافية للتسوية' });
@@ -156,7 +153,21 @@ export async function POST(request: NextRequest) {
         continue;
       }
 
+      // The ledger is consumed in full; the teacher's debt comes off the transfer.
       const settledAmount = selectedEntries.reduce((sum, e) => sum + Number(e.teacher_share), 0);
+      const openDebitCents = await getOpenDebitCents(teacherId, 'EGP');
+      const split = splitSettlement({ grossCents: debitToCents(settledAmount), openDebitCents });
+      if (split.transferCents <= 0) {
+        results.push({
+          teacher_id: teacherId,
+          success: false,
+          error: `كل المتاح مسوّى بالفعل في صورة مديونية مستحقة (${debitFromCents(openDebitCents).toFixed(2)} EGP) — لم يتم أي تحويل`,
+        });
+        failed++;
+        continue;
+      }
+      const withheldCents = split.withheldCents;
+      const transferAmount = debitFromCents(split.transferCents);
       const currency = selectedEntries[0].currency;
       const transactionCode = generateTransactionCode();
       const internalReference = generateInternalReference();
@@ -203,10 +214,11 @@ export async function POST(request: NextRequest) {
           payout_method_type: methodType,
           payout_method_display_label: methodLabel,
           payout_method_masked: methodMasked,
-          amount: settledAmount,
+          amount: transferAmount,
           currency,
           status: 'completed',
-          idempotency_key: `settle_${teacherId}_${requestedAmount.toFixed(2)}_${selectedEntries.map((e) => e.id).sort().join(',')}_${Date.now()}`,
+          withheld_amount: debitFromCents(withheldCents),
+          idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map((e) => e.id).sort().join(',')}_${Date.now()}`,
           internal_reference: internalReference,
           provider_reference: transactionCode,
           initiated_by: adminId,
@@ -238,9 +250,10 @@ export async function POST(request: NextRequest) {
 
       const payoutId = (payout as { id: string }).id;
 
-      // 5. Link ledger entries + mark as settled
+      // 5. Mark the settled ledger rows (the link insert only accepts a 'pending'
+      //    payout, so the ledger status is what records a manual settlement).
       for (const entry of selectedEntries) {
-        await supabaseServer
+        const { error: linkErr } = await supabaseServer
           .from('teacher_payout_ledger_entries')
           .insert({
             payout_id: payoutId,
@@ -250,6 +263,9 @@ export async function POST(request: NextRequest) {
             currency: entry.currency,
             settled_at: now,
           });
+        if (linkErr) {
+          console.warn('[bulk-settle] ledger link not written (payout is already completed):', linkErr.message);
+        }
         await supabaseServer
           .from('financial_ledger')
           .update({ status: 'settled', updated_at: now })
@@ -257,12 +273,21 @@ export async function POST(request: NextRequest) {
           .eq('status', 'paid');
       }
 
+      // 5a. The withheld part pays off the teacher's open debts.
+      if (withheldCents > 0) {
+        try {
+          await applyDebitsFromPayout({ teacherId, currency, payoutCents: withheldCents });
+        } catch (e) {
+          console.warn('[bulk-settle] clearing withheld debits failed (non-fatal):', e instanceof Error ? e.message : e);
+        }
+      }
+
       // 5b. Take pending refund amounts (refunds of already-settled sales) out of this payout
       const { data: dedRaw } = await supabaseServer.rpc('apply_refund_recoveries', {
-        p_teacher_id: teacherId, p_payout_id: payoutId, p_available: settledAmount,
+        p_teacher_id: teacherId, p_payout_id: payoutId, p_available: transferAmount,
       });
       const refundDeduction = Number(dedRaw ?? 0);
-      const netTransfer = settledAmount - refundDeduction;
+      const netTransfer = transferAmount - refundDeduction;
 
       // 6. Audit log
       await supabaseServer
@@ -300,6 +325,8 @@ export async function POST(request: NextRequest) {
         teacher_id: teacherId,
         success: true,
         settled_amount: Number(settledAmount.toFixed(2)),
+        transfer_amount: Number(transferAmount.toFixed(2)),
+        withheld_amount: Number(debitFromCents(withheldCents).toFixed(2)),
         currency,
         transaction_code: transactionCode,
         payout_id: payoutId,
@@ -308,7 +335,7 @@ export async function POST(request: NextRequest) {
         net_transfer: Number(netTransfer.toFixed(2)),
       });
       succeeded++;
-      totalSettled += settledAmount;
+      totalSettled += transferAmount;
     } catch (err) {
       console.error('[bulk-settle] unexpected error', { teacherId, err });
       results.push({
