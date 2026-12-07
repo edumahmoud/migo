@@ -1,0 +1,627 @@
+'use client';
+
+/**
+ * InAppCheckoutSheet — واجهة الدفع جوه التطبيق.
+ *
+ * Card: Paymob's Pixel SDK draws its own card fields inside our container, so
+ * card data never passes through our code. Wallet: the student types the wallet
+ * number here, our server hands it to Paymob, and the student approves in the
+ * wallet app while this sheet keeps waiting.
+ *
+ * Truth rules:
+ *   - Nothing here decides that a payment succeeded. `afterPaymentComplete` is
+ *     UI only; the order is confirmed by polling the server, which in turn only
+ *     trusts the HMAC-verified webhook.
+ *   - When the SDK cannot load we say so with a code and offer the hosted
+ *     checkout — we never leave a spinner running forever.
+ *   - Only the public key and the per-order client secret reach this file.
+ *
+ * The SDK is served from our own origin, pinned (`public/vendor/paymob-pixel`),
+ * as a classic script. It used to come from a third-party CDN as a module,
+ * which in a WebView fails silently: a blocked/slow CDN gives no load event, and
+ * a module script is ignored outright by an older WebView — both looked like
+ * "the form never appeared".
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, CreditCard, Loader2, ShieldCheck, Wallet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { useTranslations } from '@/i18n/use-translations';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { openExternal } from '@/lib/platform/native-shell';
+import { normalizeWalletMsisdn, pixelFailureCode, pixelScriptPath } from '@/lib/payment/in-app-checkout';
+import {
+  getPaymentActionErrorMessage,
+  initiatePayment,
+  PaymentActionError,
+} from '@/lib/student/payment-action';
+
+// The dev preview points this at a local mock; production uses the vendored SDK.
+const PIXEL_SCRIPT = (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() || pixelScriptPath();
+/** A WebView with a stalled connection never fires load or error — we must time out. */
+const PIXEL_LOAD_TIMEOUT_MS = 15000;
+/** How long we wait for the dialog's own container to exist before giving up. */
+const CONTAINER_WAIT_MS = 2500;
+
+/** AttenDo teal, matching the app's identity. */
+const BRAND = '#0d9488';
+
+export type InAppSheetVariant = 'bank' | 'full';
+
+interface PixelOptions {
+  publicKey: string;
+  clientSecret: string;
+  paymentMethods: string[];
+  elementId: string;
+  disablePay?: boolean;
+  showSaveCard?: boolean;
+  forceSaveCard?: boolean;
+  cardValidationChanged?: (isValid: boolean) => void;
+  beforePaymentComplete?: () => void | Promise<void>;
+  afterPaymentComplete?: (response: unknown) => void | Promise<void>;
+  customStyle?: Record<string, unknown>;
+}
+
+declare global {
+  interface Window {
+    Pixel?: new (options: PixelOptions) => unknown;
+  }
+}
+
+export interface InAppCheckoutSheetProps {
+  open: boolean;
+  clientSecret: string;
+  publicKey: string;
+  /** Order being paid — used to confirm the payment server-side. */
+  orderId?: string;
+  amountLabel: string;
+  /** What the student is paying for (course name), when known. */
+  courseLabel?: string;
+  /** Mobile wallet is only offered when the gateway has a wallet integration. */
+  walletAvailable?: boolean;
+  /** Dev preview only: point the loader at the local mock instead of the SDK. */
+  pixelScriptUrl?: string;
+  variant?: InAppSheetVariant;
+  onPaid: () => void;
+  onClose: () => void;
+  /** Offered when the embedded form cannot load: the hosted checkout. */
+  onUseHostedCheckout: () => void;
+}
+
+type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed';
+type Method = 'card' | 'wallet';
+
+const SHELL =
+  'inset-0 h-[100dvh] max-h-none! w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
+  'sm:top-[50%] sm:left-[50%] sm:h-[min(93dvh,620px)] sm:max-h-[93dvh]! sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95';
+
+const SHELL_WIDE = SHELL.replace('sm:max-w-none', 'sm:max-w-3xl').replace('sm:h-[min(93dvh,620px)]', 'sm:h-[min(93dvh,570px)]');
+
+const SURFACE: Record<InAppSheetVariant, string> = {
+  bank: SHELL_WIDE,
+  full: SHELL.replace('sm:max-w-none', 'sm:max-w-md'),
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Load the SDK once per page, as a classic script, and never hang.
+ * Rejects with a reason the failure card turns into a code.
+ */
+function loadPixelScript(url: string, timeoutMs: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const selector = `script[data-paymob-pixel="${url}"]`;
+    const existing = document.querySelector(selector) as HTMLScriptElement | null;
+    if (existing) {
+      if (existing.dataset.paymobPixelReady === '1') {
+        resolve();
+        return;
+      }
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('script_error')), { once: true });
+      return;
+    }
+    const el = document.createElement('script');
+    el.src = url;
+    // NOT type="module": the bundle is a plain IIFE, and an old WebView simply
+    // ignores module scripts without ever firing an error event.
+    el.async = true;
+    el.dataset.paymobPixel = url;
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn();
+    };
+    const timer = setTimeout(() => finish(() => reject(new Error('script_timeout'))), timeoutMs);
+    el.addEventListener('load', () => {
+      el.dataset.paymobPixelReady = '1';
+      finish(resolve);
+    });
+    el.addEventListener('error', () => finish(() => reject(new Error('script_error'))));
+    document.head.appendChild(el);
+  });
+}
+
+/** The dialog mounts its content a beat after `open` flips; wait for the box. */
+async function waitForContainer(id: string, timeoutMs: number, cancelled: () => boolean): Promise<HTMLElement | null> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (cancelled()) return null;
+    const el = document.getElementById(id);
+    if (el) return el;
+    await sleep(60);
+  }
+  return null;
+}
+
+export default function InAppCheckoutSheet({
+  open,
+  clientSecret,
+  publicKey,
+  orderId,
+  amountLabel,
+  courseLabel,
+  walletAvailable = false,
+  pixelScriptUrl,
+  variant = 'bank',
+  onPaid,
+  onClose,
+  onUseHostedCheckout,
+}: InAppCheckoutSheetProps) {
+  const { t, isRTL } = useTranslations();
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [failure, setFailure] = useState<string>('');
+  // The only card signal Pixel exposes: whether the fields pass its own
+  // validation. No brand, no digits, no name — by design.
+  const [cardValid, setCardValid] = useState(false);
+  const [method, setMethod] = useState<Method>('card');
+  const [msisdn, setMsisdn] = useState('');
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletError, setWalletError] = useState<string | null>(null);
+  const [approvalUrl, setApprovalUrl] = useState<string | null>(null);
+  // Bumped by the retry button: re-runs the mount effect on purpose.
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const containerId = 'paymob-elements-in-app';
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const paidRef = useRef(false);
+  const pixelRef = useRef<{ pay?: () => void } | null>(null);
+  // Callbacks live in a ref so a parent re-render cannot restart the SDK.
+  const callbacks = useRef({ onPaid, onClose });
+  useEffect(() => {
+    callbacks.current = { onPaid, onClose };
+  }, [onPaid, onClose]);
+
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }, []);
+
+  const markPaid = useCallback(() => {
+    if (paidRef.current) return;
+    paidRef.current = true;
+    stopPolling();
+    setPhase('paid');
+    callbacks.current.onPaid();
+  }, [stopPolling]);
+
+  // Confirm with the server. The SDK callback only says "Paymob is done"; the
+  // order is paid when the webhook has said so.
+  const startConfirming = useCallback(() => {
+    if (!orderId || pollRef.current) return;
+    let attempts = 0;
+    pollRef.current = setInterval(async () => {
+      attempts += 1;
+      try {
+        const res = await fetch(`/api/student/orders/${orderId}`, { headers: await getCachedAuthHeaders() });
+        const json = (await res.json()) as { success?: boolean; order?: { status?: string } };
+        if (json.success && json.order?.status === 'paid') {
+          markPaid();
+          return;
+        }
+      } catch {
+        // network blip — keep waiting
+      }
+      // ~5 minutes of patience, then stop and let the student retry.
+      if (attempts >= 100) stopPolling();
+    }, 3000);
+  }, [orderId, markPaid, stopPolling]);
+
+  // Mount Pixel when the sheet opens. Deps are primitives only.
+  useEffect(() => {
+    if (!open || method !== 'card') {
+      stopPolling();
+      return;
+    }
+    paidRef.current = false;
+    setCardValid(false);
+    setFailure('');
+    setPhase('loading');
+    let cancelled = false;
+
+    (async () => {
+      try {
+        await loadPixelScript(pixelScriptUrl || PIXEL_SCRIPT, PIXEL_LOAD_TIMEOUT_MS);
+        // A bundler-backed build defines the global a tick after `load`.
+        for (let i = 0; i < 20 && !window.Pixel; i += 1) {
+          await sleep(100);
+          if (cancelled) return;
+        }
+        if (cancelled) return;
+        if (!window.Pixel) throw new Error('no_global');
+        const host = await waitForContainer(containerId, CONTAINER_WAIT_MS, () => cancelled);
+        if (cancelled) return;
+        if (!host) throw new Error('container_missing');
+        // Re-create the container so a second attempt starts clean.
+        host.innerHTML = '';
+        pixelRef.current = new window.Pixel({
+          publicKey,
+          clientSecret,
+          paymentMethods: ['card'],
+          elementId: containerId,
+          // Our own CTA carries the amount, so Paymob's button stays hidden and
+          // we fire the documented `payFromOutside` event instead.
+          showSaveCard: true,
+          forceSaveCard: false,
+          disablePay: true,
+          cardValidationChanged: (isValid: boolean) => setCardValid(Boolean(isValid)),
+          afterPaymentComplete: () => {
+            setPhase((p) => (p === 'paid' ? p : 'confirming'));
+            startConfirming();
+          },
+          // Shapes follow Paymob's documented customStyle object (strings where
+          // the SDK expects nested labels are ignored, which left the form in
+          // English inside an Arabic sheet).
+          customStyle: {
+            Direction: isRTL ? 'rtl' : 'ltr',
+            Color_Primary: BRAND,
+            Radius_Border: '10',
+            Font_Family: 'inherit',
+            ...(isRTL
+              ? {
+                  Label_Text: {
+                    cardLabel: 'بيانات البطاقة',
+                    savedCardsLabel: 'البطاقات المحفوظة',
+                    saveCardConsentLabel: 'حفظ البطاقة',
+                    cardEndingLabel: 'تنتهي بـ',
+                  },
+                  Placeholder_Text: {
+                    holderName: 'الاسم على البطاقة',
+                    cardNumber: 'رقم البطاقة',
+                    expiryDate: 'سنة / شهر',
+                    securityCode: 'الرمز الأمني (CVV)',
+                  },
+                  Button_Text: {
+                    viewSavedCardsBtn: 'عرض البطاقات المحفوظة',
+                    addNewCardBtn: 'إضافة بطاقة جديدة',
+                    payBtn: 'ادفع',
+                  },
+                }
+              : {}),
+          },
+        }) as { pay?: () => void };
+        if (!cancelled) setPhase('ready');
+      } catch (err) {
+        if (cancelled) return;
+        const reason = err instanceof Error && err.message ? err.message : 'init_failed';
+        // Keep the reason reachable: on screen as a code, and in the WebView
+        // console for whoever inspects the device.
+        console.error('[in-app-checkout] payment form failed to load:', reason);
+        setFailure(reason);
+        setPhase('failed');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      stopPolling();
+    };
+  }, [open, method, clientSecret, publicKey, isRTL, reloadKey, pixelScriptUrl, startConfirming, stopPolling]);
+
+  const walletNumber = normalizeWalletMsisdn(msisdn);
+  const busy = phase === 'loading' || phase === 'confirming' || phase === 'awaiting_wallet' || phase === 'paid';
+
+  const submitWallet = useCallback(async () => {
+    if (!orderId) return;
+    const number = normalizeWalletMsisdn(msisdn);
+    if (!number) {
+      setWalletError(t('paymentSummary.inApp.walletInvalid'));
+      return;
+    }
+    setWalletBusy(true);
+    setWalletError(null);
+    try {
+      const result = await initiatePayment(orderId, await getCachedAuthHeaders(), 'wallet', { msisdn: number });
+      setApprovalUrl(result.wallet?.approvalUrl ?? null);
+      setPhase('awaiting_wallet');
+      startConfirming();
+      // The wallet app has to take over for the approval; the sheet keeps the
+      // order polled so the student comes back to a confirmed state.
+      if (result.wallet?.approvalUrl) openExternal(result.wallet.approvalUrl);
+    } catch (err) {
+      const message = err instanceof PaymentActionError
+        ? getPaymentActionErrorMessage(err, t('paymentSummary.inApp.walletFailed'))
+        : t('paymentSummary.inApp.walletFailed');
+      setWalletError(message);
+    } finally {
+      setWalletBusy(false);
+    }
+  }, [msisdn, orderId, startConfirming, t]);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && phase !== 'paid') callbacks.current.onClose();
+      }}
+    >
+      <DialogContent
+        className={`${SURFACE[variant]} p-0`}
+        dir={isRTL ? 'rtl' : 'ltr'}
+        showCloseButton={false}
+      >
+        {/* Radix needs a title for screen readers; the visible one is in the bar below. */}
+        <DialogTitle className="sr-only">{t('paymentSummary.inApp.title')}</DialogTitle>
+        <DialogDescription className="sr-only">{t('paymentSummary.inApp.subtitle')}</DialogDescription>
+        <div className="flex h-full min-h-0 flex-col bg-white dark:bg-card">
+          {/* Top bar: back arrow, title, cancel. */}
+          <div className="relative flex shrink-0 items-center justify-center border-b border-gray-100 px-4 pb-2.5 pt-[max(0.6rem,env(safe-area-inset-top))] dark:border-border">
+            <button
+              type="button"
+              onClick={() => callbacks.current.onClose()}
+              aria-label={t('paymentSummary.inApp.close')}
+              className="absolute start-3 flex h-9 w-9 items-center justify-center rounded-full text-gray-700 outline-none transition-colors hover:bg-gray-100 dark:text-foreground"
+            >
+              <ArrowRight className="h-5 w-5" />
+            </button>
+            <span className="text-[15px] font-bold text-gray-900 dark:text-foreground">
+              {t('paymentSummary.inApp.title')}
+            </span>
+            <button
+              type="button"
+              onClick={() => callbacks.current.onClose()}
+              disabled={phase === 'confirming'}
+              className="absolute end-3 text-[13px] font-medium text-sky-600 outline-none transition-colors hover:text-sky-700 disabled:opacity-50"
+            >
+              {t('paymentSummary.inApp.close')}
+            </button>
+          </div>
+
+          {/* Phone: one column, full screen. Desktop: summary beside the form. */}
+          <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3.5 dark:border-border sm:w-[42%] sm:overflow-y-auto sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-6 sm:py-6 dark:sm:bg-sky-950/15">
+              <div className="rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-gray-500 dark:text-muted-foreground">
+                      {t('paymentSummary.inApp.orderSummary')}
+                    </p>
+                    {courseLabel && (
+                      <p className="truncate text-[12px] font-medium text-gray-900 dark:text-foreground">{courseLabel}</p>
+                    )}
+                  </div>
+                  <span dir="ltr" className="shrink-0 font-mono text-[16px] font-bold text-gray-900 dark:text-foreground">
+                    {amountLabel}
+                  </span>
+                </div>
+              </div>
+
+              <p className="mb-1.5 mt-3 text-[12px] font-semibold text-gray-900 dark:text-foreground sm:mt-4 sm:text-[13px]">
+                {t('paymentSummary.inApp.method')}
+              </p>
+              <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 dark:border-sky-900/40 dark:bg-sky-950/25 sm:py-2.5">
+                <span className="flex items-center gap-2 text-[13px] font-medium text-gray-900 dark:text-foreground">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full border-[5px] border-sky-600 bg-white" />
+                  {method === 'wallet' ? t('paymentSummary.inApp.walletMethod') : t('paymentSummary.inApp.cardMethod')}
+                </span>
+                {method === 'wallet' ? (
+                  <Wallet className="h-4 w-4 text-sky-600" />
+                ) : (
+                  <CreditCard className="h-4 w-4 text-sky-600" />
+                )}
+              </div>
+
+              {/* Illustrative card — decorative, never filled with real digits. */}
+              <div
+                className={`relative mt-2.5 flex h-[104px] flex-col justify-between overflow-hidden rounded-2xl bg-sky-700 p-3 text-white shadow-xl transition-all duration-300 [@media(max-height:700px)]:hidden sm:mt-4 sm:block sm:h-auto sm:p-4 ${
+                  cardValid && method === 'card'
+                    ? 'ring-2 ring-teal-300 ring-offset-2 ring-offset-white shadow-teal-500/30'
+                    : 'shadow-sky-500/25'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <span className="text-[15px] font-bold tracking-tight">AttenDo</span>
+                  <span className="flex items-center gap-1.5">
+                    {cardValid && method === 'card' && (
+                      <span className="flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[9px] font-semibold">
+                        <Check className="h-2.5 w-2.5" />
+                        {t('paymentSummary.inApp.cardReady')}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-medium">
+                      {t('paymentSummary.inApp.illustrative')}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-4 w-6 rounded-[3px] bg-amber-300 sm:mt-3.5 sm:h-6 sm:w-9" />
+                  <p dir="ltr" className="font-mono text-[13px] tracking-[0.14em] text-white/90 sm:mt-2.5 sm:text-[15px]">
+                    •••• •••• •••• ••••
+                  </p>
+                </div>
+                <div className="flex items-end justify-between sm:mt-2.5">
+                  <div>
+                    <p className="hidden text-[8px] uppercase tracking-wider text-white/55 sm:block">CARD HOLDER</p>
+                    <p className="hidden text-[11px] font-medium text-white/85 sm:block">—</p>
+                  </div>
+                  <div className="text-end">
+                    <p className="text-[8px] uppercase tracking-wider text-white/55">EXP</p>
+                    <p className="text-[10px] font-medium text-white/85 sm:text-[11px]">MM/YY</p>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-1.5 hidden text-[10px] text-gray-400 dark:text-muted-foreground sm:block">
+                {t('paymentSummary.inApp.cardHint')}
+              </p>
+            </div>
+
+            <div className="flex min-h-0 flex-1 flex-col px-4 pb-2 pt-3 sm:px-6 sm:py-6">
+              {walletAvailable && phase !== 'paid' && (
+                <div className="mb-2.5 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-muted">
+                  {(['card', 'wallet'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setMethod(option);
+                        setWalletError(null);
+                        if (option === 'wallet') {
+                          stopPolling();
+                          setPhase('ready');
+                        }
+                      }}
+                      disabled={phase === 'confirming'}
+                      className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-semibold transition-colors disabled:opacity-60 ${
+                        method === option
+                          ? 'bg-white text-gray-900 shadow-sm dark:bg-card dark:text-foreground'
+                          : 'text-gray-500 dark:text-muted-foreground'
+                      }`}
+                    >
+                      {option === 'card' ? <CreditCard className="h-3.5 w-3.5" /> : <Wallet className="h-3.5 w-3.5" />}
+                      {option === 'card'
+                        ? t('paymentSummary.inApp.cardTab')
+                        : t('paymentSummary.inApp.walletTab')}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="min-h-0 flex-none">
+                {phase === 'failed' ? (
+                  <div className="space-y-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 dark:border-rose-900/30 dark:bg-rose-950/20">
+                    <p className="text-sm text-rose-700 dark:text-rose-300">
+                      {t('paymentSummary.inApp.loadFailed')}
+                    </p>
+                    <p className="text-[11px] text-rose-600/80 dark:text-rose-300/70">
+                      {t('paymentSummary.inApp.failCode')} {pixelFailureCode(failure)}
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        className="h-11 flex-1 bg-white"
+                        onClick={() => setReloadKey((n) => n + 1)}
+                      >
+                        {t('paymentSummary.inApp.retry')}
+                      </Button>
+                      <Button variant="outline" className="h-11 flex-1 bg-white" onClick={onUseHostedCheckout}>
+                        {t('paymentSummary.inApp.openHosted')}
+                      </Button>
+                    </div>
+                  </div>
+                ) : method === 'wallet' ? (
+                  <div className="space-y-2 rounded-2xl border border-gray-200 bg-white p-3 dark:border-border dark:bg-card">
+                    <label
+                      htmlFor="in-app-wallet-number"
+                      className="block text-[12px] font-semibold text-gray-900 dark:text-foreground"
+                    >
+                      {t('paymentSummary.inApp.walletNumber')}
+                    </label>
+                    <input
+                      id="in-app-wallet-number"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      placeholder="01xxxxxxxxx"
+                      value={msisdn}
+                      onChange={(event) => setMsisdn(event.target.value.replace(/[^\d+]/g, '').slice(0, 13))}
+                      disabled={busy || walletBusy}
+                      className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 text-center font-mono text-[15px] tracking-[0.08em] text-gray-900 outline-none focus:border-sky-400 focus:bg-white disabled:opacity-60 dark:border-border dark:bg-muted dark:text-foreground"
+                    />
+                    <p className="text-[11px] leading-relaxed text-gray-500 dark:text-muted-foreground">
+                      {t('paymentSummary.inApp.walletHint')}
+                    </p>
+                    {walletError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{walletError}</p>}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-gray-200 bg-white p-2 dark:border-border dark:bg-card sm:p-3">
+                    <div id={containerId} className="min-h-[206px]" />
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-auto shrink-0 pt-2">
+                {phase === 'loading' && (
+                  <p className="mb-2 flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t('paymentSummary.inApp.loading')}
+                  </p>
+                )}
+                {phase === 'confirming' && (
+                  <p className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    {t('paymentSummary.inApp.confirming')}
+                  </p>
+                )}
+                {phase === 'awaiting_wallet' && (
+                  <div className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                    <span className="flex items-center justify-center gap-2">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      {t('paymentSummary.inApp.walletAwaiting')}
+                    </span>
+                    {approvalUrl && (
+                      <button
+                        type="button"
+                        onClick={() => openExternal(approvalUrl)}
+                        className="mt-1.5 text-[11.5px] font-semibold text-sky-700 underline underline-offset-2 dark:text-sky-300"
+                      >
+                        {t('paymentSummary.inApp.walletOpenApproval')}
+                      </button>
+                    )}
+                  </div>
+                )}
+                {phase === 'paid' && (
+                  <p className="mb-2 rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                    {t('paymentSummary.inApp.paid')}
+                  </p>
+                )}
+
+                {method === 'card' ? (
+                  <button
+                    type="button"
+                    disabled={phase !== 'ready' || !cardValid}
+                    onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-[14px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:h-12 sm:text-[15px]"
+                  >
+                    <Check className="h-4 w-4" />
+                    {t('paymentSummary.inApp.confirmPay')}
+                    <span dir="ltr" className="font-mono">{amountLabel}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!walletNumber || busy || walletBusy}
+                    onClick={() => void submitWallet()}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-[14px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:h-12 sm:text-[15px]"
+                  >
+                    {walletBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}
+                    {t('paymentSummary.inApp.walletPay')}
+                    <span dir="ltr" className="font-mono">{amountLabel}</span>
+                  </button>
+                )}
+                <p className="mt-1.5 flex items-start justify-center gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center text-[9.5px] leading-snug text-gray-500 dark:text-muted-foreground sm:mt-2 sm:text-[10px] sm:leading-relaxed">
+                  <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-teal-600" />
+                  <span>{t('paymentSummary.inApp.securityNote')}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

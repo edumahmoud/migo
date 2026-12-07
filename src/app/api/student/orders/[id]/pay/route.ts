@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -153,6 +154,13 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // Filled from the adapter's own result: the gateway that served this payment.
   let servedProvider: string | null = null;
   let paymentMetadata: Record<string, unknown> | undefined;
+  // v234: in-app checkout payload (embedded Pixel). Null unless the flag is on
+  // and the gateway returned what the browser needs — the client falls back to
+  // the hosted checkout URL when this is null.
+  let inAppCheckout: InAppCheckout | null = null;
+  // v235: the page the student opens to approve a wallet payment, when the
+  // gateway returns one. Null for cards and for wallets that push the request.
+  let walletApprovalUrl: string | null = null;
 
   // Parse the requested payment method from the query string
   // (sent by the client-side payment method picker)
@@ -160,6 +168,33 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const methodParam = request.nextUrl.searchParams.get('method');
   const requestedPaymentMethod: 'card' | 'wallet' | 'fawry' =
     methodParam === 'wallet' ? 'wallet' : methodParam === 'fawry' ? 'fawry' : 'card';
+
+  // v235: for a wallet payment the student types the number in our own sheet,
+  // so it arrives in the body. It is the ONLY thing the client sends — amount,
+  // currency and ownership stay server-side. No number = the hosted checkout,
+  // which asks for it itself.
+  let walletMsisdn: string | null = null;
+  let walletNumberInvalid = false;
+  if (requestedPaymentMethod === 'wallet') {
+    const raw = await request.text().catch(() => '');
+    let sent: unknown = null;
+    try {
+      sent = raw.trim() ? JSON.parse(raw) : null;
+    } catch {
+      sent = null;
+    }
+    const value = sent && typeof sent === 'object' ? (sent as { msisdn?: unknown }).msisdn : undefined;
+    if (typeof value === 'string' && value.trim()) {
+      walletMsisdn = normalizeWalletMsisdn(value);
+      walletNumberInvalid = walletMsisdn === null;
+    }
+  }
+  if (walletNumberInvalid) {
+    return NextResponse.json(
+      { success: false, error: 'رقم المحفظة مش صحيح — اكتب رقم موبايل مصري 11 رقم.', category: 'INVALID_AMOUNT' },
+      { status: 400 },
+    );
+  }
 
   try {
     // Clear any previous payment attempt on this order so the student
@@ -211,6 +246,60 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
     // v88 — send grand_total (= base_amount + fees_total) to the gateway.
     const amountToCharge = Number(o.grand_total ?? o.amount);
+
+    /** Store the attempt's reference only after the gateway accepted it. */
+    const saveAttempt = async (ref: string | null, snapshot: string | null | undefined) => {
+      await supabaseServer
+        .from('orders')
+        .update({
+          provider_order_ref: ref,
+          gateway_id: snapshot ?? gatewayId ?? null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', o.id)
+        .eq('student_id', auth.user.id)
+        .eq('status', 'pending');
+    };
+
+    // v235 — wallet number typed in our own sheet. The gateway sends the
+    // approval request to the wallet; the webhook still decides the outcome.
+    if (requestedPaymentMethod === 'wallet' && walletMsisdn) {
+      const walletResult = await PaymentService.createWalletPayment(
+        {
+          orderId: o.id,
+          amount: amountToCharge,
+          currency: o.currency,
+          msisdn: walletMsisdn,
+          customerEmail: p?.email,
+          customerName: p?.name ?? undefined,
+          customerPhone: p?.phone ?? undefined,
+          description: subjectName,
+          redirectUrl: `${request.nextUrl.origin}/?payment_callback=success`,
+        },
+        gatewayId,
+      );
+
+      if (!walletResult.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'تعذّر بدء الدفع من المحفظة. لم يتم خصم أي مبلغ. حاول مرة أخرى.',
+            category: 'PAYMOB_API_REJECTED',
+          },
+          { status: 502 },
+        );
+      }
+
+      checkoutUrl = walletResult.approvalUrl ?? null;
+      paymentReference = walletResult.paymentReference ?? null;
+      servedProvider = walletResult.provider ?? null;
+      paymentMetadata = walletResult.metadata;
+      walletApprovalUrl = walletResult.approvalUrl ?? null;
+      await saveAttempt(
+        walletResult.providerOrderReference ?? walletResult.paymentReference ?? null,
+        walletResult.gatewayId,
+      );
+    } else {
     const result = await PaymentService.createPayment(
       {
         orderId: o.id,
@@ -242,6 +331,15 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       } else {
         paymentMetadata = md;
       }
+      // v234: the embedded form is offered only by the gateway that actually
+      // served this payment, and only for a card attempt.
+      inAppCheckout = buildInAppCheckout({
+        enabled: isInAppCheckoutEnabled(),
+        provider: servedProvider ?? '',
+        paymentMethod: requestedPaymentMethod,
+        clientSecret: result.clientSecret,
+        publicKey: publicKeyFromResult(result),
+      });
 
       // Update the order with the new payment reference + gateway snapshot.
       // This is only saved AFTER the gateway accepted the request — the
@@ -255,16 +353,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // This ensures the transactions log shows the SAME Order ID the
       // user sees in the Paymob dashboard.
       const orderRef = result.providerOrderReference ?? paymentReference;
-      await supabaseServer
-        .from('orders')
-        .update({
-          provider_order_ref: orderRef,
-          gateway_id: result.gatewayId ?? gatewayId ?? null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', o.id)
-        .eq('student_id', auth.user.id)
-        .eq('status', 'pending');
+      await saveAttempt(orderRef, result.gatewayId);
     } else {
       // PaymentService returned success=false without throwing — rare.
       // Treat as a generic Paymob API rejection.
@@ -284,6 +373,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         },
         { status: 502 },
       );
+    }
     }
   } catch (err) {
     // Categorize the error → safe Arabic message + appropriate HTTP status.
@@ -322,6 +412,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     payment_reference: paymentReference,
     provider: providerLabel,
     metadata: paymentMetadata,
+    // v234: when present, the client renders the payment form in place instead
+    // of navigating away. Absent = hosted checkout exactly as before.
+    in_app: inAppCheckout,
+    // v235: present for a wallet payment the student started with a number.
+    wallet_approval_url: walletApprovalUrl,
     message: providerLabel === 'fawry'
       ? 'تم إنشاء رمز فوري — خذه لأقرب ماكينة'
       : 'تم إنشاء دفعة. سيتم تحويلك لبوابة الدفع.',

@@ -199,6 +199,38 @@ export async function createGateway(input: CreateGatewayInput): Promise<string> 
  * Update a gateway's credentials/configuration.
  * Credentials are encrypted before storage.
  */
+/**
+ * Decrypted credentials for a gateway, for merging a partial update.
+ *
+ * Throws `GatewayConfigurationInvalidError` when the stored blob cannot be
+ * decrypted — writing a fresh blob over it would silently destroy the keys.
+ */
+export async function getGatewayCredentialsForUpdate(
+  id: string,
+): Promise<{ provider: string; credentials: Record<string, unknown> } | null> {
+  const { data, error } = await supabaseServer
+    .from('payment_gateways')
+    .select('provider, credentials_encrypted')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error || !data) return null;
+
+  const row = data as { provider: string; credentials_encrypted: string | null };
+  let credentials: Record<string, unknown> = {};
+  if (row.credentials_encrypted) {
+    try {
+      credentials = decrypt(row.credentials_encrypted) as Record<string, unknown>;
+    } catch {
+      throw new GatewayConfigurationInvalidError(
+        row.provider,
+        'Failed to decrypt credentials — refusing to overwrite them',
+      );
+    }
+  }
+  return { provider: row.provider, credentials };
+}
+
 export async function updateGatewayConfig(
   id: string,
   credentials?: GatewayCredentials,

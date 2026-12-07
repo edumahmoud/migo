@@ -46,6 +46,13 @@ export interface PaymentActionResult {
   paymentReference: string | null;
   /** v88+ — Provider name (e.g. 'paymob', 'fawry'). Used to branch the UI. */
   provider?: string;
+  /** v234 — In-app (embedded Pixel) checkout. When present, render it in place
+   *  instead of navigating to checkoutUrl. */
+  inApp?: { clientSecret: string; publicKey: string };
+  /** v235 — In-app wallet payment: Paymob wants the student to approve in the
+   *  wallet app. `approvalUrl` is the page to open (when the wallet needs one);
+   *  the order itself is still confirmed by the webhook. */
+  wallet?: { approvalUrl?: string; reference?: string };
   /** v88+ — Provider-specific non-secret metadata (e.g. Fawry referenceCode). */
   metadata?: {
     referenceCode?: string;
@@ -111,6 +118,29 @@ export interface PaymentSummaryOrder {
   }>;
 }
 
+/** Read the in-app checkout payload from a /pay response body, if the server sent one. */
+function parseInApp(raw: unknown): PaymentActionResult['inApp'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const clientSecret = typeof r.client_secret === 'string' ? r.client_secret.trim() : '';
+  const publicKey = typeof r.public_key === 'string' ? r.public_key.trim() : '';
+  if (!clientSecret || !publicKey) return undefined;
+  return { clientSecret, publicKey };
+}
+
+/** Read the wallet payload from a /pay response body, if the server sent one. */
+function parseWallet(raw: unknown): PaymentActionResult['wallet'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const approvalUrl = typeof r.wallet_approval_url === 'string' ? r.wallet_approval_url.trim() : '';
+  const reference = typeof r.payment_reference === 'string' ? r.payment_reference.trim() : '';
+  if (!approvalUrl && !reference) return undefined;
+  return {
+    ...(approvalUrl ? { approvalUrl } : {}),
+    ...(reference ? { reference } : {}),
+  };
+}
+
 export class PaymentActionError extends Error {
   constructor(
     public readonly code: PaymentActionErrorCode,
@@ -150,10 +180,15 @@ export async function initiatePayment(
   orderId: string,
   headers: Record<string, string> = {},
   paymentMethod: 'card' | 'wallet' | 'fawry' = 'card',
+  options: { msisdn?: string } = {},
 ): Promise<PaymentActionResult> {
   if (!orderId) {
     throw new PaymentActionError('HTTP_ERROR', 'orderId is required');
   }
+
+  // The only thing the client may send is the wallet number the student typed.
+  // Amount, currency and ownership stay server-side.
+  const requestBody = options.msisdn ? JSON.stringify({ msisdn: options.msisdn }) : undefined;
 
   let res: Response;
   try {
@@ -163,8 +198,7 @@ export async function initiatePayment(
         'Content-Type': 'application/json',
         ...headers,
       },
-      // No body — the order ID is in the URL. The backend resolves
-      // amount/currency/student_id server-side.
+      body: requestBody,
     });
   } catch (err) {
     // Network failure (offline, DNS, CORS, etc.)
@@ -240,13 +274,19 @@ export async function initiatePayment(
     obj.metadata && typeof obj.metadata === 'object'
       ? obj.metadata as PaymentActionResult['metadata']
       : undefined;
+  const inApp = parseInApp(obj.in_app);
+  // Only a wallet attempt can produce a wallet payload; a card answer carries
+  // a payment_reference too and must not be mistaken for one.
+  const wallet = paymentMethod === 'wallet' ? parseWallet(obj) : undefined;
 
   // v88+ — Fawry Code path: no checkoutUrl (the student doesn't get
   // redirected — they get a referenceCode). Don't throw if provider
   // is Fawry or if metadata.referenceCode is present.
   const isFawry = provider === 'fawry' || !!metadata?.referenceCode;
 
-  if (!checkoutUrl && !isFawry) {
+  // v235 — a wallet payment waits for approval in the wallet app; there is no
+  // page to send the student to unless Paymob returned one.
+  if (!checkoutUrl && !isFawry && !wallet) {
     // Backend returned success=true but no checkout_url AND it's not a
     // Fawry reference-code payment. Treat as an error.
     throw new PaymentActionError(
@@ -256,7 +296,7 @@ export async function initiatePayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, wallet };
 }
 
 /**
@@ -533,6 +573,7 @@ export async function initiateSessionPayment(
     obj.metadata && typeof obj.metadata === 'object'
       ? obj.metadata as PaymentActionResult['metadata']
       : undefined;
+  const inApp = parseInApp(obj.in_app);
   // v88+ — Fawry Code path: no checkoutUrl (the student doesn't get
   // redirected — they get a referenceCode). Don't throw if provider
   // is Fawry or if metadata.referenceCode is present.
@@ -546,7 +587,7 @@ export async function initiateSessionPayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp };
 }
 
 // ============================================================

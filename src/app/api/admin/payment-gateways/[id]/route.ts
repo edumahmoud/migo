@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import '@/lib/payment/providers/all';
-import { getGatewayById, updateGatewayConfig } from '@/lib/payment';
-import { getProviderSchema, validateRequiredCredentialFields } from '@/lib/payment/provider-schemas';
+import { getGatewayById, getGatewayCredentialsForUpdate, updateGatewayConfig } from '@/lib/payment';
+import { getProviderSchema, mergeCredentialUpdate, validateRequiredCredentialFields } from '@/lib/payment/provider-schemas';
 import { auditGatewayUpdated } from '@/lib/payment/audit';
 import { logPaymentEvent } from '@/lib/payment/logger';
 
@@ -72,38 +71,45 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'لا توجد بيانات للتحديث' }, { status: 400 });
   }
 
-  // If credentials are provided, validate ALL required fields are present.
-  // This prevents partial credential updates that would overwrite the
-  // entire encrypted blob and lose existing required fields.
-  // (If credentials are NOT provided → keeps existing — no validation needed.)
+  // If credentials are provided, merge them onto what is already stored and
+  // validate the RESULT. A partial update (say, only the public key) keeps
+  // every other secret instead of overwriting the encrypted blob with it.
+  let credentialsToSave: Record<string, unknown> | undefined;
   if (hasCredentials) {
-    // Fetch the gateway's provider (lightweight — no credential decryption)
-    const { data: gw } = await supabaseServer
-      .from('payment_gateways')
-      .select('provider')
-      .eq('id', id)
-      .maybeSingle();
-    const provider = (gw as { provider: string } | null)?.provider;
-    const schema = provider ? getProviderSchema(provider) : null;
+    let existing: { provider: string; credentials: Record<string, unknown> } | null = null;
+    try {
+      existing = await getGatewayCredentialsForUpdate(id);
+    } catch (err) {
+      console.error('[payment-gateways] cannot read existing credentials:', err);
+      return NextResponse.json(
+        { success: false, error: 'تعذّر قراءة بيانات الدخول المحفوظة، فلم يتم أي تعديل' },
+        { status: 409 },
+      );
+    }
+
+    const schema = existing?.provider ? getProviderSchema(existing.provider) : null;
+    const merged = mergeCredentialUpdate(existing?.credentials, credentials);
 
     if (schema) {
-      const missingFields = validateRequiredCredentialFields(schema, credentials);
+      const missingFields = validateRequiredCredentialFields(schema, merged);
       if (missingFields.length > 0) {
         return NextResponse.json(
           {
             success: false,
-            error: `عند تحديث بيانات الدخول، يجب تعبئة جميع الحقول المطلوبة: ${missingFields.join('، ')}`,
+            error: `بيانات الدخول ناقصة، يجب تعبئة: ${missingFields.join('، ')}`,
           },
           { status: 400 },
         );
       }
     }
+
+    credentialsToSave = merged;
   }
 
   try {
     await updateGatewayConfig(
       id,
-      hasCredentials ? credentials : undefined,
+      credentialsToSave,
       hasConfiguration ? configuration : undefined,
     );
 

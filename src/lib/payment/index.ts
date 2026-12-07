@@ -58,6 +58,7 @@ export {
   getDefaultGateway,
   getGateway,
   getGatewayById,
+  getGatewayCredentialsForUpdate,
   listGateways,
   createGateway,
   updateGatewayConfig,

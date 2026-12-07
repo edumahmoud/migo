@@ -149,6 +149,36 @@ export interface RefundResult {
   metadata?: Record<string, unknown>;
 }
 
+// ─── Mobile wallet payment (number typed by the student in our own UI) ───
+//
+// Some gateways can start a wallet payment from a number we collected, and the
+// student approves it in the wallet app. The gateway returns the page to open
+// (when the wallet needs one); confirmation is still the webhook's job.
+export interface WalletPaymentInput {
+  orderId: string;
+  amount: number;               // major units
+  currency: string;
+  /** 11-digit local mobile number the student typed. */
+  msisdn: string;
+  customerEmail?: string;
+  customerName?: string;
+  customerPhone?: string;
+  description?: string;
+  redirectUrl?: string;
+}
+
+export interface WalletPaymentResult {
+  success: boolean;
+  provider: GatewayProvider;
+  gatewayId?: string;
+  /** Page the student opens to approve the payment, when the wallet needs one. */
+  approvalUrl?: string;
+  paymentReference?: string;
+  providerOrderReference?: string;
+  expiresAt?: string;
+  metadata?: Record<string, unknown>;
+}
+
 // ─── Unified payment status (maps from provider-specific statuses) ───
 export type PaymentStatus = 'paid' | 'pending' | 'failed' | 'cancelled' | 'refunded';
 
@@ -236,6 +266,17 @@ export interface PaymentGateway {
 
   /** Payment method + masked number from a provider callback payload. */
   paymentMethodFromData?(data: unknown): StoredPaymentMethod | undefined;
+
+  /**
+   * Start a mobile-wallet payment from a number the student typed in our own
+   * UI. Only gateways that can do this implement it; the hosted checkout keeps
+   * collecting the number itself everywhere else.
+   */
+  createWalletPayment?(
+    input: WalletPaymentInput,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<WalletPaymentResult>;
 }
 
 /** A payment method the checkout offers, as the gateway names it. */

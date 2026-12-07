@@ -55,6 +55,96 @@ function resetMockFetch() {
   ));
 }
 
+describe('payment-action — in-app checkout payload', () => {
+  beforeEach(() => {
+    resetMockFetch();
+  });
+
+  it('parses in_app when the server offers the embedded form', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        checkout_url: 'https://accept.paymob.com/unifiedcheckout/?publicKey=pk_1&clientSecret=cs_1',
+        payment_reference: 'pi_1',
+        provider: 'paymob',
+        in_app: { client_secret: 'cs_1', public_key: 'pk_1' },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toEqual({ clientSecret: 'cs_1', publicKey: 'pk_1' });
+    // the hosted URL stays available as the fallback
+    expect(result.checkoutUrl).toContain('unifiedcheckout');
+  });
+
+  it('leaves inApp undefined when the server does not send it', async () => {
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toBeUndefined();
+  });
+
+  it('ignores a half-filled in_app payload', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        checkout_url: 'https://paymob.example/checkout/abc',
+        in_app: { public_key: 'pk_1' },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const result = await initiatePayment('order-1', { Authorization: 'Bearer test' }, 'card');
+    expect(result.inApp).toBeUndefined();
+  });
+});
+
+describe('payment-action — in-app wallet payment', () => {
+  beforeEach(() => {
+    resetMockFetch();
+  });
+
+  it('sends the wallet number in the body and asks for the wallet method', async () => {
+    await initiatePayment('order-9', {}, 'wallet', { msisdn: '01012345678' });
+    const [url, init] = mockFetch.mock.calls[0];
+    expect(String(url)).toContain('method=wallet');
+    expect(String(init?.body)).toBe(JSON.stringify({ msisdn: '01012345678' }));
+  });
+
+  it('sends no body for a card attempt', async () => {
+    await initiatePayment('order-9', {}, 'card');
+    const [, init] = mockFetch.mock.calls[0];
+    expect(init?.body).toBeUndefined();
+  });
+
+  it('accepts a wallet answer with no checkout page to open', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        checkout_url: null,
+        payment_reference: '625912253',
+        provider: 'paymob',
+        wallet_approval_url: null,
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const result = await initiatePayment('order-9', {}, 'wallet', { msisdn: '01012345678' });
+    expect(result.wallet).toEqual({ reference: '625912253' });
+  });
+
+  it('carries the approval page when the wallet needs one', async () => {
+    mockFetch.mockImplementation(async () => new Response(
+      JSON.stringify({
+        success: true,
+        payment_reference: '625912253',
+        wallet_approval_url: 'https://accept.paymob.com/api/acceptance/payments/redirect/xyz',
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const result = await initiatePayment('order-9', {}, 'wallet', { msisdn: '01012345678' });
+    expect(result.wallet?.approvalUrl).toContain('accept.paymob.com');
+    expect(result.wallet?.reference).toBe('625912253');
+  });
+});
+
 describe('payment-action — initiatePayment (POST /api/student/orders/[id]/pay)', () => {
   beforeEach(() => {
     resetMockFetch();
