@@ -3159,7 +3159,9 @@
     "refundRequestApprove": "Approve",
     "refundRequestReject": "Reject",
     "refundRequestApproved": "Request approved",
-    "refundRequestRejected": "Request rejected"
+    "refundRequestRejected": "Request rejected",
+    "excelPeriodLine": "Period: {from} → {to}",
+    "excelGeneratedLine": "Generated: {stamp}"
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
@@ -3905,7 +3907,9 @@
     "trackingRecentVsEarliest": "Recent vs Earliest",
     "trackingResultsFormula": "Results = quiz average ({quizAvg}%)",
     "trackingSectionHealth": "Section health",
-    "trackingSubjectCount": "{count} subjects"
+    "trackingSubjectCount": "{count} subjects",
+    "excelPeriodLine": "Period: {from} → {to}",
+    "excelGeneratedLine": "Generated: {stamp}"
   },
   "financial": {
     "title": "Financial Revenue",
@@ -6325,7 +6329,10 @@
     "students": "Students",
     "courses": "Courses",
     "transactions": "Transactions",
-    "title": "Financial breakdown over time"
+    "title": "Financial breakdown",
+    "periodLine": "Period: {period} · {from}{to}",
+    "generated": "Generated: {stamp}",
+    "rowsLine": "Rows: {count} · Total: {total}"
   },
   "feeCatalog": {
     "loadFailed": "Could not load fees",
