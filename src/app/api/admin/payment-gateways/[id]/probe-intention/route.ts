@@ -144,6 +144,35 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
   }
 
+  // ── Read-only: which integrations can this account actually see? ──
+  // The Intention API says the id "does not exist in our system", so the
+  // useful next fact is the list Paymob returns for the same key.
+  let integrations: Record<string, unknown> | null = null;
+  try {
+    const tokenRes = await fetch('https://accept.paymob.com/api/auth/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: creds.apiKey ?? creds.secretKey }),
+    });
+    const tokenJson = await tokenRes.json().catch(() => ({})) as { token?: string };
+    if (tokenJson?.token) {
+      const listRes = await fetch(
+        'https://accept.paymob.com/api/ecommerce/integrations?is_plugin=true&is_next=yes&page_size=100',
+        { headers: { Authorization: `Bearer ${tokenJson.token}` } },
+      );
+      const listText = await listRes.text();
+      integrations = { status: listRes.status, body: listText.slice(0, 1500) };
+    } else {
+      integrations = {
+        status: tokenRes.status,
+        error: 'no auth token',
+        body: JSON.stringify(tokenJson).slice(0, 300),
+      };
+    }
+  } catch (err) {
+    integrations = { error: err instanceof Error ? err.message : 'integration list failed' };
+  }
+
   return NextResponse.json({
     success: true,
     probe: {
@@ -151,6 +180,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       integration_id_used: integrationId,
       integration_ids_stored: creds.integrationIds ?? [],
       wallet_integration_id: creds.walletIntegrationId ?? null,
+      legacy_api_key_present: !!creds.apiKey,
       secret_key_prefix: creds.secretKey ? `${creds.secretKey.slice(0, 4)}...` : null,
       secret_key_length: creds.secretKey?.length ?? 0,
       public_key_prefix: creds.publicKey ? `${creds.publicKey.slice(0, 4)}...` : null,
@@ -159,5 +189,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       request_body_sent: { ...baseBody, payment_methods: variants[0].payment_methods },
     },
     attempts,
+    integrations,
   });
 }
