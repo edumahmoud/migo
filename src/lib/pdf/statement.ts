@@ -273,9 +273,10 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
       { label: T.closing, value: t.closing, strong: true },
       { label: T.available, value: Math.max(0, t.payable), accent: COLOR_EMERALD, soft: COLOR_EMERALD_SOFT },
       {
-        label: T.held, value: t.heldNet,
-        accent: t.heldNet > 0 ? COLOR_AMBER : COLOR_MUTED,
-        soft: t.heldNet > 0 ? COLOR_AMBER_SOFT : undefined,
+        // Gross held, not net of a debt: the teacher sees what he just earned.
+        label: T.held, value: t.heldInWindow,
+        accent: t.heldInWindow > 0 ? COLOR_AMBER : COLOR_MUTED,
+        soft: t.heldInWindow > 0 ? COLOR_AMBER_SOFT : undefined,
       },
     ];
     const gap = 8;

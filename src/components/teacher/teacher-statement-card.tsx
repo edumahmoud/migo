@@ -159,8 +159,11 @@ export default function TeacherStatementCard({
   const closingValue = viewTotals ? viewTotals.net : (totals?.closing ?? 0);
   // What a payout would actually pay now. Negative never shows: nothing to withdraw.
   const availableValue = Math.max(0, totals?.payable ?? 0);
-  // The part of the balance that cannot be withdrawn yet: available + held = closing.
-  const heldValue = totals?.heldNet ?? 0;
+  // Everything still inside the refund window. Shown gross, not net of a debt:
+  // the teacher needs to see the money he just earned, even when a debt will
+  // take it once the window passes (available + held is not the closing balance
+  // when a debt eats the balance — the debt is its own line).
+  const heldValue = totals?.heldInWindow ?? 0;
   // Sum of the balance movements shown, in cents so long decimals never drift.
   const viewMovement = viewRows.reduce((sum, r) => sum + Math.round(r.change * 100), 0) / 100;
   /** "دورة ICT — الصف الثالث (ICT-3A)" → name + the code in brackets; a payout has no course. */
