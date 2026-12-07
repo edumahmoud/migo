@@ -37,6 +37,8 @@ import type {
   RefundInput,
   RefundResult,
   PaymentGateway,
+  WalletPaymentInput,
+  WalletPaymentResult,
 } from './types';
 
 class PaymentServiceImpl {
@@ -68,6 +70,62 @@ class PaymentServiceImpl {
       // Inject the resolved gatewayId so the caller (pay endpoint)
       // can save it in orders.gateway_id — this is the gateway snapshot
       // that the webhook will use to resolve the correct credentials.
+      result.gatewayId = gateway.id;
+
+      logPaymentEvent({
+        level: result.success ? 'info' : 'warn',
+        operation: 'createPayment',
+        provider: gateway.provider,
+        orderId: input.orderId,
+        paymentReference: result.paymentReference,
+        providerOrderReference: result.providerOrderReference,
+        success: result.success,
+        durationMs: Date.now() - startTime,
+      });
+
+      return result;
+    } catch (err) {
+      logPaymentEvent({
+        level: 'error',
+        operation: 'createPayment',
+        provider: gateway.provider,
+        orderId: input.orderId,
+        success: false,
+        errorCode: isPaymentError(err) ? err.code : 'PAYMENT_CREATION_FAILED',
+        message: err instanceof Error ? err.message : 'unknown error',
+        durationMs: Date.now() - startTime,
+      });
+      throw this.normalizeError(err, gateway.provider);
+    }
+  }
+
+  /**
+   * Start a mobile-wallet payment from a number the student typed in our own
+   * UI. Gateways that cannot do it are refused here; the route then keeps the
+   * hosted checkout, which asks for the number itself.
+   */
+  async createWalletPayment(
+    input: WalletPaymentInput,
+    gatewayId?: string,
+  ): Promise<WalletPaymentResult> {
+    const { adapter, gateway } = await this.resolveAdapter(gatewayId);
+    const startTime = Date.now();
+
+    if (!adapter.createWalletPayment) {
+      throw new UnsupportedCapabilityError(gateway.provider, 'createWalletPayment');
+    }
+
+    try {
+      const configWithGatewayId = {
+        ...gateway.configuration,
+        gatewayId: gateway.id,
+      };
+
+      const result = await adapter.createWalletPayment(
+        input,
+        gateway.credentials,
+        configWithGatewayId,
+      );
       result.gatewayId = gateway.id;
 
       logPaymentEvent({

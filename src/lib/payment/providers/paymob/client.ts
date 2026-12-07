@@ -327,6 +327,37 @@ export async function getPaymentKey(
   return { token };
 }
 
+// ─── Mobile wallet: collect from a number we already have ───
+//
+// Accept API: POST /api/acceptance/payments/pay
+//   { source: { identifier: <msisdn>, subtype: 'WALLET' }, payment_token }
+// Paymob answers with `redirect_url`: the page that hands the student to the
+// wallet app for approval. The transaction itself is confirmed by the webhook,
+// never by this response.
+export async function payWithWallet(
+  paymentToken: string,
+  msisdn: string,
+): Promise<{ redirectUrl?: string }> {
+  const res = await paymobFetch(
+    `${ACCEPT_BASE}/api/acceptance/payments/pay`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        payment_token: paymentToken,
+        source: { identifier: msisdn, subtype: 'WALLET' },
+      }),
+    },
+    'wallet payment',
+  );
+
+  const json = await parseJsonResponse(res, 'wallet payment');
+  const redirect = json.redirect_url ?? json.redirectUrl;
+  return {
+    redirectUrl: typeof redirect === 'string' && redirect.trim() ? redirect.trim() : undefined,
+  };
+}
+
 // ─── Step 4: Build iframe URL ───
 export function buildIframeUrl(integrationId: number, paymentToken: string): string {
   return `${ACCEPT_BASE}/api/acceptance/iframes/${integrationId}?payment_token=${paymentToken}`;

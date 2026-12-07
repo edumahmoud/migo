@@ -58,3 +58,59 @@ export function publicKeyFromResult(result: CreatePaymentResult | null | undefin
   const value = (meta as Record<string, unknown>).publicKey;
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
+
+// ─── The SDK we ship ─────────────────────────────────────────────────────────
+//
+// Paymob's docs point at `cdn.jsdelivr.net/npm/paymob-pixel@latest`. A floating
+// version from a third-party CDN is the one part of the payment sheet that can
+// fail silently inside a WebView, so the bundle is vendored instead: pinned,
+// same-origin, and loaded as a classic script.
+//
+// Note: the docs also list `styles.css` / `main.css` next to the script, but
+// those two files are not published in the package (both 404 on jsDelivr); the
+// bundle carries its own CSS and injects it, so nothing else needs loading.
+
+export const PIXEL_SDK_VERSION = '1.2.10';
+
+/** Same-origin path of the vendored Pixel bundle. */
+export function pixelScriptPath(version: string = PIXEL_SDK_VERSION): string {
+  return `/vendor/paymob-pixel/${version}/main.js`;
+}
+
+/** Why the embedded form could not come up. Shown to the student as a code. */
+export type PixelLoadFailure =
+  | 'script_error'
+  | 'script_timeout'
+  | 'no_global'
+  | 'container_missing'
+  | 'init_failed';
+
+const PIXEL_FAILURE_CODES: Record<PixelLoadFailure, string> = {
+  script_error: 'PX-1',   // the bundle itself did not load (blocked / offline)
+  script_timeout: 'PX-2', // no load and no error — a stalled connection
+  no_global: 'PX-3',      // loaded, but the SDK never defined itself
+  container_missing: 'PX-4',
+  init_failed: 'PX-5',    // the SDK threw while drawing the form
+};
+
+export function pixelFailureCode(reason: string): string {
+  return PIXEL_FAILURE_CODES[reason as PixelLoadFailure] ?? 'PX-0';
+}
+
+// ─── Mobile wallet ───────────────────────────────────────────────────────────
+
+/**
+ * The wallet number the student typed → the 11-digit local form Paymob expects
+ * (`01` + operator digit + 8 digits), or null when it is not an Egyptian mobile
+ * number. Accepts what people actually type: spaces, dashes, +20 / 0020 / 20
+ * prefixes, and the number without the leading zero.
+ */
+export function normalizeWalletMsisdn(raw: string): string | null {
+  const digits = (raw ?? '').replace(/\D/g, '');
+  if (!digits) return null;
+  let local = digits;
+  if (local.startsWith('0020')) local = local.slice(4);
+  else if (local.startsWith('20') && local.length >= 12) local = local.slice(2);
+  if (local.length === 10 && local.startsWith('1')) local = `0${local}`;
+  return /^01[0125]\d{8}$/.test(local) ? local : null;
+}

@@ -9,6 +9,8 @@
  *
  * Query params:
  *   state=ready (default) | loading | failed | confirming
+ *   variant=bank (default) | full
+ *   wallet=1 shows the mobile-wallet tab
  * Not reachable in production builds (404).
  */
 
@@ -17,14 +19,14 @@ import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
 import { useLocaleStore } from '@/i18n/locale-store';
 
 export default function InAppPreviewPage() {
-  const [flags, setFlags] = useState<null | { state: string; variant: string; frame: string | null }>(null);
+  const [flags, setFlags] = useState<null | { state: string; variant: string; frame: string | null; wallet: boolean }>(null);
 
   useEffect(() => {
     // The app is Arabic-first; pin it so previews match what students see.
     useLocaleStore.getState().setLocale('ar');
     const params = new URLSearchParams(window.location.search);
     const state = params.get('state') ?? 'ready';
-    const variant = params.get('variant') ?? 'sheet';
+    const variant = params.get('variant') ?? 'bank';
     const frame = params.get('frame');
     const w = window as unknown as Record<string, unknown>;
     if (state === 'loading') w.__MOCK_PIXEL_DELAY__ = 60000;
@@ -32,7 +34,7 @@ export default function InAppPreviewPage() {
     if (state === 'confirming') w.__MOCK_PIXEL_AUTOPAY__ = 400;
     if (state === 'valid') w.__MOCK_PIXEL_CARD_VALID__ = true;
     w.__MOCK_PIXEL_VARIANT__ = variant;
-    setFlags({ state, variant, frame });
+    setFlags({ state, variant, frame, wallet: params.get('wallet') === '1' });
   }, []);
 
   // Never shipped: the route renders nothing in a production build.
@@ -64,6 +66,7 @@ export default function InAppPreviewPage() {
       {/* Hide Next's dev overlay/badge so previews are clean. */}
       <style>{`nextjs-portal,[data-nextjs-toast],[data-nextjs-dev-tools-button],[data-nextjs-dialog]{display:none!important}`}</style>
       <style>{`*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}`}</style>
+      {/* Always the mock here: this page exists to be screenshotted without Paymob. */}
       <InAppCheckoutSheet
         open
         clientSecret="cs_mock_preview"
@@ -71,7 +74,9 @@ export default function InAppPreviewPage() {
         orderId={undefined}
         amountLabel="400.00 EGP"
         courseLabel="دورة ICT — الصف الثالث"
-        variant={(flags.variant as 'sheet' | 'summary' | 'focus' | 'login' | 'full' | 'bank')}
+        variant={(flags.variant === 'full' ? 'full' : 'bank')}
+        pixelScriptUrl="/dev/paymob-pixel-mock.js"
+        walletAvailable={flags.wallet}
         onPaid={() => undefined}
         onClose={() => undefined}
         onUseHostedCheckout={() => undefined}

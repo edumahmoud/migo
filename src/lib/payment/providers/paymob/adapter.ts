@@ -57,6 +57,7 @@ import {
   inspectTransaction,
   probeIntentionAuth,
   refundTransaction,
+  payWithWallet,
 } from './client';
 import { verifyPaymobHmac, verifyRedirectHmacFromUrlParams } from './hmac';
 import { buildAttemptReference, stripAttemptSuffix } from './reference';
@@ -81,6 +82,8 @@ import type {
   RedirectVerificationResult,
   ProviderPaymentFacts,
   StoredPaymentMethod,
+  WalletPaymentInput,
+  WalletPaymentResult,
 } from '../../types';
 import type { PaymobCredentials, PaymobConfiguration, PaymobCallbackPayload } from './types';
 
@@ -293,6 +296,91 @@ export class PaymobAdapter implements PaymentGateway {
 
   paymentMethodFromData(data: unknown): StoredPaymentMethod | undefined {
     return paymentMethodFromSourceData(data);
+  }
+
+  /**
+   * Mobile wallet from a number the student typed in our own sheet.
+   *
+   * Uses the wallet integration (`walletIntegrationId`) on the Accept API:
+   * order → payment key → POST /api/acceptance/payments/pay with the number.
+   * Paymob answers with the approval page; the student approves in the wallet
+   * app and the webhook confirms. Nothing here marks anything paid.
+   */
+  async createWalletPayment(
+    input: WalletPaymentInput,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<WalletPaymentResult> {
+    const creds = castCredentials(credentials);
+    const config = castConfiguration(configuration);
+
+    if (!creds.walletIntegrationId) {
+      throw new GatewayConfigurationInvalidError(
+        'paymob',
+        'Wallet payment is not configured — set walletIntegrationId in gateway credentials',
+      );
+    }
+    if (input.amount <= 0) {
+      throw new PaymentCreationFailedError('paymob', 'Amount must be > 0');
+    }
+
+    const amountCents = toCents(input.amount);
+    const notificationUrl = config.gatewayId
+      ? appendGatewayIdToUrl(config.notificationUrl, config.gatewayId)
+      : config.notificationUrl;
+
+    const authToken = await getAuthToken(creds.apiKey ?? creds.secretKey);
+
+    const order = await createOrder(authToken, {
+      amount_cents: amountCents,
+      currency: input.currency,
+      merchant_order_id: input.orderId,
+      items: [
+        { name: input.description || 'Course Subscription', amount_cents: amountCents, quantity: 1 },
+      ],
+    });
+
+    const nameParts = (input.customerName ?? '').trim().split(/\s+/);
+    const paymentKey = await getPaymentKey(authToken, {
+      amount_cents: amountCents,
+      order_id: order.id,
+      currency: input.currency,
+      integration_id: Number(creds.walletIntegrationId),
+      billing_data: {
+        first_name: nameParts[0] || 'Student',
+        last_name: nameParts.slice(1).join(' ') || 'User',
+        email: input.customerEmail || 'student@example.com',
+        phone_number: normalizeEgPhone(input.customerPhone ?? input.msisdn),
+        building: 'NA',
+        floor: 'NA',
+        apartment: 'NA',
+        city: 'Cairo',
+        country: 'EG',
+        street: 'NA',
+        shipping_method: 'NA',
+      },
+      notification_url: notificationUrl,
+    });
+
+    const wallet = await payWithWallet(paymentKey.token, input.msisdn);
+
+    return {
+      success: true,
+      provider: 'paymob',
+      approvalUrl: wallet.redirectUrl,
+      paymentReference: String(order.id),
+      providerOrderReference: String(order.id),
+      metadata: {
+        amountCents,
+        currency: input.currency,
+        merchantOrderId: input.orderId,
+        paymobOrderId: order.id,
+        walletIntegrationId: creds.walletIntegrationId,
+        // Only the tail of the number is kept: enough to match a complaint,
+        // not enough to be a stored wallet number.
+        walletLast4: input.msisdn.slice(-4),
+      },
+    };
   }
 
   /**
