@@ -35,7 +35,9 @@ export type HostedRedirectReason =
   | 'gateway-has-no-embedded-checkout'
   | 'embedded-checkout-not-built-yet'
   | 'embedded-checkout-disabled'
-  | 'method-has-no-embedded-form';
+  | 'method-has-no-embedded-form'
+  /** The gateway said it could embed but never handed us the keys to do it. */
+  | 'gateway-returned-no-client-secret';
 
 export interface EmbeddedCheckoutCapability {
   /** What the gateway documents it can do. */

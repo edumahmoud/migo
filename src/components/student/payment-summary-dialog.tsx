@@ -60,6 +60,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
+import HostedCheckoutNotice from '@/components/student/hosted-checkout-notice';
 import { inAppCheckoutAllowedHere } from '@/lib/platform/native-shell';
 import { toast } from 'sonner';
 import {
@@ -145,6 +146,9 @@ export function PaymentSummaryDialog({
   // v234: when the server offers the in-app (embedded) form, this holds what
   // the sheet needs plus the hosted URL kept as a fallback.
   const [inAppCheckout, setInAppCheckout] = useState<{ clientSecret: string; publicKey: string; checkoutUrl: string } | null>(null);
+  // Set when the gateway has no embedded form. The student reads why the page is
+  // about to leave the app before it does — never a silent redirect.
+  const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string } | null>(null);
   const [fawryPollCount, setFawryPollCount] = useState(0);
 
   // Determine mode + items to display
@@ -482,6 +486,15 @@ export function PaymentSummaryDialog({
           publicKey: result.inApp.publicKey,
           checkoutUrl: result.checkoutUrl,
         });
+        setState('ready');
+        return;
+      }
+
+      // No embedded form on this gateway (or this method): tell the student what
+      // is about to happen, then let them continue. Silence here would look like
+      // the app jumping to a stranger's page.
+      if (result.hostedRedirect && result.checkoutUrl) {
+        setHostedNotice({ url: result.checkoutUrl, reason: result.hostedRedirect.reason });
         setState('ready');
         return;
       }
@@ -956,6 +969,22 @@ export function PaymentSummaryDialog({
         }}
       />
     )}
+
+    {/* v236: the gateway cannot take the payment inside the app. Say it first. */}
+    <HostedCheckoutNotice
+      open={Boolean(hostedNotice)}
+      onClose={() => setHostedNotice(null)}
+      onContinue={() => {
+        const url = hostedNotice?.url;
+        setHostedNotice(null);
+        if (!url) return;
+        setState('redirecting');
+        if (!redirectToCheckout(url)) {
+          setState('ready');
+          toast.error(t('student.payment.paymentInitFailed'));
+        }
+      }}
+    />
     </>
   );
 }
