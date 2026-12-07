@@ -29,3 +29,16 @@ export async function downloadXlsx(spec: ExportSpec): Promise<void> {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+/**
+ * A sheet from a list of row objects: the first object's keys are the header
+ * row, in the order the export built them.
+ */
+export function objectsToSheet(name: string, list: Array<Record<string, unknown>>): import('./xlsx-spec').SheetSpec {
+  const headers = list.length > 0 ? Object.keys(list[0]) : [];
+  const rows = list.map((row) => headers.map((key) => {
+    const value = row[key];
+    return value === undefined || value === null ? null : (value as string | number);
+  }));
+  return { name, headers, rows };
+}

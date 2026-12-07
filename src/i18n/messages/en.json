@@ -7549,7 +7549,20 @@
     "generated": "Generated: {stamp}"
   },
   "adminPerformance": {
-    "exCoverTitle": "Performance tracking"
+    "exCoverTitle": "Performance tracking",
+    "colName": "Name",
+    "colEmail": "Email",
+    "colOverall": "Overall",
+    "colAttendance": "Attendance",
+    "colRisk": "Risk",
+    "colGrowth": "Growth",
+    "colCourses": "Courses",
+    "colStudents": "Students",
+    "colAvg": "Avg Performance",
+    "colAtRisk": "At Risk",
+    "colCourse": "Course",
+    "colTeacher": "Teacher",
+    "colEnrolled": "Enrolled"
   },
   "teacherTracking": {
     "exCoverTitle": "Student report"

@@ -1,6 +1,6 @@
 'use client';
 
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -497,27 +497,25 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
 
   // ─── Export function ───
   const handleExport = useCallback(async () => {
-    const XLSX = await import('xlsx');
-
-    const studentHeaders = [locale === 'ar' ? 'الاسم' : 'Name', locale === 'ar' ? 'البريد الإلكتروني' : 'Email', locale === 'ar' ? 'الأداء العام' : 'Overall', locale === 'ar' ? 'الحضور' : 'Attendance', locale === 'ar' ? 'الخطورة' : 'Risk', locale === 'ar' ? 'النمو' : 'Growth'];
+    const studentHeaders = [t('adminPerformance.colName'), t('adminPerformance.colEmail'), t('adminPerformance.colOverall'), t('adminPerformance.colAttendance'), t('adminPerformance.colRisk'), t('adminPerformance.colGrowth')];
     const studentRows = studentPerformanceData.map(d => [d.student.name, d.student.email, `${Math.round(d.metrics.overallPerformance)}%`, `${Math.round(d.metrics.attendanceScore)}%`, d.metrics.riskLevel, d.metrics.growthTrend]);
 
-    const teacherHeaders = [locale === 'ar' ? 'الاسم' : 'Name', locale === 'ar' ? 'البريد الإلكتروني' : 'Email', locale === 'ar' ? 'عدد المقررات' : 'Courses', locale === 'ar' ? 'عدد الطلاب' : 'Students', locale === 'ar' ? 'متوسط الأداء' : 'Avg Performance', locale === 'ar' ? 'في خطر' : 'At Risk'];
+    const teacherHeaders = [t('adminPerformance.colName'), t('adminPerformance.colEmail'), t('adminPerformance.colCourses'), t('adminPerformance.colStudents'), t('adminPerformance.colAvg'), t('adminPerformance.colAtRisk')];
     const teacherRows = teacherStatsData.map(d => [d.teacher.name, d.teacher.email, d.subjectCount, d.studentCount, `${Math.round(d.avgPerformance)}%`, d.atRiskCount]);
 
-    const courseHeaders = [locale === 'ar' ? 'المقرر' : 'Course', locale === 'ar' ? 'المعلم' : 'Teacher', locale === 'ar' ? 'المسجلين' : 'Enrolled', locale === 'ar' ? 'متوسط الأداء' : 'Avg Performance', locale === 'ar' ? 'في خطر' : 'At Risk'];
+    const courseHeaders = [t('adminPerformance.colCourse'), t('adminPerformance.colTeacher'), t('adminPerformance.colEnrolled'), t('adminPerformance.colAvg'), t('adminPerformance.colAtRisk')];
     const courseRows = courseStatsData.map(d => [d.subject.name, d.teacherName, d.enrollmentCount, `${Math.round(d.avgPerformance)}%`, d.atRiskCount]);
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([studentHeaders, ...studentRows]), locale === 'ar' ? 'الطلاب' : 'Students');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([teacherHeaders, ...teacherRows]), locale === 'ar' ? 'المعلمين' : 'Teachers');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([courseHeaders, ...courseRows]), locale === 'ar' ? 'المقررات' : 'Courses');
-    for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-    addCoverSheet(wb, {
+    await downloadXlsx({
+      fileName: `admin_tracking_${new Date().toISOString().slice(0, 10)}.xlsx`,
       title: t('adminPerformance.exCoverTitle'),
-      lines: [t('excelCover.generated', { stamp: stamp() })],
+      lang: locale === 'ar' ? 'ar' : 'en',
+      sheets: [
+        { name: locale === 'ar' ? 'الطلاب' : 'Students', headers: studentHeaders, rows: studentRows },
+        { name: locale === 'ar' ? 'المعلمين' : 'Teachers', headers: teacherHeaders, rows: teacherRows },
+        { name: locale === 'ar' ? 'المقررات' : 'Courses', headers: courseHeaders, rows: courseRows },
+      ],
     });
-    writeWorkbook(wb, `admin_tracking_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }, [studentPerformanceData, teacherStatsData, courseStatsData, locale, t]);
 
   // ─── Loading state ───

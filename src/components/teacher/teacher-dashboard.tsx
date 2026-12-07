@@ -1,6 +1,8 @@
 'use client';
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
+import { downloadXlsx, objectsToSheet } from '@/lib/export/xlsx-download';
+import type { SheetSpec } from '@/lib/export/xlsx-spec';
 import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -845,7 +847,6 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
   // -------------------------------------------------------
   const handleExportSummaries = async () => {
     try {
-      const XLSX = await import('xlsx');
       toast.info(t('common.loading'));
 
       const studentIds = students.map((s) => s.id);
@@ -854,7 +855,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         .select('*')
         .in('user_id', studentIds);
 
-      const wb = XLSX.utils.book_new();
+      const sheets: SheetSpec[] = [];
 
       // Reuse pre-computed metrics from allStudentMetrics (no recomputation)
       const allOverallScores = allStudentMetrics.map(({ metrics }) => metrics.overallPerformance);
@@ -885,8 +886,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           'Ranking (Percentile)': Math.round(percentile),
         };
       });
-      const ws1 = XLSX.utils.json_to_sheet(overviewData);
-      XLSX.utils.book_append_sheet(wb, ws1, t('teacher.excelOverviewSheet'));
+      sheets.push(objectsToSheet(t('teacher.excelOverviewSheet'), overviewData));
 
       // Sheet 2: Detailed scores
       const scoresData = scores.map((s) => ({
@@ -897,8 +897,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         [t('teacher.excelCompletionDate')]: formatDate(s.completed_at),
       }));
       if (scoresData.length > 0) {
-        const ws2 = XLSX.utils.json_to_sheet(scoresData);
-        XLSX.utils.book_append_sheet(wb, ws2, t('teacher.excelDetailedResults'));
+        sheets.push(objectsToSheet(t('teacher.excelDetailedResults'), scoresData));
       }
 
       // Sheet 3: Summaries
@@ -909,19 +908,16 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           [t('teacher.excelCreationDate')]: formatDate(sm.created_at),
           [t('teacher.excelContent')]: sm.summary_content?.slice(0, 200) || '',
         }));
-        const ws3 = XLSX.utils.json_to_sheet(summariesData);
-        XLSX.utils.book_append_sheet(wb, ws3, t('teacher.excelSummariesSheet'));
+        sheets.push(objectsToSheet(t('teacher.excelSummariesSheet'), summariesData));
       }
 
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      await downloadXlsx({
+        fileName: `${t('export.studentSummaries')}_${new Date().toISOString().split('T')[0]}.xlsx`,
         title: t('export.studentSummaries'),
-        lines: [
-          `${t('teacher.excelStudentName')}: ${students.length}`,
-          t('teacher.excelGeneratedLine', { stamp: stamp() }),
-        ],
+        subject: `${t('teacher.excelStudentName')}: ${students.length}`,
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets,
       });
-      writeWorkbook(wb, `${t('export.studentSummaries')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -933,8 +929,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
   // -------------------------------------------------------
   const handleExportAllData = async () => {
     try {
-      const XLSX = await import('xlsx');
-      const wb = XLSX.utils.book_new();
+      const sheets: SheetSpec[] = [];
 
       // Sheet 1: Per-quiz stats
       const quizStats = quizzes.map((q) => {
@@ -950,8 +945,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           [t('teacher.excelCreationDate')]: formatDate(q.created_at),
         };
       });
-      const ws1 = XLSX.utils.json_to_sheet(quizStats);
-      XLSX.utils.book_append_sheet(wb, ws1, t('teacher.excelQuizStatsSheet'));
+      sheets.push(objectsToSheet(t('teacher.excelQuizStatsSheet'), quizStats));
 
       // Sheet 2: Per-question breakdown
       const questionData: Record<string, string | number>[] = [];
@@ -972,8 +966,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         });
       });
       if (questionData.length > 0) {
-        const ws2 = XLSX.utils.json_to_sheet(questionData);
-        XLSX.utils.book_append_sheet(wb, ws2, t('teacher.excelQuestionDetailSheet'));
+        sheets.push(objectsToSheet(t('teacher.excelQuestionDetailSheet'), questionData));
       }
 
       // Sheet 3: All scores
@@ -985,16 +978,15 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         [t('teacher.excelCompletionDate')]: formatDate(s.completed_at),
       }));
       if (allScores.length > 0) {
-        const ws3 = XLSX.utils.json_to_sheet(allScores);
-        XLSX.utils.book_append_sheet(wb, ws3, t('teacher.excelAllResultsSheet'));
+        sheets.push(objectsToSheet(t('teacher.excelAllResultsSheet'), allScores));
       }
 
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      await downloadXlsx({
+        fileName: `${t('export.comprehensiveReport')}_${new Date().toISOString().split('T')[0]}.xlsx`,
         title: t('export.comprehensiveReport'),
-        lines: [t('teacher.excelGeneratedLine', { stamp: stamp() })],
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets,
       });
-      writeWorkbook(wb, `${t('export.comprehensiveReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -1006,9 +998,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
   // -------------------------------------------------------
   const handleExportQuizData = async (quiz: Quiz) => {
     try {
-      const XLSX = await import('xlsx');
       const qScores = scores.filter((s) => s.quiz_id === quiz.id);
-      const wb = XLSX.utils.book_new();
 
       const data = qScores.map((s) => ({
         [t('teacher.excelStudentName')]: students.find((st) => st.id === s.student_id)?.name || '—',
@@ -1017,10 +1007,12 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         [t('teacher.excelCompletionDate')]: formatDate(s.completed_at),
       }));
 
-      const ws = XLSX.utils.json_to_sheet(data);
-      formatSheet(ws);
-      XLSX.utils.book_append_sheet(wb, ws, quiz.title);
-      writeWorkbook(wb, `${quiz.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      await downloadXlsx({
+        fileName: `${quiz.title}_${new Date().toISOString().split('T')[0]}.xlsx`,
+        title: quiz.title,
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets: [objectsToSheet(quiz.title, data)],
+      });
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));

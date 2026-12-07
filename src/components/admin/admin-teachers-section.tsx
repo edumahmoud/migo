@@ -21,7 +21,8 @@
  *   - Only masked summaries (last4, card_brand, wallet_number) are shown
  */
 
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
+import type { SheetSpec } from '@/lib/export/xlsx-spec';
 import { TeacherFixedFeeCell } from '@/components/admin/teacher-fixed-fee-cell';
 import { TeacherGatewayShareCell } from '@/components/admin/teacher-gateway-share-cell';
 import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
@@ -107,7 +108,7 @@ const formatAccountStatus = (status: string | null | undefined): string => {
 
 export default function AdminTeachersSection() {
   const { confirmDialog, confirm } = useConfirmDialog();
-  const { t, direction } = useTranslations();
+  const { t, direction, locale } = useTranslations();
   const isRTL = direction === 'rtl';
   const [teachers, setTeachers] = useState<TeacherRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -600,11 +601,8 @@ export default function AdminTeachersSection() {
         return;
       }
 
-      const XLSX = await import('xlsx');
-      const wb = XLSX.utils.book_new();
-
       // Sheet 1: Teacher summary
-      const summaryData = [
+      const summaryData: Array<Array<string | number>> = [
         [t('adminTeachers.exField'), t('adminTeachers.exValue')],
         [t('adminTeachers.exName'), teacher.name],
         [t('adminTeachers.exEmail'), teacher.email],
@@ -622,45 +620,47 @@ export default function AdminTeachersSection() {
         [t('adminTeachers.exAvailable'), Number(teacher.total_pending ?? 0).toFixed(2)],
         [t('adminTeachers.exTxCount'), json.summary?.transaction_count ?? json.data?.length ?? 0],
       ];
-      const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
-      // Set column widths
-      ws1['!cols'] = [{ wch: 30 }, { wch: 35 }];
-      XLSX.utils.book_append_sheet(wb, ws1, t('adminTeachers.sheetSummary'));
+      const summaryRows = summaryData.slice(1);
 
       // Sheet 2: Transactions (financial_ledger rows)
       const ledgerRows = (json.data ?? []) as Array<Record<string, unknown>>;
-      if (ledgerRows.length > 0) {
-        const headers = [t('adminTeachers.exDate'), t('adminTeachers.exStudent'), t('adminTeachers.exSubject'), t('adminTeachers.exTotal'), t('adminTeachers.exPlatformShare'), t('adminTeachers.exTeacherShare'), t('adminTeachers.exCurrency'), t('adminTeachers.exStatus'), t('adminTeachers.colCommission')];
-        const rows = ledgerRows.map((r) => [
-          new Date(r.created_at as string).toLocaleDateString('ar-EG-u-nu-latn'),
-          r.student_name ?? '—',
-          r.subject_name ?? '—',
-          Number(r.gross_amount ?? 0).toFixed(2),
-          Number(r.platform_share ?? 0).toFixed(2),
-          Number(r.teacher_share ?? 0).toFixed(2),
-          r.currency ?? 'EGP',
-          t('financial.status.' + String(r.status ?? '')) || formatAccountStatus(String(r.status ?? '')) || '—',
-          Number(r.commission_rate ?? 0).toFixed(2),
-        ]);
-        const txSheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-        txSheet['!cols'] = [
-          { wch: 14 }, { wch: 22 }, { wch: 28 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 10 }, { wch: 10 }
-        ];
-        XLSX.utils.book_append_sheet(wb, txSheet, t('adminTeachers.sheetTransactions'));
-      } else {
-        // Empty sheet so user gets visual confirmation
-        const emptySheet = XLSX.utils.aoa_to_sheet([[t('adminTeachers.exNoTx')]]);
-        XLSX.utils.book_append_sheet(wb, emptySheet, t('adminTeachers.sheetTransactions'));
-      }
+      const txHeaders = [t('adminTeachers.exDate'), t('adminTeachers.exStudent'), t('adminTeachers.exSubject'), t('adminTeachers.exTotal'), t('adminTeachers.exPlatformShare'), t('adminTeachers.exTeacherShare'), t('adminTeachers.exCurrency'), t('adminTeachers.exStatus'), t('adminTeachers.colCommission')];
+      const txRows: Array<Array<string | number>> = ledgerRows.map((r) => [
+        new Date(String(r.created_at)).toLocaleDateString('ar-EG-u-nu-latn'),
+        String(r.student_name ?? '—'),
+        String(r.subject_name ?? '—'),
+        Number(r.gross_amount ?? 0).toFixed(2),
+        Number(r.platform_share ?? 0).toFixed(2),
+        Number(r.teacher_share ?? 0).toFixed(2),
+        String(r.currency ?? 'EGP'),
+        t('financial.status.' + String(r.status ?? '')) || formatAccountStatus(String(r.status ?? '')) || '—',
+        Number(r.commission_rate ?? 0).toFixed(2),
+      ]);
 
-      const safeName = (teacher.name || 'teacher').replace(/[\\\/:*?"<>|]/g, '_').slice(0, 50);
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
-        title: t('adminTeachers.exCoverTitle'),
-        lines: [teacher.name, t('excelCover.generated', { stamp: stamp() })],
-      });
+      const sheets: SheetSpec[] = [
+        {
+          name: t('adminTeachers.sheetSummary'),
+          headers: [t('adminTeachers.exField'), t('adminTeachers.exValue')],
+          rows: summaryRows as string[][],
+          widths: [30, 35],
+        },
+        {
+          name: t('adminTeachers.sheetTransactions'),
+          headers: ledgerRows.length > 0 ? txHeaders : [t('adminTeachers.exNoTx')],
+          rows: ledgerRows.length > 0 ? txRows : ([] as string[][]),
+          moneyCols: [4, 5, 6],
+        },
+      ];
+
+      const safeName = (teacher.name || 'teacher').replace(/[\\/:*?"<>|]/g, '_').slice(0, 50);
       const fileName = `teacher_${safeName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      writeWorkbook(wb, fileName);
+      await downloadXlsx({
+        fileName,
+        title: t('adminTeachers.exCoverTitle'),
+        subject: teacher.name,
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets,
+      });
       toast.success(t('adminTeachers.exportTxSuccess', { count: ledgerRows.length, fileName }));
     } catch (err) {
       console.error('[export-teacher] failed', err);
@@ -680,8 +680,7 @@ export default function AdminTeachersSection() {
     }
     setExportingAll(true);
     try {
-      const XLSX = await import('xlsx');
-      const wb = XLSX.utils.book_new();
+
 
       // Sheet 1: Teachers list
       const headers = [
@@ -713,23 +712,20 @@ export default function AdminTeachersSection() {
         teachers.reduce((s, t) => s + Number(t.total_pending ?? 0), 0).toFixed(2),
         '',
       ];
-      const ws1 = XLSX.utils.aoa_to_sheet([headers, ...rows, totalsRow]);
-      ws1['!cols'] = [
-        { wch: 25 }, { wch: 30 }, { wch: 15 }, { wch: 12 },
-        { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
-      ];
-      XLSX.utils.book_append_sheet(wb, ws1, t('adminTeachers.sheetTeachers', { page: page }));
-
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
-        title: t('adminTeachers.exCoverAllTitle'),
-        lines: [
-          t('adminTeachers.exTotalRow') + `: ${teachers.length}`,
-          t('excelCover.generated', { stamp: stamp() }),
-        ],
-      });
       const fileName = `teachers_page${page}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      writeWorkbook(wb, fileName);
+      await downloadXlsx({
+        fileName,
+        title: t('adminTeachers.exCoverAllTitle'),
+        subject: `${t('adminTeachers.exTotalRow')}: ${teachers.length}`,
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets: [{
+          name: t('adminTeachers.sheetTeachers', { page }),
+          headers,
+          rows: [...rows, totalsRow],
+          moneyCols: [8, 9, 10],
+          widths: [25, 30, 15, 12, 10, 10, 12, 14, 14, 14, 14],
+        }],
+      });
       toast.success(t('adminTeachers.exportTeachersSuccess', { count: teachers.length, fileName }));
     } catch (err) {
       console.error('[export-all-teachers] failed', err);
