@@ -5,7 +5,7 @@
  * Filters, detail view, integrity check and CSV export. Nothing here can edit or delete an event.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, ShieldCheck, Download, RotateCw, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface AuditEvent {
   id: string; seq: number; occurred_at: string; category: string; action: string; outcome: string; severity: string;
@@ -204,6 +206,26 @@ export default function AdminAuditLogSection() {
   const selectCls = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
   const json = (v: unknown) => (v === null || v === undefined ? '' : JSON.stringify(v, null, 2));
 
+  // v113: sort the page that is on screen. The log is paginated on the server,
+  // so this orders the loaded events; the counters and the CSV export keep the
+  // server order.
+  const [sortKey, setSortKey] = useState<'time' | 'who' | 'action' | 'target'>('time');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedEvents = useMemo(() => sortRows(events, {
+    dir: sortDir,
+    get: (ev) => (sortKey === 'time'
+      ? new Date(ev.occurred_at).getTime()
+      : sortKey === 'who'
+        ? (ev.actor_name || ev.actor_email || ev.actor_id || '')
+        : sortKey === 'action'
+          ? actionLabel(ev.action, locale)
+          : (ev.target_label || ev.target_type || '')),
+  }), [events, sortKey, sortDir, locale]);
+  const onSort = (key: 'time' | 'who' | 'action' | 'target', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
+
   const statCards: [string, number | undefined][] = [
     [T.total, stats?.total], [T.last24, stats?.last24h], [T.crit, stats?.critical24h], [T.failed, stats?.failedLogins24h], [T.newDev, stats?.newDeviceLogins24h],
   ];
@@ -281,11 +303,17 @@ export default function AdminAuditLogSection() {
             <table className="w-full table-fixed text-sm md:table-auto">
               <thead className="bg-muted/50 text-xs">
                 <tr className="text-start">
-                  {[T.severity, T.time, T.who, T.action, T.target, T.ip, T.dev].map((h, i) => <th key={h} className={`p-2 text-start font-medium ${i >= 5 ? 'hidden lg:table-cell' : ''}`}>{h}</th>)}
+                  <th className="p-2 text-start font-medium">{T.severity}</th>
+                  <SortTh label={T.time} active={sortKey === 'time'} dir={sortDir} onSort={(d) => onSort('time', d)} className="p-2 text-start font-medium" />
+                  <SortTh label={T.who} active={sortKey === 'who'} dir={sortDir} onSort={(d) => onSort('who', d)} className="p-2 text-start font-medium" />
+                  <SortTh label={T.action} active={sortKey === 'action'} dir={sortDir} onSort={(d) => onSort('action', d)} className="p-2 text-start font-medium" />
+                  <SortTh label={T.target} active={sortKey === 'target'} dir={sortDir} onSort={(d) => onSort('target', d)} className="p-2 text-start font-medium" />
+                  <th className="hidden p-2 text-start font-medium lg:table-cell">{T.ip}</th>
+                  <th className="hidden p-2 text-start font-medium lg:table-cell">{T.dev}</th>
                 </tr>
               </thead>
               <tbody>
-                {events.map((ev) => (
+                {sortedEvents.map((ev) => (
                   <tr key={ev.id} className="cursor-pointer border-t hover:bg-muted/40" onClick={() => setSelected(ev)}>
                     <td className="p-2"><span className={`rounded px-2 py-0.5 text-xs ${SEV_STYLE[ev.severity] || SEV_STYLE.info}`}>{T.sev[ev.severity] || ev.severity}</span></td>
                     <td className="p-2 text-xs md:whitespace-nowrap">{fmt(ev.occurred_at)}</td>

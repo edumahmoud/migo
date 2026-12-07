@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Loader2, Calendar, Download, DollarSign, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface BreakdownRow {
   period: string;
@@ -53,6 +55,32 @@ export default function AdminFinancialBreakdownSection() {
   const [summary, setSummary] = useState<Summary>({ total_gross: 0, total_platform: 0, total_teacher: 0, total_count: 0, total_unique_students: 0, total_unique_subjects: 0 });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+
+  // v113: the table sorts on the rows it already has; the summary cards above
+  // and the Excel export keep reading the server order.
+  type BreakdownSortKey = 'period' | 'gross' | 'platform' | 'teacher' | 'students' | 'subjects' | 'count';
+  const [sortKey, setSortKey] = useState<BreakdownSortKey>('period');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedBreakdown = useMemo(() => sortRows(breakdown, {
+    dir: sortDir,
+    get: (r) => (sortKey === 'period'
+      ? String(r.period ?? '')
+      : sortKey === 'gross'
+        ? Number(r.gross_amount ?? 0)
+        : sortKey === 'platform'
+          ? Number(r.platform_share ?? 0)
+          : sortKey === 'teacher'
+            ? Number(r.teacher_share ?? 0)
+            : sortKey === 'students'
+              ? Number(r.unique_students ?? 0)
+              : sortKey === 'subjects'
+                ? Number(r.unique_subjects ?? 0)
+                : Number(r.transaction_count ?? 0)),
+  }), [breakdown, sortKey, sortDir]);
+  const onSort = (key: BreakdownSortKey, next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
 
   const fetchData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -267,17 +295,17 @@ export default function AdminFinancialBreakdownSection() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b">
-                    <th className="p-3 text-start font-medium">{t('financialBreakdown.colPeriod')}</th>
-                    <th className="p-3 text-end font-medium">{t('financialBreakdown.colTotal')}</th>
-                    <th className="p-3 text-end font-medium text-sky-600 dark:text-foreground">{t('financialBreakdown.platform')}</th>
-                    <th className="p-3 text-end font-medium text-emerald-600 dark:text-foreground">{t('financialBreakdown.teachers')}</th>
-                    <th className="p-3 text-center font-medium text-indigo-600 dark:text-foreground">{t('financialBreakdown.students')}</th>
-                    <th className="p-3 text-center font-medium text-amber-600 dark:text-foreground">{t('financialBreakdown.courses')}</th>
-                    <th className="p-3 text-center font-medium">{t('financialBreakdown.transactions')}</th>
+                    <SortTh label={t('financialBreakdown.colPeriod')} active={sortKey === 'period'} dir={sortDir} onSort={(d) => onSort('period', d)} className="p-3 text-start font-medium" />
+                    <SortTh label={t('financialBreakdown.colTotal')} active={sortKey === 'gross'} dir={sortDir} onSort={(d) => onSort('gross', d)} align="end" className="p-3 text-end font-medium" />
+                    <SortTh label={t('financialBreakdown.platform')} active={sortKey === 'platform'} dir={sortDir} onSort={(d) => onSort('platform', d)} align="end" className="p-3 text-end font-medium text-sky-600 dark:text-foreground" />
+                    <SortTh label={t('financialBreakdown.teachers')} active={sortKey === 'teacher'} dir={sortDir} onSort={(d) => onSort('teacher', d)} align="end" className="p-3 text-end font-medium text-emerald-600 dark:text-foreground" />
+                    <SortTh label={t('financialBreakdown.students')} active={sortKey === 'students'} dir={sortDir} onSort={(d) => onSort('students', d)} align="center" className="p-3 text-center font-medium text-indigo-600 dark:text-foreground" />
+                    <SortTh label={t('financialBreakdown.courses')} active={sortKey === 'subjects'} dir={sortDir} onSort={(d) => onSort('subjects', d)} align="center" className="p-3 text-center font-medium text-amber-600 dark:text-foreground" />
+                    <SortTh label={t('financialBreakdown.transactions')} active={sortKey === 'count'} dir={sortDir} onSort={(d) => onSort('count', d)} align="center" className="p-3 text-center font-medium" />
                   </tr>
                 </thead>
                 <tbody>
-                  {breakdown.map((row, i) => (
+                  {sortedBreakdown.map((row, i) => (
                     <tr key={i} className="border-b hover:bg-muted/20">
                       <td className="p-3 text-start font-medium">{periodLabel(row.period)}</td>
                       <td className="p-3 text-end font-mono font-bold">{row.gross_amount.toFixed(2)}</td>

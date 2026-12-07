@@ -35,6 +35,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SortableHead } from '@/components/ui/sortable-head';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 import { toast } from 'sonner';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import MascotLoader from '@/components/shared/mascot-loader';
@@ -183,6 +185,27 @@ export default function AdminPayoutsSection() {
     });
   }, [payouts, searchQuery]);
 
+  // v113: sorting runs on the rows this page already holds. The list is
+  // paginated on the server (25 per page), so the order changes inside the
+  // page; the page number, the search filter and the counters stay as they are.
+  const [sortKey, setSortKey] = useState<'date' | 'amount' | 'reference' | 'teacher'>('date');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedPayouts = useMemo(() => sortRows(filteredPayouts, {
+    dir: sortDir,
+    get: (p) => (sortKey === 'date'
+      ? new Date(p.created_at).getTime()
+      : sortKey === 'amount'
+        ? Number(p.amount ?? 0)
+        : sortKey === 'teacher'
+          ? (p.teacher_name || '')
+          : (p.provider_reference || p.internal_reference || '')),
+  }), [filteredPayouts, sortKey, sortDir]);
+
+  const onSort = (key: 'date' | 'amount' | 'reference' | 'teacher', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
+
   // v112: format date + time (was date-only before)
   const formatDateTime = (iso: string) => {
     try {
@@ -313,17 +336,17 @@ export default function AdminPayoutsSection() {
                     <TableRow>
                       {/* v112: all column headers centered for visual
                           consistency in both LTR + RTL layouts. */}
-                      <TableHead className="text-center w-[150px] sm:w-[170px]">{isRTL ? 'التاريخ' : 'Date'}</TableHead>
-                      <TableHead className="text-center w-[140px] sm:w-[170px]">{isRTL ? 'المرجع' : 'Reference'}</TableHead>
-                      <TableHead className="text-center w-[120px] sm:w-[140px]">{isRTL ? 'المعلم' : 'Teacher'}</TableHead>
+                      <SortableHead label={isRTL ? 'التاريخ' : 'Date'} active={sortKey === 'date'} dir={sortDir} onSort={(d) => onSort('date', d)} align="center" className="text-center w-[150px] sm:w-[170px]" />
+                      <SortableHead label={isRTL ? 'المرجع' : 'Reference'} active={sortKey === 'reference'} dir={sortDir} onSort={(d) => onSort('reference', d)} align="center" className="text-center w-[140px] sm:w-[170px]" />
+                      <SortableHead label={isRTL ? 'المعلم' : 'Teacher'} active={sortKey === 'teacher'} dir={sortDir} onSort={(d) => onSort('teacher', d)} align="center" className="text-center w-[120px] sm:w-[140px]" />
                       <TableHead className="text-center">{isRTL ? 'الوسيلة' : 'Method'}</TableHead>
-                      <TableHead className="text-center w-[120px] sm:w-[140px]">{isRTL ? 'المبلغ' : 'Amount'}</TableHead>
+                      <SortableHead label={isRTL ? 'المبلغ' : 'Amount'} active={sortKey === 'amount'} dir={sortDir} onSort={(d) => onSort('amount', d)} align="center" className="text-center w-[120px] sm:w-[140px]" />
                       <TableHead className="text-center w-[100px]">{isRTL ? 'الحالة' : 'Status'}</TableHead>
                       <TableHead className="text-center w-[140px]">{isRTL ? 'إجراءات' : 'Actions'}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredPayouts.map((p) => (
+                    {sortedPayouts.map((p) => (
                       <TableRow key={p.id}>
                         {/* v112: date+time cell — centered, LTR for stable date format */}
                         <TableCell className="text-center text-xs text-muted-foreground whitespace-nowrap" dir="ltr">

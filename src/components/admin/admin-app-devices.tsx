@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useLocaleStore } from '@/i18n/locale-store';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 const FILTER_TEXT = {
   ar: { all: 'الكل', picked: 'محدد', none: 'لا توجد قيم', clear: 'مسح هذا الفلتر', collapse: 'طي', expand: 'توسيع' },
@@ -210,6 +212,28 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
     ok(fModel, hwName(d) || null) && ok(fOs, d.os_version) && ok(fVersion, d.app_version) && ok(fRegion, regionKey(d)) &&
     (fStatus.length === 0 || statusOf(d).some((x) => fStatus.includes(x))) &&
     (!q || `${d.device_id} ${d.ip} ${userName(d)} ${userEmail(d)} ${hwName(d)}`.toLowerCase().includes(q.toLowerCase())));
+  // v113: order the rows on screen; the counters and the selection are not touched.
+  const [sortKey, setSortKey] = useState<'device' | 'version' | 'os' | 'region' | 'user' | 'last'>('last');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedShown = sortRows(shown, {
+    dir: sortDir,
+    get: (d) => (sortKey === 'device'
+      ? (hwName(d) || '')
+      : sortKey === 'version'
+        ? (d.app_version || '')
+        : sortKey === 'os'
+          ? (d.os_version || '')
+          : sortKey === 'region'
+            ? (regionKey(d) || '')
+            : sortKey === 'user'
+              ? (userName(d) || userEmail(d) || '')
+              : new Date(d.last_seen).getTime()),
+  });
+  const onSort = (key: 'device' | 'version' | 'os' | 'region' | 'user' | 'last', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
+
   const hasFilter = fModel.length + fOs.length + fVersion.length + fRegion.length + fStatus.length > 0 || !!q;
   const clearFilters = () => { setFModel([]); setFOs([]); setFVersion([]); setFRegion([]); setFStatus([]); setQ(''); setPicked(new Set()); };
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPicked(new Set()); };
@@ -317,11 +341,18 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
                 {selecting && <th className="w-10 p-3" />}
-                {['الجهاز', 'الإصدار', 'أندرويد', 'المنطقة', 'المستخدم', 'آخر ظهور', 'الحالة', ''].map((h, i) => <th key={i} className="p-3 text-start font-medium">{h}</th>)}
+                <SortTh label="الجهاز" active={sortKey === 'device'} dir={sortDir} onSort={(d) => onSort('device', d)} className="p-3 text-start font-medium" />
+                <SortTh label="الإصدار" active={sortKey === 'version'} dir={sortDir} onSort={(d) => onSort('version', d)} className="p-3 text-start font-medium" />
+                <SortTh label="أندرويد" active={sortKey === 'os'} dir={sortDir} onSort={(d) => onSort('os', d)} className="p-3 text-start font-medium" />
+                <SortTh label="المنطقة" active={sortKey === 'region'} dir={sortDir} onSort={(d) => onSort('region', d)} className="p-3 text-start font-medium" />
+                <SortTh label="المستخدم" active={sortKey === 'user'} dir={sortDir} onSort={(d) => onSort('user', d)} className="p-3 text-start font-medium" />
+                <SortTh label="آخر ظهور" active={sortKey === 'last'} dir={sortDir} onSort={(d) => onSort('last', d)} className="p-3 text-start font-medium" />
+                <th className="p-3 text-start font-medium">الحالة</th>
+                <th className="p-3 text-start font-medium" />
               </tr>
             </thead>
             <tbody>
-              {shown.map((d) => (
+              {sortedShown.map((d) => (
                 <tr key={d.device_id} className={`border-t align-top ${picked.has(d.device_id) ? 'bg-primary/5' : ''}`}>
                   {selecting && <td className="p-3"><input type="checkbox" aria-label="تحديد الجهاز" className="h-4 w-4" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} /></td>}
                   <td className="whitespace-nowrap p-3" dir="ltr"><div className="font-medium">{hwName(d) || 'غير معروف'}</div><div><DeviceIdChip id={d.device_id} /></div></td>
@@ -344,7 +375,7 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
 
         {/* Mobile cards */}
         <div className="space-y-2 md:hidden">
-          {shown.map((d) => (
+          {sortedShown.map((d) => (
             <div key={d.device_id} className={`rounded-xl border p-3 ${picked.has(d.device_id) ? 'border-primary/50 bg-primary/5' : ''}`}>
               <div className="flex items-start gap-3">
                 {selecting && <input type="checkbox" aria-label="تحديد الجهاز" className="mt-1 h-5 w-5" checked={picked.has(d.device_id)} onChange={() => toggle(d.device_id)} />}
