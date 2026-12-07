@@ -353,10 +353,10 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
     try {
       const safeQuery = escapePostgrestIlike(query.trim());
       const { data, error } = await supabase
-        .from('users')
+        .from('users_safe')
         .select('*')
         .eq('role', 'student')
-        .or(`name.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
+        .or(`name.ilike.%${safeQuery}%,student_code.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
         .limit(10);
       if (error) {
         console.error('Error searching:', error);

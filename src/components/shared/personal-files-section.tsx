@@ -571,7 +571,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         const sharesWithUsers: (FileShare & { shared_with_user?: UserProfile })[] = [];
         // One query for all recipients instead of one per share
         const recipientIds = [...new Set(data.map((sh: { shared_with: string }) => sh.shared_with))];
-        const { data: recipientRows } = await supabase.from('users').select('*').in('id', recipientIds);
+        const { data: recipientRows } = await supabase.from('users_safe').select('*').in('id', recipientIds);
         const recipientMap = new Map((recipientRows || []).map((u: { id: string }) => [u.id, u as unknown as UserProfile]));
         for (const share of data) {
           sharesWithUsers.push({
@@ -1768,9 +1768,9 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
 
           const safeQuery = escapePostgrestIlike(query.trim());
           const { data, error } = await supabase
-            .from('users')
+            .from('users_safe')
             .select('*')
-            .or(`name.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
+            .or(`name.ilike.%${safeQuery}%,username.ilike.%${safeQuery}%,email.ilike.%${safeQuery}%`)
             .limit(10);
           if (error) {
             console.error('Error searching users:', error);
@@ -1885,7 +1885,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         const sharesWithUsers: (FileShare & { shared_with_user?: UserProfile })[] = [];
         // One query for all recipients instead of one per share
         const recipientIds = [...new Set(sharesData.map((sh: { shared_with: string }) => sh.shared_with))];
-        const { data: recipientRows } = await supabase.from('users').select('*').in('id', recipientIds);
+        const { data: recipientRows } = await supabase.from('users_safe').select('*').in('id', recipientIds);
         const recipientMap = new Map((recipientRows || []).map((u: { id: string }) => [u.id, u as unknown as UserProfile]));
         for (const share of sharesData) {
           sharesWithUsers.push({
@@ -2030,7 +2030,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           ]);
           const safeQueryBulk = escapePostgrestIlike(query.trim());
           const { data, error } = await supabase
-            .from('users')
+            .from('users_safe')
             .select('*')
             .or(`name.ilike.%${safeQueryBulk}%,email.ilike.%${safeQueryBulk}%`)
             .limit(10);
