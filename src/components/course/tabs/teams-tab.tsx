@@ -1,6 +1,7 @@
 'use client';
 
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
+import type { Cell, SheetSpec } from '@/lib/export/xlsx-spec';
 import { useState, useEffect, useCallback } from 'react';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -55,7 +56,6 @@ import {
 } from '@/components/ui/accordion';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
 import type { UserProfile } from '@/lib/types';
-import * as XLSX from 'xlsx';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
 
@@ -107,7 +107,7 @@ const itemVariants = {
 
 export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
   const { confirmDialog, confirm: askConfirm } = useConfirmDialog();
-  const { t, direction } = useTranslations('course');
+  const { t, direction, locale } = useTranslations('course');
   const { t: tc } = useTranslations('common');
   const [teams, setTeams] = useState<Team[]>([]);
   const [members, setMembers] = useState<Record<string, TeamMember[]>>({});
@@ -456,54 +456,43 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
   };
 
   // -------------------------------------------------------
-  // Export to Excel
+  // Export to Excel — the workbook is built on the server so it gets the same
+  // title block, frozen header, borders and real date cells as the statement.
   // -------------------------------------------------------
-  const handleExportAll = () => {
+  const buildTeamSheets = (list: typeof teams): SheetSpec[] =>
+    list.map((team) => {
+      const teamMembers = members[team.id] || [];
+      const rows: Cell[][] = teamMembers.map((member, idx) => [
+        idx + 1,
+        member.user
+          ? formatNameWithTitle(member.user.name, member.user.role, member.user.title_id, member.user.gender, t)
+          : tc('defaultUser'),
+        member.user?.email || '',
+        member.joined_at ? String(member.joined_at).slice(0, 10) : null,
+      ]);
+      return {
+        name: team.name.replace(/[\\/?*\[\]]/g, '').substring(0, 31) || 'Sheet',
+        title: `${t('teamNameExport', { name: team.name })}${team.level ? ` | ${t('levelExport', { level: team.level })}` : ''}`,
+        subject: t('membersCountExport', { count: teamMembers.length }),
+        headers: ['#', t('nameExport'), t('emailExport'), t('joinDateExport')],
+        rows,
+        dateCols: [4],
+        widths: [5, 30, 35, 15],
+      };
+    });
+
+  const handleExportAll = async () => {
     if (teams.length === 0) {
       toast.error(t('noTeamsToExport'));
       return;
     }
     try {
-      const wb = XLSX.utils.book_new();
-
-      teams.forEach((team) => {
-        const teamMembers = members[team.id] || [];
-        const sheetData = teamMembers.map((member, idx) => ({
-          '#': idx + 1,
-          [t('nameExport')]: member.user ? formatNameWithTitle(member.user.name, member.user.role, member.user.title_id, member.user.gender, t) : tc('defaultUser'),
-          [t('emailExport')]: member.user?.email || '',
-          [t('joinDateExport')]: member.joined_at ? new Date(member.joined_at).toLocaleDateString('ar-SA') : '',
-        }));
-
-        // Add team info header row
-        const headerRow = {
-          '#': '',
-          [t('nameExport')]: `${t('teamNameExport', { name: team.name })}${team.level ? ` | ${t('levelExport', { level: team.level })}` : ''}`,
-          [t('emailExport')]: t('membersCountExport', { count: teamMembers.length }),
-          [t('joinDateExport')]: '',
-        };
-
-        const ws = XLSX.utils.json_to_sheet([headerRow, ...sheetData]);
-
-        // Set column widths
-        ws['!cols'] = [
-          { wch: 5 },   // #
-          { wch: 30 },  // Name
-          { wch: 35 },  // Email
-          { wch: 15 },  // Date
-        ];
-
-        // Sheet name must be <= 31 chars and no special chars
-        const sheetName = team.name.replace(/[\\/\?\*\[\]]/g, '').substring(0, 31) || 'Sheet';
-        XLSX.utils.book_append_sheet(wb, ws, sheetName);
-      });
-
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      await downloadXlsx({
+        fileName: `${t('groupsFile')}_${new Date().toISOString().slice(0, 10)}.xlsx`,
         title: t('groupsFile'),
-        lines: [t('excelCover.generated', { stamp: stamp() })],
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets: buildTeamSheets(teams),
       });
-      writeWorkbook(wb, `${t('groupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
       toast.success(t('exportSuccess'));
     } catch (err) {
       console.error('Export error:', err);
@@ -511,49 +500,19 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
     }
   };
 
-  const handleExportSelected = () => {
+  const handleExportSelected = async () => {
     if (selectedTeamIds.size === 0) {
       toast.error(t('selectAtLeastOneTeam'));
       return;
     }
     try {
-      const wb = XLSX.utils.book_new();
       const selectedTeams = teams.filter(tm => selectedTeamIds.has(tm.id));
-
-      selectedTeams.forEach((team) => {
-        const teamMembers = members[team.id] || [];
-        const sheetData = teamMembers.map((member, idx) => ({
-          '#': idx + 1,
-          [t('nameExport')]: member.user ? formatNameWithTitle(member.user.name, member.user.role, member.user.title_id, member.user.gender, t) : tc('defaultUser'),
-          [t('emailExport')]: member.user?.email || '',
-          [t('joinDateExport')]: member.joined_at ? new Date(member.joined_at).toLocaleDateString('ar-SA') : '',
-        }));
-
-        const headerRow = {
-          '#': '',
-          [t('nameExport')]: `${t('teamNameExport', { name: team.name })}${team.level ? ` | ${t('levelExport', { level: team.level })}` : ''}`,
-          [t('emailExport')]: t('membersCountExport', { count: teamMembers.length }),
-          [t('joinDateExport')]: '',
-        };
-
-        const ws = XLSX.utils.json_to_sheet([headerRow, ...sheetData]);
-        ws['!cols'] = [
-          { wch: 5 },
-          { wch: 30 },
-          { wch: 35 },
-          { wch: 15 },
-        ];
-
-        const sheetName = team.name.replace(/[\\/\?\*\[\]]/g, '').substring(0, 31) || 'Sheet';
-        XLSX.utils.book_append_sheet(wb, ws, sheetName);
-      });
-
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      await downloadXlsx({
+        fileName: `${t('selectedGroupsFile')}_${new Date().toISOString().slice(0, 10)}.xlsx`,
         title: t('selectedGroupsFile'),
-        lines: [t('excelCover.generated', { stamp: stamp() })],
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets: buildTeamSheets(selectedTeams),
       });
-      writeWorkbook(wb, `${t('selectedGroupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
       toast.success(t('exportSelectedSuccess', { count: selectedTeamIds.size }));
       setExportOpen(false);
       setSelectedTeamIds(new Set());
