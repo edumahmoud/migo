@@ -492,7 +492,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const alloc = [
       { key: 'teachers', label: t('financeDash.a_teachers'), value: Math.max(0, s.teachersShare), color: '#6366f1' },
       { key: 'fees', label: t('financeDash.a_fees'), value: Math.max(0, s.gatewayFees), color: '#f59e0b' },
-      { key: 'platform', label: t('financeDash.a_platform'), value: Math.max(0, s.platformShare), color: '#14b8a6' },
+      { key: 'platform', label: t('financeDash.a_platform'), value: Math.max(0, s.platformGrossIncome), color: '#14b8a6' },
     ];
     const allocTotal = alloc.reduce((sum, a) => sum + a.value, 0);
     const modeLabel = (m: string) => t(`financeDash.mode_${m}`);

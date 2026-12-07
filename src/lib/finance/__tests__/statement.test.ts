@@ -157,7 +157,7 @@ describe('margin chart series (money first)', () => {
       { ...base, id: 'l2', order_id: 'o2', created_at: '2026-12-06T11:00:00Z', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' as const },
     ];
     const classified = rows.map((r) => classifyRow({ ...r, status: 'refunded', updated_at: '2026-12-06T12:00:00Z' }, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false));
-    const s = summarize(classified, []);
+    const s = summarize(classified, 0);
     const events = classified.flatMap((r) => [
       { t: r.row.created_at, kind: 'paid' as const, dP: r.platformC, dG: r.grossC, dF: r.feeC },
       { t: r.row.updated_at ?? r.row.created_at, kind: 'refund' as const, dP: -(r.platformC + r.feeC), dR: r.grossC },
