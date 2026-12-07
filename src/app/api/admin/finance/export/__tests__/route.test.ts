@@ -56,7 +56,12 @@ describe('GET /api/admin/finance/export', () => {
     expect(res.status).toBe(200);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(await res.arrayBuffer());
-    expect(wb.worksheets.map((w) => w.name)).toEqual(['نظرة عامة', 'سجل العمليات', 'مصروفات المنصة', 'المستردات']);
+    // A cover sheet first (who / period / generated / index), then the tabs in order.
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['الغلاف', 'نظرة عامة', 'سجل العمليات', 'مصروفات المنصة', 'المستردات']);
+    const cover = wb.getWorksheet('الغلاف')!;
+    expect(String(cover.getCell('A1').value)).toBe('التقرير المالي');
+    expect(String(cover.getCell('A5').value)).toBe('تاريخ الإصدار');
+    expect(String(cover.getCell('B5').value)).not.toBe('');
 
     // Log sheet: 2 rows + live SUM totals.
     const log = wb.getWorksheet('سجل العمليات')!;

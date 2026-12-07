@@ -36,30 +36,46 @@ const common = {
 };
 
 describe('statement exports', () => {
-  test('xlsx keeps every row as a real number, right to left', async () => {
+  test('xlsx has a title block, a frozen header and real numbers, right to left', async () => {
     const buf = await buildStatementXlsx(common);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as unknown as ArrayBuffer);
     const ws = wb.worksheets[0];
     expect(ws.views[0].rightToLeft).toBe(true);
+    // The header row stays put while scrolling.
+    const view = ws.views[0] as { state?: string; ySplit?: number };
+    expect(view.state).toBe('frozen');
+    expect(view.ySplit).toBe(5);
+    // Title block: what it is, whose it is, which month, when it was generated.
+    expect(String(ws.getCell('A1').value)).toContain('كشف حساب شهري');
+    expect(String(ws.getCell('A2').value)).toContain('أ. محمود رمضان');
+    expect(String(ws.getCell('A3').value)).toContain('ديسمبر 2026');
+    expect(String(ws.getCell('A3').value)).toContain('تاريخ الإصدار');
     // header row + 3 data rows, six columns: date, kind, description, amount, effect, balance
-    expect(ws.getRow(4).getCell(1).value).toBe('التاريخ');
-    expect(ws.getRow(4).getCell(5).value).toBe('الأثر على رصيدك');
-    expect(ws.getRow(4).getCell(6).value).toBe('الرصيد');
-    expect(ws.getRow(5).getCell(4).value).toBe(400);
-    expect(ws.getRow(6).getCell(5).value).toBe(-280);
+    expect(ws.getRow(5).getCell(1).value).toBe('التاريخ');
+    expect(ws.getRow(5).getCell(5).value).toBe('الأثر على رصيدك');
+    expect(ws.getRow(5).getCell(6).value).toBe('الرصيد');
+    expect(ws.getRow(6).getCell(4).value).toBe(400);
+    expect(ws.getRow(6).getCell(4).numFmt).toBe('#,##0.00');
+    // the date is a real date cell with one format, not a text string
+    expect(ws.getRow(6).getCell(1).value instanceof Date).toBe(true);
+    expect(ws.getRow(6).getCell(1).numFmt).toBe('dd/mm/yyyy');
+    expect(ws.getRow(7).getCell(5).value).toBe(-280);
     // a payout row has no course: it reads سحب
-    expect(ws.getRow(7).getCell(3).value).toBe('سحب');
+    expect(ws.getRow(8).getCell(3).value).toBe('سحب');
     // closing row: net movement under the effect column, closing balance under the balance column
-    expect(ws.getRow(8).getCell(3).value).toBe('صافي حركة الشهر');
-    expect(ws.getRow(8).getCell(5).value).toBe(netMovement(statement.rows));
-    expect(ws.getRow(8).getCell(6).value).toBe(statement.totals.closing);
-    // totals block: opening / total sales / total share / total refunds / total payouts / closing / fee due
-    const labels = [10, 11, 12, 13, 14, 15, 16].map((r) => ws.getRow(r).getCell(3).value);
+    expect(ws.getRow(9).getCell(3).value).toBe('صافي حركة الشهر');
+    expect(ws.getRow(9).getCell(5).value).toBe(netMovement(statement.rows));
+    expect(ws.getRow(9).getCell(6).value).toBe(statement.totals.closing);
+    // summary block: its own heading, then the labelled pairs
+    expect(ws.getRow(10).getCell(3).value).toBe('ملخص الشهر');
+    const labels = [11, 12, 13, 14, 15, 16, 17].map((r) => ws.getRow(r).getCell(3).value);
     expect(labels).toEqual([
-      'رصيد افتتاحي', 'حصتك من المبيعات', 'إجمالي حصتي', 'إجمالي المرتجعات', 'إجمالي التسويات', 'رصيد الإقفال', 'رسوم بوابة مدين بها',
+      'رصيد افتتاحي', 'حصتك من المبيعات', 'إجمالي حصتي', 'إجمالي المرتجعات', 'إجمالي التسويات', 'رصيد الإقفال', 'مديونية مستحقة عليك',
     ]);
-    expect(ws.getRow(15).getCell(4).value).toBe(-250);
+    expect(ws.getRow(16).getCell(4).value).toBe(-250);
+    // the debt line explains itself without the UI around it
+    expect(String(ws.getRow(18).getCell(3).value)).toContain('تُخصم من التسويات القادمة');
   });
 
   test('xlsx totals match the statement totals', async () => {
@@ -67,7 +83,7 @@ describe('statement exports', () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as unknown as ArrayBuffer);
     const ws = wb.worksheets[0];
-    const values = [10, 11, 12, 13, 14, 15, 16].map((r) => ws.getRow(r).getCell(4).value as number);
+    const values = [11, 12, 13, 14, 15, 16, 17].map((r) => ws.getRow(r).getCell(4).value as number);
     expect(values).toEqual([
       statement.totals.opening,
       statement.totals.earned,
