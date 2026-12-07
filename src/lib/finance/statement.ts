@@ -154,6 +154,82 @@ export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
   };
 }
 
+/** One point of the trend chart: the same rules as `summarize`, split by day / month / year. */
+export interface TrendPoint {
+  key: string;
+  grossC: number; teachersC: number; platformC: number; feesC: number;
+  refundsC: number; refundFeesC: number; expensesC: number;
+  /** The platform's commission before its own gateway-fee share is netted out. */
+  platformGrossC: number;
+  netProfitC: number;
+}
+
+/**
+ * Trend points for a period. A refunded order appears on the bucket where it was collected, with its
+ * refund and its gateway fee (which stays a cost), so a bucket with a refund and no sale still shows up
+ * and its profit is negative by exactly the fee — the same rule as `summarize`.
+ */
+export function trendPoints(
+  rows: PerRow[],
+  occurrences: Occurrence[],
+  bucketOf: (row: PerRow) => string,
+  expenseBucketOf: (o: Occurrence) => string,
+): TrendPoint[] {
+  const map = new Map<string, TrendPoint>();
+  const bucket = (key: string): TrendPoint => {
+    let b = map.get(key);
+    if (!b) {
+      b = { key, grossC: 0, teachersC: 0, platformC: 0, feesC: 0, refundsC: 0, refundFeesC: 0, expensesC: 0, platformGrossC: 0, netProfitC: 0 };
+      map.set(key, b);
+    }
+    return b;
+  };
+  for (const r of rows) {
+    if (r.kind === 'pending' || r.kind === 'failed') continue;
+    const b = bucket(bucketOf(r));
+    b.grossC += r.grossC;
+    if (r.kind === 'refund') {
+      b.refundsC += r.grossC; b.feesC += r.feeC; b.refundFeesC += r.feeC;
+      continue;
+    }
+    b.teachersC += r.teacherC; b.platformC += r.platformC; b.feesC += r.feeC;
+    if (r.feeMode === 'deducted') b.platformGrossC += toCents(r.row.gateway_fee_platform ?? 0);
+  }
+  for (const o of occurrences) bucket(expenseBucketOf(o)).expensesC += o.amountCents;
+  return [...map.values()]
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map((b) => ({ ...b, netProfitC: b.platformC - b.refundFeesC - b.expensesC, platformGrossC: b.platformC + b.platformGrossC }));
+}
+
+/** One money movement, in piastres, as the margin chart consumes it. */
+export type MarginEvent = { t: string; kind: 'paid' | 'refund' | 'expense'; dP?: number; dG?: number; dF?: number; dR?: number; dE?: number };
+export type MarginPoint = { t: string; kind: MarginEvent['kind']; profit: number; margin: number | null };
+
+/**
+ * Running profit and running margin over the ordered events.
+ *
+ * profit (EGP) = running platform income - running expenses, with the same
+ * meaning as the net profit card: a refund gives back the platform share and
+ * the gateway fee it never kept, so a refund-only period ends negative by the
+ * fee. margin is only defined while net received is positive; a refund that
+ * pushes net received to zero or below leaves it null instead of showing a
+ * meaningless ratio.
+ */
+export function marginPoints(events: MarginEvent[]): MarginPoint[] {
+  let runP = 0, runG = 0, runF = 0, runR = 0, runE = 0;
+  return events.map((e) => {
+    runP += e.dP ?? 0; runG += e.dG ?? 0; runF += e.dF ?? 0; runR += e.dR ?? 0; runE += e.dE ?? 0;
+    const recv = runG - runF - runR;
+    const profitC = runP - runE;
+    return {
+      t: e.t,
+      kind: e.kind,
+      profit: Math.round(profitC) / 100,
+      margin: recv > 0 ? Math.round((profitC / recv) * 10000) / 100 : null,
+    };
+  });
+}
+
 /** Piastre amount safely divided by a count (0 when count is 0). */
 export const avgC = (totalC: number, n: number): number => (n > 0 ? Math.round(totalC / n) : 0);
 

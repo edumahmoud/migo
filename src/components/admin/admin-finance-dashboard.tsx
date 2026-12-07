@@ -8,7 +8,7 @@ import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { Banknote, Coins, Gift, GraduationCap, Landmark, Receipt, RotateCcw, TrendingUp, Users, Wallet, AlertTriangle, CheckCircle2, Pencil, Trash2, Plus, Download } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,8 +47,8 @@ interface Overview {
     payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
-  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number; platformGross?: number }>;
-  marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; margin: number | null }>;
+  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number; platformGross?: number }>;
+  marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; profit: number; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
 
@@ -214,7 +214,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const fmtFull = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
     return (data?.marginEvents ?? []).map((e) => {
       const d = new Date(e.t);
-      return { key: fmt.format(d), full: fmtFull.format(d), margin: e.margin };
+      return { key: fmt.format(d), full: fmtFull.format(d), profit: e.profit, margin: e.margin };
     });
   }, [data?.marginEvents]);
   // Margin chart: zoom (wheel / pinch / buttons), pan (drag), reset, axis mode.
@@ -230,6 +230,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const vals = mView.map((d) => d.margin).filter((v): v is number => v != null);
     return vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : null;
   }, [mView]);
+  // Money runs alongside the percentage: shown on its own axis, in the tooltip, and as a closing line.
+  const mLast = mView.length ? mView[mView.length - 1] : null;
   const mZoomBy = useCallback((factor: number, frac = 0.5) => {
     const n = marginTrend.length; if (n < 3) return;
     const [s0, e0] = mZoom ?? [0, n - 1];
@@ -303,12 +305,13 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   // Trend chart: 5 smooth series with the same zoom/pan machinery as the margin chart,
   // plus per-series show/hide legend chips.
   const trendRows = useMemo(() => trendData.map((r) => ({ ...r, netBefore: r.netProfit + r.expenses })), [trendData]);
-  const TREND_SERIES: Array<{ key: 'netBefore' | 'netProfit' | 'expenses' | 'platformGross' | 'teachers'; labelKey: string; color: string }> = [
+  const TREND_SERIES: Array<{ key: 'netBefore' | 'netProfit' | 'expenses' | 'platformGross' | 'teachers' | 'refunds'; labelKey: string; color: string }> = [
     { key: 'netBefore', labelKey: 'financeDash.t_netBefore', color: '#0ea5e9' },
     { key: 'netProfit', labelKey: 'financeDash.t_netAfter', color: '#0d9488' },
     { key: 'expenses', labelKey: 'financeDash.t_expenses', color: '#f59e0b' },
     { key: 'platformGross', labelKey: 'financeDash.t_platformIncome', color: '#6366f1' },
     { key: 'teachers', labelKey: 'financeDash.t_teachers', color: '#475569' },
+    { key: 'refunds', labelKey: 'financeDash.t_refunds', color: '#ef4444' },
   ];
   const [tHidden, setTHidden] = useState<Record<string, boolean>>({});
   const [tZoom, setTZoom] = useState<[number, number] | null>(null);
@@ -484,14 +487,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     const cmp: Array<[keyof Overview['comparison'], string, boolean]> = [
       ['revenue', t('financeDash.cmp_revenue'), true], ['platformShare', t('financeDash.cmp_platform'), true], ['netProfit', t('financeDash.cmp_profit'), true], ['subscriptions', t('financeDash.cmp_subs'), false],
     ];
+    // Where the collected revenue that stayed goes: teacher share, gateway fees, platform share.
+    // A refund is not a slice of revenue (it reverses revenue), so it gets its own line below.
     const alloc = [
-      { key: 'teachers', label: t('financeDash.a_teachers'), value: s.teachersShare, color: '#6366f1' },
-      { key: 'fees', label: t('financeDash.a_fees'), value: s.gatewayFees, color: '#f59e0b' },
-      { key: 'refunds', label: t('financeDash.a_refunds'), value: s.refunds, color: '#ef4444' },
-      { key: 'expenses', label: t('financeDash.a_expenses'), value: s.expenses, color: '#94a3b8' },
-      { key: 'profit', label: t('financeDash.a_profit'), value: Math.max(0, s.netProfit), color: '#14b8a6' },
+      { key: 'teachers', label: t('financeDash.a_teachers'), value: Math.max(0, s.teachersShare), color: '#6366f1' },
+      { key: 'fees', label: t('financeDash.a_fees'), value: Math.max(0, s.gatewayFees), color: '#f59e0b' },
+      { key: 'platform', label: t('financeDash.a_platform'), value: Math.max(0, s.platformGrossIncome), color: '#14b8a6' },
     ];
-    const allocTotal = alloc.reduce((sum, a) => sum + Math.max(0, a.value), 0);
+    const allocTotal = alloc.reduce((sum, a) => sum + a.value, 0);
     const modeLabel = (m: string) => t(`financeDash.mode_${m}`);
     const cur = loading ? 'opacity-60' : '';
 
@@ -575,16 +578,26 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             </div>
             <div className="space-y-2">
               <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
-              <div className="h-40" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alloc.filter((a) => a.value > 0)} dataKey="value" nameKey="label" innerRadius={42} outerRadius={68} paddingAngle={2} stroke="none">{alloc.filter((a) => a.value > 0).map((a) => <Cell key={a.key} fill={a.color} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /></PieChart></ResponsiveContainer></div>
-              <div className="grid grid-cols-1 gap-y-1.5 text-sm">
-                {alloc.map((a) => (
-                  <div key={a.key} className="flex items-center gap-2 min-w-0">
-                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: a.color }} />
-                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
-                    <span className="tabular-nums shrink-0" dir="ltr">{allocTotal > 0 ? `${((Math.max(0, a.value) / allocTotal) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
-                  </div>
-                ))}
+              <p className="text-xs text-muted-foreground break-words">{t('financeDash.allocSub')}</p>
+              {allocTotal > 0 ? (<>
+                <div className="h-40" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alloc.filter((a) => a.value > 0)} dataKey="value" nameKey="label" innerRadius={42} outerRadius={68} paddingAngle={2} stroke="none">{alloc.filter((a) => a.value > 0).map((a) => <Cell key={a.key} fill={a.color} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /></PieChart></ResponsiveContainer></div>
+                <div className="grid grid-cols-1 gap-y-1.5 text-sm">
+                  {alloc.map((a) => (
+                    <div key={a.key} className="flex items-center gap-2 min-w-0">
+                      <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: a.color }} />
+                      <span className="min-w-0 flex-1 break-words">{a.label}</span>
+                      <span className="tabular-nums shrink-0" dir="ltr">{`${((a.value / allocTotal) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%`}</span>
+                    </div>
+                  ))}
+                </div>
+              </>) : (
+                <p className="rounded-md bg-muted/50 px-3 py-4 text-center text-sm text-muted-foreground break-words">{t('financeDash.allocEmpty')}</p>
+              )}
+              <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-sm">
+                <span className="min-w-0 flex-1 break-words">{t('financeDash.allocRefunds')}</span>
+                <span className="shrink-0 tabular-nums font-semibold text-rose-600 dark:text-rose-300" dir="ltr">{s.refunds > 0 ? '−' : ''}{money(s.refunds)}</span>
               </div>
+              <p className="text-[11px] text-muted-foreground break-words">{t('financeDash.allocRefundsNote')}</p>
             </div>
             <div className={`flex items-start gap-2 rounded-md p-2 text-xs break-words ${s.check.ok ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-foreground' : 'bg-red-50 text-red-800 dark:bg-rose-500/15 dark:text-rose-300'}`}>
               {s.check.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
@@ -753,6 +766,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           <DialogHeader>
             <DialogTitle>{t('financeDash.m_marginTrend')}</DialogTitle>
           </DialogHeader>
+          <p className="text-xs text-muted-foreground">{t('financeDash.m_moneyHint')}</p>
           {marginTrend.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">{t('financeDash.noData')}</p> : (<>
             <p className="mb-1 text-xs text-muted-foreground">{t('financeDash.m_hint')}</p>
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -762,7 +776,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               <Button size="sm" variant="outline" onClick={() => setMZero((z) => !z)}>{t(mZero ? 'financeDash.m_axisAuto' : 'financeDash.m_axisZero')}</Button>
               {mRange && <span className="text-muted-foreground tabular-nums" dir="ltr">{t('financeDash.m_range')}: {mRange.min.toFixed(2)}% – {mRange.max.toFixed(2)}%</span>}
             </div>
-            <div ref={mWrapRef} className="h-72 touch-none select-none" dir="ltr" onPointerDown={mOnPointerDown} onPointerMove={mOnPointerMove} onPointerUp={mOnPointerUp} onPointerCancel={mOnPointerUp}><ResponsiveContainer width="100%" height="100%"><ComposedChart data={mView}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis fontSize={11} width={55} unit="%" domain={mZero ? [0, 100] : ['auto', 'auto']} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v) => v == null ? '—' : `${Number(v).toFixed(2)}%`} /><Line type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls isAnimationActive={false} /></ComposedChart></ResponsiveContainer></div>
+            <div ref={mWrapRef} className="h-72 touch-none select-none" dir="ltr" onPointerDown={mOnPointerDown} onPointerMove={mOnPointerMove} onPointerUp={mOnPointerUp} onPointerCancel={mOnPointerUp}><ResponsiveContainer width="100%" height="100%"><ComposedChart data={mView}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="key" fontSize={11} minTickGap={40} /><YAxis yAxisId="pct" fontSize={11} width={52} unit="%" domain={mZero ? [0, 100] : ['auto', 'auto']} /><YAxis yAxisId="money" orientation="right" fontSize={11} width={62} domain={['auto', 'auto']} tickFormatter={(v) => num(Number(v))} /><ReferenceLine yAxisId="pct" y={0} stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" strokeOpacity={0.6} /><Tooltip labelFormatter={(_, payload) => (payload?.[0]?.payload as { full?: string } | undefined)?.full ?? ''} formatter={(v, name) => (name === t('financeDash.m_profitLine') ? `${mn(Number(v))} ${t('financeDash.egp')}` : (v == null ? t('financeDash.m_undefined') : `${Number(v).toFixed(2)}%`))} /><Legend wrapperStyle={{ fontSize: 11 }} /><Line yAxisId="pct" type="monotone" dataKey="margin" name={t('financeDash.s_margin')} stroke="#0284c7" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} isAnimationActive={false} /><Line yAxisId="money" type="monotone" dataKey="profit" name={t('financeDash.m_profitLine')} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 4" dot={{ r: 2 }} isAnimationActive={false} /></ComposedChart></ResponsiveContainer></div>
+            {mLast && <p className="mt-2 text-xs text-muted-foreground tabular-nums break-words">{t('financeDash.m_last')}: {mLast.full} — {t('financeDash.s_margin')}: {mLast.margin == null ? t('financeDash.m_undefined') : `${mLast.margin.toFixed(2)}%`} · {t('financeDash.m_profitLine')}: <span dir="ltr">{mn(mLast.profit)} {t('financeDash.egp')}</span></p>}
           </>)}
         </DialogContent>
     </Dialog>
