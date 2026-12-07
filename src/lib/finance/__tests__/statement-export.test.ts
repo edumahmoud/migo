@@ -43,8 +43,9 @@ describe('statement exports', () => {
     const ws = wb.worksheets[0];
     expect(ws.views[0].rightToLeft).toBe(true);
     // The header row stays put while scrolling.
-    expect(ws.views[0].state).toBe('frozen');
-    expect(ws.views[0].ySplit).toBe(5);
+    const view = ws.views[0] as { state?: string; ySplit?: number };
+    expect(view.state).toBe('frozen');
+    expect(view.ySplit).toBe(5);
     // Title block: what it is, whose it is, which month, when it was generated.
     expect(String(ws.getCell('A1').value)).toContain('كشف حساب شهري');
     expect(String(ws.getCell('A2').value)).toContain('أ. محمود رمضان');
