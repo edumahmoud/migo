@@ -6969,7 +6969,9 @@
     "refundFeeOff": "Platform bears it",
     "refundFeeUpdateFailed": "Could not save the refund-fee setting",
     "refundFeeOnToast": "This teacher now bears the refund gateway fee",
-    "refundFeeOffToast": "The platform now bears the refund gateway fee"
+    "refundFeeOffToast": "The platform now bears the refund gateway fee",
+    "exCoverTitle": "Teacher details",
+    "exCoverAllTitle": "Teachers list"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",
@@ -7541,5 +7543,14 @@
     "rejected": "Refund request rejected",
     "refunded": "Refund completed",
     "fail": "Could not send the request"
+  },
+  "excelCover": {
+    "generated": "Generated: {stamp}"
+  },
+  "adminPerformance": {
+    "exCoverTitle": "Performance tracking"
+  },
+  "teacherTracking": {
+    "exCoverTitle": "Student report"
   }
 }

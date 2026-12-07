@@ -1,5 +1,6 @@
 'use client';
 
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -511,8 +512,13 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([studentHeaders, ...studentRows]), locale === 'ar' ? 'الطلاب' : 'Students');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([teacherHeaders, ...teacherRows]), locale === 'ar' ? 'المعلمين' : 'Teachers');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([courseHeaders, ...courseRows]), locale === 'ar' ? 'المقررات' : 'Courses');
-    XLSX.writeFile(wb, `admin_tracking_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  }, [studentPerformanceData, teacherStatsData, courseStatsData, locale]);
+    for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+    addCoverSheet(wb, {
+      title: t('adminPerformance.exCoverTitle'),
+      lines: [t('excelCover.generated', { stamp: stamp() })],
+    });
+    writeWorkbook(wb, `admin_tracking_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }, [studentPerformanceData, teacherStatsData, courseStatsData, locale, t]);
 
   // ─── Loading state ───
   if (loading) {

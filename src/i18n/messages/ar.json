@@ -6969,7 +6969,9 @@
     "refundFeeOff": "تتحملها المنصة",
     "refundFeeUpdateFailed": "تعذّر حفظ إعداد رسوم الاسترجاع",
     "refundFeeOnToast": "الآن يتحمل المعلم رسوم بوابة الاسترجاع",
-    "refundFeeOffToast": "الآن تتحمل المنصة رسوم بوابة الاسترجاع"
+    "refundFeeOffToast": "الآن تتحمل المنصة رسوم بوابة الاسترجاع",
+    "exCoverTitle": "بيانات المعلم",
+    "exCoverAllTitle": "قائمة المعلمين"
   },
   "agentPortal": {
     "teacherFallback": "المعلم",
@@ -7541,5 +7543,14 @@
     "rejected": "تم رفض طلب الاسترداد",
     "refunded": "تم استرداد المبلغ",
     "fail": "تعذر إرسال الطلب"
+  },
+  "excelCover": {
+    "generated": "تاريخ الإصدار: {stamp}"
+  },
+  "adminPerformance": {
+    "exCoverTitle": "متابعة الأداء"
+  },
+  "teacherTracking": {
+    "exCoverTitle": "تقرير الطالب"
   }
 }

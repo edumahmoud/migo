@@ -1,5 +1,6 @@
 'use client';
 
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWALifecycle } from '@/hooks/use-pwa-lifecycle';
@@ -891,7 +892,12 @@ export default function LectureModal({
       }));
       const ws = XLSX.utils.json_to_sheet(data);
       XLSX.utils.book_append_sheet(wb, ws, t('lecture.excelAttendanceSheet'));
-      XLSX.writeFile(wb, `${t('lecture.excelAttendanceSheet')}_${lecture.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('lecture.excelAttendanceSheet'),
+        lines: [lecture.title, t('excelCover.generated', { stamp: stamp() })],
+      });
+      writeWorkbook(wb, `${t('lecture.excelAttendanceSheet')}_${lecture.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('lecture.toastAttendanceExportSuccess'));
     } catch { toast.error(t('lecture.toastExportFailed')); }
     finally { setExporting(false); }

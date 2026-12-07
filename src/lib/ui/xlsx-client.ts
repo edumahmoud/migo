@@ -66,8 +66,8 @@ export function formatSheet(
   ws: XLSX.WorkSheet,
   opts: { widths?: number[]; moneyCols?: number[]; dateCols?: number[] } = {},
 ): void {
-  const widths = opts.widths?.length ? opts.widths : autoWidths(ws);
-  if (widths.length) ws['!cols'] = widths.map((wch) => ({ wch }));
+  const widths = opts.widths?.length ? opts.widths : ws['!cols']?.length ? null : autoWidths(ws);
+  if (widths?.length) ws['!cols'] = widths.map((wch) => ({ wch }));
   if (!ws['!ref']) return;
   const range = XLSX.utils.decode_range(ws['!ref']);
   const money = new Set(opts.moneyCols ?? []);

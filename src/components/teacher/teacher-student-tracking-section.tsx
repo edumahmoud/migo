@@ -1,5 +1,6 @@
 'use client';
 
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { useMemo, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -3422,7 +3423,12 @@ function StudentCard({
 
     XLSX.utils.book_append_sheet(wb, ws1, locale === 'ar' ? 'نظرة عامة' : 'Overview');
     XLSX.utils.book_append_sheet(wb, ws2, locale === 'ar' ? 'أداء المواد' : 'Subjects');
-    XLSX.writeFile(wb, `report_${studentData.student.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+    addCoverSheet(wb, {
+      title: t('teacherTracking.exCoverTitle'),
+      lines: [studentData.student.name, t('excelCover.generated', { stamp: stamp() })],
+    });
+    writeWorkbook(wb, `report_${studentData.student.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }, [t, locale, riskReasonTranslationMap]);
 
   return (
