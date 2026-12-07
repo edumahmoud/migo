@@ -25,9 +25,9 @@ type Ov = {
   period: { from: string; to: string };
   statement: Record<string, number | { difference: number; ok: boolean } | { orders: number; gross: number }>;
   cards: Record<string, number | Record<string, number>>;
-  extras: { byGateway: Array<{ name: string; count: number; gross: number; fees: number }>; byFeeMode: Array<{ mode: string; count: number; gross: number; fees: number }>; topTeachers: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>; topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }> };
+  extras: { byGateway: Array<{ name: string; count: number; refunded: number; gross: number; fees: number }>; byFeeMode: Array<{ mode: string; count: number; refunded: number; gross: number; fees: number }>; topTeachers: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>; topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }> };
   comparison: Record<string, { current: number; previous: number; changePct: number | null }>;
-  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number }>;
+  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number }>;
 };
 
 const CAT_AR: Record<string, string> = { hosting: 'الاستضافة', domain: 'النطاق', sms_otp: 'رسائل التحقق', apis: 'واجهات API', marketing: 'التسويق', salaries: 'الرواتب', other: 'أخرى' };
@@ -206,13 +206,13 @@ export async function GET(request: NextRequest) {
     s1.addRow([]);
 
     sectionTitle(s1, 'حسب بوابة الدفع');
-    const gHead = s1.addRow(['البوابة', 'الطلبات', 'المحصّل', 'الرسوم']); gHead.font = { bold: true };
-    for (const g of ov.extras.byGateway) s1.addRow([g.name || 'غير محدد', g.count, g.gross, g.fees]);
+    const gHead = s1.addRow(['البوابة', 'الطلبات', 'منها مرتجع', 'المحصّل', 'الرسوم']); gHead.font = { bold: true };
+    for (const g of ov.extras.byGateway) s1.addRow([g.name || 'غير محدد', g.count, g.refunded, g.gross, g.fees]);
     s1.addRow([]);
 
     sectionTitle(s1, 'حسب نمط الرسوم');
-    const mHead = s1.addRow(['النمط', 'الطلبات', 'المحصّل', 'الرسوم']); mHead.font = { bold: true };
-    for (const g of ov.extras.byFeeMode) s1.addRow([MODE_AR[g.mode] ?? g.mode, g.count, g.gross, g.fees]);
+    const mHead = s1.addRow(['النمط', 'الطلبات', 'منها مرتجع', 'المحصّل', 'الرسوم']); mHead.font = { bold: true };
+    for (const g of ov.extras.byFeeMode) s1.addRow([MODE_AR[g.mode] ?? g.mode, g.count, g.refunded, g.gross, g.fees]);
     s1.addRow([]);
 
     sectionTitle(s1, 'أعلى المعلمين');
@@ -226,8 +226,8 @@ export async function GET(request: NextRequest) {
     s1.addRow([]);
 
     sectionTitle(s1, 'الاتجاه الزمني');
-    const trHead = s1.addRow(['الفترة', 'المحصّل', 'المعلمون', 'المنصة', 'الرسوم', 'المصروفات', 'صافي الربح']); trHead.font = { bold: true };
-    for (const r of ov.trend) s1.addRow([r.key, r.gross, r.teachers, r.platform, r.fees, r.expenses, r.netProfit]);
+    const trHead = s1.addRow(['الفترة', 'المحصّل', 'المعلمون', 'المنصة', 'الرسوم', 'المستردات', 'رسوم على مرتجعة', 'المصروفات', 'صافي الربح']); trHead.font = { bold: true };
+    for (const r of ov.trend) s1.addRow([r.key, r.gross, r.teachers, r.platform, r.fees, r.refunds, r.refundFees, r.expenses, r.netProfit]);
 
     const buf = await wb.xlsx.writeBuffer();
     return new NextResponse(buf as ArrayBuffer, {
