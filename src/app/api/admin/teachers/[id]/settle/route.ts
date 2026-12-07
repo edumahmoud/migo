@@ -10,6 +10,7 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-payout-config';
 import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
+import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -71,14 +72,19 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const { amount: requestedAmountRaw, payout_method_id, notes } = parsed.data;
-  // What the teacher still owes us (a refund of an already-settled share, or a
-  // gateway fee he bore) comes off this settlement, exactly as the auto-payout
-  // path does. Nothing is withheld when he owes nothing.
+  // The admin asks for a GROSS amount out of the ledger. What the teacher still
+  // owes us (a refund of an already-settled share, or a gateway fee he bore)
+  // comes off the transfer only — see settlement-plan.ts for why the ledger has
+  // to be consumed in full. Nothing is withheld when he owes nothing.
   const openDebitCents = await getOpenDebitCents(teacherId, 'EGP');
   const requestedCents = debitToCents(requestedAmountRaw);
-  const withheldCents = Math.min(openDebitCents, requestedCents);
-  const requestedAmount = debitFromCents(requestedCents - withheldCents);
-  if (requestedAmount <= 0) {
+  if (requestedCents <= 0) {
+    return NextResponse.json({
+      success: false,
+      error: 'المبلغ مطلوب ويجب أن يكون موجبًا',
+    }, { status: 400 });
+  }
+  if (openDebitCents >= requestedCents) {
     return NextResponse.json({
       success: false,
       error: `كل المبلغ المطلوب مسوّى بالفعل في صورة مديونية مستحقة (${debitFromCents(openDebitCents).toFixed(2)} EGP).`,
@@ -149,27 +155,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'كل المبالغ تمت تسويتها بالفعل' }, { status: 400 });
   }
 
-  // 2. Select entries up to the requested amount
-  let remaining = requestedAmount;
-  const selectedEntries: Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }> = [];
-  for (const e of unlinkedEntries as Array<typeof selectedEntries[number]>) {
-    if (remaining <= 0) break;
-    const share = Number(e.teacher_share);
-    if (share <= remaining) {
-      selectedEntries.push(e);
-      remaining -= share;
-    } else {
-      // Partial — take this entry but settle only 'remaining' amount
-      selectedEntries.push({ ...e, teacher_share: remaining });
-      remaining = 0;
-    }
-  }
+  // 2. Select whole entries up to the requested (gross) amount. A row bigger
+  //    than what is left is skipped, never part-settled: the row is marked
+  //    settled as a whole, so a partial pick would delete the rest of its money
+  //    from the teacher's balance.
+  const { picked: selectedEntries } = pickWholeEntries(
+    (unlinkedEntries as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>),
+    requestedCents,
+  );
 
   if (selectedEntries.length === 0) {
     return NextResponse.json({ success: false, error: 'لا توجد مبالغ كافية للتسوية' }, { status: 400 });
   }
 
+  // Gross = what leaves the ledger. The debt comes off the transfer.
   const settledAmount = selectedEntries.reduce((sum, e) => sum + Number(e.teacher_share), 0);
+  const split = splitSettlement({ grossCents: debitToCents(settledAmount), openDebitCents });
+  if (split.transferCents <= 0) {
+    return NextResponse.json({
+      success: false,
+      error: `كل المبلغ المطلوب مسوّى بالفعل في صورة مديونية مستحقة (${debitFromCents(openDebitCents).toFixed(2)} EGP).`,
+    }, { status: 400 });
+  }
+  const withheldCents = split.withheldCents;
+  const transferAmount = debitFromCents(split.transferCents);
   const currency = selectedEntries[0].currency;
   const transactionCode = generateTransactionCode();
   const internalReference = generateInternalReference();
@@ -217,10 +226,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       payout_method_type: methodType,
       payout_method_display_label: methodLabel,
       payout_method_masked: methodMasked,
-      amount: settledAmount,
+      // The payout records the money that moved, not the ledger it consumed.
+      amount: transferAmount,
       currency,
       status: 'completed',
-      idempotency_key: `settle_${teacherId}_${requestedAmount.toFixed(2)}_${selectedEntries.map(e=>e.id).sort().join(',')}_${Date.now()}`,
+      idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map(e=>e.id).sort().join(',')}_${Date.now()}`,
       internal_reference: internalReference,
       provider_reference: transactionCode,
       initiated_by: adminId,
@@ -247,10 +257,13 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
   }
 
-  // 5. Link ledger entries to the payout + mark as 'settled'
+  // 5. Mark the settled ledger rows. The link insert can only succeed for a
+  //    payout that is still 'pending' (trigger check_payout_ledger_integrity),
+  //    and this route writes the payout as completed — so the ledger status is
+  //    the record of what a manual settlement consumed. The error is logged
+  //    instead of swallowed so a rejected link is never invisible.
   for (const entry of selectedEntries) {
-    // Link
-    await supabaseServer
+    const { error: linkErr } = await supabaseServer
       .from('teacher_payout_ledger_entries')
       .insert({
         payout_id: payoutId,
@@ -260,6 +273,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         currency: entry.currency,
         settled_at: now,
       });
+    if (linkErr) {
+      console.warn('[settle] ledger link not written (payout is already completed):', linkErr.message);
+    }
 
     // Mark as settled
     await supabaseServer
@@ -271,10 +287,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   // 5b. Take pending refund amounts (refunds of already-settled sales) out of this payout
   const { data: dedRaw } = await supabaseServer.rpc('apply_refund_recoveries', {
-    p_teacher_id: teacherId, p_payout_id: payoutId, p_available: settledAmount,
+    p_teacher_id: teacherId, p_payout_id: payoutId, p_available: transferAmount,
   });
   const refundDeduction = Number(dedRaw ?? 0);
-  const netTransfer = settledAmount - refundDeduction;
+  const netTransfer = transferAmount - refundDeduction;
 
   // 6. Write audit log
   await supabaseServer
@@ -286,7 +302,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       actor_id: adminId,
       details: {
         action: 'manual_settlement',
-        amount: settledAmount,
+        amount: transferAmount,
+        settled_gross: settledAmount,
+        withheld: debitFromCents(withheldCents),
         currency,
         ledger_count: selectedEntries.length,
         notes: notes ?? null,
@@ -307,6 +325,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     'payout',
     'تمت تسوية دفعتك',
     `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. رمز العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
+    (withheldCents > 0 ? ` خُصم ${debitFromCents(withheldCents).toFixed(2)} ${currency} مديونية مستردات.` : '') +
     (refundDeduction > 0 ? ` خُصم ${refundDeduction.toFixed(2)} ${currency} مستردات، والصافي المحوَّل ${netTransfer.toFixed(2)} ${currency}.` : ''),
     'financialManagement:history',
   ).catch((err) => {
@@ -318,11 +337,14 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     payout_id: payoutId,
     transaction_code: transactionCode,
     settled_amount: Number(settledAmount.toFixed(2)),
+    transfer_amount: Number(transferAmount.toFixed(2)),
+    withheld_amount: Number(debitFromCents(withheldCents).toFixed(2)),
     currency,
     ledger_count: selectedEntries.length,
     refund_deduction: Number(refundDeduction.toFixed(2)),
     net_transfer: Number(netTransfer.toFixed(2)),
     message: `تمت التسوية بنجاح — ${settledAmount.toFixed(2)} ${currency} (${selectedEntries.length} عملية)` +
+      (withheldCents > 0 ? ` · خُصم ${debitFromCents(withheldCents).toFixed(2)} مديونية` : '') +
       (refundDeduction > 0 ? ` · خُصم ${refundDeduction.toFixed(2)} مستردات، الصافي ${netTransfer.toFixed(2)}` : ''),
   });
 }
