@@ -43,8 +43,9 @@ describe('buildExportWorkbook', () => {
   it('freezes the header row', async () => {
     const wb = await load(spec);
     const ws = wb.getWorksheet('الحضور')!;
-    expect(ws.views?.[0]?.state).toBe('frozen');
-    expect(ws.views?.[0]?.ySplit).toBe(5);
+    const view = ws.views?.[0] as { state?: string; ySplit?: number } | undefined;
+    expect(view?.state).toBe('frozen');
+    expect(view?.ySplit).toBe(5);
   });
 
   it('keeps the value and applies the money format', async () => {

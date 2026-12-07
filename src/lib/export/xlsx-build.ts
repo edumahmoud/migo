@@ -64,5 +64,5 @@ export async function buildExportWorkbook(spec: ExportSpec): Promise<Buffer> {
     for (let i = 0; i < span; i++) ws.getColumn(i + 1).width = fittedWidth(sheet, i);
   }
 
-  return (await wb.xlsx.writeBuffer()) as Buffer;
+  return (await wb.xlsx.writeBuffer()) as unknown as Buffer;
 }
