@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       supabaseServer.from('payment_gateways').select('id, provider, display_name'),
       // Completed refunds and completed payouts: what the teacher balance has to net out.
       pageAll<{ teacher_part: number | string | null }>((a, b) => supabaseServer.from('refunds').select('teacher_part').eq('status', 'completed').range(a, b)),
-      pageAll<{ amount: number | string | null }>((a, b) => supabaseServer.from('teacher_payouts').select('amount').eq('status', 'completed').range(a, b)),
+      pageAll<{ amount: number | string | null; created_at: string }>((a, b) => supabaseServer.from('teacher_payouts').select('amount, created_at').eq('status', 'completed').range(a, b)),
     ]);
 
     const earliestLedger = ledger.length ? cairoDay(ledger[0].created_at) : today;
@@ -186,14 +186,18 @@ export async function GET(request: NextRequest) {
     // as earned, minus the shares completed refunds took back, minus what was paid out.
     // Same rule as the teacher's own statement closing balance, so the two agree even
     // when only part of a sale was refunded (the ledger row stays 'paid').
-    let owedC = 0, settledAllC = 0;
+    let owedC = 0;
     for (const r of ledger) {
       if (r.status === 'paid' || r.status === 'settled' || r.status === 'refunded' || r.status === 'reversed') owedC += toCents(r.teacher_share);
-      if (r.status === 'settled') settledAllC += toCents(r.teacher_share);
     }
     owedC -= refundsAll.reduce((sum, r) => sum + toCents(r.teacher_part), 0);
     owedC -= payoutsAll.reduce((sum, p) => sum + toCents(p.amount), 0);
-    const settledInPeriodC = cur.filter((r) => r.row.status === 'settled').reduce((s, r) => s + r.teacherC, 0);
+    // "Settled" is the payout record, not a ledger status: a settled sale that is
+    // later refunded loses the 'settled' mark, so counting statuses reports 0.
+    const settledAllC = payoutsAll.reduce((sum, p) => sum + toCents(p.amount), 0);
+    const settledInPeriodC = payoutsAll
+      .filter((p) => { const d = cairoDay(p.created_at); return d >= from && d <= to; })
+      .reduce((sum, p) => sum + toCents(p.amount), 0);
 
     const m = (c: number) => fromCents(c);
     const n = T.paidCount;
