@@ -4,7 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
-import { buildInAppCheckout, isInAppCheckoutEnabled, isInAppCheckoutQaAccount, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
+import { buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 
 // Import the payment core (registers the Paymob adapter)
@@ -125,13 +125,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     );
   }
 
-  // 2. Fetch the student's profile for billing data
-  const { data: profile } = await supabaseServer
-    .from('users')
-    .select('email, name, phone')
-    .eq('id', auth.user.id)
-    .maybeSingle();
-  const p = profile as { email: string; name: string | null; phone: string | null } | null;
+  // 2. The student's profile used to be read here for the QA email check; the
+  // embedded sheet no longer depends on the account, so nothing needs it.
 
   // 3. Fetch the subject name for the payment description
   const { data: subject } = await supabaseServer
@@ -159,9 +154,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // and the gateway returned what the browser needs — the client falls back to
   // the hosted checkout URL when this is null.
   let inAppCheckout: InAppCheckout | null = null;
-  // QA preview: a test-domain account may use the embedded sheet while the
-  // feature flag stays off for every real student.
-  const qaInApp = isInAppCheckoutQaAccount(p?.email);
+  // QA preview: the reserved test domain keeps working, but the sheet is no
+  // longer gated on it — every account gets the embedded form.
   // v235: the page the student opens to approve a wallet payment, when the
   // gateway returns one. Null for cards and for wallets that push the request.
   let walletApprovalUrl: string | null = null;
@@ -338,10 +332,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // v234: the embedded form is offered only by the gateway that actually
       // served this payment, and only for a card attempt.
       inAppCheckout = buildInAppCheckout({
-        // QA accounts get the sheet while the flag stays off; everyone else
-        // needs the flag. Nothing here can mark an order paid.
-        enabled: isInAppCheckoutEnabled() || qaInApp,
-        qa: qaInApp,
+        // Everyone gets the embedded sheet unless the kill switch is set.
+        // Nothing here can mark an order paid.
+        enabled: isInAppCheckoutEnabled(),
         provider: servedProvider ?? '',
         paymentMethod: requestedPaymentMethod,
         clientSecret: result.clientSecret,
@@ -419,7 +412,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const embedded = resolveEmbeddedCheckout({
     provider: servedProvider ?? '',
     paymentMethod: requestedPaymentMethod,
-    enabled: isInAppCheckoutEnabled() || qaInApp,
+    enabled: isInAppCheckoutEnabled(),
   });
   const hostedRedirectReason = inAppCheckout
     ? null

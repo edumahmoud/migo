@@ -45,11 +45,11 @@ export function openExternal(url: string): boolean {
 /**
  * Is the embedded payment sheet offered on this surface?
  *
- * The app always gets it. On the web the student keeps the hosted redirect that
- * already works there, unless `NEXT_PUBLIC_INAPP_CHECKOUT_WEB=1` turns the
- * embedded form on for browsers too — a config flip, not a code change.
+ * Yes everywhere: the app and the browser both get the embedded form. Setting
+ * `NEXT_PUBLIC_INAPP_CHECKOUT_WEB=0` puts the web back on the hosted redirect
+ * without a code change, which is the escape hatch if a browser misbehaves.
  */
 export function inAppCheckoutAllowedHere(): boolean {
   if (isNativeApp()) return true;
-  return (process.env.NEXT_PUBLIC_INAPP_CHECKOUT_WEB ?? '').trim() === '1';
+  return (process.env.NEXT_PUBLIC_INAPP_CHECKOUT_WEB ?? '').trim() !== '0';
 }

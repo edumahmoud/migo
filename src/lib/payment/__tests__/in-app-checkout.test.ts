@@ -18,13 +18,9 @@ afterEach(() => {
 });
 
 describe('in-app-checkout flag', () => {
-  it('is off unless explicitly switched on', () => {
+  it('is on when nothing is set', () => {
     delete process.env.INAPP_CHECKOUT_ENABLED;
-    expect(isInAppCheckoutEnabled()).toBe(false);
-    process.env.INAPP_CHECKOUT_ENABLED = '0';
-    expect(isInAppCheckoutEnabled()).toBe(false);
-    process.env.INAPP_CHECKOUT_ENABLED = 'yes';
-    expect(isInAppCheckoutEnabled()).toBe(false);
+    expect(isInAppCheckoutEnabled()).toBe(true);
   });
 
   it('accepts 1 and true', () => {
@@ -32,6 +28,13 @@ describe('in-app-checkout flag', () => {
     expect(isInAppCheckoutEnabled()).toBe(true);
     process.env.INAPP_CHECKOUT_ENABLED = 'TRUE';
     expect(isInAppCheckoutEnabled()).toBe(true);
+  });
+
+  it('turns off only when explicitly switched off', () => {
+    for (const value of ['0', 'false', 'OFF', ' no ']) {
+      process.env.INAPP_CHECKOUT_ENABLED = value;
+      expect(isInAppCheckoutEnabled()).toBe(false);
+    }
   });
 });
 
@@ -160,13 +163,6 @@ describe('the QA preview gate', () => {
   it('matches only the reserved test domain', () => {
     expect(isInAppCheckoutQaAccount('qa-reel-student@attendo-qa.test')).toBe(true);
     expect(isInAppCheckoutQaAccount('  QA-Test@Attendo-QA.Test ')).toBe(true);
-  });
-
-  it('matches a named QA account without opening the door to other real addresses', () => {
-    expect(isInAppCheckoutQaAccount('migom8225@gmail.com')).toBe(true);
-    expect(isInAppCheckoutQaAccount('  MIGOM8225@Gmail.com ')).toBe(true);
-    expect(isInAppCheckoutQaAccount('migom8225@gmail.co')).toBe(false);
-    expect(isInAppCheckoutQaAccount('migom8225+1@gmail.com')).toBe(false);
   });
 
   it('never matches a real address or the bare domain', () => {

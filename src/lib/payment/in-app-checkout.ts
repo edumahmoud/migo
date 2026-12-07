@@ -6,8 +6,9 @@
  * shows in its WebView), so the student never leaves the app.
  *
  * Safety rules baked in here:
- *   - Off unless `INAPP_CHECKOUT_ENABLED=1`. A flag flip is the only way to
- *     turn it on, and it can be turned off without a deploy-time migration.
+ *   - On by default, and `INAPP_CHECKOUT_ENABLED=0` turns it off. The switch
+ *     still exists so it can be killed without a code change, but nothing has
+ *     to be set for the sheet to show.
  *   - The browser only ever receives the PUBLIC key (Paymob's own design) plus
  *     the per-order `client_secret`. The secret key never leaves the server.
  *   - Payment status is still decided by the HMAC-verified webhook. Nothing in
@@ -17,8 +18,10 @@
 import type { CreatePaymentResult } from '@/lib/payment/types';
 
 export function isInAppCheckoutEnabled(): boolean {
+  // On unless someone switches it off: the sheet is the product now, and a
+  // missing env var must not hide it.
   const raw = (process.env.INAPP_CHECKOUT_ENABLED ?? '').trim().toLowerCase();
-  return raw === '1' || raw === 'true';
+  return raw !== '0' && raw !== 'false' && raw !== 'off' && raw !== 'no';
 }
 
 /**
@@ -31,20 +34,8 @@ export function isInAppCheckoutEnabled(): boolean {
  */
 export const IN_APP_QA_EMAIL_SUFFIX = '@attendo-qa.test';
 
-/**
- * Named accounts that may open the embedded sheet while the flag stays off.
- *
- * The owner's own account is here so he can try the sheet in production on a
- * real device without turning it on for every student. Add an address only
- * when someone asks for that specific account; the flag stays the switch for
- * everyone else.
- */
-export const IN_APP_QA_EMAILS: readonly string[] = ['migom8225@gmail.com'];
-
 export function isInAppCheckoutQaAccount(email?: string | null): boolean {
   const value = (email ?? '').trim().toLowerCase();
-  if (!value) return false;
-  if (IN_APP_QA_EMAILS.includes(value)) return true;
   return value.length > IN_APP_QA_EMAIL_SUFFIX.length && value.endsWith(IN_APP_QA_EMAIL_SUFFIX);
 }
 
