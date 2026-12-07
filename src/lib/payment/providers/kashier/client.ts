@@ -56,14 +56,37 @@ async function kashierFetch(
   }
 
   if (!res.ok) {
-    const message = typeof parsed === 'object' && parsed !== null
-      ? String((parsed as { message?: unknown; messages?: unknown }).message
-        ?? (parsed as { messages?: unknown }).messages
-        ?? `Kashier request failed (${res.status})`)
-      : `Kashier request failed (${res.status})`;
-    throw new KashierApiError(res.status, parsed, message);
+    throw new KashierApiError(res.status, parsed, describeKashierError(parsed, res.status));
   }
   return parsed;
+}
+
+/**
+ * A human-readable line for a failed Kashier call.
+ *
+ * Kashier returns `messages` as an object in some error shapes. The old code
+ * ran `String()` over whatever it found, which is how "[object Object]" ended
+ * up in the logs instead of the gateway's actual complaint.
+ */
+export function describeKashierError(parsed: unknown, status: number): string {
+  const fallback = `Kashier request failed (${status})`;
+  if (parsed == null) return fallback;
+  if (typeof parsed === 'string') return parsed.trim() || fallback;
+  if (typeof parsed !== 'object') return fallback;
+
+  const record = parsed as { message?: unknown; messages?: unknown; error?: unknown; errors?: unknown };
+  for (const candidate of [record.message, record.messages, record.error, record.errors]) {
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+    if (candidate && typeof candidate === 'object') {
+      try {
+        const json = JSON.stringify(candidate);
+        if (json && json !== '{}') return json;
+      } catch {
+        // unstringifiable — try the next field
+      }
+    }
+  }
+  return fallback;
 }
 
 /** POST /v3/payment/sessions — creates a hosted checkout session. */
