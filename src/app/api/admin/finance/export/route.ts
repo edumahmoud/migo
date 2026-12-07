@@ -6,6 +6,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { cairoDay } from '@/lib/finance/statement';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 import { listRefunds } from '@/lib/finance/refunds';
+import { DATE_FMT, MONEY_FMT, dayValue, generatedAt } from '@/lib/finance/xlsx-format';
 import { GET as overviewGET } from '../overview/route';
 
 /**
@@ -55,9 +56,17 @@ async function pageAll<T>(build: (a: number, b: number) => PromiseLike<{ data: u
   return out;
 }
 
-function header(ws: ExcelJS.Worksheet, cols: Array<{ header: string; key: string; width: number }>) {
+function header(
+  ws: ExcelJS.Worksheet,
+  cols: Array<{ header: string; key: string; width: number }>,
+  formats?: { money?: number[]; dates?: number[] },
+) {
   ws.views = [{ rightToLeft: true, state: 'frozen', ySplit: 1 }];
   ws.columns = cols;
+  // One money format and one date format for the whole column, so every cell
+  // reads the same no matter what the row holds.
+  for (const c of formats?.money ?? []) ws.getColumn(c).numFmt = MONEY_FMT;
+  for (const c of formats?.dates ?? []) ws.getColumn(c).numFmt = DATE_FMT;
   const r = ws.getRow(1);
   r.font = { bold: true, color: { argb: 'FFFFFFFF' } };
   r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0369A1' } };
@@ -100,13 +109,36 @@ export async function GET(request: NextRequest) {
     wb.creator = 'AttenDo';
     const st = ov.statement as Record<string, number>;
 
+    // ── Sheet: الغلاف — what this workbook is, for which period, made when ──
+    // It is its own sheet on purpose: the detail sheets keep their data on row 1
+    // so their SUM formulas and deep links stay exactly where they are.
+    const cover = wb.addWorksheet('الغلاف', { views: [{ rightToLeft: true }] });
+    cover.columns = [{ width: 26 }, { width: 46 }];
+    cover.getCell('A1').value = 'التقرير المالي';
+    cover.getCell('A1').font = { bold: true, size: 16, color: { argb: 'FF0369A1' } };
+    cover.getRow(1).height = 28;
+    cover.getCell('A3').value = 'الفترة';
+    cover.getCell('B3').value = `${from} → ${to}`;
+    cover.getCell('A4').value = 'العملة';
+    cover.getCell('B4').value = 'جنيه مصري (ج.م)';
+    cover.getCell('A5').value = 'تاريخ الإصدار';
+    cover.getCell('B5').value = generatedAt();
+    cover.getCell('A7').value = 'الأوراق';
+    cover.getCell('A7').font = { bold: true };
+    [SHEET_OVERVIEW, SHEET_LOG, SHEET_EXPENSES, SHEET_REFUNDS].forEach((name, i) => {
+      const row = cover.getRow(8 + i);
+      row.getCell(1).value = { text: name, hyperlink: `#'${name}'!A1` };
+      row.getCell(1).font = { color: { argb: 'FF0369A1' }, underline: true };
+    });
+    for (const r of [3, 4, 5]) cover.getCell(`A${r}`).font = { bold: true, color: { argb: 'FF334155' } };
+
     // Sheets are CREATED in the dashboard tab order (creation order = tab
     // order in the file); filling happens in dependency order below.
     const s1 = wb.addWorksheet(SHEET_OVERVIEW, { views: [{ rightToLeft: true }] });
 
     // ── Sheet: سجل العمليات (filled first so refund rows can link to it) ──
     const sLog = wb.addWorksheet(SHEET_LOG);
-    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }, { header: 'رقم عملية البوابة', key: 'x', width: 18 }]);
+    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }, { header: 'رقم عملية البوابة', key: 'x', width: 18 }], { money: [4, 5, 6, 7], dates: [1] });
     // order id (and op id) → worksheet row, so other sheets can deep-link to it.
     const logRowOf = new Map<string, number>();
     let logCount = 0;
@@ -115,7 +147,7 @@ export async function GET(request: NextRequest) {
       const d = cairoDay(r.created_at);
       if (d < from || d > to) continue;
       const split = splitLedgerRowForDisplay(r, onTopMap);
-      const row = sLog.addRow({ d, o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: split.platform_share, f: split.gateway_fee, m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? ''), x: paymobTransactionIdFromReference(r.provider_payment_id) ?? '' });
+      const row = sLog.addRow({ d: dayValue(d), o: r.order_id ?? '', s: STATUS_AR[r.status] ?? r.status, g: Number(r.gross_amount), t: Number(r.teacher_share), p: split.platform_share, f: split.gateway_fee, m: MODE_AR[r.gateway_fee_mode ?? ''] ?? (r.gateway_fee_mode ?? ''), x: paymobTransactionIdFromReference(r.provider_payment_id) ?? '' });
       if (r.order_id && !logRowOf.has(r.order_id)) logRowOf.set(r.order_id, row.number);
       logSum.g += Number(r.gross_amount); logSum.t += Number(r.teacher_share); logSum.p += split.platform_share; logSum.f += split.gateway_fee;
       logCount++;
@@ -128,14 +160,14 @@ export async function GET(request: NextRequest) {
 
     // ── Sheet: مصروفات المنصة ──
     const sExp = wb.addWorksheet(SHEET_EXPENSES);
-    header(sExp, [{ header: 'العنوان', key: 'title', width: 30 }, { header: 'الفئة', key: 'cat', width: 16 }, { header: 'المبلغ (ج.م)', key: 'amount', width: 14 }, { header: 'التاريخ', key: 'date', width: 14 }, { header: 'التكرار', key: 'rec', width: 12 }, { header: 'نهاية التكرار', key: 'end', width: 14 }, { header: 'ملاحظة', key: 'note', width: 30 }]);
+    header(sExp, [{ header: 'العنوان', key: 'title', width: 30 }, { header: 'الفئة', key: 'cat', width: 16 }, { header: 'المبلغ (ج.م)', key: 'amount', width: 14 }, { header: 'التاريخ', key: 'date', width: 14 }, { header: 'التكرار', key: 'rec', width: 12 }, { header: 'نهاية التكرار', key: 'end', width: 14 }, { header: 'ملاحظة', key: 'note', width: 30 }], { money: [3], dates: [4, 6] });
     let expCount = 0;
     let expSum = 0;
     for (const e of expenses) {
       const endsBefore = e.recurrence_end && e.recurrence_end < from;
       const startsAfter = e.expense_date > to;
       if (startsAfter || endsBefore || (e.recurrence === 'none' && (e.expense_date < from))) continue;
-      sExp.addRow({ title: e.title, cat: CAT_AR[e.category] ?? e.category, amount: Number(e.amount), date: e.expense_date, rec: REC_AR[e.recurrence] ?? e.recurrence, end: e.recurrence_end ?? '', note: e.note ?? '' });
+      sExp.addRow({ title: e.title, cat: CAT_AR[e.category] ?? e.category, amount: Number(e.amount), date: dayValue(e.expense_date), rec: REC_AR[e.recurrence] ?? e.recurrence, end: e.recurrence_end ? dayValue(e.recurrence_end) : '', note: e.note ?? '' });
       expSum += Number(e.amount);
       expCount++;
     }
@@ -152,7 +184,7 @@ export async function GET(request: NextRequest) {
       { header: 'المعلم', key: 'teacher', width: 20 }, { header: 'المقرر', key: 'subject', width: 22 }, { header: 'المبلغ (ج.م)', key: 'amount', width: 14 },
       { header: 'نصيب المعلم', key: 'tp', width: 14 }, { header: 'نصيب المنصة', key: 'pp', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 },
       { header: 'الحالة', key: 's', width: 10 }, { header: 'النوع', key: 'mode', width: 12 }, { header: 'السبب', key: 'reason', width: 26 },
-    ]);
+    ], { money: [6, 7, 8, 9], dates: [1] });
     let refCount = 0;
     const refSum = { amount: 0, tp: 0, pp: 0, f: 0 };
     for (const r of refunds) {
@@ -160,7 +192,7 @@ export async function GET(request: NextRequest) {
       if (d < from || d > to) continue;
       const logRow = r.order_id ? logRowOf.get(r.order_id) : undefined;
       sRef.addRow({
-        d,
+        d: dayValue(d),
         // Deep link: jump from the refund to its order in the log sheet.
         o: r.order_id ? (logRow ? linkCell(r.order_id, SHEET_LOG, `B${logRow}`) : r.order_id) : '',
         student: r.student_name ?? '', teacher: r.teacher_name ?? '', subject: r.subject_name ?? '',

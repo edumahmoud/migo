@@ -3,11 +3,26 @@
  *
  * Same numbers as the CSV and the PDF: the whole month as the server computed
  * it, never the filtered view. Right-to-left sheet, real numeric cells (so
- * totals can be summed in Excel/Sheets), and a totals block under the rows.
+ * totals can be summed in Excel/Sheets).
+ *
+ * Built to be read cold: a title block that says whose statement it is, which
+ * month and when it was produced; a header row that stays put; one money format
+ * and one date format; and the month summary as its own labelled block instead
+ * of loose cells under the table.
  */
 import ExcelJS from 'exceljs';
 import { cairoDay } from './statement';
 import { netMovement, type StatementKind, type TeacherStatement } from './teacher-statement';
+import {
+  MONEY_FMT,
+  SUMMARY_FILL,
+  dayValue,
+  generatedAt,
+  styleBody,
+  styleHeader,
+  writeSummaryBlock,
+  writeTitleBlock,
+} from './xlsx-format';
 
 export interface StatementXlsxInput {
   statement: TeacherStatement;
@@ -23,11 +38,11 @@ const LABELS = {
     title: 'كشف حساب شهري',
     teacher: 'المعلم',
     month: 'الشهر',
+    generated: 'تاريخ الإصدار',
     date: 'التاريخ',
     kind: 'النوع',
     label: 'البيان',
     gross: 'المبلغ',
-    share: 'حصتي',
     change: 'التغيير',
     impact: 'الأثر على رصيدك',
     withdraw: 'سحب',
@@ -36,24 +51,26 @@ const LABELS = {
     sale: 'بيع',
     refund: 'مرتجع',
     payout: 'تسوية',
+    summary: 'ملخص الشهر',
     opening: 'رصيد افتتاحي',
     earned: 'حصتك من المبيعات',
     teacherShare: 'إجمالي حصتي',
     refunds: 'إجمالي المرتجعات',
     payouts: 'إجمالي التسويات',
     closing: 'رصيد الإقفال',
-    feeDue: 'رسوم بوابة مدين بها',
+    feeDue: 'مديونية مستحقة عليك',
+    feeDueNote: 'تُخصم من التسويات القادمة.',
     note: 'عرض فقط — لا يغيّر أي حساب أو استحقاق.',
   },
   en: {
     title: 'Monthly statement',
     teacher: 'Teacher',
     month: 'Month',
+    generated: 'Generated',
     date: 'Date',
     kind: 'Type',
     label: 'Description',
     gross: 'Amount',
-    share: 'My share',
     change: 'Change',
     impact: 'Effect on your balance',
     withdraw: 'Withdrawal',
@@ -62,19 +79,20 @@ const LABELS = {
     sale: 'Sale',
     refund: 'Refund',
     payout: 'Payout',
+    summary: 'Month summary',
     opening: 'Opening balance',
     earned: 'Your share of sales',
     teacherShare: 'Total my share',
     refunds: 'Total refunds',
     payouts: 'Total payouts',
     closing: 'Closing balance',
-    feeDue: 'Gateway fee owed',
+    feeDue: 'Debt on your account',
+    feeDueNote: 'Deducted from upcoming settlements.',
     note: 'Display only — no calculation or payout is changed.',
   },
 } as const;
 
-const MONEY_FMT = '#,##0.00';
-const t0 = (v: number) => Number(v || 0);
+const SPAN = 6;
 
 export async function buildStatementXlsx(input: StatementXlsxInput): Promise<Buffer> {
   const lang = input.lang === 'en' ? 'en' : 'ar';
@@ -85,7 +103,7 @@ export async function buildStatementXlsx(input: StatementXlsxInput): Promise<Buf
   wb.creator = 'AttenDo';
   wb.created = new Date();
   const ws = wb.addWorksheet(T.title, {
-    views: [{ rightToLeft: lang === 'ar', state: 'frozen', ySplit: 4 }],
+    views: [{ rightToLeft: lang === 'ar' }],
     pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
 
@@ -93,87 +111,74 @@ export async function buildStatementXlsx(input: StatementXlsxInput): Promise<Buf
     { key: 'date', width: 14 },
     { key: 'kind', width: 12 },
     { key: 'label', width: 52 },
-    { key: 'gross', width: 16, style: { numFmt: MONEY_FMT } },
-    { key: 'impact', width: 18, style: { numFmt: MONEY_FMT } },
-    { key: 'balance', width: 16, style: { numFmt: MONEY_FMT } },
+    { key: 'gross', width: 16 },
+    { key: 'impact', width: 18 },
+    { key: 'balance', width: 16 },
   ];
 
-  const span = 'A1:F1';
-  ws.mergeCells(span);
-  const titleCell = ws.getCell('A1');
-  titleCell.value = `${T.title} — ${input.monthLabel}`;
-  titleCell.font = { bold: true, size: 14, color: { argb: 'FF0369A1' } };
-  titleCell.alignment = { horizontal: lang === 'ar' ? 'right' : 'left', vertical: 'middle' };
-  ws.getRow(1).height = 24;
+  // ── Title block: what this sheet is, whose it is, which month, when made ──
+  const headerRowNumber = writeTitleBlock(ws, {
+    title: `${T.title} — ${input.monthLabel}`,
+    subject: `${T.teacher}: ${input.teacherName}${input.teacherCode ? ` (${input.teacherCode})` : ''}`,
+    period: `${T.month}: ${input.monthLabel} · ${input.currency}`,
+    generated: `${T.generated}: ${generatedAt()}`,
+    lang,
+    span: SPAN,
+  });
 
-  ws.mergeCells('A2:F2');
-  const whoCell = ws.getCell('A2');
-  whoCell.value = `${T.teacher}: ${input.teacherName}${input.teacherCode ? ` (${input.teacherCode})` : ''}   ·   ${T.month}: ${input.monthLabel}`;
-  whoCell.font = { size: 10, color: { argb: 'FF475569' } };
-  whoCell.alignment = { horizontal: lang === 'ar' ? 'right' : 'left' };
-
-  const headRow = ws.getRow(4);
+  // ── Header row (frozen above it) ──
+  const headRow = ws.getRow(headerRowNumber);
   headRow.values = [T.date, T.kind, T.label, T.gross, T.impact, T.balance];
-  headRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  headRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0369A1' } };
-  headRow.alignment = { horizontal: 'center', vertical: 'middle' };
-  headRow.height = 20;
+  styleHeader(ws, headerRowNumber, SPAN);
 
+  // ── Rows: one date format, one money format, real numeric cells ──
   const kindLabel = (k: StatementKind) => T[k] ?? k;
+  const firstDataRow = headerRowNumber + 1;
   for (const r of statement.rows) {
     const row = ws.addRow([
-      cairoDay(r.date).slice(0, 10),
+      dayValue(cairoDay(r.date)),
       kindLabel(r.kind),
       r.label ?? T.withdraw,
-      r.gross,
-      r.change,
-      r.balance,
+      Number(r.gross ?? 0),
+      Number(r.change ?? 0),
+      Number(r.balance ?? 0),
     ]);
-    row.height = 32;
-    row.alignment = { vertical: 'middle' };
     row.getCell(3).alignment = { vertical: 'middle', wrapText: true };
-    row.getCell(4).numFmt = MONEY_FMT;
-    row.getCell(5).numFmt = MONEY_FMT;
-    row.getCell(6).numFmt = MONEY_FMT;
+  }
+  const lastDataRow = ws.rowCount;
+
+  if (lastDataRow >= firstDataRow) {
+    styleBody(ws, { fromRow: firstDataRow, toRow: lastDataRow, moneyCols: [4, 5, 6], dateCols: [1], span: SPAN });
   }
 
-  // Closing row under the table: the month's net movement and the closing balance,
-  // tinted and bold so it reads as a total and not as another movement.
-  const footer = ws.addRow(['', '', T.netMovement, '', netMovement(statement.rows), statement.totals.closing]);
-  footer.height = 20;
+  // ── Closing row under the table: the month's net movement and closing balance ──
+  const footer = ws.addRow(['', '', T.netMovement, '', Number(netMovement(statement.rows)), Number(statement.totals.closing)]);
   footer.getCell(3).font = { bold: true };
-  footer.getCell(5).font = { bold: true };
-  footer.getCell(6).font = { bold: true };
   footer.getCell(5).numFmt = MONEY_FMT;
   footer.getCell(6).numFmt = MONEY_FMT;
-  for (const c of [3, 5, 6]) {
-    footer.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+  for (const c of [3, 4, 5, 6]) {
+    footer.getCell(c).font = { bold: true };
+    footer.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SUMMARY_FILL } };
   }
 
-  // Totals block: labels in the description column, amounts in the amount column.
+  // ── Month summary: its own labelled block, values in the amount column ──
   const t = statement.totals;
-  const totalsStart = ws.rowCount + 2;
-  const rows: Array<[string, number]> = [
-    [T.opening, t.opening],
-    [T.earned, t.earned],
-    [T.teacherShare, t.teacherShare],
-    [T.refunds, t.refunds],
-    [T.payouts, t.payouts],
-    [T.closing, t.closing],
-    [T.feeDue, t.openDebits],
-  ];
-  rows.forEach(([label, value], i) => {
-    const row = ws.getRow(totalsStart + i);
-    const isClosing = label === T.closing;
-    row.getCell(3).value = label;
-    row.getCell(4).value = value;
-    row.getCell(4).numFmt = MONEY_FMT;
-    row.getCell(3).font = { bold: isClosing };
-    row.getCell(4).font = { bold: isClosing };
-    if (isClosing) {
-      row.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
-      row.getCell(4).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
-    }
+  writeSummaryBlock(ws, {
+    heading: T.summary,
+    labelCol: 3,
+    valueCol: 4,
+    span: SPAN,
+    rows: [
+      [T.opening, Number(t.opening ?? 0)],
+      [T.earned, Number(t.earned ?? 0)],
+      [T.teacherShare, Number(t.teacherShare ?? 0)],
+      [T.refunds, Number(t.refunds ?? 0)],
+      [T.payouts, Number(t.payouts ?? 0)],
+      [T.closing, Number(t.closing ?? 0)],
+      [T.feeDue, Number(t.openDebits ?? 0)],
+    ],
+    boldValues: [5],
+    note: `${T.feeDue}: ${T.feeDueNote} · ${T.note}`,
   });
 
   const buf = await wb.xlsx.writeBuffer();
