@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
+import { netShareAfterRefunds } from '@/lib/finance/payout-netting';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { escapePostgrestIlike } from '@/lib/api-security';
@@ -95,9 +96,23 @@ export async function GET(request: NextRequest) {
   // 'settled' = money actually sent to teacher
   const { data: revenueData } = await supabaseServer
     .from('financial_ledger')
-    .select('teacher_id, teacher_share, status, created_at')
+    .select('id, teacher_id, teacher_share, gross_amount, status, created_at')
     .in('teacher_id', teacherIds)
-    .in('status', ['paid', 'settled']);
+    .in('status', ['paid', 'settled', 'refunded', 'reversed']);
+
+  // A settled sale that is later refunded loses its 'settled' status, so what was
+  // actually sent comes from the payouts themselves; and a partial refund takes
+  // part of the share back, so every share is netted against its completed refunds.
+  const [{ data: payoutsData }, { data: refundsData }] = await Promise.all([
+    supabaseServer.from('teacher_payouts').select('teacher_id, amount, status').in('teacher_id', teacherIds).eq('status', 'completed'),
+    supabaseServer.from('refunds').select('ledger_id, amount').in('teacher_id', teacherIds).eq('status', 'completed'),
+  ]);
+  const refundsByLedger = new Map<string, number[]>();
+  for (const r of (refundsData ?? []) as Array<{ ledger_id: string; amount: number | string }>) {
+    const list = refundsByLedger.get(r.ledger_id) ?? [];
+    list.push(Number(r.amount));
+    refundsByLedger.set(r.ledger_id, list);
+  }
 
   // Hold window (the same cutoff the settle routes use): a 'paid' row is only
   // settleable once the refund window has passed. Splitting here is a DISPLAY
@@ -113,11 +128,14 @@ export async function GET(request: NextRequest) {
   const pendingMap = new Map<string, number>();
   const availableMap = new Map<string, number>();
   const heldMap = new Map<string, number>();
-  for (const r of (revenueData ?? []) as Array<{ teacher_id: string; teacher_share: number; status: string; created_at: string }>) {
-    const share = Number(r.teacher_share);
+  for (const r of (revenueData ?? []) as Array<{ id: string; teacher_id: string; teacher_share: number; gross_amount: number; status: string; created_at: string }>) {
+    const refundsOnRow = refundsByLedger.get(r.id);
+    const share = refundsOnRow && refundsOnRow.length > 0
+      ? netShareAfterRefunds(Number(r.teacher_share), Number(r.gross_amount), refundsOnRow)
+      : Number(r.teacher_share);
     earnedMap.set(r.teacher_id, (earnedMap.get(r.teacher_id) ?? 0) + share);
-    if (r.status === 'settled') {
-      settledMap.set(r.teacher_id, (settledMap.get(r.teacher_id) ?? 0) + share);
+    if (r.status === 'settled' || r.status === 'refunded' || r.status === 'reversed') {
+      // Nothing left to pay on these rows; the payout record below is the settled figure.
     } else if (r.status === 'paid') {
       pendingMap.set(r.teacher_id, (pendingMap.get(r.teacher_id) ?? 0) + share);
       if (Date.parse(r.created_at) <= cutoffMs) {
@@ -126,6 +144,9 @@ export async function GET(request: NextRequest) {
         heldMap.set(r.teacher_id, (heldMap.get(r.teacher_id) ?? 0) + share);
       }
     }
+  }
+  for (const p of (payoutsData ?? []) as Array<{ teacher_id: string; amount: number | string }>) {
+    settledMap.set(p.teacher_id, (settledMap.get(p.teacher_id) ?? 0) + Number(p.amount));
   }
 
   // Batch: open refund-fee debits per teacher — these come off the payable

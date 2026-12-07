@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
+import { netShareAfterRefunds } from '@/lib/finance/payout-netting';
 
 /**
  * GET /api/admin/teachers/[id]
@@ -52,8 +53,21 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   // 3. Fetch financial summary from financial_ledger
   const { data: ledgerSummary } = await supabaseServer
     .from('financial_ledger')
-    .select('teacher_share, status, currency, created_at')
+    .select('id, teacher_share, gross_amount, status, currency, created_at')
     .eq('teacher_id', teacherId);
+
+  // What was actually sent is the payout record: a settled sale that is refunded
+  // loses the 'settled' status. Partial refunds take part of the share back too.
+  const [{ data: payoutsSummary }, { data: refundsSummary }] = await Promise.all([
+    supabaseServer.from('teacher_payouts').select('amount').eq('teacher_id', teacherId).eq('status', 'completed'),
+    supabaseServer.from('refunds').select('ledger_id, amount').eq('teacher_id', teacherId).eq('status', 'completed'),
+  ]);
+  const refundsByLedger = new Map<string, number[]>();
+  for (const r of (refundsSummary ?? []) as Array<{ ledger_id: string; amount: number | string }>) {
+    const list = refundsByLedger.get(r.ledger_id) ?? [];
+    list.push(Number(r.amount));
+    refundsByLedger.set(r.ledger_id, list);
+  }
 
   // Same hold window the settle routes apply, so "available" here equals what
   // a settle would actually pick up.
@@ -70,18 +84,24 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     currency: 'EGP',
   };
 
-  for (const row of (ledgerSummary ?? []) as Array<{ teacher_share: number; status: string; currency: string; created_at: string }>) {
-    summary.total_revenue += Number(row.teacher_share);
-    if (row.status === 'settled') summary.total_settled += Number(row.teacher_share);
+  for (const row of (ledgerSummary ?? []) as Array<{ id: string; teacher_share: number; gross_amount: number; status: string; currency: string; created_at: string }>) {
+    const onRow = refundsByLedger.get(row.id);
+    const share = onRow && onRow.length > 0
+      ? netShareAfterRefunds(Number(row.teacher_share), Number(row.gross_amount), onRow)
+      : Number(row.teacher_share);
+    summary.total_revenue += share;
     if (row.status === 'paid') {
       summary.total_pending += Number(row.teacher_share);
-      if (Date.parse(row.created_at) <= cutoffMs) summary.total_available += Number(row.teacher_share);
-      else summary.total_held += Number(row.teacher_share);
+      if (Date.parse(row.created_at) <= cutoffMs) summary.total_available += share;
+      else summary.total_held += share;
     }
     summary.transaction_count++;
     summary.currency = row.currency;
   }
 
+  summary.total_settled = Number(
+    ((payoutsSummary ?? []) as Array<{ amount: number | string }>).reduce((sum, p) => sum + Number(p.amount), 0).toFixed(2),
+  );
   summary.total_revenue = Number(summary.total_revenue.toFixed(2));
   summary.total_settled = Number(summary.total_settled.toFixed(2));
   summary.total_pending = Number(summary.total_pending.toFixed(2));
