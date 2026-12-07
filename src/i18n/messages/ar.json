@@ -7549,7 +7549,20 @@
     "generated": "تاريخ الإصدار: {stamp}"
   },
   "adminPerformance": {
-    "exCoverTitle": "متابعة الأداء"
+    "exCoverTitle": "متابعة الأداء",
+    "colName": "الاسم",
+    "colEmail": "البريد الإلكتروني",
+    "colOverall": "الأداء العام",
+    "colAttendance": "الحضور",
+    "colRisk": "الخطورة",
+    "colGrowth": "النمو",
+    "colCourses": "عدد المقررات",
+    "colStudents": "عدد الطلاب",
+    "colAvg": "متوسط الأداء",
+    "colAtRisk": "في خطر",
+    "colCourse": "المقرر",
+    "colTeacher": "المعلم",
+    "colEnrolled": "المسجلين"
   },
   "teacherTracking": {
     "exCoverTitle": "تقرير الطالب"

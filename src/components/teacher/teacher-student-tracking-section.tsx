@@ -1,6 +1,6 @@
 'use client';
 
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
 import { useMemo, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -3346,7 +3346,6 @@ function StudentCard({
   // ─── Download individual student report (.xlsx) ───
   const handleDownloadStudentReport = useCallback(async (studentData: StudentPerformanceData) => {
     const m = studentData.metrics;
-    const XLSX = await import('xlsx');
 
     const riskLabelMap: Record<RiskLevel, string> = {
       healthy: t('teacher.trackingRiskHealthy'),
@@ -3413,22 +3412,16 @@ function StudentCard({
       `${Math.round(sp.assignmentQuality)}%`,
     ]);
 
-    const wb = XLSX.utils.book_new();
-    const ws1 = XLSX.utils.aoa_to_sheet(overviewData);
-    const ws2 = XLSX.utils.aoa_to_sheet([subjectHeaders, ...subjectRows]);
-
-    // Set column widths
-    ws1['!cols'] = [{ wch: 25 }, { wch: 20 }, { wch: 20 }];
-    ws2['!cols'] = [{ wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
-
-    XLSX.utils.book_append_sheet(wb, ws1, locale === 'ar' ? 'نظرة عامة' : 'Overview');
-    XLSX.utils.book_append_sheet(wb, ws2, locale === 'ar' ? 'أداء المواد' : 'Subjects');
-    for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-    addCoverSheet(wb, {
+    await downloadXlsx({
+      fileName: `report_${studentData.student.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`,
       title: t('teacherTracking.exCoverTitle'),
-      lines: [studentData.student.name, t('excelCover.generated', { stamp: stamp() })],
+      subject: studentData.student.name,
+      lang: locale === 'ar' ? 'ar' : 'en',
+      sheets: [
+        { name: locale === 'ar' ? 'نظرة عامة' : 'Overview', headers: overviewData[0], rows: overviewData.slice(1), widths: [25, 20, 20] },
+        { name: locale === 'ar' ? 'أداء المواد' : 'Subjects', headers: subjectHeaders, rows: subjectRows, widths: [25, 12, 12, 12, 12, 12] },
+      ],
     });
-    writeWorkbook(wb, `report_${studentData.student.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }, [t, locale, riskReasonTranslationMap]);
 
   return (

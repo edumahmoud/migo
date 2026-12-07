@@ -1,7 +1,7 @@
 'use client';
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1449,26 +1449,18 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // -------------------------------------------------------
   const handleExportReport = async () => {
     try {
-      const XLSX = await import('xlsx');
-      toast.info(t('admin.toastExportPreparing'));
-      const wb = XLSX.utils.book_new();
-
-      // Sheet 1: Platform overview
-      const overviewData = [
-        { [t('admin.excelIndicator')]: t('admin.statTotalUsers'), [t('admin.excelValue')]: userTotals.total },
-        { [t('admin.excelIndicator')]: t('admin.statStudents'), [t('admin.excelValue')]: studentCount },
-        { [t('admin.excelIndicator')]: t('admin.statTeachers'), [t('admin.excelValue')]: teacherCount },
-        { [t('admin.excelIndicator')]: t('admin.supervisors'), [t('admin.excelValue')]: adminCount },
-        { [t('admin.excelIndicator')]: t('roles.superadmin'), [t('admin.excelValue')]: superadminCount },
-        { [t('admin.excelIndicator')]: t('admin.subjectsTitle'), [t('admin.excelValue')]: allSubjects.length },
-        { [t('admin.excelIndicator')]: t('admin.totalQuizzes'), [t('admin.excelValue')]: totalQuizzes },
-        { [t('admin.excelIndicator')]: t('admin.totalSubmissions'), [t('admin.excelValue')]: totalSubmissions },
-        { [t('admin.excelIndicator')]: t('admin.avgScore'), [t('admin.excelValue')]: `${avgPlatformScore}%` },
+      const overviewRows: Array<Array<string | number>> = [
+        [t('admin.statTotalUsers'), userTotals.total],
+        [t('admin.statStudents'), studentCount],
+        [t('admin.statTeachers'), teacherCount],
+        [t('admin.supervisors'), adminCount],
+        [t('roles.superadmin'), superadminCount],
+        [t('admin.subjectsTitle'), allSubjects.length],
+        [t('admin.totalQuizzes'), totalQuizzes],
+        [t('admin.totalSubmissions'), totalSubmissions],
+        [t('admin.avgScore'), `${avgPlatformScore}%`],
       ];
-      const ws1 = XLSX.utils.json_to_sheet(overviewData);
-      XLSX.utils.book_append_sheet(wb, ws1, t('admin.excelOverviewSheet'));
 
-      // Sheet 2: All users
       const exportedUsers: UserWithMeta[] = [];
       {
         const token = await getAuthToken();
@@ -1480,51 +1472,41 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           if (exportedUsers.length >= j.total) break;
         }
       }
-      const usersData = exportedUsers.map((u) => ({
-        [tc('name')]: u.name,
-        [tc('email')]: u.email,
-        [tc('role')]: getRoleLabel(u.role, t),
-        [tc('registrationDate')]: formatDate(u.created_at),
-      }));
-      const ws2 = XLSX.utils.json_to_sheet(usersData);
-      XLSX.utils.book_append_sheet(wb, ws2, t('nav.users'));
 
-      // Sheet 3: All subjects
-      const subjectsData = allSubjects.map((s) => {
-        const teacher = allUsers.find((u) => u.id === s.teacher_id);
-        return {
-          [t('admin.excelSubjectName')]: s.name,
-          [t('admin.excelDescription')]: s.description || '—',
-          [t('admin.excelTeacherCol')]: teacher?.name || t('admin.unknown'),
-          [t('admin.excelCreationDateCol')]: formatDate(s.created_at),
-        };
-      });
-      const ws3 = XLSX.utils.json_to_sheet(subjectsData);
-      XLSX.utils.book_append_sheet(wb, ws3, t('nav.subjects'));
-
-      // Sheet 4: Score performance
+      const sheets = [
+        {
+          name: t('admin.excelOverviewSheet'),
+          headers: [t('admin.excelIndicator'), t('admin.excelValue')],
+          rows: overviewRows,
+        },
+        {
+          name: t('nav.users'),
+          headers: [tc('name'), tc('email'), tc('role'), tc('registrationDate')],
+          rows: exportedUsers.map((u) => [u.name, u.email, getRoleLabel(u.role, t), formatDate(u.created_at)]),
+        },
+        {
+          name: t('nav.subjects'),
+          headers: [t('admin.excelSubjectName'), t('admin.excelDescription'), t('admin.excelTeacherCol'), t('admin.excelCreationDateCol')],
+          rows: allSubjects.map((sub) => {
+            const teacher = allUsers.find((u) => u.id === sub.teacher_id);
+            return [sub.name, sub.description || '—', teacher?.name || t('admin.unknown'), formatDate(sub.created_at)];
+          }),
+        },
+      ];
       if (allScores.length > 0) {
-        const scoresData = allScores.map((s) => ({
-          [t('admin.excelQuizTitleCol')]: s.quiz_title,
-          [t('admin.excelScoreCol')]: `${s.score}/${s.total}`,
-          [t('admin.excelPercentageCol')]: `${scorePercentage(s.score, s.total)}%`,
-          [t('admin.excelCompletionDateCol')]: formatDate(s.completed_at),
-        }));
-        const ws4 = XLSX.utils.json_to_sheet(scoresData);
-        XLSX.utils.book_append_sheet(wb, ws4, t('admin.excelResultsSheet'));
+        sheets.push({
+          name: t('admin.excelResultsSheet'),
+          headers: [t('admin.excelQuizTitleCol'), t('admin.excelScoreCol'), t('admin.excelPercentageCol'), t('admin.excelCompletionDateCol')],
+          rows: allScores.map((sc) => [sc.quiz_title, `${sc.score}/${sc.total}`, `${scorePercentage(sc.score, sc.total)}%`, formatDate(sc.completed_at)]),
+        });
       }
 
-      // Readable sheets: fitted column widths on every sheet, and a cover that
-      // says what the file is and when it was made.
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      await downloadXlsx({
+        fileName: `${t('admin.excelPlatformReport')}_${new Date().toISOString().split('T')[0]}.xlsx`,
         title: t('admin.excelPlatformReport'),
-        lines: [
-          t('admin.excelOverviewSheet'),
-          t('admin.excelGeneratedLine', { stamp: stamp() }),
-        ],
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets,
       });
-      writeWorkbook(wb, `${t('admin.excelPlatformReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('admin.toastExportSuccess'));
     } catch {
       toast.error(t('admin.toastExportFailed'));
