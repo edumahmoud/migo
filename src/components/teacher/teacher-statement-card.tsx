@@ -320,7 +320,7 @@ export default function TeacherStatementCard({
         </div>
 
         {!isFiltered && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid grid-cols-2 gap-3 ${debtValue > 0 ? 'sm:grid-cols-3' : ''}`}>
             <div className="rounded-lg border-2 border-emerald-200/70 bg-emerald-50/40 p-2.5 dark:border-border dark:bg-white/10">
               <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.available')}</p>
               <p className="text-base font-bold font-mono text-emerald-700 dark:text-foreground">
@@ -333,6 +333,16 @@ export default function TeacherStatementCard({
                 {loading && !statement ? '…' : money(heldValue)}
               </p>
             </div>
+            {/* What he owes sits in the same row as the two balances, in the same card shape:
+                it is the third number of the same answer, not a separate warning block. */}
+            {debtValue > 0 && (
+              <div className="col-span-2 rounded-lg border-2 border-rose-200/70 bg-rose-50/40 p-2.5 sm:col-span-1 dark:border-border dark:bg-white/10">
+                <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.debt')}</p>
+                <p className="text-base font-bold font-mono text-rose-700 dark:text-foreground">
+                  {loading && !statement ? '…' : money(debtValue)}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
@@ -343,17 +353,9 @@ export default function TeacherStatementCard({
         )}
 
         {!isFiltered && debtValue > 0 && (
-          <div className="rounded-lg border-2 border-rose-200/70 bg-rose-50/40 p-2.5 dark:border-border dark:bg-white/10">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-[11px] font-medium text-rose-800 dark:text-rose-300">{t('financial.statement.totals.debt')}</p>
-              <p dir="ltr" className="text-base font-bold font-mono tabular-nums text-rose-700 dark:text-rose-300">
-                {money(debtValue)}
-              </p>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-rose-800/80 dark:text-rose-300/80">
-              {t('financial.statement.totals.debtHint')}
-            </p>
-          </div>
+          <p className="text-[11px] leading-relaxed text-rose-700 dark:text-foreground">
+            {t('financial.statement.totals.debtHint')}
+          </p>
         )}
 
         {isFiltered && (
