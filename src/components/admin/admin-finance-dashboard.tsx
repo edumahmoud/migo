@@ -40,8 +40,8 @@ interface Overview {
   };
   extras: {
     refunds: { count: number; amount: number }; pendingPayments: number; failedPayments: number; renewals: number; newSubscriptions: number; activeSubscriptionsNow: number;
-    byGateway: Array<{ name: string; count: number; gross: number; fees: number }>;
-    byFeeMode: Array<{ mode: string; count: number; gross: number; fees: number }>;
+    byGateway: Array<{ name: string; count: number; refunded: number; gross: number; fees: number }>;
+    byFeeMode: Array<{ mode: string; count: number; refunded: number; gross: number; fees: number }>;
     topTeachers: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
     topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
     payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
@@ -313,7 +313,9 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     { key: 'teachers', labelKey: 'financeDash.t_teachers', color: '#475569' },
     { key: 'refunds', labelKey: 'financeDash.t_refunds', color: '#ef4444' },
   ];
-  const [tHidden, setTHidden] = useState<Record<string, boolean>>({});
+  // The refunds series is the volume spike that flattens every profit line, so it
+  // starts hidden; the legend chip turns it back on and the axis then widens with it.
+  const [tHidden, setTHidden] = useState<Record<string, boolean>>({ refunds: true });
   const [tZoom, setTZoom] = useState<[number, number] | null>(null);
   const tWrapRef = useRef<HTMLDivElement | null>(null);
   const tPtrs = useRef(new Map<number, number>());
@@ -321,6 +323,18 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     | { mode: 'pan'; startX: number; s0: number; e0: number }
     | { mode: 'pinch'; d0: number; s0: number; e0: number; frac: number }>(null);
   const tView = useMemo(() => (tZoom ? trendRows.slice(tZoom[0], tZoom[1] + 1) : trendRows), [trendRows, tZoom]);
+  // Y range from the series actually drawn, so hiding refunds lets the profit lines fill the chart.
+  const tDomain = useMemo<[number, number]>(() => {
+    const shown = TREND_SERIES.filter((s) => !tHidden[s.key]);
+    const vals: number[] = [];
+    for (const row of tView) for (const s of shown) { const v = Number((row as unknown as Record<string, number>)[s.key]); if (Number.isFinite(v)) vals.push(v); }
+    if (vals.length === 0) return [0, 1];
+    const min = Math.min(0, ...vals);
+    const max = Math.max(0, ...vals);
+    if (min === max) return [min, min + 1];
+    const pad = (max - min) * 0.08;
+    return [min - (min < 0 ? pad : 0), max + pad];
+  }, [tView, tHidden]);
   const tZoomBy = useCallback((factor: number, frac = 0.5) => {
     const n = trendRows.length; if (n < 3) return;
     const [s0, e0] = tZoom ?? [0, n - 1];
@@ -579,7 +593,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <div className="space-y-2">
               <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
               <p className="text-xs text-muted-foreground break-words">{t('financeDash.allocSub')}</p>
-              {allocTotal > 0 ? (<>
+              {allocTotal > 0 && s.netReceived > 0 ? (<>
                 <div className="h-40" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alloc.filter((a) => a.value > 0)} dataKey="value" nameKey="label" innerRadius={42} outerRadius={68} paddingAngle={2} stroke="none">{alloc.filter((a) => a.value > 0).map((a) => <Cell key={a.key} fill={a.color} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /></PieChart></ResponsiveContainer></div>
                 <div className="grid grid-cols-1 gap-y-1.5 text-sm">
                   {alloc.map((a) => (
@@ -662,7 +676,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               <p className="mb-1 text-[10px] text-muted-foreground">{t('financeDash.m_hint')}</p>
               <div ref={tWrapRef} className="h-72 touch-none select-none" dir="ltr" onPointerDown={tOnPointerDown} onPointerMove={tOnPointerMove} onPointerUp={tOnPointerUp} onPointerCancel={tOnPointerUp}><ResponsiveContainer width="100%" height="100%"><ComposedChart data={tView} margin={{ top: 4, right: 12, bottom: 18, left: 8 }}><CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="key" fontSize={11} tickFormatter={trendTick} minTickGap={30} label={{ value: t(isHourly ? 'financeDash.axis_time' : 'financeDash.axis_date'), position: 'insideBottom', offset: -12, fontSize: 11 }} />
-                <YAxis fontSize={11} width={68} tickFormatter={(v) => mn(Number(v))} label={{ value: t('financeDash.currency'), angle: -90, position: 'insideLeft', offset: 4, fontSize: 11 }} />
+                <YAxis fontSize={11} width={68} domain={tDomain} tickFormatter={(v) => mn(Number(v))} label={{ value: t('financeDash.currency'), angle: -90, position: 'insideLeft', offset: 4, fontSize: 11 }} />
                 <Tooltip formatter={(v) => money(Number(v))} labelFormatter={(k) => trendFullLabel(String(k))} />
                 {TREND_SERIES.filter((sdef) => !tHidden[sdef.key]).map((sdef) => (
                   <Line key={sdef.key} type="monotone" dataKey={sdef.key} name={t(sdef.labelKey)} stroke={sdef.color} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
@@ -720,14 +734,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <Section title={t('financeDash.secBreakdown')} subtitle={`${t('financeDash.secBreakdownSub')} (${t('financeDash.inEgp')})`}>
           <div className="grid grid-cols-1 gap-4">
             <Card><CardContent className="p-0">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byGateway')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byGateway')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRefunded')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
               {x.byGateway.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byGateway.map((g, i) => (
-                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{g.name || t('financeDash.na')}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
+                <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{g.name || t('financeDash.na')}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end tabular-nums text-muted-foreground">{num(g.refunded)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
             <Card><CardContent className="p-0">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byMode')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground"><span>{t('financeDash.byMode')}</span><span className="text-end">{t('financeDash.colOrders')}</span><span className="text-end">{t('financeDash.colRefunded')}</span><span className="text-end">{t('financeDash.t_gross')}</span><span className="text-end">{t('financeDash.colFees')}</span></div>
               {x.byFeeMode.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('financeDash.noData')}</p> : x.byFeeMode.map((g) => (
-                <div key={g.mode} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{modeLabel(g.mode)}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
+                <div key={g.mode} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] gap-x-4 border-b px-4 py-3 text-sm last:border-b-0"><span className="min-w-0 break-words font-medium">{modeLabel(g.mode)}</span><span className="text-end tabular-nums">{num(g.count)}</span><span className="text-end tabular-nums text-muted-foreground">{num(g.refunded)}</span><span className="text-end font-bold tabular-nums">{mn(g.gross)}</span><span className="text-end tabular-nums text-muted-foreground">{mn(g.fees)}</span></div>))}
             </CardContent></Card>
           </div>
         </Section>

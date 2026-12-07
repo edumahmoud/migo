@@ -7463,7 +7463,8 @@
     "allocRefundsNote": "Refunds are not a slice of revenue; they reverse revenue, so they are shown separately and deducted from the collected amount.",
     "a_platform": "Platform share",
     "m_undefined": "Undefined",
-    "m_last": "Last movement"
+    "m_last": "Last movement",
+    "colRefunded": "Refunded"
   },
   "refunds": {
     "title": "Refunds",
