@@ -277,6 +277,10 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
               {filteredOrders.map((o) => {
                 const subjectPrice = Number(o.subject?.price ?? 0);
                 const totalPaid = Number(o.amount ?? 0);
+                const hasTransaction = o.status === 'paid' && !!o.transaction_id;
+                // The order code the admin and the teacher see: the first 8 characters of the
+                // order id, upper-cased (e.g. 687F8BE0).
+                const orderCode = o.id.length >= 8 ? o.id.slice(0, 8).toUpperCase() : o.id;
                 // v127: compute plan duration label
                 const durationDays = o.plan_duration_days ?? 30;
                 const durationLabel = durationDays >= 365 ? t('subscriptionHistory.durYearly') :
@@ -319,23 +323,23 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                         <span className="text-muted-foreground">{t('subscriptionHistory.gatewayLabel')}</span>
                         <p className="font-medium">Paymob</p>
                       </div>
-                      {/* Transaction number (same rule as the receipt): shown for paid orders only;
-                          otherwise the operation did not complete, so say so instead of showing the order number. */}
+                      {/* A paid order shows the gateway transaction number (same rule as the
+                          receipt). Every other order has no transaction, so it shows the order
+                          number instead — the same code the admin and the teacher see, so the
+                          student can quote it when following up. */}
                       <div>
-                        <span className="text-muted-foreground">{t('subscriptionHistory.transactionIdLabel')}</span>
-                        {o.status === 'paid' && o.transaction_id ? (
-                          <button
-                            type="button"
-                            onClick={() => copyCode(o.transaction_id as string)}
-                            className="font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1 break-all text-start"
-                            title={t('subscriptionHistory.copyTitle')}
-                          >
-                            {o.transaction_id}
-                            <Copy className="h-2.5 w-2.5 shrink-0" />
-                          </button>
-                        ) : (
-                          <p className="font-medium text-muted-foreground">{t('subscriptionHistory.notCompleted')}</p>
-                        )}
+                        <span className="text-muted-foreground">
+                          {hasTransaction ? t('subscriptionHistory.transactionIdLabel') : t('subscriptionHistory.orderIdLabel')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyCode(hasTransaction ? (o.transaction_id as string) : orderCode)}
+                          className="font-mono text-sky-700 dark:text-foreground hover:underline inline-flex items-center gap-1 break-all text-start"
+                          title={t('subscriptionHistory.copyTitle')}
+                        >
+                          {hasTransaction ? o.transaction_id : orderCode}
+                          <Copy className="h-2.5 w-2.5 shrink-0" />
+                        </button>
                       </div>
                       {/* Subject base price */}
                       <div>
