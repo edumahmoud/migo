@@ -195,6 +195,9 @@ export async function initiatePayout(input: {
     payoutMethodDisplayLabel: method.display_label,
     payoutMethodMasked: method.details_masked,
     amount: input.amount,
+    // The ledger this payout consumes is the amount plus whatever it withholds
+    // to clear the teacher's open debts. `amount` stays the money that moves.
+    withheldAmount: Math.min(openDebitCents, Math.round(totalEligible * 100)) / 100,
     currency: input.currency,
     idempotencyKey: input.idempotencyKey,
     internalReference: input.internalReference,

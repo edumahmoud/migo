@@ -87,10 +87,13 @@ export async function runAutoPayout(teacherId: string, actorId: string): Promise
       }
     }
 
-    // The linked ledger rows must add up to exactly the amount being sent.
+    // The linked ledger rows must add up to the amount being sent plus what the
+    // payout withholds for the teacher's debts.
     const [links, payoutRow] = await Promise.all([repo.getPayoutLedgerEntries(payoutId), repo.getPayoutById(payoutId)]);
     const linkedSum = Math.round(links.reduce((a, l) => a + Number((l as { amount_settled: number }).amount_settled), 0) * 100) / 100;
-    if (!payoutRow || Math.abs(linkedSum - Number(payoutRow.amount)) > 0.004) {
+    const row = payoutRow as { amount: number | string; withheld_amount?: number | string | null } | null;
+    const expectedSum = row ? Number(row.amount) + Number(row.withheld_amount ?? 0) : 0;
+    if (!row || Math.abs(linkedSum - expectedSum) > 0.004) {
       try { await svc.cancelPayout(payoutId, actorId); } catch { /* keep going */ }
       return { status: 'error', error: 'ledger_link_mismatch' };
     }

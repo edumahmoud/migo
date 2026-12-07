@@ -19,8 +19,10 @@ export interface AutoPayoutPreview {
   issues: string[];
   teacherName: string | null;
   currency: 'EGP';
-  /** Net payout amount (teacher share, after commission), 2 decimals. */
+  /** Net payout amount (teacher share, after commission and after the teacher's debts), 2 decimals. */
   amount: number;
+  /** The part of the eligible balance that pays off open debts instead of being sent. */
+  withheld: number;
   grossTotal: number;
   platformShareTotal: number;
   entryCount: number;
@@ -48,6 +50,7 @@ export async function buildAutoPayoutPreview(teacherId: string): Promise<AutoPay
     teacherName: null,
     currency: 'EGP',
     amount: 0,
+    withheld: 0,
     grossTotal: 0,
     platformShareTotal: 0,
     entryCount: 0,
@@ -75,10 +78,26 @@ export async function buildAutoPayoutPreview(teacherId: string): Promise<AutoPay
   if (entries.length >= 500) issues.push('عدد السجلات كبير جداً، قسّم التسوية يدوياً');
   out.ledgerEntryIds = entries.map((e) => String(e.id)).sort();
   out.entryCount = entries.length;
-  out.amount = round2(entries.reduce((s, e) => s + Number(e.teacher_share), 0));
+  // The payout consumes the whole eligible balance from the ledger; the debt it
+  // withholds comes off the transfer, never off the ledger (see settlement-plan.ts).
+  const eligibleCents = entries.reduce((s, e) => s + Math.round(Number(e.teacher_share) * 100), 0);
+  const { data: debitRows } = await supabaseServer
+    .from('teacher_debits')
+    .select('amount, applied_amount, currency, status')
+    .eq('teacher_id', teacherId)
+    .eq('status', 'open');
+  const openDebitCents = (debitRows ?? []).reduce((sum, d: { amount: number | string; applied_amount: number | string; currency: string | null }) => {
+    if (String(d.currency ?? 'EGP').toUpperCase() !== 'EGP') return sum;
+    return sum + Math.round(Number(d.amount) * 100) - Math.round(Number(d.applied_amount ?? 0) * 100);
+  }, 0);
+  const withheldCents = Math.min(Math.max(0, openDebitCents), eligibleCents);
+  out.withheld = round2(withheldCents / 100);
+  out.amount = round2((eligibleCents - withheldCents) / 100);
+  if (entries.length > 0 && out.amount <= 0) {
+    issues.push(`الرصيد كله مسوّى في صورة مديونية مستحقة (${(withheldCents / 100).toFixed(2)} جنيه) — لا يوجد مبلغ للتحويل`);
+  }
   out.grossTotal = round2(entries.reduce((s, e) => s + Number(e.gross_amount ?? 0), 0));
   out.platformShareTotal = round2(entries.reduce((s, e) => s + Number(e.platform_share ?? 0), 0));
-  if (entries.length > 0 && out.amount <= 0) issues.push('المبلغ المتاح صفر');
 
   // Default, active method
   const { data: m } = await supabaseServer
@@ -133,6 +152,7 @@ export function publicPreview(p: AutoPayoutPreview) {
     teacher_name: p.teacherName,
     currency: p.currency,
     amount: p.amount,
+    withheld: p.withheld,
     gross_total: p.grossTotal,
     platform_share_total: p.platformShareTotal,
     entry_count: p.entryCount,
