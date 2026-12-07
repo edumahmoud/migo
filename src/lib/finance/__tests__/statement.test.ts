@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, pctChange, previousPeriod, resolvePeriod, summarize, trendPoints,
+  type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, trendPoints,
 } from '../statement';
 
 const base = { student_id: 's', subject_id: 'c', teacher_id: 't', gateway_id: 'g', status: 'paid', created_at: '2026-12-01T10:00:00Z', gateway_fee: 0 };
@@ -125,6 +125,46 @@ describe('trend points', () => {
     const paid: LedgerInput = { ...base, id: 'p', order_id: 'op', created_at: '2026-12-05T10:00:00Z', gross_amount: 450, teacher_share: 200, platform_share: 238.4, gateway_fee: 11.6, gateway_fee_mode: 'deducted' };
     const pts = trendPoints([classifyRow(paid, { fee: 11.6, base: 450 }, false)], [{ date: '2026-12-05', amountCents: 5000, category: 'hosting', expenseId: 'x', title: 'Hosting' }], day, expenseDay);
     expect(fromCents(pts[0].netProfitC)).toBe(188.4);
+  });
+});
+
+describe('margin chart series (money first)', () => {
+  // Production case: two orders fully refunded. 350.00 → platform 84.87, fee 12.63;
+  // 300.00 → platform 73.75, fee 11.25. Both fees stay charged to us.
+  const paid350 = { t: '2026-12-06T10:00:00Z', kind: 'paid' as const, dP: 8487, dG: 35000, dF: 1263 };
+  const paid300 = { t: '2026-12-06T11:00:00Z', kind: 'paid' as const, dP: 7375, dG: 30000, dF: 1125 };
+  const ref350 = { t: '2026-12-06T12:00:00Z', kind: 'refund' as const, dP: -(8487 + 1263), dR: 35000 };
+  const ref300 = { t: '2026-12-06T13:00:00Z', kind: 'refund' as const, dP: -(7375 + 1125), dR: 30000 };
+
+  it('a refund-only period ends at minus the gateway fees, with no margin', () => {
+    const pts = marginPoints([paid350, paid300, ref350, ref300]);
+    expect(pts.map((p) => p.profit)).toEqual([84.87, 158.62, 61.12, -23.88]);
+    expect(pts[1].margin).toBe(25.33);
+    expect(pts[3].margin).toBeNull();
+  });
+
+  it('a paid-only period still matches the card, and expenses reduce it', () => {
+    const paid = { t: '2026-12-05T10:00:00Z', kind: 'paid' as const, dP: 23840, dG: 45000, dF: 1160 };
+    const pts = marginPoints([paid, { t: '2026-12-05T12:00:00Z', kind: 'expense' as const, dE: 5000 }]);
+    expect(pts[0].profit).toBe(238.4);
+    expect(pts[0].margin).toBe(54.38);
+    expect(pts[1].profit).toBe(188.4);
+  });
+
+  it('the last point equals the statement net profit for the same rows', () => {
+    const rows = [
+      { ...base, id: 'l1', order_id: 'o1', created_at: '2026-12-06T10:00:00Z', gross_amount: 350, teacher_share: 252.5, platform_share: 84.87, gateway_fee: 12.63, gateway_fee_mode: 'deducted' as const },
+      { ...base, id: 'l2', order_id: 'o2', created_at: '2026-12-06T11:00:00Z', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' as const },
+    ];
+    const classified = rows.map((r) => classifyRow({ ...r, status: 'refunded', updated_at: '2026-12-06T12:00:00Z' }, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false));
+    const s = summarize(classified, []);
+    const events = classified.flatMap((r) => [
+      { t: r.row.created_at, kind: 'paid' as const, dP: r.platformC, dG: r.grossC, dF: r.feeC },
+      { t: r.row.updated_at ?? r.row.created_at, kind: 'refund' as const, dP: -(r.platformC + r.feeC), dR: r.grossC },
+    ]).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+    const pts = marginPoints(events);
+    expect(fromCents(s.netProfitC)).toBe(-23.88);
+    expect(pts[pts.length - 1].profit).toBe(fromCents(s.netProfitC));
   });
 });
 

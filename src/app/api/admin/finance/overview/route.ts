@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
-  type ExpenseInput, type Group, type LedgerInput, type OrderFeeInfo, type PeriodKey, type PerRow,
+  type ExpenseInput, type Group, type LedgerInput, type MarginEvent, type OrderFeeInfo, type PeriodKey, type PerRow,
   avgC, cairoDay, cairoDayHour, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
-  pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
+  marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
 } from '@/lib/finance/statement';
 
 /**
@@ -129,24 +129,20 @@ export async function GET(request: NextRequest) {
     // refund time (status flip → updated_at); an expense counts on its date. The
     // running margin uses the same formula as the margin card, so the last point
     // always equals the card: netProfit / netReceived.
-    type MoneyEvent = { t: string; kind: 'paid' | 'refund' | 'expense'; dP?: number; dG?: number; dF?: number; dR?: number; dE?: number };
-    const events: MoneyEvent[] = [];
+    const events: MarginEvent[] = [];
     for (const r of cur) {
       if (r.kind === 'paid') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
       } else if (r.kind === 'refund') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
-        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -r.platformC, dR: r.grossC });
+        // The refund hands back the platform share and the fee the platform never kept,
+        // while the fee itself stays charged to us — so the running profit drops by the fee.
+        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -(r.platformC + r.feeC), dR: r.grossC });
       }
     }
     for (const o of curOcc) events.push({ t: `${o.date}T00:00:00`, kind: 'expense', dE: o.amountCents });
     events.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
-    let runP = 0, runG = 0, runF = 0, runR = 0, runE = 0;
-    const marginEvents = events.map((e) => {
-      runP += e.dP ?? 0; runG += e.dG ?? 0; runF += e.dF ?? 0; runR += e.dR ?? 0; runE += e.dE ?? 0;
-      const recv = runG - runF - runR;
-      return { t: e.t, kind: e.kind, margin: recv > 0 ? Math.round(((runP - runE) / recv) * 10000) / 100 : null };
-    });
+    const marginEvents = marginPoints(events);
 
     // ── expenses by category / group ──
     const byCat = new Map<string, number>(); for (const o of curOcc) byCat.set(o.category, (byCat.get(o.category) ?? 0) + o.amountCents);

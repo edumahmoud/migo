@@ -201,6 +201,35 @@ export function trendPoints(
     .map((b) => ({ ...b, netProfitC: b.platformC - b.refundFeesC - b.expensesC, platformGrossC: b.platformC + b.platformGrossC }));
 }
 
+/** One money movement, in piastres, as the margin chart consumes it. */
+export type MarginEvent = { t: string; kind: 'paid' | 'refund' | 'expense'; dP?: number; dG?: number; dF?: number; dR?: number; dE?: number };
+export type MarginPoint = { t: string; kind: MarginEvent['kind']; profit: number; margin: number | null };
+
+/**
+ * Running profit and running margin over the ordered events.
+ *
+ * profit (EGP) = running platform income - running expenses, with the same
+ * meaning as the net profit card: a refund gives back the platform share and
+ * the gateway fee it never kept, so a refund-only period ends negative by the
+ * fee. margin is only defined while net received is positive; a refund that
+ * pushes net received to zero or below leaves it null instead of showing a
+ * meaningless ratio.
+ */
+export function marginPoints(events: MarginEvent[]): MarginPoint[] {
+  let runP = 0, runG = 0, runF = 0, runR = 0, runE = 0;
+  return events.map((e) => {
+    runP += e.dP ?? 0; runG += e.dG ?? 0; runF += e.dF ?? 0; runR += e.dR ?? 0; runE += e.dE ?? 0;
+    const recv = runG - runF - runR;
+    const profitC = runP - runE;
+    return {
+      t: e.t,
+      kind: e.kind,
+      profit: Math.round(profitC) / 100,
+      margin: recv > 0 ? Math.round((profitC / recv) * 10000) / 100 : null,
+    };
+  });
+}
+
 /** Piastre amount safely divided by a count (0 when count is 0). */
 export const avgC = (totalC: number, n: number): number => (n > 0 ? Math.round(totalC / n) : 0);
 
