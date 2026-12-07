@@ -1,6 +1,6 @@
 'use client';
 
-import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
+import { downloadXlsx } from '@/lib/export/xlsx-download';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWALifecycle } from '@/hooks/use-pwa-lifecycle';
@@ -882,22 +882,25 @@ export default function LectureModal({
     if (attendanceRecords.length === 0) { toast.error(t('lecture.toastNoAttendanceExport')); return; }
     setExporting(true);
     try {
-      const XLSX = await import('xlsx');
-      const wb = XLSX.utils.book_new();
-      const data = attendanceRecords.map((r) => ({
-        [t('lecture.excelStudentName')]: r.student_name || t('lecture.student'),
-        [t('lecture.excelEmail')]: r.student_email || '—',
-        [t('lecture.excelCheckInTime')]: formatTime(r.checked_in_at, locale),
-        [t('lecture.excelCheckInMethod')]: r.check_in_method === 'qr' ? t('lecture.excelMethodQR') : r.check_in_method === 'gps' ? t('lecture.excelMethodGPS') : r.check_in_method === 'manual' ? t('lecture.excelMethodManual') : '—',
-      }));
-      const ws = XLSX.utils.json_to_sheet(data);
-      XLSX.utils.book_append_sheet(wb, ws, t('lecture.excelAttendanceSheet'));
-      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
-      addCoverSheet(wb, {
+      const headers = [
+        t('lecture.excelStudentName'),
+        t('lecture.excelEmail'),
+        t('lecture.excelCheckInTime'),
+        t('lecture.excelCheckInMethod'),
+      ];
+      const rows = attendanceRecords.map((r) => [
+        r.student_name || t('lecture.student'),
+        r.student_email || '—',
+        formatTime(r.checked_in_at, locale),
+        r.check_in_method === 'qr' ? t('lecture.excelMethodQR') : r.check_in_method === 'gps' ? t('lecture.excelMethodGPS') : r.check_in_method === 'manual' ? t('lecture.excelMethodManual') : '—',
+      ]);
+      await downloadXlsx({
+        fileName: `${t('lecture.excelAttendanceSheet')}_${lecture.title}_${new Date().toISOString().split('T')[0]}.xlsx`,
         title: t('lecture.excelAttendanceSheet'),
-        lines: [lecture.title, t('excelCover.generated', { stamp: stamp() })],
+        subject: lecture.title,
+        lang: locale === 'ar' ? 'ar' : 'en',
+        sheets: [{ name: t('lecture.excelAttendanceSheet'), headers, rows }],
       });
-      writeWorkbook(wb, `${t('lecture.excelAttendanceSheet')}_${lecture.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('lecture.toastAttendanceExportSuccess'));
     } catch { toast.error(t('lecture.toastExportFailed')); }
     finally { setExporting(false); }
