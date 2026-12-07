@@ -65,7 +65,7 @@ export default function TeacherDebtCard({ className }: { className?: string }) {
   if (!data || data.total <= 0) return null;
 
   const money = (n: number) =>
-    `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`;
+    `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${locale === 'en' ? 'EGP' : 'جنيه'}`;
   const day = (s: string | null) =>
     s
       ? new Date(s).toLocaleDateString(locale === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', {
@@ -74,8 +74,11 @@ export default function TeacherDebtCard({ className }: { className?: string }) {
           day: 'numeric',
         })
       : '';
+  // «دورة ICT (YLLC4N)» — the course name with its code, as the statement prints it.
   const courseLabel = (item: DebtItem) =>
-    item.subjectName ? `${item.subjectName}${item.subjectCode ? ` (${item.subjectCode})` : ''}` : t('financial.debt.unknownCourse');
+    item.subjectName
+      ? `${t('financial.debt.coursePrefix')} ${item.subjectName}${item.subjectCode ? ` (${item.subjectCode})` : ''}`
+      : t('financial.debt.unknownCourse');
 
   return (
     <Card className={`border-2 border-rose-200 bg-rose-50/40 dark:border-rose-500/30 dark:bg-rose-950/10 ${className ?? ''}`}>
