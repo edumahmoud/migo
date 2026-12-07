@@ -3,6 +3,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { setDefaultGateway, getGatewayById, getDefaultGateway } from '@/lib/payment';
 import { auditGatewayDefaultChanged } from '@/lib/payment/audit';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { defaultGatewayBlocker } from '@/lib/payment/webhook-requirement';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -27,6 +28,13 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       { success: false, error: 'يجب تفعيل البوابة أولاً قبل تعيينها كافتراضية' },
       { status: 400 },
     );
+  }
+
+  // A webhook-only gateway with no webhook URL takes the money and never
+  // activates the order, so it cannot become the default until the URL is set.
+  const blocker = defaultGatewayBlocker(gateway.provider, gateway.configuration as Record<string, unknown> | undefined);
+  if (blocker) {
+    return NextResponse.json({ success: false, error: blocker }, { status: 400 });
   }
 
   // Find the previous default (for audit log)

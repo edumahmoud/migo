@@ -6513,7 +6513,8 @@
     "providerEnv": "المزود: {provider} · البيئة: {env}",
     "credentialsEditLabel": "بيانات الدخول (اتركها فارغة للإبقاء على الحالي)",
     "settingsLabel": "الإعدادات",
-    "save": "حفظ"
+    "save": "حفظ",
+    "noWebhook": "بلا رابط webhook"
   },
   "paidServices": {
     "unexpected": "حدث خطأ غير متوقع",

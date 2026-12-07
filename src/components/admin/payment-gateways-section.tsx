@@ -39,6 +39,8 @@ interface GatewayMetadata {
   displayName: string;
   environment: 'sandbox' | 'live';
   isEnabled: boolean;
+  needsWebhook?: boolean;
+  webhookConfigured?: boolean | null;
   isDefault: boolean;
   capabilities: {
     supportsRefund: boolean;
@@ -78,6 +80,8 @@ interface GatewayDetail {
   displayName: string;
   environment: 'sandbox' | 'live';
   isEnabled: boolean;
+  needsWebhook?: boolean;
+  webhookConfigured?: boolean | null;
   isDefault: boolean;
   capabilities: GatewayMetadata['capabilities'];
   configuration: Record<string, unknown>;
@@ -278,6 +282,11 @@ function GatewayCard({
           <Badge variant={gateway.isEnabled ? 'default' : 'secondary'} className="text-[10px]">
             {gateway.isEnabled ? t('paymentGateways.enabled') : t('paymentGateways.disabled')}
           </Badge>
+          {gateway.needsWebhook && gateway.webhookConfigured === false && (
+            <Badge variant="destructive" className="text-[10px]">
+              {t('paymentGateways.noWebhook')}
+            </Badge>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
