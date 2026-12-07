@@ -354,15 +354,23 @@ export default function AdminPayoutsSection() {
                         </TableCell>
                         {/* v112: reference cell — clickable (copies reference, not UUID) */}
                         <TableCell className="text-center">
-                          <button
-                            type="button"
-                            onClick={() => copyRef(p.provider_reference || p.internal_reference)}
-                            className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
-                            title={p.provider_reference || p.internal_reference}
-                            dir="ltr"
-                          >
-                            {p.provider_reference || p.internal_reference}
-                          </button>
+                          {/* Provider reference only; our generated code is the settlement number. */}
+                          {p.provider_reference ? (
+                            <button
+                              type="button"
+                              onClick={() => copyRef(p.provider_reference!)}
+                              className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
+                              title={p.provider_reference}
+                              dir="ltr"
+                            >
+                              {p.provider_reference}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                          <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            {isRTL ? 'رقم التسوية' : 'Settlement no.'} <span className="font-mono" dir="ltr">{p.internal_reference}</span>
+                          </p>
                         </TableCell>
                         {/* teacher name (when available) OR teacher_id short */}
                         <TableCell className="text-center text-xs">
