@@ -122,6 +122,28 @@ export function registerProviderSchema(schema: ProviderSchema): void {
  * @param credentials  The credentials object to validate (may be undefined)
  * @returns            Array of missing field labels (empty = valid)
  */
+/**
+ * Merge a partial credential update onto what the gateway already stores.
+ *
+ * The admin form only sends the fields the operator typed into, so an empty
+ * value means "leave this one alone", not "erase it". Without this merge a
+ * single-field edit would replace the whole encrypted blob and drop every
+ * other secret, which is why the route used to demand all required fields.
+ */
+export function mergeCredentialUpdate(
+  existing: Record<string, unknown> | null | undefined,
+  provided: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...(existing ?? {}) };
+  for (const [key, value] of Object.entries(provided ?? {})) {
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'string' && value.trim() === '') continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    merged[key] = value;
+  }
+  return merged;
+}
+
 export function validateRequiredCredentialFields(
   schema: ProviderSchema,
   credentials: Record<string, unknown> | undefined,
