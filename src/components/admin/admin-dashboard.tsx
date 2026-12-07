@@ -1,6 +1,7 @@
 'use client';
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1513,7 +1514,17 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         XLSX.utils.book_append_sheet(wb, ws4, t('admin.excelResultsSheet'));
       }
 
-      XLSX.writeFile(wb, `${t('admin.excelPlatformReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      // Readable sheets: fitted column widths on every sheet, and a cover that
+      // says what the file is and when it was made.
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('admin.excelPlatformReport'),
+        lines: [
+          t('admin.excelOverviewSheet'),
+          t('admin.excelGeneratedLine', { stamp: stamp() }),
+        ],
+      });
+      writeWorkbook(wb, `${t('admin.excelPlatformReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('admin.toastExportSuccess'));
     } catch {
       toast.error(t('admin.toastExportFailed'));

@@ -1,6 +1,7 @@
 'use client';
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -912,7 +913,15 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         XLSX.utils.book_append_sheet(wb, ws3, t('teacher.excelSummariesSheet'));
       }
 
-      XLSX.writeFile(wb, `${t('export.studentSummaries')}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('export.studentSummaries'),
+        lines: [
+          `${t('teacher.excelStudentName')}: ${students.length}`,
+          t('teacher.excelGeneratedLine', { stamp: stamp() }),
+        ],
+      });
+      writeWorkbook(wb, `${t('export.studentSummaries')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -980,7 +989,12 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         XLSX.utils.book_append_sheet(wb, ws3, t('teacher.excelAllResultsSheet'));
       }
 
-      XLSX.writeFile(wb, `${t('export.comprehensiveReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('export.comprehensiveReport'),
+        lines: [t('teacher.excelGeneratedLine', { stamp: stamp() })],
+      });
+      writeWorkbook(wb, `${t('export.comprehensiveReport')}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -1004,8 +1018,9 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
       }));
 
       const ws = XLSX.utils.json_to_sheet(data);
+      formatSheet(ws);
       XLSX.utils.book_append_sheet(wb, ws, quiz.title);
-      XLSX.writeFile(wb, `${quiz.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      writeWorkbook(wb, `${quiz.title}_${new Date().toISOString().split('T')[0]}.xlsx`);
       toast.success(t('common.success'));
     } catch {
       toast.error(t('common.unexpectedError'));

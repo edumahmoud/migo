@@ -12,6 +12,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
 import { SortTh } from '@/components/ui/sort-th';
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface BreakdownRow {
@@ -149,9 +150,26 @@ export default function AdminFinancialBreakdownSection() {
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([...headers, ...rows]);
+      // One money format for the five numeric columns; the period column stays text.
+      formatSheet(ws, { widths: [18, 16, 16, 16, 12, 12, 12], moneyCols: [2, 3, 4] });
       XLSX.utils.book_append_sheet(wb, ws, t('financialBreakdown.sheetName', { period }));
+      addCoverSheet(wb, {
+        title: t('financialBreakdown.title'),
+        lines: [
+          t('financialBreakdown.periodLine', {
+            period: t(`financialBreakdown.${period === 'day' ? 'daily' : period === 'year' ? 'yearly' : 'monthly'}`),
+            from: from || '—',
+            to: to ? ` → ${to}` : '',
+          }),
+          t('financialBreakdown.rowsLine', {
+            count: String(breakdown.length),
+            total: summary.total_gross.toFixed(2),
+          }),
+          t('financialBreakdown.generated', { stamp: stamp() }),
+        ],
+      });
       const fileName = `financial_breakdown_${period}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+      writeWorkbook(wb, fileName);
       toast.success(t('financialBreakdown.exportSuccess', { count: breakdown.length, file: fileName }));
     } catch (err) {
       console.error('[export] failed', err);
