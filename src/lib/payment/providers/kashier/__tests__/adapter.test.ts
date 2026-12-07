@@ -181,5 +181,61 @@ describe('Kashier session amount', () => {
       globalThis.fetch = original;
     }
     expect(calls[0]?.amount).toBe('350.00');
+    // Round trip: what we send must read back as the order's own major-unit
+    // amount. A value that does not is what produced a 35,000 EGP charge for a
+    // 350 EGP course.
+    expect(Number(calls[0]?.amount)).toBe(350);
+    expect(Number(calls[0]?.amount)).not.toBe(35000);
+  });
+
+  test('keeps the cents of an amount that is not a round number', async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      calls.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+      return new Response(JSON.stringify({ _id: 'sess-2', sessionUrl: 'https://pay.kashier.io/sess-2' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    try {
+      await new KashierAdapter().createPayment(
+        { orderId: 'order-2', amount: 350.5, currency: 'EGP' },
+        { secretKey: 'sk', apiKey: 'ak', merchantId: 'MID-1' },
+        { mode: 'test', merchantRedirect: 'https://app.example/?payment_callback=success' },
+      );
+    } finally {
+      globalThis.fetch = original;
+    }
+    expect(calls[0]?.amount).toBe('350.50');
+    expect(Number(calls[0]?.amount)).toBe(350.5);
+  });
+});
+
+describe('Kashier webhook amount', () => {
+  const creds = { secretKey: 'sk', apiKey: API_KEY, merchantId: 'MID-1' };
+  const adapter = new KashierAdapter();
+  function sign(data: typeof DATA): string {
+    return createHmac('sha256', API_KEY).update(buildKashierSignaturePayload(data, data.signatureKeys)).digest('hex');
+  }
+
+  test('reports the provider amount in major units, undivided', async () => {
+    const data = { ...DATA, amount: 35000 };
+    const result = await adapter.handleWebhook(
+      { rawBody: JSON.stringify({ event: 'pay', data }), headers: { 'x-kashier-signature': sign(data) } },
+      creds,
+    );
+    // 35,000 EGP charged stays 35,000 here, so the webhook route's own check
+    // rejects it against a 350 EGP order instead of activating it.
+    expect(result.amount).toBe(35000);
+  });
+
+  test('a 350.00 EGP payment reports 350', async () => {
+    const data = { ...DATA, amount: 350 };
+    const result = await adapter.handleWebhook(
+      { rawBody: JSON.stringify({ event: 'pay', data }), headers: { 'x-kashier-signature': sign(data) } },
+      creds,
+    );
+    expect(result.amount).toBe(350);
   });
 });
