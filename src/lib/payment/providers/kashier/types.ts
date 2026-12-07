@@ -21,6 +21,11 @@ export interface KashierConfiguration {
   mode?: 'test' | 'live';
   merchantRedirect: string;
   serverWebhook?: string;
+  /**
+   * The gateway's DB id, injected by PaymentService at call time. Used to pin
+   * the webhook to the exact gateway config that created the session.
+   */
+  gatewayId?: string;
   /** Checkout page language. */
   display?: 'en' | 'ar';
   /** Comma-separated methods: card,wallet. */

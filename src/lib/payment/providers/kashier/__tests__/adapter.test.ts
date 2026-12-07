@@ -8,7 +8,7 @@
 import { describe, test, expect } from 'bun:test';
 import { createHmac } from 'crypto';
 import { buildKashierSignaturePayload, computeKashierSignature, verifyKashierSignature } from '../hmac';
-import { KashierAdapter } from '../adapter';
+import { KashierAdapter, resolveServerWebhook } from '../adapter';
 
 const API_KEY = 'payment_api_key_test_only';
 
@@ -237,5 +237,38 @@ describe('Kashier webhook amount', () => {
       creds,
     );
     expect(result.amount).toBe(350);
+  });
+});
+
+// ── The webhook URL must travel with every session ──────────────────
+// Kashier cannot be read back, so a session created without serverWebhook
+// takes the money and never reports it. The URL is derived from the redirect
+// origin when the gateway config leaves it empty.
+describe('resolveServerWebhook', () => {
+  const redirect = 'https://lms-attendo.vercel.app/?payment_callback=success';
+
+  test('derives the webhook from the redirect origin when config is empty', () => {
+    expect(resolveServerWebhook({ merchantRedirect: redirect }, redirect)).toBe(
+      'https://lms-attendo.vercel.app/api/payment/webhook?provider=kashier',
+    );
+  });
+
+  test('keeps a configured webhook URL', () => {
+    const configured = 'https://example.com/api/payment/webhook?provider=kashier';
+    expect(resolveServerWebhook({ merchantRedirect: redirect, serverWebhook: configured }, redirect)).toBe(configured);
+  });
+
+  test('pins the gateway id once, even when the configured URL already has one', () => {
+    const configured = 'https://example.com/api/payment/webhook?provider=kashier&gateway_id=gw-1';
+    expect(
+      resolveServerWebhook({ merchantRedirect: redirect, serverWebhook: configured, gatewayId: 'gw-1' }, redirect),
+    ).toBe(configured);
+    expect(resolveServerWebhook({ merchantRedirect: redirect, gatewayId: 'gw-2' }, redirect)).toBe(
+      'https://lms-attendo.vercel.app/api/payment/webhook?provider=kashier&gateway_id=gw-2',
+    );
+  });
+
+  test('returns undefined when neither a config URL nor a usable redirect exists', () => {
+    expect(resolveServerWebhook({ merchantRedirect: 'not-a-url' }, 'not-a-url')).toBeUndefined();
   });
 });

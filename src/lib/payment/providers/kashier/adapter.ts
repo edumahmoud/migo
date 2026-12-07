@@ -33,6 +33,7 @@ import type {
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
 import { verifyKashierSignature } from './hmac';
 import { createPaymentSession, KashierApiError } from './client';
+import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
 const CAPABILITIES: GatewayCapabilities = {
@@ -58,6 +59,34 @@ function asConfig(configuration?: GatewayConfiguration): KashierConfiguration {
  */
 function toMajorUnitString(amount: number): string {
   return Number(amount).toFixed(2);
+}
+
+/**
+ * The URL Kashier posts its signed events to.
+ *
+ * Kashier has no read-back endpoint, so the webhook is the ONLY way an order
+ * becomes paid. The URL therefore travels with every session: when the
+ * gateway's Webhook URL is left empty we derive it from the redirect URL's own
+ * origin, which is always this deployment, instead of creating a session that
+ * can take the student's money and never report it back.
+ */
+export function resolveServerWebhook(
+  config: KashierConfiguration,
+  merchantRedirect: string,
+): string | undefined {
+  const configured = typeof config.serverWebhook === 'string' ? config.serverWebhook.trim() : '';
+  let url = configured;
+  if (!url) {
+    try {
+      url = `${new URL(merchantRedirect).origin}/api/payment/webhook?provider=kashier`;
+    } catch {
+      return undefined;
+    }
+  }
+  if (config.gatewayId && !/[?&]gateway_id=/.test(url)) {
+    url = appendGatewayIdToUrl(url, config.gatewayId);
+  }
+  return url;
 }
 
 function fromMajorUnits(amount: number | string | null | undefined): number {
@@ -141,7 +170,8 @@ export class KashierAdapter implements PaymentGateway {
       merchantId: creds.merchantId,
       description: input.description || 'Attendo subscription',
     };
-    if (config.serverWebhook) body.serverWebhook = config.serverWebhook;
+    const serverWebhook = resolveServerWebhook(config, merchantRedirect);
+    if (serverWebhook) body.serverWebhook = serverWebhook;
     if (input.customerEmail) body.customer = { email: input.customerEmail, reference: input.orderId };
 
     const startedAt = Date.now();

@@ -73,10 +73,24 @@ interface OrderRow {
  *
  * If extraction fails → returns null → webhook falls back to Default Gateway.
  */
-function extractOrderReferenceFromCallback(rawBody: string): string | null {
+const ORDER_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function extractOrderReferenceFromCallback(rawBody: string): string | null {
   try {
     const payload = JSON.parse(rawBody);
     const obj = (payload.obj || payload) as Record<string, unknown>;
+
+    // Kashier: { event, data: { merchantOrderId, orderReference, ... } }.
+    // merchantOrderId is the value we sent as `order` — our order UUID.
+    const kashierData = (payload as Record<string, unknown>).data;
+    if (kashierData && typeof kashierData === 'object') {
+      const d = kashierData as Record<string, unknown>;
+      for (const candidate of [d.merchantOrderId, d.orderReference]) {
+        if (typeof candidate === 'string' && ORDER_UUID_RE.test(candidate)) {
+          return candidate;
+        }
+      }
+    }
 
     // Try special_reference at top level
     if (typeof obj.special_reference === 'string' && obj.special_reference.length > 10) {
