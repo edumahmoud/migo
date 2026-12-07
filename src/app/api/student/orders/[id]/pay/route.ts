@@ -5,6 +5,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { buildInAppCheckout, isInAppCheckoutEnabled, isInAppCheckoutQaAccount, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
+import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -412,6 +413,18 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // The provider label is the gateway that actually served this payment, not a
   // guess from the requested method: a new provider needs no change here.
   const providerLabel = servedProvider ?? 'card';
+  // What this gateway can do about paying without leaving the app, and — when
+  // it cannot — why. The client is required to show the reason instead of
+  // navigating away silently.
+  const embedded = resolveEmbeddedCheckout({
+    provider: servedProvider ?? '',
+    paymentMethod: requestedPaymentMethod,
+    enabled: isInAppCheckoutEnabled() || qaInApp,
+  });
+  const hostedRedirectReason = inAppCheckout
+    ? null
+    : (embedded.reason ?? 'gateway-returned-no-client-secret');
+
   return NextResponse.json({
     success: true,
     checkout_url: checkoutUrl,
@@ -421,6 +434,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // v234: when present, the client renders the payment form in place instead
     // of navigating away. Absent = hosted checkout exactly as before.
     in_app: inAppCheckout,
+    // v236: 'embedded' means the form is in the app; 'hosted' means the student
+    // is about to leave for the gateway's own page, and `hosted_redirect.reason`
+    // is what the UI must explain first.
+    checkout_mode: inAppCheckout ? 'embedded' : 'hosted',
+    hosted_redirect: hostedRedirectReason ? { reason: hostedRedirectReason } : null,
     // v235: present for a wallet payment the student started with a number.
     wallet_approval_url: walletApprovalUrl,
     message: providerLabel === 'fawry'

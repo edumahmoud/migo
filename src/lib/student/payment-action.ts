@@ -49,6 +49,10 @@ export interface PaymentActionResult {
   /** v234 — In-app (embedded Pixel) checkout. When present, render it in place
    *  instead of navigating to checkoutUrl. */
   inApp?: { clientSecret: string; publicKey: string; qa?: boolean };
+  /** v236 — Present when the student is being sent to the gateway's own payment
+   *  page because this gateway (or this method) has no embedded form. The UI
+   *  must show the reason before navigating: no silent fallback. */
+  hostedRedirect?: { reason: string };
   /** v235 — In-app wallet payment: Paymob wants the student to approve in the
    *  wallet app. `approvalUrl` is the page to open (when the wallet needs one);
    *  the order itself is still confirmed by the webhook. */
@@ -126,6 +130,14 @@ function parseInApp(raw: unknown): PaymentActionResult['inApp'] {
   const publicKey = typeof r.public_key === 'string' ? r.public_key.trim() : '';
   if (!clientSecret || !publicKey) return undefined;
   return { clientSecret, publicKey, ...(r.qa === true ? { qa: true } : {}) };
+}
+
+/** Read the hosted-redirect notice from a /pay response body, if the server sent one. */
+function parseHostedRedirect(raw: unknown): PaymentActionResult['hostedRedirect'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const reason = typeof r.reason === 'string' ? r.reason.trim() : '';
+  return reason ? { reason } : undefined;
 }
 
 /** Read the wallet payload from a /pay response body, if the server sent one. */
@@ -296,7 +308,7 @@ export async function initiatePayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, wallet };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, wallet, hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
 }
 
 /**
@@ -587,7 +599,7 @@ export async function initiateSessionPayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
 }
 
 // ============================================================
