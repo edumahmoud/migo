@@ -601,6 +601,25 @@ export default function AdminTeachersSection() {
         return;
       }
 
+      // Sheet 1: Teacher summary
+      const summaryData: Array<Array<string | number>> = [
+        [t('adminTeachers.exField'), t('adminTeachers.exValue')],
+        [t('adminTeachers.exName'), teacher.name],
+        [t('adminTeachers.exEmail'), teacher.email],
+        [t('adminTeachers.exPhone'), teacher.phone ?? '—'],
+        [t('adminTeachers.exStatus'), formatAccountStatus(teacher.account_status)],
+        [t('adminTeachers.exRegDate'), new Date(teacher.created_at).toLocaleDateString('ar-EG-u-nu-latn')],
+        [t('adminTeachers.exSubjectCount'), teacher.subject_count],
+        [t('adminTeachers.exStudentCount'), teacher.student_count],
+        // v111: per-teacher commission (null = uses global rate)
+        [t('adminTeachers.exCommission'), teacher.commission_rate === null || teacher.commission_rate === undefined
+          ? t('adminTeachers.exCommissionGlobal')
+          : `${Number(teacher.commission_rate).toFixed(2)}%`],
+        [t('adminTeachers.exTotalRevenue'), Number(teacher.total_earned ?? 0).toFixed(2)],
+        [t('adminTeachers.exSettled'), Number(teacher.total_settled ?? 0).toFixed(2)],
+        [t('adminTeachers.exAvailable'), Number(teacher.total_pending ?? 0).toFixed(2)],
+        [t('adminTeachers.exTxCount'), json.summary?.transaction_count ?? json.data?.length ?? 0],
+      ];
       const summaryRows = summaryData.slice(1);
 
       // Sheet 2: Transactions (financial_ledger rows)
@@ -622,7 +641,7 @@ export default function AdminTeachersSection() {
         {
           name: t('adminTeachers.sheetSummary'),
           headers: [t('adminTeachers.exField'), t('adminTeachers.exValue')],
-          rows: summaryRows,
+          rows: summaryRows as string[][],
           widths: [30, 35],
         },
         {

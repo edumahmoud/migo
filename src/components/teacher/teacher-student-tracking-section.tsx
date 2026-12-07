@@ -3418,7 +3418,7 @@ function StudentCard({
       subject: studentData.student.name,
       lang: locale === 'ar' ? 'ar' : 'en',
       sheets: [
-        { name: locale === 'ar' ? 'نظرة عامة' : 'Overview', headers: overviewData[0], rows: overviewData.slice(1), widths: [25, 20, 20] },
+        { name: locale === 'ar' ? 'نظرة عامة' : 'Overview', headers: overviewData[0] as string[], rows: overviewData.slice(1) as string[][], widths: [25, 20, 20] },
         { name: locale === 'ar' ? 'أداء المواد' : 'Subjects', headers: subjectHeaders, rows: subjectRows, widths: [25, 12, 12, 12, 12, 12] },
       ],
     });
