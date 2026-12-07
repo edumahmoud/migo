@@ -67,6 +67,7 @@ import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import SettingsSection from '@/components/shared/settings-section';
 import ChatSection from '@/components/shared/chat-section';
 import StatCard from '@/components/shared/stat-card';
+import TeacherDebtCard from '@/components/teacher/teacher-debt-card';
 import SubjectsSection from '@/components/shared/subjects-section';
 import PersonalFilesSection from '@/components/shared/personal-files-section';
 import { SectionErrorBoundary } from '@/components/shared/section-error-boundary';
@@ -1379,6 +1380,9 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           color="rose"
         />
       </motion.div>
+
+      {/* What he owes, when he owes anything. Renders nothing otherwise. */}
+      <TeacherDebtCard />
 
       {/* Performance Overview & Recent Activity */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

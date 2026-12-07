@@ -123,6 +123,62 @@ export async function getOpenDebitCents(teacherId: string, currency = 'EGP'): Pr
     .reduce((sum, d) => sum + toCents(d.amount) - toCents(d.applied_amount), 0);
 }
 
+export interface OpenDebitRow {
+  id: string;
+  amountCents: number;
+  remainingCents: number;
+  /** 'gateway_fee_on_teacher_refund' | 'settled_share_on_refund', or a newer reason. */
+  reason: string | null;
+  refundId: string | null;
+  createdAt: string | null;
+}
+
+export interface OpenDebitBreakdown {
+  totalCents: number;
+  /** Gateway fees the teacher carried on refunds. */
+  feeCents: number;
+  /** A share he had already been paid, which a refund now takes back. */
+  refundCents: number;
+  rows: OpenDebitRow[];
+}
+
+/**
+ * What the teacher owes, split by why. Same rows `getOpenDebitCents` sums, so
+ * the card, the statement and the payout can never disagree.
+ */
+export async function getOpenDebitBreakdown(teacherId: string, currency = 'EGP'): Promise<OpenDebitBreakdown> {
+  const empty: OpenDebitBreakdown = { totalCents: 0, feeCents: 0, refundCents: 0, rows: [] };
+  const { data, error } = await supabaseServer
+    .from('teacher_debits')
+    .select('id, amount, applied_amount, reason, refund_id, created_at')
+    .eq('teacher_id', teacherId)
+    .eq('currency', currency)
+    .eq('status', 'open')
+    .order('created_at', { ascending: true });
+  if (error || !data) {
+    if (error) console.warn('[teacher-debits] breakdown read failed:', error.message);
+    return empty;
+  }
+  const rows: OpenDebitRow[] = (data as Array<{
+    id: string; amount: number | string | null; applied_amount: number | string | null;
+    reason: string | null; refund_id: string | null; created_at: string | null;
+  }>)
+    .map((d) => ({
+      id: d.id,
+      amountCents: toCents(d.amount),
+      remainingCents: toCents(d.amount) - toCents(d.applied_amount),
+      reason: d.reason,
+      refundId: d.refund_id,
+      createdAt: d.created_at,
+    }))
+    .filter((r) => r.remainingCents > 0);
+  const totalCents = rows.reduce((sum, r) => sum + r.remainingCents, 0);
+  const refundCents = rows
+    .filter((r) => r.reason === 'settled_share_on_refund')
+    .reduce((sum, r) => sum + r.remainingCents, 0);
+  return { totalCents, feeCents: totalCents - refundCents, refundCents, rows };
+}
+
 /** Open debits, oldest first — the order payouts settle them in. */
 async function listOpenDebits(teacherId: string, currency: string): Promise<DebitSlice[]> {
   const { data, error } = await supabaseServer

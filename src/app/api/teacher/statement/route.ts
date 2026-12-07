@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
         refunds: 'إجمالي المرتجعات',
         payouts: 'إجمالي التسويات',
         closing: 'رصيد الإقفال',
-        feeDue: 'رسوم بوابة مدين بها',
+        feeDue: 'مديونية مستحقة عليك (تُخصم من التسويات القادمة)',
       },
     });
     return new NextResponse(csv, {

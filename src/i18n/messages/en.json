@@ -4014,8 +4014,8 @@
       "netLabel": "Net earnings this month",
       "netDue": "Deducted from your next payouts",
       "netDueHint": "The gateway fee is not taken from this month's earnings alone; it is deducted from what you are paid in your next payouts.",
-      "feeTotal": "Total gateway fee you owe: {amount}",
-      "feeTotalHint": "Deducted automatically from your next payouts until it is cleared.",
+      "feeTotal": "You owe: {amount}",
+      "feeTotalHint": "Deducted automatically from your upcoming settlements until it is cleared.",
       "deducted": "after {amount} of refunds",
       "pending": "In progress: {amount}, not deducted yet",
       "debt": "Gateway fee you owe: {amount}",
@@ -4083,7 +4083,18 @@
     "clearSearch": "Clear search",
     "opCodeCopied": "Operation code copied: {code}",
     "orderIdCopied": "Order ID copied: {id}",
-    "copyTitle": "Click to copy"
+    "copyTitle": "Click to copy",
+    "debt": {
+      "title": "Debt on your account",
+      "intro": "Money returned to students after you were paid your share, or gateway fees you carried on a refund. It is not taken at once: it comes out of your upcoming settlements.",
+      "refundShare": "A share you were paid that came back",
+      "fees": "Gateway fees on refunds",
+      "itemsTitle": "Where it came from",
+      "reasonRefund": "Refund after you were paid",
+      "reasonFee": "Gateway fee on a refund",
+      "unknownCourse": "Course not specified",
+      "settleHint": "Deducted automatically from your next settlement. If you have a held amount, it is netted against it when the refund window closes, so \"available\" can stay at zero until the debt is cleared."
+    }
   },
   "payoutMethods": {
     "title": "Payout Methods",

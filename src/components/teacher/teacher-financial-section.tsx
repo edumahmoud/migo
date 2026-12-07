@@ -21,6 +21,7 @@
 
 import { PurchaseDetailDialog } from '@/components/shared/purchase-detail-dialog';
 import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
+import TeacherDebtCard from '@/components/teacher/teacher-debt-card';
 import TeacherMonthlyRefundsCard from '@/components/teacher/teacher-monthly-refunds-card';
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import SectionSkeleton from '@/components/shared/section-skeleton';
@@ -659,6 +660,7 @@ export default function TeacherFinancialSection() {
 
       {/* v233: monthly statement — the same month row by row (sales, refunds,
           payouts, running balance) with a CSV export. Display only. */}
+      <TeacherDebtCard />
       <TeacherStatementCard
         month={month}
         monthOptions={monthOptions}

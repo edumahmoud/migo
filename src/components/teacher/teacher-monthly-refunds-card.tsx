@@ -67,9 +67,9 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
   const share = monthly?.refundShare ?? refunds - fee;
   const net = (cents(earned) - cents(share) - cents(fee)) / 100;
   const netDue = net < 0 ? Math.abs(net) : 0;
-  // The running fee balance is its own fact only when the month's own fee does
-  // not already explain it — otherwise the total row above says the same thing.
-  const showFeeBalance = openDebits > 0 && (net >= 0 || cents(openDebits) > cents(fee));
+  // What he owes is always its own fact: a debt the month's own refunds do not
+  // explain still has to be visible, in every state, even when net is negative.
+  const showDebtBalance = openDebits > 0;
 
   return (
     <Card className="border-2 border-rose-100 bg-rose-50/40 dark:border-rose-500/30 dark:bg-rose-950/10">
@@ -133,7 +133,7 @@ export default function TeacherMonthlyRefundsCard({ month, monthOptions, onMonth
           )}
         </div>
 
-        {showFeeBalance && (
+        {showDebtBalance && (
           <div className="rounded-lg border border-rose-200 bg-background/80 px-3 py-2 dark:border-rose-500/30">
             <p className="text-xs font-medium text-rose-800 dark:text-rose-300">
               {t('financial.monthly.feeTotal', { amount: formatAmount(openDebits) })}
