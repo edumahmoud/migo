@@ -647,7 +647,7 @@ export default function AdminTeachersSection() {
         {
           name: t('adminTeachers.sheetTransactions'),
           headers: ledgerRows.length > 0 ? txHeaders : [t('adminTeachers.exNoTx')],
-          rows: ledgerRows.length > 0 ? txRows : [],
+          rows: ledgerRows.length > 0 ? txRows : ([] as string[][]),
           moneyCols: [4, 5, 6],
         },
       ];
