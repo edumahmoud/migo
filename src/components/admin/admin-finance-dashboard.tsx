@@ -579,7 +579,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <div className="space-y-2">
               <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
               <p className="text-xs text-muted-foreground break-words">{t('financeDash.allocSub')}</p>
-              {allocTotal > 0 ? (<>
+              {allocTotal > 0 && s.netReceived > 0 ? (<>
                 <div className="h-40" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alloc.filter((a) => a.value > 0)} dataKey="value" nameKey="label" innerRadius={42} outerRadius={68} paddingAngle={2} stroke="none">{alloc.filter((a) => a.value > 0).map((a) => <Cell key={a.key} fill={a.color} />)}</Pie><Tooltip formatter={(v) => money(Number(v))} /></PieChart></ResponsiveContainer></div>
                 <div className="grid grid-cols-1 gap-y-1.5 text-sm">
                   {alloc.map((a) => (
