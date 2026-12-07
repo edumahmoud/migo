@@ -5964,6 +5964,8 @@
       "confirmPay": "Pay now",
       "illustrative": "Illustration",
       "cardHint": "This is only an illustration.",
+      "cardHolderLabel": "Card holder",
+      "expLabel": "Expiry",
       "payOutsideUnavailable": "Tap the pay button.",
       "cardReady": "Card complete",
       "cardTab": "Card",

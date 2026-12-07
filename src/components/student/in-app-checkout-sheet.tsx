@@ -474,14 +474,18 @@ export default function InAppCheckoutSheet({
                     •••• •••• •••• ••••
                   </p>
                 </div>
-                <div className="hidden items-end justify-between sm:mt-2 sm:flex">
+                <div dir={isRTL ? 'rtl' : 'ltr'} className="hidden items-end justify-between sm:mt-2 sm:flex">
                   <div>
-                    <p className="text-[9px] uppercase tracking-wider text-white/55">CARD HOLDER</p>
-                    <p className="text-[12px] font-medium text-white/85">—</p>
+                    <p className="text-[10px] leading-tight text-white/60">
+                      {t('paymentSummary.inApp.cardHolderLabel')}
+                    </p>
+                    <p className="mt-0.5 text-[12px] font-medium text-white/85">—</p>
                   </div>
                   <div className="text-end">
-                    <p className="text-[9px] uppercase tracking-wider text-white/55">EXP</p>
-                    <p className="text-[12px] font-medium text-white/85">MM/YY</p>
+                    <p className="text-[10px] leading-tight text-white/60">
+                      {t('paymentSummary.inApp.expLabel')}
+                    </p>
+                    <p className="mt-0.5 text-[12px] font-medium text-white/85">MM/YY</p>
                   </div>
                 </div>
               </div>

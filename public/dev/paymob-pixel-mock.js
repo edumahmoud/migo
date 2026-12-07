@@ -31,10 +31,17 @@
   var radius = LOGIN ? '6px' : V === 'summary' ? '10px' : '12px';
   var fieldH = LOGIN ? '44px' : '42px';
 
-  function field(label, placeholder, mono) {
+  // When the preview asks for the "card complete" state, the mock also fills
+  // its own fields — otherwise a screenshot would show a completed card above an
+  // empty form, which the real SDK can never produce.
+  var FILLED = !!window.__MOCK_PIXEL_CARD_VALID__;
+
+  function field(label, placeholder, mono, filledValue) {
+    var value = FILLED && filledValue ? filledValue : placeholder;
+    var color = FILLED && filledValue ? '#111827' : t.value;
     return '<div style="margin-top:10px">' +
       '<label style="display:block;font:500 ' + (LOGIN ? '12px' : '11px') + ' system-ui;color:' + t.label + ';margin-bottom:5px;text-align:right">' + label + '</label>' +
-      '<div style="height:' + fieldH + ';border:1px solid ' + t.border + ';border-radius:' + radius + ';background:' + t.bg + ';display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:400 13px ' + (mono ? 'ui-monospace' : 'system-ui') + ';color:' + t.value + '">' + placeholder + '</div>' +
+      '<div style="height:' + fieldH + ';border:1px solid ' + t.border + ';border-radius:' + radius + ';background:' + t.bg + ';display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font:400 13px ' + (mono ? 'ui-monospace' : 'system-ui') + ';color:' + color + '">' + value + '</div>' +
       '</div>';
   }
 
@@ -44,12 +51,12 @@
     host.innerHTML =
       '<div style="position:relative;' + (V === 'summary' ? '' : 'padding-top:14px') + '">' +
       '<div style="position:absolute;top:' + (V === 'summary' ? '-6px' : '0') + ';left:0;font:700 9px/1 system-ui;letter-spacing:.04em;color:' + t.badgeText + ';background:' + t.badge + ';border-radius:5px;padding:3px 5px">MOCK</div>' +
-      field('رقم البطاقة', '•••• •••• •••• ••••', true) +
+      field('رقم البطاقة', '•••• •••• •••• ••••', true, '5123 4500 0000 0008') +
       '<div style="display:flex;gap:10px;direction:rtl">' +
-      '<div style="flex:1">' + field('تاريخ الانتهاء', 'MM/YY', true) + '</div>' +
+      '<div style="flex:1">' + field('تاريخ الانتهاء', 'MM/YY', true, '01/39') + '</div>' +
       '<div style="flex:1">' + field('CVV', '•••', true) + '</div>' +
       '</div>' +
-      field('اسم حامل البطاقة', 'الاسم كما هو على البطاقة', false) +
+      field('اسم حامل البطاقة', 'الاسم كما هو على البطاقة', false, 'طالب تجريبي') +
       (options && options.showSaveCard
         ? '<label style="display:flex;align-items:center;gap:7px;margin-top:12px;font:500 12px system-ui;color:' + t.label + ';direction:rtl;cursor:pointer">' +
           '<span style="display:flex;height:16px;width:16px;align-items:center;justify-content:center;border-radius:4px;background:#0d9488;color:#fff;font:700 11px system-ui">✓</span>' +
