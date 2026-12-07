@@ -46,7 +46,7 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     closing: 'رصيد الإقفال',
     available: 'متاح للصرف',
     held: 'رصيد معلق',
-    feeDue: 'مديونية مستحقة عليك (تُخصم من التسويات القادمة)',
+    feeDue: 'مديونية مستحقة عليك',
     date: 'التاريخ',
     kind: 'النوع',
     label: 'البيان',

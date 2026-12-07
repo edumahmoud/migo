@@ -51,7 +51,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
         refunds: 'إجمالي المرتجعات',
         payouts: 'إجمالي التسويات',
         closing: 'رصيد الإقفال',
-        feeDue: 'مديونية مستحقة عليك (تُخصم من التسويات القادمة)',
+        feeDue: 'مديونية مستحقة عليك',
       },
     });
     return new NextResponse(csv, {

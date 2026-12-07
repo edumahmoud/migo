@@ -4086,14 +4086,15 @@
     "copyTitle": "Click to copy",
     "debt": {
       "title": "Debt on your account",
-      "intro": "Money returned to students after you were paid your share, or gateway fees you carried on a refund. It is not taken at once: it comes out of your upcoming settlements.",
-      "refundShare": "A share you were paid that came back",
+      "intro": "Amounts refunded to students after you received your share, or gateway fees you carried on a refund. They are not taken from your balance at once; they are settled from your upcoming payouts.",
+      "refundShare": "A share received then refunded (refund debt)",
       "fees": "Gateway fees on refunds",
-      "itemsTitle": "Where it came from",
-      "reasonRefund": "Refund after you were paid",
+      "itemsTitle": "Debt details",
+      "reasonRefund": "Refund after the share was received",
       "reasonFee": "Gateway fee on a refund",
       "unknownCourse": "Course not specified",
-      "settleHint": "Deducted automatically from your next settlement. If you have a held amount, it is netted against it when the refund window closes, so \"available\" can stay at zero until the debt is cleared."
+      "coursePrefix": "Course",
+      "settleHint": "Deducted automatically from your first settlement. If you have a held amount, it is deducted from it when the refund window ends, so \"available to withdraw\" may stay at zero until it is settled."
     }
   },
   "payoutMethods": {
