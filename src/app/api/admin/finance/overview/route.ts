@@ -4,7 +4,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
   type ExpenseInput, type Group, type LedgerInput, type OrderFeeInfo, type PeriodKey, type PerRow,
   avgC, cairoDay, cairoDayHour, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
-  pctChange, previousPeriod, resolvePeriod, summarize, toCents,
+  pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
 } from '@/lib/finance/statement';
 
 /**
@@ -111,19 +111,17 @@ export async function GET(request: NextRequest) {
     const P = summarize(prv, sum(prevOcc));
 
     // ── trend (per day / month / year) ──
-    const trendMap = new Map<string, { gross: number; teachers: number; platform: number; fees: number; expenses: number; gwPlatform: number }>();
-    const bucket = (k: string) => { let b = trendMap.get(k); if (!b) { b = { gross: 0, teachers: 0, platform: 0, fees: 0, expenses: 0, gwPlatform: 0 }; trendMap.set(k, b); } return b; };
-    for (const r of cur) {
-      if (r.kind !== 'paid') continue;
-      const b = bucket(group === 'hour' ? cairoDayHour(r.row.created_at) : groupKey(cairoDay(r.row.created_at), group));
-      b.gross += r.grossC; b.teachers += r.teacherC; b.platform += r.platformC; b.fees += r.feeC;
-      // Platform income gross of its own gateway-fee share (deducted mode): commission before fee netting.
-      if (r.feeMode === 'deducted') b.gwPlatform += toCents(r.row.gateway_fee_platform ?? 0);
-    }
-    for (const o of curOcc) bucket(group === 'hour' ? `${o.date} 00` : groupKey(o.date, group)).expenses += o.amountCents;
-    const trend = [...trendMap.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, b]) => ({
-      key, gross: fromCents(b.gross), teachers: fromCents(b.teachers), platform: fromCents(b.platform), fees: fromCents(b.fees),
-      expenses: fromCents(b.expenses), netProfit: fromCents(b.platform - b.expenses), platformGross: fromCents(b.platform + b.gwPlatform),
+    // Same rules as the statement cards: a refunded order carries its refund and its gateway fee (which
+    // stays a cost), so a bucket that only saw a refund still shows up, with a negative profit.
+    const trend = trendPoints(
+      cur,
+      curOcc,
+      (r) => (group === 'hour' ? cairoDayHour(r.row.created_at) : groupKey(cairoDay(r.row.created_at), group)),
+      (o) => (group === 'hour' ? `${o.date} 00` : groupKey(o.date, group)),
+    ).map((p) => ({
+      key: p.key, gross: fromCents(p.grossC), teachers: fromCents(p.teachersC), platform: fromCents(p.platformC), fees: fromCents(p.feesC),
+      refunds: fromCents(p.refundsC), refundFees: fromCents(p.refundFeesC), expenses: fromCents(p.expensesC),
+      netProfit: fromCents(p.netProfitC), platformGross: fromCents(p.platformGrossC),
     }));
 
     // ── margin events: one point per money movement (purchase / refund / expense) ──
@@ -138,7 +136,7 @@ export async function GET(request: NextRequest) {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
       } else if (r.kind === 'refund') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
-        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -r.platformC, dF: -r.feeC, dR: r.grossC });
+        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -r.platformC, dR: r.grossC });
       }
     }
     for (const o of curOcc) events.push({ t: `${o.date}T00:00:00`, kind: 'expense', dE: o.amountCents });

@@ -7369,6 +7369,7 @@
     "t_netAfter": "Net profit after expenses",
     "t_platformIncome": "Platform gross income",
     "t_teachers": "Teachers' share",
+    "t_refunds": "Refunds",
     "secBreakdown": "Breakdown",
     "secBreakdownSub": "Revenue by payment gateway and fee mode.",
     "byGateway": "By gateway",

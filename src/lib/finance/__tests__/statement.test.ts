@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, pctChange, previousPeriod, resolvePeriod, summarize,
+  type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, pctChange, previousPeriod, resolvePeriod, summarize, trendPoints,
 } from '../statement';
 
 const base = { student_id: 's', subject_id: 'c', teacher_id: 't', gateway_id: 'g', status: 'paid', created_at: '2026-12-01T10:00:00Z', gateway_fee: 0 };
@@ -92,6 +92,39 @@ describe('statement', () => {
     const t = summarize(rows.map((r) => classifyRow(r, info.get(r.order_id!), false)), 10000);
     expect(fromCents(t.netProfitC)).toBe(500);
     expect(t.marginPct).toBe(Math.round((500 / 2700) * 10000) / 100);
+  });
+});
+
+describe('trend points', () => {
+  const day = (r: { row: LedgerInput }) => r.row.created_at.slice(0, 10);
+  const expenseDay = (o: { date: string }) => o.date;
+
+  it('a day with only a refund still appears, with minus its gateway fee', () => {
+    const a: LedgerInput = { ...base, id: 'r1', order_id: 'o1', status: 'refunded', created_at: '2026-12-06T10:00:00Z', gross_amount: 350, teacher_share: 252.5, platform_share: 84.87, gateway_fee: 12.63, gateway_fee_mode: 'deducted' };
+    const b: LedgerInput = { ...base, id: 'r2', order_id: 'o2', status: 'refunded', created_at: '2026-12-06T11:00:00Z', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' };
+    const pts = trendPoints([a, b].map((r) => classifyRow(r, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false)), [], day, expenseDay);
+    expect(pts).toHaveLength(1);
+    expect(fromCents(pts[0].refundsC)).toBe(650);
+    expect(fromCents(pts[0].refundFeesC)).toBe(23.88);
+    expect(fromCents(pts[0].netProfitC)).toBe(-23.88);
+    expect(fromCents(pts[0].platformC)).toBe(0);
+  });
+
+  it('a paid day keeps its profit and a refund day adds the refund on top', () => {
+    const paid: LedgerInput = { ...base, id: 'p', order_id: 'op', created_at: '2026-12-05T10:00:00Z', gross_amount: 450, teacher_share: 200, platform_share: 238.4, gateway_fee: 11.6, gateway_fee_mode: 'deducted' };
+    const refunded: LedgerInput = { ...base, id: 'r', order_id: 'or', status: 'refunded', created_at: '2026-12-06T10:00:00Z', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' };
+    const pts = trendPoints([paid, refunded].map((r) => classifyRow(r, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }, false)), [], day, expenseDay);
+    expect(pts.map((p) => p.key)).toEqual(['2026-12-05', '2026-12-06']);
+    expect(fromCents(pts[0].netProfitC)).toBe(238.4);
+    expect(fromCents(pts[0].refundsC)).toBe(0);
+    expect(fromCents(pts[1].netProfitC)).toBe(-11.25);
+    expect(fromCents(pts[1].refundsC)).toBe(300);
+  });
+
+  it('expenses land on their own bucket and reduce that bucket profit', () => {
+    const paid: LedgerInput = { ...base, id: 'p', order_id: 'op', created_at: '2026-12-05T10:00:00Z', gross_amount: 450, teacher_share: 200, platform_share: 238.4, gateway_fee: 11.6, gateway_fee_mode: 'deducted' };
+    const pts = trendPoints([classifyRow(paid, { fee: 11.6, base: 450 }, false)], [{ date: '2026-12-05', amountCents: 5000, category: 'hosting', expenseId: 'x', title: 'Hosting' }], day, expenseDay);
+    expect(fromCents(pts[0].netProfitC)).toBe(188.4);
   });
 });
 

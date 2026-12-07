@@ -47,7 +47,7 @@ interface Overview {
     payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
-  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; expenses: number; netProfit: number; platformGross?: number }>;
+  trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number; platformGross?: number }>;
   marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
@@ -303,12 +303,13 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   // Trend chart: 5 smooth series with the same zoom/pan machinery as the margin chart,
   // plus per-series show/hide legend chips.
   const trendRows = useMemo(() => trendData.map((r) => ({ ...r, netBefore: r.netProfit + r.expenses })), [trendData]);
-  const TREND_SERIES: Array<{ key: 'netBefore' | 'netProfit' | 'expenses' | 'platformGross' | 'teachers'; labelKey: string; color: string }> = [
+  const TREND_SERIES: Array<{ key: 'netBefore' | 'netProfit' | 'expenses' | 'platformGross' | 'teachers' | 'refunds'; labelKey: string; color: string }> = [
     { key: 'netBefore', labelKey: 'financeDash.t_netBefore', color: '#0ea5e9' },
     { key: 'netProfit', labelKey: 'financeDash.t_netAfter', color: '#0d9488' },
     { key: 'expenses', labelKey: 'financeDash.t_expenses', color: '#f59e0b' },
     { key: 'platformGross', labelKey: 'financeDash.t_platformIncome', color: '#6366f1' },
     { key: 'teachers', labelKey: 'financeDash.t_teachers', color: '#475569' },
+    { key: 'refunds', labelKey: 'financeDash.t_refunds', color: '#ef4444' },
   ];
   const [tHidden, setTHidden] = useState<Record<string, boolean>>({});
   const [tZoom, setTZoom] = useState<[number, number] | null>(null);
