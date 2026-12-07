@@ -1,5 +1,6 @@
 'use client';
 
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { useState, useEffect, useCallback } from 'react';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -497,7 +498,12 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
       });
 
-      XLSX.writeFile(wb, `${t('groupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('groupsFile'),
+        lines: [t('excelCover.generated', { stamp: stamp() })],
+      });
+      writeWorkbook(wb, `${t('groupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
       toast.success(t('exportSuccess'));
     } catch (err) {
       console.error('Export error:', err);
@@ -542,7 +548,12 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
       });
 
-      XLSX.writeFile(wb, `${t('selectedGroupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('selectedGroupsFile'),
+        lines: [t('excelCover.generated', { stamp: stamp() })],
+      });
+      writeWorkbook(wb, `${t('selectedGroupsFile')}_${new Date().toLocaleDateString('ar-SA')}.xlsx`);
       toast.success(t('exportSelectedSuccess', { count: selectedTeamIds.size }));
       setExportOpen(false);
       setSelectedTeamIds(new Set());

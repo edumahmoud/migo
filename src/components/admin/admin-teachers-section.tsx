@@ -21,6 +21,7 @@
  *   - Only masked summaries (last4, card_brand, wallet_number) are shown
  */
 
+import { addCoverSheet, formatSheet, stamp, writeWorkbook } from '@/lib/ui/xlsx-client';
 import { TeacherFixedFeeCell } from '@/components/admin/teacher-fixed-fee-cell';
 import { TeacherGatewayShareCell } from '@/components/admin/teacher-gateway-share-cell';
 import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
@@ -653,8 +654,13 @@ export default function AdminTeachersSection() {
       }
 
       const safeName = (teacher.name || 'teacher').replace(/[\\\/:*?"<>|]/g, '_').slice(0, 50);
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('adminTeachers.exCoverTitle'),
+        lines: [teacher.name, t('excelCover.generated', { stamp: stamp() })],
+      });
       const fileName = `teacher_${safeName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+      writeWorkbook(wb, fileName);
       toast.success(t('adminTeachers.exportTxSuccess', { count: ledgerRows.length, fileName }));
     } catch (err) {
       console.error('[export-teacher] failed', err);
@@ -714,8 +720,16 @@ export default function AdminTeachersSection() {
       ];
       XLSX.utils.book_append_sheet(wb, ws1, t('adminTeachers.sheetTeachers', { page: page }));
 
+      for (const name of wb.SheetNames) formatSheet(wb.Sheets[name]);
+      addCoverSheet(wb, {
+        title: t('adminTeachers.exCoverAllTitle'),
+        lines: [
+          t('adminTeachers.exTotalRow') + `: ${teachers.length}`,
+          t('excelCover.generated', { stamp: stamp() }),
+        ],
+      });
       const fileName = `teachers_page${page}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+      writeWorkbook(wb, fileName);
       toast.success(t('adminTeachers.exportTeachersSuccess', { count: teachers.length, fileName }));
     } catch (err) {
       console.error('[export-all-teachers] failed', err);
