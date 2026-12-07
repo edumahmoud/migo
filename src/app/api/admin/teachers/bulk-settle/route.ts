@@ -6,6 +6,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { netCompletedRefunds } from '@/lib/payment/payout-domain/repository';
 
 /**
  * POST /api/admin/teachers/bulk-settle
@@ -124,7 +125,9 @@ export async function POST(request: NextRequest) {
         .select('ledger_id')
         .in('ledger_id', eligibleIds);
       const linkedSet = new Set((linkedIds ?? []).map((l: { ledger_id: string }) => l.ledger_id));
-      const unlinkedEntries = (eligibleEntries ?? []).filter((e: { id: string }) => !linkedSet.has(e.id));
+      // A sale keeps its full share in the ledger after a partial refund, so the
+      // refunded part is netted out here — the payout must not pay it back out.
+      const unlinkedEntries = await netCompletedRefunds((eligibleEntries ?? []).filter((e: { id: string }) => !linkedSet.has(e.id)));
 
       if (unlinkedEntries.length === 0) {
         results.push({ teacher_id: teacherId, success: false, error: 'كل المبالغ تمت تسويتها بالفعل' });
