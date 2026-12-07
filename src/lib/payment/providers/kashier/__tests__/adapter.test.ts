@@ -179,6 +179,6 @@ describe('Kashier session amount', () => {
     } finally {
       globalThis.fetch = original;
     }
-    expect(calls[0]?.amount).toBe(35000);
+    expect(calls[0]?.amount).toBe('35000');
   });
 });
