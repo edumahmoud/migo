@@ -82,6 +82,8 @@ export async function POST(request: NextRequest) {
     teacher_id: string;
     success: boolean;
     settled_amount?: number;
+    transfer_amount?: number;
+    withheld_amount?: number;
     currency?: string;
     transaction_code?: string;
     payout_id?: string;
@@ -333,7 +335,7 @@ export async function POST(request: NextRequest) {
         net_transfer: Number(netTransfer.toFixed(2)),
       });
       succeeded++;
-      totalSettled += settledAmount;
+      totalSettled += transferAmount;
     } catch (err) {
       console.error('[bulk-settle] unexpected error', { teacherId, err });
       results.push({
