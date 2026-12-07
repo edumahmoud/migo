@@ -17,6 +17,7 @@ import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { supabaseServer } from '@/lib/supabase-server';
 import { applyDebitsFromPayout, getOpenDebitCents, toCents } from '@/lib/finance/teacher-debits';
 import type { PayoutRecord, PayoutLedgerEntry, PayoutAuditEvent } from './types';
+import { netShareAfterRefunds } from '@/lib/finance/payout-netting';
 
 // ─── Types ───
 export interface CreatePayoutInput {
@@ -253,6 +254,37 @@ export async function getPayoutLedgerEntries(payoutId: string): Promise<PayoutLe
   return data as unknown as PayoutLedgerEntry[];
 }
 
+/**
+ * Net a sale's teacher share against its completed refunds, so a payout can
+ * never pay for a part a student already got back. Entries left at zero are
+ * dropped: there is nothing to settle.
+ */
+export async function netCompletedRefunds<T extends { id: string; teacher_share: unknown; gross_amount?: unknown }>(
+  rows: T[],
+): Promise<T[]> {
+  if (rows.length === 0) return rows;
+  const { data } = await supabaseServer
+    .from('refunds')
+    .select('ledger_id, amount')
+    .in('ledger_id', rows.map((r) => r.id))
+    .eq('status', 'completed');
+  const refundsByLedger = new Map<string, number[]>();
+  for (const r of (data ?? []) as Array<{ ledger_id: string; amount: unknown }>) {
+    const list = refundsByLedger.get(r.ledger_id) ?? [];
+    list.push(Number(r.amount));
+    refundsByLedger.set(r.ledger_id, list);
+  }
+  const out: T[] = [];
+  for (const row of rows) {
+    const amounts = refundsByLedger.get(row.id);
+    if (!amounts || amounts.length === 0) { out.push(row); continue; }
+    const net = netShareAfterRefunds(Number(row.teacher_share ?? 0), Number(row.gross_amount ?? 0), amounts);
+    if (net <= 0) continue;
+    out.push({ ...row, teacher_share: net });
+  }
+  return out;
+}
+
 // ─── Read: Get Eligible Ledger Entries for Teacher ───
 export async function getEligibleLedgerEntries(teacherId: string): Promise<any[]> {
   // financial_ledger entries with status='paid' that are NOT linked to any payout
@@ -283,7 +315,8 @@ export async function getEligibleLedgerEntries(teacherId: string): Promise<any[]
     .in('ledger_id', ledgerIds);
 
   const linkedSet = new Set((linked ?? []).map((l: any) => l.ledger_id));
-  return rows.filter(r => !linkedSet.has(r.id));
+  // A partial refund keeps the ledger row 'paid'; its refunded share is not payable.
+  return netCompletedRefunds(rows.filter(r => !linkedSet.has(r.id)));
 }
 
 /**
@@ -294,7 +327,7 @@ export async function getEligibleLedgerEntries(teacherId: string): Promise<any[]
 export async function getPendingWindowLedgerEntries(teacherId: string): Promise<any[]> {
   const { data, error } = await supabaseServer
     .from('financial_ledger')
-    .select('id, teacher_share, currency, created_at')
+    .select('id, teacher_share, gross_amount, currency, created_at')
     .eq('teacher_id', teacherId)
     .eq('status', 'paid')
     .gt('created_at', await refundWindowCutoffIso())
@@ -311,7 +344,8 @@ export async function getPendingWindowLedgerEntries(teacherId: string): Promise<
     .select('ledger_id')
     .in('ledger_id', ledgerIds);
   const linkedSet = new Set((linked ?? []).map((l: any) => l.ledger_id));
-  return rows.filter((r) => !linkedSet.has(r.id));
+  // Held amount is the net share too: a refunded part is not held, it is gone.
+  return netCompletedRefunds(rows.filter((r) => !linkedSet.has(r.id)));
 }
 
 // ─── Read: List Payouts (Admin) ───

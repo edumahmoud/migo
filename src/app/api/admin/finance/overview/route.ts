@@ -39,10 +39,13 @@ export async function GET(request: NextRequest) {
   const today = cairoToday();
 
   try {
-    const [ledger, expensesRaw, gateways] = await Promise.all([
+    const [ledger, expensesRaw, gateways, refundsAll, payoutsAll] = await Promise.all([
       pageAll<LedgerInput>((a, b) => supabaseServer.from('financial_ledger').select(LEDGER_COLS).order('created_at', { ascending: true }).range(a, b)),
       pageAll<ExpenseInput & { amount: number | string }>((a, b) => supabaseServer.from('platform_expenses').select('id, title, category, amount, expense_date, recurrence, recurrence_end').range(a, b)),
       supabaseServer.from('payment_gateways').select('id, provider, display_name'),
+      // Completed refunds and completed payouts: what the teacher balance has to net out.
+      pageAll<{ teacher_part: number | string | null }>((a, b) => supabaseServer.from('refunds').select('teacher_part').eq('status', 'completed').range(a, b)),
+      pageAll<{ amount: number | string | null }>((a, b) => supabaseServer.from('teacher_payouts').select('amount').eq('status', 'completed').range(a, b)),
     ]);
 
     const earliestLedger = ledger.length ? cairoDay(ledger[0].created_at) : today;
@@ -179,8 +182,17 @@ export async function GET(request: NextRequest) {
     const sName = new Map(((subjects.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
 
     // ── teacher payouts: accrued in period vs. what is still owed overall (a liability, not an expense) ──
+    // The card is the teacher balance, not the sum of paid rows: every sale we counted
+    // as earned, minus the shares completed refunds took back, minus what was paid out.
+    // Same rule as the teacher's own statement closing balance, so the two agree even
+    // when only part of a sale was refunded (the ledger row stays 'paid').
     let owedC = 0, settledAllC = 0;
-    for (const r of ledger) { if (r.status === 'paid') owedC += toCents(r.teacher_share); else if (r.status === 'settled') settledAllC += toCents(r.teacher_share); }
+    for (const r of ledger) {
+      if (r.status === 'paid' || r.status === 'settled' || r.status === 'refunded' || r.status === 'reversed') owedC += toCents(r.teacher_share);
+      if (r.status === 'settled') settledAllC += toCents(r.teacher_share);
+    }
+    owedC -= refundsAll.reduce((sum, r) => sum + toCents(r.teacher_part), 0);
+    owedC -= payoutsAll.reduce((sum, p) => sum + toCents(p.amount), 0);
     const settledInPeriodC = cur.filter((r) => r.row.status === 'settled').reduce((s, r) => s + r.teacherC, 0);
 
     const m = (c: number) => fromCents(c);
