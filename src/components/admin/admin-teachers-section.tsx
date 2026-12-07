@@ -625,14 +625,14 @@ export default function AdminTeachersSection() {
       // Sheet 2: Transactions (financial_ledger rows)
       const ledgerRows = (json.data ?? []) as Array<Record<string, unknown>>;
       const txHeaders = [t('adminTeachers.exDate'), t('adminTeachers.exStudent'), t('adminTeachers.exSubject'), t('adminTeachers.exTotal'), t('adminTeachers.exPlatformShare'), t('adminTeachers.exTeacherShare'), t('adminTeachers.exCurrency'), t('adminTeachers.exStatus'), t('adminTeachers.colCommission')];
-      const txRows = ledgerRows.map((r) => [
-        new Date(r.created_at as string).toLocaleDateString('ar-EG-u-nu-latn'),
-        r.student_name ?? '—',
-        r.subject_name ?? '—',
+      const txRows: Array<Array<string | number>> = ledgerRows.map((r) => [
+        new Date(String(r.created_at)).toLocaleDateString('ar-EG-u-nu-latn'),
+        String(r.student_name ?? '—'),
+        String(r.subject_name ?? '—'),
         Number(r.gross_amount ?? 0).toFixed(2),
         Number(r.platform_share ?? 0).toFixed(2),
         Number(r.teacher_share ?? 0).toFixed(2),
-        r.currency ?? 'EGP',
+        String(r.currency ?? 'EGP'),
         t('financial.status.' + String(r.status ?? '')) || formatAccountStatus(String(r.status ?? '')) || '—',
         Number(r.commission_rate ?? 0).toFixed(2),
       ]);
