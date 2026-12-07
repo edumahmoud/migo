@@ -41,7 +41,7 @@ export default function HostedCheckoutNotice({ open, onContinue, onClose }: Host
         </DialogDescription>
         <div className="mt-4 space-y-2">
           <Button
-            className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700"
+            className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
             onClick={onContinue}
           >
             {t('paymentSummary.inApp.hostedContinue')}

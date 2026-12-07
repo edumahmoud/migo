@@ -541,7 +541,7 @@ export default function InAppCheckoutSheet({
                       {t('paymentSummary.inApp.loadFailedAction')}
                     </p>
                     <Button
-                      className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700"
+                      className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
                       onClick={() => setReloadKey((n) => n + 1)}
                     >
                       {t('paymentSummary.inApp.retry')}
