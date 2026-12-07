@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppDevicesView, MultiFilter, one, ago, type Device } from '@/components/admin/admin-app-devices';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface Counters {
   apk: { clicks: number; clicks24: number; installs: number; installs24: number };
@@ -129,6 +131,29 @@ export default function AdminDownloads() {
   const shown = scoped.filter((r) => ok(fKind, r.kind) && ok(fOs, r.os) && ok(fRegion, r.region) &&
     (!q || `${r.name} ${r.detail} ${r.user} ${r.place}`.toLowerCase().includes(q.toLowerCase())));
 
+  // v113: sort on the rows already loaded. The tab counters and the cards above
+  // keep counting the whole list, not the sorted page.
+  const [sortKey, setSortKey] = useState<'last' | 'name' | 'os' | 'region' | 'user' | 'kind'>('last');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedShown = sortRows(shown, {
+    dir: sortDir,
+    get: (r) => (sortKey === 'last'
+      ? new Date(r.last).getTime()
+      : sortKey === 'name'
+        ? r.name
+        : sortKey === 'os'
+          ? r.os
+          : sortKey === 'region'
+            ? r.place
+            : sortKey === 'user'
+              ? r.user
+              : r.kind),
+  });
+  const onSort = (key: 'last' | 'name' | 'os' | 'region' | 'user' | 'kind', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
+
   const tabs: { id: Tab; label: string; n: number }[] = [
     { id: 'all', label: 'الكل', n: rows.length },
     { id: 'apk', label: 'APK', n: rows.filter((r) => r.kind === 'APK').length },
@@ -184,11 +209,17 @@ export default function AdminDownloads() {
             <table className="w-full min-w-[720px] text-sm">
               <thead className="bg-sky-50 text-xs text-sky-800 dark:bg-sky-500/15 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
                 <tr>
-                  {['النوع', 'الجهاز / المتصفح', 'النظام', 'الإصدار / التشغيل', 'المنطقة', 'المستخدم', 'آخر ظهور'].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}
+                  <SortTh label="النوع" active={sortKey === 'kind'} dir={sortDir} onSort={(d) => onSort('kind', d)} className="p-3 text-start font-medium" />
+                  <SortTh label="الجهاز / المتصفح" active={sortKey === 'name'} dir={sortDir} onSort={(d) => onSort('name', d)} className="p-3 text-start font-medium" />
+                  <SortTh label="النظام" active={sortKey === 'os'} dir={sortDir} onSort={(d) => onSort('os', d)} className="p-3 text-start font-medium" />
+                  <th className="p-3 text-start font-medium">الإصدار / التشغيل</th>
+                  <SortTh label="المنطقة" active={sortKey === 'region'} dir={sortDir} onSort={(d) => onSort('region', d)} className="p-3 text-start font-medium" />
+                  <SortTh label="المستخدم" active={sortKey === 'user'} dir={sortDir} onSort={(d) => onSort('user', d)} className="p-3 text-start font-medium" />
+                  <SortTh label="آخر ظهور" active={sortKey === 'last'} dir={sortDir} onSort={(d) => onSort('last', d)} className="p-3 text-start font-medium" />
                 </tr>
               </thead>
               <tbody>
-                {shown.map((r) => (
+                {sortedShown.map((r) => (
                   <tr key={r.key} className="border-t align-top transition-colors hover:bg-sky-50/50 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
                     <td className="p-3"><Badge variant="secondary" className="text-[10px]">{r.kind}</Badge></td>
                     <td className="whitespace-nowrap p-3" dir="ltr">{r.name}</td>
@@ -205,7 +236,7 @@ export default function AdminDownloads() {
             </CardContent>
           </Card>
           <div className="space-y-2 md:hidden">
-            {shown.map((r) => (
+            {sortedShown.map((r) => (
               <Card key={r.key} className="p-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium" dir="ltr">{r.name}</span>
