@@ -162,6 +162,13 @@ describe('the QA preview gate', () => {
     expect(isInAppCheckoutQaAccount('  QA-Test@Attendo-QA.Test ')).toBe(true);
   });
 
+  it('matches a named QA account without opening the door to other real addresses', () => {
+    expect(isInAppCheckoutQaAccount('migom8225@gmail.com')).toBe(true);
+    expect(isInAppCheckoutQaAccount('  MIGOM8225@Gmail.com ')).toBe(true);
+    expect(isInAppCheckoutQaAccount('migom8225@gmail.co')).toBe(false);
+    expect(isInAppCheckoutQaAccount('migom8225+1@gmail.com')).toBe(false);
+  });
+
   it('never matches a real address or the bare domain', () => {
     expect(isInAppCheckoutQaAccount('student@gmail.com')).toBe(false);
     expect(isInAppCheckoutQaAccount('someone@notattendo-qa.test')).toBe(false);

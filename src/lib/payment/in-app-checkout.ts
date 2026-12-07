@@ -31,8 +31,20 @@ export function isInAppCheckoutEnabled(): boolean {
  */
 export const IN_APP_QA_EMAIL_SUFFIX = '@attendo-qa.test';
 
+/**
+ * Named accounts that may open the embedded sheet while the flag stays off.
+ *
+ * The owner's own account is here so he can try the sheet in production on a
+ * real device without turning it on for every student. Add an address only
+ * when someone asks for that specific account; the flag stays the switch for
+ * everyone else.
+ */
+export const IN_APP_QA_EMAILS: readonly string[] = ['migom8225@gmail.com'];
+
 export function isInAppCheckoutQaAccount(email?: string | null): boolean {
   const value = (email ?? '').trim().toLowerCase();
+  if (!value) return false;
+  if (IN_APP_QA_EMAILS.includes(value)) return true;
   return value.length > IN_APP_QA_EMAIL_SUFFIX.length && value.endsWith(IN_APP_QA_EMAIL_SUFFIX);
 }
 
