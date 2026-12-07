@@ -54,6 +54,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface TeacherRow {
   id: string;
@@ -123,6 +125,28 @@ export default function AdminTeachersSection() {
   const [transactionsModal, setTransactionsModal] = useState<{ open: boolean; teacherId: string | null; teacherName: string | null }>({ open: false, teacherId: null, teacherName: null });
   const [transactions, setTransactions] = useState<any[]>([]);
   const [transactionsLoading, setTransactionsLoading] = useState(false);
+
+  // v113: the teacher table sorts on the page that is loaded (the list is
+  // paginated on the server); the counters and the export keep the server order.
+  type TeacherSortKey = 'name' | 'email' | 'status' | 'subjects' | 'students';
+  const [sortKey, setSortKey] = useState<TeacherSortKey>('name');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const sortedTeachers = sortRows(teachers, {
+    dir: sortDir,
+    get: (th) => (sortKey === 'name'
+      ? (th.name || '')
+      : sortKey === 'email'
+        ? (th.email || '')
+        : sortKey === 'status'
+          ? formatAccountStatus(th.account_status)
+          : sortKey === 'subjects'
+            ? Number(th.subject_count ?? 0)
+            : Number(th.student_count ?? 0)),
+  });
+  const onSort = (key: TeacherSortKey, next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
 
   const fetchTeachers = useCallback(async () => {
     setLoading(true);
@@ -834,11 +858,11 @@ export default function AdminTeachersSection() {
                           className="h-4 w-4 cursor-pointer accent-emerald-600"
                         />
                       </th>}
-                      <th className="p-3 text-start font-medium">{t('common.name')}</th>
-                      <th className="p-3 text-start font-medium">{t('common.email')}</th>
-                      <th className="p-3 text-start font-medium">{t('common.status')}</th>
-                      <th className="p-3 text-center font-medium">{t('subjects.subjects') || 'المقررات'}</th>
-                      <th className="p-3 text-center font-medium">{t('admin.students') || 'الطلاب'}</th>
+                      <SortTh label={t('common.name')} active={sortKey === 'name'} dir={sortDir} onSort={(d) => onSort('name', d)} className="p-3 text-start font-medium" />
+                      <SortTh label={t('common.email')} active={sortKey === 'email'} dir={sortDir} onSort={(d) => onSort('email', d)} className="p-3 text-start font-medium" />
+                      <SortTh label={t('common.status')} active={sortKey === 'status'} dir={sortDir} onSort={(d) => onSort('status', d)} className="p-3 text-start font-medium" />
+                      <SortTh label={t('subjects.subjects') || 'المقررات'} active={sortKey === 'subjects'} dir={sortDir} onSort={(d) => onSort('subjects', d)} align="center" className="p-3 text-center font-medium" />
+                      <SortTh label={t('admin.students') || 'الطلاب'} active={sortKey === 'students'} dir={sortDir} onSort={(d) => onSort('students', d)} align="center" className="p-3 text-center font-medium" />
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colCommission')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colFixedFee')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colGwShare')}</th>
@@ -848,7 +872,7 @@ export default function AdminTeachersSection() {
                     </tr>
                   </thead>
                   <tbody>
-                    {teachers.map((teacher) => (
+                    {sortedTeachers.map((teacher) => (
                       <tr
                         key={teacher.id}
                         className={`border-b hover:bg-muted/20 cursor-pointer transition-colors ${selectedTeacherIds.has(teacher.id) ? 'bg-emerald-50/50 dark:bg-emerald-500/15' : ''}`}

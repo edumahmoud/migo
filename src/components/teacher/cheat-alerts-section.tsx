@@ -15,6 +15,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
+import { SortTh } from '@/components/ui/sort-th';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface Person { name?: string; email?: string }
 interface Alert {
@@ -137,6 +139,25 @@ export default function CheatAlertsSection() {
   const whoFull = (p: Person | null) => (p ? (
     <div><div>{p.name || '?'}</div>{p.email ? <div className="text-xs text-muted-foreground" dir="ltr">{p.email}</div> : null}</div>
   ) : <span>-</span>);
+  // v113: sort what is loaded. The list is fetched by tab + hours, so this only
+  // changes the order on screen.
+  const [sortKey, setSortKey] = useState<'time' | 'severity' | 'account' | 'device'>('time');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedAlerts = sortRows(alerts, {
+    dir: sortDir,
+    get: (a) => (sortKey === 'time'
+      ? new Date(a.created_at).getTime()
+      : sortKey === 'severity'
+        ? (a.severity === 'strong' ? 1 : 0)
+        : sortKey === 'account'
+          ? whoFull(a.account)
+          : dev(a.device_label, a.device_id)),
+  });
+  const onSort = (key: 'time' | 'severity' | 'account' | 'device', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
+
   const dev = (label: string | null, id: string | null) => label || (id ? id.slice(0, 8) : T.unknownDev);
   const fmt = (s: string) => new Date(s).toLocaleString(locale === 'en' ? 'en-GB' : 'ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -162,10 +183,20 @@ export default function CheatAlertsSection() {
           ) : (
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs">
-                <tr>{[T.sev, T.time, T.session, T.what, T.account, T.device, T.owner, T.other, T.action].map((h) => <th key={h} className="p-2 text-start font-medium">{h}</th>)}</tr>
+                <tr>
+                  <SortTh label={T.sev} active={sortKey === 'severity'} dir={sortDir} onSort={(d) => onSort('severity', d)} className="p-2 text-start font-medium" />
+                  <SortTh label={T.time} active={sortKey === 'time'} dir={sortDir} onSort={(d) => onSort('time', d)} className="p-2 text-start font-medium" />
+                  <th className="p-2 text-start font-medium">{T.session}</th>
+                  <th className="p-2 text-start font-medium">{T.what}</th>
+                  <SortTh label={T.account} active={sortKey === 'account'} dir={sortDir} onSort={(d) => onSort('account', d)} className="p-2 text-start font-medium" />
+                  <SortTh label={T.device} active={sortKey === 'device'} dir={sortDir} onSort={(d) => onSort('device', d)} className="p-2 text-start font-medium" />
+                  <th className="p-2 text-start font-medium">{T.owner}</th>
+                  <th className="p-2 text-start font-medium">{T.other}</th>
+                  <th className="p-2 text-start font-medium">{T.action}</th>
+                </tr>
               </thead>
               <tbody>
-                {alerts.map((a) => (
+                {sortedAlerts.map((a) => (
                   <tr key={a.id} className="border-t align-top">
                     <td className="p-2"><span className={`rounded px-2 py-0.5 text-xs ${a.severity === 'strong' ? 'bg-red-100 dark:bg-white/15 dark:border dark:border-border text-red-700' : 'bg-amber-100 dark:bg-white/15 dark:border dark:border-border text-amber-800'}`}>{a.severity === 'strong' ? T.strong : T.review}</span></td>
                     <td className="whitespace-nowrap p-2">{fmt(a.created_at)}</td>
