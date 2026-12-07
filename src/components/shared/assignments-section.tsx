@@ -306,7 +306,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
         // One query for all students instead of one per submission
         const studentIds = [...new Set(subs.map((sub) => sub.student_id))];
         const { data: studentRows } = studentIds.length
-          ? await supabase.from('users').select('id, name, email, title_id, gender, role').in('id', studentIds)
+          ? await supabase.from('users_safe').select('id, name, email, title_id, gender, role').in('id', studentIds)
           : { data: [] };
         type StudentRow = { id: string; name?: string; email?: string; title_id?: string | null; gender?: string | null; role?: string | null };
         const studentMap = new Map<string, StudentRow>(((studentRows || []) as StudentRow[]).map((u) => [u.id, u]));

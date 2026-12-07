@@ -319,7 +319,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
           // Batch-fetch all student names in a single query (fixes N+1 problem)
           const studentIds = [...new Set(subs.map(s => s.student_id))];
           const { data: studentsData } = await supabase
-            .from('users')
+            .from('users_safe')
             .select('id, name, email')
             .in('id', studentIds);
 

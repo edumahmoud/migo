@@ -127,8 +127,8 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
       setLoading(true);
       try {
         const [studentsRes, teachersRes, subjectsRes, scoresRes, quizzesRes, subsRes, assignRes, sessionsRes, recordsRes, lessonsRes] = await Promise.all([
-          supabase.from('users').select('*').eq('role', 'student'),
-          supabase.from('users').select('*').eq('role', 'teacher'),
+          supabase.from('users_safe').select('*').eq('role', 'student'),
+          supabase.from('users_safe').select('*').eq('role', 'teacher'),
           supabase.from('subjects').select('*'),
           supabase.from('scores').select('*'),
           supabase.from('quizzes').select('*'),

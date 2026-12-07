@@ -1077,7 +1077,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // Fallback: try client-side Supabase
       const { data: profile } = await supabase
-        .from('users')
+        .from('users_safe')
         .select('*')
         .eq('id', user.id)
         .single();

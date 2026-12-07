@@ -84,7 +84,7 @@ export default function StudentProfileModal({ studentId, subjectId, open, onClos
     try {
       // Fetch student profile
       const { data: studentData } = await supabase
-        .from('users')
+        .from('users_safe')
         .select('*')
         .eq('id', studentId)
         .single();

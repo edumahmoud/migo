@@ -270,7 +270,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
 
         if (supervisorIds.length > 0) {
           const { data: supervisors } = await supabase
-            .from('users')
+            .from('users_safe')
             .select('id, name, email, avatar_url, role, gender, title_id, created_at, updated_at')
             .in('id', supervisorIds);
           if (supervisors && supervisors.length > 0) {
@@ -281,7 +281,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
 
         // Strategy 3: Fallback — fetch all admins directly from users table
         const { data: admins } = await supabase
-          .from('users')
+          .from('users_safe')
           .select('id, name, email, avatar_url, role, gender, title_id, created_at, updated_at')
           .in('role', ['admin', 'superadmin'])
           .limit(20);
@@ -292,7 +292,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
       } else if (role === 'admin') {
         // Admin (مشرف) can forward to other admins and superadmins
         const { data: staff } = await supabase
-          .from('users')
+          .from('users_safe')
           .select('id, name, email, avatar_url, role, gender, title_id, created_at, updated_at')
           .in('role', ['admin', 'superadmin'])
           .neq('id', profile.id)  // Exclude self

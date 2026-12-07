@@ -226,7 +226,7 @@ export default function SetupWizard({ onComplete, onStart, onError }: SetupWizar
       for (let attempt = 0; attempt < 5; attempt++) {
         await new Promise((r) => setTimeout(r, 800));
         const { data: p } = await supabase
-          .from('users')
+          .from('users_safe')
           .select('*')
           .eq('id', authUser.id)
           .single();

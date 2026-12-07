@@ -430,7 +430,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
       if (role === 'teacher' && studentsResult.data && studentsResult.data.length > 0) {
         const studentIds = (studentsResult.data as { student_id: string }[]).map((l) => l.student_id);
         const { data: studentProfiles } = await supabase
-          .from('users')
+          .from('users_safe')
           .select('*')
           .in('id', studentIds);
         setSubjectStudents((studentProfiles as UserProfile[]) || []);
