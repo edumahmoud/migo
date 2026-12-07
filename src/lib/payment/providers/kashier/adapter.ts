@@ -50,12 +50,19 @@ function asConfig(configuration?: GatewayConfiguration): KashierConfiguration {
   return (configuration ?? {}) as unknown as KashierConfiguration;
 }
 
-function toMinorUnits(amount: number): number {
-  return Math.round(amount * 100);
+/**
+ * Kashier's `amount` is the currency's MAJOR unit, as a string with decimals —
+ * its own reference request sends "100.00" for 100 EGP, and its webhook reports
+ * the same major-unit value. There is no minor-unit conversion on either side:
+ * a 350.00 EGP order is "350.00" out and 350 back.
+ */
+function toMajorUnitString(amount: number): string {
+  return Number(amount).toFixed(2);
 }
 
-function fromMinorUnits(amount: number | null | undefined): number {
-  return typeof amount === 'number' ? amount / 100 : 0;
+function fromMajorUnits(amount: number | string | null | undefined): number {
+  const value = typeof amount === 'string' ? Number(amount) : amount;
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 export class KashierAdapter implements PaymentGateway {
@@ -122,10 +129,9 @@ export class KashierAdapter implements PaymentGateway {
       expireAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
       maxFailureAttempts: 3,
       paymentType: 'credit',
-      // Kashier reads the amount in the currency's smallest unit: 350.00 EGP is
-      // 35000, not "350.00" (which it takes as 350 piastres = 3.50 EGP). The
-      // webhook reports the same minor units, so both sides now agree.
-      amount: String(toMinorUnits(input.amount)),
+      // Major units, as a string: 350.00 EGP is "350.00". Sending 35000 makes
+      // Kashier's page show 35,000.00 and charge 35,000 EGP.
+      amount: toMajorUnitString(input.amount),
       currency: input.currency || 'EGP',
       order: input.orderId,
       merchantRedirect,
@@ -285,7 +291,7 @@ export class KashierAdapter implements PaymentGateway {
       provider: 'kashier',
       orderId: data.merchantOrderId,
       status,
-      amount: fromMinorUnits(data.amount),
+      amount: fromMajorUnits(data.amount),
       currency: data.currency || 'EGP',
       paymentReference: data.transactionId ?? data.orderReference,
       providerTransactionId: data.transactionId,
