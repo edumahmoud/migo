@@ -24,7 +24,7 @@
 //   - Long table content gets horizontal scroll on small screens.
 // =====================================================
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Wallet, Loader2, AlertCircle, RefreshCw, Inbox,
   ChevronLeft, ChevronRight, Search,
@@ -37,6 +37,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SortableHead } from '@/components/ui/sortable-head';
+import { sortRows, type SortDir } from '@/lib/ui/sort';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useReceiptViewer } from '@/components/shared/receipt-viewer';
@@ -130,6 +132,24 @@ export default function TeacherPayoutsSection() {
       );
     });
   })();
+
+  // v113: the table sorts on what is loaded. Pagination and search stay as they
+  // are: the order changes, the page does not.
+  const [sortKey, setSortKey] = useState<'date' | 'amount' | 'reference'>('date');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const sortedPayouts = useMemo(() => sortRows(filteredPayouts, {
+    dir: sortDir,
+    get: (p) => (sortKey === 'date'
+      ? new Date(p.created_at).getTime()
+      : sortKey === 'amount'
+        ? Number(p.amount ?? 0)
+        : (p.provider_reference || p.internal_reference || '')),
+  }), [filteredPayouts, sortKey, sortDir]);
+
+  const onSort = (key: 'date' | 'amount' | 'reference', next: SortDir) => {
+    if (sortKey === key) setSortDir(next);
+    else { setSortKey(key); setSortDir(next); }
+  };
 
   // v112: format the date + time (was date-only before)
   const formatDateTime = (iso: string) => {
@@ -260,15 +280,15 @@ export default function TeacherPayoutsSection() {
                     {/* v112: all column headers centered for consistent
                         visual alignment in both LTR + RTL layouts. */}
                     <TableRow>
-                      <TableHead className="text-center w-[140px] sm:w-[170px]">{isRTL ? 'التاريخ' : 'Date'}</TableHead>
-                      <TableHead className="text-center w-[120px] sm:w-[160px]">{isRTL ? 'المرجع' : 'Reference'}</TableHead>
+                      <SortableHead label={isRTL ? 'التاريخ' : 'Date'} active={sortKey === 'date'} dir={sortDir} onSort={(d) => onSort('date', d)} align="center" className="text-center w-[140px] sm:w-[170px]" />
+                      <SortableHead label={isRTL ? 'المرجع' : 'Reference'} active={sortKey === 'reference'} dir={sortDir} onSort={(d) => onSort('reference', d)} align="center" className="text-center w-[120px] sm:w-[160px]" />
                       <TableHead className="text-center">{isRTL ? 'الوسيلة' : 'Method'}</TableHead>
-                      <TableHead className="text-center w-[110px] sm:w-[130px]">{isRTL ? 'المبلغ' : 'Amount'}</TableHead>
+                      <SortableHead label={isRTL ? 'المبلغ' : 'Amount'} active={sortKey === 'amount'} dir={sortDir} onSort={(d) => onSort('amount', d)} align="center" className="text-center w-[110px] sm:w-[130px]" />
                       <TableHead className="text-center w-[90px] sm:w-[100px]">{isRTL ? 'الحالة' : 'Status'}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredPayouts.map((p) => (
+                    {sortedPayouts.map((p) => (
                       <TableRow key={p.id} className="cursor-pointer" onClick={() => setSelected(p)}>
                         {/* v112: date + time cell — centered, LTR for stable date format */}
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground text-center" dir="ltr">

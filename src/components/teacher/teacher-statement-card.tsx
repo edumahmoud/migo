@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SortableHead } from '@/components/ui/sortable-head';
+import { type SortDir } from '@/lib/ui/sort';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { downloadFile, isNativeApp } from '@/lib/native-download';
@@ -150,6 +152,17 @@ export default function TeacherStatementCard({
   // and never changes what the month really holds.
   const isFiltered = filter !== 'all';
   const viewRows = useMemo(() => (isFiltered ? filterStatementRows(rows, filter) : rows), [rows, filter, isFiltered]);
+  /**
+   * The balance column is a running balance, so this table only ever moves in
+   * time: newest first is the same rows reversed, and each row keeps the balance
+   * it had after that movement. Sorting by amount here would print balances that
+   * never add up, so the other columns are not sortable.
+   */
+  const [dateDir, setDateDir] = useState<SortDir>('asc');
+  const displayRows = useMemo(
+    () => (dateDir === 'asc' ? viewRows : [...viewRows].reverse()),
+    [viewRows, dateDir],
+  );
   const viewTotals = useMemo(() => (isFiltered ? summarizeRows(viewRows) : null), [viewRows, isFiltered]);
 
   const earnedValue = viewTotals ? viewTotals.earned : (totals?.earned ?? 0);
@@ -334,7 +347,15 @@ export default function TeacherStatementCard({
             <Table className="w-full table-fixed sm:min-w-[560px] sm:table-auto">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="p-1 text-center w-[38px] sm:w-[90px] sm:p-2">{t('financial.statement.columns.date')}</TableHead>
+                  <SortableHead
+                    label={t('financial.statement.columns.date')}
+                    active
+                    dir={dateDir}
+                    onSort={setDateDir}
+                    align="center"
+                    className="p-1 text-center w-[38px] sm:w-[90px] sm:p-2"
+                    title={t('financial.statement.columns.date')}
+                  />
                   <TableHead className="p-1 text-start">{t('financial.statement.columns.label')}</TableHead>
                   <TableHead className="hidden p-1.5 text-center sm:table-cell sm:w-[110px] sm:p-2">{t('financial.statement.columns.gross')}</TableHead>
                   <TableHead className="p-1 text-center w-[62px] sm:w-[120px] sm:p-2">
@@ -347,7 +368,7 @@ export default function TeacherStatementCard({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {viewRows.map((r) => {
+                {displayRows.map((r) => {
                   const { name, code } = splitLabel(r.label);
                   return (
                   <TableRow key={`${r.kind}-${r.id}`}>
