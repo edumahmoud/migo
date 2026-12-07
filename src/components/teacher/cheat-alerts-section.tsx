@@ -136,6 +136,8 @@ export default function CheatAlertsSection() {
     } catch { toast.error(T.fail); } finally { setActing(''); }
   };
 
+  // Sort key for the account column: text, not the rendered cell.
+  const personText = (p: Person | null) => (p ? [p.name, p.email].filter(Boolean).join(' ') : '');
   const whoFull = (p: Person | null) => (p ? (
     <div><div>{p.name || '?'}</div>{p.email ? <div className="text-xs text-muted-foreground" dir="ltr">{p.email}</div> : null}</div>
   ) : <span>-</span>);
@@ -150,7 +152,7 @@ export default function CheatAlertsSection() {
       : sortKey === 'severity'
         ? (a.severity === 'strong' ? 1 : 0)
         : sortKey === 'account'
-          ? whoFull(a.account)
+          ? personText(a.account)
           : dev(a.device_label, a.device_id)),
   });
   const onSort = (key: 'time' | 'severity' | 'account' | 'device', next: SortDir) => {
