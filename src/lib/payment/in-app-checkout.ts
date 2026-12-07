@@ -21,11 +21,28 @@ export function isInAppCheckoutEnabled(): boolean {
   return raw === '1' || raw === 'true';
 }
 
+/**
+ * QA accounts allowed to use the embedded sheet while the flag stays off.
+ *
+ * The address sits on a reserved test domain that registration refuses
+ * (`.test` is on the signup blocklist), so no real student can ever match it.
+ * This exists so the sheet can be exercised end to end in production without
+ * turning the flag on for every student.
+ */
+export const IN_APP_QA_EMAIL_SUFFIX = '@attendo-qa.test';
+
+export function isInAppCheckoutQaAccount(email?: string | null): boolean {
+  const value = (email ?? '').trim().toLowerCase();
+  return value.length > IN_APP_QA_EMAIL_SUFFIX.length && value.endsWith(IN_APP_QA_EMAIL_SUFFIX);
+}
+
 export interface InAppCheckout {
   /** Per-order secret from the Intention API (expires in an hour). */
   client_secret: string;
   /** Paymob public key — safe in the browser by design. */
   public_key: string;
+  /** QA preview: the browser may render this sheet even when the web build flag is off. */
+  qa?: boolean;
 }
 
 /**
@@ -39,6 +56,8 @@ export function buildInAppCheckout(input: {
   paymentMethod?: 'card' | 'wallet' | 'fawry';
   clientSecret?: string | null;
   publicKey?: string | null;
+  /** QA preview only — see `isInAppCheckoutQaAccount`. */
+  qa?: boolean;
 }): InAppCheckout | null {
   if (!input.enabled) return null;
   if (input.provider !== 'paymob') return null;
@@ -48,7 +67,11 @@ export function buildInAppCheckout(input: {
   const clientSecret = (input.clientSecret ?? '').trim();
   const publicKey = (input.publicKey ?? '').trim();
   if (!clientSecret || !publicKey) return null;
-  return { client_secret: clientSecret, public_key: publicKey };
+  return {
+    client_secret: clientSecret,
+    public_key: publicKey,
+    ...(input.qa ? { qa: true } : {}),
+  };
 }
 
 /** Public key out of an adapter result's metadata, if the adapter put it there. */

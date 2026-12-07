@@ -473,7 +473,10 @@ export function PaymentSummaryDialog({
       // the sheet confirms by polling that order. Anything else keeps the
       // hosted redirect below.
       // App-only: on the web we keep the hosted redirect below untouched.
-      if (result.inApp && !isMultiMode && inAppCheckoutAllowedHere()) {
+      // QA preview: the server marks the payload for the test-domain account,
+      // so the sheet can be exercised in production while the web build flag
+      // stays off for every real student.
+      if (result.inApp && !isMultiMode && (inAppCheckoutAllowedHere() || result.inApp.qa === true)) {
         setInAppCheckout({
           clientSecret: result.inApp.clientSecret,
           publicKey: result.inApp.publicKey,

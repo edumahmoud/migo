@@ -30,7 +30,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { openExternal } from '@/lib/platform/native-shell';
-import { normalizeWalletMsisdn, pixelFailureCode, pixelScriptPath } from '@/lib/payment/in-app-checkout';
+import { normalizeWalletMsisdn, pixelScriptPath } from '@/lib/payment/in-app-checkout';
 import {
   getPaymentActionErrorMessage,
   initiatePayment,
@@ -173,7 +173,8 @@ export default function InAppCheckoutSheet({
 }: InAppCheckoutSheetProps) {
   const { t, isRTL } = useTranslations();
   const [phase, setPhase] = useState<Phase>('loading');
-  const [failure, setFailure] = useState<string>('');
+  // Kept for the console log only: the student sees a plain sentence, not a code.
+  const [, setFailure] = useState<string>('');
   // The only card signal Pixel exposes: whether the fields pass its own
   // validation. No brand, no digits, no name — by design.
   const [cardValid, setCardValid] = useState(false);
@@ -353,6 +354,18 @@ export default function InAppCheckoutSheet({
     }
   }, [msisdn, orderId, startConfirming, t]);
 
+  // Where the student is in the flow, in words a 12-year-old reads once.
+  const step: 1 | 2 | 3 =
+    phase === 'paid' ? 3 : phase === 'confirming' || phase === 'awaiting_wallet' ? 2 : 1;
+  const stepLabel =
+    step === 3
+      ? t('paymentSummary.inApp.stepDone')
+      : step === 2
+        ? t('paymentSummary.inApp.stepConfirm')
+        : method === 'wallet'
+          ? t('paymentSummary.inApp.stepWallet')
+          : t('paymentSummary.inApp.stepCard');
+
   return (
     <Dialog
       open={open}
@@ -375,104 +388,125 @@ export default function InAppCheckoutSheet({
               type="button"
               onClick={() => callbacks.current.onClose()}
               aria-label={t('paymentSummary.inApp.close')}
-              className="absolute start-3 flex h-9 w-9 items-center justify-center rounded-full text-gray-700 outline-none transition-colors hover:bg-gray-100 dark:text-foreground"
+              className="absolute start-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-700 outline-none transition-colors hover:bg-gray-100 dark:text-foreground"
             >
-              <ArrowRight className="h-5 w-5" />
+              <ArrowRight className="h-6 w-6" />
             </button>
-            <span className="text-[15px] font-bold text-gray-900 dark:text-foreground">
+            <span className="text-[17px] font-bold text-gray-900 dark:text-foreground">
               {t('paymentSummary.inApp.title')}
             </span>
             <button
               type="button"
               onClick={() => callbacks.current.onClose()}
               disabled={phase === 'confirming'}
-              className="absolute end-3 text-[13px] font-medium text-sky-600 outline-none transition-colors hover:text-sky-700 disabled:opacity-50"
+              className="absolute end-3 text-[14px] font-semibold text-gray-500 outline-none transition-colors hover:text-gray-700 disabled:opacity-50 dark:text-muted-foreground"
             >
               {t('paymentSummary.inApp.close')}
             </button>
           </div>
 
+          {/* Where am I? Three steps; the current one is named in plain words. */}
+          <div className="shrink-0 px-4 pt-3">
+            <div className="flex gap-1.5" aria-hidden="true">
+              {[1, 2, 3].map((n) => (
+                <span
+                  key={n}
+                  className={`h-1.5 flex-1 rounded-full ${n <= step ? 'bg-teal-600' : 'bg-gray-200 dark:bg-muted'}`}
+                />
+              ))}
+            </div>
+            <p className="mt-1.5 text-center text-[13px] font-semibold text-gray-600 dark:text-muted-foreground">
+              {stepLabel}
+            </p>
+          </div>
+
           {/* Phone: one column, full screen. Desktop: summary beside the form. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3.5 dark:border-border sm:w-[42%] sm:overflow-y-auto sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-6 sm:py-6 dark:sm:bg-sky-950/15">
-              <div className="rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-gray-500 dark:text-muted-foreground">
-                      {t('paymentSummary.inApp.orderSummary')}
-                    </p>
-                    {courseLabel && (
-                      <p className="truncate text-[12px] font-medium text-gray-900 dark:text-foreground">{courseLabel}</p>
-                    )}
-                  </div>
-                  <span dir="ltr" className="shrink-0 font-mono text-[16px] font-bold text-gray-900 dark:text-foreground">
+            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3 dark:border-border sm:w-[42%] sm:overflow-y-auto sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-6 sm:py-6 dark:sm:bg-sky-950/15">
+              {/* What the student is paying for, and how much — before anything else. */}
+              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 px-4 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
+                <p className="text-[13px] font-semibold text-gray-500 dark:text-muted-foreground">
+                  {t('paymentSummary.inApp.orderSummary')}
+                </p>
+                {courseLabel && (
+                  <p className="mt-0.5 text-[16px] font-bold leading-snug text-gray-900 dark:text-foreground">
+                    {courseLabel}
+                  </p>
+                )}
+                <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-gray-500 dark:text-muted-foreground">
+                    {t('paymentSummary.inApp.total')}
+                  </span>
+                  <span dir="ltr" className="text-[24px] font-extrabold leading-none text-teal-700 dark:text-teal-400">
                     {amountLabel}
                   </span>
                 </div>
               </div>
 
-              <p className="mb-1.5 mt-3 text-[12px] font-semibold text-gray-900 dark:text-foreground sm:mt-4 sm:text-[13px]">
+              <p className="mb-1.5 mt-3 text-[14px] font-bold text-gray-900 dark:text-foreground sm:mt-5">
                 {t('paymentSummary.inApp.method')}
               </p>
-              <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 dark:border-sky-900/40 dark:bg-sky-950/25 sm:py-2.5">
-                <span className="flex items-center gap-2 text-[13px] font-medium text-gray-900 dark:text-foreground">
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full border-[5px] border-sky-600 bg-white" />
+              <div className="flex items-center justify-between rounded-2xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 dark:border-teal-900/40 dark:bg-teal-950/25">
+                <span className="flex items-center gap-2 text-[15px] font-bold text-gray-900 dark:text-foreground">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border-[6px] border-teal-600 bg-white" />
                   {method === 'wallet' ? t('paymentSummary.inApp.walletMethod') : t('paymentSummary.inApp.cardMethod')}
                 </span>
                 {method === 'wallet' ? (
-                  <Wallet className="h-4 w-4 text-sky-600" />
+                  <Wallet className="h-5 w-5 text-teal-600" />
                 ) : (
-                  <CreditCard className="h-4 w-4 text-sky-600" />
+                  <CreditCard className="h-5 w-5 text-teal-600" />
                 )}
               </div>
 
-              {/* Illustrative card — decorative, never filled with real digits. */}
+              {/* Illustrative card — decorative, never filled with real digits.
+                  dir=ltr so the brand stays on the left, as a bank card reads. */}
               <div
-                className={`relative mt-2.5 flex h-[104px] flex-col justify-between overflow-hidden rounded-2xl bg-sky-700 p-3 text-white shadow-xl transition-all duration-300 [@media(max-height:700px)]:hidden sm:mt-4 sm:block sm:h-auto sm:p-4 ${
+                dir="ltr"
+                className={`relative mt-3 flex h-[96px] flex-col justify-between overflow-hidden rounded-2xl bg-sky-700 p-3 text-white shadow-xl transition-all duration-300 [@media(max-height:700px)]:hidden sm:mt-4 sm:block sm:h-auto sm:p-4 ${
                   cardValid && method === 'card'
                     ? 'ring-2 ring-teal-300 ring-offset-2 ring-offset-white shadow-teal-500/30'
                     : 'shadow-sky-500/25'
                 }`}
               >
                 <div className="flex items-start justify-between">
-                  <span className="text-[15px] font-bold tracking-tight">AttenDo</span>
+                  <span className="text-[16px] font-bold tracking-tight">AttenDo</span>
                   <span className="flex items-center gap-1.5">
                     {cardValid && method === 'card' && (
-                      <span className="flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[9px] font-semibold">
-                        <Check className="h-2.5 w-2.5" />
+                      <span className="flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold">
+                        <Check className="h-3 w-3" />
                         {t('paymentSummary.inApp.cardReady')}
                       </span>
                     )}
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-medium">
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-medium">
                       {t('paymentSummary.inApp.illustrative')}
                     </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-4 w-6 rounded-[3px] bg-amber-300 sm:mt-3.5 sm:h-6 sm:w-9" />
-                  <p dir="ltr" className="font-mono text-[13px] tracking-[0.14em] text-white/90 sm:mt-2.5 sm:text-[15px]">
+                  <span className="h-5 w-8 rounded-[3px] bg-amber-300 sm:mt-3.5 sm:h-6 sm:w-9" />
+                  <p className="font-mono text-[14px] tracking-[0.14em] text-white/90 sm:mt-2.5 sm:text-[15px]">
                     •••• •••• •••• ••••
                   </p>
                 </div>
-                <div className="flex items-end justify-between sm:mt-2.5">
+                <div className="hidden items-end justify-between sm:mt-2.5 sm:flex">
                   <div>
-                    <p className="hidden text-[8px] uppercase tracking-wider text-white/55 sm:block">CARD HOLDER</p>
-                    <p className="hidden text-[11px] font-medium text-white/85 sm:block">—</p>
+                    <p className="text-[9px] uppercase tracking-wider text-white/55">CARD HOLDER</p>
+                    <p className="text-[12px] font-medium text-white/85">—</p>
                   </div>
                   <div className="text-end">
-                    <p className="text-[8px] uppercase tracking-wider text-white/55">EXP</p>
-                    <p className="text-[10px] font-medium text-white/85 sm:text-[11px]">MM/YY</p>
+                    <p className="text-[9px] uppercase tracking-wider text-white/55">EXP</p>
+                    <p className="text-[12px] font-medium text-white/85">MM/YY</p>
                   </div>
                 </div>
               </div>
-              <p className="mt-1.5 hidden text-[10px] text-gray-400 dark:text-muted-foreground sm:block">
+              <p className="mt-1.5 hidden text-[12px] text-gray-400 dark:text-muted-foreground sm:block">
                 {t('paymentSummary.inApp.cardHint')}
               </p>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col px-4 pb-2 pt-3 sm:px-6 sm:py-6">
               {walletAvailable && phase !== 'paid' && (
-                <div className="mb-2.5 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-muted">
+                <div className="mb-3 grid shrink-0 grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-muted">
                   {(['card', 'wallet'] as const).map((option) => (
                     <button
                       key={option}
@@ -486,13 +520,13 @@ export default function InAppCheckoutSheet({
                         }
                       }}
                       disabled={phase === 'confirming'}
-                      className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-semibold transition-colors disabled:opacity-60 ${
+                      className={`flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition-colors disabled:opacity-60 ${
                         method === option
                           ? 'bg-white text-gray-900 shadow-sm dark:bg-card dark:text-foreground'
                           : 'text-gray-500 dark:text-muted-foreground'
                       }`}
                     >
-                      {option === 'card' ? <CreditCard className="h-3.5 w-3.5" /> : <Wallet className="h-3.5 w-3.5" />}
+                      {option === 'card' ? <CreditCard className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}
                       {option === 'card'
                         ? t('paymentSummary.inApp.cardTab')
                         : t('paymentSummary.inApp.walletTab')}
@@ -503,31 +537,34 @@ export default function InAppCheckoutSheet({
 
               <div className="min-h-0 flex-none">
                 {phase === 'failed' ? (
+                  /* One sentence, one action. The technical reason stays in the
+                     console for whoever inspects the device. */
                   <div className="space-y-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 dark:border-rose-900/30 dark:bg-rose-950/20">
-                    <p className="text-sm text-rose-700 dark:text-rose-300">
+                    <p className="text-[15px] font-semibold leading-relaxed text-rose-800 dark:text-rose-200">
                       {t('paymentSummary.inApp.loadFailed')}
                     </p>
-                    <p className="text-[11px] text-rose-600/80 dark:text-rose-300/70">
-                      {t('paymentSummary.inApp.failCode')} {pixelFailureCode(failure)}
+                    <p className="text-[13px] leading-relaxed text-rose-700/90 dark:text-rose-300/80">
+                      {t('paymentSummary.inApp.loadFailedAction')}
                     </p>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        className="h-11 flex-1 bg-white"
-                        onClick={() => setReloadKey((n) => n + 1)}
-                      >
-                        {t('paymentSummary.inApp.retry')}
-                      </Button>
-                      <Button variant="outline" className="h-11 flex-1 bg-white" onClick={onUseHostedCheckout}>
-                        {t('paymentSummary.inApp.openHosted')}
-                      </Button>
-                    </div>
+                    <Button
+                      className="h-14 w-full text-[17px] font-bold"
+                      onClick={() => setReloadKey((n) => n + 1)}
+                    >
+                      {t('paymentSummary.inApp.retry')}
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={onUseHostedCheckout}
+                      className="w-full text-center text-[13px] font-semibold text-gray-500 underline underline-offset-4 dark:text-muted-foreground"
+                    >
+                      {t('paymentSummary.inApp.openHosted')}
+                    </button>
                   </div>
                 ) : method === 'wallet' ? (
-                  <div className="space-y-2 rounded-2xl border border-gray-200 bg-white p-3 dark:border-border dark:bg-card">
+                  <div className="space-y-2 rounded-2xl border border-gray-200 bg-white p-3.5 dark:border-border dark:bg-card">
                     <label
                       htmlFor="in-app-wallet-number"
-                      className="block text-[12px] font-semibold text-gray-900 dark:text-foreground"
+                      className="block text-[14px] font-bold text-gray-900 dark:text-foreground"
                     >
                       {t('paymentSummary.inApp.walletNumber')}
                     </label>
@@ -540,12 +577,16 @@ export default function InAppCheckoutSheet({
                       value={msisdn}
                       onChange={(event) => setMsisdn(event.target.value.replace(/[^\d+]/g, '').slice(0, 13))}
                       disabled={busy || walletBusy}
-                      className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 text-center font-mono text-[15px] tracking-[0.08em] text-gray-900 outline-none focus:border-sky-400 focus:bg-white disabled:opacity-60 dark:border-border dark:bg-muted dark:text-foreground"
+                      className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 text-center font-mono text-[18px] tracking-[0.08em] text-gray-900 outline-none focus:border-teal-400 focus:bg-white disabled:opacity-60 dark:border-border dark:bg-muted dark:text-foreground"
                     />
-                    <p className="text-[11px] leading-relaxed text-gray-500 dark:text-muted-foreground">
+                    <p className="text-[12.5px] leading-relaxed text-gray-500 dark:text-muted-foreground">
                       {t('paymentSummary.inApp.walletHint')}
                     </p>
-                    {walletError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{walletError}</p>}
+                    {walletError && (
+                      <p className="text-[13px] font-semibold leading-relaxed text-rose-600 dark:text-rose-400">
+                        {walletError}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-gray-200 bg-white p-2 dark:border-border dark:bg-card sm:p-3">
@@ -556,28 +597,28 @@ export default function InAppCheckoutSheet({
 
               <div className="mt-auto shrink-0 pt-2">
                 {phase === 'loading' && (
-                  <p className="mb-2 flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <p className="mb-2 flex items-center justify-center gap-2 text-[13px] font-medium text-gray-500 dark:text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     {t('paymentSummary.inApp.loading')}
                   </p>
                 )}
                 {phase === 'confirming' && (
-                  <p className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <p className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-[13px] font-semibold text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     {t('paymentSummary.inApp.confirming')}
                   </p>
                 )}
                 {phase === 'awaiting_wallet' && (
-                  <div className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                  <div className="mb-2 rounded-xl bg-amber-50 px-3 py-2.5 text-center text-[13px] font-semibold text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
                     <span className="flex items-center justify-center gap-2">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       {t('paymentSummary.inApp.walletAwaiting')}
                     </span>
                     {approvalUrl && (
                       <button
                         type="button"
                         onClick={() => openExternal(approvalUrl)}
-                        className="mt-1.5 text-[11.5px] font-semibold text-sky-700 underline underline-offset-2 dark:text-sky-300"
+                        className="mt-2 text-[13px] font-bold text-sky-700 underline underline-offset-2 dark:text-sky-300"
                       >
                         {t('paymentSummary.inApp.walletOpenApproval')}
                       </button>
@@ -585,7 +626,7 @@ export default function InAppCheckoutSheet({
                   </div>
                 )}
                 {phase === 'paid' && (
-                  <p className="mb-2 rounded-xl bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
+                  <p className="mb-2 rounded-xl bg-emerald-50 px-3 py-3 text-center text-[15px] font-bold text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300">
                     {t('paymentSummary.inApp.paid')}
                   </p>
                 )}
@@ -595,9 +636,9 @@ export default function InAppCheckoutSheet({
                     type="button"
                     disabled={phase !== 'ready' || !cardValid}
                     onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-[14px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:h-12 sm:text-[15px]"
+                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 text-[17px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50"
                   >
-                    <Check className="h-4 w-4" />
+                    <Check className="h-5 w-5" />
                     {t('paymentSummary.inApp.confirmPay')}
                     <span dir="ltr" className="font-mono">{amountLabel}</span>
                   </button>
@@ -606,15 +647,15 @@ export default function InAppCheckoutSheet({
                     type="button"
                     disabled={!walletNumber || busy || walletBusy}
                     onClick={() => void submitWallet()}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-[14px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:h-12 sm:text-[15px]"
+                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 text-[17px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50"
                   >
-                    {walletBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}
+                    {walletBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wallet className="h-5 w-5" />}
                     {t('paymentSummary.inApp.walletPay')}
                     <span dir="ltr" className="font-mono">{amountLabel}</span>
                   </button>
                 )}
-                <p className="mt-1.5 flex items-start justify-center gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center text-[9.5px] leading-snug text-gray-500 dark:text-muted-foreground sm:mt-2 sm:text-[10px] sm:leading-relaxed">
-                  <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-teal-600" />
+                <p className="mt-2 flex items-start justify-center gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center text-[12.5px] leading-snug text-gray-500 dark:text-muted-foreground">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                   <span>{t('paymentSummary.inApp.securityNote')}</span>
                 </p>
               </div>

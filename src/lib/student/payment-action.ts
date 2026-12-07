@@ -48,7 +48,7 @@ export interface PaymentActionResult {
   provider?: string;
   /** v234 — In-app (embedded Pixel) checkout. When present, render it in place
    *  instead of navigating to checkoutUrl. */
-  inApp?: { clientSecret: string; publicKey: string };
+  inApp?: { clientSecret: string; publicKey: string; qa?: boolean };
   /** v235 — In-app wallet payment: Paymob wants the student to approve in the
    *  wallet app. `approvalUrl` is the page to open (when the wallet needs one);
    *  the order itself is still confirmed by the webhook. */
@@ -125,7 +125,7 @@ function parseInApp(raw: unknown): PaymentActionResult['inApp'] {
   const clientSecret = typeof r.client_secret === 'string' ? r.client_secret.trim() : '';
   const publicKey = typeof r.public_key === 'string' ? r.public_key.trim() : '';
   if (!clientSecret || !publicKey) return undefined;
-  return { clientSecret, publicKey };
+  return { clientSecret, publicKey, ...(r.qa === true ? { qa: true } : {}) };
 }
 
 /** Read the wallet payload from a /pay response body, if the server sent one. */

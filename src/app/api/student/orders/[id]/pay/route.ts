@@ -4,7 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
-import { buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
+import { buildInAppCheckout, isInAppCheckoutEnabled, isInAppCheckoutQaAccount, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -158,6 +158,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // and the gateway returned what the browser needs — the client falls back to
   // the hosted checkout URL when this is null.
   let inAppCheckout: InAppCheckout | null = null;
+  // QA preview: a test-domain account may use the embedded sheet while the
+  // feature flag stays off for every real student.
+  const qaInApp = isInAppCheckoutQaAccount(p?.email);
   // v235: the page the student opens to approve a wallet payment, when the
   // gateway returns one. Null for cards and for wallets that push the request.
   let walletApprovalUrl: string | null = null;
@@ -334,7 +337,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // v234: the embedded form is offered only by the gateway that actually
       // served this payment, and only for a card attempt.
       inAppCheckout = buildInAppCheckout({
-        enabled: isInAppCheckoutEnabled(),
+        // QA accounts get the sheet while the flag stays off; everyone else
+        // needs the flag. Nothing here can mark an order paid.
+        enabled: isInAppCheckoutEnabled() || qaInApp,
+        qa: qaInApp,
         provider: servedProvider ?? '',
         paymentMethod: requestedPaymentMethod,
         clientSecret: result.clientSecret,

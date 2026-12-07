@@ -3,6 +3,7 @@ import {
   PIXEL_SDK_VERSION,
   buildInAppCheckout,
   isInAppCheckoutEnabled,
+  isInAppCheckoutQaAccount,
   normalizeWalletMsisdn,
   pixelFailureCode,
   pixelScriptPath,
@@ -152,5 +153,42 @@ describe('normalizeWalletMsisdn', () => {
     expect(normalizeWalletMsisdn('010123456789')).toBeNull(); // one digit long
     expect(normalizeWalletMsisdn('abc')).toBeNull();
     expect(normalizeWalletMsisdn('0223456789')).toBeNull();   // landline
+  });
+});
+
+describe('the QA preview gate', () => {
+  it('matches only the reserved test domain', () => {
+    expect(isInAppCheckoutQaAccount('qa-reel-student@attendo-qa.test')).toBe(true);
+    expect(isInAppCheckoutQaAccount('  QA-Test@Attendo-QA.Test ')).toBe(true);
+  });
+
+  it('never matches a real address or the bare domain', () => {
+    expect(isInAppCheckoutQaAccount('student@gmail.com')).toBe(false);
+    expect(isInAppCheckoutQaAccount('someone@notattendo-qa.test')).toBe(false);
+    expect(isInAppCheckoutQaAccount('@attendo-qa.test')).toBe(false);
+    expect(isInAppCheckoutQaAccount('')).toBe(false);
+    expect(isInAppCheckoutQaAccount(null)).toBe(false);
+    expect(isInAppCheckoutQaAccount(undefined)).toBe(false);
+  });
+
+  it('marks the payload so the browser may render it while the flag is off', () => {
+    expect(buildInAppCheckout({
+      enabled: true,
+      qa: true,
+      provider: 'paymob',
+      paymentMethod: 'card',
+      clientSecret: 'cs_1',
+      publicKey: 'pk_1',
+    })).toEqual({ client_secret: 'cs_1', public_key: 'pk_1', qa: true });
+  });
+
+  it('leaves a normal payload unmarked', () => {
+    expect(buildInAppCheckout({
+      enabled: true,
+      provider: 'paymob',
+      paymentMethod: 'card',
+      clientSecret: 'cs_1',
+      publicKey: 'pk_1',
+    })).not.toHaveProperty('qa');
   });
 });
