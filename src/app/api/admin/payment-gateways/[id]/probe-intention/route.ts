@@ -98,11 +98,23 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     redirection_url: config.redirectionUrl,
   };
 
-  const variants: Array<{ label: string; payment_methods: unknown }> = [
-    { label: 'id_number', payment_methods: [integrationId] },
-    { label: 'id_string', payment_methods: [String(integrationId)] },
-    { label: 'method_name', payment_methods: [method] },
-  ];
+  // Optional: test one specific integration id (read-only, no writes).
+  // Used to check whether another integration the stored key can see belongs
+  // to the same account as the stored Secret Key.
+  const rawOverride = body.integration_id;
+  const overrideId = typeof rawOverride === 'number' && Number.isFinite(rawOverride)
+    ? Math.round(rawOverride)
+    : typeof rawOverride === 'string' && /^\d+$/.test(rawOverride)
+      ? Number(rawOverride)
+      : null;
+
+  const variants: Array<{ label: string; payment_methods: unknown }> = overrideId
+    ? [{ label: `override_${overrideId}`, payment_methods: [overrideId] }]
+    : [
+        { label: 'id_number', payment_methods: [integrationId] },
+        { label: 'id_string', payment_methods: [String(integrationId)] },
+        { label: 'method_name', payment_methods: [method] },
+      ];
 
   const attempts: Array<Record<string, unknown>> = [];
 
@@ -177,7 +189,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     success: true,
     probe: {
       method,
-      integration_id_used: integrationId,
+      integration_id_used: overrideId ?? integrationId,
+      integration_id_override: overrideId,
       integration_ids_stored: creds.integrationIds ?? [],
       wallet_integration_id: creds.walletIntegrationId ?? null,
       legacy_api_key_present: !!creds.apiKey,
