@@ -295,16 +295,24 @@ export default function TeacherPayoutsSection() {
                           {formatDateTime(p.created_at)}
                         </TableCell>
                         <TableCell className="text-center">
-                          {/* v112: clickable reference (copies the reference, not UUID) */}
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference || p.internal_reference); }}
-                            className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
-                            title={p.provider_reference || p.internal_reference}
-                            dir="ltr"
-                          >
-                            {p.provider_reference || p.internal_reference}
-                          </button>
+                          {/* The reference column carries the provider's own reference only.
+                              Our generated code is the settlement number, and it sits below. */}
+                          {p.provider_reference ? (
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference!); }}
+                              className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
+                              title={p.provider_reference}
+                              dir="ltr"
+                            >
+                              {p.provider_reference}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                          <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            {isRTL ? 'رقم التسوية' : 'Settlement no.'} <span className="font-mono" dir="ltr">{p.internal_reference}</span>
+                          </p>
                         </TableCell>
                         {/* v112: method cell — wraps gracefully with
                             min-w-0 + break-words so long masked strings
@@ -380,6 +388,11 @@ export default function TeacherPayoutsSection() {
                 <DialogDescription className="font-mono text-xs break-all" dir="ltr">
                   {selected.provider_reference || selected.internal_reference}
                 </DialogDescription>
+                <p className="text-[11px] text-muted-foreground">
+                  {selected.provider_reference
+                    ? (isRTL ? 'الرقم أعلاه هو مرجع مزوّد الدفع. رقم التسوية الداخلي بالأسفل.' : 'The number above is the provider reference. The internal settlement number is below.')
+                    : (isRTL ? 'لا يوجد مرجع من مزوّد الدفع لهذه التسوية. الرقم أعلاه هو رقم التسوية الداخلي.' : 'This settlement has no provider reference. The number above is the internal settlement number.')}
+                </p>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
@@ -396,8 +409,8 @@ export default function TeacherPayoutsSection() {
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
                   <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
-                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'المرجع الداخلي' : 'Internal reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
-                {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع مزوّد الدفع' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'رقم التسوية' : 'Settlement no.'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
+                {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع المزوّد' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
                 {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-rose-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (
