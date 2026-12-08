@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Loader2, Ban, BadgeCheck, Clock, RefreshCw, Inbox, User, BookOpen, Copy, Search, Gift } from 'lucide-react';
+import { Loader2, Ban, Clock, RefreshCw, Inbox, User, BookOpen, Copy, Search, Gift, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
@@ -28,6 +30,8 @@ interface PendingOrder {
   created_at: string;
   // v126: add plan_duration_days for free plan duration display
   plan_duration_days?: number | null;
+  // Latest manual-activation request on this order (pending / rejected / approved)
+  activation_request?: { id: string; status: string; review_note: string | null; created_at: string } | null;
   subject: { id: string; name: string } | null;
   student: { id: string; name: string | null; email: string; student_code: string | null } | null;
 }
@@ -44,7 +48,8 @@ interface TeacherPendingOrdersSectionProps {
  *   - subject name
  *   - amount + currency
  *   - created_at
- *   - "تفعيل" button (manual activation when payment received outside the system)
+ *   - «طلب تفعيل يدوي» button (files a request an admin approves; the teacher
+ *     cannot activate an order by themselves)
  *   - "إلغاء" button (cancel the order)
  *
  * On activate/cancel success, the list is refreshed.
@@ -58,6 +63,9 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
   // OR student name OR subject name). Filters the already-loaded list.
   const [searchQuery, setSearchQuery] = useState('');
   const { confirmDialog, confirm } = useConfirmDialog();
+  // Manual activation request dialog (teacher files it, an admin reviews it)
+  const [requestTarget, setRequestTarget] = useState<PendingOrder | null>(null);
+  const [requestReason, setRequestReason] = useState('');
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -82,29 +90,36 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
     fetchOrders();
   }, [fetchOrders]);
 
-  // Activate a pending order manually (payment received outside the system)
-  const activateOrder = async (orderId: string) => {
+  // The teacher no longer activates an order: they file a manual activation
+  // request (order + reason) and an admin approves or rejects it.
+  const openRequestDialog = (order: PendingOrder) => {
     if (actioningOrderId) return;
-    const ok = await confirm({
-      title: t('pendingOrders.confirmActivateTitle'),
-      description: t('pendingOrders.confirmActivateDesc'),
-      confirmLabel: t('pendingOrders.confirmActivateButton'),
-      cancelLabel: t('pendingOrders.back'),
-    });
-    if (!ok) return;
-    setActioningOrderId(orderId);
+    setRequestTarget(order);
+    setRequestReason('');
+  };
+
+  const submitActivationRequest = async () => {
+    if (!requestTarget || actioningOrderId) return;
+    const reason = requestReason.trim();
+    if (reason.length < 5) {
+      toast.error(t('pendingOrders.reasonTooShort'));
+      return;
+    }
+    setActioningOrderId(requestTarget.id);
     try {
-      const res = await fetch('/api/teacher/subscriptions/activate', {
+      const res = await fetch('/api/teacher/manual-activation-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({ orderId: requestTarget.id, reason }),
       });
       const json = await res.json();
       if (json.success) {
-        toast.success(json.message || t('pendingOrders.activateSuccess'));
-        await fetchOrders(); // refresh
+        toast.success(json.message || t('pendingOrders.requestSent'));
+        setRequestTarget(null);
+        setRequestReason('');
+        await fetchOrders();
       } else {
-        toast.error(json.error || t('pendingOrders.activateFailed'));
+        toast.error(json.error || t('pendingOrders.requestFailed'));
       }
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -442,20 +457,36 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                       );
                     })()}
                     <div className="flex items-center gap-1">
+                      {o.activation_request?.status === 'pending' && (
+                        <Badge variant="outline" className="text-[9px] border-sky-400 text-sky-700 bg-sky-50 dark:text-foreground dark:bg-white/10 dark:border-border">
+                          <Clock className="h-2.5 w-2.5 me-0.5" />
+                          {t('pendingOrders.activationRequestPending')}
+                        </Badge>
+                      )}
+                      {o.activation_request?.status === 'rejected' && (
+                        <Badge
+                          variant="outline"
+                          className="text-[9px] border-red-300 text-red-700 bg-red-50 dark:text-foreground dark:bg-white/10 dark:border-border"
+                          title={o.activation_request.review_note ?? undefined}
+                        >
+                          <Ban className="h-2.5 w-2.5 me-0.5" />
+                          {t('pendingOrders.activationRequestRejected')}
+                        </Badge>
+                      )}
                       <Button
                         size="sm"
                         variant="outline"
                         className="h-8 px-3 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-border"
-                        disabled={actioningOrderId === o.id}
-                        onClick={() => activateOrder(o.id)}
-                        title={t('pendingOrders.manualActivateTitle')}
+                        disabled={actioningOrderId === o.id || o.activation_request?.status === 'pending'}
+                        onClick={() => openRequestDialog(o)}
+                        title={t('pendingOrders.requestManualActivationTitle')}
                       >
                         {actioningOrderId === o.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
-                          <BadgeCheck className="h-3.5 w-3.5" />
+                          <Send className="h-3.5 w-3.5" />
                         )}
-                        {t('pendingOrders.manualActivate')}
+                        {t('pendingOrders.requestManualActivation')}
                       </Button>
                       <Button
                         size="sm"
@@ -477,6 +508,74 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
           )}
         </CardContent>
       </Card>
+      <Dialog
+        open={!!requestTarget}
+        onOpenChange={(open) => {
+          if (!open && !actioningOrderId) {
+            setRequestTarget(null);
+            setRequestReason('');
+          }
+        }}
+      >
+        <DialogContent className="max-w-md" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+          <DialogHeader>
+            <DialogTitle>{t('pendingOrders.requestDialogTitle')}</DialogTitle>
+            <DialogDescription>{t('pendingOrders.requestDialogDesc')}</DialogDescription>
+          </DialogHeader>
+          {requestTarget && (
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('pendingOrders.requestStudent')}</span>
+                <span className="font-medium">{requestTarget.student?.name ?? requestTarget.student?.email ?? '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('pendingOrders.requestSubject')}</span>
+                <span className="font-medium">{requestTarget.subject?.name ?? '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('pendingOrders.requestAmount')}</span>
+                <span className="font-medium">
+                  {(requestTarget.grand_total ?? requestTarget.amount).toLocaleString('en-US')} {requestTarget.currency}
+                </span>
+              </div>
+              <div className="space-y-1 pt-1">
+                <label htmlFor="activation-request-reason" className="mb-2 block text-xs font-medium">
+                  {t('pendingOrders.requestReasonLabel')}
+                </label>
+                <Textarea
+                  id="activation-request-reason"
+                  value={requestReason}
+                  onChange={(e) => setRequestReason(e.target.value)}
+                  placeholder={t('pendingOrders.requestReasonPlaceholder')}
+                  rows={3}
+                  maxLength={500}
+                  className="text-xs"
+                />
+                <p className="text-[10px] text-muted-foreground">{requestReason.trim().length}/500</p>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { setRequestTarget(null); setRequestReason(''); }}
+              disabled={!!actioningOrderId}
+            >
+              {t('pendingOrders.back')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={submitActivationRequest}
+              disabled={!!actioningOrderId || requestReason.trim().length < 5}
+              className="gap-1"
+            >
+              {actioningOrderId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              {t('pendingOrders.requestSubmit')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {confirmDialog}
     </div>
   );

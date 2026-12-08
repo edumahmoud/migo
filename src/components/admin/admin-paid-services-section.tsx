@@ -14,7 +14,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, Lock, Unlock, Clock, Settings, Gift, Users, Check, X, Trash2, HardDrive, Plus, Edit } from 'lucide-react';
+import { Loader2, Lock, Unlock, Clock, Settings, Gift, Users, Check, X, Trash2, HardDrive, Plus, Edit, BadgeCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,6 +64,15 @@ type TrialRow = {
   started_at: string; expires_at: string; is_active: boolean;
 };
 
+type ActivationRequestRow = {
+  id: string; order_id: string; student_id: string; subject_id: string; teacher_id: string;
+  reason: string; status: string; review_note: string | null; reviewed_at: string | null; created_at: string;
+  order_amount: number | null; order_currency: string; order_status: string | null;
+  subject_name: string | null; subject_code: string | null;
+  student_name: string | null; student_email: string | null;
+  teacher_name: string | null; teacher_email: string | null;
+};
+
 const sectionLabelOf = (configs: Array<{ section_key: string; section_label: string }>, key: string) =>
   configs.find((c) => c.section_key === key)?.section_label || key;
 
@@ -88,25 +97,34 @@ export default function AdminPaidServicesSection() {
   const [grantDays, setGrantDays] = useState('');
   const [grantTotalMb, setGrantTotalMb] = useState('');
   const [reqFilter, setReqFilter] = useState<'pending' | 'all'>('pending');
+  // Manual activation requests filed by teachers (order + reason), reviewed here.
+  const [activationRequests, setActivationRequests] = useState<ActivationRequestRow[]>([]);
+  const [actFilter, setActFilter] = useState<'pending' | 'all'>('pending');
+  const [activationTarget, setActivationTarget] = useState<ActivationRequestRow | null>(null);
+  const [activationAction, setActivationAction] = useState<'approve' | 'reject'>('approve');
+  const [activationNote, setActivationNote] = useState('');
+  const [activationBusy, setActivationBusy] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
       const headers = await getCachedAuthHeaders();
-      const [reqRes, cfgRes, unlRes, trlRes] = await Promise.all([
+      const [reqRes, cfgRes, unlRes, trlRes, actRes] = await Promise.all([
         fetch('/api/admin/paid-services/requests', { headers }),
         fetch('/api/admin/paid-services/config', { headers }),
         fetch('/api/admin/paid-services/unlocks', { headers }),
         fetch('/api/admin/paid-services/trial', { headers }),
+        fetch('/api/admin/manual-activation-requests', { headers }),
       ]);
-      const [reqJson, cfgJson, unlJson, trlJson] = await Promise.all([
-        reqRes.json(), cfgRes.json(), unlRes.json(), trlRes.json(),
+      const [reqJson, cfgJson, unlJson, trlJson, actJson] = await Promise.all([
+        reqRes.json(), cfgRes.json(), unlRes.json(), trlRes.json(), actRes.json(),
       ]);
       if (!reqJson.success || !unlJson.success) toast.error(reqJson.error || unlJson.error || t('paidServices.failed'));
       if (reqJson.success) setRequests(reqJson.requests);
       if (cfgJson.success) setConfigs(cfgJson.configs);
       if (unlJson.success) setUnlocks(unlJson.unlocks);
       if (trlJson.success) setTrials(trlJson.trials);
+      if (actJson.success) setActivationRequests(actJson.requests ?? []);
     } catch {
       toast.error(t('paidServices.unexpected'));
     } finally {
@@ -115,6 +133,42 @@ export default function AdminPaidServicesSection() {
   }, []);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  const openActivationReview = (row: ActivationRequestRow, action: 'approve' | 'reject') => {
+    setActivationTarget(row);
+    setActivationAction(action);
+    setActivationNote('');
+  };
+
+  const submitActivationReview = async () => {
+    if (!activationTarget || activationBusy) return;
+    if (activationAction === 'reject' && activationNote.trim().length < 3) {
+      toast.error(t('paidServices.activationRejectReasonLabel'));
+      return;
+    }
+    setActivationBusy(true);
+    try {
+      const headers = await getCachedAuthHeaders();
+      const res = await fetch(`/api/admin/manual-activation-requests/${activationTarget.id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ action: activationAction, note: activationNote.trim() }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(activationAction === 'approve' ? t('paidServices.activationApproved') : t('paidServices.activationRejected'));
+        setActivationTarget(null);
+        setActivationNote('');
+        await fetchAll();
+      } else {
+        toast.error(json.error || t('paidServices.activationActionFailed'));
+      }
+    } catch {
+      toast.error(t('paidServices.unexpected'));
+    } finally {
+      setActivationBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!isSuperAdmin) return;
@@ -298,6 +352,8 @@ export default function AdminPaidServicesSection() {
   }
 
   const pendingRequests = requests.filter(r => r.status === 'pending');
+  const pendingActivations = activationRequests.filter(r => r.status === 'pending');
+  const visibleActivations = actFilter === 'all' ? activationRequests : pendingActivations;
 
   return (
     <div className="space-y-4" dir={direction}>
@@ -311,6 +367,10 @@ export default function AdminPaidServicesSection() {
           <TabsTrigger value="unlocks" className="text-xs gap-1">
             <Unlock className="h-3.5 w-3.5" />
             {t('nav.paidServicesUnlocks')}
+          </TabsTrigger>
+          <TabsTrigger value="activation" className="text-xs gap-1">
+            <BadgeCheck className="h-3.5 w-3.5" />
+            {t('nav.paidServicesActivation')} ({pendingActivations.length})
           </TabsTrigger>
           {isSuperAdmin && (
             <>
@@ -456,6 +516,77 @@ export default function AdminPaidServicesSection() {
           </Card>
         </TabsContent>
 
+        {/* ─── Tab: Manual activation requests (all admins) ─── */}
+        <TabsContent value="activation">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">{t('paidServices.activationTitle', { count: activationRequests.length })}</CardTitle>
+              <div className="flex gap-1.5 pt-1">
+                <Button size="sm" variant={actFilter === 'pending' ? 'default' : 'outline'} className="h-6 text-[10px]" onClick={() => setActFilter('pending')}>
+                  {t('paidServices.activationFilterPending')} ({pendingActivations.length})
+                </Button>
+                <Button size="sm" variant={actFilter === 'all' ? 'default' : 'outline'} className="h-6 text-[10px]" onClick={() => setActFilter('all')}>
+                  {t('paidServices.activationFilterAll')} ({activationRequests.length})
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              {visibleActivations.length === 0 ? (
+                <div className="py-8 text-center text-sm text-muted-foreground">{t('paidServices.activationEmpty')}</div>
+              ) : (
+                <div className="divide-y max-h-[600px] overflow-y-auto">
+                  {visibleActivations.map((r) => (
+                    <div key={r.id} className="p-3 text-xs space-y-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-medium">{r.student_name || r.student_email || '—'}</span>
+                        <Badge variant="outline" className="text-[9px]">
+                          {r.subject_name || '—'}{r.subject_code ? ` · ${r.subject_code}` : ''}
+                        </Badge>
+                        {r.status === 'pending' && (
+                          <Badge variant="secondary" className="text-[9px]">{t('paidServices.activationFilterPending')}</Badge>
+                        )}
+                        {r.status === 'approved' && (
+                          <Badge className="text-[9px] bg-emerald-600 text-white">{t('paidServices.activationStatusApproved')}</Badge>
+                        )}
+                        {r.status === 'rejected' && (
+                          <Badge variant="destructive" className="text-[9px]">{t('paidServices.activationStatusRejected')}</Badge>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {t('paidServices.activationTeacher')}: {r.teacher_name || r.teacher_email || '—'}
+                        {' · '}
+                        {r.order_amount != null ? `${r.order_amount.toLocaleString('en-US')} ${r.order_currency}` : '—'}
+                        {' · '}
+                        {formatDate(r.created_at)}
+                      </div>
+                      <div className="rounded-md bg-muted/40 p-2">
+                        <span className="text-[10px] text-muted-foreground">{t('paidServices.activationReason')}: </span>
+                        <span>{r.reason}</span>
+                      </div>
+                      {r.review_note && <div className="text-[10px] text-muted-foreground">{r.review_note}</div>}
+                      {r.status === 'pending' && (
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" className="h-7 text-[10px] gap-1" onClick={() => openActivationReview(r, 'approve')}>
+                            <Check className="h-3 w-3" /> {t('paidServices.activationApprove')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-[10px] gap-1 border-rose-300 text-rose-700 dark:text-rose-300"
+                            onClick={() => openActivationReview(r, 'reject')}
+                          >
+                            <X className="h-3 w-3" /> {t('paidServices.activationReject')}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* ─── Tab: Summaries (superadmin only) ─── */}
         {isSuperAdmin && (
           <TabsContent value="summaries">
@@ -512,6 +643,74 @@ export default function AdminPaidServicesSection() {
           </TabsContent>
         )}
       </Tabs>
+
+      <Dialog
+        open={!!activationTarget}
+        onOpenChange={(open) => {
+          if (!open && !activationBusy) {
+            setActivationTarget(null);
+            setActivationNote('');
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {activationAction === 'approve' ? t('paidServices.activationApproveTitle') : t('paidServices.activationRejectTitle')}
+            </DialogTitle>
+            <DialogDescription>
+              {activationAction === 'approve' ? t('paidServices.activationApproveDesc') : t('paidServices.activationRejectDesc')}
+            </DialogDescription>
+          </DialogHeader>
+          {activationTarget && (
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('paidServices.activationStudent')}</span>
+                <span className="font-medium">{activationTarget.student_name || activationTarget.student_email || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('paidServices.activationTeacher')}</span>
+                <span className="font-medium">{activationTarget.teacher_name || activationTarget.teacher_email || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-md border p-2">
+                <span className="text-muted-foreground">{t('paidServices.activationReason')}</span>
+                <span className="font-medium text-end">{activationTarget.reason}</span>
+              </div>
+              <div className="space-y-1 pt-1">
+                <Label htmlFor="activation-review-note" className="mb-2 block text-xs font-medium">
+                  {activationAction === 'approve' ? t('paidServices.activationNoteLabel') : t('paidServices.activationRejectReasonLabel')}
+                </Label>
+                <Input
+                  id="activation-review-note"
+                  value={activationNote}
+                  onChange={(e) => setActivationNote(e.target.value)}
+                  maxLength={500}
+                  className="h-8 text-xs"
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={activationBusy}
+              onClick={() => { setActivationTarget(null); setActivationNote(''); }}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              size="sm"
+              className="gap-1"
+              disabled={activationBusy || (activationAction === 'reject' && activationNote.trim().length < 3)}
+              onClick={submitActivationReview}
+            >
+              {activationBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              {activationAction === 'approve' ? t('paidServices.activationConfirmApprove') : t('paidServices.activationConfirmReject')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={grantOpen} onOpenChange={setGrantOpen}>
         <DialogContent showCloseButton={false} className="max-w-md max-h-[90vh] overflow-y-auto">
