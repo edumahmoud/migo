@@ -14,12 +14,11 @@
  *
  *   iframe-hosted  The gateway renders its whole hosted checkout page inside an
  *                  iframe on our page, and talks to us with postMessage.
- *                  Kashier documents this: "The checkout embedded in your own
- *                  page (iframe)" and a `sessionUrl` you may use as an iframe
- *                  src (developers.kashier.io/docs/accept-payments, and
- *                  /docs/accept-payments/payment-sessions#step-2-send-the-customer-to-pay).
- *                  It is NOT built in this app yet, so it is declared here as a
- *                  gateway capability we do not use, not as something we render.
+ *                  Kashier documents this: `sessionUrl` as the iframe src, and
+ *                  the checkout posts `contentLoaded` / `paymentSuccess` /
+ *                  `urlRedirection` / `closeIframe` back to us. Rendered by
+ *                  `kashier-checkout-sheet.tsx`; a `paymentSuccess` message is
+ *                  never trusted on its own — the server confirms it first.
  *
  *   redirect-only  No embedded option at all: the student goes to the gateway's
  *                  hosted page. Fawry's reference-code flow is this level.
@@ -72,6 +71,7 @@ const GATEWAY_CAPABILITY: Record<string, EmbeddedCheckoutMode> = {
 /** What this build can render, per gateway. */
 const APP_CAPABILITY: Record<string, EmbeddedCheckoutMode> = {
   paymob: 'native-fields',
+  kashier: 'iframe-hosted',
 };
 
 function modeRank(mode: EmbeddedCheckoutMode): number {

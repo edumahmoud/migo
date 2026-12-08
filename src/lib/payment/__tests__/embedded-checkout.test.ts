@@ -24,13 +24,12 @@ describe('resolveEmbeddedCheckout', () => {
     expect(r.reason).toBe('method-has-no-embedded-form');
   });
 
-  it('says a Kashier iframe is a gateway capability we have not built, not a missing feature', () => {
+  it('renders a Kashier iframe now that this build hosts one', () => {
     const r = resolveEmbeddedCheckout({ provider: 'kashier', paymentMethod: 'card', enabled: true });
     expect(r.capability.gateway).toBe('iframe-hosted');
-    expect(r.capability.app).toBe('redirect-only');
-    expect(r.capability.effective).toBe('redirect-only');
-    expect(r.requiresHostedRedirect).toBe(true);
-    expect(r.reason).toBe('embedded-checkout-not-built-yet');
+    expect(r.capability.app).toBe('iframe-hosted');
+    expect(r.capability.effective).toBe('iframe-hosted');
+    expect(r.requiresHostedRedirect).toBe(false);
   });
 
   it('treats a gateway with no embedded option as such', () => {

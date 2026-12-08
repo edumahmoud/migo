@@ -32,7 +32,7 @@ import type {
 } from '../../types';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
 import { verifyKashierSignature } from './hmac';
-import { createPaymentSession, KashierApiError } from './client';
+import { createPaymentSession, getPaymentSessionPayment, KashierApiError } from './client';
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
@@ -44,7 +44,7 @@ const CAPABILITIES: GatewayCapabilities = {
   supportsWebhook: true,
   supportsTestConnection: true,
   supportsRedirectCheckout: true,
-  supportsEmbeddedCheckout: false,
+  supportsEmbeddedCheckout: true,
 };
 
 function asConfig(configuration?: GatewayConfiguration): KashierConfiguration {
@@ -201,7 +201,13 @@ export class KashierAdapter implements PaymentGateway {
         paymentReference: session._id ?? input.orderId,
         providerOrderReference: input.orderId,
         checkoutUrl: sessionUrl,
-        metadata: { sessionId: session._id ?? null, orderReference: input.orderId },
+        metadata: {
+          sessionId: session._id ?? null,
+          orderReference: input.orderId,
+          // The iframe URL is built per environment, so the mode travels with
+          // the session instead of being guessed from the build.
+          mode: config.mode === 'test' ? 'test' : 'live',
+        },
       };
     } catch (error) {
       const apiError = error instanceof KashierApiError ? error : null;
@@ -227,21 +233,66 @@ export class KashierAdapter implements PaymentGateway {
   }
 
   /**
-   * Kashier's payment sessions have no documented read-back endpoint in the
-   * public reference, so the webhook is the source of truth. We report
-   * "pending" instead of guessing at an endpoint.
+   * Kashier's own record of the session's payment (GET
+   * /v3/payment/sessions/{id}/payment). The webhook is still the primary
+   * signal; this is what settles an order whose webhook never arrived.
    */
-  async verifyPayment(input: VerifyPaymentInput): Promise<VerifyPaymentResult> {
-    return {
-      success: false,
-      status: 'pending',
-      amount: 0,
-      currency: 'EGP',
-      metadata: {
-        message: 'كاشير لا يوفّر قراءة مباشرة لحالة الجلسة — الحالة تأتي من الـ webhook الموقّع',
-        orderReference: input.providerOrderReference ?? input.paymentReference,
-      },
-    };
+  async verifyPayment(
+    input: VerifyPaymentInput,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<VerifyPaymentResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    const config = asConfig(configuration);
+    const sessionId = (input.paymentReference ?? '').trim();
+    if (!creds?.secretKey || !sessionId) {
+      return {
+        success: false,
+        status: 'pending',
+        amount: 0,
+        currency: 'EGP',
+        metadata: { message: 'قراءة حالة الجلسة تحتاج المفتاح السري ومعرّف الجلسة' },
+      };
+    }
+    try {
+      const payment = await getPaymentSessionPayment(sessionId, creds, config);
+      const raw = String(payment?.status ?? '').toUpperCase();
+      const status: VerifyPaymentResult['status'] =
+        raw === 'SUCCESS' ? 'paid' : raw === 'FAILURE' ? 'failed' : 'pending';
+      return {
+        success: status === 'paid',
+        status,
+        amount: fromMajorUnits(payment?.amount),
+        currency: typeof payment?.currency === 'string' && payment.currency ? payment.currency : 'EGP',
+        providerTransactionId:
+          typeof payment?.transactionId === 'string' ? payment.transactionId : undefined,
+        metadata: {
+          source: 'kashier-session-readback',
+          sessionId,
+          orderReference: input.providerOrderReference ?? null,
+        },
+      };
+    } catch (error) {
+      const apiError = error instanceof KashierApiError ? error : null;
+      logPaymentEvent({
+        level: 'warn',
+        operation: 'verifyPayment',
+        provider: 'kashier',
+        success: false,
+        errorCode: apiError ? `KASHIER_${apiError.status}` : 'KASHIER_NETWORK',
+        message: `Kashier read-back failed: ${error instanceof Error ? error.message : 'unknown'}`,
+      });
+      return {
+        success: false,
+        status: 'pending',
+        amount: 0,
+        currency: 'EGP',
+        metadata: {
+          message: 'تعذّر قراءة حالة الدفع من كاشير الآن — ستأتي الحالة من الـ webhook',
+          sessionId,
+        },
+      };
+    }
   }
 
   async handleWebhook(

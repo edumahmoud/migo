@@ -35,3 +35,30 @@ export function decideJoinByCode(input: JoinByCodeInput): JoinByCodeOutcome {
 
   return { kind: 'free_enroll' };
 }
+
+/**
+ * The price a student would actually pay to subscribe right now (v257).
+ *
+ * `subjects.price` alone is not the answer: a course can be created with a 0
+ * headline price and sell only through its subscription plans, and a paid
+ * course can carry a genuinely free plan. The order flow already prices from
+ * the plan when one is selected, so join-by-code must use the same source —
+ * the cheapest active plan — or a 0 headline price becomes a free door into a
+ * paid course.
+ */
+export interface EffectiveJoinPriceInput {
+  /** subjects.price as stored server-side */
+  subjectPrice: number | null | undefined;
+  /** the subject's subscription plans (active ones only, ideally) */
+  plans?: Array<{ price?: number | null; is_active?: boolean | null }> | null;
+}
+
+export function effectiveJoinPrice(input: EffectiveJoinPriceInput): number {
+  const activePrices = (input.plans ?? [])
+    .filter((p) => p?.is_active !== false)
+    .map((p) => Number(p?.price ?? NaN))
+    .filter((price) => Number.isFinite(price) && price >= 0);
+  if (activePrices.length > 0) return Math.min(...activePrices);
+  const base = Number(input.subjectPrice ?? 0);
+  return Number.isFinite(base) && base > 0 ? base : 0;
+}

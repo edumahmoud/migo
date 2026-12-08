@@ -57,3 +57,19 @@ export interface KashierWebhookPayload {
   event?: string;
   data?: KashierWebhookData;
 }
+
+/**
+ * GET /v3/payment/sessions/{sessionId}/payment — Kashier's own record of the
+ * session's payment. This is the read-back the adapter used to say did not
+ * exist, so an order no longer depends on the webhook arriving.
+ */
+export interface KashierSessionPayment {
+  _id?: string;
+  status?: 'SUCCESS' | 'FAILURE' | 'PENDING' | (string & {});
+  transactionId?: string;
+  amount?: number | string;
+  currency?: string;
+  order?: string;
+  merchantOrderId?: string;
+  [key: string]: unknown;
+}

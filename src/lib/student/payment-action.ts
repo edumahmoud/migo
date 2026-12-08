@@ -49,6 +49,9 @@ export interface PaymentActionResult {
   /** v234 — In-app (embedded Pixel) checkout. When present, render it in place
    *  instead of navigating to checkoutUrl. */
   inApp?: { clientSecret: string; publicKey: string; qa?: boolean };
+  /** Iframe-hosted checkout (Kashier): the gateway's own page inside an iframe,
+   *  driven by postMessage. Present = render it in place, do not navigate. */
+  iframeCheckout?: { provider: string; sessionId: string; sessionUrl: string };
   /** v236 — Present when the student is being sent to the gateway's own payment
    *  page because this gateway (or this method) has no embedded form. The UI
    *  must show the reason before navigating: no silent fallback. */
@@ -138,6 +141,17 @@ function parseHostedRedirect(raw: unknown): PaymentActionResult['hostedRedirect'
   const r = raw as Record<string, unknown>;
   const reason = typeof r.reason === 'string' ? r.reason.trim() : '';
   return reason ? { reason } : undefined;
+}
+
+/** Read the iframe-hosted checkout payload from a /pay response body, if sent. */
+function parseIframeCheckout(raw: unknown): PaymentActionResult['iframeCheckout'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const provider = typeof r.provider === 'string' ? r.provider.trim() : '';
+  const sessionId = typeof r.session_id === 'string' ? r.session_id.trim() : '';
+  const sessionUrl = typeof r.session_url === 'string' ? r.session_url.trim() : '';
+  if (!provider || !sessionId || !sessionUrl) return undefined;
+  return { provider, sessionId, sessionUrl };
 }
 
 /** Read the wallet payload from a /pay response body, if the server sent one. */
@@ -308,7 +322,7 @@ export async function initiatePayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, wallet, hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, iframeCheckout: parseIframeCheckout(obj.iframe_checkout), wallet, hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
 }
 
 /**
@@ -599,7 +613,7 @@ export async function initiateSessionPayment(
     );
   }
 
-  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
+  return { checkoutUrl: checkoutUrl ?? '', paymentReference, provider, metadata, inApp, iframeCheckout: parseIframeCheckout(obj.iframe_checkout), hostedRedirect: parseHostedRedirect(obj.hosted_redirect) };
 }
 
 // ============================================================

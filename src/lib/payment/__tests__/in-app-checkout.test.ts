@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import {
+  KASHIER_CHECKOUT_ORIGIN,
   PIXEL_SDK_VERSION,
+  buildIframeCheckout,
   buildInAppCheckout,
+  kashierSessionUrl,
   isInAppCheckoutEnabled,
   isInAppCheckoutQaAccount,
   normalizeWalletMsisdn,
@@ -193,5 +196,42 @@ describe('the QA preview gate', () => {
       clientSecret: 'cs_1',
       publicKey: 'pk_1',
     })).not.toHaveProperty('qa');
+  });
+});
+
+describe('iframe-hosted checkout (Kashier)', () => {
+  it('builds the session URL per environment', () => {
+    expect(kashierSessionUrl('sess_1', 'test')).toBe(`${KASHIER_CHECKOUT_ORIGIN}/session/sess_1?mode=test`);
+    expect(kashierSessionUrl('sess_1', 'live')).toBe(`${KASHIER_CHECKOUT_ORIGIN}/session/sess_1?mode=live`);
+    expect(kashierSessionUrl('sess_1')).toBe(`${KASHIER_CHECKOUT_ORIGIN}/session/sess_1?mode=live`);
+  });
+
+  it('encodes the session id', () => {
+    expect(kashierSessionUrl('a/b', 'test')).toBe(`${KASHIER_CHECKOUT_ORIGIN}/session/a%2Fb?mode=test`);
+  });
+
+  it('embeds a Kashier card session', () => {
+    expect(buildIframeCheckout({ enabled: true, provider: 'kashier', paymentMethod: 'card', sessionId: 'sess_1', mode: 'test' })).toEqual({
+      provider: 'kashier',
+      session_id: 'sess_1',
+      session_url: `${KASHIER_CHECKOUT_ORIGIN}/session/sess_1?mode=test`,
+    });
+  });
+
+  it('marks the QA payload so the sheet can be exercised on prod', () => {
+    const payload = buildIframeCheckout({ enabled: true, provider: 'kashier', paymentMethod: 'card', sessionId: 's', qa: true });
+    expect(payload?.qa).toBe(true);
+  });
+
+  it('refuses to embed when switched off, for another gateway, a non-card method, or no session', () => {
+    expect(buildIframeCheckout({ enabled: false, provider: 'kashier', paymentMethod: 'card', sessionId: 's' })).toBeNull();
+    expect(buildIframeCheckout({ enabled: true, provider: 'paymob', paymentMethod: 'card', sessionId: 's' })).toBeNull();
+    expect(buildIframeCheckout({ enabled: true, provider: 'kashier', paymentMethod: 'wallet', sessionId: 's' })).toBeNull();
+    expect(buildIframeCheckout({ enabled: true, provider: 'kashier', paymentMethod: 'card', sessionId: '' })).toBeNull();
+    expect(buildIframeCheckout({ enabled: true, provider: 'kashier', paymentMethod: 'card' })).toBeNull();
+  });
+
+  it('accepts the provider name in any case', () => {
+    expect(buildIframeCheckout({ enabled: true, provider: ' Kashier ', paymentMethod: 'card', sessionId: 's' })?.provider).toBe('kashier');
   });
 });

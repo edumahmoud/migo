@@ -77,6 +77,59 @@ export function buildInAppCheckout(input: {
   };
 }
 
+// ─── Iframe-hosted gateways (Kashier) ────────────────────────────────────────
+//
+// A gateway without an in-page SDK can still be embedded: its own hosted
+// checkout page goes in an iframe, and the page talks to us with postMessage.
+// The student stays inside the app; the card fields never touch our DOM, so the
+// PCI scope does not change.
+//
+// The session URL is the one Kashier documents:
+//   https://payments.kashier.io/session/<sessionId>?mode=test|live
+
+export interface IframeCheckout {
+  /** Which gateway is inside the iframe — the sheet names it, and only this
+   *  origin is allowed to post messages to us. */
+  provider: string;
+  session_id: string;
+  session_url: string;
+  qa?: boolean;
+}
+
+/** The only origin allowed to drive the embedded checkout. */
+export const KASHIER_CHECKOUT_ORIGIN = 'https://payments.kashier.io';
+
+/** The iframe URL for a Kashier session, in the environment that created it. */
+export function kashierSessionUrl(sessionId: string, mode?: 'test' | 'live'): string {
+  const id = encodeURIComponent(sessionId);
+  return `${KASHIER_CHECKOUT_ORIGIN}/session/${id}?mode=${mode === 'test' ? 'test' : 'live'}`;
+}
+
+/**
+ * Build the payload for an iframe-hosted checkout, or null when this attempt
+ * cannot be embedded (wrong method, switched off, no session to show).
+ */
+export function buildIframeCheckout(input: {
+  enabled: boolean;
+  provider: string;
+  paymentMethod?: 'card' | 'wallet' | 'fawry' | string;
+  sessionId?: string | null;
+  mode?: 'test' | 'live';
+  qa?: boolean;
+}): IframeCheckout | null {
+  if (!input.enabled) return null;
+  if ((input.provider ?? '').trim().toLowerCase() !== 'kashier') return null;
+  if ((input.paymentMethod ?? 'card') !== 'card') return null;
+  const sessionId = (input.sessionId ?? '').trim();
+  if (!sessionId) return null;
+  return {
+    provider: 'kashier',
+    session_id: sessionId,
+    session_url: kashierSessionUrl(sessionId, input.mode),
+    ...(input.qa ? { qa: true } : {}),
+  };
+}
+
 /** Public key out of an adapter result's metadata, if the adapter put it there. */
 export function publicKeyFromResult(result: CreatePaymentResult | null | undefined): string | null {
   const meta = result?.metadata;
