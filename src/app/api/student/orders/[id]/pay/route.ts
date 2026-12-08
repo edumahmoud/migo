@@ -4,7 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
-import { buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
+import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
 
@@ -163,6 +163,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // and the gateway returned what the browser needs — the client falls back to
   // the hosted checkout URL when this is null.
   let inAppCheckout: InAppCheckout | null = null;
+  // A gateway without an in-page SDK (Kashier) still embeds: its hosted page
+  // goes in an iframe and talks to us with postMessage.
+  let iframeCheckout: IframeCheckout | null = null;
   // QA preview: the reserved test domain keeps working, but the sheet is no
   // longer gated on it — every account gets the embedded form.
   // v235: the page the student opens to approve a wallet payment, when the
@@ -419,6 +422,13 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         clientSecret: result.clientSecret,
         publicKey: publicKeyFromResult(result),
       });
+      iframeCheckout = buildIframeCheckout({
+        enabled: isInAppCheckoutEnabled(),
+        provider: servedProvider ?? '',
+        paymentMethod: requestedPaymentMethod,
+        sessionId: (md?.sessionId as string | undefined) ?? null,
+        mode: md?.mode === 'test' ? 'test' : 'live',
+      });
 
       // Update the order with the new payment reference + gateway snapshot.
       // This is only saved AFTER the gateway accepted the request — the
@@ -493,7 +503,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     paymentMethod: requestedPaymentMethod,
     enabled: isInAppCheckoutEnabled(),
   });
-  const hostedRedirectReason = inAppCheckout
+  const hostedRedirectReason = inAppCheckout || iframeCheckout
     ? null
     : (embedded.reason ?? 'gateway-returned-no-client-secret');
 
@@ -506,10 +516,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // v234: when present, the client renders the payment form in place instead
     // of navigating away. Absent = hosted checkout exactly as before.
     in_app: inAppCheckout,
+    // Kashier: the session URL to render in an iframe (see the sheet component).
+    iframe_checkout: iframeCheckout,
     // v236: 'embedded' means the form is in the app; 'hosted' means the student
     // is about to leave for the gateway's own page, and `hosted_redirect.reason`
     // is what the UI must explain first.
-    checkout_mode: inAppCheckout ? 'embedded' : 'hosted',
+    checkout_mode: inAppCheckout || iframeCheckout ? 'embedded' : 'hosted',
     hosted_redirect: hostedRedirectReason ? { reason: hostedRedirectReason } : null,
     // v235: present for a wallet payment the student started with a number.
     wallet_approval_url: walletApprovalUrl,

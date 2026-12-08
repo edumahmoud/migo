@@ -62,6 +62,8 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
 import HostedCheckoutNotice from '@/components/student/hosted-checkout-notice';
 import { inAppCheckoutAllowedHere } from '@/lib/platform/native-shell';
+import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
+import type { IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { toast } from 'sonner';
 import {
   initiatePayment,
@@ -152,6 +154,8 @@ export function PaymentSummaryDialog({
   // v234: when the server offers the in-app (embedded) form, this holds what
   // the sheet needs plus the hosted URL kept as a fallback.
   const [inAppCheckout, setInAppCheckout] = useState<{ clientSecret: string; publicKey: string; checkoutUrl: string } | null>(null);
+  // Kashier's hosted page rendered in an iframe (no in-page SDK).
+  const [iframeCheckout, setIframeCheckout] = useState<{ checkout: IframeCheckout; orderId: string | null } | null>(null);
   // Set when the gateway has no embedded form. The student reads why the page is
   // about to leave the app before it does — never a silent redirect.
   const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string; provider?: string | null } | null>(null);
@@ -478,6 +482,22 @@ export function PaymentSummaryDialog({
         return; // don't redirect — stay on the dialog
       }
 
+      // Kashier: the gateway's own page inside an iframe. It posts back when the
+      // customer pays, but the server confirms the session before anything shows
+      // as paid. Single-order mode only, like the in-app sheet below.
+      if (result.iframeCheckout && !isMultiMode) {
+        setIframeCheckout({
+          checkout: {
+            provider: result.iframeCheckout.provider,
+            session_id: result.iframeCheckout.sessionId,
+            session_url: result.iframeCheckout.sessionUrl,
+          },
+          orderId: (order as PaymentSummaryOrder | null)?.orderId ?? null,
+        });
+        setState('ready');
+        return;
+      }
+
       // v234: in-app checkout — render Paymob's embedded card form in place,
       // so the student pays without leaving the app. Single-order mode only:
       // the sheet confirms by polling that order. Anything else keeps the
@@ -575,6 +595,7 @@ export function PaymentSummaryDialog({
       setErrorMessage(null);
       setFawryReferenceCode(null);
       setInAppCheckout(null);
+      setIframeCheckout(null);
       setFawryPollCount(0);
     }
     onOpenChange(next);
@@ -884,6 +905,20 @@ export function PaymentSummaryDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {iframeCheckout && (
+      <KashierCheckoutSheet
+        checkout={iframeCheckout.checkout}
+        orderId={iframeCheckout.orderId}
+        onPaid={() => {
+          toast.success(t('paymentSummary.paidSuccessActivating'));
+          setTimeout(() => {
+            if (typeof window !== 'undefined') window.location.reload();
+          }, 900);
+        }}
+        onClose={() => setIframeCheckout(null)}
+      />
+    )}
 
     {/* v234: the embedded form. Its own dialog, so the summary stays behind it. */}
     {inAppCheckout && (

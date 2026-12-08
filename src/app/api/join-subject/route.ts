@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
-import { decideJoinByCode } from '@/lib/enrollment/join-by-code';
+import { decideJoinByCode, effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
 
 /**
  * POST /api/join-subject
@@ -119,17 +119,20 @@ export async function POST(request: Request) {
       );
     }
 
-    // v72: Block free bypass — paid courses (price > 0) cannot be joined
-    // via join_code. The student must go through the payment/subscription flow.
-    const subjectPrice = (subject as { price?: number }).price ?? 0;
-    if (subjectPrice > 0) {
-      return NextResponse.json(
-        {
-          error: `هذا المقرر يتطلب اشتراكاً مدفوعاً (${Number(subjectPrice).toFixed(2)} ج.م/شهر). استخدم قسم "الاشتراكات" في لوحتك للدفع والاشتراك.`,
-        },
-        { status: 403 }
-      );
-    }
+    // v257: the price that matters is what the student would actually pay, not
+    // just subjects.price — a course can have a 0 headline price and sell only
+    // through its plans. Same source as the order flow: the cheapest active
+    // plan, falling back to the subject price.
+    const { data: planRows } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('price, is_active')
+      .eq('subject_id', subject.id)
+      .eq('is_active', true);
+
+    const joinPrice = effectiveJoinPrice({
+      subjectPrice: (subject as { price?: number | null }).price,
+      plans: planRows as Array<{ price?: number | null; is_active?: boolean | null }> | null,
+    });
 
     // 3. Check for existing enrollments (all statuses)
     const { data: existingEnrollments, error: enrollmentsError } = await supabaseServer
@@ -191,7 +194,7 @@ export async function POST(request: Request) {
           description: subject.description,
           color: subject.color || '#0D9488',
           teacher_name: teacherName,
-          price: (subject as { price?: number }).price ?? 0,
+          price: joinPrice,
           currency: (subject as { currency?: string }).currency ?? 'EGP',
         },
       });
@@ -203,7 +206,7 @@ export async function POST(request: Request) {
     // the payment trigger. Existing enrolments were handled above and keep
     // whatever status they already have.
     const joinOutcome = decideJoinByCode({
-      price: (subject as { price?: number | null }).price,
+      price: joinPrice,
       existingStatus: (existingEnrollments?.[0]?.status as string | undefined) ?? null,
     });
     if (joinOutcome.kind === 'payment_required') {
@@ -216,7 +219,7 @@ export async function POST(request: Request) {
             name: subject.name,
             color: subject.color,
             teacher_id: subject.teacher_id,
-            price: (subject as { price?: number | null }).price ?? null,
+            price: joinPrice,
             currency: (subject as { currency?: string | null }).currency ?? 'EGP',
           },
         },

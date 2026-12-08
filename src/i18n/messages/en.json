@@ -6003,7 +6003,11 @@
       "stepCard": "Card details",
       "stepWallet": "Wallet number",
       "stepConfirm": "Bank confirmation",
-      "stepDone": "Paid"
+      "stepDone": "Paid",
+      "kashierTitle": "Complete the payment on the gateway page",
+      "unconfirmedTitle": "We have not confirmed the payment yet",
+      "unconfirmedBody": "If your bank charged you, the payment is confirmed automatically within a few minutes. You can check again now or go back to your courses.",
+      "recheck": "Check again"
     },
     "paidSuccessActivating": "Payment successful! Activating the subscription...",
     "waitingFawry": "Waiting for payment via Fawry",

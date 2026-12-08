@@ -10,7 +10,7 @@
  * Webhook payloads carry minor units. Not yet exercised against a live account.
  */
 
-import type { KashierCredentials, KashierConfiguration, KashierSessionResponse } from './types';
+import type { KashierCredentials, KashierConfiguration, KashierSessionResponse, KashierSessionPayment } from './types';
 
 const TIMEOUT_MS = 20_000;
 
@@ -106,4 +106,24 @@ export async function refundOrder(
   configuration?: KashierConfiguration,
 ): Promise<unknown> {
   return kashierFetch(`/v3/payment/refund/${encodeURIComponent(orderId)}`, { method: 'PUT', body }, credentials, configuration);
+}
+
+/**
+ * GET /v3/payment/sessions/{sessionId}/payment — the session's payment state.
+ *
+ * Kashier documents this as "Step 3: Verify the result", and it is the only way
+ * to settle an order whose webhook never arrived (or arrived after the student
+ * closed the tab). Authorization is the secret key, same as every other call.
+ */
+export async function getPaymentSessionPayment(
+  sessionId: string,
+  credentials: KashierCredentials,
+  configuration?: KashierConfiguration,
+): Promise<KashierSessionPayment> {
+  return (await kashierFetch(
+    `/v3/payment/sessions/${encodeURIComponent(sessionId)}/payment`,
+    { method: 'GET' },
+    credentials,
+    configuration,
+  )) as KashierSessionPayment;
 }
