@@ -77,7 +77,9 @@ export default function PaymentReturnPage() {
     });
     // A real return carries the gateway's signature. Without one there is
     // nothing to confirm and we must not invent a status.
-    const signed = Boolean(urlParams.hmac || urlParams.signature || urlParams.success);
+    const signed = Boolean(
+      urlParams.hmac || urlParams.signature || urlParams.success || urlParams.payment_callback === 'success',
+    );
     if (!signed) {
       setPhase('noparams');
       return;
