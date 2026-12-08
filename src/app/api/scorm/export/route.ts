@@ -166,7 +166,7 @@ async function exportLessonAsScorm(
   }
 
   const zip = new JSZip();
-  const items: Array<{ identifier: string; title: string; identifierref: string }> = [];
+  const items: Array<{ identifier: string; title: string; identifierref: string; hrefOverride?: string }> = [];
   const assetCache = new Map<string, string>();
   const assetBudget = { bytes: 0 };
   const assetReport = emptyInlineAssetsReport();
@@ -238,7 +238,7 @@ async function exportSubjectAsScorm(
   }
 
   const zip = new JSZip();
-  const items: Array<{ identifier: string; title: string; identifierref: string }> = [];
+  const items: Array<{ identifier: string; title: string; identifierref: string; hrefOverride?: string }> = [];
   const assetCache = new Map<string, string>();
   const assetBudget = { bytes: 0 };
   const assetReport = emptyInlineAssetsReport();
