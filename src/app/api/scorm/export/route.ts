@@ -4,6 +4,13 @@ import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import JSZip from 'jszip';
 import { attachmentDisposition } from '@/lib/download-headers';
 import type { ScormVersion } from '@/lib/scorm-types';
+import {
+  emptyInlineAssetsReport,
+  formatInlineAssetsReport,
+  inlinePrivateAssets,
+  mergeInlineAssetsReports,
+  type InlineAssetsReport,
+} from '@/lib/scorm-assets';
 
 // ─── POST Handler: Export content as a SCORM package ───
 // Supports: lesson, subject, questionBank
@@ -156,6 +163,9 @@ async function exportLessonAsScorm(
 
   const zip = new JSZip();
   const items: Array<{ identifier: string; title: string; identifierref: string }> = [];
+  const assetCache = new Map<string, string>();
+  const assetBudget = { bytes: 0 };
+  const assetReport = emptyInlineAssetsReport();
 
   for (let i = 0; i < lessons.length; i++) {
     const lesson = lessons[i];
@@ -163,8 +173,15 @@ async function exportLessonAsScorm(
     const resourceId = `res_lesson_${lesson.id}`;
     const htmlFileName = `lesson_${i + 1}.html`;
 
-    // Generate lesson HTML content
-    const lessonHtml = generateLessonHtml(lesson, version);
+    // Generate the lesson page, then copy every private-bucket file it links
+    // into the package so the lesson works outside the platform.
+    const generatedHtml = generateLessonHtml(lesson, version);
+    const { html: lessonHtml, report } = await inlinePrivateAssets(zip, generatedHtml, {
+      assetPrefix: '',
+      cache: assetCache,
+      budget: assetBudget,
+    });
+    mergeInlineAssetsReports(assetReport, report);
 
     zip.file(htmlFileName, lessonHtml);
 
@@ -184,6 +201,8 @@ async function exportLessonAsScorm(
 
   // Add required XSD files
   addXsdFiles(zip, version);
+
+  addAssetReportFile(zip, assetReport);
 
   return zip;
 }
@@ -215,6 +234,9 @@ async function exportSubjectAsScorm(
 
   const zip = new JSZip();
   const items: Array<{ identifier: string; title: string; identifierref: string }> = [];
+  const assetCache = new Map<string, string>();
+  const assetBudget = { bytes: 0 };
+  const assetReport = emptyInlineAssetsReport();
 
   // Create lessons folder
   const lessonsFolder = zip.folder('lessons');
@@ -225,7 +247,15 @@ async function exportSubjectAsScorm(
     const scoId = `lesson_${lesson.id}`;
     const resourceId = `res_lesson_${lesson.id}`;
 
-    const lessonHtml = generateLessonHtml(lesson, version);
+    // Lesson pages live in lessons/, assets in assets/ at the package root.
+    const generatedHtml = generateLessonHtml(lesson, version);
+    const { html: lessonHtml, report } = await inlinePrivateAssets(zip, generatedHtml, {
+      assetPrefix: '../',
+      cache: assetCache,
+      budget: assetBudget,
+    });
+    mergeInlineAssetsReports(assetReport, report);
+
     lessonsFolder!.file(`lesson_${i + 1}.html`, lessonHtml);
 
     items.push({
@@ -244,6 +274,8 @@ async function exportSubjectAsScorm(
 
   // Add required XSD files
   addXsdFiles(zip, version);
+
+  addAssetReportFile(zip, assetReport);
 
   return zip;
 }
@@ -698,6 +730,21 @@ function generateQuizHtml(
   </script>
 </body>
 </html>`;
+}
+
+// ─── Asset report ───
+
+/**
+ * Leaves a note inside the package when a referenced file could not be copied,
+ * so the teacher can see which image is still pointing at the platform.
+ */
+function addAssetReportFile(zip: JSZip, report: InlineAssetsReport): void {
+  if (report.skipped.length === 0 && report.linked.length === 0) return;
+  console.warn(
+    '[SCORM Export] Files not copied into the package:',
+    report.skipped.map(item => `${item.location} (${item.reason})`)
+  );
+  zip.file('export-report.txt', formatInlineAssetsReport(report));
 }
 
 // ─── HTML Generation Helpers ───
