@@ -1,4 +1,5 @@
 import { stripAttemptSuffix } from '@/lib/payment/providers/paymob/reference';
+import { webhookEventIdentity } from '@/lib/payment/webhook-event-key';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -319,6 +320,71 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ignored: 'verification_failed' });
   }
 
+  // 4a. Idempotency, after the HMAC check and before any money code.
+  // One row per gateway transaction: a retried callback hits the unique index and
+  // is answered here, so a duplicate can never reach the order, the ledger or the
+  // refunds — even if the guards below were to change. It sits after HMAC on
+  // purpose: an unauthenticated caller must not be able to burn a key.
+  const eventIdentity = webhookEventIdentity(rawBody, provider ?? resolvedGatewayId ?? null);
+  const providerKey = (provider ?? resolvedGatewayId ?? 'unknown').toLowerCase();
+  const verifiedTxn = (webhookResult.providerTransactionId ?? '').trim();
+  const eventKey = verifiedTxn ? `${providerKey}:tx:${verifiedTxn}` : eventIdentity.key;
+  let eventRecorded = false;
+  {
+    const { error: eventErr } = await supabaseServer.from('payment_webhook_events').insert({
+      provider: providerKey,
+      event_key: eventKey,
+      kind: eventIdentity.kind,
+      provider_transaction_id: verifiedTxn || eventIdentity.transactionId,
+      order_id: webhookResult.orderId ?? null,
+      payload_hash: eventIdentity.payloadHash,
+    });
+    if (eventErr) {
+      if ((eventErr as { code?: string }).code === '23505') {
+        logPaymentEvent({
+          level: 'info',
+          operation: 'handleWebhook',
+          provider: provider || undefined,
+          orderId: webhookResult.orderId,
+          success: true,
+          message: `Duplicate callback ignored — eventKey=${eventKey}`,
+        });
+        return NextResponse.json({ ok: true, duplicate: true });
+      }
+      // Missing table or a transient write error must never block a payment: the
+      // downstream guards still hold, so log it and carry on.
+      logPaymentEvent({
+        level: 'warn',
+        operation: 'handleWebhook',
+        provider: provider || undefined,
+        success: false,
+        errorCode: 'EVENT_LOG_FAILED',
+        message: `Webhook event log unavailable — ${eventErr.message}`,
+      });
+    } else {
+      eventRecorded = true;
+    }
+  }
+  // A row that never gets marked processed is allowed through again, so a crash
+  // in the middle of this callback cannot swallow a real payment.
+  const markEventProcessed = (outcome: string) => {
+    if (!eventRecorded) return;
+    const write = async () => {
+      const { error } = await supabaseServer
+        .from('payment_webhook_events')
+        .update({ processed_at: new Date().toISOString(), outcome })
+        .eq('provider', providerKey)
+        .eq('event_key', eventKey);
+      if (error) console.warn('[webhook] event mark failed (non-fatal):', error.message);
+    };
+    try {
+      after(write);
+    } catch {
+      // No request scope (tests, scripts): write it now instead of losing the mark.
+      void write().catch(() => {});
+    }
+  };
+
   // Receipt emails (purchase / refund), sent after the response; a no-op unless mail is configured.
   if (webhookResult.status === 'paid' || webhookResult.status === 'refunded') triggerReceiptSweep();
 
@@ -346,6 +412,7 @@ export async function POST(request: NextRequest) {
           message: `Refund event: ${r.outcome}`,
           durationMs: Date.now() - startTime,
         });
+        markEventProcessed(`refund:${r.outcome}`);
         return NextResponse.json({ ok: true, refund: r.outcome });
       } catch (refundErr) {
         console.error('[webhook] refund reconcile failed', refundErr instanceof Error ? refundErr.message : refundErr);
@@ -675,6 +742,7 @@ export async function POST(request: NextRequest) {
           durationMs: Date.now() - startTime,
         });
 
+        markEventProcessed('session_paid');
         return NextResponse.json({
           ok: true,
           success: true,
@@ -895,6 +963,7 @@ export async function POST(request: NextRequest) {
           message: 'Order already paid + ledger exists — idempotent success',
           durationMs: Date.now() - startTime,
         });
+        markEventProcessed('already_paid');
         return NextResponse.json({ ok: true, already_paid: true });
       }
       // No ledger row → fall through to re-invoke the RPC. The RPC
@@ -963,6 +1032,7 @@ export async function POST(request: NextRequest) {
         /* never affects the payment webhook */
       }
     });
+    markEventProcessed('paid');
     return NextResponse.json({ ok: true, success: true });
   }
 
@@ -984,10 +1054,12 @@ export async function POST(request: NextRequest) {
       durationMs: Date.now() - startTime,
     });
 
+    markEventProcessed(webhookResult.status);
     return NextResponse.json({ ok: true, status: webhookResult.status });
   }
 
   // Pending or other status — no action
+  markEventProcessed(webhookResult.status);
   return NextResponse.json({ ok: true, status: webhookResult.status });
 }
 
