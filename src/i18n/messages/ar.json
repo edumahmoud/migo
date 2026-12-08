@@ -4513,7 +4513,9 @@
     "usageLimitSummariesNoCount": "لا يمكن إنشاء ملخصات جديدة. فعّل القسم للمتابعة.",
     "usageLimitQuizzes": "لقد وصلت إلى الحد الأقصى ({limit} عملية). فعّل القسم للمتابعة.",
     "usageLimitQuizzesNoCount": "لا يمكن إنشاء اختبارات جديدة. فعّل القسم للمتابعة.",
-    "enterJoinCode": "أدخل رمز المقرر"
+    "enterJoinCode": "أدخل رمز المقرر",
+    "teacherCourses": "مقررات المعلم",
+    "pickCourseToSubscribe": "اختر مقررًا من القائمة للاشتراك"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",
