@@ -6,6 +6,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import '@/lib/payment/providers/all';
 import { gatewayForOrder, listProviderTransactions } from '@/lib/payment/provider-bridge';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { paymentRefForOrder } from '@/lib/payment/redirect-binding';
 import { raiseOpsAlert } from '@/lib/ops-alert';
 
 /**
@@ -56,6 +57,7 @@ interface PendingOrderRow {
   status: string;
   gateway_id: string | null;
   provider_order_ref: string | null;
+  checkout_session_id: string | null;
   created_at: string;
 }
 
@@ -147,10 +149,12 @@ export async function GET(request: NextRequest) {
         // — re-fetch the latest status before doing anything.
         const { data: freshOrder } = await supabaseServer
           .from('orders')
-          .select('status')
+          .select('status, checkout_session_id')
           .eq('id', o.id)
           .maybeSingle();
-        const currentStatus = (freshOrder as { status: string } | null)?.status;
+        const freshRow = (freshOrder as { status: string; checkout_session_id: string | null } | null);
+        const currentStatus = freshRow?.status;
+        const checkoutSessionId = freshRow?.checkout_session_id ?? o.checkout_session_id ?? null;
         if (currentStatus && currentStatus !== 'pending') {
           summary.skipped += 1;
           continue;
@@ -173,7 +177,7 @@ export async function GET(request: NextRequest) {
         }
 
         // ── Step 5: Found a successful transaction → activate via the RPC ──
-        const perOrderPaymentId = `${successfulTx.id}:${o.id}`;
+        const perOrderPaymentId = paymentRefForOrder(String(successfulTx.id), o.id, checkoutSessionId);
         const amountToPass = Number(o.grand_total ?? o.amount);
         const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
           'activate_subscription_after_payment',

@@ -28,6 +28,8 @@ import {
   checkRedirectBinding,
   expectedBindingFor,
   isCompositeRefGuardError,
+  isDuplicatePaymentRefError,
+  paymentRefForOrder,
   COMPOSITE_REF_GUARD_CODE,
   type BindingOrder,
 } from '@/lib/payment/redirect-binding';
@@ -419,7 +421,7 @@ export async function POST(request: NextRequest) {
         const results: Array<{ order_id: string; success: boolean; error?: string }> = [];
 
         for (const ord of ordersToActivate) {
-          const perOrderPaymentId = `${basePaymobTxId}:${ord.id}`;
+          const perOrderPaymentId = paymentRefForOrder(basePaymobTxId, ord.id, ord.checkout_session_id);
           const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
             'activate_subscription_after_payment',
             {
@@ -464,6 +466,17 @@ export async function POST(request: NextRequest) {
               orderId: ord.id,
             });
             results.push({ order_id: ord.id, success: false, error: COMPOSITE_REF_GUARD_CODE });
+            continue;
+          }
+
+          // A duplicate payment reference means this transaction is already
+          // recorded against another order — a replay. Refuse it here too: the
+          // direct-enrollment fallback would otherwise activate for free.
+          if (isDuplicatePaymentRefError(rpcErr)) {
+            console.error('[verify-after-redirect:debug] duplicate payment reference — refusing to activate', {
+              orderId: ord.id,
+            });
+            results.push({ order_id: ord.id, success: false, error: 'duplicate_payment_ref' });
             continue;
           }
 
@@ -1226,7 +1239,7 @@ async function activateOrder(
 
   // Activate via RPC
   const basePaymobTxId = String(tx.id);
-  const perOrderPaymentId = `${basePaymobTxId}:${o.id}`;
+  const perOrderPaymentId = paymentRefForOrder(basePaymobTxId, o.id, o.checkout_session_id);
   const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
     'activate_subscription_after_payment',
     {
@@ -1263,6 +1276,17 @@ async function activateOrder(
     });
     return NextResponse.json(
       { success: false, error: 'مرجع دفع غير صالح لهذا الطلب' },
+      { status: 409 },
+    );
+  }
+
+  // v255: a duplicate reference is a replay — never enroll on it.
+  if (isDuplicatePaymentRefError(rpcErr)) {
+    console.error('[verify-after-redirect:debug] duplicate payment reference — refusing to activate', {
+      orderId: o.id,
+    });
+    return NextResponse.json(
+      { success: false, error: 'رقم العملية مستخدم بالفعل لطلب تاني' },
       { status: 409 },
     );
   }

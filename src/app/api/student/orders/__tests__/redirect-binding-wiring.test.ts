@@ -42,3 +42,22 @@ describe('verify-after-redirect — a signed redirect is bound before it activat
     expect(count('isCompositeRefGuardError(')).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('payment reference format — composite only inside a checkout session (v255)', () => {
+  const CRON = 'src/app/api/cron/reconcile-pending-orders/route.ts';
+  const cronSrc = readFileSync(CRON, 'utf8');
+
+  test('no activation site builds `<txn>:<orderId>` by hand any more', () => {
+    expect(src).not.toContain('`${basePaymobTxId}:');
+    expect(cronSrc).not.toContain('`${successfulTx.id}:');
+  });
+
+  test('both route sites go through paymentRefForOrder', () => {
+    expect(count('paymentRefForOrder(')).toBeGreaterThanOrEqual(2);
+    expect(cronSrc).toContain('paymentRefForOrder(');
+  });
+
+  test('a duplicate payment reference never falls through to direct enrollment', () => {
+    expect(count('isDuplicatePaymentRefError(')).toBeGreaterThanOrEqual(2);
+  });
+});
