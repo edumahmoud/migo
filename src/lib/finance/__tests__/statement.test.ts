@@ -67,9 +67,9 @@ describe('statement', () => {
       { ...base, id: 'l1', order_id: 'o1', status: 'refunded', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' },
       { ...base, id: 'l2', order_id: 'o2', status: 'refunded', gross_amount: 350, teacher_share: 252.5, platform_share: 84.87, gateway_fee: 12.63, gateway_fee_mode: 'deducted' },
       { ...base, id: 'l3', order_id: 'o3', status: 'paid', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' },
-      { ...base, id: 'l4', order_id: 'o4', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0 },
-      { ...base, id: 'l5', order_id: 'o5', status: 'paid', gross_amount: 1, teacher_share: 0, platform_share: 1, gateway_fee: 0 },
-      { ...base, id: 'l6', order_id: 'o6', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0 },
+      { ...base, id: 'l4', order_id: 'o4', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0, gateway_fee_mode: null },
+      { ...base, id: 'l5', order_id: 'o5', status: 'paid', gross_amount: 1, teacher_share: 0, platform_share: 1, gateway_fee: 0, gateway_fee_mode: null },
+      { ...base, id: 'l6', order_id: 'o6', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0, gateway_fee_mode: null },
       { ...base, id: 'l7', order_id: 'o7', status: 'refunded', gross_amount: 500, teacher_share: 365, platform_share: 118.25, gateway_fee: 16.75, gateway_fee_mode: 'deducted' },
     ];
     const info = new Map(rows.map((r) => [r.order_id as string, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }]));
