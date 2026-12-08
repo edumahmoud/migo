@@ -153,6 +153,8 @@ interface StatusBreakdown {
 interface FinancialResponse {
   success: boolean;
   error?: string;
+  /** Server-side reasons the totals may be short (capped read, failed fee load). */
+  warnings?: string[];
   data?: LedgerRow[];
   pagination?: PaginationMeta;
   summary?: Summary;
@@ -1255,6 +1257,15 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                 </div>
               )}
             </>
+          )}
+
+          {(data?.warnings?.length ?? 0) > 0 && (
+            <div className="border-t border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 p-3">
+              <p className="text-xs font-bold text-amber-800 dark:text-amber-200">{t('financial.warnings.incompleteTitle')}</p>
+              {(data?.warnings ?? []).map((w) => (
+                <p key={w} className="text-xs text-amber-700 dark:text-foreground break-words">{t(`financial.warnings.${w}`)}</p>
+              ))}
+            </div>
           )}
 
           {/* Inline error with previous data still visible */}

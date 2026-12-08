@@ -27,6 +27,8 @@ type Group = 'hour' | 'day' | 'month' | 'year';
 type SubTab = 'overview' | 'expenses' | 'transactions' | 'refunds';
 
 interface Overview {
+  /** Server-side reasons the figures may be short (capped read, failed fee load). */
+  warnings?: string[];
   period: { key: Period; from: string; to: string; prev: { from: string; to: string }; group: Group };
   statement: {
     grossCollected: number; gatewayFees: number; refunds: number; netReceived: number; teachersShare: number; platformGrossIncome: number;
@@ -618,6 +620,12 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               <span className="min-w-0">{s.check.ok ? t('financeDash.checkOk') : `${t('financeDash.checkBad')} ${money(s.check.difference)}`}</span>
             </div>
             {s.noGatewayData.orders > 0 && <p className="text-xs text-amber-700 dark:text-foreground break-words">{t('financeDash.noGateway')} {num(s.noGatewayData.orders)} ({money(s.noGatewayData.gross)})</p>}
+            {(d.warnings?.length ?? 0) > 0 && (
+              <div role="status" className="rounded-md bg-amber-50 px-2 py-1.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                <span className="block font-bold">{t('financial.warnings.incompleteTitle')}</span>
+                {(d.warnings ?? []).map((w) => (<span key={w} className="block break-words">{t(`financial.warnings.${w}`)}</span>))}
+              </div>
+            )}
           </CardContent></Card>
             <div className="grid grid-cols-1 gap-2">
               <MiniCard title={t('financeDash.owed')} value={money(x.payouts.owedToTeachers)} />

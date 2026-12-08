@@ -64,6 +64,8 @@ export default function TeacherStatementCard({
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  // Reasons the server says its numbers may be short (a capped read, a failed fee load).
+  const [warnings, setWarnings] = useState<string[]>([]);
   // The app's WebView cannot download a blob; a PDF is shown in the same in-app
   // viewer the receipts use, with تنزيل / مشاركة going through the native bridge.
   const { open: openPdf, viewer: pdfViewer } = useReceiptViewer();
@@ -75,8 +77,11 @@ export default function TeacherStatementCard({
       const res = await fetch(`/api/teacher/statement?month=${encodeURIComponent(month)}`, {
         headers: await getCachedAuthHeaders(),
       });
-      const json = (await res.json()) as { success?: boolean; statement?: TeacherStatement };
-      if (json.success && json.statement) setStatement(json.statement);
+      const json = (await res.json()) as { success?: boolean; statement?: TeacherStatement; warnings?: string[] };
+      if (json.success && json.statement) {
+        setStatement(json.statement);
+        setWarnings(json.warnings ?? []);
+      }
     } catch {
       // Non-fatal: the card keeps its last numbers.
     } finally {
@@ -250,6 +255,14 @@ export default function TeacherStatementCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {warnings.length > 0 && (
+          <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+            <span className="block font-bold">{t('financial.warnings.incompleteTitle')}</span>
+            {warnings.map((w) => (
+              <span key={w} className="block">{t(`financial.warnings.${w}`)}</span>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             role="group"

@@ -235,6 +235,8 @@ export async function GET(request: NextRequest) {
   // and teacher income, and subtracted the whole gateway fee a second time. That is
   // how one page ended up showing two different "net platform revenue" figures for the
   // same period. Both screens now go through lib/finance/statement.ts.
+  // Reasons the figures below may be short of the truth, handed to the screen.
+  const warnings: string[] = [];
   let allLedger: LedgerInput[];
   try {
     allLedger = await pageLedgerRows((a, b) =>
@@ -244,14 +246,15 @@ export async function GET(request: NextRequest) {
           .select(LEDGER_COLS)
           .order('created_at', { ascending: true })
           .range(a, b)
-      )
+      ),
+      warnings
     );
   } catch (err) {
     console.error('[admin/financial-ledger] summary load failed:', err instanceof Error ? err.message : String(err));
     return NextResponse.json({ success: false, error: 'فشل في حساب الملخص المالي' }, { status: 500 });
   }
 
-  const feeInfo = await loadOrderFeeInfo(allLedger.map((r) => r.order_id));
+  const feeInfo = await loadOrderFeeInfo(allLedger.map((r) => r.order_id), warnings);
   const classified = classifyLedgerRows(allLedger, feeInfo);
   const totals = summarize(classified, 0);
 
@@ -537,6 +540,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    warnings,
     data,
     pagination,
     summary,

@@ -78,7 +78,8 @@ export async function GET(request: NextRequest) {
     // classification. Both live in lib/finance/ledger-summary.ts and are shared with
     // the transaction log, so the overview cards and the log tab cannot disagree
     // about the same period.
-    const info = await loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id));
+    const warnings: string[] = [];
+    const info = await loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id), warnings);
     const cur = classifyLedgerRows(curRows, info, ledger);
     const prv = classifyLedgerRows(prevRows, info, ledger);
 
@@ -184,6 +185,7 @@ export async function GET(request: NextRequest) {
     const n = T.paidCount;
     return NextResponse.json({
       success: true,
+      warnings,
       period: { key: periodKey, from, to, prev, group },
       statement: {
         grossCollected: m(T.grossC), gatewayFees: m(T.feesC), refunds: m(T.refundsC), netReceived: m(T.netReceivedC),

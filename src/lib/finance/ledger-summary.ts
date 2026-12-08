@@ -36,7 +36,8 @@ const chunk = <T,>(arr: T[], n: number): T[][] => {
  * table cannot be silently truncated at PostgREST's row limit.
  */
 export async function pageLedgerRows(
-  build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+  build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+  warnings?: string[]
 ): Promise<LedgerInput[]> {
   const out: LedgerInput[] = [];
   for (let from = 0; from < 200_000; from += 1000) {
@@ -44,8 +45,10 @@ export async function pageLedgerRows(
     if (error) throw new Error(error.message);
     const rows = (data ?? []) as LedgerInput[];
     out.push(...rows);
-    if (rows.length < 1000) break;
+    if (rows.length < 1000) return out;
   }
+  // Stopped at the ceiling with rows still coming: the figures below are short.
+  warnings?.push('ledger_rows_truncated');
   return out;
 }
 
@@ -54,12 +57,16 @@ export async function pageLedgerRows(
  * fees saved in `order_fees` for a real gateway (a fee row whose code is the
  * gateway itself is the fee, not a commission) plus the course base price.
  */
-export async function loadOrderFeeInfo(orderIds: Array<string | null>): Promise<Map<string, OrderFeeInfo>> {
+export async function loadOrderFeeInfo(
+  orderIds: Array<string | null>,
+  warnings?: string[]
+): Promise<Map<string, OrderFeeInfo>> {
   const info = new Map<string, OrderFeeInfo>();
   const ids = [...new Set(orderIds.filter((x): x is string => !!x))];
   if (ids.length === 0) return info;
 
-  const { data: gateways } = await supabaseServer.from('payment_gateways').select('id, provider');
+  const { data: gateways, error: gwErr } = await supabaseServer.from('payment_gateways').select('id, provider');
+  if (gwErr) warnings?.push('fees_incomplete');
   const providerSet = new Set(((gateways ?? []) as Array<{ provider: string }>).map((g) => g.provider));
 
   for (const batch of chunk(ids, 100)) {
@@ -70,6 +77,9 @@ export async function loadOrderFeeInfo(orderIds: Array<string | null>): Promise<
         .in('order_id', batch),
       supabaseServer.from('orders').select('id, base_amount').in('id', batch),
     ]);
+    // A fee or order read that failed leaves rows with no gateway data; say so
+    // instead of letting the totals pass for complete.
+    if (fees.error || orders.error) warnings?.push('fees_incomplete');
     const feeSum = new Map<string, number>();
     const hasGw = new Set<string>();
     for (const f of (fees.data ?? []) as Array<{ order_id: string; code: string; calculated_amount: number | string; gateway_provider: string | null }>) {

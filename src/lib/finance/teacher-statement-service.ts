@@ -6,6 +6,7 @@
  * view of it can never disagree.
  */
 import { supabaseServer } from '@/lib/supabase-server';
+import { pageRows } from './paging';
 import { getEligibleLedgerEntries, getPendingWindowLedgerEntries } from '@/lib/payment/payout-domain/repository';
 import { getOpenDebitCents } from './teacher-debits';
 import {
@@ -19,45 +20,61 @@ import {
 export interface StatementLoadResult {
   statement: TeacherStatement;
   error: string | null;
+  /**
+   * Machine-readable reasons the figures may be short of the truth. The route
+   * passes them to the screen so a capped read never looks like a complete month.
+   */
+  warnings: string[];
 }
 
 export async function loadTeacherStatement(teacherId: string, month: string): Promise<StatementLoadResult> {
-  const [ledgerRes, refundsRes, payoutsRes, openDebitCents, eligibleEntries, heldEntries] = await Promise.all([
-    supabaseServer
-      .from('financial_ledger')
-      .select('id, created_at, teacher_share, gross_amount, status, subject_id, order_id, provider_payment_id')
-      .eq('teacher_id', teacherId)
-      .order('created_at', { ascending: true })
-      .limit(5000),
-    supabaseServer
-      .from('refunds')
-      .select('id, created_at, completed_at, amount, teacher_part, status, subject_id, ledger_id')
-      .eq('teacher_id', teacherId)
-      .order('created_at', { ascending: true })
-      .limit(5000),
-    supabaseServer
-      .from('teacher_payouts')
-      .select('id, amount, status, created_at, executed_at')
-      .eq('teacher_id', teacherId)
-      .order('created_at', { ascending: true })
-      .limit(5000),
+  let ledgerPage, refundPage, payoutPage;
+  try {
+    [ledgerPage, refundPage, payoutPage] = await Promise.all([
+      pageRows<StatementSaleRow>((from, to) =>
+        supabaseServer
+          .from('financial_ledger')
+          .select('id, created_at, teacher_share, gross_amount, status, subject_id, order_id, provider_payment_id')
+          .eq('teacher_id', teacherId)
+          .order('created_at', { ascending: true })
+          .range(from, to)
+      ),
+      pageRows<StatementRefundRow>((from, to) =>
+        supabaseServer
+          .from('refunds')
+          .select('id, created_at, completed_at, amount, teacher_part, status, subject_id, ledger_id')
+          .eq('teacher_id', teacherId)
+          .order('created_at', { ascending: true })
+          .range(from, to)
+      ),
+      pageRows<StatementPayoutRow>((from, to) =>
+        supabaseServer
+          .from('teacher_payouts')
+          .select('id, amount, status, created_at, executed_at')
+          .eq('teacher_id', teacherId)
+          .order('created_at', { ascending: true })
+          .range(from, to)
+      ),
+    ]);
+  } catch (err) {
+    console.error('[teacher-statement] query error:', err instanceof Error ? err.message : err);
+    return { statement: null as unknown as TeacherStatement, error: 'query_failed', warnings: [] };
+  }
+  const [openDebitCents, eligibleEntries, heldEntries] = await Promise.all([
     getOpenDebitCents(teacherId, 'EGP'),
     getEligibleLedgerEntries(teacherId),
     getPendingWindowLedgerEntries(teacherId),
   ]);
 
-  if (ledgerRes.error || refundsRes.error || payoutsRes.error) {
-    console.error(
-      '[teacher-statement] query error:',
-      ledgerRes.error?.message ?? refundsRes.error?.message ?? payoutsRes.error?.message
-    );
-    return { statement: null as unknown as TeacherStatement, error: 'query_failed' };
+  const warnings: string[] = [];
+  if (ledgerPage.truncated || refundPage.truncated || payoutPage.truncated) {
+    warnings.push('statement_rows_truncated');
   }
 
-  const sales = (ledgerRes.data ?? []) as StatementSaleRow[];
+  const sales = ledgerPage.rows;
 
   // Course names and codes for the sale and refund rows, one batch query.
-  const refunds = (refundsRes.data ?? []) as StatementRefundRow[];
+  const refunds = refundPage.rows;
   const subjectIds = Array.from(
     new Set(
       [...sales.map((s) => s.subject_id), ...refunds.map((r) => r.subject_id)]
@@ -93,11 +110,11 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
     month,
     sales,
     refunds,
-    payouts: (payoutsRes.data ?? []) as StatementPayoutRow[],
+    payouts: payoutPage.rows,
     openDebits: openDebitCents / 100,
     eligible: eligibleCents / 100,
     heldInWindow: heldCents / 100,
   });
 
-  return { statement, error: null };
+  return { statement, error: null, warnings };
 }

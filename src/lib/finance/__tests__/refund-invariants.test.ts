@@ -154,7 +154,7 @@ describe('the same gateway callback arriving twice', () => {
     const rows = [{ order_id: 'o1', gross: 400, refunded: 400 }];
     const first = resolveRefundStatus(rows);
     const second = resolveRefundStatus(rows);
-    expect(second.orders.get('o1')).toBe(first.orders.get('o1') as string);
+    expect(second.orders).toEqual(first.orders);
     expect(second.payment).toBe(first.payment);
   });
 

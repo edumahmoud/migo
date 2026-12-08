@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
   }
   const month = isValidMonth(monthParam) ? monthParam : cairoMonth();
 
-  const { statement, error } = await loadTeacherStatement(teacherId, month);
+  const { statement, error, warnings } = await loadTeacherStatement(teacherId, month);
   if (error) {
     return NextResponse.json({ success: false, error: 'فشل في قراءة كشف الحساب' }, { status: 500 });
   }
@@ -123,5 +123,5 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  return NextResponse.json({ success: true, statement });
+  return NextResponse.json({ success: true, statement, warnings });
 }

@@ -3912,6 +3912,12 @@
     "excelGeneratedLine": "Generated: {stamp}"
   },
   "financial": {
+    "warnings": {
+      "incompleteTitle": "These figures are incomplete",
+      "statement_rows_truncated": "The month has more transactions than one load allows, so the figures do not cover all of it.",
+      "ledger_rows_truncated": "There are more transactions than one load allows, so the totals do not cover every record.",
+      "fees_incomplete": "Gateway fees could not be loaded for every order, so the totals leave them out."
+    },
     "title": "Financial Revenue",
     "subtitle": "Detailed summary of your revenue from completed transactions",
     "tabDashboard": "Financial Dashboard",
