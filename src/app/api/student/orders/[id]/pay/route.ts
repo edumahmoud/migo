@@ -6,6 +6,7 @@ import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
+import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   //    send the grand_total (subscriptions + fees) to Paymob.
   const { data: order, error: orderErr } = await supabaseServer
     .from('orders')
-    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, gateway_id, checkout_session_id')
+    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, gateway_id, checkout_session_id, payment_checkout_url, payment_attempt_at, payment_attempt_method')
     .eq('id', orderId)
     .maybeSingle();
 
@@ -93,6 +94,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     provider_order_ref: string | null;
     gateway_id: string | null;
     checkout_session_id: string | null;
+    payment_checkout_url: string | null;
+    payment_attempt_at: string | null;
+    payment_attempt_method: string | null;
   };
 
   if (o.student_id !== auth.user.id) {
@@ -199,6 +203,34 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     );
   }
 
+  // v257 — one live gateway session per order.
+  // A card attempt that is still fresh is reused: the student lands back on the
+  // same Paymob page instead of a second session that could be paid separately.
+  // Past the window the URL may be dead at the gateway, so a fresh attempt is
+  // started below rather than leaving the student stuck on an expired page.
+  if (
+    shouldReuseAttempt({
+      checkoutUrl: o.payment_checkout_url,
+      attemptAt: o.payment_attempt_at,
+      attemptMethod: o.payment_attempt_method,
+      requestedMethod: requestedPaymentMethod,
+    })
+  ) {
+    return NextResponse.json({
+      success: true,
+      checkout_url: o.payment_checkout_url,
+      payment_reference: o.provider_order_ref,
+      provider: 'card',
+      metadata: null,
+      in_app: null,
+      checkout_mode: 'hosted',
+      hosted_redirect: null,
+      wallet_approval_url: null,
+      reused: true,
+      message: 'تم استئناف جلسة الدفع المفتوحة.',
+    });
+  }
+
   try {
     // Clear any previous payment attempt on this order so the student
     // can retry without stale state. The old provider_order_ref from a
@@ -212,6 +244,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       .update({
         provider_order_ref: null,
         gateway_id: null,
+        payment_checkout_url: null,
+        payment_attempt_at: null,
+        payment_attempt_method: null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', o.id)
@@ -260,17 +295,36 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     )}&a=${encodeURIComponent(`${amountToCharge} ${o.currency ?? 'EGP'}`)}`;
 
     /** Store the attempt's reference only after the gateway accepted it. */
-    const saveAttempt = async (ref: string | null, snapshot: string | null | undefined) => {
-      await supabaseServer
-        .from('orders')
-        .update({
-          provider_order_ref: ref,
-          gateway_id: snapshot ?? gatewayId ?? null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', o.id)
-        .eq('student_id', auth.user.id)
-        .eq('status', 'pending');
+    const saveAttempt = async (
+      ref: string | null,
+      snapshot: string | null | undefined,
+      checkoutUrlForReuse: string | null = null,
+      attemptMethod: string | null = null,
+    ) => {
+      const base = {
+        provider_order_ref: ref,
+        gateway_id: snapshot ?? gatewayId ?? null,
+        updated_at: new Date().toISOString(),
+      };
+      const withAttempt = checkoutUrlForReuse
+        ? {
+            ...base,
+            payment_checkout_url: checkoutUrlForReuse,
+            payment_attempt_at: new Date().toISOString(),
+            payment_attempt_method: attemptMethod,
+          }
+        : base;
+      const write = (payload: Record<string, unknown>) =>
+        supabaseServer
+          .from('orders')
+          .update(payload)
+          .eq('id', o.id)
+          .eq('student_id', auth.user.id)
+          .eq('status', 'pending');
+      const { error } = await write(withAttempt);
+      // The reference is what the webhook matches on: if the attempt columns are
+      // not in the database yet, save the reference on its own rather than lose it.
+      if (error && checkoutUrlForReuse) await write(base);
     };
 
     // v235 — wallet number typed in our own sheet. The gateway sends the
@@ -316,6 +370,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       await saveAttempt(
         walletResult.providerOrderReference ?? walletResult.paymentReference ?? null,
         walletResult.gatewayId,
+        walletApprovalUrl,
+        'wallet',
       );
     } else {
     const result = await PaymentService.createPayment(
@@ -373,7 +429,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // This ensures the transactions log shows the SAME Order ID the
       // user sees in the Paymob dashboard.
       const orderRef = result.providerOrderReference ?? paymentReference;
-      await saveAttempt(orderRef, result.gatewayId);
+      await saveAttempt(orderRef, result.gatewayId, checkoutUrl, requestedPaymentMethod);
     } else {
       // PaymentService returned success=false without throwing — rare.
       // Treat as a generic Paymob API rejection.

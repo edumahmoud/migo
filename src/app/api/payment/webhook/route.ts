@@ -683,6 +683,24 @@ export async function POST(request: NextRequest) {
 
           // Skip non-pending orders (failed/refunded/etc.)
           if (sessOrder.status !== 'pending') {
+            // v257 — an already-paid order receiving a DIFFERENT transaction is a
+            // duplicate charge: record it and alert, never refund or re-activate.
+            if (sessOrder.status === 'paid') {
+              try {
+                const { recordDuplicateChargeIfAny } = await import('@/lib/payment/duplicate-charge-record');
+                await recordDuplicateChargeIfAny({
+                  orderId: sessOrder.id,
+                  provider: webhookResult.provider ?? provider ?? 'unknown',
+                  providerTransactionId: webhookResult.providerTransactionId,
+                  amount: webhookResult.amount,
+                  currency: webhookResult.currency ?? sessOrder.currency,
+                  gatewayId: sessOrder.gateway_id ?? resolvedGatewayId ?? null,
+                  occurredAt: webhookResult.paidAt ?? null,
+                });
+              } catch (dupErr) {
+                console.warn('[webhook] duplicate-charge record failed (non-fatal):', (dupErr as Error)?.message);
+              }
+            }
             activationResults.push({ order_id: sessOrder.id, success: false, error: `status=${sessOrder.status}` });
             continue;
           }
@@ -952,6 +970,36 @@ export async function POST(request: NextRequest) {
         .eq('order_id', o.id)
         .maybeSingle();
       if (existingLedger) {
+        // v257 — a DIFFERENT transaction on an already-paid order is money taken
+        // for something the student already owns. Record it as an append-only
+        // event and alert the admins; nothing is refunded and the ledger is
+        // never touched. A repeated callback for the same charge is ignored.
+        try {
+          const { recordDuplicateChargeIfAny } = await import('@/lib/payment/duplicate-charge-record');
+          const dup = await recordDuplicateChargeIfAny({
+            orderId: o.id,
+            provider: webhookResult.provider ?? provider ?? 'unknown',
+            providerTransactionId: webhookResult.providerTransactionId,
+            amount: webhookResult.amount,
+            currency: webhookResult.currency ?? o.currency,
+            gatewayId: o.gateway_id ?? resolvedGatewayId ?? null,
+            occurredAt: webhookResult.paidAt ?? null,
+          });
+          if (dup.recorded) {
+            logPaymentEvent({
+              level: 'warn',
+              operation: 'handleWebhook',
+              provider: webhookResult.provider,
+              orderId: o.id,
+              success: true,
+              errorCode: 'DUPLICATE_CHARGE_DETECTED',
+              message: 'Second distinct transaction on an already-paid order — event recorded, no refund issued',
+              durationMs: Date.now() - startTime,
+            });
+          }
+        } catch (dupErr) {
+          console.warn('[webhook] duplicate-charge record failed (non-fatal):', (dupErr as Error)?.message);
+        }
         // Ledger exists — true idempotent path
         logPaymentEvent({
           level: 'info',
