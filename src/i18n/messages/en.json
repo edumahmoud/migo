@@ -4512,7 +4512,10 @@
     "usageLimitSummaries": "You have reached the maximum ({limit} operations). Enable the section to continue.",
     "usageLimitSummariesNoCount": "Cannot create new summaries. Enable the section to continue.",
     "usageLimitQuizzes": "You have reached the maximum ({limit} operations). Enable the section to continue.",
-    "usageLimitQuizzesNoCount": "Cannot create new quizzes. Enable the section to continue."
+    "usageLimitQuizzesNoCount": "Cannot create new quizzes. Enable the section to continue.",
+    "enterJoinCode": "Enter the course code",
+    "teacherCourses": "Courses",
+    "pickCourseToSubscribe": "Pick a course from the list to subscribe"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

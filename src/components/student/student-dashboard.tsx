@@ -98,6 +98,7 @@ import UsageCounter from '@/components/shared/usage-counter';
 import StoragePlansView from '@/components/shared/storage-plans-view';
 import { checkSectionUsage } from '@/lib/section-usage-check';
 import { toast } from 'sonner';
+import { PaymentSummaryDialog, type PaymentSummaryOrder } from '@/components/student/payment-summary-dialog';
 import type { UserProfile, Summary, Quiz, Score, StudentSection, Subject, UserFile, Submission, Assignment } from '@/lib/types';
 import { extractPdfTextClient, extractTextFromFile, looksGarbled, runOcrExtraction, createSummaryImageUploader } from '@/lib/pdf-client';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -461,6 +462,12 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [teacherCode, setTeacherCode] = useState('');
   const [linkingTeacher, setLinkingTeacher] = useState(false);
   const [teacherPreview, setTeacherPreview] = useState<UserProfile | null>(null);
+  // v257: a teacher search returns the teacher AND their published courses,
+  // read-only. Nothing is linked until the student subscribes to a course.
+  const [teacherCourses, setTeacherCourses] = useState<Array<{ id: string; name: string; price: number; currency: string }>>([]);
+  const [subscribingCourseId, setSubscribingCourseId] = useState<string | null>(null);
+  const [paymentSummaryOpen, setPaymentSummaryOpen] = useState(false);
+  const [paymentSummaryOrder, setPaymentSummaryOrder] = useState<PaymentSummaryOrder | null>(null);
   const [searchingTeacher, setSearchingTeacher] = useState(false);
 
   // ─── Deleting summary state ───
@@ -2743,12 +2750,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
     setSearchingTeacher(true);
     setTeacherPreview(null);
+    setTeacherCourses([]);
 
     try {
-      const response = await fetch('/api/link-teacher', {
-        method: 'POST',
+      // v257: read-only search — the teacher and their published courses.
+      // No link is created here; the trigger does that on the first purchase.
+      const response = await fetch(`/api/teachers/search?code=${encodeURIComponent(code)}`, {
         headers: await getCachedAuthHeaders(),
-        body: JSON.stringify({ teacherCode: code, action: 'search' }),
       });
 
       const data = await response.json();
@@ -2758,8 +2766,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         return;
       }
 
-      // Show teacher preview
       setTeacherPreview(data.teacher);
+      setTeacherCourses((data.courses ?? []) as Array<{ id: string; name: string; price: number; currency: string }>);
     } catch (err) {
       console.error('[handleSearchTeacher] Unexpected error:', err);
       toast.error(t('common.unexpectedError'));
@@ -2768,43 +2776,47 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     }
   };
 
-  const handleConfirmLinkTeacher = async () => {
-    if (!teacherPreview) return;
-
-    setLinkingTeacher(true);
-
+  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }) => {
+    setSubscribingCourseId(course.id);
     try {
-      const response = await fetch('/api/link-teacher', {
+      const res = await fetch('/api/student/orders', {
         method: 'POST',
-        headers: await getCachedAuthHeaders(),
-        body: JSON.stringify({ teacherCode: teacherCode.trim().toUpperCase() }),
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ subjectIds: [course.id] }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok || data.error) {
-        toast.error(data.error || t('common.unexpectedError'));
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.error || t('common.unexpectedError'));
         return;
       }
-
-      // Success
-      toast.success(data.message || t('student.linkRequestSent'));
-
-      // v186: the teacher is NOT added to the linked list. The link is
-      // created after the first successful purchase. Send the student to
-      // the courses page where the teacher's courses are listed.
-      setTeacherCode('');
-      setTeacherPreview(null);
-      setLinkTeacherOpen(false);
-      setActiveSection('subjects');
-
-      // Also re-fetch after a delay to get accurate data from server
-      setTimeout(() => { fetchLinkedTeachers(); fetchQuizzes(); }, 1000);
-    } catch (err) {
-      console.error('[handleConfirmLinkTeacher] Unexpected error:', err);
+      const created = (json.created_orders ?? []).find((o: { subject_id?: string }) => o.subject_id === course.id)
+        ?? (json.skipped_orders ?? []).find((o: { subject_id?: string }) => o.subject_id === course.id);
+      if (!created?.id) {
+        const notAvailable = (json.not_available ?? []).find((n: { subject_id?: string }) => n.subject_id === course.id);
+        toast.error(notAvailable?.reason || json.message || t('subjectsSection.orderCreateRetry'));
+        return;
+      }
+      if (Number(created.amount ?? 0) === 0) {
+        toast.success(json.message || t('subjectsSection.freeOrderCreated'));
+        setLinkTeacherOpen(false);
+        setActiveSection('subjects');
+        setTimeout(() => { fetchLinkedTeachers(); }, 800);
+        return;
+      }
+      setPaymentSummaryOrder({
+        orderId: String(created.id),
+        subjectName: course.name,
+        amount: Number(created.grand_total ?? created.amount ?? course.price),
+        currency: String(created.currency ?? course.currency ?? 'EGP'),
+        baseAmount: Number(created.base_amount ?? course.price),
+        feesTotal: Number(created.fees_total ?? 0),
+        grandTotal: Number(created.grand_total ?? course.price),
+      });
+      setPaymentSummaryOpen(true);
+    } catch {
       toast.error(t('common.unexpectedError'));
     } finally {
-      setLinkingTeacher(false);
+      setSubscribingCourseId(null);
     }
   };
 
@@ -3637,6 +3649,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             </motion.div>
           </motion.div>
         )}
+      <PaymentSummaryDialog
+        open={paymentSummaryOpen}
+        onOpenChange={setPaymentSummaryOpen}
+        order={paymentSummaryOrder}
+      />
       </AnimatePresence>
 
       {/* New Summary Modal */}
@@ -3940,6 +3957,30 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
                 {/* Processing indicator - removed, processing happens in background */}
               </div>
+
+              {teacherPreview && teacherCourses.length > 0 && (
+                <div className="space-y-2 border-t px-5 py-4">
+                  <p className="text-xs font-semibold text-muted-foreground">{t('student.teacherCourses')}</p>
+                  {teacherCourses.map((course) => (
+                    <div key={course.id} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">{course.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {Number(course.price).toFixed(2)} {course.currency}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleSubscribeCourse(course)}
+                        disabled={subscribingCourseId === course.id}
+                        className="shrink-0 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-50"
+                      >
+                        {Number(course.price) > 0 ? t('subjectsSection.subscribeAndPay') : t('subjects.confirmJoin')}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Modal footer */}
               <div className="flex items-center gap-3 border-t p-5">
@@ -4989,25 +5030,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     </button>
                   </>
                 ) : (
-                  <>
-                    <button
-                      onClick={handleConfirmLinkTeacher}
-                      disabled={linkingTeacher}
-                      className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-                    >
-                      {linkingTeacher ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          {t('student.sendingRequest')}...
-                        </>
-                      ) : (
-                        <>
-                          <Link2 className="h-4 w-4" />
-                          {t('student.sendRequest')}
-                        </>
-                      )}
-                    </button>
-                  </>
+                  <span className="text-xs text-muted-foreground">{t('student.pickCourseToSubscribe')}</span>
                 )}
                 <button
                   onClick={() => {
