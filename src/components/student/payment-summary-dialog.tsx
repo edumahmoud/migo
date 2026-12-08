@@ -487,7 +487,11 @@ export function PaymentSummaryDialog({
       // as paid. Single-order mode only, like the in-app sheet below.
       if (result.iframeCheckout && !isMultiMode) {
         setIframeCheckout({
-          checkout: result.iframeCheckout,
+          checkout: {
+            provider: result.iframeCheckout.provider,
+            session_id: result.iframeCheckout.sessionId,
+            session_url: result.iframeCheckout.sessionUrl,
+          },
           orderId: (order as PaymentSummaryOrder | null)?.orderId ?? null,
         });
         setState('ready');
