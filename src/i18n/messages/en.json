@@ -422,7 +422,7 @@
     "searchStudent": "Search for a student",
     "subscriptionActivated": "Your subscription has been activated successfully",
     "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status",
-    "pendingEnrollments": "Subscriptions waiting for admin approval"
+    "pendingEnrollments": "Student grants"
   },
   "roles": {
     "student": "Student",
@@ -7672,8 +7672,8 @@
     "exCoverTitle": "Student report"
   },
   "pendingEnrollments": {
-    "title": "Subscriptions waiting for admin approval",
-    "subtitle": "Subscriptions a teacher added by hand to a paid course, with no payment. The student cannot open the course until this is approved.",
+    "title": "Student grants",
+    "subtitle": "Courses granted to students with no payment, plus hand-added enrolments waiting for approval.",
     "empty": "No pending subscriptions",
     "teacher": "Teacher",
     "requestedAt": "Added on",
@@ -7682,6 +7682,19 @@
     "approved": "Subscription approved and opened for the student",
     "rejected": "Subscription rejected",
     "loadFailed": "Could not load the pending subscriptions",
-    "actionFailed": "The action could not be completed"
+    "actionFailed": "The action could not be completed",
+    "grant": {
+      "title": "Grant a course to a student",
+      "studentCode": "Student code",
+      "studentCodePlaceholder": "Enter the student code",
+      "courseCode": "Course code",
+      "courseCodePlaceholder": "Enter the course code",
+      "verify": "Verify",
+      "confirm": "Grant",
+      "done": "The course was granted and activated immediately",
+      "failed": "Could not create the grant",
+      "studentNotFound": "No student with that code",
+      "courseNotFound": "No course with that code"
+    }
   }
 }
