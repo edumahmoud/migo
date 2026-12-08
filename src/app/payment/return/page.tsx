@@ -18,7 +18,6 @@
  */
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { appReturnIntentUrl, shouldOfferAppReturn } from '@/lib/app-return';
 
@@ -180,25 +179,32 @@ export default function PaymentReturnPage() {
           {/* While we are still asking the server, the way out stays closed:
               leaving mid-check is how a student ends up not knowing whether
               the money moved. It opens the moment the state is settled. */}
+          {/* A full page load, not a client-side link: the dashboard mounts
+              fresh and re-reads the courses, so the course the student just
+              paid for is there on arrival, and goto=subjects opens the courses
+              tab instead of the home tab. */}
           {phase === 'checking' ? (
             <>
-              <span
-                aria-disabled="true"
-                className="flex w-full cursor-not-allowed items-center justify-center rounded-2xl bg-gray-200 px-4 py-3.5 text-[16px] font-bold text-gray-400 dark:bg-muted dark:text-muted-foreground"
+              <button
+                type="button"
+                disabled
+                aria-busy="true"
+                className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-gray-200 px-4 py-3.5 text-[16px] font-bold text-gray-400 dark:bg-muted dark:text-muted-foreground"
               >
-                العودة إلى المقررات
-              </span>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                جارٍ تأكيد الدفع...
+              </button>
               <p className="text-[12.5px] leading-relaxed text-gray-500 dark:text-muted-foreground">
                 سيتاح الزر بعد اكتمال مراجعة العملية.
               </p>
             </>
           ) : (
-            <Link
-              href="/"
+            <a
+              href="/?goto=subjects"
               className="flex w-full items-center justify-center rounded-2xl bg-teal-600 px-4 py-3.5 text-[16px] font-bold text-white shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-700"
             >
               العودة إلى المقررات
-            </Link>
+            </a>
           )}
           {offerApp && (
             <button

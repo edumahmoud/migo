@@ -496,6 +496,15 @@ function HomeContent() {
     }
   }, [searchParams]);
 
+  // Deep link to a dashboard section (the payment return page sends the student
+  // to the courses tab: landing on the home tab hid the course they just paid
+  // for until they navigated away and back).
+  useEffect(() => {
+    if (searchParams.get('goto') !== 'subjects') return;
+    setStudentSection('subjects' as StudentSection);
+    window.history.replaceState({}, '', '/');
+  }, [searchParams, setStudentSection]);
+
   // Handle OAuth callback parameters
   useEffect(() => {
     const authError = searchParams.get('auth_error');
