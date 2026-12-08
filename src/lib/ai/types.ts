@@ -74,7 +74,7 @@ export interface AiChatOptions {
   nonStream?: boolean;
   /** Request a JSON structured output */
   jsonMode?: boolean;
-  /** Use heavy model (e.g., gemini-2.5-pro) instead of fast model */
+  /** Use heavy model (e.g., gemini-3.8-flash) instead of fast model */
   useHeavyModel?: boolean;
   /** Cache key hint for the caching layer */
   cacheKeyHint?: string;
