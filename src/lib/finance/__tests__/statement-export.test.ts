@@ -69,13 +69,14 @@ describe('statement exports', () => {
     expect(ws.getRow(9).getCell(6).value).toBe(statement.totals.closing);
     // summary block: its own heading, then the labelled pairs
     expect(ws.getRow(10).getCell(3).value).toBe('ملخص الشهر');
-    const labels = [11, 12, 13, 14, 15, 16, 17].map((r) => ws.getRow(r).getCell(3).value);
+    const labels = [11, 12, 13, 14, 15, 16, 17, 18].map((r) => ws.getRow(r).getCell(3).value);
     expect(labels).toEqual([
-      'رصيد افتتاحي', 'حصتك من المبيعات', 'إجمالي حصتي', 'إجمالي المرتجعات', 'إجمالي التسويات', 'رصيد الإقفال', 'مديونية مستحقة عليك',
+      'رصيد افتتاحي', 'حصتك من المبيعات', 'إجمالي حصتي', 'نصيبي من المرتجعات',
+      'إجمالي المبلغ المرتجع للطلاب', 'إجمالي التسويات', 'رصيد الإقفال', 'مديونية مستحقة عليك',
     ]);
-    expect(ws.getRow(16).getCell(4).value).toBe(-250);
+    expect(ws.getRow(17).getCell(4).value).toBe(-250);
     // the debt line explains itself without the UI around it
-    expect(String(ws.getRow(18).getCell(3).value)).toContain('تُخصم من التسويات القادمة');
+    expect(String(ws.getRow(19).getCell(3).value)).toContain('تُخصم من التسويات القادمة');
   });
 
   test('xlsx totals match the statement totals', async () => {
@@ -83,12 +84,13 @@ describe('statement exports', () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as unknown as ArrayBuffer);
     const ws = wb.worksheets[0];
-    const values = [11, 12, 13, 14, 15, 16, 17].map((r) => ws.getRow(r).getCell(4).value as number);
+    const values = [11, 12, 13, 14, 15, 16, 17, 18].map((r) => ws.getRow(r).getCell(4).value as number);
     expect(values).toEqual([
       statement.totals.opening,
       statement.totals.earned,
       statement.totals.teacherShare,
       statement.totals.refunds,
+      statement.totals.refundsGross,
       statement.totals.payouts,
       statement.totals.closing,
       statement.totals.openDebits,

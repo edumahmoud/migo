@@ -1,0 +1,116 @@
+/**
+ * One loader for the admin money screens.
+ *
+ * The admin finance dashboard (نظرة عامة) and the transaction log (سجل العمليات)
+ * used to add up the same ledger two different ways: the dashboard in TypeScript
+ * (`lib/finance/statement.ts`), the log through the SQL RPC
+ * `get_financial_summary`. The two disagreed on the same period — the RPC counted
+ * refunded rows as income and subtracted the gateway fee twice — so one page could
+ * show two different "net platform revenue" figures.
+ *
+ * Everything here funnels both screens through `classifyRow` + `summarize`, the
+ * functions the dashboard already used, so a card on the log tab and the same
+ * figure on the overview always come from one calculation.
+ */
+import { supabaseServer } from '@/lib/supabase-server';
+import {
+  classifyRow,
+  type LedgerInput,
+  type OrderFeeInfo,
+  type PerRow,
+  toCents,
+} from './statement';
+
+/** The ledger columns every money screen reads. Nothing secret (`payment_id` stays out). */
+export const LEDGER_COLS =
+  'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, gateway_fee_platform';
+
+const chunk = <T,>(arr: T[], n: number): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+  return out;
+};
+
+/**
+ * Every ledger row matching the caller's filters, oldest first, paged so a large
+ * table cannot be silently truncated at PostgREST's row limit.
+ */
+export async function pageLedgerRows(
+  build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>
+): Promise<LedgerInput[]> {
+  const out: LedgerInput[] = [];
+  for (let from = 0; from < 200_000; from += 1000) {
+    const { data, error } = await build(from, from + 999);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as LedgerInput[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+/**
+ * The gateway-fee snapshot of each order, exactly as the dashboard reads it:
+ * fees saved in `order_fees` for a real gateway (a fee row whose code is the
+ * gateway itself is the fee, not a commission) plus the course base price.
+ */
+export async function loadOrderFeeInfo(orderIds: Array<string | null>): Promise<Map<string, OrderFeeInfo>> {
+  const info = new Map<string, OrderFeeInfo>();
+  const ids = [...new Set(orderIds.filter((x): x is string => !!x))];
+  if (ids.length === 0) return info;
+
+  const { data: gateways } = await supabaseServer.from('payment_gateways').select('id, provider');
+  const providerSet = new Set(((gateways ?? []) as Array<{ provider: string }>).map((g) => g.provider));
+
+  for (const batch of chunk(ids, 100)) {
+    const [fees, orders] = await Promise.all([
+      supabaseServer
+        .from('order_fees')
+        .select('order_id, code, calculated_amount, gateway_provider, charge_mode')
+        .in('order_id', batch),
+      supabaseServer.from('orders').select('id, base_amount').in('id', batch),
+    ]);
+    const feeSum = new Map<string, number>();
+    const hasGw = new Set<string>();
+    for (const f of (fees.data ?? []) as Array<{ order_id: string; code: string; calculated_amount: number | string; gateway_provider: string | null }>) {
+      if (f.gateway_provider || providerSet.has(f.code)) {
+        hasGw.add(f.order_id);
+        feeSum.set(f.order_id, (feeSum.get(f.order_id) ?? 0) + toCents(f.calculated_amount));
+      }
+    }
+    for (const o of (orders.data ?? []) as Array<{ id: string; base_amount: number | string | null }>) {
+      info.set(o.id, {
+        fee: hasGw.has(o.id) ? (feeSum.get(o.id) ?? 0) / 100 : null,
+        base: o.base_amount === null ? null : Number(o.base_amount),
+      });
+    }
+  }
+  return info;
+}
+
+/**
+ * Classify ledger rows into the per-order figures the statement uses.
+ *
+ * `renewalBasis` is the whole ledger when the caller only holds a slice of it
+ * (a period): a student's first purchase of a course is a new subscription even
+ * when the earlier rows sit outside the period.
+ */
+export function classifyLedgerRows(
+  ledger: LedgerInput[],
+  info: Map<string, OrderFeeInfo>,
+  renewalBasis: LedgerInput[] = ledger
+): PerRow[] {
+  const firstSeen = new Map<string, string>();
+  for (const r of renewalBasis) {
+    if (r.status === 'pending' || r.status === 'failed' || !r.student_id || !r.subject_id) continue;
+    const k = `${r.student_id}|${r.subject_id}`;
+    if (!firstSeen.has(k)) firstSeen.set(k, r.id);
+  }
+  return ledger.map((r) =>
+    classifyRow(
+      r,
+      r.order_id ? info.get(r.order_id) : undefined,
+      !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id
+    )
+  );
+}

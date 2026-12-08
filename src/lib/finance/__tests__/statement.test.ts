@@ -59,6 +59,34 @@ describe('statement', () => {
     expect(t.checkOk).toBe(true);
   });
 
+  // The December 2026 production rows that made سجل العمليات and نظرة عامة disagree.
+  // get_financial_summary (v245) must return exactly these figures: shares on paid/settled
+  // rows only, gateway fees on every row, net = platform income − the fees borne on refunds.
+  it('production December: refunded rows are not income, fees are charged once', () => {
+    const rows: LedgerInput[] = [
+      { ...base, id: 'l1', order_id: 'o1', status: 'refunded', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' },
+      { ...base, id: 'l2', order_id: 'o2', status: 'refunded', gross_amount: 350, teacher_share: 252.5, platform_share: 84.87, gateway_fee: 12.63, gateway_fee_mode: 'deducted' },
+      { ...base, id: 'l3', order_id: 'o3', status: 'paid', gross_amount: 300, teacher_share: 215, platform_share: 73.75, gateway_fee: 11.25, gateway_fee_mode: 'deducted' },
+      { ...base, id: 'l4', order_id: 'o4', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0 },
+      { ...base, id: 'l5', order_id: 'o5', status: 'paid', gross_amount: 1, teacher_share: 0, platform_share: 1, gateway_fee: 0 },
+      { ...base, id: 'l6', order_id: 'o6', status: 'paid', gross_amount: 350, teacher_share: 252.5, platform_share: 97.5, gateway_fee: 0 },
+      { ...base, id: 'l7', order_id: 'o7', status: 'refunded', gross_amount: 500, teacher_share: 365, platform_share: 118.25, gateway_fee: 16.75, gateway_fee_mode: 'deducted' },
+    ];
+    const info = new Map(rows.map((r) => [r.order_id as string, { fee: Number(r.gateway_fee), base: Number(r.gross_amount) }]));
+    const t = summarize(rows.map((r) => classifyRow(r, info.get(r.order_id as string), false)), 0);
+    expect(fromCents(t.grossC)).toBe(2151);
+    // Shares: the log tab used to report 1,552.50 and 546.62 because it counted the refunded rows.
+    expect(fromCents(t.teachersC)).toBe(720);
+    expect(fromCents(t.platformGrossC)).toBe(269.75);
+    // Fees stay a cost on every row; the platform only eats the ones on refunded orders.
+    expect(fromCents(t.feesC)).toBe(51.88);
+    expect(fromCents(t.refundFeesC)).toBe(40.63);
+    // 269.75 − 40.63 — the old RPC said 494.74 by taking the whole fee twice.
+    expect(fromCents(t.platformGrossC - t.refundFeesC)).toBe(229.12);
+    expect(t.checkDiffC).toBe(0);
+    expect(t.checkOk).toBe(true);
+  });
+
   // The real case from production: two purchases, both fully refunded, no expenses.
   //   350.00 (teacher 252.50, platform 84.87, fee 12.63) and 300.00 (teacher 215.00, platform 73.75, fee 11.25)
   // Net profit must be the two gateway fees the platform paid and never got back: -23.88, not zero.

@@ -297,6 +297,13 @@ export default function TeacherStatementCard({
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.refunds')}</p>
             <p className={`text-sm font-semibold font-mono ${refundsClass}`}>{money(refundsValue)}</p>
+            {/* The box shows his own share (the column total); the line under it says how much
+                went back to students in total, so the two numbers are never confused. */}
+            {!isFiltered && (totals?.refundsGross ?? 0) > 0 && (
+              <p className="mt-0.5 text-[9.5px] leading-tight text-muted-foreground">
+                {t('financial.statement.totals.refundsGross', { amount: money(totals?.refundsGross ?? 0) })}
+              </p>
+            )}
           </div>
           <div className="col-span-2 rounded-lg border border-border/60 bg-background/60 p-2.5 sm:col-span-1">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.payouts')}</p>
@@ -417,7 +424,24 @@ export default function TeacherStatementCard({
                         {t(`financial.statement.kinds.${r.kind}`)}
                       </Badge>
                       {name}
+                      {r.refunded && (
+                        <Badge
+                          variant="outline"
+                          className="ms-1 align-[1px] text-[9px] text-rose-600 dark:text-rose-300"
+                        >
+                          {t('financial.statement.refundedBadge')}
+                        </Badge>
+                      )}
                       {code && <span className="block text-[9px] text-muted-foreground">{code}</span>}
+                      {/* The same reference on the sale and on the refund that reverses it: that is
+                          what makes the two rows read as one purchase instead of two movements. */}
+                      {r.ref && (
+                        <span className="block font-mono text-[9px] text-muted-foreground">
+                          {r.kind === 'refund'
+                            ? t('financial.statement.refundOf', { ref: r.ref })
+                            : t('financial.statement.saleRef', { ref: r.ref })}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="hidden p-1.5 text-center font-mono text-[11px] text-muted-foreground sm:table-cell sm:p-2 sm:text-xs">
                       {money(r.gross)}

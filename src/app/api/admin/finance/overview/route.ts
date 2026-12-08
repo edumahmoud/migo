@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
-  type ExpenseInput, type Group, type LedgerInput, type MarginEvent, type OrderFeeInfo, type PeriodKey, type PerRow,
-  avgC, cairoDay, cairoDayHour, cairoToday, classifyRow, defaultGroup, expenseOccurrences, fromCents, groupKey,
+  type ExpenseInput, type Group, type LedgerInput, type MarginEvent, type PeriodKey,
+  avgC, cairoDay, cairoDayHour, cairoToday, defaultGroup, expenseOccurrences, fromCents, groupKey,
   marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
 } from '@/lib/finance/statement';
+import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo } from '@/lib/finance/ledger-summary';
 
 /**
  * GET /api/admin/finance/overview?period=today|7d|month|last_month|year|all|custom&from=&to=&group=day|month|year
@@ -14,7 +15,6 @@ import {
  * is taken from the same per-order figures, so the cards and the statement always match.
  */
 const PERIODS: PeriodKey[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
-const LEDGER_COLS = 'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, gateway_fee_platform';
 
 async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = [];
@@ -28,7 +28,6 @@ async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ dat
   return out;
 }
 
-const chunk = <T,>(arr: T[], n: number): T[][] => { const o: T[][] = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; };
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
@@ -75,35 +74,13 @@ export async function GET(request: NextRequest) {
     const curRows = ledger.filter((r) => inRange(r.created_at, from, to));
     const prevRows = ledger.filter((r) => inRange(r.created_at, prev.from, prev.to));
 
-    // Fee snapshot per order (only for the orders we need).
-    const providerSet = new Set<string>(((gateways.data ?? []) as Array<{ provider: string }>).map((g) => g.provider));
-    const orderIds = [...new Set([...curRows, ...prevRows].map((r) => r.order_id).filter((x): x is string => !!x))];
-    const info = new Map<string, OrderFeeInfo>();
-    for (const ids of chunk(orderIds, 100)) {
-      const [fees, orders] = await Promise.all([
-        supabaseServer.from('order_fees').select('order_id, code, calculated_amount, gateway_provider, charge_mode').in('order_id', ids),
-        supabaseServer.from('orders').select('id, base_amount').in('id', ids),
-      ]);
-      const feeSum = new Map<string, number>(); const hasGw = new Set<string>();
-      for (const f of (fees.data ?? []) as Array<{ order_id: string; code: string; calculated_amount: number | string; gateway_provider: string | null }>) {
-        if (f.gateway_provider || providerSet.has(f.code)) { hasGw.add(f.order_id); feeSum.set(f.order_id, (feeSum.get(f.order_id) ?? 0) + toCents(f.calculated_amount)); }
-      }
-      for (const o of (orders.data ?? []) as Array<{ id: string; base_amount: number | string | null }>) {
-        info.set(o.id, { fee: hasGw.has(o.id) ? fromCents(feeSum.get(o.id) ?? 0) : null, base: o.base_amount === null ? null : Number(o.base_amount) });
-      }
-    }
-
-    // First paid purchase of each student+subject: later ones are renewals.
-    const firstSeen = new Map<string, string>();
-    for (const r of ledger) {
-      if (r.status === 'pending' || r.status === 'failed' || !r.student_id || !r.subject_id) continue;
-      const k = `${r.student_id}|${r.subject_id}`;
-      if (!firstSeen.has(k)) firstSeen.set(k, r.id);
-    }
-    const classify = (r: LedgerInput): PerRow => classifyRow(r, r.order_id ? info.get(r.order_id) : undefined, !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id);
-
-    const cur = curRows.map(classify);
-    const prv = prevRows.map(classify);
+    // Fee snapshot per order (only for the orders we need) and the per-order
+    // classification. Both live in lib/finance/ledger-summary.ts and are shared with
+    // the transaction log, so the overview cards and the log tab cannot disagree
+    // about the same period.
+    const info = await loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id));
+    const cur = classifyLedgerRows(curRows, info, ledger);
+    const prv = classifyLedgerRows(prevRows, info, ledger);
 
     const expensesIn = (f: string, t: string) => expensesRaw.flatMap((e) => expenseOccurrences(e, f, t));
     const curOcc = expensesIn(from, to);

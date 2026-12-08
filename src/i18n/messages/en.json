@@ -4068,7 +4068,8 @@
         "opening": "Opening balance",
         "earned": "Your share of sales",
         "teacherShare": "Total my share",
-        "refunds": "Total refunds",
+        "refunds": "My share of refunds",
+        "refundsGross": "of {amount} returned to students",
         "payouts": "Total payouts",
         "closing": "Closing balance",
         "available": "Available to withdraw",
@@ -4078,6 +4079,9 @@
         "heldDebtHint": "Deducted from your debt when the refund window ends."
       },
       "netMovement": "Net movement this month",
+      "refundedBadge": "Refunded",
+      "refundOf": "Refund of {ref}",
+      "saleRef": "Payment {ref}",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
       "mismatch": "Note: the closing balance does not match payout eligibility by {diff}.",
       "exportUnsupported": "Could not save the file on this device. Update the app to the latest version and try again."

@@ -47,6 +47,8 @@ export interface StatementSaleRow {
   gross_amount: number | string | null;
   status: string;
   subject_id?: string | null;
+  order_id?: string | null;
+  provider_payment_id?: string | null;
   /** Resolved course name, filled by the caller. */
   subject_title?: string | null;
   /** The course's join code, filled by the caller. */
@@ -61,6 +63,8 @@ export interface StatementRefundRow {
   teacher_part: number | string | null;
   status: string;
   subject_id?: string | null;
+  /** The sale this refund reverses — the two rows share one reference in the table. */
+  ledger_id?: string | null;
   /** Resolved course name, filled by the caller. */
   subject_title?: string | null;
   /** The course's join code, filled by the caller. */
@@ -91,6 +95,14 @@ export interface StatementRow {
   /** Running balance after this row. */
   balance: number;
   status: string;
+  /**
+   * The payment this row belongs to (Paymob's transaction number, else a short order id).
+   * A sale and the refund that reverses it carry the same value, so the table shows them
+   * as one purchase instead of two unrelated movements.
+   */
+  ref?: string | null;
+  /** Sale rows only: this purchase was refunded, its refund row carries the same `ref`. */
+  refunded?: boolean;
 }
 
 export interface StatementTotals {
@@ -219,12 +231,35 @@ function payoutDate(p: StatementPayoutRow): string {
 
 interface RawRow { row: StatementRow; cents: number }
 
+/**
+ * Short reference for one payment: the gateway transaction number when we have one,
+ * otherwise the first 8 characters of the order id. Used to tie a sale to its refund.
+ */
+export function paymentRef(row: { provider_payment_id?: string | null; order_id?: string | null }): string | null {
+  const raw = String(row.provider_payment_id ?? '').trim();
+  const txn = raw.split(':')[0].trim();
+  if (txn && /^\d+$/.test(txn)) return txn;
+  const order = String(row.order_id ?? '').trim();
+  if (order) return order.slice(0, 8).toUpperCase();
+  return txn || null;
+}
+
 function collect(input: {
   sales: StatementSaleRow[];
   refunds: StatementRefundRow[];
   payouts: StatementPayoutRow[];
 }): RawRow[] {
   const out: RawRow[] = [];
+
+  // One reference per ledger row, so a refund can point at the sale it reverses.
+  const refByLedger = new Map<string, string>();
+  for (const s of input.sales) {
+    const ref = paymentRef(s);
+    if (ref) refByLedger.set(s.id, ref);
+  }
+  const refundedLedger = new Set(
+    input.refunds.filter((r) => r.status === 'completed' && r.ledger_id).map((r) => r.ledger_id as string)
+  );
 
   for (const s of input.sales) {
     if (!COUNTED_LEDGER_STATUSES.has(s.status)) continue;
@@ -241,6 +276,8 @@ function collect(input: {
         change: fromCents(cents),
         balance: 0,
         status: s.status,
+        ref: refByLedger.get(s.id) ?? null,
+        refunded: refundedLedger.has(s.id),
       },
     });
   }
@@ -262,6 +299,9 @@ function collect(input: {
         change: fromCents(cents),
         balance: 0,
         status: r.status,
+        // Same reference as the sale it reverses: that is the visual link between the two rows.
+        ref: (r.ledger_id ? refByLedger.get(r.ledger_id) : null) ?? null,
+        refunded: false,
       },
     });
   }
@@ -281,6 +321,8 @@ function collect(input: {
         change: fromCents(cents),
         balance: 0,
         status: p.status,
+        ref: null,
+        refunded: false,
       },
     });
   }
@@ -417,7 +459,10 @@ export interface StatementCsvTotals {
   earned: string;
   /** Total of the "حصتي" column. */
   teacherShare: string;
+  /** The teacher's share of the refunds (the column total). */
   refunds: string;
+  /** What actually went back to students — larger than `refunds`, which is only his part. */
+  refundsGross?: string;
   payouts: string;
   closing: string;
   feeDue: string;
@@ -467,6 +512,7 @@ export function statementCsv(statement: TeacherStatement, opts: {
     [opts.totals.earned, t.earned],
     [opts.totals.teacherShare, t.teacherShare],
     [opts.totals.refunds, t.refunds],
+    [opts.totals.refundsGross ?? '', t.refundsGross],
     [opts.totals.payouts, t.payouts],
     [opts.totals.closing, t.closing],
     [opts.totals.feeDue, t.openDebits],

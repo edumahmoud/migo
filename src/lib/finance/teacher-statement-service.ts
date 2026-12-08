@@ -25,13 +25,13 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
   const [ledgerRes, refundsRes, payoutsRes, openDebitCents, eligibleEntries, heldEntries] = await Promise.all([
     supabaseServer
       .from('financial_ledger')
-      .select('id, created_at, teacher_share, gross_amount, status, subject_id')
+      .select('id, created_at, teacher_share, gross_amount, status, subject_id, order_id, provider_payment_id')
       .eq('teacher_id', teacherId)
       .order('created_at', { ascending: true })
       .limit(5000),
     supabaseServer
       .from('refunds')
-      .select('id, created_at, completed_at, amount, teacher_part, status, subject_id')
+      .select('id, created_at, completed_at, amount, teacher_part, status, subject_id, ledger_id')
       .eq('teacher_id', teacherId)
       .order('created_at', { ascending: true })
       .limit(5000),

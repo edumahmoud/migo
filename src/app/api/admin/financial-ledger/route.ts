@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
+import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, pageLedgerRows } from '@/lib/finance/ledger-summary';
+import { fromCents, summarize, type LedgerInput } from '@/lib/finance/statement';
 
 /**
  * GET /api/admin/financial-ledger
@@ -228,52 +230,52 @@ export async function GET(request: NextRequest) {
     return query as unknown as T;
   };
 
-  // ─── 1. Summary via SQL RPC (server-side aggregation) ───
-  const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
-    'get_financial_summary',
-    {
-      p_from_date: fromDateNormalized,
-      p_to_date: toDateNormalized,
-      p_teacher_id: teacherId,
-      p_subject_id: subjectId,
-      p_gateway_id: gatewayId,
-      p_status: status,
-    }
-  );
-
-  if (rpcErr) {
-    console.error('[admin/financial-ledger] RPC error:', rpcErr.message);
-    return NextResponse.json(
-      { success: false, error: 'فشل في حساب الملخص المالي' },
-      { status: 500 }
+  // ─── 1. Summary from the same engine as the finance dashboard ───
+  // The SQL RPC added the ledger up on its own: it counted refunded rows as platform
+  // and teacher income, and subtracted the whole gateway fee a second time. That is
+  // how one page ended up showing two different "net platform revenue" figures for the
+  // same period. Both screens now go through lib/finance/statement.ts.
+  let allLedger: LedgerInput[];
+  try {
+    allLedger = await pageLedgerRows((a, b) =>
+      applyFilters(
+        supabaseServer
+          .from('financial_ledger')
+          .select(LEDGER_COLS)
+          .order('created_at', { ascending: true })
+          .range(a, b)
+      )
     );
+  } catch (err) {
+    console.error('[admin/financial-ledger] summary load failed:', err instanceof Error ? err.message : String(err));
+    return NextResponse.json({ success: false, error: 'فشل في حساب الملخص المالي' }, { status: 500 });
   }
 
-  const summaryObj: Record<string, unknown> = Array.isArray(rpcResult)
-    ? (rpcResult[0] as Record<string, unknown>) ?? {}
-    : (rpcResult as Record<string, unknown>) ?? {};
+  const feeInfo = await loadOrderFeeInfo(allLedger.map((r) => r.order_id));
+  const classified = classifyLedgerRows(allLedger, feeInfo);
+  const totals = summarize(classified, 0);
 
   const summary: SummaryMeta = {
-    // v110: total_gross now uses subscription_total (base price × count, no fees)
-    // — matches the teacher dashboard. Falls back to gross_amount for pre-v88 rows.
-    total_gross: String(Number(summaryObj.total_subscription_total ?? summaryObj.total_gross ?? 0).toFixed(2)),
-    total_platform_share: String(Number(summaryObj.total_platform_share ?? 0).toFixed(2)),
-    total_teacher_share: String(Number(summaryObj.total_teacher_share ?? 0).toFixed(2)),
-    total_gateway_fees: String(Number(summaryObj.total_gateway_fees ?? 0).toFixed(2)),
-    net_platform_revenue: String(Number(summaryObj.net_platform_revenue ?? 0).toFixed(2)),
-    transaction_count: Number(summaryObj.transaction_count ?? 0),
-    // v110: new fields (computed below via additional queries)
-    unique_students: 0,
+    // total_gross is recomputed below from subscription_total (base price × count, no fees).
+    total_gross: fromCents(totals.courseRevenueC).toFixed(2),
+    total_platform_share: fromCents(totals.platformGrossC).toFixed(2),
+    total_teacher_share: fromCents(totals.teachersC).toFixed(2),
+    total_gateway_fees: fromCents(totals.feesC).toFixed(2),
+    // Platform income after the gateway fees it bore on refunded orders: the same figure
+    // the dashboard shows, before platform expenses.
+    net_platform_revenue: fromCents(totals.platformGrossC - totals.refundFeesC).toFixed(2),
+    transaction_count: classified.length,
+    unique_students: totals.uniqueStudents,
     active_subscriptions: 0,
-    successful_count: 0,
+    successful_count: totals.paidCount,
     avg_student_revenue: '0',
     avg_transaction_value: '0',
   };
 
   // Display derivation (v217): on-top gateway fees are stored inside
-  // platform_share (v209) with gateway_fee = 0. For display we move them out:
-  // the gateway-fee column shows them and the platform share keeps only the
-  // commission. No data changes — derived from order_fees at read time.
+  // platform_share (v209) with gateway_fee = 0. For the table we move them out
+  // per order: the gateway-fee column shows them and the platform share keeps
+  // only the commission. No data changes — derived from order_fees at read time.
   const allIds: string[] = [];
   for (let pg = 0; pg < 50; pg++) {
     const idQ = applyFilters(
@@ -285,21 +287,16 @@ export async function GET(request: NextRequest) {
     if (batch.length < 1000) break;
   }
   const onTopAll = await fetchOnTopGatewayFees(allIds);
-  let onTopTotal = 0;
-  for (const v of onTopAll.values()) onTopTotal += v;
-  if (onTopTotal > 0) {
-    summary.total_platform_share = (Number(summary.total_platform_share) - onTopTotal).toFixed(2);
-    summary.total_gateway_fees = (Number(summary.total_gateway_fees) + onTopTotal).toFixed(2);
-    summary.net_platform_revenue = (Number(summary.net_platform_revenue) - onTopTotal).toFixed(2);
-  }
 
+
+  const countStatus = (want: string) => allLedger.filter((r) => r.status === want).length;
   const status_breakdown: StatusBreakdown = {
-    paid: Number(summaryObj.paid_count ?? 0),
-    settled: Number(summaryObj.settled_count ?? 0),
-    refunded: Number(summaryObj.refunded_count ?? 0),
-    reversed: Number(summaryObj.reversed_count ?? 0),
-    pending: Number(summaryObj.pending_count ?? 0),
-    failed: Number(summaryObj.failed_count ?? 0),
+    paid: countStatus('paid'),
+    settled: countStatus('settled'),
+    refunded: countStatus('refunded'),
+    reversed: countStatus('reversed'),
+    pending: countStatus('pending'),
+    failed: countStatus('failed'),
   };
 
   // v110: Compute new fields via additional queries
