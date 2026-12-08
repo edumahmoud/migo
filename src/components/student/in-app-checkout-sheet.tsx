@@ -203,6 +203,7 @@ export default function InAppCheckoutSheet({
   // button and taps it again — so it disables and shows a spinner the moment it
   // is pressed, and releases itself if the iframe never responds.
   const [cardBusy, setCardBusy] = useState(false);
+  const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -216,7 +217,16 @@ export default function InAppCheckoutSheet({
     if (cardBusyTimer.current) clearTimeout(cardBusyTimer.current);
   }, []);
   const pixelRef = useRef<{ pay?: () => void } | null>(null);
-  const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Pressing our button hands the click to the iframe, which gives nothing back
+  // until the bank answers. Keep it busy until the state machine moves on, and
+  // release it after 20s in case the iframe never answers at all.
+  const startCardPayment = () => {
+    if (cardBusy || phase !== 'ready' || !cardValid) return;
+    setCardBusy(true);
+    window.dispatchEvent(new Event('payFromOutside'));
+    if (cardBusyTimer.current) clearTimeout(cardBusyTimer.current);
+    cardBusyTimer.current = setTimeout(() => setCardBusy(false), 20000);
+  };
   // Callbacks live in a ref so a parent re-render cannot restart the SDK.
   const callbacks = useRef({ onPaid, onClose });
   useEffect(() => {
@@ -720,15 +730,7 @@ export default function InAppCheckoutSheet({
                     <button
                       type="button"
                       disabled={phase !== 'ready' || !cardValid || cardBusy}
-                      onClick={() => {
-                        if (cardBusy || phase !== 'ready' || !cardValid) return;
-                        setCardBusy(true);
-                        window.dispatchEvent(new Event('payFromOutside'));
-                        if (cardBusyTimer.current) clearTimeout(cardBusyTimer.current);
-                        // The iframe may never answer (blocked script, offline).
-                        // Give the button back instead of leaving it spinning.
-                        cardBusyTimer.current = setTimeout(() => setCardBusy(false), 20000);
-                      }}
+                      onClick={startCardPayment}
                       className="flex h-14 w-full items-center justify-between gap-2 rounded-2xl bg-teal-600 ps-4 pe-3 text-[16px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:text-[17px]"
                     >
                       <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">

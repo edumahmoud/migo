@@ -1386,6 +1386,54 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
       const data = await response.json();
 
+      // v256: a paid course is not enrolled by its code — it goes through the
+      // same pending order + payment dialog the available-courses flow uses.
+      if (data?.requires_payment && subjectPreview) {
+        const orderRes = await fetch('/api/student/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+          body: JSON.stringify({ subjectIds: [subjectPreview.id] }),
+        });
+        const orderJson = await orderRes.json();
+        if (!orderJson.success) {
+          toast.error(orderJson.error || t('common.unexpectedError'));
+          return;
+        }
+        const paid = (orderJson.created_orders ?? []).find(
+          (o: { status?: string; free?: boolean; amount?: number }) =>
+            o.status === 'pending' && !o.free && Number(o.amount ?? 0) > 0,
+        ) as
+          | {
+              id: string;
+              amount?: number;
+              grand_total?: number;
+              currency?: string;
+              base_amount?: number;
+              fees_total?: number;
+              fees_breakdown?: PaymentSummaryOrder['feesBreakdown'];
+            }
+          | undefined;
+        if (paid) {
+          setPaymentSummaryOrder({
+            orderId: String(paid.id),
+            subjectName: subjectPreview.name,
+            amount: Number(paid.grand_total ?? paid.amount),
+            currency: String(paid.currency ?? 'EGP'),
+            baseAmount: Number(paid.base_amount ?? paid.amount),
+            feesTotal: Number(paid.fees_total ?? 0),
+            grandTotal: Number(paid.grand_total ?? paid.amount),
+            feesBreakdown: paid.fees_breakdown ?? [],
+          });
+          setPaymentSummaryOpen(true);
+          setSubjectPreview(null);
+          setJoinCodeInput('');
+          return;
+        }
+        // Free order (price 0) → nothing to pay, nothing to open.
+        toast.success(orderJson.message || t('common.success'));
+        return;
+      }
+
       if (!response.ok || data.error) {
         toast.error(data.error || t('common.unexpectedError'));
         return;

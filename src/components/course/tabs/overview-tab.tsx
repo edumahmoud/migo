@@ -151,6 +151,21 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
     fetchCoTeachers();
   }, [fetchOverviewData, fetchCoTeachers]);
 
+  // Refetch when the page comes back into view: a backgrounded tab can miss
+  // realtime events, which left the enrolled-students count stale until a
+  // manual refresh.
+  useEffect(() => {
+    const refetchIfVisible = () => {
+      if (document.visibilityState === 'visible') fetchOverviewData(false);
+    };
+    document.addEventListener('visibilitychange', refetchIfVisible);
+    window.addEventListener('focus', refetchIfVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', refetchIfVisible);
+      window.removeEventListener('focus', refetchIfVisible);
+    };
+  }, [fetchOverviewData]);
+
   // ─── Realtime subscriptions ───
   useEffect(() => {
     const channel = supabase
@@ -165,6 +180,9 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
         fetchOverviewData(false);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'subject_students', filter: `subject_id=eq.${subjectId}` }, () => {
+        fetchOverviewData(false);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'subject_students', filter: `subject_id=eq.${subjectId}` }, () => {
         fetchOverviewData(false);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'subject_students', filter: `subject_id=eq.${subjectId}` }, () => {

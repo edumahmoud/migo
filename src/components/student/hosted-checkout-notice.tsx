@@ -20,10 +20,22 @@ export interface HostedCheckoutNoticeProps {
   onContinue: () => void;
   /** Stay on the summary. */
   onClose: () => void;
+  /** Which gateway takes the payment, shown in the body (never hard-coded). */
+  gatewayName?: string | null;
 }
 
-export default function HostedCheckoutNotice({ open, onContinue, onClose }: HostedCheckoutNoticeProps) {
+// Display names for the gateways we can send a student to. Anything else falls
+// back to its own identifier so the copy stays right for a new provider.
+const GATEWAY_LABELS: Record<string, string> = {
+  kashier: 'كاشير',
+  paymob: 'Paymob',
+  fawry: 'فوري',
+  xpay: 'XPay',
+};
+
+export default function HostedCheckoutNotice({ open, onContinue, onClose, gatewayName }: HostedCheckoutNoticeProps) {
   const { t, direction } = useTranslations();
+  const gateway = GATEWAY_LABELS[(gatewayName ?? '').toLowerCase()] ?? gatewayName ?? '';
 
   return (
     <Dialog
@@ -37,7 +49,7 @@ export default function HostedCheckoutNotice({ open, onContinue, onClose }: Host
           {t('paymentSummary.inApp.hostedTitle')}
         </DialogTitle>
         <DialogDescription className="text-[14px] leading-relaxed text-gray-600 dark:text-muted-foreground">
-          {t('paymentSummary.inApp.hostedBody')}
+          {t('paymentSummary.inApp.hostedBody', { gateway })}
         </DialogDescription>
         <div className="mt-4 space-y-2">
           <Button

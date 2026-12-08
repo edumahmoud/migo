@@ -61,3 +61,19 @@ describe('payment reference format — composite only inside a checkout session 
     expect(count('isDuplicatePaymentRefError(')).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('verify-after-redirect — an already-paid order is reported as success', () => {
+  // The gateway webhook often lands before the browser returns. The order is
+  // then already `paid`, the old flow found nothing to confirm and answered
+  // "تعذر تأكيد حالة الدفع" on a completed payment (Kashier, 2026-12-08).
+  test('the route answers success when the order is already settled', () => {
+    expect(src).toContain("strategy: 'already_paid'");
+    expect(src).toContain('already_settled: true');
+    expect(src).toContain(".eq('status', 'paid')");
+  });
+
+  test('the student-facing messages name no single gateway', () => {
+    expect(src).not.toContain('تأكيد Paymob');
+    expect(src).not.toContain('الدفع على Paymob');
+  });
+});
