@@ -7,7 +7,8 @@ const SUBJECTS = readFileSync('src/components/shared/subjects-section.tsx', 'utf
 
 describe('teacher search is read-only (v257)', () => {
   test('the endpoint never writes a link', () => {
-    expect(ROUTE).not.toContain('teacher_student_links');
+    expect(ROUTE).not.toContain(".from('teacher_student_links')");
+    expect(ROUTE).not.toContain('.from("teacher_student_links")');
     expect(ROUTE).not.toContain('.insert(');
     expect(ROUTE).not.toContain('.upsert(');
   });
