@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isGatewayReferenceFor } from '@/lib/payment/provider-reference';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
@@ -102,16 +103,27 @@ export async function GET(request: NextRequest) {
 
     const orders = (pendingOrders ?? []) as PendingOrderRow[];
 
-    // Filter to orders that have a REAL provider_order_ref (Paymob order/intention ID),
-    // not a placeholder like "order_xxx" or "free_xxx".
-    const validOrders = orders.filter(
-      (o) =>
-        o.provider_order_ref &&
-        o.provider_order_ref.length > 5 &&
-        !o.provider_order_ref.startsWith('order_') &&
-        !o.provider_order_ref.startsWith('free_') &&
-        !o.provider_order_ref.startsWith('fallback_'),
-    );
+    // v257: this cron asks Paymob for the order's transactions, so only a
+    // Paymob order belongs in it. The old filter accepted any reference we did
+    // not generate ourselves, which sent Kashier's `TX-...` ids to the Paymob
+    // inquiry endpoint. Resolve each order's gateway and keep Paymob's.
+    const gatewayIds = Array.from(new Set(orders.map((o) => o.gateway_id).filter(Boolean))) as string[];
+    const providerByGateway = new Map<string, string>();
+    if (gatewayIds.length > 0) {
+      const { data: gatewayRows } = await supabaseServer
+        .from('payment_gateways')
+        .select('id, provider')
+        .in('id', gatewayIds);
+      for (const row of (gatewayRows ?? []) as Array<{ id: string; provider: string }>) {
+        providerByGateway.set(row.id, row.provider);
+      }
+    }
+
+    const validOrders = orders.filter((o) => {
+      const provider = o.gateway_id ? providerByGateway.get(o.gateway_id) ?? null : null;
+      if (provider && provider !== 'paymob') return false;
+      return isGatewayReferenceFor(provider ?? 'paymob', o.provider_order_ref);
+    });
 
     console.info('[cron:reconcile-pending-orders] found pending orders', {
       total: orders.length,
