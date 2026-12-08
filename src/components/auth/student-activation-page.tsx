@@ -304,7 +304,8 @@ export default function StudentActivationPage() {
       setCourseTeacherCode(teacher?.teacher_code ?? '');
       setSelectedCourses(new Set());
       setSelectedPlanIds({});
-      setTeacherCode('');
+      // The searched code stays in the field: the student can see what was
+      // looked up and correct one character instead of retyping it.
       // Plans for the found courses (they are not part of available_courses yet).
       const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>> = {};
       await Promise.all(courses.map(async (c) => {
@@ -341,7 +342,7 @@ export default function StudentActivationPage() {
       setCourseTeacherCode((json.teacher as { teacher_code?: string | null } | null)?.teacher_code ?? '');
       setCourseResult({ ...course, teacher_name: (json.teacher as { name?: string | null } | null)?.name ?? null });
       setSelectedCourses(new Set([course.id]));
-      setTeacherCode('');
+      // Same as the teacher tab: keep the code visible after a search.
       // Plans for the found course (the search result is not part of
       // available_courses, so the usual plan loader never sees it).
       try {
