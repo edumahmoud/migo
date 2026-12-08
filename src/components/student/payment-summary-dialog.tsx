@@ -50,7 +50,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { Loader2, CreditCard, X, AlertCircle, ShieldCheck, ExternalLink, Smartphone, Banknote } from 'lucide-react';
+import { Loader2, CreditCard, X, AlertCircle, ShieldCheck, ExternalLink } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
   DialogFooter, DialogClose,
@@ -141,6 +141,12 @@ export function PaymentSummaryDialog({
     id: string; label: string; icon: string; available: boolean;
   }>>([]);
   const [methodsLoading, setMethodsLoading] = useState(true);
+  // Card and wallet belong to the in-app sheet; anything else (Fawry code,
+  // manual transfer) still needs a picker here.
+  const extraMethods = useMemo(
+    () => availableMethods.filter((m) => m.id !== 'card' && m.id !== 'wallet'),
+    [availableMethods],
+  );
   // v88+ — Fawry Code display: the reference code returned by the adapter
   const [fawryReferenceCode, setFawryReferenceCode] = useState<string | null>(null);
   // v234: when the server offers the in-app (embedded) form, this holds what
@@ -705,104 +711,39 @@ export function PaymentSummaryDialog({
             </div>
           )}
 
-          {/* Payment method picker — student chooses Card or Mobile Wallet */}
-          <div className="space-y-2 py-2 border-b">
-            <span className="text-sm text-muted-foreground">
-              {t('student.payment.paymentMethod')}
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {/* v134: Dynamic payment method buttons — only show available/configured methods */}
-              {methodsLoading ? (
-                <div className="flex items-center justify-center py-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                </div>
-              ) : availableMethods.length === 0 ? (
-                <div className="text-center py-2 text-xs text-muted-foreground">
-                  {t('paymentSummary.noMethodsAvailable')}
-                </div>
-              ) : (
-                <>
-                  {/* Card option — only if available */}
-                  {availableMethods.some(m => m.id === 'card') && (
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('card')}
-                      disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
-                      className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
-                        paymentMethod === 'card'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
-                          : 'border-muted hover:border-teal-400 hover:bg-muted/30'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <CreditCard className={`h-4 w-4 ${paymentMethod === 'card' ? 'text-teal-700 dark:text-foreground' : 'text-muted-foreground'}`} />
-                        <span className="text-sm font-medium">{t('payment.card') || t('paymentSummary.cardLabel')}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">Visa / Mastercard</span>
-                    </button>
-                  )}
-                  {/* Wallet option — only if a Wallet Integration ID is saved */}
-                  {availableMethods.some(m => m.id === 'wallet') && (
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('wallet')}
-                      disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
-                      className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
-                        paymentMethod === 'wallet'
-                          ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
-                          : 'border-muted hover:border-teal-400 hover:bg-muted/30'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <Smartphone className={`h-4 w-4 ${paymentMethod === 'wallet' ? 'text-teal-700 dark:text-foreground' : 'text-muted-foreground'}`} />
-                        <span className="text-sm font-medium">{t('paymentSummary.walletLabel')}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{t('paymentSummary.walletDesc')}</span>
-                    </button>
-                  )}
-                  {/* Fawry option — only if available */}
-                  {availableMethods.some(m => m.id === 'fawry') && (
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('fawry')}
-                      disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
-                      className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
-                        paymentMethod === 'fawry'
-                          ? 'border-amber-500 bg-amber-50 dark:bg-white/10 ring-1 ring-amber-500 dark:ring-white/10'
-                          : 'border-muted hover:border-amber-400 hover:bg-muted/30'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <Banknote className={`h-4 w-4 ${paymentMethod === 'fawry' ? 'text-amber-700 dark:text-foreground' : 'text-muted-foreground'}`} />
-                        <span className="text-sm font-medium">{t('payment.fawry') || t('paymentSummary.fawryLabel')}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{t('paymentSummary.fawryDesc')}</span>
-                    </button>
-                  )}
-                  {/* Manual methods (teacher-configured) */}
-                  {availableMethods.filter(m => m.id.startsWith('manual-')).map(m => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setPaymentMethod(m.id as 'card' | 'wallet' | 'fawry')}
-                      disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
-                      className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
-                        paymentMethod === m.id
-                          ? 'border-sky-500 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-sky-500 dark:ring-white/10'
-                          : 'border-muted hover:border-sky-400 hover:bg-muted/30'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base">{m.icon}</span>
-                        <span className="text-sm font-medium">{m.label}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{t('paymentSummary.manualTransfer')}</span>
-                    </button>
-                  ))}
-                </>
-              )}
+          {/* Card and wallet are chosen inside the in-app sheet, never twice:
+              the summary only keeps a picker for methods the sheet cannot
+              render (Fawry code, teacher-configured manual transfer). */}
+          {!methodsLoading && extraMethods.length > 0 && (
+            <div className="space-y-2 py-2 border-b">
+              <span className="text-sm text-muted-foreground">
+                {t('student.payment.paymentMethod')}
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {extraMethods.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPaymentMethod(m.id as 'card' | 'wallet' | 'fawry')}
+                    disabled={state === 'preparing' || state === 'redirecting' || state === 'fawry_pending'}
+                    className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-start transition-colors ${
+                      paymentMethod === m.id
+                        ? 'border-teal-500 bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm ring-1 ring-teal-500 dark:ring-white/10'
+                        : 'border-muted hover:border-teal-400 hover:bg-muted/30'
+                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-base">{m.icon}</span>
+                      <span className="text-sm font-medium">{m.label}</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {m.id === 'fawry' ? t('paymentSummary.fawryDesc') : t('paymentSummary.manualTransfer')}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* v110 — Payment details breakdown (show in BOTH single and multi mode) */}
           <div className="space-y-1 text-xs border-t border-b border-sky-200 dark:border-border py-2 my-2 bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md px-3">

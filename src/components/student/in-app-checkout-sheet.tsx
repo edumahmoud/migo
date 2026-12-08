@@ -380,12 +380,20 @@ export default function InAppCheckoutSheet({
     setWalletError(null);
     try {
       const result = await initiatePayment(orderId, await getCachedAuthHeaders(), 'wallet', { msisdn: number });
-      setApprovalUrl(result.wallet?.approvalUrl ?? null);
+      const walletRedirect = result.wallet?.approvalUrl ?? result.checkoutUrl ?? null;
+      setApprovalUrl(walletRedirect);
       setPhase('awaiting_wallet');
       startConfirming();
       // The wallet app has to take over for the approval; the sheet keeps the
       // order polled so the student comes back to a confirmed state.
-      if (result.wallet?.approvalUrl) openExternal(result.wallet.approvalUrl);
+      if (result.wallet?.approvalUrl) {
+        openExternal(result.wallet.approvalUrl);
+      } else if (result.checkoutUrl) {
+        // Paymob's wallet page (the wallet integration alone, so no method
+        // picker there). Same tab: the student comes back to /payment/return
+        // exactly like the card's bank step, and the order stays polled here.
+        window.location.href = result.checkoutUrl;
+      }
     } catch (err) {
       const message = err instanceof PaymentActionError
         ? getPaymentActionErrorMessage(err, t('paymentSummary.inApp.walletFailed'))
