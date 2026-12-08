@@ -89,6 +89,7 @@ import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import SettingsSection from '@/components/shared/settings-section';
 import ChatSection from '@/components/shared/chat-section';
 import InstitutionSection from '@/components/admin/institution-section';
+import TeacherVisibilityCard from '@/components/admin/teacher-visibility-card';
 import PaymentGatewaysSection from '@/components/admin/payment-gateways-section';
 import AdminFinancialManagementSection from '@/components/admin/admin-financial-management-section';
 import AdminDataManagementSection from '@/components/admin/admin-data-management-section';
@@ -4308,7 +4309,10 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               )}
               {activeSection === 'settings' && (
                 <motion.div key="settings" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <SettingsSection profile={profile} onUpdateProfile={handleUpdateProfile} onDeleteAccount={handleDeleteAccount} />
+                  <div className="space-y-6">
+                    <TeacherVisibilityCard />
+                    <SettingsSection profile={profile} onUpdateProfile={handleUpdateProfile} onDeleteAccount={handleDeleteAccount} />
+                  </div>
                 </motion.div>
               )}
               {activeSection === 'institution' && (
