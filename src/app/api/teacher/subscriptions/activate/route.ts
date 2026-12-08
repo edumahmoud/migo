@@ -80,8 +80,12 @@ export async function POST(request: NextRequest) {
     subjects: { teacher_id: string } | null;
   };
 
-  // 2. Validate the subject belongs to the teacher
-  if (!o.subjects || o.subjects.teacher_id !== teacherId) {
+  // 2. Validate the subject belongs to the caller.
+  //    v248: an admin may confirm the money for any teacher's order — that is
+  //    how an approved manual-activation request is carried out. A teacher may
+  //    only ever confirm money for their own course.
+  const isAdminCaller = auth.role === 'admin' || auth.role === 'superadmin';
+  if (!isAdminCaller && (!o.subjects || o.subjects.teacher_id !== teacherId)) {
     return NextResponse.json({ success: false, error: 'غير مصرح — هذا المقرر لا ينتمي إليك' }, { status: 403 });
   }
 

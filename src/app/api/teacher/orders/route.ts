@@ -78,6 +78,22 @@ export async function GET(request: NextRequest) {
     (o) => o.subjects?.teacher_id === teacherId,
   );
 
+  // Latest manual-activation request per order, so the row can show
+  // «قيد المراجعة» or the rejection reason instead of offering the button again.
+  const requestByOrder = new Map<string, { id: string; status: string; review_note: string | null; created_at: string }>();
+  if (teacherOrders.length > 0) {
+    const { data: reqRows } = await supabaseServer
+      .from('manual_activation_requests')
+      .select('id, order_id, status, review_note, created_at')
+      .in('order_id', teacherOrders.map((o) => o.id))
+      .order('created_at', { ascending: false });
+    for (const r of (reqRows ?? []) as Array<{ id: string; order_id: string; status: string; review_note: string | null; created_at: string }>) {
+      if (!requestByOrder.has(r.order_id)) {
+        requestByOrder.set(r.order_id, { id: r.id, status: r.status, review_note: r.review_note, created_at: r.created_at });
+      }
+    }
+  }
+
   return NextResponse.json({
     success: true,
     orders: teacherOrders.map((o) => ({
@@ -95,6 +111,7 @@ export async function GET(request: NextRequest) {
       provider_order_ref: o.provider_order_ref,
       checkout_session_id: o.checkout_session_id,
       created_at: o.created_at,
+      activation_request: requestByOrder.get(o.id) ?? null,
       subject: o.subjects
         ? { id: o.subjects.id, name: o.subjects.name }
         : null,
