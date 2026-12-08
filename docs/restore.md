@@ -17,7 +17,7 @@ Two ways to close this:
 1. **Take dumps ourselves** (below). Free, works today, RPO = the time since the last dump.
 2. **Move the project to Pro** ($25/month) for daily backups, and optionally PITR. Recommended before real money flows.
 
-## What a dump contains — and what it does not
+## What a dump contains, and what it does not
 
 A `pg_dump` covers the database: schema, data, RLS policies, functions, triggers, indexes, `auth.users` (with password hashes).
 
@@ -48,7 +48,7 @@ grant pg_read_all_data to backup_ro;
 grant connect on database postgres to backup_ro;
 ```
 
-2. Find the **session pooler** host in the dashboard: Connect → Direct → Session pooler. It is `aws-1-eu-central-1.pooler.supabase.com` for this project — not `aws-0`, and the number is not derivable from the region. The user name for a custom role is `<role>.<project-ref>`.
+2. Find the **session pooler** host in the dashboard: Connect → Direct → Session pooler. It is `aws-1-eu-central-1.pooler.supabase.com` for this project, not `aws-0`, and the number is not derivable from the region. The user name for a custom role is `<role>.<project-ref>`.
 
 3. Dump:
 
@@ -61,7 +61,7 @@ pg_dump \
   -f migo-$(date -u +%Y%m%dT%H%M%SZ).dump
 ```
 
-Takes about 95 seconds for the current 42 MB database. Store the file somewhere outside Supabase (encrypted — it holds personal data and payment records).
+Takes about 95 seconds for the current 42 MB database. Store the file somewhere outside Supabase (encrypted, it holds personal data and payment records).
 
 4. Sanity-check the file:
 
@@ -121,13 +121,13 @@ createdb -h /tmp -p 55432 -U postgres migo_restore
 
 The production dump was restored into a clean PostgreSQL 17.12 cluster:
 
-- 166 of 166 tables created, 6,679 of 6,679 rows — every table matched the source count exactly.
+- 166 of 166 tables created, 6,679 of 6,679 rows, every table matched the source count exactly.
 - 324 of 324 RLS policies, 122 of 122 functions, 111 of 112 triggers. The one missing trigger is pg_cron's own `cron.job` cache trigger, which the local cluster cannot install.
 - 5 of 5 `auth.users` rows.
 - The only restore errors were the three Supabase-only extensions (`pg_cron`, `pg_net`, `supabase_vault`), which a real project already has.
 
 ## Gaps to close before real money
 
-1. No automated backup on the Free plan — either dump daily on a schedule or move to Pro.
+1. No automated backup on the Free plan, either dump daily on a schedule or move to Pro.
 2. Storage files (~200 MB, 200 objects) have no backup at all.
 3. A restore has never been rehearsed against the live app; the local test proves the dump is complete and loadable, not that the app works on a restored project.
