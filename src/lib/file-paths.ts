@@ -3,13 +3,19 @@
  * components and the /api/files/serve route can use them.
  */
 
-export type PrivateBucket = 'user-files' | 'video-files' | 'subject-files' | 'report-evidence';
+export type PrivateBucket =
+  | 'user-files'
+  | 'video-files'
+  | 'subject-files'
+  | 'report-evidence'
+  | 'lesson-images';
 
 export const PRIVATE_BUCKETS: ReadonlySet<string> = new Set<PrivateBucket>([
   'user-files',
   'video-files',
   'subject-files',
   'report-evidence',
+  'lesson-images',
 ]);
 
 /** Parse a legacy public storage URL into {bucket, path}; null when it is not one. */

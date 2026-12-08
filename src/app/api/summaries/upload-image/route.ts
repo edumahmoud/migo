@@ -63,15 +63,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
     }
 
-    const { data: urlData } = supabaseServer.storage
-      .from(BUCKET_NAME)
-      .getPublicUrl(uploadData.path);
-
-    const publicUrl = urlData?.publicUrl;
-    if (!publicUrl) {
-      await supabaseServer.storage.from(BUCKET_NAME).remove([storagePath]);
-      return NextResponse.json({ error: 'Failed to generate public URL' }, { status: 500 });
-    }
+    // The bucket is private: hand back the authorized serving route instead of a
+    // public URL. Absolute so the stored summary HTML works from any page.
+    const publicUrl = new URL(
+      `/api/files/serve?bucket=${BUCKET_NAME}&path=${encodeURIComponent(uploadData.path)}`,
+      request.nextUrl.origin,
+    ).toString();
 
     return NextResponse.json({ url: publicUrl });
   } catch (error) {

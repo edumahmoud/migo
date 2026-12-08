@@ -4,8 +4,7 @@ import { PRIVATE_BUCKETS, type PrivateBucket } from '@/lib/file-paths';
 /**
  * Authorization for /api/files/serve: decides whether `userId` may read
  * `bucket/path` from a private storage bucket. The route signs only after
- * this returns true. Buckets that stay public (avatars, lesson-images) are
- * not served through here at all.
+ * this returns true.
  */
 
 export type { PrivateBucket } from '@/lib/file-paths';
@@ -100,6 +99,12 @@ export async function canAccessFile(userId: string, bucket: PrivateBucket, path:
     const subjectId = await subjectIdForStoredUrl('subject_files', 'file_url', path);
     if (subjectId && (await canAccessSubject(userId, subjectId))) return true;
     return isAdmin(userId);
+  }
+
+  if (bucket === 'lesson-images') {
+    // Images embedded in lesson content. While the bucket was public these were
+    // readable by anyone on the internet, so any signed-in user may read them.
+    return true;
   }
 
   return false;

@@ -399,11 +399,13 @@ async function uploadImageToSupabase(
     return null
   }
 
-  const { data: urlData } = supabase.storage
-    .from('lesson-images')
-    .getPublicUrl(filePath)
-
-  return urlData?.publicUrl || null
+  // The bucket is private: serve the image through the authorized route, which
+  // redirects to a short-lived signed URL. Absolute so the stored HTML keeps
+  // working wherever it is rendered.
+  return new URL(
+    `/api/files/serve?bucket=lesson-images&path=${encodeURIComponent(filePath)}`,
+    window.location.origin,
+  ).toString()
 }
 
 // ─── MediaSelection Toolbar (BubbleMenu) ──────────────────────────────────
