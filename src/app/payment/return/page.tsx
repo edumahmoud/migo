@@ -179,6 +179,10 @@ export default function PaymentReturnPage() {
           {/* While we are still asking the server, the way out stays closed:
               leaving mid-check is how a student ends up not knowing whether
               the money moved. It opens the moment the state is settled. */}
+          {/* A full page load, not a client-side link: the dashboard mounts
+              fresh and re-reads the courses, so the course the student just
+              paid for is there on arrival, and goto=subjects opens the courses
+              tab instead of the home tab. */}
           {phase === 'checking' ? (
             <>
               <button
@@ -195,10 +199,6 @@ export default function PaymentReturnPage() {
               </p>
             </>
           ) : (
-            {/* A full page load, not a client-side link: the dashboard mounts
-                fresh and re-reads the courses, so the course the student just
-                paid for is there on arrival. `goto=subjects` opens the courses
-                tab instead of the home tab. */}
             <a
               href="/?goto=subjects"
               className="flex w-full items-center justify-center rounded-2xl bg-teal-600 px-4 py-3.5 text-[16px] font-bold text-white shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-700"
