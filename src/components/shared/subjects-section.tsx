@@ -1618,6 +1618,18 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {/* v257: the join-code button used to live inside the empty state, so a
+              student who already had courses could never reach it. It belongs in
+              the header, next to the available-courses button. */}
+          {role === 'student' && (
+            <button
+              onClick={() => setJoinCodeOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2.5 text-sm font-semibold text-sky-800 shadow-sm transition-colors hover:bg-sky-50 dark:border-border dark:bg-card dark:text-foreground"
+            >
+              <UserPlus className="h-4 w-4" />
+              {t('dashboard.joinSubject')}
+            </button>
+          )}
           {role === 'student' && (
             <button
               onClick={async () => {
