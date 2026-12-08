@@ -1,0 +1,44 @@
+// =====================================================
+// verify-after-redirect — replay-guard wiring (v255)
+// =====================================================
+// The decision logic lives in src/lib/payment/redirect-binding.ts and is
+// unit-tested there. This file pins the wiring: the route must actually call
+// those checks at BOTH activation sites, and must not fall back to
+// "activate anyway" or to direct enrollment when the database refuses.
+//
+// (A behavioural test of the route handler is not possible in this suite:
+// bun's mock.module is process-wide, and other route tests register a partial
+// mock of '@/lib/auth-helpers' that is applied first, so a second route test
+// cannot boot the handler.)
+// =====================================================
+
+import { describe, test, expect } from 'bun:test';
+import { readFileSync } from 'node:fs';
+
+const ROUTE = 'src/app/api/student/orders/verify-after-redirect/route.ts';
+const src = readFileSync(ROUTE, 'utf8');
+
+const count = (needle: string): number => src.split(needle).length - 1;
+
+describe('verify-after-redirect — a signed redirect is bound before it activates', () => {
+  test('both activation sites check the redirect binding', () => {
+    // Strategy 0 fallback + Strategy 2 (time-based) both call it.
+    expect(count('checkRedirectBinding(')).toBeGreaterThanOrEqual(2);
+    expect(count('expectedRedirectBinding(')).toBeGreaterThanOrEqual(2);
+  });
+
+  test('an amount mismatch is never waved through', () => {
+    expect(src).not.toContain('Activate anyway');
+    expect(src).not.toContain('trying anyway');
+    expect(count('AMOUNT_MISMATCH')).toBeGreaterThanOrEqual(1);
+  });
+
+  test('a transaction that belongs to another order is refused', () => {
+    expect(src).toContain('TXN_ORDER_MISMATCH');
+    expect(src).toContain('merchantOrderId');
+  });
+
+  test('a payments-guard refusal never falls through to direct enrollment', () => {
+    expect(count('isCompositeRefGuardError(')).toBeGreaterThanOrEqual(2);
+  });
+});

@@ -31,11 +31,22 @@ export interface TimeBasedVerificationInput {
   redirectHmacValid: boolean;
   /** the success flag from the (only meaningful when HMAC-valid) redirect params */
   redirectSuccess: boolean;
+  /**
+   * true when the signed redirect actually belongs to this order: its order
+   * ref matches the order (or a sibling in the same checkout session) AND its
+   * amount matches what we are about to record as paid.
+   *
+   * v255: a valid signature alone proves the gateway signed the params, not
+   * that they belong to this order — a signed redirect can be replayed
+   * against another pending order of the same student.
+   */
+  redirectBound: boolean;
 }
 
 export function evaluateTimeBasedVerification(input: TimeBasedVerificationInput): TimeBasedVerdict {
-  // Channel 2: a valid Paymob signature on the redirect params is proof.
-  if (input.redirectHmacValid && input.redirectSuccess) return 'verified';
+  // Channel 2: a valid Paymob signature on the redirect params is proof —
+  // but only for the order the redirect was signed for (v255).
+  if (input.redirectHmacValid && input.redirectSuccess && input.redirectBound) return 'verified';
 
   if (input.apiQuerySucceeded) {
     const isRefunded = (t: { is_refunded?: boolean; refunded?: boolean }) => t.is_refunded === true || t.refunded === true;
