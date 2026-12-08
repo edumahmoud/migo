@@ -17,6 +17,10 @@ export const LESSON_IMAGE_BUCKET = 'lesson-images';
 
 const PUBLIC_URL_MARKER = `/storage/v1/object/public/${LESSON_IMAGE_BUCKET}/`;
 const PATH_END = /["'\s<>)\\?#]/;
+// The upload route hands back the authorized serving route for the private
+// bucket: /api/files/serve?bucket=lesson-images&path=<encoded path>.
+const SERVE_URL_MARKER = '/api/files/serve?';
+const SERVE_QUERY_END = /["'\s<>)\\#]/;
 
 /** Every `lesson-images` storage path referenced by the given content values. */
 export function collectLessonImagePaths(values: Array<unknown>): string[] {
@@ -36,6 +40,20 @@ export function collectLessonImagePaths(values: Array<unknown>): string[] {
       }
       if (path.startsWith('lessons/') && !path.includes('..')) found.add(path);
       index = value.indexOf(PUBLIC_URL_MARKER, index + PUBLIC_URL_MARKER.length);
+    }
+
+    let serveIndex = value.indexOf(SERVE_URL_MARKER);
+    while (serveIndex !== -1) {
+      const rest = value.slice(serveIndex + SERVE_URL_MARKER.length);
+      const end = rest.search(SERVE_QUERY_END);
+      // HTML attributes carry the query with &amp; between parameters.
+      const query = (end === -1 ? rest : rest.slice(0, end)).replace(/&amp;/g, '&');
+      const params = new URLSearchParams(query);
+      const path = params.get('path');
+      if (params.get('bucket') === LESSON_IMAGE_BUCKET && path && path.startsWith('lessons/') && !path.includes('..')) {
+        found.add(path);
+      }
+      serveIndex = value.indexOf(SERVE_URL_MARKER, serveIndex + SERVE_URL_MARKER.length);
     }
   };
 

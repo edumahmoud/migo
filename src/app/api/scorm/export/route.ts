@@ -193,11 +193,12 @@ async function exportLessonAsScorm(
       identifier: scoId,
       title: lesson.title || `Lesson ${i + 1}`,
       identifierref: resourceId,
+      hrefOverride: htmlFileName,
     });
   }
 
   // Generate manifest
-  const manifest = generateManifest(packageTitle, items, version, 'lesson');
+  const manifest = generateManifest(packageTitle, items, version, 'lesson', undefined, listPackageAssets(zip));
   zip.file('imsmanifest.xml', manifest);
 
   // Add SCORM API wrapper script
@@ -266,11 +267,12 @@ async function exportSubjectAsScorm(
       identifier: scoId,
       title: lesson.title || `Lesson ${i + 1}`,
       identifierref: resourceId,
+      hrefOverride: `lessons/lesson_${i + 1}.html`,
     });
   }
 
   // Generate manifest
-  const manifest = generateManifest(packageTitle, items, version, 'subject', packageDescription);
+  const manifest = generateManifest(packageTitle, items, version, 'subject', packageDescription, listPackageAssets(zip));
   zip.file('imsmanifest.xml', manifest);
 
   // Add SCORM API wrapper script
@@ -909,13 +911,24 @@ function convertBlocksToHtml(blocks: Array<Record<string, unknown>>): string {
 
 // ─── Manifest Generation ───
 
+/** Paths of the files inlined under assets/ (relative to the package root). */
+function listPackageAssets(zip: JSZip): string[] {
+  return Object.keys(zip.files)
+    .filter((name) => name.startsWith('assets/') && !zip.files[name].dir)
+    .sort();
+}
+
 function generateManifest(
   title: string,
   items: Array<{ identifier: string; title: string; identifierref: string; hrefOverride?: string }>,
   version: ScormVersion,
   contentType: string,
-  description?: string
+  description?: string,
+  assetFiles: string[] = [],
 ): string {
+  // Files copied into assets/ must be declared, or strict LMS validators
+  // reject the package as having undeclared content.
+  const assetFilesXml = assetFiles.map((f) => `\n      <file href="${escapeXml(f)}" />`).join('');
   const manifestIdentifier = `manifest_${contentType}_${Date.now()}`;
   const orgIdentifier = `org_${contentType}`;
 
@@ -934,7 +947,7 @@ function generateManifest(
       const href = getHref(item);
       return `    <resource identifier="${item.identifierref}" type="webcontent" href="${href}" adlcp:scormType="sco">
       <file href="${href}" />
-      <file href="scorm_api_wrapper.js" />
+      <file href="scorm_api_wrapper.js" />${assetFilesXml}
     </resource>`;
     }).join('\n');
 
@@ -973,7 +986,7 @@ ${resourcesXml}
     const href = getHref(item);
     return `    <resource identifier="${item.identifierref}" type="webcontent" href="${href}" adlcp:scormType="sco">
       <file href="${href}" />
-      <file href="scorm_api_wrapper.js" />
+      <file href="scorm_api_wrapper.js" />${assetFilesXml}
     </resource>`;
   }).join('\n');
 

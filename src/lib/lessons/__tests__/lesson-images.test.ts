@@ -38,6 +38,36 @@ describe('collectLessonImagePaths', () => {
   });
 });
 
+describe('collectLessonImagePaths with serve URLs', () => {
+  const serve = (path: string) => `/api/files/serve?bucket=lesson-images&path=${encodeURIComponent(path)}`;
+  const own = `lessons/${SUBJECT}/${TEACHER}/1_a.png`;
+
+  test('finds the path in an html src, with &amp; between parameters', () => {
+    const html = `<img src="${serve(own).replace('&', '&amp;')}">`;
+    expect(collectLessonImagePaths([html])).toEqual([own]);
+  });
+
+  test('finds the path in json content and absolute serve urls', () => {
+    const json = { type: 'image', attrs: { src: `https://lms.example${serve(own)}` } };
+    expect(collectLessonImagePaths([json])).toEqual([own]);
+  });
+
+  test('handles both url formats in the same lesson', () => {
+    const other = `lessons/${SUBJECT}/${TEACHER}/2_b.png`;
+    const html = `<img src="${serve(own)}"><img src="${url(other)}">`;
+    expect(collectLessonImagePaths([html]).sort()).toEqual([own, other].sort());
+  });
+
+  test('ignores other buckets, traversal and non-lesson paths', () => {
+    const html = [
+      `<img src="/api/files/serve?bucket=avatars&path=${encodeURIComponent(own)}">`,
+      `<img src="${serve('lessons/../secrets.png')}">`,
+      `<img src="${serve('other/x.png')}">`,
+    ].join('');
+    expect(collectLessonImagePaths([html])).toEqual([]);
+  });
+});
+
 describe('deleting one lesson never removes another lesson\'s images', () => {
   // Lesson A and lesson B live in the same subject and share the same upload
   // folder; the path carries no lesson id, so only references tell them apart.

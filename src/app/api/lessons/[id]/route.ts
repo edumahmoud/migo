@@ -333,19 +333,27 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
         let referenceCheckFailed = false;
 
         for (const path of ownPaths) {
-          const { data: otherLessons, error: referenceError } = await supabaseServer
-            .from('lessons')
-            .select('id')
-            .neq('id', lessonId)
-            .ilike('content_html', `%${path}%`)
-            .limit(1);
+          // Serve URLs carry the path percent-encoded; public URLs carry it raw.
+          // Check both spellings so a shared image is never removed.
+          for (const needle of Array.from(new Set([path, encodeURIComponent(path)]))) {
+            const { data: otherLessons, error: referenceError } = await supabaseServer
+              .from('lessons')
+              .select('id')
+              .neq('id', lessonId)
+              .ilike('content_html', `%${needle}%`)
+              .limit(1);
 
-          if (referenceError) {
-            referenceCheckFailed = true;
-            console.error('[Lessons API] Image reference check failed:', referenceError.message);
-            break;
+            if (referenceError) {
+              referenceCheckFailed = true;
+              console.error('[Lessons API] Image reference check failed:', referenceError.message);
+              break;
+            }
+            if (otherLessons && otherLessons.length > 0) {
+              referencedElsewhere.add(path);
+              break;
+            }
           }
-          if (otherLessons && otherLessons.length > 0) referencedElsewhere.add(path);
+          if (referenceCheckFailed) break;
         }
 
         const deletable = referenceCheckFailed
