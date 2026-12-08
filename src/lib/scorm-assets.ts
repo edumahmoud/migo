@@ -50,8 +50,12 @@ export interface InlineAssetsOptions {
 
 /** Per-file ceiling; lesson uploads are capped at 10 MB, this leaves headroom. */
 export const DEFAULT_MAX_FILE_BYTES = 15 * 1024 * 1024;
-/** Package ceiling for copied media, keeps the ZIP inside the function's budget. */
-export const DEFAULT_MAX_TOTAL_BYTES = 60 * 1024 * 1024;
+/**
+ * Package ceiling for copied media. Vercel caps a serverless function response
+ * at 4.5 MB, so the ZIP itself has to stay under that or the download fails
+ * outright; the rest of the budget goes to the lesson HTML and the manifest.
+ */
+export const DEFAULT_MAX_TOTAL_BYTES = 3.5 * 1024 * 1024;
 
 const ATTRIBUTE_PATTERN = /\b(src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
@@ -113,9 +117,17 @@ function tagBefore(html: string, index: number): string {
 
 function assetFileName(path: string, used: Set<string>): string {
   const base = path.split('/').pop() ?? '';
-  let name = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^_+/, '').slice(-80);
-  if (!name) name = 'file';
-  if (!/\.[a-z0-9]{1,8}$/i.test(name)) name += '.bin';
+  // Keep the extension so browsers and LMS players still sniff the type; the
+  // stem is transliterated away, so an Arabic or spaced name becomes `file.png`
+  // rather than a hidden dotfile such as `.png`.
+  const extensionMatch = base.match(/\.[a-zA-Z0-9]{1,8}$/);
+  const extension = extensionMatch ? extensionMatch[0].toLowerCase() : '';
+  const stem = (extension ? base.slice(0, -extension.length) : base)
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/^[._-]+/, '')
+    .replace(/[._-]+$/, '')
+    .slice(-80);
+  const name = `${stem || 'file'}${extension || '.bin'}`;
 
   let candidate = name;
   let counter = 2;
@@ -197,6 +209,15 @@ export async function inlinePrivateAssets(
     }
     if (seenLocations.has(location)) continue;
     seenLocations.add(location);
+
+    if (budget.bytes >= maxTotalBytes) {
+      report.skipped.push({
+        url: match.raw,
+        location,
+        reason: `الحزمة وصلت للحد الأقصى ${(maxTotalBytes / 1048576).toFixed(1)}MB قبل الملف ده`,
+      });
+      continue;
+    }
 
     try {
       const bytes = await download(ref.bucket, ref.path);

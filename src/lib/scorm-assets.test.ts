@@ -130,6 +130,49 @@ describe('inlinePrivateAssets', () => {
     expect(result.report.inlined).toBe(1);
   });
 
+  it('gives an Arabic or spaced file name a safe, visible name', async () => {
+    const zip = new JSZip();
+    const arabic = 'lessons/sub1/user1/صورة الدرس.png';
+    const spaced = 'lessons/sub1/user1/my photo (1).jpeg';
+    const html =
+      `<img src="/api/files/serve?bucket=lesson-images&path=${encodeURIComponent(arabic)}">` +
+      `<img src="/api/files/serve?bucket=lesson-images&path=${encodeURIComponent(spaced)}">`;
+
+    const result = await inlinePrivateAssets(zip, html, {
+      assetPrefix: '',
+      download: downloader({ [`lesson-images/${arabic}`]: 'A', [`lesson-images/${spaced}`]: 'B' }),
+    });
+
+    expect(result.html).toContain('src="assets/file.png"');
+    expect(result.html).toContain('src="assets/my_photo__1.jpeg"');
+    expect(zip.file('assets/file.png')).not.toBeNull();
+    expect(zip.file('assets/.png')).toBeNull();
+  });
+
+  it('stops copying once the package budget is spent and reports the rest', async () => {
+    const zip = new JSZip();
+    const calls: string[] = [];
+    const paths = ['a.png', 'b.png', 'c.png'].map(name => `lessons/sub1/user1/${name}`);
+    const files: Record<string, string> = {};
+    for (const path of paths) files[`lesson-images/${path}`] = 'x'.repeat(60);
+    const html = paths
+      .map(path => `<img src="/api/files/serve?bucket=lesson-images&path=${encodeURIComponent(path)}">`)
+      .join('');
+
+    const result = await inlinePrivateAssets(zip, html, {
+      assetPrefix: '',
+      maxTotalBytes: 60,
+      download: downloader(files, calls),
+    });
+
+    expect(result.report.inlined).toBe(1);
+    expect(result.report.skipped).toHaveLength(2);
+    expect(result.report.skipped[0].location).toBe('lesson-images/lessons/sub1/user1/b.png');
+    expect(result.report.skipped[0].reason.length).toBeGreaterThan(0);
+    expect(result.html).toContain(encodeURIComponent('lessons/sub1/user1/b.png'));
+    expect(calls).toHaveLength(1);
+  });
+
   it('returns the html untouched when nothing private is referenced', async () => {
     const zip = new JSZip();
     const html = '<p>plain</p><img src="https://example.com/a.png">';
