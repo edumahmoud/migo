@@ -108,3 +108,22 @@ psql -h /tmp/pgsock -p 55432 -U postgres -d lifec -f supabase/tests/financial_ev
 **بعد v250 القراءة الظلية بترجع صفر فرق** على نفس الاختبار (كانت ١٢ فرق قبل الإصلاح: refunds ١٥٠٠٠ مقابل ٠، teachers −١٠٥٠٠، platform_gross و net_profit −٤٥٠٠).
 
 اللي اتغير في v250: الـview بقى بيطلّع `refunded_cents` / `refunded_teacher_cents` / `refunded_platform_cents` لكل صف، والتعبئة الرجعية بقت بتعمل حدث لكل مرتجع جزئي مكتمل، والقراءة الظلية بقت تخصم الجزء المرتجع من جانب الدفتر كمان. وفي الكود: `classifyRow` بقى بياخد `RefundInfo` و`summarize` / `trendPoints` بيخصموا نصيب المعلم والمنصة من الجزء اللي رجع، و`loadRefundInfo` في `ledger-summary.ts` بيقرا `refunds` للصفوف اللي على الشاشات.
+
+## اختبار الـcheckout بأكتر من مقرر
+
+`supabase/tests/multi_course_checkout_lifecycle.sql` — بيشتغل على قاعدة معزولة برضه، من غير أي دفع حقيقي.
+
+المسار الحقيقي اللي بيحاكيه: الـwebhook بيتحقق من `SUM(orders.grand_total)` للجلسة ضد مبلغ العملية الواحدة، وبعدين بينادي `activate_subscription_after_payment()` لكل طلب شقيق بـ`provider_payment_id = '<txId>:<orderUuid>'`. الاسترداد بينده `finalize_refund()`.
+
+اللي بيتأكد منه:
+- جلسة واحدة فيها مقررين (٤٠٠ و٣٠٠) = معاملة واحدة بـ٧٠٠، وكل طلب بياخد payment وصف دفتر لوحده بمعرّفه الصح، والتفعيلين بيتموا.
+- استرداد مقرر واحد بيرجع الـ٤٠٠ كاملة، والمقرر التاني (٣٠٠ / مدرس ٢١٠ / منصة ٩٠) ما بيتلمسش.
+- التقارير: ٧٠٠ محصّل، ٤٠٠ مسترد، مدرس ٢١٠، منصة ٩٠، والقراءة الظلية صفر فرق.
+- استرداد المقررين مع بعض: مدرس ٠ ومنصة ٠ والقراءة الظلية صفر.
+- إعادة الـwebhook مرتين + فشل في نص الجلسة: مفيش صف ولا حدث بيتكرر.
+
+```bash
+psql -h /tmp/pgsock -p 55432 -U postgres -d lifec -f supabase/tests/multi_course_checkout_lifecycle.sql
+```
+
+ملاحظة: تغيير حالة الطلب (`orders.status = 'refunded'`) وإلغاء التفعيل بيتموا في التطبيق (`lib/finance/refund-status.ts`)، و`finalize_refund` مش بيلمسهم —所以他们 مش جزء من اختبار SQL، ومغطّيين في اختبارات الوحدة (`refund-status.test.ts` فيه حالة "one course refunded in a two-course checkout does not touch the other").
