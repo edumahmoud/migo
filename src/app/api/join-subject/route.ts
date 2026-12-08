@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
+import { decideJoinByCode } from '@/lib/enrollment/join-by-code';
 
 /**
  * POST /api/join-subject
@@ -194,6 +195,33 @@ export async function POST(request: Request) {
           currency: (subject as { currency?: string }).currency ?? 'EGP',
         },
       });
+    }
+
+    // v256: a paid course is never enrolled by a code alone. The student goes
+    // through the same pending order + payment path the activation screen and
+    // the available-courses dialog use; the approved enrolment is created by
+    // the payment trigger. Existing enrolments were handled above and keep
+    // whatever status they already have.
+    const joinOutcome = decideJoinByCode({
+      price: (subject as { price?: number | null }).price,
+      existingStatus: (existingEnrollments?.[0]?.status as string | undefined) ?? null,
+    });
+    if (joinOutcome.kind === 'payment_required') {
+      return NextResponse.json(
+        {
+          error: 'هذا المقرر مدفوع. أكمل الدفع لتفعيل الاشتراك.',
+          requires_payment: true,
+          subject: {
+            id: subject.id,
+            name: subject.name,
+            color: subject.color,
+            teacher_id: subject.teacher_id,
+            price: (subject as { price?: number | null }).price ?? null,
+            currency: (subject as { currency?: string | null }).currency ?? 'EGP',
+          },
+        },
+        { status: 402 }
+      );
     }
 
     // v104: JOIN MODE — Create the enrollment with 'approved' status
