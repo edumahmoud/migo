@@ -2110,15 +2110,6 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               : t('dashboard.joinSubjectDesc')}
           </p>
           <div className="flex items-center gap-3">
-            {role === 'student' && (
-              <button
-                onClick={() => setJoinCodeOpen(true)}
-                className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-              >
-                <UserPlus className="h-4 w-4" />
-                {t('dashboard.joinSubject')}
-              </button>
-            )}
             {role === 'teacher' && (
               <button
                 onClick={() => setCreateSubjectOpen(true)}
@@ -3410,6 +3401,27 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold">{t('subjectsSection.availableCoursesTitle')}</h3>
                   <button onClick={() => !subscribingCourseId && setAvailableCoursesOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+                </div>
+                {/* v257: a course code is looked up here, inside the courses
+                    dialog. There is no join button anywhere else in the page. */}
+                <div className="border-b px-4 pb-3">
+                  <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">{t('subjects.joinCode')}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={joinCodeInput}
+                      onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+                      placeholder={t('student.enterJoinCode')}
+                      className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleSearchSubject()}
+                      disabled={searchingSubject || !joinCodeInput.trim()}
+                      className="shrink-0 rounded-lg bg-sky-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-50"
+                    >
+                      {searchingSubject ? t('common.loading') : t('student.searchBtn')}
+                    </button>
+                  </div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{t('subjectsSection.availableCoursesDesc')}</p>
               </div>
