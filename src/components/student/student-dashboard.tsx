@@ -854,6 +854,26 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   }, [profile.id]);
 
   const fetchLinkedTeachers = useCallback(async () => {
+    // v258: with the platform switch ON a student browses every published
+    // teacher. OFF keeps the linked-only list below. Neither path writes a link.
+    try {
+      const visToken = await waitForSession(5000);
+      const visRes = await fetch('/api/student/teachers/visible', {
+        headers: visToken ? { Authorization: `Bearer ${visToken}` } : {},
+      });
+      if (visRes.ok) {
+        const vis = await visRes.json();
+        if (vis?.show_all_published_teachers) {
+          setLinkedTeachers((vis.teachers ?? []) as UserProfile[]);
+          setPendingLinkTeachers([]);
+          setRejectedLinkTeachers([]);
+          return;
+        }
+      }
+    } catch {
+      // fall through to the linked list
+    }
+
     // Try fetching with status filter (new schema)
     const { data: approvedLinks, error: approvedError } = await fetchLinksShared();
 
