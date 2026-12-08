@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
+import { effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
+import { decideTeacherAddStatus, TEACHER_ADD_METHOD, TEACHER_ADD_PENDING_NOTE } from '@/lib/enrollment/teacher-add';
 
 /**
  * POST /api/enrollment
@@ -250,13 +252,28 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'معرف الطالب مطلوب' }, { status: 400 });
       }
 
+      // v257: a hand-added enrolment is only immediate for a free course. A
+      // paid course needs an administrator to approve it, because this path
+      // creates access with no order and no payment behind it.
+      const { data: addPlanRows } = await supabaseServer
+        .from('subject_subscription_plans')
+        .select('price, is_active')
+        .eq('subject_id', subjectId)
+        .eq('is_active', true);
+      const addPrice = effectiveJoinPrice({
+        subjectPrice: (subject as { price?: number | null }).price,
+        plans: addPlanRows as Array<{ price?: number | null; is_active?: boolean | null }> | null,
+      });
+      const addStatus = decideTeacherAddStatus(addPrice);
+
       // Use upsert to handle existing records
       const { error } = await supabaseServer
         .from('subject_students')
         .upsert({
           subject_id: subjectId,
           student_id: studentId,
-          status: 'approved',
+          status: addStatus,
+          enrollment_method: TEACHER_ADD_METHOD,
           current_period_start: new Date().toISOString(),
           current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
@@ -272,12 +289,42 @@ export async function POST(request: Request) {
       await notifyUser(
         studentId,
         'enrollment',
-        'تم إضافتك إلى مقرر',
-        `تم إضافتك إلى مقرر "${subjectName}" بواسطة ${teacherName}`,
+        addStatus === 'pending' ? 'طلب اشتراك في انتظار الموافقة' : 'تم إضافتك إلى مقرر',
+        addStatus === 'pending'
+          ? `أضافك ${teacherName} إلى مقرر "${subjectName}". ${TEACHER_ADD_PENDING_NOTE}`
+          : `تم إضافتك إلى مقرر "${subjectName}" بواسطة ${teacherName}`,
         `subject:${subjectId}:students`
       );
 
-      return NextResponse.json({ success: true, message: 'تم إضافة الطالب بنجاح' });
+      // A paid course waits for an administrator, so tell them it is waiting.
+      if (addStatus === 'pending') {
+        try {
+          const { data: adminRows } = await supabaseServer
+            .from('users')
+            .select('id')
+            .in('role', ['admin', 'superadmin']);
+          const adminIds = ((adminRows ?? []) as Array<{ id: string }>).map((r) => r.id);
+          if (adminIds.length > 0) {
+            await notifyUsers(
+              adminIds,
+              'enrollment',
+              'اشتراك مدفوع في انتظار موافقة',
+              `أضاف المعلم ${teacherName} طالبًا إلى مقرر مدفوع "${subjectName}" بدون دفع — الاشتراك محتاج موافقة الإدارة.`,
+              'admin:enrollments',
+            );
+          }
+        } catch (adminNotifyErr) {
+          console.error('[enrollment] admin notification failed:', adminNotifyErr);
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        status: addStatus,
+        message: addStatus === 'pending'
+          ? 'تمت إضافة الطالب، والاشتراك في انتظار موافقة الإدارة'
+          : 'تم إضافة الطالب بنجاح',
+      });
 
     } else if (action === 'remove') {
       if (!studentId) {
