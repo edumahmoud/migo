@@ -4254,6 +4254,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               )}
               {activeSection === 'users' && (
                 <motion.div key="users" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <TeacherVisibilityCard />
                   {renderUsers()}
                 </motion.div>
               )}
@@ -4309,10 +4310,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               )}
               {activeSection === 'settings' && (
                 <motion.div key="settings" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <div className="space-y-6">
-                    <TeacherVisibilityCard />
-                    <SettingsSection profile={profile} onUpdateProfile={handleUpdateProfile} onDeleteAccount={handleDeleteAccount} />
-                  </div>
+                  <SettingsSection profile={profile} onUpdateProfile={handleUpdateProfile} onDeleteAccount={handleDeleteAccount} />
                 </motion.div>
               )}
               {activeSection === 'institution' && (
