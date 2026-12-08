@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
+import { isDuplicatePendingOrderError } from '@/lib/orders/pending-dedupe';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
@@ -575,6 +576,34 @@ export async function POST(request: NextRequest) {
         .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, provider, status, created_at, fees_breakdown')
         .single();
 
+      // v256: the unique index refused a second pending order for this subject —
+      // that is the double-tap case. Hand back the order that already exists so
+      // the UI opens payment on it instead of failing or paying twice.
+      if (isDuplicatePendingOrderError(insertError)) {
+        const { data: existingPending } = await supabaseServer
+          .from('orders')
+          .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency')
+          .eq('student_id', studentId)
+          .eq('subject_id', subjectId)
+          .eq('status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        const ex = existingPending as { id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string } | null;
+        if (ex) {
+          skippedOrders.push({
+            subject_id: subjectId,
+            order_id: ex.id,
+            amount: Number(ex.amount),
+            base_amount: ex.base_amount,
+            fees_total: ex.fees_total,
+            grand_total: ex.grand_total,
+            currency: ex.currency,
+          });
+          continue;
+        }
+      }
+
       if (insertError || !order) {
         // v116 FIX: if the INSERT failed because plan_id/plan_duration_days
         // columns don't exist (v116 migration not applied), retry WITHOUT
@@ -598,6 +627,30 @@ export async function POST(request: NextRequest) {
           .insert(retryInsert)
           .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, provider, status, created_at, fees_breakdown')
           .single();
+        if (isDuplicatePendingOrderError(retryErr)) {
+          const { data: existingPending2 } = await supabaseServer
+            .from('orders')
+            .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency')
+            .eq('student_id', studentId)
+            .eq('subject_id', subjectId)
+            .eq('status', 'pending')
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          const ex2 = existingPending2 as { id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string } | null;
+          if (ex2) {
+            skippedOrders.push({
+              subject_id: subjectId,
+              order_id: ex2.id,
+              amount: Number(ex2.amount),
+              base_amount: ex2.base_amount,
+              fees_total: ex2.fees_total,
+              grand_total: ex2.grand_total,
+              currency: ex2.currency,
+            });
+            continue;
+          }
+        }
         if (retryErr || !retryOrder) {
           console.error('[student/orders] order INSERT failed (retry):', retryErr?.message, {
             subjectId, studentId, amount: breakdown.grand_total,
