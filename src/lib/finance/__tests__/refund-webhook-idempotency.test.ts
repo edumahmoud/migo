@@ -8,7 +8,8 @@
  * `reconcileRefundEvent` is the function the webhook calls, so the test drives
  * it directly against an in-memory database instead of a copy of its rules.
  */
-import { describe, expect, it, beforeEach, mock } from 'bun:test';
+import { describe, expect, it, beforeEach, afterAll, mock } from 'bun:test';
+import * as realRefundStatus from '../refund-status';
 
 type Row = Record<string, unknown>;
 const store: Record<string, Row[]> = { refunds: [], financial_ledger: [], subject_students: [] };
@@ -16,10 +17,13 @@ let idSeq = 0;
 let rpcCalls: Array<{ name: string; args: Row }> = [];
 let rpcError: { message: string } | null = null;
 
+// Only the two database-touching helpers are stubbed; everything the other
+// tests assert on (resolveRefundStatus, the types) stays the real module, so a
+// module mock here cannot change what another test file sees.
 mock.module('@/lib/finance/refund-status', () => ({
+  ...realRefundStatus,
   syncRefundStatusByRefund: async () => ({ order_ids: [] }),
   syncRefundStatusForPayment: async () => ({ order_ids: [] }),
-  resolveRefundStatus: () => ({ orders: new Map(), payment: 'paid' }),
 }));
 
 mock.module('@/lib/supabase-server', () => ({ supabaseServer: { from, rpc } }));
@@ -111,6 +115,16 @@ function rpc(name: string, args: Row) {
 }
 
 const { reconcileRefundEvent } = await import('../refunds');
+
+// Put the real modules back for whatever runs after this file.
+afterAll(async () => {
+  const [realStatus, realSupabase] = await Promise.all([
+    import('../refund-status'),
+    import('@/lib/supabase-server'),
+  ]);
+  mock.module('@/lib/finance/refund-status', () => realStatus);
+  mock.module('@/lib/supabase-server', () => realSupabase);
+});
 
 const parentTxn = '99887766';       // the student's original Paymob transaction
 const refundTxn = 'refund-txn-1';   // the refund's own Paymob transaction
