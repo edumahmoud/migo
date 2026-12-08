@@ -17,7 +17,7 @@
  *     They are never used to decide anything.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { appReturnIntentUrl, shouldOfferAppReturn } from '@/lib/app-return';
@@ -25,7 +25,11 @@ import { appReturnIntentUrl, shouldOfferAppReturn } from '@/lib/app-return';
 type Phase = 'checking' | 'paid' | 'pending' | 'failed' | 'unknown' | 'noparams';
 
 const POLL_MS = 3000;
-const MAX_ATTEMPTS = 20;
+/** The whole check has a hard deadline: a stuck request must never trap the
+ *  student on a spinner, and the way out opens when the deadline passes. */
+const CHECK_DEADLINE_MS = 60_000;
+/** One request may not hang the whole loop. */
+const REQUEST_TIMEOUT_MS = 8000;
 
 /** Arabic-first copy for students; the rest of the student app is Arabic too. */
 const COPY: Record<Exclude<Phase, 'checking'>, { title: string; body: string }> = {
@@ -35,7 +39,7 @@ const COPY: Record<Exclude<Phase, 'checking'>, { title: string; body: string }> 
   },
   pending: {
     title: 'الدفع لسه بيتأكد',
-    body: 'لو المبلغ اتخصم من حسابك، الحالة هتتحدث تلقائياً خلال دقايق. تقدر ترجع للمقررات وتشوف.',
+    body: 'مش هنقدر نأكد العملية من الصفحة دي دلوقتي. لو المبلغ اتخصم من حسابك، الحالة هتتحدث تلقائياً خلال دقايق — ارجع للمقررات وشوف حالة الطلب.',
   },
   failed: {
     title: 'الدفع لم يكتمل',
@@ -56,12 +60,8 @@ export default function PaymentReturnPage() {
   const [course, setCourse] = useState('');
   const [amount, setAmount] = useState('');
   const [offerApp, setOfferApp] = useState(false);
-  const started = useRef(false);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-
     const params = new URLSearchParams(window.location.search);
     setCourse((params.get('c') ?? '').trim());
     setAmount((params.get('a') ?? '').trim());
@@ -87,14 +87,19 @@ export default function PaymentReturnPage() {
 
     let cancelled = false;
     (async () => {
-      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const deadline = Date.now() + CHECK_DEADLINE_MS;
+      while (Date.now() < deadline) {
         if (cancelled) return;
         let next: Phase | null = null;
+        const controller = new AbortController();
+        const budget = Math.min(REQUEST_TIMEOUT_MS, Math.max(1000, deadline - Date.now()));
+        const abortTimer = setTimeout(() => controller.abort(), budget);
         try {
           const res = await fetch('/api/payment/redirect-confirm', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ urlParams }),
+            signal: controller.signal,
           });
           const data = (await res.json().catch(() => ({}))) as { status?: unknown };
           const status = typeof data.status === 'string' ? data.status : '';
@@ -106,16 +111,18 @@ export default function PaymentReturnPage() {
           else if (status === 'amount_mismatch' || status === 'not_activated') next = 'pending';
           else if (res.status === 403 || res.status === 400 || status === 'unknown_order') next = 'unknown';
         } catch {
-          // network blip: keep polling
+          // network blip or a request that ran out of time: keep polling
+        } finally {
+          clearTimeout(abortTimer);
         }
         if (cancelled) return;
         if (next === 'paid' || next === 'failed' || next === 'unknown') {
           setPhase(next);
           return;
         }
-        if (next === 'pending' && attempt >= 2) setPhase('pending');
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+        await new Promise((resolve) => setTimeout(resolve, Math.min(POLL_MS, Math.max(0, deadline - Date.now()))));
       }
+      // Deadline reached: say it honestly and let the student go.
       if (!cancelled) setPhase((current) => (current === 'checking' ? 'pending' : current));
     })();
 
@@ -170,12 +177,29 @@ export default function PaymentReturnPage() {
         )}
 
         <div className="mt-6 space-y-2">
-          <Link
-            href="/"
-            className="flex w-full items-center justify-center rounded-2xl bg-teal-600 px-4 py-3.5 text-[16px] font-bold text-white shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-700"
-          >
-            رجوع للمقررات
-          </Link>
+          {/* While we are still asking the server, the way out stays closed:
+              leaving mid-check is how a student ends up not knowing whether
+              the money moved. It opens the moment the state is settled. */}
+          {phase === 'checking' ? (
+            <>
+              <span
+                aria-disabled="true"
+                className="flex w-full cursor-not-allowed items-center justify-center rounded-2xl bg-gray-200 px-4 py-3.5 text-[16px] font-bold text-gray-400 dark:bg-muted dark:text-muted-foreground"
+              >
+                رجوع للمقررات
+              </span>
+              <p className="text-[12.5px] leading-relaxed text-gray-500 dark:text-muted-foreground">
+                الزرار هيتفعّل أول ما نخلص مراجعة العملية.
+              </p>
+            </>
+          ) : (
+            <Link
+              href="/"
+              className="flex w-full items-center justify-center rounded-2xl bg-teal-600 px-4 py-3.5 text-[16px] font-bold text-white shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-700"
+            >
+              رجوع للمقررات
+            </Link>
+          )}
           {offerApp && (
             <button
               type="button"
