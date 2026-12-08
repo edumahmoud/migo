@@ -125,8 +125,13 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     );
   }
 
-  // 2. The student's profile used to be read here for the QA email check; the
-  // embedded sheet no longer depends on the account, so nothing needs it.
+  // 2. Fetch the student's profile for billing data
+  const { data: profile } = await supabaseServer
+    .from('users')
+    .select('email, name, phone')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+  const p = profile as { email: string; name: string | null; phone: string | null } | null;
 
   // 3. Fetch the subject name for the payment description
   const { data: subject } = await supabaseServer
