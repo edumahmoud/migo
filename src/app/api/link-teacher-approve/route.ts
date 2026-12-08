@@ -1,6 +1,34 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
+import { effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
+import { decideTeacherAddStatus, TEACHER_ADD_METHOD, type TeacherAddStatus } from '@/lib/enrollment/teacher-add';
+
+/**
+ * v257: linking a teacher used to enrol the student in every one of that
+ * teacher's courses with status 'approved', paid or not. A free course can
+ * still open immediately; a paid one waits for an administrator.
+ */
+async function statusBySubject(subjects: Array<{ id: string; price: number | null }>): Promise<Map<string, TeacherAddStatus>> {
+  const statuses = new Map<string, TeacherAddStatus>();
+  if (subjects.length === 0) return statuses;
+  const { data: planRows } = await supabaseServer
+    .from('subject_subscription_plans')
+    .select('subject_id, price, is_active')
+    .in('subject_id', subjects.map((s) => s.id))
+    .eq('is_active', true);
+  const plansBySubject = new Map<string, Array<{ price?: number | null; is_active?: boolean | null }>>();
+  for (const row of (planRows ?? []) as Array<{ subject_id: string; price: number | null; is_active: boolean }>) {
+    const list = plansBySubject.get(row.subject_id) ?? [];
+    list.push(row);
+    plansBySubject.set(row.subject_id, list);
+  }
+  for (const subject of subjects) {
+    const price = effectiveJoinPrice({ subjectPrice: subject.price, plans: plansBySubject.get(subject.id) ?? null });
+    statuses.set(subject.id, decideTeacherAddStatus(price));
+  }
+  return statuses;
+}
 
 /**
  * POST /api/link-teacher-approve
@@ -101,15 +129,17 @@ export async function POST(request: Request) {
       try {
         const { data: teacherSubjects } = await supabaseServer
           .from('subjects')
-          .select('id')
+          .select('id, price')
           .eq('teacher_id', profile.id);
 
         if (teacherSubjects && teacherSubjects.length > 0) {
-          const enrollmentsToInsert = teacherSubjects.map((s: { id: string }) => ({
+          const subjectRows = teacherSubjects as Array<{ id: string; price: number | null }>;
+          const statuses = await statusBySubject(subjectRows);
+          const enrollmentsToInsert = subjectRows.map((s) => ({
             subject_id: s.id,
             student_id: studentId,
-            status: 'approved',
-            enrollment_method: 'teacher_add',
+            status: statuses.get(s.id) ?? 'pending',
+            enrollment_method: TEACHER_ADD_METHOD,
             enrolled_at: new Date().toISOString(),
           }));
 
@@ -213,18 +243,20 @@ export async function POST(request: Request) {
       try {
         const { data: teacherSubjects } = await supabaseServer
           .from('subjects')
-          .select('id')
+          .select('id, price')
           .eq('teacher_id', profile.id);
 
         if (teacherSubjects && teacherSubjects.length > 0 && approvedStudentIds.length > 0) {
+          const subjectRows = teacherSubjects as Array<{ id: string; price: number | null }>;
+          const statuses = await statusBySubject(subjectRows);
           const enrollmentsToInsert: Array<{ subject_id: string; student_id: string; status: string; enrollment_method: string; enrolled_at: string }> = [];
           for (const sid of approvedStudentIds) {
-            for (const subj of teacherSubjects) {
+            for (const subj of subjectRows) {
               enrollmentsToInsert.push({
                 subject_id: subj.id,
                 student_id: sid,
-                status: 'approved',
-                enrollment_method: 'teacher_add',
+                status: statuses.get(subj.id) ?? 'pending',
+                enrollment_method: TEACHER_ADD_METHOD,
                 enrolled_at: new Date().toISOString(),
               });
             }
