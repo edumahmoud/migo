@@ -29,7 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
-import { openExternal } from '@/lib/platform/native-shell';
+import { isNativeApp, openExternal } from '@/lib/platform/native-shell';
 import { normalizeWalletMsisdn, pixelScriptPath } from '@/lib/payment/in-app-checkout';
 import {
   getPaymentActionErrorMessage,
@@ -384,15 +384,18 @@ export default function InAppCheckoutSheet({
       setApprovalUrl(walletRedirect);
       setPhase('awaiting_wallet');
       startConfirming();
-      // The wallet app has to take over for the approval; the sheet keeps the
-      // order polled so the student comes back to a confirmed state.
-      if (result.wallet?.approvalUrl) {
-        openExternal(result.wallet.approvalUrl);
-      } else if (result.checkoutUrl) {
-        // Paymob's wallet page (the wallet integration alone, so no method
-        // picker there). Same tab: the student comes back to /payment/return
-        // exactly like the card's bank step, and the order stays polled here.
-        window.location.href = result.checkoutUrl;
+      // The wallet app has to take over for the approval. Inside the app the
+      // bridge hands the page to the system browser and the sheet stays on
+      // screen; on the web the same tab navigates, exactly like the card's
+      // bank step, so the student comes back to /payment/return. A new tab
+      // opened after this await is blocked by the browser, and then the
+      // student never sees the wallet page at all.
+      if (walletRedirect) {
+        if (isNativeApp()) {
+          if (!openExternal(walletRedirect)) window.location.href = walletRedirect;
+        } else {
+          window.location.href = walletRedirect;
+        }
       }
     } catch (err) {
       const message = err instanceof PaymentActionError

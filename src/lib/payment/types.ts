@@ -165,6 +165,12 @@ export interface WalletPaymentInput {
   customerPhone?: string;
   description?: string;
   redirectUrl?: string;
+  /**
+   * The provider order this order already has, when a previous wallet attempt
+   * created one. Reusing it keeps a retry from failing on the provider's
+   * duplicate-merchant-order check.
+   */
+  existingProviderOrderId?: string;
 }
 
 export interface WalletPaymentResult {

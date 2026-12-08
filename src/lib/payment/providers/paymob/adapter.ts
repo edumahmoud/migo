@@ -331,14 +331,20 @@ export class PaymobAdapter implements PaymentGateway {
 
     const authToken = await getAuthToken(creds.apiKey ?? creds.secretKey);
 
-    const order = await createOrder(authToken, {
-      amount_cents: amountCents,
-      currency: input.currency,
-      merchant_order_id: input.orderId,
-      items: [
-        { name: input.description || 'Course Subscription', amount_cents: amountCents, quantity: 1 },
-      ],
-    });
+    // A retry on the same order reuses the Paymob order the first attempt
+    // created: Paymob answers a second order with the same merchant_order_id
+    // with 422 "duplicate". The payment key is minted fresh either way.
+    const existingOrderId = Number(input.existingProviderOrderId ?? '');
+    const order = Number.isFinite(existingOrderId) && existingOrderId > 0
+      ? { id: existingOrderId }
+      : await createOrder(authToken, {
+        amount_cents: amountCents,
+        currency: input.currency,
+        merchant_order_id: input.orderId,
+        items: [
+          { name: input.description || 'Course Subscription', amount_cents: amountCents, quantity: 1 },
+        ],
+      });
 
     const nameParts = (input.customerName ?? '').trim().split(/\s+/);
     const paymentKey = await getPaymentKey(authToken, {

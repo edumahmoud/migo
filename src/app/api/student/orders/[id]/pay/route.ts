@@ -287,6 +287,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
           customerPhone: p?.phone ?? undefined,
           description: subjectName,
           redirectUrl: returnUrl,
+          // Same order, same Paymob order: a retry must not be answered with
+          // the provider's duplicate-order error.
+          existingProviderOrderId:
+            !o.gateway_id || o.gateway_id === gatewayId
+              ? (typeof o.provider_order_ref === 'string' ? o.provider_order_ref : undefined)
+              : undefined,
         },
         gatewayId,
       );

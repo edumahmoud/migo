@@ -35,8 +35,10 @@ export function openExternal(url: string): boolean {
     }
   }
   try {
-    window.open(url, '_blank', 'noopener,noreferrer');
-    return true;
+    // A blocked popup returns null: the caller must fall back to a same-tab
+    // navigation instead of assuming the page opened.
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    return opened !== null;
   } catch {
     return false;
   }
