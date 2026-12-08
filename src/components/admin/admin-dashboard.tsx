@@ -93,6 +93,7 @@ import PaymentGatewaysSection from '@/components/admin/payment-gateways-section'
 import AdminFinancialManagementSection from '@/components/admin/admin-financial-management-section';
 import AdminDataManagementSection from '@/components/admin/admin-data-management-section';
 import AdminPaidServicesSection from '@/components/admin/admin-paid-services-section';
+import AdminPendingEnrollmentsSection from '@/components/admin/admin-pending-enrollments-section';
 import AdminLegalPoliciesSection from '@/components/admin/admin-legal-policies-section';
 import AdminSendNotificationSection from '@/components/admin/admin-send-notification-section';
 import AdminAuditLogSection from '@/components/admin/admin-audit-log-section';
@@ -166,6 +167,7 @@ const adminNavItemDefs = [
   { id: 'institution', labelKey: 'nav.institution', icon: <Building2 className="h-5 w-5" />, superadminOnly: true },
   { id: 'dataManagement', labelKey: 'nav.dataManagement', icon: <Database className="h-5 w-5" />, superadminOnly: true },
   { id: 'paidServices', labelKey: 'nav.paidServices', icon: <Wallet className="h-5 w-5" /> },
+  { id: 'pendingEnrollments', labelKey: 'nav.pendingEnrollments', icon: <ClipboardList className="h-5 w-5" /> },
   { id: 'downloads', labelKey: 'nav.downloads', icon: <Download className="h-5 w-5" /> },
   { id: 'sendNotification', labelKey: 'nav.sendNotification', icon: <Send className="h-5 w-5" /> },
   { id: 'legalPolicies', labelKey: 'nav.legalPolicies', icon: <FileText className="h-5 w-5" />, superadminOnly: true },
@@ -4327,6 +4329,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {activeSection === 'paidServices' && (
                 <motion.div key="paidServices" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
                   <AdminPaidServicesSection />
+                </motion.div>
+              )}
+              {activeSection === 'pendingEnrollments' && (
+                <motion.div key="pendingEnrollments" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminPendingEnrollmentsSection />
                 </motion.div>
               )}
               {activeSection === 'downloads' && (

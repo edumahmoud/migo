@@ -421,7 +421,8 @@
     "financialManagement": "Financial Management",
     "searchStudent": "Search for a student",
     "subscriptionActivated": "Your subscription has been activated successfully",
-    "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status"
+    "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status",
+    "pendingEnrollments": "Subscriptions waiting for admin approval"
   },
   "roles": {
     "student": "Student",
@@ -7666,5 +7667,18 @@
   },
   "teacherTracking": {
     "exCoverTitle": "Student report"
+  },
+  "pendingEnrollments": {
+    "title": "Subscriptions waiting for admin approval",
+    "subtitle": "Subscriptions a teacher added by hand to a paid course, with no payment. The student cannot open the course until this is approved.",
+    "empty": "No pending subscriptions",
+    "teacher": "Teacher",
+    "requestedAt": "Added on",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Subscription approved and opened for the student",
+    "rejected": "Subscription rejected",
+    "loadFailed": "Could not load the pending subscriptions",
+    "actionFailed": "The action could not be completed"
   }
 }
