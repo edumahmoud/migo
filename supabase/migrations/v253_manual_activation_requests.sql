@@ -1,4 +1,4 @@
--- v100: manual activation requests.
+-- v253: manual activation requests.
 --
 -- A teacher can no longer activate a pending order by themselves. They file a
 -- request (student + course + reason) and an admin approves or rejects it.
