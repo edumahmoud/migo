@@ -197,7 +197,7 @@ export async function POST(request: NextRequest) {
     const verb = action.startsWith('approve') ? 'تم قبول' : 'تم رفض';
     await notifyUsers(
       Array.from(new Set(affectedStudentIds)),
-      'enrollment_status',
+      'enrollment',
       `${verb} طلب الانضمام`,
       `${verb} طلبك للانضمام إلى المقرر: ${subject.name}`,
     );

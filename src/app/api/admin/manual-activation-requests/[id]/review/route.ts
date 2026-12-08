@@ -131,9 +131,9 @@ async function notifySafely(
       ? `وافقت الإدارة على تفعيل ${subjectRef} يدويًا، وتم تفعيل اشتراك الطالب.`
       : `رُفض طلب تفعيل ${subjectRef} يدويًا.${note ? ` السبب: ${note}` : ''}`;
 
-    await notifyUser(row.teacher_id, 'manual_activation_result', title, message, '/dashboard');
+    await notifyUser(row.teacher_id, 'system', title, message, '/dashboard');
     if (outcome === 'approved') {
-      await notifyUser(row.student_id, 'manual_activation_result', 'تم تفعيل اشتراكك', `تم تفعيل اشتراكك في ${subjectRef}.`, '/dashboard');
+      await notifyUser(row.student_id, 'system', 'تم تفعيل اشتراكك', `تم تفعيل اشتراكك في ${subjectRef}.`, '/dashboard');
     }
   } catch (err) {
     // The decision is saved; a failed notification must not undo it.
