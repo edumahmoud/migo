@@ -426,14 +426,30 @@ export class PaymobAdapter implements PaymentGateway {
           'Wallet payment is not configured — set walletIntegrationId in gateway credentials',
         );
       }
-      integrationId = creds.walletIntegrationId;
+      // The credential may have been saved as text ("6085002"). The Intention
+      // API only accepts the id as a NUMBER: the same id sent as a string is
+      // answered with 404 "Integration ID/Name does not exist in our system".
+      integrationId = Number(creds.walletIntegrationId);
+      if (!Number.isFinite(integrationId) || integrationId <= 0) {
+        throw new GatewayConfigurationInvalidError(
+          'paymob',
+          'Wallet integration ID must be a number',
+        );
+      }
       // Wallet iframe ID: use the dedicated walletIframeId if set,
       // otherwise fall back to the card iframeId (some Paymob accounts
       // share the iframe across integrations).
       iframeId = creds.walletIframeId ?? creds.iframeId ?? integrationId;
     } else {
-      // Card payment (default)
-      integrationId = creds.integrationIds![0]; // first card integration ID
+      // Card payment (default). Same reason as the wallet id above: the
+      // Intention API rejects an integration id sent as text.
+      integrationId = Number(creds.integrationIds![0]); // first card integration ID
+      if (!Number.isFinite(integrationId) || integrationId <= 0) {
+        throw new GatewayConfigurationInvalidError(
+          'paymob',
+          'Card integration ID must be a number',
+        );
+      }
       iframeId = creds.iframeId ?? integrationId;
     }
 
