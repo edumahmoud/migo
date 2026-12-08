@@ -28,11 +28,6 @@
 
 BEGIN;
 
--- The two QA accounts. Everything else is kept.
-CREATE TEMP TABLE _qa_ids ON COMMIT DROP AS
-SELECT id FROM public.users
-WHERE email IN ('qa-paymob@attendo-qa.test', 'qa-inapp-sheet@attendo-qa.test');
-
 -- Rows that point at the financial tables (children first: the FKs are RESTRICT).
 DELETE FROM public.refund_recoveries;
 DELETE FROM public.teacher_debits;
@@ -54,8 +49,8 @@ DELETE FROM public.paymob_statement_imports;
 DELETE FROM public.subject_students;
 
 -- The QA accounts themselves, in the app table and in auth.
-DELETE FROM public.users WHERE id IN (SELECT id FROM _qa_ids);
-DELETE FROM auth.users WHERE id IN (SELECT id FROM _qa_ids);
+DELETE FROM public.users  WHERE email IN ('qa-paymob@attendo-qa.test', 'qa-inapp-sheet@attendo-qa.test');
+DELETE FROM auth.users  WHERE email IN ('qa-paymob@attendo-qa.test', 'qa-inapp-sheet@attendo-qa.test');
 
 COMMIT;
 
