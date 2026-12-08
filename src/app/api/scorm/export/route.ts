@@ -12,6 +12,10 @@ import {
   type InlineAssetsReport,
 } from '@/lib/scorm-assets';
 
+// Copying lesson images into the package adds storage downloads on top of the
+// HTML generation, so the export needs more than the default function budget.
+export const maxDuration = 60;
+
 // ─── POST Handler: Export content as a SCORM package ───
 // Supports: lesson, subject, questionBank
 // Question bank export allows selecting specific banks or questions
