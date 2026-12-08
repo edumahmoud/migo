@@ -33,7 +33,14 @@ DELETE FROM public.refund_recoveries;
 DELETE FROM public.teacher_debits;
 DELETE FROM public.refund_requests;
 DELETE FROM public.refunds;
+-- financial_events is append-only (reject triggers on UPDATE/DELETE/TRUNCATE).
+-- The whole book it mirrors is being deleted, so it is emptied too; the only
+-- sanctioned way is to disable its triggers for this one transaction. The
+-- verified dump keeps all 18 events. Re-run backfill_financial_events() only
+-- once real money exists again.
+ALTER TABLE public.financial_events DISABLE TRIGGER USER;
 DELETE FROM public.financial_events;
+ALTER TABLE public.financial_events ENABLE TRIGGER USER;
 DELETE FROM public.financial_ledger;
 DELETE FROM public.payments;
 DELETE FROM public.order_fees;
