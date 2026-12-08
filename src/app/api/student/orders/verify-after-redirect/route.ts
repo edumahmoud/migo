@@ -142,6 +142,39 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // ── Strategy A (already settled): the gateway webhook can beat this redirect.
+  //    When the order behind the return is already paid, the money is in and the
+  //    subscription is active — answer success instead of asking the gateway to
+  //    confirm a payment we already recorded. Without this the page showed
+  //    "تعذر تأكيد حالة الدفع" on a paid order (Kashier, 2026-12-08).
+  {
+    const sinceIso = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const { data: settledRows } = await supabaseServer
+      .from('orders')
+      .select('id, checkout_session_id')
+      .eq('student_id', studentId)
+      .eq('status', 'paid')
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: false })
+      .limit(5);
+    const settled = (settledRows ?? []) as Array<{ id: string; checkout_session_id: string | null }>;
+    const wantedOrderId = body.orderId ? String(body.orderId) : null;
+    const matches = wantedOrderId ? settled.filter((o) => o.id === wantedOrderId) : settled;
+    if (matches.length > 0) {
+      console.info('[verify-after-redirect:debug] already settled — answering success', {
+        orderIds: matches.map((o) => o.id),
+      });
+      return NextResponse.json({
+        success: true,
+        activated: true,
+        already_settled: true,
+        strategy: 'already_paid',
+        order_ids: matches.map((o) => o.id),
+        message: 'تم تأكيد الدفع بنجاح',
+      });
+    }
+  }
+
   // ── Strategy 0 (ROOT): Find the student's pending orders with a
   //    numeric provider_order_ref → query Paymob for transactions ──
   //
@@ -906,7 +939,7 @@ export async function POST(request: NextRequest) {
           success: false,
           pending: true,
           strategy: 'time_based_fallback',
-          message: 'لم نتمكن من تأكيد الدفع من بوابة الدفع بعد — لو اتخصم المبلغ هيُفعَّل اشتراكك تلقائياً فور وصول تأكيد Paymob، وإلا تواصل مع الدعم',
+          message: 'لم نتمكن من تأكيد الدفع من بوابة الدفع بعد — لو اتخصم المبلغ هيُفعَّل اشتراكك تلقائياً فور وصول تأكيد البوابة، وإلا تواصل مع الدعم',
         });
       }
 
@@ -1167,7 +1200,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     success: false,
     pending: false,
-    error: 'لم يتم العثور على معاملة ناجحة — تأكد من إتمام الدفع على Paymob ثم حاول مرة أخرى',
+    error: 'لم يتم العثور على معاملة ناجحة — تأكد من إتمام الدفع على بوابة الدفع ثم حاول مرة أخرى',
     strategies_tried: ordersWithPaymobRef.length > 0 ? 'order_id_query + hmac + time_based' : 'none',
     orders_checked: ordersWithPaymobRef.length,
   }, { status: 404 });
