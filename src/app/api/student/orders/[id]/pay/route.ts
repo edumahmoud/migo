@@ -224,7 +224,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       metadata: null,
       in_app: null,
       checkout_mode: 'hosted',
-      hosted_redirect: null,
+      // A resumed session still finishes on the gateway's own page, so the
+      // student gets the same notice as a fresh one. Returning null here made
+      // the notice appear on the first attempt and vanish on the second.
+      hosted_redirect: { reason: 'session-reused' },
       wallet_approval_url: null,
       reused: true,
       message: 'تم استئناف جلسة الدفع المفتوحة.',
