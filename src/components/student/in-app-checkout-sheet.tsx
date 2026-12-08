@@ -43,6 +43,15 @@ const PIXEL_SCRIPT = (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() 
 const PIXEL_LOAD_TIMEOUT_MS = 15000;
 /** How long we wait for the dialog's own container to exist before giving up. */
 const CONTAINER_WAIT_MS = 2500;
+/**
+ * After the SDK says "Paymob is done", the order is only paid once the webhook
+ * says so. A declined card never reaches that point, and the sheet used to spin
+ * on the bank-verification line forever. Give the webhook a short window, then
+ * settle the screen ourselves: the student gets a plain answer in well under 30s.
+ */
+const CONFIRM_DEADLINE_MS = 20000;
+/** Poll cadence while confirming (the webhook usually lands in one or two ticks). */
+const CONFIRM_POLL_MS = 2000;
 
 /** AttenDo teal, matching the app's identity. */
 const BRAND = '#0d9488';
@@ -89,7 +98,7 @@ export interface InAppCheckoutSheetProps {
   onUseHostedCheckout: () => void;
 }
 
-type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed';
+type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed' | 'declined';
 type Method = 'card' | 'wallet';
 
 // The dialog primitive caps its width at `calc(100% - 2rem)`, which left a
@@ -217,25 +226,48 @@ export default function InAppCheckoutSheet({
 
   // Confirm with the server. The SDK callback only says "Paymob is done"; the
   // order is paid when the webhook has said so.
+  const readOrderStatus = useCallback(async (): Promise<string | null> => {
+    if (!orderId) return null;
+    try {
+      const res = await fetch(`/api/student/orders/${orderId}`, { headers: await getCachedAuthHeaders() });
+      const json = (await res.json()) as { success?: boolean; order?: { status?: string } };
+      return json.success && json.order?.status ? json.order.status : null;
+    } catch {
+      return null;
+    }
+  }, [orderId]);
+
   const startConfirming = useCallback(() => {
     if (!orderId || pollRef.current) return;
-    let attempts = 0;
+    const deadline = Date.now() + CONFIRM_DEADLINE_MS;
+    let settling = false;
     pollRef.current = setInterval(async () => {
-      attempts += 1;
-      try {
-        const res = await fetch(`/api/student/orders/${orderId}`, { headers: await getCachedAuthHeaders() });
-        const json = (await res.json()) as { success?: boolean; order?: { status?: string } };
-        if (json.success && json.order?.status === 'paid') {
+      if (settling) return;
+      const status = await readOrderStatus();
+      if (status === 'paid') {
+        markPaid();
+        return;
+      }
+      // The webhook already told us the card was refused: stop spinning now
+      // instead of waiting out the deadline.
+      if (status === 'failed' || status === 'cancelled' || status === 'expired') {
+        stopPolling();
+        setPhase('declined');
+        return;
+      }
+      if (Date.now() >= deadline) {
+        settling = true;
+        stopPolling();
+        // One last look: a slow webhook may have landed while we were deciding.
+        const finalStatus = await readOrderStatus();
+        if (finalStatus === 'paid') {
           markPaid();
           return;
         }
-      } catch {
-        // network blip — keep waiting
+        setPhase('declined');
       }
-      // ~5 minutes of patience, then stop and let the student retry.
-      if (attempts >= 100) stopPolling();
-    }, 3000);
-  }, [orderId, markPaid, stopPolling]);
+    }, CONFIRM_POLL_MS);
+  }, [orderId, markPaid, readOrderStatus, stopPolling]);
 
   // Mount Pixel when the sheet opens. Deps are primitives only.
   useEffect(() => {
@@ -536,7 +568,31 @@ export default function InAppCheckoutSheet({
                   inside this box, so the button and the security note below
                   can never be pushed out of view. */}
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {phase === 'failed' ? (
+                {phase === 'declined' ? (
+                  /* The bank refused (or never answered): say so plainly, offer one
+                     retry and a way out. No codes, no spinner. */
+                  <div className="space-y-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 dark:border-rose-900/30 dark:bg-rose-950/20">
+                    <p className="text-[15px] font-semibold leading-relaxed text-rose-800 dark:text-rose-200">
+                      {t('paymentSummary.inApp.declinedTitle')}
+                    </p>
+                    <p className="text-[13px] leading-relaxed text-rose-700/90 dark:text-rose-300/80">
+                      {t('paymentSummary.inApp.declinedBody')}
+                    </p>
+                    <Button
+                      className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
+                      onClick={() => setReloadKey((n) => n + 1)}
+                    >
+                      {t('paymentSummary.inApp.retry')}
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="w-full text-center text-[13px] font-semibold text-gray-500 underline underline-offset-4 dark:text-muted-foreground"
+                    >
+                      {t('paymentSummary.inApp.back')}
+                    </button>
+                  </div>
+                ) : phase === 'failed' ? (
                   /* One sentence, one action. The technical reason stays in the
                      console for whoever inspects the device. */
                   <div className="space-y-3 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 dark:border-rose-900/30 dark:bg-rose-950/20">
@@ -634,7 +690,7 @@ export default function InAppCheckoutSheet({
                 {/* One primary action per state. A failed load has its own
                     single button inside the failure card, so this one steps
                     aside instead of offering a second, identical-looking try. */}
-                {phase !== 'failed' && phase !== 'paid' &&
+                {phase !== 'failed' && phase !== 'declined' && phase !== 'paid' &&
                   (method === 'card' ? (
                     <button
                       type="button"
