@@ -366,6 +366,9 @@ export class PaymobAdapter implements PaymentGateway {
         shipping_method: 'NA',
       },
       notification_url: notificationUrl,
+      // The wallet page is Paymob's own, so this is the only way the student
+      // comes back to /payment/return instead of our site root.
+      redirection_url: input.redirectUrl ?? config.redirectionUrl,
     });
 
     const wallet = await payWithWallet(paymentKey.token, input.msisdn);

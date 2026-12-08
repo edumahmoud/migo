@@ -275,6 +275,13 @@ export async function getPaymentKey(
      * unless we send `notification_url` here.
      */
     notification_url?: string;
+    /**
+     * Where Paymob sends the student's browser after the payment is
+     * processed. The wallet approval page ends on Paymob's own page, so
+     * without this the student is dropped on our site root instead of the
+     * confirmation page.
+     */
+    redirection_url?: string;
   },
 ): Promise<PaymobPaymentKeyResponse> {
   console.info('[paymob:debug] step 3: requesting payment key', {
@@ -304,6 +311,9 @@ export async function getPaymentKey(
         // merchant accounts don't have configured) and the webhook
         // never fires → student's account is never activated.
         notification_url: body.notification_url,
+        // Only when the caller set one: the card path uses the Intention API
+        // for this, and an empty value must not reach Paymob.
+        ...(body.redirection_url ? { redirection_url: body.redirection_url } : {}),
       }),
     },
     'payment key',
