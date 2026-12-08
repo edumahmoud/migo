@@ -23,6 +23,14 @@ import type { ProviderTransaction } from '@/lib/payment/types';
 // v126: Strategy 2 may only activate on POSITIVE proof of capture
 // (Paymob API success tx or valid signed redirect) — never on age alone.
 import { evaluateTimeBasedVerification } from '@/lib/payment/time-based-verification';
+// v255: a signed redirect is only proof for the order it was signed for.
+import {
+  checkRedirectBinding,
+  expectedBindingFor,
+  isCompositeRefGuardError,
+  COMPOSITE_REF_GUARD_CODE,
+  type BindingOrder,
+} from '@/lib/payment/redirect-binding';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
 
 /**
@@ -268,6 +276,36 @@ export async function POST(request: NextRequest) {
             // HMAC is VALID → Paymob signed this redirect.
             // Extract the success flag from the signed params.
             if (verified.successful) {
+              // v255: the signature proves the redirect came from the gateway,
+              // NOT that it belongs to this order. Bind it before trusting it.
+              const bindingExpected = await expectedRedirectBinding(o);
+              const binding = checkRedirectBinding({
+                signedOrderRef: verified.providerOrderRef,
+                signedAmountCents: verified.amountCents,
+                expectedOrderRefs: bindingExpected.orderRefs,
+                expectedAmountCents: bindingExpected.amountCents,
+              });
+              if (!binding.ok) {
+                console.warn('[verify-after-redirect:debug] signed redirect does not belong to this order — refusing to activate', {
+                  orderId: o.id,
+                  providerOrderRef: o.provider_order_ref,
+                  signedOrderRef: verified.providerOrderRef,
+                  signedAmountCents: verified.amountCents,
+                  expectedAmountCents: bindingExpected.amountCents,
+                  reason: binding.reason,
+                });
+                logPaymentEvent({
+                  level: 'warn',
+                  operation: 'verifyPayment',
+                  provider: 'paymob',
+                  orderId: o.id,
+                  success: false,
+                  errorCode: `REDIRECT_NOT_BOUND_${binding.reason.toUpperCase()}`,
+                  message: 'Signed redirect ignored — it belongs to a different order or amount',
+                });
+                continue;
+              }
+
               // The signed redirect is the provider's own statement that the
               // payment went through; build the transaction from what it signed.
               const txId = verified.transactionRef || `redirect_${o.id.slice(0, 8)}`;
@@ -355,16 +393,25 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        // Validate amount
-        const ordersTotal = ordersToActivate.reduce((sum, ord) => sum + Number(ord.amount), 0);
+        // Validate amount (v255: a mismatch is a refusal, not a warning)
+        const ordersTotal = ordersToActivate.reduce((sum, ord) => sum + Number(ord.grand_total ?? ord.amount), 0);
         const txAmount = successfulTx.amountCents ? successfulTx.amountCents / 100 : 0;
         if (Math.abs(ordersTotal - txAmount) > 0.01) {
-          console.warn('[verify-after-redirect:debug] amount mismatch — trying anyway', {
+          console.warn('[verify-after-redirect:debug] amount mismatch — refusing to activate', {
+            orderId: o.id,
             ordersTotal,
             txAmount,
           });
-          // Don't skip — Paymob approved the payment, the amount
-          // mismatch might be a rounding issue. Activate anyway.
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'verifyPayment',
+            provider: 'paymob',
+            orderId: o.id,
+            success: false,
+            errorCode: 'AMOUNT_MISMATCH',
+            message: `Paid amount ${txAmount} does not match the order total ${ordersTotal} — activation refused`,
+          });
+          continue;
         }
 
         // Activate each order via RPC
@@ -408,6 +455,17 @@ export async function POST(request: NextRequest) {
           // the order stayed 'pending' until admin manually activated it.
           const rpcResultObj = (rpcResult as { success?: boolean; error?: string; already_paid?: boolean; already_processed?: boolean }) ?? {};
           const rpcFailedSoft = !rpcErr && rpcResultObj.success === false;
+
+          // v255: the payments guard refused a composite `<txn>:<orderId>` ref
+          // for an order outside a checkout session. That is a deliberate
+          // refusal — never fall through to direct enrollment on it.
+          if (isCompositeRefGuardError(rpcErr)) {
+            console.error('[verify-after-redirect:debug] composite payment ref rejected by the payments guard', {
+              orderId: ord.id,
+            });
+            results.push({ order_id: ord.id, success: false, error: COMPOSITE_REF_GUARD_CODE });
+            continue;
+          }
 
           if (rpcErr || rpcFailedSoft) {
             // RPC failed (hard OR soft) — try direct enrollment fallback.
@@ -758,6 +816,7 @@ export async function POST(request: NextRequest) {
 
         let redirectHmacValid = false;
         let redirectSuccess = false;
+        let redirectBound = false;
         if (body.urlParams) {
           try {
             const ordGateway = await gatewayForOrder(ord);
@@ -765,6 +824,24 @@ export async function POST(request: NextRequest) {
             if (verified?.valid) {
               redirectHmacValid = true;
               redirectSuccess = verified.successful;
+              // v255: the signed redirect only counts for the order it was
+              // signed for (or a sibling in the same checkout session).
+              const bindingExpected = await expectedRedirectBinding(ord);
+              const binding = checkRedirectBinding({
+                signedOrderRef: verified.providerOrderRef,
+                signedAmountCents: verified.amountCents,
+                expectedOrderRefs: bindingExpected.orderRefs,
+                expectedAmountCents: bindingExpected.amountCents,
+              });
+              redirectBound = binding.ok;
+              if (verified.successful && !binding.ok) {
+                console.warn('[verify-after-redirect:debug] Strategy 2: signed redirect not bound to this order', {
+                  orderId: ord.id,
+                  reason: binding.reason,
+                  signedOrderRef: verified.providerOrderRef,
+                  expectedAmountCents: bindingExpected.amountCents,
+                });
+              }
             }
           } catch (hmacErr) {
             console.warn('[verify-after-redirect:debug] Strategy 2: redirect HMAC validation failed (non-fatal)', hmacErr);
@@ -776,6 +853,7 @@ export async function POST(request: NextRequest) {
           transactions,
           redirectHmacValid,
           redirectSuccess,
+          redirectBound,
         });
 
         if (verdict === 'verified') {
@@ -1082,6 +1160,21 @@ export async function POST(request: NextRequest) {
   }, { status: 404 });
 }
 
+// ─── Helper: what a signed redirect must match before it may activate `o` ───
+//
+// v255: a multi-subject cart is ONE payment, so an order inside a checkout
+// session may be activated by a redirect carrying the session's own order ref
+// and the session total. Any other ref/amount is a replay.
+async function expectedRedirectBinding(o: OrderRow): Promise<{ orderRefs: string[]; amountCents: number }> {
+  if (!o.checkout_session_id) return expectedBindingFor(o);
+
+  const { data } = await supabaseServer
+    .from('orders')
+    .select('provider_order_ref, grand_total, amount')
+    .eq('checkout_session_id', o.checkout_session_id);
+  return expectedBindingFor(o, (data ?? []) as BindingOrder[]);
+}
+
 // ─── Helper: activate a single order from a successful transaction ───
 async function activateOrder(
   o: OrderRow,
@@ -1105,6 +1198,30 @@ async function activateOrder(
       order_id: o.id,
       message: 'الاشتراك مُفعّل بالفعل',
     });
+  }
+
+  // v255: the transaction must belong to this order — or to the checkout
+  // session it belongs to. A transaction from another order is a replay.
+  const merchantOrderId = (tx.merchantOrderId ?? '').trim();
+  if (merchantOrderId && merchantOrderId !== o.id && merchantOrderId !== (o.checkout_session_id ?? '')) {
+    console.warn('[verify-after-redirect:debug] transaction belongs to a different order — refusing to activate', {
+      orderId: o.id,
+      transactionId: String(tx.id),
+      merchantOrderId,
+    });
+    logPaymentEvent({
+      level: 'warn',
+      operation: 'verifyPayment',
+      provider: 'paymob',
+      orderId: o.id,
+      success: false,
+      errorCode: 'TXN_ORDER_MISMATCH',
+      message: 'Transaction merchant order does not match the order being verified',
+    });
+    return NextResponse.json(
+      { success: false, error: 'المعاملة لا تنتمي لهذا الطلب' },
+      { status: 409 },
+    );
   }
 
   // Activate via RPC
@@ -1138,6 +1255,17 @@ async function activateOrder(
   //     pending + student unenrolled even after a real Paymob payment)
   const rpcResultObjHelper = (rpcResult as { success?: boolean; error?: string; already_paid?: boolean; already_processed?: boolean }) ?? {};
   const rpcFailedSoftHelper = !rpcErr && rpcResultObjHelper.success === false;
+
+  // v255: a guard refusal is final — do not enroll the student for free.
+  if (isCompositeRefGuardError(rpcErr)) {
+    console.error('[verify-after-redirect:debug] composite payment ref rejected by the payments guard', {
+      orderId: o.id,
+    });
+    return NextResponse.json(
+      { success: false, error: 'مرجع دفع غير صالح لهذا الطلب' },
+      { status: 409 },
+    );
+  }
 
   if (rpcErr || rpcFailedSoftHelper) {
     // Fallback: direct enrollment + payments + financial_ledger

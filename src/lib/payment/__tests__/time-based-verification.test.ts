@@ -7,6 +7,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: true, pending: false, is_refunded: false }],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('verified');
   });
@@ -16,6 +17,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: true, pending: false, is_refunded: true }],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('refused');
   });
@@ -25,6 +27,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: false, pending: false, is_refunded: false }],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('refused');
   });
@@ -34,6 +37,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: false, pending: true, is_refunded: false }],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('inconclusive');
   });
@@ -43,6 +47,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('inconclusive');
   });
@@ -52,6 +57,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: false,
       transactions: [],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('inconclusive');
   });
@@ -61,6 +67,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: false,
       transactions: [],
       redirectHmacValid: true,
+      redirectBound: true,
       redirectSuccess: true,
     })).toBe('verified');
   });
@@ -70,6 +77,7 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: false, pending: false }],
       redirectHmacValid: true,
+      redirectBound: false,
       redirectSuccess: false,
     })).toBe('refused');
   });
@@ -79,13 +87,39 @@ describe('evaluateTimeBasedVerification — no activation without proof of captu
       apiQuerySucceeded: true,
       transactions: [{ success: true, pending: false, is_refunded: false }],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: true,
     })).toBe('verified'); // verified via API, not via the unsigned params
     expect(evaluateTimeBasedVerification({
       apiQuerySucceeded: false,
       transactions: [],
       redirectHmacValid: false,
+      redirectBound: false,
       redirectSuccess: true,
     })).toBe('inconclusive');
+  });
+});
+
+describe('evaluateTimeBasedVerification — signed redirect replay (v255)', () => {
+  test('valid signed redirect that belongs to ANOTHER order does NOT verify', () => {
+    // The 2026-12-08 incident: a genuine 500 EGP redirect replayed on a
+    // pending 350 EGP order whose Paymob order had no transactions at all.
+    expect(evaluateTimeBasedVerification({
+      apiQuerySucceeded: true,
+      transactions: [],
+      redirectHmacValid: true,
+      redirectSuccess: true,
+      redirectBound: false,
+    })).toBe('inconclusive');
+  });
+
+  test('valid signed redirect bound to this order still verifies', () => {
+    expect(evaluateTimeBasedVerification({
+      apiQuerySucceeded: true,
+      transactions: [],
+      redirectHmacValid: true,
+      redirectSuccess: true,
+      redirectBound: true,
+    })).toBe('verified');
   });
 });
