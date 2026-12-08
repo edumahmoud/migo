@@ -676,6 +676,27 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   };
 
   // -------------------------------------------------------
+  // Refetch when the page comes back into view.
+  // A tab left open in the background can miss realtime events (the socket
+  // sleeps or drops), so a new enrollment stayed invisible until the teacher
+  // refreshed the page by hand and the list read "لا يوجد طلاب مسجلون".
+  // -------------------------------------------------------
+  useEffect(() => {
+    const refetchIfVisible = () => {
+      if (document.visibilityState === 'visible') {
+        fetchStudents(false);
+        fetchPendingRequests(false);
+      }
+    };
+    document.addEventListener('visibilitychange', refetchIfVisible);
+    window.addEventListener('focus', refetchIfVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', refetchIfVisible);
+      window.removeEventListener('focus', refetchIfVisible);
+    };
+  }, [fetchStudents, fetchPendingRequests]);
+
+  // -------------------------------------------------------
   // Filter enrolled students by search
   // -------------------------------------------------------
   const filteredStudents = enrolledSearchQuery.trim()
