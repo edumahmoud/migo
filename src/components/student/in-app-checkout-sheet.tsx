@@ -198,11 +198,25 @@ export default function InAppCheckoutSheet({
   const [approvalUrl, setApprovalUrl] = useState<string | null>(null);
   // Bumped by the retry button: re-runs the mount effect on purpose.
   const [reloadKey, setReloadKey] = useState(0);
+  // The card button hands the click to Paymob's iframe, which gives us nothing
+  // back until the bank starts answering. Without this the student sees a dead
+  // button and taps it again — so it disables and shows a spinner the moment it
+  // is pressed, and releases itself if the iframe never responds.
+  const [cardBusy, setCardBusy] = useState(false);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const paidRef = useRef(false);
+  // A payment that started means the iframe answered: drop the local busy flag
+  // so the state machine (confirming/paid/declined) drives the button instead.
+  useEffect(() => {
+    if (phase !== 'ready' && cardBusy) setCardBusy(false);
+  }, [phase, cardBusy]);
+  useEffect(() => () => {
+    if (cardBusyTimer.current) clearTimeout(cardBusyTimer.current);
+  }, []);
   const pixelRef = useRef<{ pay?: () => void } | null>(null);
+  const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Callbacks live in a ref so a parent re-render cannot restart the SDK.
   const callbacks = useRef({ onPaid, onClose });
   useEffect(() => {
@@ -705,13 +719,29 @@ export default function InAppCheckoutSheet({
                   (method === 'card' ? (
                     <button
                       type="button"
-                      disabled={phase !== 'ready' || !cardValid}
-                      onClick={() => window.dispatchEvent(new Event('payFromOutside'))}
+                      disabled={phase !== 'ready' || !cardValid || cardBusy}
+                      onClick={() => {
+                        if (cardBusy || phase !== 'ready' || !cardValid) return;
+                        setCardBusy(true);
+                        window.dispatchEvent(new Event('payFromOutside'));
+                        if (cardBusyTimer.current) clearTimeout(cardBusyTimer.current);
+                        // The iframe may never answer (blocked script, offline).
+                        // Give the button back instead of leaving it spinning.
+                        cardBusyTimer.current = setTimeout(() => setCardBusy(false), 20000);
+                      }}
                       className="flex h-14 w-full items-center justify-between gap-2 rounded-2xl bg-teal-600 ps-4 pe-3 text-[16px] font-bold text-white shadow-lg shadow-sky-500/25 transition-opacity disabled:opacity-50 sm:text-[17px]"
                     >
                       <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-                        <Check className="h-5 w-5 shrink-0" />
-                        <span className="truncate">{t('paymentSummary.inApp.confirmPay')}</span>
+                        {cardBusy ? (
+                          <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
+                        ) : (
+                          <Check className="h-5 w-5 shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {cardBusy
+                            ? t('paymentSummary.inApp.confirming')
+                            : t('paymentSummary.inApp.confirmPay')}
+                        </span>
                       </span>
                       <span
                         dir="ltr"
