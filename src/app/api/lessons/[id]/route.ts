@@ -1,3 +1,4 @@
+import { LESSON_IMAGE_BUCKET, collectLessonImagePaths, removeLessonImages, selectDeletablePaths } from '@/lib/lessons/lesson-images';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
@@ -289,7 +290,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     // Fetch the lesson with subject_id for storage cleanup
     const { data: existingLesson, error: fetchError } = await supabaseServer
       .from('lessons')
-      .select('id, created_by, subject_id')
+      .select('id, created_by, subject_id, content_json, content_html, published_json')
       .eq('id', lessonId)
       .single();
 
@@ -311,28 +312,52 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Delete associated images from Supabase Storage
-    const subjectId = existingLesson.subject_id as string;
+    // Delete only the images this lesson actually references.
+    // Uploads live at lessons/{subjectId}/{userId}/{timestamp}_{name}: the path
+    // carries no lesson id, so listing the subject folder would take every
+    // other lesson's images with it. Reference first, then remove.
     try {
-      const folderPath = `lessons/${subjectId}`;
-      const { data: folderContents } = await supabaseServer.storage
-        .from('lesson-images')
-        .list(folderPath, { limit: 1000 });
+      const lessonContent = existingLesson as unknown as {
+        content_json?: unknown; content_html?: unknown; published_json?: unknown;
+      };
+      const ownPaths = collectLessonImagePaths([
+        lessonContent.content_json,
+        lessonContent.content_html,
+        lessonContent.published_json,
+      ]);
 
-      if (folderContents && folderContents.length > 0) {
-        // Build full paths for removal
-        const filesToRemove = folderContents.map(
-          (file) => `${folderPath}/${file.name}`,
-        );
+      if (ownPaths.length > 0) {
+        // A path another lesson still references anywhere in the system stays
+        // put: removing a file someone else displays cannot be undone.
+        const referencedElsewhere = new Set<string>();
+        let referenceCheckFailed = false;
 
-        if (filesToRemove.length > 0) {
-          const { error: storageError } = await supabaseServer.storage
-            .from('lesson-images')
-            .remove(filesToRemove);
+        for (const path of ownPaths) {
+          const { data: otherLessons, error: referenceError } = await supabaseServer
+            .from('lessons')
+            .select('id')
+            .neq('id', lessonId)
+            .ilike('content_html', `%${path}%`)
+            .limit(1);
 
-          if (storageError) {
-            console.error('[Lessons API] Storage cleanup error:', storageError.message);
-            // Continue with lesson deletion even if storage cleanup fails
+          if (referenceError) {
+            referenceCheckFailed = true;
+            console.error('[Lessons API] Image reference check failed:', referenceError.message);
+            break;
+          }
+          if (otherLessons && otherLessons.length > 0) referencedElsewhere.add(path);
+        }
+
+        const deletable = referenceCheckFailed
+          ? []
+          : selectDeletablePaths(ownPaths, referencedElsewhere);
+
+        if (deletable.length > 0) {
+          const { failed } = await removeLessonImages(deletable, (batch) =>
+            supabaseServer.storage.from(LESSON_IMAGE_BUCKET).remove(batch),
+          );
+          if (failed.length > 0) {
+            console.error('[Lessons API] Storage cleanup incomplete:', failed.length, 'file(s)');
           }
         }
       }
