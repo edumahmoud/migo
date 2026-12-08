@@ -1402,12 +1402,27 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         const paid = (orderJson.created_orders ?? []).find(
           (o: { status?: string; free?: boolean; amount?: number }) =>
             o.status === 'pending' && !o.free && Number(o.amount ?? 0) > 0,
-        );
+        ) as
+          | {
+              id: string;
+              amount?: number;
+              grand_total?: number;
+              currency?: string;
+              base_amount?: number;
+              fees_total?: number;
+              fees_breakdown?: PaymentSummaryOrder['feesBreakdown'];
+            }
+          | undefined;
         if (paid) {
           setPaymentSummaryOrder({
             orderId: String(paid.id),
             subjectName: subjectPreview.name,
             amount: Number(paid.grand_total ?? paid.amount),
+            currency: String(paid.currency ?? 'EGP'),
+            baseAmount: Number(paid.base_amount ?? paid.amount),
+            feesTotal: Number(paid.fees_total ?? 0),
+            grandTotal: Number(paid.grand_total ?? paid.amount),
+            feesBreakdown: paid.fees_breakdown ?? [],
           });
           setPaymentSummaryOpen(true);
           setSubjectPreview(null);
