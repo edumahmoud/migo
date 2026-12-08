@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { syncSessionGatewayFees } from '@/lib/fees/session-fee-sync';
 
 /**
  * POST /api/student/checkout/sessions
@@ -54,6 +55,7 @@ const BodySchema = z.object({
 interface OrderRow {
   id: string;
   student_id: string;
+  created_at?: string | null;
   subject_id: string;
   amount: number;
   base_amount: number | null;
@@ -106,7 +108,7 @@ export async function POST(request: NextRequest) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, base_amount, grand_total,
-      currency, status, checkout_session_id, gateway_id,
+      currency, status, checkout_session_id, gateway_id, created_at,
       subjects:subject_id ( name, price )
     `)
     .in('id', orderIds)
@@ -217,6 +219,26 @@ export async function POST(request: NextRequest) {
       },
       { status: 409 },
     );
+  }
+
+  // 7b. v252 — the session is paid as ONE gateway transaction, so the deducted
+  //     gateway fee has to be one fee on the session, not one per order: the
+  //     fixed part is charged once (on the last order) and the last order
+  //     absorbs the rounding remainder, so the session's recorded fees equal
+  //     the fee the gateway charges on the transaction.
+  //     Best effort: if this fails the per-order snapshots stay as they were
+  //     and the failure is logged for follow-up; the student can still pay.
+  //     Oldest first: on a tie in amount the fixed part goes to the older order.
+  const feeOrderIds = [...orders]
+    .sort((a, b) => new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime())
+    .map((o) => o.id);
+  const feeSync = await syncSessionGatewayFees(feeOrderIds);
+  if (!feeSync.ok) {
+    console.error('[checkout/sessions] gateway fee reallocation failed', {
+      sessionId,
+      orderIds,
+      error: feeSync.error,
+    });
   }
 
   // 8. Build the response items.

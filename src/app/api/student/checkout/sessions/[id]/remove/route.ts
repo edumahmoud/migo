@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { restoreOrderGatewayFee, syncSessionGatewayFees } from '@/lib/fees/session-fee-sync';
 
 /**
  * POST /api/student/checkout/sessions/[id]/remove
@@ -176,7 +177,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const { data: remainingData, error: remainingErr } = await supabaseServer
     .from('orders')
     .select(`
-      id, subject_id, amount, currency,
+      id, subject_id, amount, currency, created_at,
       subjects:subject_id (name)
     `)
     .eq('checkout_session_id', sessionId)
@@ -188,6 +189,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     subject_id: string;
     amount: number;
     currency: string;
+    created_at?: string | null;
     subjects: { name: string } | null;
   }>;
 
@@ -196,6 +198,27 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       { success: false, error: 'تعذّر جلب الطلبات المتبقية' },
       { status: 500 },
     );
+  }
+
+  // 6b. v252 — the removed order goes back to the gateway fee of its own
+  //     transaction, and the orders left in the session are reallocated so the
+  //     session still matches one gateway charge. Best effort + logged.
+  const restored = await restoreOrderGatewayFee(orderId);
+  if (!restored.ok) {
+    console.error('[checkout/sessions/remove] gateway fee restore failed', {
+      orderId, sessionId, error: restored.error,
+    });
+  }
+  if (remainingOrders.length > 0) {
+    const remainingIds = [...remainingOrders]
+      .sort((a, b) => new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime())
+      .map((o) => o.id);
+    const synced = await syncSessionGatewayFees(remainingIds);
+    if (!synced.ok) {
+      console.error('[checkout/sessions/remove] gateway fee reallocation failed', {
+        sessionId, error: synced.error,
+      });
+    }
   }
 
   const items = remainingOrders.map((o) => ({
