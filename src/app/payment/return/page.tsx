@@ -31,27 +31,27 @@ const CHECK_DEADLINE_MS = 60_000;
 /** One request may not hang the whole loop. */
 const REQUEST_TIMEOUT_MS = 8000;
 
-/** Arabic-first copy for students; the rest of the student app is Arabic too. */
+/** Standard Arabic (فصحى), matching the rest of the platform. */
 const COPY: Record<Exclude<Phase, 'checking'>, { title: string; body: string }> = {
   paid: {
-    title: 'تم الدفع بنجاح',
-    body: 'تم تفعيل المقرر. تقدر تبدأ تذاكر على طول.',
+    title: 'تم تأكيد الدفع بنجاح',
+    body: 'تم تفعيل المقرر.',
   },
   pending: {
-    title: 'الدفع لسه بيتأكد',
-    body: 'مش هنقدر نأكد العملية من الصفحة دي دلوقتي. لو المبلغ اتخصم من حسابك، الحالة هتتحدث تلقائياً خلال دقايق — ارجع للمقررات وشوف حالة الطلب.',
+    title: 'لم يتم تأكيد الدفع بعد',
+    body: 'تعذر تأكيد العملية من هذه الصفحة الآن. في حال خصم المبلغ من حسابك، ستُحدَّث الحالة تلقائياً خلال دقائق. يمكنك العودة إلى المقررات والاطلاع على حالة الطلب.',
   },
   failed: {
-    title: 'الدفع لم يكتمل',
-    body: 'العملية ما تمتش. مفيش مبلغ اتخصم. تقدر تحاول تاني من صفحة المقررات.',
+    title: 'لم تكتمل عملية الدفع',
+    body: 'لم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى من صفحة المقررات.',
   },
   unknown: {
-    title: 'مش قادرين نتأكد من حالة الدفع',
-    body: 'افتح صفحة المقررات وشوف حالة الطلب. لو المبلغ اتخصم هيتأكد تلقائياً.',
+    title: 'تعذر تأكيد حالة الدفع',
+    body: 'يرجى الاطلاع على حالة الطلب من صفحة المقررات. في حال خصم المبلغ من حسابك، ستُحدَّث الحالة تلقائياً خلال دقائق.',
   },
   noparams: {
-    title: 'مفيش عملية دفع للتأكيد',
-    body: 'الصفحة دي بتفتح تلقائياً بعد الدفع. تقدر ترجع للمقررات.',
+    title: 'لا توجد عملية دفع لتأكيدها',
+    body: 'تُفتح هذه الصفحة تلقائياً بعد إتمام الدفع. يمكنك العودة إلى المقررات.',
   },
 };
 
@@ -149,11 +149,11 @@ export default function PaymentReturnPage() {
         </div>
 
         <h1 className="mt-4 text-[22px] font-extrabold leading-snug text-gray-900 dark:text-foreground">
-          {phase === 'checking' ? 'جاري تأكيد الدفع…' : copy?.title}
+          {phase === 'checking' ? 'جارٍ تأكيد الدفع...' : copy?.title}
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-gray-600 dark:text-muted-foreground">
           {phase === 'checking'
-            ? 'بنراجع العملية مع بوابة الدفع. متقفلش الصفحة.'
+            ? 'يتم التحقق من العملية مع بوابة الدفع. يرجى عدم إغلاق الصفحة.'
             : copy?.body}
         </p>
 
@@ -186,10 +186,10 @@ export default function PaymentReturnPage() {
                 aria-disabled="true"
                 className="flex w-full cursor-not-allowed items-center justify-center rounded-2xl bg-gray-200 px-4 py-3.5 text-[16px] font-bold text-gray-400 dark:bg-muted dark:text-muted-foreground"
               >
-                رجوع للمقررات
+                العودة إلى المقررات
               </span>
               <p className="text-[12.5px] leading-relaxed text-gray-500 dark:text-muted-foreground">
-                الزرار هيتفعّل أول ما نخلص مراجعة العملية.
+                سيتاح الزر بعد اكتمال مراجعة العملية.
               </p>
             </>
           ) : (
@@ -197,7 +197,7 @@ export default function PaymentReturnPage() {
               href="/"
               className="flex w-full items-center justify-center rounded-2xl bg-teal-600 px-4 py-3.5 text-[16px] font-bold text-white shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-700"
             >
-              رجوع للمقررات
+              العودة إلى المقررات
             </Link>
           )}
           {offerApp && (
@@ -208,7 +208,7 @@ export default function PaymentReturnPage() {
               }}
               className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-[14px] font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:border-border dark:text-foreground"
             >
-              افتح التطبيق
+              فتح التطبيق
             </button>
           )}
         </div>
