@@ -222,3 +222,49 @@ describe('expenses and periods', () => {
     expect(pctChange(5, 0)).toBeNull();
   });
 });
+
+describe('partial refunds', () => {
+  // A 400 payment: teacher 280, platform 120, no gateway fee. 100 and 50 come back
+  // later; the refund rows carry the split they were executed with.
+  const paid400: LedgerInput = { ...base, id: 'p400', order_id: 'o400', gross_amount: 400, teacher_share: 280, platform_share: 120, gateway_fee_mode: 'none' };
+  const refunds = { amountCents: 15000, teacherCents: 10500, platformCents: 4500 };
+
+  it('counts the money that came back on a row that is still paid', () => {
+    const t = summarize([classifyRow(paid400, { fee: 0, base: 400 }, false, refunds)], 0);
+    expect(fromCents(t.grossC)).toBe(400);
+    expect(fromCents(t.refundsC)).toBe(150);
+    expect(fromCents(t.netReceivedC)).toBe(250);
+    expect(fromCents(t.teachersC)).toBe(175);
+    expect(fromCents(t.platformGrossC)).toBe(75);
+    expect(fromCents(t.netProfitC)).toBe(75);
+    expect(t.checkDiffC).toBe(0);
+    expect(t.checkOk).toBe(true);
+  });
+
+  it('leaves a fully reversed row exactly as it was', () => {
+    const reversed: LedgerInput = { ...paid400, id: 'r400', order_id: 'or400', status: 'refunded' };
+    const withoutRefund = summarize([classifyRow(reversed, { fee: 0, base: 400 }, false)], 0);
+    const withRefund = summarize([classifyRow(reversed, { fee: 0, base: 400 }, false, refunds)], 0);
+    expect(withRefund).toEqual(withoutRefund);
+    expect(fromCents(withRefund.refundsC)).toBe(400);
+  });
+
+  it('a row with no refunds is untouched', () => {
+    const t = summarize([classifyRow(paid400, { fee: 0, base: 400 }, false)], 0);
+    expect(fromCents(t.refundsC)).toBe(0);
+    expect(fromCents(t.teachersC)).toBe(280);
+    expect(fromCents(t.platformGrossC)).toBe(120);
+    expect(t.checkDiffC).toBe(0);
+  });
+
+  it('the trend bucket matches the totals, and the margin chart follows', () => {
+    const rows = [classifyRow(paid400, { fee: 0, base: 400 }, false, refunds)];
+    const points = trendPoints(rows, [], (r) => r.row.created_at.slice(0, 10), (o) => o.date);
+    expect(points).toHaveLength(1);
+    expect(fromCents(points[0].refundsC)).toBe(150);
+    expect(fromCents(points[0].teachersC)).toBe(175);
+    expect(fromCents(points[0].platformC)).toBe(75);
+    const t = summarize(rows, 0);
+    expect(points[0].netProfitC).toBe(t.netProfitC);
+  });
+});

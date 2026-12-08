@@ -6,7 +6,7 @@ import {
   avgC, cairoDay, cairoDayHour, cairoToday, defaultGroup, expenseOccurrences, fromCents, groupKey,
   marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
 } from '@/lib/finance/statement';
-import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo } from '@/lib/finance/ledger-summary';
+import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo } from '@/lib/finance/ledger-summary';
 
 /**
  * GET /api/admin/finance/overview?period=today|7d|month|last_month|year|all|custom&from=&to=&group=day|month|year
@@ -79,9 +79,12 @@ export async function GET(request: NextRequest) {
     // the transaction log, so the overview cards and the log tab cannot disagree
     // about the same period.
     const warnings: string[] = [];
-    const info = await loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id), warnings);
-    const cur = classifyLedgerRows(curRows, info, ledger);
-    const prv = classifyLedgerRows(prevRows, info, ledger);
+    const [info, refundInfo] = await Promise.all([
+      loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id), warnings),
+      loadRefundInfo([...curRows, ...prevRows].map((r) => r.id), warnings),
+    ]);
+    const cur = classifyLedgerRows(curRows, info, ledger, refundInfo);
+    const prv = classifyLedgerRows(prevRows, info, ledger, refundInfo);
 
     const expensesIn = (f: string, t: string) => expensesRaw.flatMap((e) => expenseOccurrences(e, f, t));
     const curOcc = expensesIn(from, to);
@@ -114,6 +117,11 @@ export async function GET(request: NextRequest) {
     for (const r of cur) {
       if (r.kind === 'paid') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
+        // A partial refund comes back on the row that is still `paid`: it gives back the
+        // platform share it took and the money the student received, on the day it happened.
+        if (r.refundedCents > 0) {
+          events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -r.refundedPlatformCents, dR: r.refundedCents });
+        }
       } else if (r.kind === 'refund') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
         // The refund hands back the platform share and the fee the platform never kept,

@@ -103,10 +103,23 @@ export interface StatementTotals {
 export interface PerRow {
   row: LedgerInput; grossC: number; feeC: number; teacherC: number; platformC: number; baseC: number;
   kind: 'paid' | 'refund' | 'pending' | 'failed'; renewal: boolean; noGatewayData: boolean; feeMode: 'on_top' | 'deducted' | 'none';
+  /** What came back on a row that is still `paid` (partial refunds). Zero on every other row. */
+  refundedCents: number; refundedTeacherCents: number; refundedPlatformCents: number;
 }
 
+/**
+ * Completed refunds recorded against one ledger row.
+ *
+ * A partial refund leaves the ledger row `paid`: the money that came back lives in
+ * `refunds`, with the split the refund was executed with (`teacher_part`,
+ * `platform_part`). Those parts always add up to the refunded amount, so the
+ * platform keeps `platformC - refundedPlatformCents` and the teacher keeps
+ * `teacherC - refundedTeacherCents` of that row.
+ */
+export interface RefundInfo { amountCents: number; teacherCents: number; platformCents: number }
+
 /** Classify one ledger row. platformC = the platform's own income, after taking out the gateway fee that the platform share still contains for on-top orders. */
-export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean): PerRow {
+export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean, refund?: RefundInfo): PerRow {
   const grossC = toCents(row.gross_amount);
   const teacherC = toCents(row.teacher_share);
   const deducted = row.gateway_fee_mode === 'deducted';
@@ -119,7 +132,15 @@ export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, re
   const baseC = info && info.base !== null ? toCents(info.base) : grossC - (feeMode === 'on_top' ? feeC : 0);
   const s = row.status;
   const kind: PerRow['kind'] = s === 'refunded' || s === 'reversed' ? 'refund' : s === 'pending' ? 'pending' : s === 'failed' ? 'failed' : 'paid';
-  return { row, grossC, feeC, teacherC, platformC, baseC, kind, renewal, noGatewayData, feeMode };
+  // A fully reversed row is handled by its own branch below; partial refunds only ever
+  // sit on a row that is still `paid`.
+  const partial = kind === 'paid' && refund ? refund : undefined;
+  return {
+    row, grossC, feeC, teacherC, platformC, baseC, kind, renewal, noGatewayData, feeMode,
+    refundedCents: partial?.amountCents ?? 0,
+    refundedTeacherCents: partial?.teacherCents ?? 0,
+    refundedPlatformCents: partial?.platformCents ?? 0,
+  };
 }
 
 export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
@@ -137,6 +158,14 @@ export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
     }
     paidCount++;
     feesC += r.feeC; teachersC += r.teacherC; platformGrossC += r.platformC; courseRevenueC += r.baseC;
+    if (r.refundedCents > 0) {
+      // A partial refund: the money went back, so the teacher's share and the platform's
+      // share of it are reversed. The gateway fee stays charged, exactly as on a full
+      // reversal, and it is already inside the fee figures above.
+      refundsC += r.refundedCents;
+      teachersC -= r.refundedTeacherCents;
+      platformGrossC -= r.refundedPlatformCents;
+    }
     platformSharePaidC += toCents(r.row.platform_share);
     if (r.row.student_id) students.add(r.row.student_id);
     if (r.row.subject_id) courses.add(r.row.subject_id);
@@ -194,6 +223,11 @@ export function trendPoints(
     }
     b.teachersC += r.teacherC; b.platformC += r.platformC; b.feesC += r.feeC;
     if (r.feeMode === 'deducted') b.platformGrossC += toCents(r.row.gateway_fee_platform ?? 0);
+    if (r.refundedCents > 0) {
+      b.refundsC += r.refundedCents;
+      b.teachersC -= r.refundedTeacherCents;
+      b.platformC -= r.refundedPlatformCents;
+    }
   }
   for (const o of occurrences) bucket(expenseBucketOf(o)).expensesC += o.amountCents;
   return [...map.values()]

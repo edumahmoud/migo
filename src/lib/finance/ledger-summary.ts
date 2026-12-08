@@ -18,6 +18,7 @@ import {
   type LedgerInput,
   type OrderFeeInfo,
   type PerRow,
+  type RefundInfo,
   toCents,
 } from './statement';
 
@@ -99,6 +100,49 @@ export async function loadOrderFeeInfo(
 }
 
 /**
+ * Completed refunds per ledger row.
+ *
+ * A partial refund leaves the ledger row `paid` and keeps the money that came back
+ * in `refunds`; without this the dashboard would show the whole payment as collected
+ * and no refund at all. `teacher_part` + `platform_part` are the split the refund was
+ * executed with and always add up to the refunded amount.
+ */
+export async function loadRefundInfo(
+  ledgerIds: Array<string | null>,
+  warnings?: string[]
+): Promise<Map<string, RefundInfo>> {
+  const out = new Map<string, RefundInfo>();
+  const ids = [...new Set(ledgerIds.filter((x): x is string => !!x))];
+  if (ids.length === 0) return out;
+
+  for (const batch of chunk(ids, 100)) {
+    const { data, error } = await supabaseServer
+      .from('refunds')
+      .select('ledger_id, amount, teacher_part, platform_part')
+      .in('ledger_id', batch)
+      .eq('status', 'completed');
+    if (error) {
+      warnings?.push('refunds_incomplete');
+      continue;
+    }
+    for (const r of (data ?? []) as Array<{
+      ledger_id: string; amount: number | string;
+      teacher_part: number | string | null; platform_part: number | string | null;
+    }>) {
+      const amountCents = toCents(r.amount);
+      const teacherCents = toCents(r.teacher_part ?? 0);
+      const platformCents = r.platform_part === null ? amountCents - teacherCents : toCents(r.platform_part);
+      const cur = out.get(r.ledger_id) ?? { amountCents: 0, teacherCents: 0, platformCents: 0 };
+      cur.amountCents += amountCents;
+      cur.teacherCents += teacherCents;
+      cur.platformCents += platformCents;
+      out.set(r.ledger_id, cur);
+    }
+  }
+  return out;
+}
+
+/**
  * Classify ledger rows into the per-order figures the statement uses.
  *
  * `renewalBasis` is the whole ledger when the caller only holds a slice of it
@@ -108,7 +152,8 @@ export async function loadOrderFeeInfo(
 export function classifyLedgerRows(
   ledger: LedgerInput[],
   info: Map<string, OrderFeeInfo>,
-  renewalBasis: LedgerInput[] = ledger
+  renewalBasis: LedgerInput[] = ledger,
+  refunds?: Map<string, RefundInfo>
 ): PerRow[] {
   const firstSeen = new Map<string, string>();
   for (const r of renewalBasis) {
@@ -120,7 +165,8 @@ export function classifyLedgerRows(
     classifyRow(
       r,
       r.order_id ? info.get(r.order_id) : undefined,
-      !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id
+      !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id,
+      refunds?.get(r.id)
     )
   );
 }

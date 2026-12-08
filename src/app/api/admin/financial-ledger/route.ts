@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
-import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, pageLedgerRows } from '@/lib/finance/ledger-summary';
+import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo, pageLedgerRows } from '@/lib/finance/ledger-summary';
 import { fromCents, summarize, type LedgerInput } from '@/lib/finance/statement';
 
 /**
@@ -254,8 +254,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'فشل في حساب الملخص المالي' }, { status: 500 });
   }
 
-  const feeInfo = await loadOrderFeeInfo(allLedger.map((r) => r.order_id), warnings);
-  const classified = classifyLedgerRows(allLedger, feeInfo);
+  const [feeInfo, refundInfo] = await Promise.all([
+    loadOrderFeeInfo(allLedger.map((r) => r.order_id), warnings),
+    loadRefundInfo(allLedger.map((r) => r.id), warnings),
+  ]);
+  const classified = classifyLedgerRows(allLedger, feeInfo, allLedger, refundInfo);
   const totals = summarize(classified, 0);
 
   const summary: SummaryMeta = {
