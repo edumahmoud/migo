@@ -271,8 +271,10 @@ export default function InAppCheckoutSheet({
           elementId: containerId,
           // Our own CTA carries the amount, so Paymob's button stays hidden and
           // we fire the documented `payFromOutside` event instead.
-          showSaveCard: true,
-          forceSaveCard: false,
+          // No save-card consent: the intention we create never asks Paymob to
+          // vault the card and we have no saved-card flow, so the checkbox would
+          // be decoration. Keep it off rather than collect a consent we can't honour.
+          showSaveCard: false,
           disablePay: true,
           cardValidationChanged: (isValid: boolean) => setCardValid(Boolean(isValid)),
           afterPaymentComplete: () => {
@@ -287,19 +289,23 @@ export default function InAppCheckoutSheet({
             Color_Primary: BRAND,
             Radius_Border: '10',
             Font_Family: 'inherit',
+            // Pixel's labels default to 14px inside a third-width field, which
+            // clipped the security-code label. A slightly smaller label keeps
+            // every label whole without shrinking the inputs themselves.
+            Font_Size_Label: 12,
+            Font_Size_Input_Fields: 16,
             ...(isRTL
               ? {
                   Label_Text: {
                     cardLabel: 'بيانات البطاقة',
                     savedCardsLabel: 'البطاقات المحفوظة',
-                    saveCardConsentLabel: 'حفظ البطاقة',
                     cardEndingLabel: 'تنتهي بـ',
                   },
                   Placeholder_Text: {
                     holderName: 'الاسم على البطاقة',
                     cardNumber: 'رقم البطاقة',
                     expiryDate: 'سنة / شهر',
-                    securityCode: 'الرمز الأمني (CVV)',
+                    securityCode: 'الرمز الأمني',
                   },
                   Button_Text: {
                     viewSavedCardsBtn: 'عرض البطاقات المحفوظة',
