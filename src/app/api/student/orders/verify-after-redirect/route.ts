@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { requireStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 // v112: per-teacher commission resolver + v88 fees-on-top split helper
 import { getEffectiveCommissionRate, calculateSharesFromOrderFees, OrderFeesSnapshotError } from '@/lib/payment/commission';
@@ -79,8 +79,26 @@ interface OrderRow {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireEligibleStudent(request);
+  // Any student may verify a payment here, including one still on
+  // pending_verification: the payment is often what completes their activation,
+  // and a 403 left the money taken with nothing to show for it. Only a
+  // suspended account is turned away. Nothing here trusts the caller — every
+  // activation goes through the idempotent RPC after the gateway confirms.
+  const auth = await requireStudent(request);
   if (!auth.success) return authErrorResponse(auth);
+  {
+    const { data: accountRow } = await supabaseServer
+      .from('users')
+      .select('account_status')
+      .eq('id', auth.user.id)
+      .maybeSingle();
+    if ((accountRow as { account_status?: string } | null)?.account_status === 'suspended') {
+      return NextResponse.json(
+        { success: false, error: 'حسابك موقوف. تواصل مع الإدارة.' },
+        { status: 403 },
+      );
+    }
+  }
   triggerReceiptSweep();
 
   let body: RequestBody;
@@ -649,7 +667,7 @@ export async function POST(request: NextRequest) {
   // HMAC webhook and the cron reconciler
   // (/api/cron/reconcile-pending-orders) to settle.
   //
-  // The student must be authenticated (requireEligibleStudent) and the
+  // The student must be authenticated (requireStudent) and the
   // order must still be pending (idempotency is handled by the RPC).
   console.info('[verify-after-redirect:debug] Strategy 2: time-based fallback — checking for pending orders > 30 seconds old');
 

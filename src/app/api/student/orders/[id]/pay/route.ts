@@ -250,6 +250,15 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // v88 — send grand_total (= base_amount + fees_total) to the gateway.
     const amountToCharge = Number(o.grand_total ?? o.amount);
 
+    // Where the gateway sends the student's browser back to. The card 3DS step
+    // hands the whole window to the bank, so the sheet (and its React state) is
+    // gone by the time the student returns. The course name and amount ride
+    // along as display labels only — the return page never decides anything
+    // from them; status comes from the gateway's signed redirect.
+    const returnUrl = `${request.nextUrl.origin}/payment/return?payment_callback=success&c=${encodeURIComponent(
+      subjectName,
+    )}&a=${encodeURIComponent(`${amountToCharge} ${o.currency ?? 'EGP'}`)}`;
+
     /** Store the attempt's reference only after the gateway accepted it. */
     const saveAttempt = async (ref: string | null, snapshot: string | null | undefined) => {
       await supabaseServer
@@ -277,7 +286,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
           customerName: p?.name ?? undefined,
           customerPhone: p?.phone ?? undefined,
           description: subjectName,
-          redirectUrl: `${request.nextUrl.origin}/?payment_callback=success`,
+          redirectUrl: returnUrl,
         },
         gatewayId,
       );
@@ -312,7 +321,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         customerName: p?.name ?? undefined,
         customerPhone: p?.phone ?? undefined,
         description: subjectName,
-        redirectUrl: `${request.nextUrl.origin}/?payment_callback=success`,
+        redirectUrl: returnUrl,
         paymentMethod: requestedPaymentMethod,
       },
       gatewayId,

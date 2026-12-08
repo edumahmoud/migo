@@ -804,30 +804,9 @@ function HomeContent() {
       if (inBrowserOnAndroid) {
         try { window.dispatchEvent(new Event(APP_RETURN_EVENT)); } catch { /* banner is best effort */ }
       }
-      const openAppAction = inBrowserOnAndroid ? {
-        label: t('student.payment.openApp'),
-        onClick: () => { window.location.href = appReturnIntentUrl(window.location.host); },
-      } : undefined;
-
-      import('sonner').then(({ toast }) => {
-        if (paymentCallback === 'success') {
-          // Informational message — NOT a success claim. The actual
-          // confirmation happens asynchronously via the webhook.
-          toast.info(t('student.payment.callbackReturningTitle'), {
-            description: t('student.payment.callbackReturningDesc'),
-            duration: openAppAction ? 30000 : 6000,
-            action: openAppAction,
-          });
-        } else {
-          // cancelled
-          toast.info(t('student.payment.cancel'), {
-            description: t('student.payment.paymentCancelledDesc'),
-            duration: openAppAction ? 30000 : 5000,
-            action: openAppAction,
-          });
-        }
-      });
-
+      // The result screen lives on /payment/return now, so the home page no
+      // longer raises a toast. We still run the silent verification below: an
+      // old link, or a gateway that returns here, must never lose a payment.
       // If success → call the verify-after-redirect endpoint to
       // manually verify the payment via Paymob and activate the
       // subscription immediately. This is a fallback for when the
