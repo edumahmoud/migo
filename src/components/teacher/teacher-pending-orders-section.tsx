@@ -14,6 +14,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import type { UserProfile } from '@/lib/types';
 import MascotLoader from '@/components/shared/mascot-loader';
+import TeacherGrantCard from '@/components/teacher/teacher-grant-card';
 
 interface PendingOrder {
   id: string;
@@ -208,6 +209,8 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
 
       {/* v113: removed PaymentCodeSearchBox (SUB-XXXXXXXX search) —
           unified search is now inline in the orders list header below. */}
+
+      <TeacherGrantCard />
 
       {/* Stats card */}
       <Card>
