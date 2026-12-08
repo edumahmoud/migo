@@ -496,14 +496,19 @@ export async function POST(request: NextRequest) {
 
         if (refErr || !orderByRef) {
           // Not found by id, session_id, or provider_order_ref — give up.
+          // Gateways retry deliveries, and a retry can outlive the order it
+          // belongs to (a test order we deleted, a session whose checkout was
+          // abandoned and cleaned up). Nothing moved, nothing to fix: log it
+          // as information so a deleted order does not read as an anomaly on
+          // every retry.
           logPaymentEvent({
-            level: 'warn',
+            level: 'info',
             operation: 'handleWebhook',
             provider: webhookResult.provider,
             orderId: webhookResult.orderId,
-            success: false,
+            success: true,
             errorCode: 'ORDER_NOT_FOUND',
-            message: `Order/session/ref not found: ${webhookResult.orderId}`,
+            message: `Late or duplicate delivery for an order that no longer exists — ignored: ${webhookResult.orderId}`,
             durationMs: Date.now() - startTime,
           });
           return NextResponse.json({ ok: true, ignored: 'order_not_found' });
