@@ -367,6 +367,10 @@ export default function StudentActivationPage() {
 
   const handleSubmitOrders = async () => {
     if (selectedCourses.size === 0) { toast.error(t('activation.selectAtLeastOneCourse')); return; }
+    // One tap, one order: the request can take seconds and a second tap used to
+    // fire a second order. The button is disabled while submitting, and this
+    // guard covers a double tap that lands before React re-renders.
+    if (submitting) return;
     setSubmitting(true);
     try {
       // v116 fix: send per-subject planIds so each subject uses its own
@@ -822,7 +826,7 @@ export default function StudentActivationPage() {
                 })}
                 <Button onClick={handleSubmitOrders} disabled={submitting || selectedCourses.size === 0} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin me-2" /> : <CreditCard className="h-5 w-5 me-2" />}
-                  {t('activation.continueToPayment', { count: selectedCourses.size })}
+                  {submitting ? t('activation.preparingPayment') : t('activation.continueToPayment', { count: selectedCourses.size })}
                 </Button>
               </>
             )}
