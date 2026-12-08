@@ -154,7 +154,7 @@ export function PaymentSummaryDialog({
   const [inAppCheckout, setInAppCheckout] = useState<{ clientSecret: string; publicKey: string; checkoutUrl: string } | null>(null);
   // Set when the gateway has no embedded form. The student reads why the page is
   // about to leave the app before it does — never a silent redirect.
-  const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string } | null>(null);
+  const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string; provider?: string | null } | null>(null);
   const [fawryPollCount, setFawryPollCount] = useState(0);
 
   // Determine mode + items to display
@@ -500,7 +500,7 @@ export function PaymentSummaryDialog({
       // is about to happen, then let them continue. Silence here would look like
       // the app jumping to a stranger's page.
       if (result.hostedRedirect && result.checkoutUrl) {
-        setHostedNotice({ url: result.checkoutUrl, reason: result.hostedRedirect.reason });
+        setHostedNotice({ url: result.checkoutUrl, reason: result.hostedRedirect.reason, provider: result.provider ?? null });
         setState('ready');
         return;
       }
@@ -914,6 +914,7 @@ export function PaymentSummaryDialog({
     {/* v236: the gateway cannot take the payment inside the app. Say it first. */}
     <HostedCheckoutNotice
       open={Boolean(hostedNotice)}
+      gatewayName={hostedNotice?.provider ?? null}
       onClose={() => setHostedNotice(null)}
       onContinue={() => {
         const url = hostedNotice?.url;
