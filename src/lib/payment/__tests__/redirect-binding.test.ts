@@ -15,6 +15,8 @@ import {
   checkRedirectBinding,
   expectedBindingFor,
   isCompositeRefGuardError,
+  isDuplicatePaymentRefError,
+  paymentRefForOrder,
   COMPOSITE_REF_GUARD_CODE,
 } from '../redirect-binding';
 
@@ -123,5 +125,38 @@ describe('expectedBindingFor — what a signed redirect must match', () => {
     const sibling = { provider_order_ref: null, grand_total: 500, amount: 500 };
     expect(expectedBindingFor(order, [order, sibling]))
       .toEqual({ orderRefs: ['672922165', '672922165', ''], amountCents: 85000 });
+  });
+});
+
+describe('paymentRefForOrder — the reference written for a paid order', () => {
+  test('standalone order records the gateway transaction id on its own', () => {
+    expect(paymentRefForOrder('590725063', '36076064', null)).toBe('590725063');
+    expect(paymentRefForOrder('590725063', '36076064', undefined)).toBe('590725063');
+  });
+
+  test('order inside a checkout session records the composite form', () => {
+    expect(paymentRefForOrder('590725063', '36076064', 'sess-1'))
+      .toBe('590725063:36076064');
+  });
+
+  test('the composite form is never produced without a session', () => {
+    expect(paymentRefForOrder('590725063', '36076064', null)).not.toContain(':');
+  });
+});
+
+describe('isDuplicatePaymentRefError — a reused transaction is a replay', () => {
+  test('unique violation by SQLSTATE', () => {
+    expect(isDuplicatePaymentRefError({ code: '23505', message: 'whatever' })).toBe(true);
+  });
+
+  test('unique violation reported only in the message', () => {
+    expect(isDuplicatePaymentRefError({
+      message: 'duplicate key value violates unique constraint "payments_provider_payment_id_key"',
+    })).toBe(true);
+  });
+
+  test('other failures are not treated as a replay', () => {
+    expect(isDuplicatePaymentRefError({ message: 'amount_mismatch' })).toBe(false);
+    expect(isDuplicatePaymentRefError(null)).toBe(false);
   });
 });
