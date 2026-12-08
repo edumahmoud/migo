@@ -576,10 +576,11 @@ a_day AS (
       SELECT day::TEXT, -(metadata->>'teacher_share_cents')::BIGINT FROM ev_ref_p
     ) ts GROUP BY 1
     UNION ALL
-    SELECT (occurred_at AT TIME ZONE 'Africa/Cairo')::DATE::TEXT, 'platform', SUM((metadata->>'platform_share_cents')::BIGINT)
-    FROM ev_pay GROUP BY 1
-    UNION ALL
-    SELECT day::TEXT, 'platform', -SUM((metadata->>'platform_share_cents')::BIGINT) FROM ev_ref_p GROUP BY 1
+    SELECT k, 'platform', SUM(c) FROM (
+      SELECT (occurred_at AT TIME ZONE 'Africa/Cairo')::DATE::TEXT AS k, (metadata->>'platform_share_cents')::BIGINT AS c FROM ev_pay
+      UNION ALL
+      SELECT day::TEXT, -(metadata->>'platform_share_cents')::BIGINT FROM ev_ref_p
+    ) ps GROUP BY 1
     UNION ALL
     SELECT day::TEXT, 'refund_fees', SUM(fee_cents) FROM ev_ref_p GROUP BY 1
     UNION ALL
