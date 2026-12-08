@@ -422,7 +422,7 @@
     "searchStudent": "Search for a student",
     "subscriptionActivated": "Your subscription has been activated successfully",
     "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status",
-    "pendingEnrollments": "Student grants"
+    "pendingEnrollments": "Grants & Activation"
   },
   "roles": {
     "student": "Student",
@@ -7672,7 +7672,7 @@
     "exCoverTitle": "Student report"
   },
   "pendingEnrollments": {
-    "title": "Student grants",
+    "title": "Grants & Activation",
     "subtitle": "Courses granted to students with no payment, plus hand-added enrolments waiting for approval.",
     "empty": "No pending subscriptions",
     "teacher": "Teacher",

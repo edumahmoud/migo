@@ -422,7 +422,7 @@
     "searchStudent": "البحث عن طالب",
     "subscriptionActivated": "تم تفعيل اشتراكك بنجاح",
     "autoVerifyFailed": "تعذّر التحقق التلقائي — انتقل لسجل الاشتراكات لمعرفة الحالة",
-    "pendingEnrollments": "منح الطلاب"
+    "pendingEnrollments": "المنح والتفعيل"
   },
   "roles": {
     "student": "طالب",
@@ -7672,7 +7672,7 @@
     "exCoverTitle": "تقرير الطالب"
   },
   "pendingEnrollments": {
-    "title": "منح الطلاب",
+    "title": "المنح والتفعيل",
     "subtitle": "منح المقررات للطلاب بدون دفع، والاشتراكات التي أضافها المعلمون يدويًا وتنتظر الموافقة.",
     "empty": "لا توجد اشتراكات معلّقة",
     "teacher": "المعلم",

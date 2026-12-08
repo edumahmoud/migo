@@ -17,6 +17,8 @@ import { Loader2, Check, X, ClipboardList, Gift, Search } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
+import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
+import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
 
 interface PendingEnrollment {
   id: string;
@@ -159,7 +161,7 @@ export default function AdminPendingEnrollmentsSection() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
-        <h2 className="text-lg font-bold text-foreground">{t('pendingEnrollments.title')}</h2>
+        <h2 className="text-lg font-bold text-foreground">{GRANTS_SECTION_TITLE}</h2>
       </div>
       <p className="text-sm text-muted-foreground">{t('pendingEnrollments.subtitle')}</p>
 
@@ -237,6 +239,8 @@ export default function AdminPendingEnrollmentsSection() {
           </button>
         </div>
       </div>
+
+      <AdminManualActivationPanel />
 
       {loading ? (
         <div className="flex items-center justify-center rounded-xl border bg-card py-10">
