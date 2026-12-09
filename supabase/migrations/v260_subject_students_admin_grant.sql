@@ -13,16 +13,10 @@
 -- Rollback: supabase/rollbacks/v260_subject_students_admin_grant_down.sql
 -- (fails if any admin_grant row exists — delete/convert those first).
 
-BEGIN;
-
+-- One statement: if the ADD fails, the DROPs roll back with it and the table
+-- is never left without a constraint.
 ALTER TABLE public.subject_students
-  DROP CONSTRAINT IF EXISTS subject_students_enrollment_method_check;
-
-ALTER TABLE public.subject_students
-  DROP CONSTRAINT IF EXISTS enrollment_method_check;
-
-ALTER TABLE public.subject_students
+  DROP CONSTRAINT IF EXISTS subject_students_enrollment_method_check,
+  DROP CONSTRAINT IF EXISTS enrollment_method_check,
   ADD CONSTRAINT subject_students_enrollment_method_check
   CHECK (enrollment_method IN ('self_join', 'teacher_add', 'agent_register', 'self_paid', 'admin_grant'));
-
-COMMIT;
