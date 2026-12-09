@@ -6,7 +6,7 @@ import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 // recharts is imported at top level for now — consider lazy-loading the analytics tab component
-import {
+import { LogOut,
   LayoutDashboard,
   Users,
   BookOpen,
@@ -602,6 +602,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [banDuration, setBanDuration] = useState<'permanent' | '1day' | '1week' | '1month' | 'custom'>('permanent');
   const [banCustomDate, setBanCustomDate] = useState('');
   const [banningUserId, setBanningUserId] = useState<string | null>(null);
+  const [signingOutAllId, setSigningOutAllId] = useState<string | null>(null);
 
   // ─── Announcements state ───
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -1233,6 +1234,25 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // -------------------------------------------------------
   // Ban user handler
   // -------------------------------------------------------
+  const handleSignOutAllDevices = async (userId: string, userName: string) => {
+    const ok = window.confirm(t('admin.signOutAllConfirm', { name: userName }));
+    if (!ok) return;
+    setSigningOutAllId(userId);
+    try {
+      const token = await getAuthToken();
+      if (!token) { toast.error(t('auth.mustLogin')); return; }
+      const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+      const res = await fetchWithTimeout(`/api/admin/users/${userId}/sign-out-all`, { method: 'POST', headers });
+      const json = await res.json();
+      if (!json.success) { toast.error(json.error || t('common.unexpectedError')); return; }
+      toast.success(t('admin.signOutAllDone', { name: userName }));
+    } catch {
+      toast.error(t('common.unexpectedError'));
+    } finally {
+      setSigningOutAllId(null);
+    }
+  };
+
   const handleBanUser = async () => {
     if (!selectedUser && !banningUserId) return;
 
@@ -2298,6 +2318,18 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     )}
 
                     <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        onClick={() => void handleSignOutAllDevices(selectedUser.id, selectedUser.name || selectedUser.email)}
+                        disabled={signingOutAllId === selectedUser.id}
+                        className="flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800 hover:bg-sky-100 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      >
+                        {signingOutAllId === selectedUser.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <LogOut className="h-3.5 w-3.5" />
+                        )}
+                        {t('admin.signOutAll')}
+                      </button>
                       {isUserBanned ? (
                         <button
                           onClick={() => handleUnbanUser(selectedUser.email, userBan?.id)}

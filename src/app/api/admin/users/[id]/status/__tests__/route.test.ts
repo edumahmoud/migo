@@ -6,6 +6,7 @@ const db: { users: Record<string, Row>; ban: Row; updates: Array<Record<string, 
 mock.module('@/lib/auth-helpers', () => ({
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
   authErrorResponse: () => new Response('x', { status: 401 }),
+
 }));
 mock.module('@/lib/supabase-server', () => ({
   supabaseServer: {
