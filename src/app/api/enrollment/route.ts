@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
 import { effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
-import { decideTeacherAddStatus, TEACHER_ADD_METHOD, TEACHER_ADD_PENDING_NOTE } from '@/lib/enrollment/teacher-add';
+import { decideTeacherAddStatus, TEACHER_ADD_METHOD, TEACHER_ADD_PENDING_NOTE, teacherAddApprovalExpiry } from '@/lib/enrollment/teacher-add';
+import { grantExpiryFor, parseGrantDuration } from '@/lib/enrollment/grant-lifecycle';
 
 /**
  * POST /api/enrollment
@@ -15,6 +16,39 @@ import { decideTeacherAddStatus, TEACHER_ADD_METHOD, TEACHER_ADD_PENDING_NOTE } 
  *   studentId?: string,       // required for approve, reject, add, remove
  * }
  */
+/**
+ * A teacher-added row on a paid course waits for an administrator. The period
+ * the teacher chose was measured from the request; once approved it is
+ * re-measured from the approval instant, so waiting three days for the review
+ * does not eat three days of the student's access.
+ */
+async function remeasureTeacherAddExpiry(subjectId: string, studentIds: string[]) {
+  if (studentIds.length === 0) return;
+  const approvedAt = new Date();
+  const { data } = await supabaseServer
+    .from('subject_students')
+    .select('id, enrolled_at, grant_expires_at')
+    .eq('subject_id', subjectId)
+    .eq('enrollment_method', TEACHER_ADD_METHOD)
+    .eq('status', 'approved')
+    .in('student_id', studentIds);
+  const rows = (data ?? []) as Array<{ id: string; enrolled_at: string | null; grant_expires_at: string | null }>;
+  await Promise.all(
+    rows.map(async (row) => {
+      const expiresAt = teacherAddApprovalExpiry(row, approvedAt);
+      const { error } = await supabaseServer
+        .from('subject_students')
+        .update({
+          grant_expires_at: expiresAt,
+          enrolled_at: approvedAt.toISOString(),
+          current_period_end: expiresAt,
+        })
+        .eq('id', row.id);
+      if (error) console.error('[enrollment] expiry re-measure failed:', error.message);
+    }),
+  );
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -120,6 +154,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'حدث خطأ أثناء قبول الطلب' }, { status: 500 });
       }
 
+      await remeasureTeacherAddExpiry(subjectId, [studentId]);
+
       // Notify the student their request was approved
       await notifyUser(
         studentId,
@@ -192,6 +228,7 @@ export async function POST(request: Request) {
 
       // Notify all approved students
       const studentIds = pendingList!.map((s: { student_id: string }) => s.student_id);
+      await remeasureTeacherAddExpiry(subjectId, studentIds);
       await notifyUsers(
         studentIds,
         'enrollment',
@@ -265,6 +302,12 @@ export async function POST(request: Request) {
         plans: addPlanRows as Array<{ price?: number | null; is_active?: boolean | null }> | null,
       });
       const addStatus = decideTeacherAddStatus(addPrice);
+      // The teacher picks the period in the add form. A free course starts now;
+      // a paid course carries the requested end until an admin approves, and
+      // the approval re-measures the same period from its own instant.
+      const addDuration = parseGrantDuration((body as { duration?: unknown })?.duration);
+      const addStartedAt = new Date();
+      const addExpiresAt = grantExpiryFor(addStartedAt, addDuration);
 
       // Use upsert to handle existing records
       const { error } = await supabaseServer
@@ -274,10 +317,13 @@ export async function POST(request: Request) {
           student_id: studentId,
           status: addStatus,
           enrollment_method: TEACHER_ADD_METHOD,
-          current_period_start: new Date().toISOString(),
-          current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-          next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          current_period_start: addStartedAt.toISOString(),
+          current_period_end: addExpiresAt,
+          next_billing_at: null,
           monthly_price: subject.price ?? 0,
+          enrolled_at: addStartedAt.toISOString(),
+          enrolled_by: profile.id,
+          grant_expires_at: addExpiresAt,
         }, { onConflict: 'subject_id,student_id' });
 
       if (error) {

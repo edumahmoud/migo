@@ -216,11 +216,10 @@ export default function AdminPendingEnrollmentsSection() {
         });
         return;
       }
+      // The codes stay in the box while the result dialog is open: the
+      // administrator reads each outcome first. closeGrantResult() trims the
+      // granted codes only when that dialog closes.
       setGrantResult({ expiresAt: json.grant_expires_at ?? expiresPreview, outcomes: (json.results ?? []) as GrantOutcome[] });
-      setCodesText('');
-      setResolved([]);
-      setCourse(null);
-      setCourseCode('');
     } catch {
       setGrantResult({
         expiresAt: '',
@@ -231,6 +230,29 @@ export default function AdminPendingEnrollmentsSection() {
       setConfirmOpen(false);
     }
   }, [course, foundStudents, courseCode, duration, expiresPreview, t]);
+
+  /**
+   * Closing the result dialog is the first moment the administrator has read
+   * every outcome. Only then do the granted codes leave the box; anything that
+   * failed, was already granted or was not found stays so it can be fixed and
+   * retried. A grant that granted nothing leaves the form untouched.
+   */
+  const closeGrantResult = useCallback(() => {
+    const outcomes = grantResult?.outcomes ?? [];
+    const granted = new Set(
+      outcomes.filter((o) => o.status === 'granted').map((o) => o.student_code.trim().toUpperCase())
+    );
+    if (granted.size > 0) {
+      const remaining = parseStudentCodes(codesText).filter((code) => !granted.has(code));
+      setCodesText(remaining.join('\n'));
+      setResolved((prev) => prev.filter((r) => !granted.has(r.code.trim().toUpperCase())));
+      if (remaining.length === 0) {
+        setCourse(null);
+        setCourseCode('');
+      }
+    }
+    setGrantResult(null);
+  }, [grantResult, codesText]);
 
   const review = useCallback(async () => {
     if (!reviewTarget) return;
@@ -559,7 +581,7 @@ export default function AdminPendingEnrollmentsSection() {
       </Dialog>
 
       {/* The per-student result, in full */}
-      <Dialog open={Boolean(grantResult)} onOpenChange={(next) => { if (!next) setGrantResult(null); }}>
+      <Dialog open={Boolean(grantResult)} onOpenChange={(next) => { if (!next) closeGrantResult(); }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t('pendingEnrollments.grant.resultTitle')}</DialogTitle>
@@ -590,7 +612,7 @@ export default function AdminPendingEnrollmentsSection() {
           <DialogFooter>
             <button
               type="button"
-              onClick={() => setGrantResult(null)}
+              onClick={closeGrantResult}
               className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800"
             >
               {t('pendingEnrollments.grant.close')}

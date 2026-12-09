@@ -179,6 +179,9 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   // Search for adding new students
   const [addSearchQuery, setAddSearchQuery] = useState('');
   const [addSearchResults, setAddSearchResults] = useState<UserProfile[]>([]);
+  // The teacher chooses how long the seat lasts, exactly like an admin grant.
+  const [addDurationUnit, setAddDurationUnit] = useState<'month' | 'year' | 'days'>('month');
+  const [addDurationDays, setAddDurationDays] = useState('30');
   const [addSearching, setAddSearching] = useState(false);
   const [showAddSearch, setShowAddSearch] = useState(false);
 
@@ -310,7 +313,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
           seenStudentIds.add(student.id);
           studentsData.push(student);
         }
-        if (student?.id && e.enrollment_method === 'admin_grant') {
+        if (student?.id && e.grant_expires_at) {
           grantMap[student.id] = { expires: (e.grant_expires_at as string | null) ?? null };
         }
       }
@@ -446,7 +449,14 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       const res = await fetch('/api/enrollment', {
         method: 'POST',
         headers: await getCachedAuthHeaders(),
-        body: JSON.stringify({ action: 'add', subjectId, studentId }),
+        body: JSON.stringify({
+          action: 'add',
+          subjectId,
+          studentId,
+          duration: addDurationUnit === 'days'
+            ? { unit: 'days', days: Number(addDurationDays) || 30 }
+            : { unit: addDurationUnit },
+        }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {
@@ -833,6 +843,32 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-xs font-medium text-muted-foreground" htmlFor="add-duration-unit">
+                  {t('pendingEnrollments.grant.durationLabel')}
+                </label>
+                <select
+                  id="add-duration-unit"
+                  value={addDurationUnit}
+                  onChange={(e) => setAddDurationUnit(e.target.value as 'month' | 'year' | 'days')}
+                  className="rounded-lg border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
+                >
+                  <option value="month">{t('pendingEnrollments.grant.durationMonth')}</option>
+                  <option value="year">{t('pendingEnrollments.grant.durationYear')}</option>
+                  <option value="days">{t('pendingEnrollments.grant.durationCustom')}</option>
+                </select>
+                {addDurationUnit === 'days' && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={3650}
+                    value={addDurationDays}
+                    onChange={(e) => setAddDurationDays(e.target.value)}
+                    aria-label={t('pendingEnrollments.grant.durationDaysLabel')}
+                    className="w-20 rounded-lg border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
+                  />
+                )}
               </div>
               <div className="relative">
                 <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
