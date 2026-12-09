@@ -30,6 +30,7 @@ import { toast } from 'sonner';
 import type { UserProfile, Subject } from '@/lib/types';
 import StudentProfileModal from '@/components/course/tabs/student-profile-modal';
 import StudentSuspendDialog from '@/components/course/tabs/student-suspend-dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import UserAvatar from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
 import { useTranslations } from '@/i18n/use-translations';
@@ -183,7 +184,9 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   const [addDurationUnit, setAddDurationUnit] = useState<'month' | 'year' | 'days'>('month');
   const [addDurationDays, setAddDurationDays] = useState('30');
   const [addSearching, setAddSearching] = useState(false);
-  const [showAddSearch, setShowAddSearch] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  // The student picked in the dialog; the confirm button stays disabled until one is chosen.
+  const [addSelectedId, setAddSelectedId] = useState<string | null>(null);
 
   // Search within enrolled students
   const [enrolledSearchQuery, setEnrolledSearchQuery] = useState('');
@@ -464,6 +467,9 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       } else {
         toast.success(t('studentsTab.toastStudentAdded'));
         setAddSearchResults((prev) => prev.filter((s) => s.id !== studentId));
+        setAddSelectedId(null);
+        setAddSearchQuery('');
+        setAddModalOpen(false);
         fetchStudents();
       }
     } catch {
@@ -808,12 +814,13 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
           )}
           {/* Add student button */}
           <button
-            onClick={() => setShowAddSearch(!showAddSearch)}
-            className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-              showAddSearch
-                ? 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground border border-sky-200 dark:border-border'
-                : 'border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground hover:bg-sky-100'
-            }`}
+            onClick={() => {
+              setAddSelectedId(null);
+              setAddSearchQuery('');
+              setAddSearchResults([]);
+              setAddModalOpen(true);
+            }}
+            className="flex items-center gap-2 rounded-xl border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-3 py-2 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors"
           >
             <UserPlus className="h-4 w-4" />
             {t('studentsTab.addStudent')}
@@ -821,80 +828,88 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
         </div>
       </motion.div>
 
-      {/* Add student search (collapsible) */}
-      <AnimatePresence>
-        {showAddSearch && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden"
-          >
-            <div className="rounded-xl border bg-card p-4 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <UserPlus className="h-4 w-4 text-sky-700 dark:text-foreground" />
-                  {t('studentsTab.addNewStudent')}
-                </h4>
-                <button
-                  onClick={() => { setShowAddSearch(false); setAddSearchQuery(''); setAddSearchResults([]); }}
-                  className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted transition-colors"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="text-xs font-medium text-muted-foreground" htmlFor="add-duration-unit">
-                  {t('pendingEnrollments.grant.durationLabel')}
-                </label>
-                <select
-                  id="add-duration-unit"
-                  value={addDurationUnit}
-                  onChange={(e) => setAddDurationUnit(e.target.value as 'month' | 'year' | 'days')}
-                  className="rounded-lg border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
-                >
-                  <option value="month">{t('pendingEnrollments.grant.durationMonth')}</option>
-                  <option value="year">{t('pendingEnrollments.grant.durationYear')}</option>
-                  <option value="days">{t('pendingEnrollments.grant.durationCustom')}</option>
-                </select>
-                {addDurationUnit === 'days' && (
-                  <input
-                    type="number"
-                    min={1}
-                    max={3650}
-                    value={addDurationDays}
-                    onChange={(e) => setAddDurationDays(e.target.value)}
-                    aria-label={t('pendingEnrollments.grant.durationDaysLabel')}
-                    className="w-20 rounded-lg border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
-                  />
-                )}
-              </div>
-              <div className="relative">
-                <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      {/* Add student dialog */}
+      <Dialog
+        open={addModalOpen}
+        onOpenChange={(open) => {
+          setAddModalOpen(open);
+          if (!open) {
+            setAddSelectedId(null);
+            setAddSearchQuery('');
+            setAddSearchResults([]);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg" dir={direction}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-sky-700 dark:text-foreground" />
+              {t('studentsTab.addNewStudent')}
+            </DialogTitle>
+            <DialogDescription>{t('studentsTab.addNewStudentDesc')}</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-xs font-medium text-muted-foreground" htmlFor="add-duration-unit">
+                {t('pendingEnrollments.grant.durationLabel')}
+              </label>
+              <select
+                id="add-duration-unit"
+                value={addDurationUnit}
+                onChange={(e) => setAddDurationUnit(e.target.value as 'month' | 'year' | 'days')}
+                className="rounded-lg border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
+              >
+                <option value="month">{t('pendingEnrollments.grant.durationMonth')}</option>
+                <option value="year">{t('pendingEnrollments.grant.durationYear')}</option>
+                <option value="days">{t('pendingEnrollments.grant.durationCustom')}</option>
+              </select>
+              {addDurationUnit === 'days' && (
                 <input
-                  type="text"
-                  value={addSearchQuery}
-                  onChange={(e) => handleAddSearch(e.target.value)}
-                  placeholder={t('studentsTab.searchStudent')}
-                  className="w-full rounded-lg border bg-background pe-9 ps-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-colors"
-                  dir={direction}
-                  autoFocus
+                  type="number"
+                  min={1}
+                  max={3650}
+                  value={addDurationDays}
+                  onChange={(e) => setAddDurationDays(e.target.value)}
+                  aria-label={t('pendingEnrollments.grant.durationDaysLabel')}
+                  className="w-20 rounded-lg border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
                 />
-              </div>
-              {/* Search results */}
-              {addSearchQuery.trim() && (
-                <div className="rounded-lg border bg-background overflow-hidden max-h-60 overflow-y-auto">
-                  {addSearching ? (
-                    <div className="flex items-center justify-center py-6">
-                      <Loader2 className="h-5 w-5 animate-spin text-sky-700 dark:text-foreground" />
-                    </div>
-                  ) : addSearchResults.length === 0 ? (
-                    <div className="p-4 text-center text-muted-foreground text-sm">{t('studentsTab.noResults')}</div>
-                  ) : (
-                    <div className="divide-y">
-                      {addSearchResults.map((student) => (
-                        <div key={student.id} className="flex items-center justify-between p-3 hover:bg-muted/50 transition-colors">
+              )}
+            </div>
+            <div className="relative">
+              <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                value={addSearchQuery}
+                onChange={(e) => handleAddSearch(e.target.value)}
+                placeholder={t('studentsTab.searchStudent')}
+                className="w-full rounded-lg border bg-background pe-9 ps-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-colors"
+                dir={direction}
+                autoFocus
+              />
+            </div>
+            {addSearchQuery.trim() ? (
+              <div className="rounded-lg border bg-background overflow-hidden max-h-60 overflow-y-auto">
+                {addSearching ? (
+                  <div className="flex items-center justify-center py-6">
+                    <Loader2 className="h-5 w-5 animate-spin text-sky-700 dark:text-foreground" />
+                  </div>
+                ) : addSearchResults.length === 0 ? (
+                  <div className="p-4 text-center text-muted-foreground text-sm">{t('studentsTab.noResults')}</div>
+                ) : (
+                  <div className="divide-y">
+                    {addSearchResults.map((student) => {
+                      const selected = addSelectedId === student.id;
+                      return (
+                        <button
+                          key={student.id}
+                          type="button"
+                          onClick={() => setAddSelectedId(student.id)}
+                          aria-pressed={selected}
+                          className={`flex w-full items-center justify-between gap-2 p-3 text-start transition-colors ${
+                            selected ? 'bg-sky-50 dark:bg-white/10' : 'hover:bg-muted/50'
+                          }`}
+                        >
                           <UserLink
                             userId={student.id}
                             name={student.name}
@@ -905,24 +920,43 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                             showAvatar={true}
                             showUsername={false}
                           />
-                          <button
-                            onClick={() => handleAdd(student.id)}
-                            disabled={addingId === student.id}
-                            className="flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-                          >
-                            {addingId === student.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserPlus className="h-3 w-3" />}
-                            {t('studentsTab.add')}
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                          {selected && <Check className="h-4 w-4 text-sky-700 dark:text-foreground" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t('studentsTab.addSelectHint')}</p>
+            )}
+          </div>
+
+          <DialogFooter className="gap-2 sm:justify-start">
+            <button
+              type="button"
+              onClick={() => {
+                setAddModalOpen(false);
+                setAddSelectedId(null);
+                setAddSearchQuery('');
+                setAddSearchResults([]);
+              }}
+              className="rounded-lg border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+            >
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={() => { if (addSelectedId) handleAdd(addSelectedId); }}
+              disabled={!addSelectedId || !!addingId}
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            >
+              {addingId ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+              {t('studentsTab.addConfirm')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Enrolled students search */}
       {students.length > 0 && (
