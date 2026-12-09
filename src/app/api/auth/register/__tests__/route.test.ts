@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
 const state = {
@@ -11,7 +12,7 @@ const state = {
   alerts: [] as string[],
 };
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: {
     from(table: string) {
       if (table === 'signup_guard') {
@@ -40,7 +41,7 @@ mock.module('@/lib/supabase-server', () => ({
       },
     },
   },
-}));
+})));
 mock.module('@/lib/rate-limit-server', () => ({
   checkRateLimitDistributed: async () => ({
     allowed: state.rateAllowed,

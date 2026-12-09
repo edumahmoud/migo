@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 /**
  * A gateway refund callback can arrive twice, arrive before we saved our own
  * refund id, or arrive for a refund we never started (made in the gateway's
@@ -26,7 +27,7 @@ mock.module('@/lib/finance/refund-status', () => ({
   syncRefundStatusForPayment: async () => ({ order_ids: [] }),
 }));
 
-mock.module('@/lib/supabase-server', () => ({ supabaseServer: { from, rpc } }));
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({ supabaseServer: { from, rpc } })));
 
 function matches(row: Row, filters: Array<[string, string, unknown]>): boolean {
   return filters.every(([k, op, v]) => {

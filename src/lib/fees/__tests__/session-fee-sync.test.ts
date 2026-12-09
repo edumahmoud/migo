@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 // =====================================================
 // v252 — session gateway fee sync
 // =====================================================
@@ -58,9 +59,9 @@ function builder() {
   return api;
 }
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: { from: () => builder() },
-}));
+})));
 
 const { syncSessionGatewayFees, restoreOrderGatewayFee } = await import('@/lib/fees/session-fee-sync');
 

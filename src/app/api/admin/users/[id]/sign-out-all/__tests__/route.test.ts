@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
 type Row = Record<string, unknown> | null;
@@ -17,7 +18,7 @@ mock.module('@/lib/auth-session-cache', () => ({
   forgetUserAuthCache: (id: string) => { db.forgotten.push(id); },
   roleStatusCache: new Map(),
 }));
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: {
     from(table: string) {
       let id: string | null = null;
@@ -33,7 +34,7 @@ mock.module('@/lib/supabase-server', () => ({
       return q;
     },
   },
-}));
+})));
 
 const { POST } = await import('../route');
 const call = (id: string) => POST({} as never, { params: Promise.resolve({ id }) });
