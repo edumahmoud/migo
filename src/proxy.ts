@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
     request.method === 'GET' &&
     pathname.startsWith('/api/') &&
     request.headers.get('sec-fetch-dest') === 'document' &&
-    !/^\/api\/(health|manifest|icon|google|auth|payment|payments|paymob|fawry|telegram|setup|cron|files|socket\.io)/.test(pathname) &&
+    !/^\/api\/(health|manifest|icon|google|auth|payment|payments|paymob|fawry|telegram|setup|cron|files|socket\.io|guardian)/.test(pathname) &&
     !request.cookies.getAll().some((c) => c.name.startsWith('sb-'))
   ) {
     const url = request.nextUrl.clone();
