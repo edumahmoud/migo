@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  arabicDigits,
   classifyExistingEnrollment,
   grantExpiryFor,
   isGrantActive,
+  normalizeDigits,
   parseGrantDuration,
 } from '@/lib/enrollment/grant-lifecycle';
 
@@ -77,5 +79,25 @@ describe('a granted seat is active until its end date', () => {
     expect(isGrantActive('2027-01-09T11:00:00.000Z', new Date('2027-01-09T10:59:59.000Z'))).toBe(true);
     expect(isGrantActive('2027-01-09T11:00:00.000Z', new Date('2027-01-09T11:00:01.000Z'))).toBe(false);
     expect(isGrantActive(null)).toBe(false);
+  });
+});
+
+describe('the day count reads and writes in Arabic digits', () => {
+  test('an Arabic keyboard gives the API Latin digits', () => {
+    expect(normalizeDigits('٣٠')).toBe('30');
+    expect(normalizeDigits('365')).toBe('365');
+    expect(normalizeDigits('۱۲۰')).toBe('120');
+  });
+
+  test('the field shows the count in the same digits as the date', () => {
+    expect(arabicDigits('30')).toBe('٣٠');
+    expect(arabicDigits('3650')).toBe('٣٦٥٠');
+  });
+
+  test('typing Arabic digits still ends on the same date as typing Latin ones', () => {
+    const typed = Number(normalizeDigits('٣٠'));
+    expect(grantExpiryFor(grantedAt, { unit: 'days', days: typed })).toBe(
+      grantExpiryFor(grantedAt, { unit: 'days', days: 30 }),
+    );
   });
 });
