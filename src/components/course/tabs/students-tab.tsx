@@ -7,7 +7,6 @@ import {
   Search,
   UserPlus,
   UserMinus,
-  Mail,
   Loader2,
   X,
   Trash2,
@@ -218,7 +217,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
     try {
       const { data, error } = await supabase
         .from('subject_students')
-        .select('student_id, status, created_at, student:users!student_id(*)')
+        .select('student_id, status, created_at')
         .eq('subject_id', subjectId)
         .eq('status', 'pending');
 
@@ -229,11 +228,26 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       }
 
       if (data && data.length > 0) {
-        const pendingStudents: PendingStudent[] = data.map((d: Record<string, unknown>) => ({
-          ...((d.student || {}) as UserProfile),
-          enrollment_status: d.status as string,
-          enrollment_date: d.created_at as string,
-        }));
+        const rows = data as Array<Record<string, unknown>>;
+        const ids = Array.from(new Set(rows.map((d) => d.student_id as string).filter(Boolean)));
+        const { data: profiles } = ids.length
+          ? await supabase.from('users_safe').select('*').in('id', ids)
+          : { data: [] as UserProfile[] };
+        const byId = new Map<string, UserProfile>();
+        for (const p of (profiles ?? []) as UserProfile[]) {
+          if (p?.id) byId.set(p.id, p);
+        }
+        const pendingStudents: PendingStudent[] = rows
+          .map((d) => {
+            const profile = byId.get(d.student_id as string);
+            if (!profile) return null;
+            return {
+              ...profile,
+              enrollment_status: d.status as string,
+              enrollment_date: d.created_at as string,
+            } as PendingStudent;
+          })
+          .filter((p): p is PendingStudent => Boolean(p));
         setPendingRequests(pendingStudents);
       } else {
         setPendingRequests([]);
@@ -258,18 +272,40 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       // 1. Fetch ALL subject_students rows (any status).
       const { data: enrollments, error: enrollErr } = await supabase
         .from('subject_students')
-        .select('student_id, status, enrollment_method, grant_expires_at, student:users!student_id(*)')
+        .select('student_id, status, enrollment_method, grant_expires_at')
         .eq('subject_id', subjectId);
 
       if (enrollErr) {
         console.error('Error fetching enrollments:', enrollErr);
       }
 
+      // Profiles come from users_safe, never from an embedded users!student_id
+      // join: public.users.email/phone are not granted to `authenticated`, so
+      // the embedded select fails with 403 (42501) and the whole roster renders
+      // empty even though the subject_students row exists.
+      const enrolledIds = Array.from(
+        new Set(
+          ((enrollments ?? []) as Array<Record<string, unknown>>)
+            .map((e) => e.student_id as string)
+            .filter(Boolean)
+        )
+      );
+      const { data: enrolledProfiles, error: profilesErr } = enrolledIds.length
+        ? await supabase.from('users_safe').select('*').in('id', enrolledIds)
+        : { data: [] as UserProfile[], error: null };
+      if (profilesErr) {
+        console.error('Error fetching student profiles:', profilesErr);
+      }
+      const profileById = new Map<string, UserProfile>();
+      for (const p of (enrolledProfiles ?? []) as UserProfile[]) {
+        if (p?.id) profileById.set(p.id, p);
+      }
+
       const seenStudentIds = new Set<string>();
       const studentsData: UserProfile[] = [];
       const grantMap: Record<string, { expires: string | null }> = {};
       for (const e of (enrollments ?? []) as Array<Record<string, unknown>>) {
-        const student = e.student as UserProfile | null;
+        const student = profileById.get(e.student_id as string) ?? null;
         if (student && student.id && !seenStudentIds.has(student.id)) {
           seenStudentIds.add(student.id);
           studentsData.push(student);
@@ -284,7 +320,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       //    payment flow but don't have a subject_students row yet.
       const { data: pendingOrders, error: ordersErr } = await supabase
         .from('orders')
-        .select('student_id, student:users!student_id(id, name, email, username, student_code, account_status, avatar_url, gender, role, created_at)')
+        .select('student_id')
         .eq('subject_id', subjectId)
         .eq('status', 'pending');
 
@@ -292,8 +328,21 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
         console.error('Error fetching pending orders:', ordersErr);
       }
 
-      for (const o of (pendingOrders ?? []) as Array<Record<string, unknown>>) {
-        const student = o.student as UserProfile | null;
+      const orderStudentIds = Array.from(
+        new Set(
+          ((pendingOrders ?? []) as Array<Record<string, unknown>>)
+            .map((o) => o.student_id as string)
+            .filter((id) => Boolean(id) && !seenStudentIds.has(id))
+        )
+      );
+      const { data: orderProfiles, error: orderProfilesErr } = orderStudentIds.length
+        ? await supabase.from('users_safe').select('*').in('id', orderStudentIds)
+        : { data: [] as UserProfile[], error: null };
+      if (orderProfilesErr) {
+        console.error('Error fetching pending student profiles:', orderProfilesErr);
+      }
+
+      for (const student of (orderProfiles ?? []) as UserProfile[]) {
         if (student && student.id && !seenStudentIds.has(student.id)) {
           seenStudentIds.add(student.id);
           studentsData.push(student);
@@ -711,7 +760,8 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   const filteredStudents = enrolledSearchQuery.trim()
     ? students.filter((s) =>
         s.name.toLowerCase().includes(enrolledSearchQuery.trim().toLowerCase()) ||
-        (s.email || '').toLowerCase().includes(enrolledSearchQuery.trim().toLowerCase())
+        (s.student_code || '').toLowerCase().includes(enrolledSearchQuery.trim().toLowerCase()) ||
+        (s.username || '').toLowerCase().includes(enrolledSearchQuery.trim().toLowerCase())
       )
     : students;
 
@@ -894,7 +944,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
               </button>
             </div>
             <div className="col-span-5">{t('studentsTab.student')}</div>
-            <div className="col-span-4">{t('studentsTab.email')}</div>
+            <div className="col-span-4">{t('studentsTab.studentCode')}</div>
             <div className="col-span-2">{t('studentsTab.actions')}</div>
           </div>
           <div className="divide-y max-h-[500px] overflow-y-auto">
@@ -940,8 +990,8 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                   )}
                 </div>
                 <div className="col-span-4 text-sm text-muted-foreground truncate flex items-center gap-1">
-                  <Mail className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{student.email}</span>
+                  <ClipboardList className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{student.student_code || student.username || '—'}</span>
                 </div>
                 <div className="col-span-2 flex items-center gap-1">
                   <button
@@ -965,7 +1015,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                     <button
                       onClick={() => {
                         setSuspendStudentId(student.id);
-                        setSuspendStudentName(student.name ?? student.email ?? '—');
+                        setSuspendStudentName(student.name ?? student.student_code ?? '—');
                       }}
                       className="touch-target flex items-center justify-center rounded-md text-muted-foreground hover:bg-amber-50 hover:text-amber-600 transition-colors dark:hover:bg-amber-500/15 dark:hover:text-foreground dark:bg-white/10 dark:border dark:border-border"
                       title={t('suspendDialog.title')}
