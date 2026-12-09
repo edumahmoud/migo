@@ -4173,7 +4173,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   {t('subjects.leaveConfirmDesc')} &quot;{leaveConfirmOpen.subjectName}&quot;?
                 </p>
                 <p className="text-xs text-muted-foreground/70 mb-6">
-                  {t('leaveSubjectWarning')}
+                  {subscriptions[leaveConfirmOpen.subjectId]?.enrollment_method === 'admin_grant'
+                    ? t('leaveSubjectWarningGranted')
+                    : t('leaveSubjectWarningPaid')}
                 </p>
                 <div className="flex items-center gap-3 w-full">
                   <button

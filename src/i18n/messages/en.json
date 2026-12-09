@@ -1014,6 +1014,8 @@
     "newLecture": "New Lecture",
     "createLecture": "Create Lecture",
     "updateLecture": "Update Lecture",
+    "leaveSubjectWarningGranted": "If you leave, an administrator will have to grant it again. No money moves.",
+    "leaveSubjectWarningPaid": "You will lose access and no money is returned automatically; a refund is an administrator action.",
     "leaveSubjectWarning": "You will no longer be able to access the course content, and all your grades and posts will be deleted.",
     "pendingRequests": "Pending Requests",
     "cancelRequest": "Cancel Request",

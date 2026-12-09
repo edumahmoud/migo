@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     // 3. Verify enrollment exists
     const { data: enrollment, error: enrollmentError } = await supabaseServer
       .from('subject_students')
-      .select('status, subject_id')
+      .select('status, subject_id, enrollment_method')
       .eq('subject_id', subjectId)
       .eq('student_id', profile.id)
       .single();
@@ -128,8 +128,27 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'حدث خطأ أثناء الانسحاب من المقرر' }, { status: 500 });
       }
 
-      // Optionally clean up related data: quiz attempts, attendance, etc.
-      // Note: We keep the data for the teacher's records but remove the student's enrollment
+      // Leaving moves no money: no refund, no financial_ledger row, no gateway call.
+      // A paid course simply forfeits the remaining period; a granted course loses the
+      // grant. Both stay visible to the administration in audit_events.
+      try {
+        await supabaseServer.from('audit_events').insert({
+          category: 'enrollment',
+          action: 'student_left_subject',
+          severity: 'notice',
+          actor_id: profile.id,
+          actor_email: authUser.email ?? null,
+          target_type: 'subject',
+          target_id: subjectId,
+          after_data: {
+            enrollment_method: (enrollment as { enrollment_method?: string | null }).enrollment_method ?? null,
+            money_moved: false,
+          },
+          source: 'api',
+        });
+      } catch (auditError) {
+        console.error('[leave-subject] audit write failed:', auditError);
+      }
 
       return NextResponse.json({ success: true, message: 'تم الانسحاب من المقرر بنجاح' });
     }
