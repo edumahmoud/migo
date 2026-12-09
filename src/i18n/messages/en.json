@@ -1606,6 +1606,39 @@
     "usageLimitReachedNoCount": "Cannot create new summaries. Enable the section to continue."
   },
   "settings": {
+    "guardian": {
+      "title": "Guardian",
+      "desc": "A view-only account that signs in with a code and password and sees the student's attendance, performance and whether follow-up is needed. The code is not a secret; the password is shown once.",
+      "code": "Guardian code",
+      "password": "Password",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Disabled",
+      "lastLogin": "Last sign-in",
+      "never": "Never",
+      "channel": "Delivered on",
+      "channelTelegram": "Telegram",
+      "channelEmail": "Email",
+      "channelManual": "Shown once",
+      "issuedAt": "Issued",
+      "issue": "Issue credentials",
+      "rotate": "Rotate credentials",
+      "disable": "Disable",
+      "enable": "Enable",
+      "disabled": "Disabled. Access stopped immediately.",
+      "enabled": "Enabled again.",
+      "sentTelegram": "The new credentials went to the student's Telegram.",
+      "sentEmail": "The new credentials went to the student's email.",
+      "failed": "Could not complete the request. Try again.",
+      "onceTitle": "New credentials",
+      "onceDesc": "This is the only time the password is shown. Send it to the student or guardian now.",
+      "copy": "Copy",
+      "share": "Share",
+      "done": "Done",
+      "copied": "Copied",
+      "copyFailed": "Could not copy"
+    },
+
     "privacy": {
       "email": "My email",
       "emailHint": "Shown to anyone who opens your profile",
@@ -2686,6 +2719,18 @@
     }
   },
   "admin": {
+    "guardians": {
+      "title": "Guardians",
+      "desc": "Every student's guardian login: the code, the channel the credentials went to, and the last sign-in. Passwords are stored hashed, so none can appear here.",
+      "searchPlaceholder": "Student name or code",
+      "student": "Student",
+      "actions": "Actions",
+      "empty": "No results.",
+      "loadFailed": "Could not load the list",
+      "actionFailed": "Could not complete the action",
+      "rotated": "Credentials rotated and sent to the student.",
+      "statusChanged": "Account status changed."
+    },
     "studentEnrollmentsTitle": "Student subscriptions",
     "studentEnrollmentsEmpty": "No active subscriptions",
     "studentEnrollmentGrant": "Grant",
