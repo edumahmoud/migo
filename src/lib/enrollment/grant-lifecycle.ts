@@ -25,6 +25,21 @@ export const DEFAULT_GRANT_DURATION: GrantDuration = { unit: 'month' };
 /** Ten years is the ceiling; a longer grant is a typo, not a scholarship. */
 export const MAX_GRANT_DAYS = 3650;
 
+/**
+ * The administrator types on an Arabic keyboard, so ٣٠ and 30 both have to work.
+ * Normalising before anything numeric keeps the API on Latin digits.
+ */
+export function normalizeDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+/** The reverse, for showing the day count in the same digits as the date beside it. */
+export function arabicDigits(value: string): string {
+  return value.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)));
+}
+
 const ONE_MONTH_MS = 31 * 24 * 60 * 60 * 1000;
 const ONE_YEAR_MS = 366 * 24 * 60 * 60 * 1000;
 

@@ -21,7 +21,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { parseStudentCodes, grantExpiryFor, type GrantDurationUnit } from '@/lib/enrollment/grant-lifecycle';
+import { parseStudentCodes, grantExpiryFor, normalizeDigits, arabicDigits, type GrantDurationUnit } from '@/lib/enrollment/grant-lifecycle';
 import {
 
   Dialog,
@@ -113,7 +113,7 @@ export default function AdminPendingEnrollmentsSection() {
   const periodLabel = useMemo(() => {
     if (durationUnit === 'year') return t('pendingEnrollments.grant.durationYear');
     if (durationUnit === 'days') {
-      return t('pendingEnrollments.grant.periodDays', { count: String(Number(durationDays) || 0) });
+      return t('pendingEnrollments.grant.periodDays', { count: Number(durationDays) || 0 });
     }
     return t('pendingEnrollments.grant.durationMonth');
   }, [durationUnit, durationDays, t]);
@@ -405,11 +405,10 @@ export default function AdminPendingEnrollmentsSection() {
                 </select>
                 {durationUnit === 'days' && (
                   <input
-                    type="number"
-                    min={1}
-                    max={3650}
-                    value={durationDays}
-                    onChange={(e) => setDurationDays(e.target.value)}
+                    type="text"
+                    inputMode="numeric"
+                    value={arabicDigits(durationDays)}
+                    onChange={(e) => setDurationDays(normalizeDigits(e.target.value).replace(/[^0-9]/g, '').slice(0, 4))}
                     className="w-24 rounded-lg border bg-background px-3 py-2 text-sm"
                     aria-label={t('pendingEnrollments.grant.durationDaysLabel')}
                   />
