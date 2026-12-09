@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
-import { TEACHER_ADD_METHOD } from '@/lib/enrollment/teacher-add';
+import { TEACHER_ADD_METHOD, defaultTeacherAddExpiry } from '@/lib/enrollment/teacher-add';
 import { normalizeCode } from '@/lib/enrollment/admin-grant';
 import { notifyAdmins } from '@/lib/notifications/notify-admins';
 
@@ -60,14 +60,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'الطالب مسجل بالفعل في هذا المقرر' }, { status: 409 });
   }
 
+  // The seat waits for an administrator, and it already carries the end it will
+  // have: a teacher-created grant never renders as permanent.
+  const startedAt = new Date();
+  const expiresAt = defaultTeacherAddExpiry(startedAt);
   const { error } = await supabaseServer.from('subject_students').insert({
     subject_id: subject.id,
     student_id: student.id,
     status: 'pending',
     enrollment_method: TEACHER_ADD_METHOD,
-    current_period_start: new Date().toISOString(),
-    enrolled_at: new Date().toISOString(),
+    current_period_start: startedAt.toISOString(),
+    current_period_end: expiresAt,
+    next_billing_at: expiresAt,
+    monthly_price: 0,
+    enrolled_at: startedAt.toISOString(),
     enrolled_by: auth.user.id,
+    grant_expires_at: expiresAt,
   });
 
   if (error) {

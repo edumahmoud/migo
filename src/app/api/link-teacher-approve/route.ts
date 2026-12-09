@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
 import { effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
-import { decideTeacherAddStatus, TEACHER_ADD_METHOD, type TeacherAddStatus } from '@/lib/enrollment/teacher-add';
+import { decideTeacherAddStatus, defaultTeacherAddExpiry, TEACHER_ADD_METHOD, type TeacherAddStatus } from '@/lib/enrollment/teacher-add';
 
 /**
  * v257: linking a teacher used to enrol the student in every one of that
@@ -135,12 +135,21 @@ export async function POST(request: Request) {
         if (teacherSubjects && teacherSubjects.length > 0) {
           const subjectRows = teacherSubjects as Array<{ id: string; price: number | null }>;
           const statuses = await statusBySubject(subjectRows);
+          const startedAt = new Date();
+          const expiresAt = defaultTeacherAddExpiry(startedAt);
           const enrollmentsToInsert = subjectRows.map((s) => ({
             subject_id: s.id,
             student_id: studentId,
             status: statuses.get(s.id) ?? 'pending',
             enrollment_method: TEACHER_ADD_METHOD,
-            enrolled_at: new Date().toISOString(),
+            enrolled_at: startedAt.toISOString(),
+            // A teacher-created seat always ends; without this the student card
+            // reads «دائم» and nothing ever closes it.
+            grant_expires_at: expiresAt,
+            current_period_start: startedAt.toISOString(),
+            current_period_end: expiresAt,
+            next_billing_at: expiresAt,
+            monthly_price: s.price ?? 0,
           }));
 
           // ON CONFLICT DO NOTHING — idempotent
@@ -249,7 +258,9 @@ export async function POST(request: Request) {
         if (teacherSubjects && teacherSubjects.length > 0 && approvedStudentIds.length > 0) {
           const subjectRows = teacherSubjects as Array<{ id: string; price: number | null }>;
           const statuses = await statusBySubject(subjectRows);
-          const enrollmentsToInsert: Array<{ subject_id: string; student_id: string; status: string; enrollment_method: string; enrolled_at: string }> = [];
+          const bulkStartedAt = new Date();
+          const bulkExpiresAt = defaultTeacherAddExpiry(bulkStartedAt);
+          const enrollmentsToInsert: Array<Record<string, unknown>> = [];
           for (const sid of approvedStudentIds) {
             for (const subj of subjectRows) {
               enrollmentsToInsert.push({
@@ -257,7 +268,12 @@ export async function POST(request: Request) {
                 student_id: sid,
                 status: statuses.get(subj.id) ?? 'pending',
                 enrollment_method: TEACHER_ADD_METHOD,
-                enrolled_at: new Date().toISOString(),
+                enrolled_at: bulkStartedAt.toISOString(),
+                grant_expires_at: bulkExpiresAt,
+                current_period_start: bulkStartedAt.toISOString(),
+                current_period_end: bulkExpiresAt,
+                next_billing_at: bulkExpiresAt,
+                monthly_price: subj.price ?? 0,
               });
             }
           }

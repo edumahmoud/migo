@@ -2387,14 +2387,19 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           {(() => {
                             const price = subject.price ?? 0;
                             const isFree = !price || price === 0;
-                            // An administrator's grant is neither free nor paid: say what it is.
-                            const isAdminGrant = role === 'student' && subscriptions[subject.id]?.enrollment_method === 'admin_grant';
+                            // A grant is neither free nor paid: say what it is, and say who
+                            // granted it. Both an administrator's grant and a teacher's
+                            // hand-add count, because both are seats nobody paid for.
+                            const grantMethod = role === 'student' ? subscriptions[subject.id]?.enrollment_method : undefined;
+                            const isGrant = grantMethod === 'admin_grant' || grantMethod === 'teacher_add';
                             return (
                               <div className="mt-2 inline-flex items-center gap-1">
-                                {isAdminGrant ? (
+                                {isGrant ? (
                                   <span className="bg-sky-50 dark:bg-white/10 border border-sky-200 dark:border-border text-sky-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                     <Gift className="h-3 w-3 shrink-0" />
-                                    {t('subjectsSection.grantedBadge')}
+                                    {grantMethod === 'teacher_add'
+                                      ? t('subjectsSection.grantedBadgeTeacher')
+                                      : t('subjectsSection.grantedBadge')}
                                     {subscriptions[subject.id]?.grant_expires_at
                                       ? ` · ${t('subjectsSection.grantUntil', { date: new Date(subscriptions[subject.id].grant_expires_at as string).toLocaleDateString('ar-EG') })}`
                                       : ''}
@@ -2423,7 +2428,10 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             const isFree = sub.monthly_price === 0 || sub.monthly_price === null;
                             const isExpired = periodEnd && periodEnd <= now;
                             const isExpiringSoon = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7;
-                            const isPermanent = sub.enrollment_method === 'teacher_add' || sub.enrollment_method === 'agent_register';
+                            // Nothing a teacher creates is permanent any more: a teacher_add
+                            // seat carries grant_expires_at like a grant does. Only an agent
+                            // registration keeps a seat with no end.
+                            const isPermanent = sub.enrollment_method === 'agent_register';
                             const isPendingApproval = sub.status === 'pending_order';
 
                             // Don't show if no period_end and not self_paid

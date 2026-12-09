@@ -6060,6 +6060,7 @@
     "freeBadge": "مجاني",
     "paidBadge": "مدفوع",
     "grantedBadge": "ممنوح من الإدارة",
+    "grantedBadgeTeacher": "ممنوح من المعلم",
     "grantUntil": "حتى {date}",
     "paymentPendingTitle": "بانتظار اعتماد الدفع",
     "paymentPendingDesc": "تم إرسال طلب الاشتراك — سيتم تفعيله بعد الدفع.",
