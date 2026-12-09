@@ -164,9 +164,11 @@ export async function GET(request: NextRequest) {
       supabaseServer.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
       supabaseServer.from('subject_students').select('subject_id', { count: 'exact', head: true }).eq('status', 'approved'),
       supabaseServer.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      // Free-plan subscriptions: approved enrolments the real activation path
-      // stamped with monthly_price = 0, counted only while the period runs.
-      supabaseServer.from('subject_students').select('id', { count: 'exact', head: true }).eq('status', 'approved').eq('monthly_price', 0).or('current_period_end.is.null,current_period_end.gt.' + new Date().toISOString()),
+      // Free subscriptions: an approved seat that costs nothing, counted only
+      // while it runs - a free plan inside its period, or an admin grant inside
+      // its grant window. Grants carry no order and no ledger row, so they never
+      // reach the paid cards or the revenue above.
+      supabaseServer.from('subject_students').select('id', { count: 'exact', head: true }).eq('status', 'approved').or('and(monthly_price.eq.0,or(current_period_end.is.null,current_period_end.gt.' + new Date().toISOString() + ')),and(enrollment_method.eq.admin_grant,grant_expires_at.gt.' + new Date().toISOString() + '))'),
     ]);
     const uName = new Map(((users.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
     const sName = new Map(((subjects.data ?? []) as Array<{ id: string; name: string | null }>).map((u) => [u.id, u.name ?? '—']));
