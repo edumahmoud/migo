@@ -30,3 +30,39 @@ describe('teacher-add wiring (v257)', () => {
     expect(ENROLL).toContain('next_billing_at: expiresAt');
   });
 });
+
+describe('a teacher-created seat always ends (v258)', () => {
+  const GRANT = readFileSync('src/app/api/teacher/enrollments/grant/route.ts', 'utf8');
+  const HELPER = readFileSync('src/lib/enrollment/teacher-add.ts', 'utf8');
+  const SECTION = readFileSync('src/components/shared/subjects-section.tsx', 'utf8');
+  const MIGRATION = readFileSync('supabase/migrations/v258_teacher_add_expiry.sql', 'utf8');
+
+  test('the grant route writes an end with the seat', () => {
+    expect(GRANT).toContain('grant_expires_at: expiresAt');
+    expect(GRANT).toContain('defaultTeacherAddExpiry(');
+  });
+
+  test('linking a teacher writes an end on every auto-enrolled seat', () => {
+    expect(LINK).toContain('grant_expires_at: expiresAt');
+    expect(LINK).toContain('grant_expires_at: bulkExpiresAt');
+  });
+
+  test('the default period is one month', () => {
+    expect(HELPER).toContain('DEFAULT_TEACHER_ADD_DAYS = 30');
+  });
+
+  test('the student card no longer renders a teacher_add seat as permanent', () => {
+    expect(SECTION).not.toContain("isPermanent = sub.enrollment_method === 'teacher_add'");
+    expect(SECTION).toContain("isPermanent = sub.enrollment_method === 'agent_register'");
+  });
+
+  test('a teacher_add seat gets the «ممنوح» badge', () => {
+    expect(SECTION).toContain("grantMethod === 'teacher_add'");
+    expect(SECTION).toContain('grantedBadgeTeacher');
+  });
+
+  test('rows created before the fix are backfilled, and only those', () => {
+    expect(MIGRATION).toContain("enrollment_method = 'teacher_add'");
+    expect(MIGRATION).toContain('grant_expires_at IS NULL');
+  });
+});

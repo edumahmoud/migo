@@ -52,3 +52,16 @@ export function teacherAddApprovalExpiry(
     : fallbackSpan;
   return new Date(approvedAt.getTime() + span).toISOString();
 }
+
+/**
+ * The end a teacher-created seat gets when no period was asked for.
+ *
+ * A teacher's hand-add used to create a seat with no end at all, so the student
+ * card read «دائم». Every teacher-created seat now carries an end: the period
+ * the teacher picked, or this default month.
+ */
+export const DEFAULT_TEACHER_ADD_DAYS = 30;
+
+export function defaultTeacherAddExpiry(startedAt: Date = new Date()): string {
+  return new Date(startedAt.getTime() + DEFAULT_TEACHER_ADD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
