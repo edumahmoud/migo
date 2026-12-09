@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { isSessionRevoked } from '@/lib/auth-helpers';
 
 /**
  * Override the profile's role from app_metadata if the user is a superadmin.
@@ -69,6 +70,15 @@ export async function GET(request: NextRequest) {
 
     if (!authUser) {
       return NextResponse.json({ error: 'غير مسجل الدخول' }, { status: 401 });
+    }
+
+    // An administrator can sign this account out of every device: a token issued before
+    // that moment must not keep the app looking signed in.
+    if (await isSessionRevoked(request, authUser.id)) {
+      return NextResponse.json(
+        { success: false, error: 'تم تسجيل الخروج من جميع الأجهزة. سجّل الدخول من جديد.', session_revoked: true },
+        { status: 401 },
+      );
     }
 
     // Fetch user profile using service role (bypasses RLS)
