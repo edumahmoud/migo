@@ -5027,6 +5027,7 @@
     "duplicateProtectionOn": "Duplicate-question protection is automatically enabled"
   },
   "studentsTab": {
+    "grantBadge": "Grant",
     "acceptAllTitle": "Accept All Requests",
     "actions": "Actions",
     "add": "Add",

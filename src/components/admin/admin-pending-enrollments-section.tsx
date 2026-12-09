@@ -22,6 +22,7 @@ import AdminManualActivationPanel from '@/components/admin/admin-manual-activati
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
 import { parseStudentCodes, grantExpiry } from '@/lib/enrollment/grant-lifecycle';
 import {
+
   Dialog,
   DialogContent,
   DialogHeader,
@@ -29,6 +30,12 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+
+/** Grant dates read in the same Arabic format the student sees on their course card. */
+function formatGrantDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString('ar-EG');
+}
 
 interface PendingEnrollment {
   id: string;
@@ -331,7 +338,7 @@ export default function AdminPendingEnrollmentsSection() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <p className="text-[11px] text-muted-foreground">
-              {t('pendingEnrollments.grant.expiryNote', { date: expiresPreview.slice(0, 10) })}
+              {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
             </p>
             <button
               type="button"
@@ -425,7 +432,7 @@ export default function AdminPendingEnrollmentsSection() {
               {t('pendingEnrollments.grant.confirmCount', { count: String(foundStudents.length) })}
             </p>
             <p className="text-xs text-muted-foreground">
-              {t('pendingEnrollments.grant.expiryNote', { date: expiresPreview.slice(0, 10) })}
+              {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
             </p>
             {missingStudents.length > 0 && (
               <p className="flex items-start gap-1 text-xs text-rose-600 dark:text-rose-300">
@@ -463,7 +470,7 @@ export default function AdminPendingEnrollmentsSection() {
             <DialogTitle>{t('pendingEnrollments.grant.resultTitle')}</DialogTitle>
             <DialogDescription>
               {grantResult?.expiresAt
-                ? t('pendingEnrollments.grant.resultExpiry', { date: grantResult.expiresAt.slice(0, 10) })
+                ? t('pendingEnrollments.grant.resultExpiry', { date: formatGrantDate(grantResult.expiresAt) })
                 : t('pendingEnrollments.grant.resultNoExpiry')}
             </DialogDescription>
           </DialogHeader>
