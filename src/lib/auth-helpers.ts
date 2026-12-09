@@ -48,6 +48,17 @@ function isSecondFactorExemptPath(request: NextRequest): boolean {
   return SECOND_FACTOR_EXEMPT_PATHS.includes(p) || isBanExemptPath(request);
 }
 
+/**
+ * Endpoints that stay reachable for a revoked session: the client must be able to clear
+ * itself. Everything else, /api/auth/me included, is refused so the app knows it was
+ * signed out from another device.
+ */
+function isSignOutPath(request: NextRequest): boolean {
+  const p = requestPathname(request);
+  return p === '/api/auth/logout' || p.startsWith('/api/auth/logout/')
+    || p === '/api/auth/signout' || p.startsWith('/api/auth/signout/');
+}
+
 function isBanExemptPath(request: NextRequest): boolean {
   const p = requestPathname(request);
   return BAN_EXEMPT_PATHS.some((x) => p === x || p.startsWith(x + '/'));
@@ -150,7 +161,7 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
     // An administrator can sign this account out of every device. Any token issued before
     // that moment is refused here, so every open session dies on its next request, not just
     // the one in the browser that was used. Sign-out itself stays reachable.
-    if (revokedAt && !isBanExemptPath(request)) {
+    if (revokedAt && !isSignOutPath(request)) {
       const issuedAt = tokenIssuedAtSeconds(request);
       if (issuedAt !== null && issuedAt * 1000 < new Date(revokedAt).getTime()) {
         return {
