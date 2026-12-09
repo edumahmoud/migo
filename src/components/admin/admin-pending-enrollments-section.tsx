@@ -1,24 +1,34 @@
 'use client';
 
 /**
- * Admin screen «منح الطلاب».
+ * Admin screen «المنح والتفعيل».
  *
- * Two things live here:
- *   1. the queue of enrolments a teacher added by hand to a PAID course — no
- *      order, no payment, so they land as `pending` until approved here
- *      (/api/admin/enrollments/[id]/review);
- *   2. a manual grant: the admin looks the student up by their student code,
- *      the course up by its join code, and hands the course over with no
- *      payment (/api/admin/enrollments/grant, method `admin_grant`).
+ * Three blocks, each in its own card so nothing sits on top of anything else:
+ *   1. a manual grant: paste one or many student codes, look the course up by its
+ *      join code, confirm in a dialog, then read the per-student result;
+ *   2. the queue of seats a teacher added by hand to a PAID course — no order, no
+ *      payment, so they wait for approval here;
+ *   3. the paid manual-activation requests (their own panel).
+ *
+ * Every action answers in a dialog, not a toast: a grant touches a student's
+ * access and the administrator needs to read what happened, not watch it fade.
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Check, X, ClipboardList, Gift, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Loader2, Check, X, ClipboardList, Gift, Search, Users, AlertTriangle } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
-import { toast } from 'sonner';
 import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
+import { parseStudentCodes, grantExpiry } from '@/lib/enrollment/grant-lifecycle';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 
 interface PendingEnrollment {
   id: string;
@@ -30,16 +40,54 @@ interface PendingEnrollment {
   requested_at: string | null;
 }
 
+interface GrantCourse {
+  id: string;
+  name: string;
+  price: number;
+  currency: string;
+  teacher_name: string | null;
+}
+
+interface ResolvedStudent {
+  code: string;
+  status: 'found' | 'not_found';
+  name: string | null;
+}
+
+interface GrantOutcome {
+  student_code: string;
+  status: 'granted' | 'not_found' | 'already' | 'failed';
+  student_name: string | null;
+  error?: string;
+}
+
 export default function AdminPendingEnrollmentsSection() {
   const { t } = useTranslations();
+
   const [rows, setRows] = useState<PendingEnrollment[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [grantStudentCode, setGrantStudentCode] = useState('');
-  const [grantCourseCode, setGrantCourseCode] = useState('');
-  const [grantStudent, setGrantStudent] = useState<{ id: string; name: string | null; email: string | null; student_code: string | null } | null>(null);
-  const [grantCourse, setGrantCourse] = useState<{ id: string; name: string; price: number; currency: string; teacher_name: string | null } | null>(null);
-  const [grantBusy, setGrantBusy] = useState<'student' | 'course' | 'save' | null>(null);
+
+  const [courseCode, setCourseCode] = useState('');
+  const [course, setCourse] = useState<GrantCourse | null>(null);
+  const [courseBusy, setCourseBusy] = useState(false);
+
+  const [codesText, setCodesText] = useState('');
+  const [resolved, setResolved] = useState<ResolvedStudent[]>([]);
+  const [resolving, setResolving] = useState(false);
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [granting, setGranting] = useState(false);
+  const [grantResult, setGrantResult] = useState<{ expiresAt: string; outcomes: GrantOutcome[] } | null>(null);
+
+  const [reviewTarget, setReviewTarget] = useState<{ row: PendingEnrollment; action: 'approve' | 'reject' } | null>(null);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewDone, setReviewDone] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const codes = useMemo(() => parseStudentCodes(codesText), [codesText]);
+  const foundStudents = useMemo(() => resolved.filter((s) => s.status === 'found'), [resolved]);
+  const missingStudents = useMemo(() => resolved.filter((s) => s.status === 'not_found'), [resolved]);
+  const expiresPreview = useMemo(() => grantExpiry(new Date()), []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,249 +95,468 @@ export default function AdminPendingEnrollmentsSection() {
       const res = await fetch('/api/admin/enrollments/pending', { headers: await getCachedAuthHeaders() });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        toast.error(json.error || t('pendingEnrollments.loadFailed'));
+        setRows([]);
         return;
       }
       setRows((json.enrollments ?? []) as PendingEnrollment[]);
     } catch {
-      toast.error(t('pendingEnrollments.loadFailed'));
+      setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const review = useCallback(
-    async (row: PendingEnrollment, action: 'approve' | 'reject') => {
-      setBusyId(row.id);
-      try {
-        const res = await fetch(`/api/admin/enrollments/${row.id}/review`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-          body: JSON.stringify({ action }),
-        });
-        const json = await res.json();
-        if (!res.ok || !json.success) {
-          toast.error(json.error || t('pendingEnrollments.actionFailed'));
-          return;
-        }
-        toast.success(action === 'approve' ? t('pendingEnrollments.approved') : t('pendingEnrollments.rejected'));
-        setRows((current) => current.filter((r) => r.id !== row.id));
-      } catch {
-        toast.error(t('pendingEnrollments.actionFailed'));
-      } finally {
-        setBusyId(null);
-      }
-    },
-    [t],
-  );
-
-  const lookupStudent = useCallback(async () => {
-    const code = grantStudentCode.trim().toUpperCase();
-    if (!code) return;
-    setGrantBusy('student');
-    setGrantStudent(null);
-    try {
-      const res = await fetch(`/api/admin/enrollments/grant?student_code=${encodeURIComponent(code)}`, {
-        headers: await getCachedAuthHeaders(),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        toast.error(json.error || t('pendingEnrollments.grant.studentNotFound'));
-        return;
-      }
-      setGrantStudent(json.student);
-    } catch {
-      toast.error(t('pendingEnrollments.grant.studentNotFound'));
-    } finally {
-      setGrantBusy(null);
-    }
-  }, [grantStudentCode, t]);
-
   const lookupCourse = useCallback(async () => {
-    const code = grantCourseCode.trim().toUpperCase();
+    const code = courseCode.trim().toUpperCase();
     if (!code) return;
-    setGrantBusy('course');
-    setGrantCourse(null);
+    setCourseBusy(true);
+    setCourse(null);
     try {
       const res = await fetch(`/api/admin/enrollments/grant?course_code=${encodeURIComponent(code)}`, {
         headers: await getCachedAuthHeaders(),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) {
-        toast.error(json.error || t('pendingEnrollments.grant.courseNotFound'));
-        return;
-      }
-      setGrantCourse(json.course);
+      if (res.ok && json.success) setCourse(json.course as GrantCourse);
     } catch {
-      toast.error(t('pendingEnrollments.grant.courseNotFound'));
+      setCourse(null);
     } finally {
-      setGrantBusy(null);
+      setCourseBusy(false);
     }
-  }, [grantCourseCode, t]);
+  }, [courseCode]);
+
+  /** Resolves every pasted code in one pass so the administrator sees the class before granting. */
+  const resolveStudents = useCallback(async () => {
+    const list = parseStudentCodes(codesText);
+    if (list.length === 0) return;
+    setResolving(true);
+    try {
+      const results = await Promise.all(
+        list.map(async (code): Promise<ResolvedStudent> => {
+          try {
+            const res = await fetch(`/api/admin/enrollments/grant?student_code=${encodeURIComponent(code)}`, {
+              headers: await getCachedAuthHeaders(),
+            });
+            const json = await res.json();
+            if (res.ok && json.success) {
+              return { code, status: 'found', name: json.student?.name ?? null };
+            }
+            return { code, status: 'not_found', name: null };
+          } catch {
+            return { code, status: 'not_found', name: null };
+          }
+        }),
+      );
+      setResolved(results);
+    } finally {
+      setResolving(false);
+    }
+  }, [codesText]);
 
   const submitGrant = useCallback(async () => {
-    if (!grantStudent || !grantCourse) return;
-    setGrantBusy('save');
+    if (!course || foundStudents.length === 0) return;
+    setGranting(true);
     try {
       const res = await fetch('/api/admin/enrollments/grant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ studentCode: grantStudent.student_code, courseCode: grantCourseCode.trim().toUpperCase() }),
+        body: JSON.stringify({
+          studentCodes: foundStudents.map((s) => s.code),
+          courseCode: courseCode.trim().toUpperCase(),
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        toast.error(json.error || t('pendingEnrollments.grant.failed'));
+        setGrantResult({
+          expiresAt: '',
+          outcomes: [{ student_code: '—', status: 'failed', student_name: null, error: json.error || t('pendingEnrollments.grant.failed') }],
+        });
         return;
       }
-      toast.success(t('pendingEnrollments.grant.done'));
-      setGrantStudent(null);
-      setGrantCourse(null);
-      setGrantStudentCode('');
-      setGrantCourseCode('');
+      setGrantResult({ expiresAt: json.grant_expires_at ?? expiresPreview, outcomes: (json.results ?? []) as GrantOutcome[] });
+      setCodesText('');
+      setResolved([]);
+      setCourse(null);
+      setCourseCode('');
     } catch {
-      toast.error(t('pendingEnrollments.grant.failed'));
+      setGrantResult({
+        expiresAt: '',
+        outcomes: [{ student_code: '—', status: 'failed', student_name: null, error: t('pendingEnrollments.grant.failed') }],
+      });
     } finally {
-      setGrantBusy(null);
+      setGranting(false);
+      setConfirmOpen(false);
     }
-  }, [grantStudent, grantCourse, grantCourseCode, t]);
+  }, [course, foundStudents, courseCode, expiresPreview, t]);
+
+  const review = useCallback(async () => {
+    if (!reviewTarget) return;
+    const { row, action } = reviewTarget;
+    setReviewBusy(true);
+    setBusyId(row.id);
+    try {
+      const res = await fetch(`/api/admin/enrollments/${row.id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ action }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setReviewDone({ ok: false, message: json.error || t('pendingEnrollments.actionFailed') });
+        return;
+      }
+      setReviewDone({
+        ok: true,
+        message: action === 'approve' ? t('pendingEnrollments.approved') : t('pendingEnrollments.rejected'),
+      });
+      setRows((current) => current.filter((r) => r.id !== row.id));
+    } catch {
+      setReviewDone({ ok: false, message: t('pendingEnrollments.actionFailed') });
+    } finally {
+      setReviewBusy(false);
+      setBusyId(null);
+      setReviewTarget(null);
+    }
+  }, [reviewTarget, t]);
+
+  const statusLabel = (outcome: GrantOutcome) =>
+    outcome.status === 'granted'
+      ? t('pendingEnrollments.grant.resultGranted')
+      : outcome.status === 'already'
+        ? t('pendingEnrollments.grant.resultAlready')
+        : outcome.status === 'not_found'
+          ? t('pendingEnrollments.grant.resultNotFound')
+          : t('pendingEnrollments.grant.resultFailed');
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <ClipboardList className="h-5 w-5 text-sky-700 dark:text-foreground" />
-        <h2 className="text-lg font-bold text-foreground">{GRANTS_SECTION_TITLE}</h2>
+    <div className="space-y-6">
+      <div className="flex items-start gap-2">
+        <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-sky-700 dark:text-foreground" />
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold text-foreground">{GRANTS_SECTION_TITLE}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t('pendingEnrollments.subtitle')}</p>
+        </div>
       </div>
-      <p className="text-sm text-muted-foreground">{t('pendingEnrollments.subtitle')}</p>
 
-      {/* منح يدوي: كود الطالب ثم كود المقرر ثم التأكيد */}
-      <div className="rounded-xl border bg-card p-4">
-        <div className="mb-3 flex items-center gap-2">
+      {/* ─── 1) منح مقرر لطالب أو أكثر ─── */}
+      <section className="rounded-xl border bg-card">
+        <header className="flex items-center gap-2 border-b px-4 py-3">
           <Gift className="h-4 w-4 text-sky-700 dark:text-foreground" />
           <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.grant.title')}</h3>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        </header>
+
+        <div className="space-y-4 p-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">{t('pendingEnrollments.grant.studentCode')}</label>
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+              {t('pendingEnrollments.grant.courseCode')}
+            </label>
             <div className="flex gap-2">
               <input
-                value={grantStudentCode}
-                onChange={(e) => { setGrantStudentCode(e.target.value); setGrantStudent(null); }}
-                placeholder={t('pendingEnrollments.grant.studentCodePlaceholder')}
+                value={courseCode}
+                onChange={(e) => { setCourseCode(e.target.value); setCourse(null); }}
+                placeholder={t('pendingEnrollments.grant.courseCodePlaceholder')}
                 className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
               />
               <button
                 type="button"
-                onClick={() => void lookupStudent()}
-                disabled={grantBusy === 'student' || !grantStudentCode.trim()}
+                onClick={() => void lookupCourse()}
+                disabled={courseBusy || !courseCode.trim()}
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
               >
-                {grantBusy === 'student' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+                {courseBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
                 {t('pendingEnrollments.grant.verify')}
               </button>
             </div>
-            {grantStudent && (
+            {course && (
               <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-                {grantStudent.name || grantStudent.email} · {grantStudent.student_code}
+                {course.name} · {course.price.toFixed(2)} {course.currency}
+                {course.teacher_name ? ` · ${course.teacher_name}` : ''}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-muted-foreground">{t('pendingEnrollments.grant.courseCode')}</label>
-            <div className="flex gap-2">
-              <input
-                value={grantCourseCode}
-                onChange={(e) => { setGrantCourseCode(e.target.value); setGrantCourse(null); }}
-                placeholder={t('pendingEnrollments.grant.courseCodePlaceholder')}
-                disabled={!grantStudent}
-                className="w-full rounded-lg border bg-background px-3 py-2 text-sm disabled:opacity-50"
-              />
+            <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+              {t('pendingEnrollments.grant.studentCodes')}
+            </label>
+            <textarea
+              value={codesText}
+              onChange={(e) => { setCodesText(e.target.value); setResolved([]); }}
+              placeholder={t('pendingEnrollments.grant.studentCodesPlaceholder')}
+              rows={3}
+              className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm"
+            />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => void lookupCourse()}
-                disabled={!grantStudent || grantBusy === 'course' || !grantCourseCode.trim()}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
+                onClick={() => void resolveStudents()}
+                disabled={resolving || codes.length === 0}
+                className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
               >
-                {grantBusy === 'course' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-                {t('pendingEnrollments.grant.verify')}
+                {resolving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Users className="h-3.5 w-3.5" />}
+                {t('pendingEnrollments.grant.verifyStudents', { count: String(codes.length) })}
               </button>
+              {resolved.length > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {t('pendingEnrollments.grant.resolvedSummary', {
+                    found: String(foundStudents.length),
+                    missing: String(missingStudents.length),
+                  })}
+                </span>
+              )}
             </div>
-            {grantCourse && (
-              <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-                {grantCourse.name} · {grantCourse.price.toFixed(2)} {grantCourse.currency}
-                {grantCourse.teacher_name ? ` · ${grantCourse.teacher_name}` : ''}
+
+            {resolved.length > 0 && (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {resolved.map((s) => (
+                  <li
+                    key={s.code}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${
+                      s.status === 'found'
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                        : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
+                    }`}
+                  >
+                    {s.status === 'found' ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    <span dir="ltr">{s.code}</span>
+                    {s.name ? <span className="opacity-80">· {s.name}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+            <p className="text-[11px] text-muted-foreground">
+              {t('pendingEnrollments.grant.expiryNote', { date: expiresPreview.slice(0, 10) })}
+            </p>
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(true)}
+              disabled={!course || foundStudents.length === 0 || granting}
+              className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              {t('pendingEnrollments.grant.confirm')}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 2) طلبات المعلمين بانتظار الموافقة ─── */}
+      <section className="rounded-xl border bg-card">
+        <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
+          <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.pendingTitle')}</h3>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground tabular-nums">
+            {loading ? '…' : rows.length}
+          </span>
+        </header>
+        {loading ? (
+          <div className="flex items-center justify-center py-10">
+            <Loader2 className="h-5 w-5 animate-spin text-sky-700" />
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">{t('pendingEnrollments.empty')}</p>
+        ) : (
+          <ul className="divide-y">
+            {rows.map((row) => (
+              <li key={row.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <p className="truncate text-sm font-bold text-foreground">{row.student_name || '—'}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {row.subject_name || '—'}
+                    {row.teacher_name ? ` · ${t('pendingEnrollments.teacher')}: ${row.teacher_name}` : ''}
+                  </p>
+                  {row.requested_at && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('pendingEnrollments.requestedAt')}: {new Date(row.requested_at).toLocaleDateString('ar-EG')}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReviewTarget({ row, action: 'approve' })}
+                    disabled={busyId === row.id}
+                    className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+                  >
+                    {busyId === row.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                    {t('pendingEnrollments.approve')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewTarget({ row, action: 'reject' })}
+                    disabled={busyId === row.id}
+                    className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    {t('pendingEnrollments.reject')}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ─── 3) طلبات التفعيل المدفوعة ─── */}
+      <section className="rounded-xl border bg-card">
+        <header className="border-b px-4 py-3">
+          <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.activationTitle')}</h3>
+        </header>
+        <div className="p-4">
+          <AdminManualActivationPanel />
+        </div>
+      </section>
+
+      {/* Confirm the grant before it lands */}
+      <Dialog open={confirmOpen} onOpenChange={(next) => { if (!next && !granting) setConfirmOpen(false); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('pendingEnrollments.grant.confirmTitle')}</DialogTitle>
+            <DialogDescription>{t('pendingEnrollments.grant.confirmDesc')}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 text-sm">
+            <p className="font-semibold text-foreground">{course?.name}</p>
+            <p className="text-muted-foreground">
+              {t('pendingEnrollments.grant.confirmCount', { count: String(foundStudents.length) })}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('pendingEnrollments.grant.expiryNote', { date: expiresPreview.slice(0, 10) })}
+            </p>
+            {missingStudents.length > 0 && (
+              <p className="flex items-start gap-1 text-xs text-rose-600 dark:text-rose-300">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {t('pendingEnrollments.grant.confirmSkipped', { count: String(missingStudents.length) })}
               </p>
             )}
           </div>
-        </div>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(false)}
+              disabled={granting}
+              className="rounded-lg border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
+            >
+              {t('pendingEnrollments.grant.cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void submitGrant()}
+              disabled={granting}
+              className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+            >
+              {granting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              {t('pendingEnrollments.grant.confirmAction')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-        <div className="mt-3 flex items-center justify-end">
-          <button
-            type="button"
-            onClick={() => void submitGrant()}
-            disabled={!grantStudent || !grantCourse || grantBusy === 'save'}
-            className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
-          >
-            {grantBusy === 'save' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-            {t('pendingEnrollments.grant.confirm')}
-          </button>
-        </div>
-      </div>
-
-      <AdminManualActivationPanel />
-
-      {loading ? (
-        <div className="flex items-center justify-center rounded-xl border bg-card py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-sky-700" />
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="rounded-xl border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-          {t('pendingEnrollments.empty')}
-        </div>
-      ) : (
-        <div className="divide-y rounded-xl border bg-card">
-          {rows.map((row) => (
-            <div key={row.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <p className="truncate text-sm font-bold text-foreground">{row.student_name || '—'}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {row.subject_name || '—'}
-                  {row.teacher_name ? ` · ${t('pendingEnrollments.teacher')}: ${row.teacher_name}` : ''}
-                </p>
-                {row.requested_at && (
-                  <p className="text-xs text-muted-foreground">
-                    {t('pendingEnrollments.requestedAt')}: {new Date(row.requested_at).toLocaleDateString('ar-EG')}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void review(row, 'approve')}
-                  disabled={busyId === row.id}
-                  className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+      {/* The per-student result, in full */}
+      <Dialog open={Boolean(grantResult)} onOpenChange={(next) => { if (!next) setGrantResult(null); }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('pendingEnrollments.grant.resultTitle')}</DialogTitle>
+            <DialogDescription>
+              {grantResult?.expiresAt
+                ? t('pendingEnrollments.grant.resultExpiry', { date: grantResult.expiresAt.slice(0, 10) })
+                : t('pendingEnrollments.grant.resultNoExpiry')}
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="max-h-72 space-y-1.5 overflow-y-auto">
+            {(grantResult?.outcomes ?? []).map((outcome, index) => (
+              <li key={`${outcome.student_code}-${index}`} className="flex items-start justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs">
+                <span className="min-w-0">
+                  <span className="font-mono" dir="ltr">{outcome.student_code}</span>
+                  {outcome.student_name ? <span className="text-muted-foreground"> · {outcome.student_name}</span> : null}
+                  {outcome.error ? <span className="block text-muted-foreground">{outcome.error}</span> : null}
+                </span>
+                <span
+                  className={`shrink-0 font-bold ${
+                    outcome.status === 'granted' ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'
+                  }`}
                 >
-                  {busyId === row.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                  {t('pendingEnrollments.approve')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void review(row, 'reject')}
-                  disabled={busyId === row.id}
-                  className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  {t('pendingEnrollments.reject')}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                  {statusLabel(outcome)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setGrantResult(null)}
+              className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800"
+            >
+              {t('pendingEnrollments.grant.close')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirm an approval / rejection */}
+      <Dialog open={Boolean(reviewTarget)} onOpenChange={(next) => { if (!next && !reviewBusy) setReviewTarget(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {reviewTarget?.action === 'approve'
+                ? t('pendingEnrollments.confirmApproveTitle')
+                : t('pendingEnrollments.confirmRejectTitle')}
+            </DialogTitle>
+            <DialogDescription>
+              {reviewTarget
+                ? t('pendingEnrollments.confirmReviewDesc', {
+                    student: reviewTarget.row.student_name || '—',
+                    course: reviewTarget.row.subject_name || '—',
+                  })
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setReviewTarget(null)}
+              disabled={reviewBusy}
+              className="rounded-lg border px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted disabled:opacity-50"
+            >
+              {t('pendingEnrollments.grant.cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void review()}
+              disabled={reviewBusy}
+              className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+            >
+              {reviewBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              {t('pendingEnrollments.confirmAction')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* The review result */}
+      <Dialog open={Boolean(reviewDone)} onOpenChange={(next) => { if (!next) setReviewDone(null); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
+              {reviewDone?.ok ? t('pendingEnrollments.resultOkTitle') : t('pendingEnrollments.resultFailTitle')}
+            </DialogTitle>
+            <DialogDescription>{reviewDone?.message ?? ''}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setReviewDone(null)}
+              className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800"
+            >
+              {t('pendingEnrollments.grant.close')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

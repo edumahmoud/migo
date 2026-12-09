@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
 import { ADMIN_GRANT_METHOD, ADMIN_GRANT_NOTE, ADMIN_GRANT_ROW, normalizeCode } from '@/lib/enrollment/admin-grant';
+import { grantExpiry } from '@/lib/enrollment/grant-lifecycle';
 
 /**
  * GET  /api/admin/enrollments/grant?student_code=...  → the student
@@ -84,21 +85,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'طلب غير صالح' }, { status: 400 });
   }
 
-  const studentCode = normalizeCode((body as { studentCode?: unknown })?.studentCode);
+  const rawCodes = (body as { studentCodes?: unknown })?.studentCodes;
+  const singleCode = normalizeCode((body as { studentCode?: unknown })?.studentCode);
+  const codes = Array.from(
+    new Set(
+      (Array.isArray(rawCodes) ? rawCodes : singleCode ? [singleCode] : [])
+        .map((value) => normalizeCode(value))
+        .filter(Boolean),
+    ),
+  );
   const courseCode = normalizeCode((body as { courseCode?: unknown })?.courseCode);
-  if (!studentCode || !courseCode) {
+  if (codes.length === 0 || !courseCode) {
     return NextResponse.json({ success: false, error: 'كود الطالب وكود المقرر مطلوبان' }, { status: 400 });
   }
-
-  const { data: studentData } = await supabaseServer
-    .from('users')
-    .select('id, name, email, student_code')
-    .eq('student_code', studentCode)
-    .eq('role', 'student')
-    .maybeSingle();
-  const student = studentData as StudentRow | null;
-  if (!student) {
-    return NextResponse.json({ success: false, error: 'لا يوجد طالب بهذا الكود' }, { status: 404 });
+  // One request grants one course to a class-sized list; beyond that the admin
+  // should be using a bulk import, not a pasted list.
+  if (codes.length > 200) {
+    return NextResponse.json({ success: false, error: 'الحد الأقصى ٢٠٠ طالب في المرة' }, { status: 400 });
   }
 
   const { data: subjectData } = await supabaseServer
@@ -111,79 +114,142 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'لا يوجد مقرر بهذا الكود' }, { status: 404 });
   }
 
-  const { data: existing } = await supabaseServer
-    .from('subject_students')
-    .select('id, status')
-    .eq('subject_id', subject.id)
-    .eq('student_id', student.id)
-    .maybeSingle();
-  const current = existing as { id: string; status: string } | null;
-  if (current && current.status === 'approved') {
-    return NextResponse.json({ success: false, error: 'الطالب مشترك بالفعل في هذا المقرر' }, { status: 409 });
-  }
+  const grantedAt = new Date();
+  const expiresAt = grantExpiry(grantedAt);
 
-  const { error: upsertError } = await supabaseServer
-    .from('subject_students')
-    .upsert({
-      subject_id: subject.id,
-      student_id: student.id,
-      ...ADMIN_GRANT_ROW,
-      current_period_start: new Date().toISOString(),
-      enrolled_at: new Date().toISOString(),
-      enrolled_by: auth.user.id,
-    }, { onConflict: 'subject_id,student_id' });
+  type Outcome =
+    | { student_code: string; status: 'granted'; student_name: string | null; student_id: string; expires_at: string }
+    | { student_code: string; status: 'not_found' | 'already' | 'failed'; student_name: string | null; student_id?: string; error?: string };
 
-  if (upsertError) {
-    console.error('[admin/enrollments/grant] upsert failed:', upsertError.message);
-    return NextResponse.json({ success: false, error: 'تعذّر إنشاء المنحة' }, { status: 500 });
-  }
+  const outcomes: Outcome[] = [];
 
-  try {
-    await supabaseServer.from('audit_events').insert({
-      category: 'enrollment',
-      action: 'admin_grant_enrollment',
-      severity: 'notice',
-      actor_id: auth.user.id,
-      actor_email: auth.user.email ?? null,
-      target_type: 'subject_student',
-      target_id: `${subject.id}:${student.id}`,
-      target_label: `${student.name ?? student.email ?? student.id} → ${subject.name}`,
-      after_data: {
-        method: ADMIN_GRANT_METHOD,
+  for (const studentCode of codes) {
+    const { data: studentData } = await supabaseServer
+      .from('users')
+      .select('id, name, email, student_code')
+      .eq('student_code', studentCode)
+      .eq('role', 'student')
+      .maybeSingle();
+    const student = studentData as StudentRow | null;
+    if (!student) {
+      outcomes.push({ student_code: studentCode, status: 'not_found', student_name: null, error: 'لا يوجد طالب بهذا الكود' });
+      continue;
+    }
+
+    const { data: existing } = await supabaseServer
+      .from('subject_students')
+      .select('id, status')
+      .eq('subject_id', subject.id)
+      .eq('student_id', student.id)
+      .maybeSingle();
+    const current = existing as { id: string; status: string } | null;
+    if (current && current.status === 'approved') {
+      if (codes.length === 1) {
+        return NextResponse.json({ success: false, error: 'الطالب مشترك بالفعل في هذا المقرر' }, { status: 409 });
+      }
+      outcomes.push({ student_code: studentCode, status: 'already', student_name: student.name, student_id: student.id, error: 'مشترك بالفعل' });
+      continue;
+    }
+
+    const { error: upsertError } = await supabaseServer
+      .from('subject_students')
+      .upsert({
         subject_id: subject.id,
-        subject_name: subject.name,
         student_id: student.id,
-        student_code: student.student_code,
-        course_code: courseCode,
-        granted_at: new Date().toISOString(),
-      },
-      source: 'api',
+        ...ADMIN_GRANT_ROW,
+        current_period_start: grantedAt.toISOString(),
+        enrolled_at: grantedAt.toISOString(),
+        enrolled_by: auth.user.id,
+        grant_expires_at: expiresAt,
+      }, { onConflict: 'subject_id,student_id' });
+
+    if (upsertError) {
+      console.error('[admin/enrollments/grant] upsert failed:', upsertError.message);
+      outcomes.push({ student_code: studentCode, status: 'failed', student_name: student.name, student_id: student.id, error: 'تعذّر إنشاء المنحة' });
+      continue;
+    }
+
+    try {
+      await supabaseServer.from('audit_events').insert({
+        category: 'enrollment',
+        action: 'admin_grant_enrollment',
+        severity: 'notice',
+        actor_id: auth.user.id,
+        actor_email: auth.user.email ?? null,
+        target_type: 'subject_student',
+        target_id: `${subject.id}:${student.id}`,
+        target_label: `${student.name ?? student.email ?? student.id} → ${subject.name}`,
+        after_data: {
+          method: ADMIN_GRANT_METHOD,
+          subject_id: subject.id,
+          subject_name: subject.name,
+          student_id: student.id,
+          student_code: student.student_code,
+          course_code: courseCode,
+          granted_at: grantedAt.toISOString(),
+          grant_expires_at: expiresAt,
+        },
+        source: 'api',
+      });
+    } catch (auditError) {
+      // The grant stands even if the audit write fails; log loudly instead.
+      console.error('[admin/enrollments/grant] audit write failed:', auditError);
+    }
+
+    try {
+      await notifyUser(
+        student.id,
+        'enrollment',
+        'تم منحك مقررًا',
+        `${ADMIN_GRANT_NOTE} (${subject.name}) — الوصول متاح حتى ${expiresAt.slice(0, 10)}.`,
+        `subject:${subject.id}`,
+      );
+    } catch {
+      // Notification is best-effort; the enrolment is already in place.
+    }
+
+    outcomes.push({
+      student_code: studentCode,
+      status: 'granted',
+      student_name: student.name,
+      student_id: student.id,
+      expires_at: expiresAt,
     });
-  } catch (auditError) {
-    // The grant stands even if the audit write fails; log loudly instead.
-    console.error('[admin/enrollments/grant] audit write failed:', auditError);
   }
 
-  try {
-    await notifyUser(
-      student.id,
-      'enrollment',
-      'تم منحك مقررًا',
-      `${ADMIN_GRANT_NOTE} (${subject.name})`,
-      `subject:${subject.id}`,
-    );
-  } catch {
-    // Notification is best-effort; the enrolment is already in place.
+  const granted = outcomes.filter((o) => o.status === 'granted');
+
+  // The teacher owns the course: a granted seat changes their roster, so they hear about it.
+  const teacherId = subject.teacher_id ?? null;
+  if (teacherId && granted.length > 0) {
+    try {
+      const names = granted.map((g) => g.student_name ?? g.student_code).slice(0, 5).join('، ');
+      await notifyUser(
+        teacherId,
+        'enrollment',
+        'منحة إدارية على مقررك',
+        `منحت الإدارة ${granted.length} طالبًا مقرر "${subject.name}"${granted.length === 1 ? `: ${names}` : ` (${names}${granted.length > 5 ? '…' : ''})`} — وصولهم حتى ${expiresAt.slice(0, 10)}.`,
+        `subject:${subject.id}:students`,
+      );
+    } catch (notifyError) {
+      console.error('[admin/enrollments/grant] teacher notification failed:', notifyError);
+    }
   }
 
   return NextResponse.json({
     success: true,
-    grant: {
-      student_id: student.id,
-      student_name: student.name,
-      subject_id: subject.id,
-      subject_name: subject.name,
-      method: ADMIN_GRANT_METHOD,
-    },
+    grant_expires_at: expiresAt,
+    results: outcomes,
+    // Single-student callers keep the original shape.
+    grant: granted.length === 1
+      ? {
+          student_id: granted[0].student_id,
+          student_name: granted[0].student_name,
+          subject_id: subject.id,
+          subject_name: subject.name,
+          method: ADMIN_GRANT_METHOD,
+          expires_at: expiresAt,
+        }
+      : undefined,
   });
 }
