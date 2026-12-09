@@ -6043,6 +6043,7 @@
     "suspendedBadge": "Suspended",
     "freeBadge": "Free",
     "paidBadge": "Paid",
+    "grantedBadge": "Granted by admin",
     "paymentPendingTitle": "Waiting for payment approval",
     "paymentPendingDesc": "Subscription request sent. It will be activated after payment.",
     "statusRefunded": "Refunded",

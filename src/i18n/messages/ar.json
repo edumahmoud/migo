@@ -6043,6 +6043,7 @@
     "suspendedBadge": "مُوقَف",
     "freeBadge": "مجاني",
     "paidBadge": "مدفوع",
+    "grantedBadge": "ممنوح من الإدارة",
     "paymentPendingTitle": "بانتظار اعتماد الدفع",
     "paymentPendingDesc": "تم إرسال طلب الاشتراك — سيتم تفعيله بعد الدفع.",
     "statusRefunded": "مستردة",

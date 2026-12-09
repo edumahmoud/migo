@@ -2380,9 +2380,16 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           {(() => {
                             const price = subject.price ?? 0;
                             const isFree = !price || price === 0;
+                            // An administrator's grant is neither free nor paid: say what it is.
+                            const isAdminGrant = role === 'student' && subscriptions[subject.id]?.enrollment_method === 'admin_grant';
                             return (
                               <div className="mt-2 inline-flex items-center gap-1">
-                                {isFree ? (
+                                {isAdminGrant ? (
+                                  <span className="bg-sky-50 dark:bg-white/10 border border-sky-200 dark:border-border text-sky-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                                    <Gift className="h-3 w-3 shrink-0" />
+                                    {t('subjectsSection.grantedBadge')}
+                                  </span>
+                                ) : isFree ? (
                                   <span className="bg-emerald-50 dark:bg-white/10 border border-emerald-200 dark:border-border text-emerald-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                     <CheckCircle2 className="h-3 w-3 shrink-0" />
                                     {t('subjectsSection.freeBadge')}
