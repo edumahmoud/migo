@@ -29,8 +29,14 @@ import { AiProviderError, isAiError } from '../types';
 // Constants
 // -------------------------------------------------------
 
-const PRIMARY_MODEL = 'gemini-2.5-flash';
-const HEAVY_MODEL = 'gemini-2.5-pro';
+// Model IDs verified against Google's live model list
+// (https://ai.google.dev/gemini-api/docs/models, checked 2026-12-08):
+// `gemini-2.5-flash` and `gemini-2.5-pro` are deprecated and now route server-side
+// to their replacements, `gemini-3.5-flash-lite` and `gemini-3.8-flash`.
+// We name the replacements directly so a future routing change cannot move us
+// silently. Both can be overridden by env without a code change.
+const PRIMARY_MODEL = process.env.GEMINI_PRIMARY_MODEL?.trim() || 'gemini-3.5-flash-lite';
+const HEAVY_MODEL = process.env.GEMINI_HEAVY_MODEL?.trim() || 'gemini-3.8-flash';
 const MAX_AI_CONTENT_LENGTH = 100000; // Gemini supports much larger context
 const AI_CALL_TIMEOUT_MS = 60000;     // 60s overall (Gemini can be slower for long context)
 const AI_FIRST_TOKEN_TIMEOUT_MS = 25000; // 25s first-token (increased from 15s for slow mobile networks)

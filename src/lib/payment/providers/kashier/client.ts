@@ -10,7 +10,13 @@
  * Webhook payloads carry minor units. Not yet exercised against a live account.
  */
 
-import type { KashierCredentials, KashierConfiguration, KashierSessionResponse, KashierSessionPayment } from './types';
+import type {
+  KashierCredentials,
+  KashierConfiguration,
+  KashierSessionResponse,
+  KashierSessionPayment,
+  KashierOrderSearchResponse,
+} from './types';
 
 const TIMEOUT_MS = 20_000;
 
@@ -126,4 +132,29 @@ export async function getPaymentSessionPayment(
     credentials,
     configuration,
   )) as KashierSessionPayment;
+}
+
+/**
+ * GET /v3/payment/orders?search=<merchantOrderId> — look an order up by the
+ * reference WE sent as `order`, and get back every transaction attempted
+ * against it.
+ *
+ * This is the settle-it-anyway call: the periodic reconcile uses it when a
+ * webhook never arrived, and it needs no session id because the merchant order
+ * id is already stored on our order (`provider_order_ref`). `search` is a
+ * partial, case-insensitive match, and the call is rejected without it.
+ */
+export async function searchOrdersByMerchantOrder(
+  merchantOrderId: string,
+  credentials: KashierCredentials,
+  configuration?: KashierConfiguration,
+): Promise<KashierOrderSearchResponse> {
+  const search = merchantOrderId.trim().slice(0, 100);
+  const query = new URLSearchParams({ search, limit: '20' });
+  return (await kashierFetch(
+    `/v3/payment/orders?${query.toString()}`,
+    { method: 'GET' },
+    credentials,
+    configuration,
+  )) as KashierOrderSearchResponse;
 }

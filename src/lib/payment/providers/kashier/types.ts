@@ -73,3 +73,50 @@ export interface KashierSessionPayment {
   merchantOrderId?: string;
   [key: string]: unknown;
 }
+
+/**
+ * GET /v3/payment/orders?search=<merchantOrderId> — Kashier's own record for an
+ * order we created, with every transaction attempted against it.
+ *
+ * `status: 'CAPTURED'` is Kashier's paid state. A declined attempt is still a
+ * stored transaction inside an HTTP 200, so the order-level status decides.
+ */
+export interface KashierOrderTransaction {
+  transactionId?: string;
+  operation?: string;
+  status?: 'SUCCESS' | 'FAILURE' | 'PENDING' | (string & {});
+  transactionResponseCode?: string;
+  transactionResponseMessage?: unknown;
+  isSettled?: boolean;
+  amount?: number | string;
+  currency?: string;
+  [key: string]: unknown;
+}
+
+export type KashierOrderStatus =
+  | 'INITIATED'
+  | 'CAPTURED'
+  | 'AUTHORIZED'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'REVERSED'
+  | 'EXPIRED'
+  | 'REJECTED';
+
+export interface KashierSearchedOrder {
+  merchantOrderId?: string;
+  orderId?: string;
+  status?: KashierOrderStatus | (string & {});
+  amount?: number | string;
+  currency?: string;
+  transactions?: KashierOrderTransaction[];
+  [key: string]: unknown;
+}
+
+export interface KashierOrderSearchResponse {
+  status?: string;
+  message?: string;
+  data?: KashierSearchedOrder[];
+  pagination?: { total?: number; page?: number; limit?: number; pages?: number };
+  [key: string]: unknown;
+}
