@@ -25,7 +25,7 @@ interface ActivationRow {
   order_currency?: string | null;
 }
 
-export default function AdminManualActivationPanel() {
+export default function AdminManualActivationPanel({ onCountChange }: { onCountChange?: (count: number) => void } = {}) {
   const [rows, setRows] = useState<ActivationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -39,13 +39,15 @@ export default function AdminManualActivationPanel() {
         toast.error(json.error || 'تعذّر تحميل طلبات التفعيل');
         return;
       }
-      setRows(((json.requests ?? []) as ActivationRow[]).filter((r) => r.status === 'pending'));
+      const pending = ((json.requests ?? []) as ActivationRow[]).filter((r) => r.status === 'pending');
+      setRows(pending);
+      onCountChange?.(pending.length);
     } catch {
       toast.error('تعذّر تحميل طلبات التفعيل');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onCountChange]);
 
   useEffect(() => { void load(); }, [load]);
 

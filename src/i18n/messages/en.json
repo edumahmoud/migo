@@ -2686,6 +2686,11 @@
     }
   },
   "admin": {
+    "studentEnrollmentsTitle": "Student subscriptions",
+    "studentEnrollmentsEmpty": "No active subscriptions",
+    "studentEnrollmentGrant": "Grant",
+    "studentEnrollmentPaid": "Paid",
+    "studentEnrollmentUntil": "until {date}",
     "adminDashboard": "Admin Dashboard",
     "userManagement": "User Management",
     "subjectManagement": "Subject Management",

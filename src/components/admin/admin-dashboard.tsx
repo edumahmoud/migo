@@ -7,6 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 // recharts is imported at top level for now — consider lazy-loading the analytics tab component
 import { LogOut,
+  Gift,
   LayoutDashboard,
   Users,
   BookOpen,
@@ -569,6 +570,42 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [userSearch, setUserSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'teacher' | 'admin' | 'superadmin' | 'registration_agent'>('all');
   const [selectedUser, setSelectedUser] = useState<UserWithMeta | null>(null);
+
+  // What the selected student actually holds: course, how the seat was taken,
+  // and, for an admin grant, the day the access ends.
+  const [studentEnrollments, setStudentEnrollments] = useState<Array<{
+    id: string;
+    subject_name: string | null;
+    method: string | null;
+    grant_expires_at: string | null;
+    enrolled_at: string | null;
+  }>>([]);
+  const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
+
+  useEffect(() => {
+    const target = selectedUser;
+    if (!target || target.role !== 'student') {
+      setStudentEnrollments([]);
+      return;
+    }
+    let cancelled = false;
+    setEnrollmentsLoading(true);
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/users/${target.id}/enrollments`, {
+          headers: await getCachedAuthHeaders(),
+        });
+        const json = await res.json();
+        if (cancelled) return;
+        setStudentEnrollments(res.ok && json.success ? (json.enrollments ?? []) : []);
+      } catch {
+        if (!cancelled) setStudentEnrollments([]);
+      } finally {
+        if (!cancelled) setEnrollmentsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedUser]);
   const [userDetailOpen, setUserDetailOpen] = useState(false);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [confirmDeleteUser, setConfirmDeleteUser] = useState<string | null>(null);
@@ -2133,14 +2170,59 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
                 {/* Stats for student */}
                 {selectedUser.role === 'student' && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-center">
-                      <p className="text-lg font-bold text-sky-800 dark:text-foreground">{selectedUser.teacherCount ?? 0}</p>
-                      <p className="text-xs text-sky-700 dark:text-foreground">{t('admin.linkedTeacher')}</p>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border p-3 text-center">
+                        <p className="text-lg font-bold text-sky-800 dark:text-foreground">{selectedUser.teacherCount ?? 0}</p>
+                        <p className="text-xs text-sky-700 dark:text-foreground">{t('admin.linkedTeacher')}</p>
+                      </div>
+                      <div className="rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-center">
+                        <p className="text-lg font-bold text-teal-700 dark:text-foreground">{selectedUser.subjectCount ?? 0}</p>
+                        <p className="text-xs text-teal-600 dark:text-foreground">{t('admin.courseSubject')}</p>
+                      </div>
                     </div>
-                    <div className="rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-center">
-                      <p className="text-lg font-bold text-teal-700 dark:text-foreground">{selectedUser.subjectCount ?? 0}</p>
-                      <p className="text-xs text-teal-600 dark:text-foreground">{t('admin.courseSubject')}</p>
+
+                    {/* Every seat this student holds, with how it was taken */}
+                    <div className="rounded-lg border bg-background/60 dark:bg-background/40">
+                      <div className="flex items-center gap-2 border-b px-3 py-2">
+                        <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                        <p className="text-xs font-bold text-foreground">{t('admin.studentEnrollmentsTitle')}</p>
+                      </div>
+                      {enrollmentsLoading ? (
+                        <div className="flex items-center justify-center py-4">
+                          <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
+                        </div>
+                      ) : studentEnrollments.length === 0 ? (
+                        <p className="px-3 py-4 text-center text-xs text-muted-foreground">{t('admin.studentEnrollmentsEmpty')}</p>
+                      ) : (
+                        <ul className="divide-y">
+                          {studentEnrollments.map((row) => {
+                            const isGrant = row.method === 'admin_grant';
+                            return (
+                              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                                <span className="min-w-0 truncate text-sm text-foreground">{row.subject_name || '—'}</span>
+                                <span className="flex items-center gap-1.5">
+                                  {isGrant ? (
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:border-border dark:bg-white/10 dark:text-foreground">
+                                      <Gift className="h-3 w-3 shrink-0" />
+                                      {t('admin.studentEnrollmentGrant')}
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-border dark:bg-white/10 dark:text-foreground">
+                                      {t('admin.studentEnrollmentPaid')}
+                                    </span>
+                                  )}
+                                  {isGrant && row.grant_expires_at && (
+                                    <span className="text-[11px] text-muted-foreground">
+                                      {t('admin.studentEnrollmentUntil', { date: new Date(row.grant_expires_at).toLocaleDateString('ar-EG') })}
+                                    </span>
+                                  )}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </div>
                   </div>
                 )}

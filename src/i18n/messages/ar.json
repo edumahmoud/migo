@@ -2686,6 +2686,11 @@
     }
   },
   "admin": {
+    "studentEnrollmentsTitle": "اشتراكات الطالب",
+    "studentEnrollmentsEmpty": "لا توجد اشتراكات مفعّلة",
+    "studentEnrollmentGrant": "منحة",
+    "studentEnrollmentPaid": "مدفوع",
+    "studentEnrollmentUntil": "حتى {date}",
     "adminDashboard": "لوحة تحكم المدير",
     "userManagement": "إدارة المستخدمين",
     "subjectManagement": "إدارة المقررات",

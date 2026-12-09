@@ -3,7 +3,7 @@
 /**
  * Admin screen «المنح والتفعيل».
  *
- * Three blocks, each in its own card so nothing sits on top of anything else:
+ * Three blocks, one per tab so nothing sits on top of anything else:
  *   1. a manual grant: paste one or many student codes, look the course up by its
  *      join code, confirm in a dialog, then read the per-student result;
  *   2. the queue of seats a teacher added by hand to a PAID course — no order, no
@@ -20,6 +20,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { parseStudentCodes, grantExpiry } from '@/lib/enrollment/grant-lifecycle';
 import {
 
@@ -72,6 +73,7 @@ export default function AdminPendingEnrollmentsSection() {
   const { t } = useTranslations();
 
   const [rows, setRows] = useState<PendingEnrollment[]>([]);
+  const [activationCount, setActivationCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -248,13 +250,29 @@ export default function AdminPendingEnrollmentsSection() {
         </div>
       </div>
 
-      {/* ─── 1) منح مقرر لطالب أو أكثر ─── */}
-      <section className="rounded-xl border bg-card">
-        <header className="flex items-center gap-2 border-b px-4 py-3">
-          <Gift className="h-4 w-4 text-sky-700 dark:text-foreground" />
-          <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.grant.title')}</h3>
-        </header>
+      <Tabs defaultValue="grant">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border bg-card p-1">
+          <TabsTrigger value="grant" className="gap-1.5 text-xs font-bold sm:text-sm">
+            <Gift className="h-4 w-4" />
+            {t('pendingEnrollments.grant.title')}
+          </TabsTrigger>
+          <TabsTrigger value="pending" className="gap-1.5 text-xs font-bold sm:text-sm">
+            {t('pendingEnrollments.pendingTitle')}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">
+              {loading ? '…' : rows.length}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="activation" className="gap-1.5 text-xs font-bold sm:text-sm">
+            {t('pendingEnrollments.activationTitle')}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">
+              {activationCount ?? '…'}
+            </span>
+          </TabsTrigger>
+        </TabsList>
 
+        {/* ─── 1) منح مقرر لطالب أو أكثر ─── */}
+        <TabsContent value="grant" className="mt-0">
+        <section className="rounded-xl border bg-card">
         <div className="space-y-4 p-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-muted-foreground">
@@ -352,15 +370,11 @@ export default function AdminPendingEnrollmentsSection() {
           </div>
         </div>
       </section>
+        </TabsContent>
 
-      {/* ─── 2) طلبات المعلمين بانتظار الموافقة ─── */}
-      <section className="rounded-xl border bg-card">
-        <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.pendingTitle')}</h3>
-          <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground tabular-nums">
-            {loading ? '…' : rows.length}
-          </span>
-        </header>
+        {/* ─── 2) طلبات المعلمين بانتظار الموافقة ─── */}
+        <TabsContent value="pending" className="mt-0">
+        <section className="rounded-xl border bg-card">
         {loading ? (
           <div className="flex items-center justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin text-sky-700" />
@@ -408,16 +422,17 @@ export default function AdminPendingEnrollmentsSection() {
           </ul>
         )}
       </section>
+        </TabsContent>
 
-      {/* ─── 3) طلبات التفعيل المدفوعة ─── */}
-      <section className="rounded-xl border bg-card">
-        <header className="border-b px-4 py-3">
-          <h3 className="text-sm font-bold text-foreground">{t('pendingEnrollments.activationTitle')}</h3>
-        </header>
+        {/* ─── 3) طلبات التفعيل المدفوعة ─── */}
+        <TabsContent value="activation" className="mt-0">
+        <section className="rounded-xl border bg-card">
         <div className="p-4">
-          <AdminManualActivationPanel />
+          <AdminManualActivationPanel onCountChange={setActivationCount} />
         </div>
       </section>
+        </TabsContent>
+      </Tabs>
 
       {/* Confirm the grant before it lands */}
       <Dialog open={confirmOpen} onOpenChange={(next) => { if (!next && !granting) setConfirmOpen(false); }}>
