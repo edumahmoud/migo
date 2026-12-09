@@ -7723,7 +7723,7 @@
       "studentCodesPlaceholder": "One or more student codes — one per line, or separated by commas",
       "verifyStudents": "Check {count} codes",
       "resolvedSummary": "Ready: {found} · Not found: {missing} · Not eligible: {blocked}",
-      "expiryNote": "The grant runs until {date} (one month from the grant).",
+      "expiryNote": "The grant runs until {date}.",
       "confirmTitle": "Confirm the grant",
       "confirmDesc": "The course is handed over with no payment, and access closes automatically after one month.",
       "confirmCount": "Students: {count}",

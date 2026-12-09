@@ -7723,7 +7723,7 @@
       "studentCodesPlaceholder": "أدخل كود طالب أو أكثر — كل كود في سطر، أو مفصولين بفاصلة",
       "verifyStudents": "تحقق من {count} كود",
       "resolvedSummary": "جاهز: {found} · غير موجود: {missing} · غير مؤهل: {blocked}",
-      "expiryNote": "المنحة صالحة حتى {date} (شهر من تاريخ المنح).",
+      "expiryNote": "المنحة صالحة حتى {date}.",
       "confirmTitle": "تأكيد المنح",
       "confirmDesc": "هيتم منح المقرر للطلاب دول بدون أي دفع، والوصول بيتقفل تلقائيًا بعد شهر.",
       "confirmCount": "عدد الطلاب: {count}",
