@@ -86,7 +86,7 @@ export async function buildStudentOverview(studentId: string, opts?: { now?: Dat
     supabaseServer.from('subjects').select('id, name').in('id', subjectIds),
     supabaseServer.from('lectures').select('id, subject_id, title, lecture_date').in('subject_id', subjectIds),
     supabaseServer.from('attendance_sessions').select('id, lecture_id, subject_id, started_at').in('subject_id', subjectIds),
-    supabaseServer.from('quizzes').select('id, subject_id, title, max_score').in('subject_id', subjectIds),
+    supabaseServer.from('quizzes').select('id, subject_id, title').in('subject_id', subjectIds),
     supabaseServer.from('assignments').select('id, subject_id, title, max_score, due_date').in('subject_id', subjectIds),
     supabaseServer.from('lesson_progress').select('lesson_id, completed_at, last_accessed_at').eq('student_id', studentId),
   ]);
@@ -150,22 +150,22 @@ export async function buildStudentOverview(studentId: string, opts?: { now?: Dat
   }
 
   // Quizzes + scores per subject
-  const quizzes = (quizzesRes.data ?? []) as Array<{ id: string; subject_id: string; title: string; max_score: number | null }>;
+  const quizzes = (quizzesRes.data ?? []) as Array<{ id: string; subject_id: string; title: string }>;
   const quizIds = quizzes.map((q) => q.id);
   const scoreByQuiz = new Map<string, { score: number; max: number; completed_at: string | null }>();
   if (quizIds.length > 0) {
     const { data: scores } = await supabaseServer
       .from('scores')
-      .select('quiz_id, score, max_score, completed_at')
+      .select('quiz_id, score, total, completed_at')
       .eq('student_id', studentId)
       .in('quiz_id', quizIds);
-    for (const s of (scores ?? []) as Array<{ quiz_id: string; score: number | null; max_score: number | null; completed_at: string | null }>) {
+    for (const s of (scores ?? []) as Array<{ quiz_id: string; score: number | null; total: number | null; completed_at: string | null }>) {
       if (s.score === null) continue;
       const prev = scoreByQuiz.get(s.quiz_id);
       if (prev && prev.completed_at && s.completed_at && new Date(prev.completed_at) >= new Date(s.completed_at)) continue;
       scoreByQuiz.set(s.quiz_id, {
         score: Number(s.score),
-        max: Number(s.max_score ?? quizzes.find((q) => q.id === s.quiz_id)?.max_score ?? 0),
+        max: Number(s.total ?? 0),
         completed_at: s.completed_at,
       });
     }
