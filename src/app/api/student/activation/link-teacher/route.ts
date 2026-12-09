@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requirePendingStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * POST /api/student/activation/link-teacher
@@ -16,7 +16,7 @@ import { requirePendingStudent, authErrorResponse } from '@/lib/auth-helpers';
  * Validation (server-side):
  *   - Code exists
  *   - Teacher exists + is active (not banned)
- *   - Student is PENDING (the requirePendingStudent guard)
+ *   - Student is pending or active, never suspended or unverified (requireEligibleStudent)
  *   - If a link already exists (any status), update it to 'approved'.
  *   - If no link, create one with status='approved', initiated_by='student'.
  */
@@ -25,7 +25,7 @@ const BodySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const auth = await requirePendingStudent(request);
+  const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
 
   let body: unknown;

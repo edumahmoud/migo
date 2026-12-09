@@ -276,6 +276,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
   // ─── Join by code modal (student only) ───
   const [joinCodeOpen, setJoinCodeOpen] = useState(false);
+  // Teacher code of the last search inside the available-courses dialog. It is sent to
+  // link-teacher at the buy tap so the orders API finds its 'prospect' row (grants nothing).
+  const [lookupTeacherCode, setLookupTeacherCode] = useState('');
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [joiningSubject, setJoiningSubject] = useState(false);
   const [subjectPreview, setSubjectPreview] = useState<{ id: string; name: string; description?: string; color: string; teacher_name?: string; price?: number; currency?: string } | null>(null);
@@ -1327,28 +1330,31 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
     setSubjectPreview(null);
 
     try {
-      // Use AbortController with timeout to prevent infinite loading
+      // Same lookup for every student (pending or active). A teacher code (T-…) lists that
+      // teacher's open courses; any other code is a course code. Neither creates a link:
+      // the 'prospect' row is written at the buy tap, the approved link after payment.
+      const isTeacherCode = /^T-/i.test(code);
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-      const response = await fetch('/api/join-subject', {
-        method: 'POST',
-        headers: await getCachedAuthHeaders(),
-        body: JSON.stringify({ joinCode: code, action: 'search' }),
-        signal: controller.signal,
-      });
-
+      const response = await fetch(
+        `/api/student/activation/courses?${isTeacherCode ? 'teacher' : 'code'}=${encodeURIComponent(code)}`,
+        { headers: await getCachedAuthHeaders(), signal: controller.signal },
+      );
       clearTimeout(timeoutId);
-
       const data = await response.json();
 
-      if (!response.ok || data.error) {
+      if (!response.ok || !data.success) {
         toast.error(data.error || t('course.subjectNotFound'));
         return;
       }
 
-      // Show subject preview
-      setSubjectPreview(data.subject);
+      const teacherName: string | null = data.teacher?.name ?? null;
+      const found = ((data.courses ?? []) as Array<{ id: string; name: string; price: number; currency: string; level: string | null; sub_level: string | null; teacher_id?: string | null; teacher_name?: string | null }>)
+        .map((c) => ({ ...c, teacher_name: c.teacher_name ?? teacherName }));
+      setLookupTeacherCode(String(data.teacher?.teacher_code ?? ''));
+      setSelectedAvailableCourseIds(new Set());
+      setAvailableCoursesData((prev) => ({ ...(prev ?? { subscriptions: [] }), available_courses: found } as NonNullable<typeof prev>));
+      if (found.length === 0) toast.info(t('subjectsSection.noAvailableCourses'));
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         toast.error(t('common.connectionError'));
@@ -3436,6 +3442,17 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       setSubscribingCourseId('multi');
                       try {
                         const ids = Array.from(selectedAvailableCourseIds);
+                        if (lookupTeacherCode) {
+                          const linkRes = await fetch('/api/student/activation/link-teacher', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+                            body: JSON.stringify({ teacherCode: lookupTeacherCode }),
+                          });
+                          const linkJson = await linkRes.json();
+                          if (!linkJson.success) {
+                            toast.error(linkJson.error || t('common.unexpectedError'));
+                            return;
+                          }
+                        }
                         // v113: pass the first selected plan if any
                         const firstPlanId = ids.map(id => selectedPlanIds[id]).find(Boolean);
                         const res = await fetch('/api/student/orders', {
