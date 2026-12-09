@@ -381,6 +381,10 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
   // ─── Enrollment ID → Subject ID mapping (student only, for surgical Realtime DELETE) ───
   const enrollmentIdMapRef = useRef<Record<string, string>>({});
+  // A student's course list comes from queries that need the session to be live. Right
+  // after sign-in they can come back empty for a beat, so an empty answer is retried
+  // instead of being cached and shown as "no courses".
+  const emptyRetryRef = useRef(0);
 
   // v130: Fetch student's per-course suspensions (student only)
   // Populates suspendedSubjectIds set — used for:
@@ -674,21 +678,19 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             });
             return; // Early return — loadingSubjects already set to false above
           }
+        } else if (role === 'student' && emptyRetryRef.current < 2) {
+          // Ask again before believing it: an empty read this early is usually a session
+          // that has not settled yet, not a student without courses.
+          emptyRetryRef.current += 1;
+          window.setTimeout(() => { void fetchSubjectsRef.current?.(true, true); }, 700);
+          return;
         } else {
-          // No enrollment data AND no pending orders → empty list
+          // No enrollment data AND no pending orders → empty list.
+          // Never cached: an empty answer is exactly what a late session looks like.
           setSubjects([]);
           setEnrollmentStatuses({});
           setSubscriptions({});
           enrollmentIdMapRef.current = {};
-
-          // Save empty result to cache
-          subjectsCache.set(cacheKey, {
-            data: [],
-            teacherNames: {},
-            enrollmentStatuses: {},
-            subscriptions: {},
-            timestamp: Date.now(),
-          });
         }
       }
     } catch (err) {

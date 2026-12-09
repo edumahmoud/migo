@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 /**
  * v186 — the platform commission comes out of the teacher's share only.
  * The student pays the exact price. Behavioral tests for the ledger split.
@@ -6,7 +7,7 @@ import { describe, test, expect, mock } from 'bun:test';
 
 let feeRows: Array<Record<string, unknown>> = [];
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: {
     from: () => ({
       select: () => ({
@@ -16,7 +17,7 @@ mock.module('@/lib/supabase-server', () => ({
       }),
     }),
   },
-}));
+})));
 
 const { calculateSharesFromOrderFees } = await import('@/lib/payment/commission');
 

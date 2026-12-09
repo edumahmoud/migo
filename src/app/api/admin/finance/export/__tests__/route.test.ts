@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock } from 'bun:test';
 import ExcelJS from 'exceljs';
 
@@ -27,7 +28,7 @@ const LEDGER = [
 const EXPENSES = [
   { title: 'استضافة', category: 'hosting', amount: 50, expense_date: '2026-12-02', recurrence: 'none', recurrence_end: null, note: null },
 ];
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: {
     from: (table: string) => ({
       select: () => ({
@@ -37,7 +38,7 @@ mock.module('@/lib/supabase-server', () => ({
       }),
     }),
   },
-}));
+})));
 mock.module('@/lib/finance/on-top-fees', () => ({
   fetchOnTopGatewayFees: async () => new Map(),
   splitLedgerRowForDisplay: (r: { platform_share: number; gateway_fee: number }) => ({ platform_share: Number(r.platform_share), gateway_fee: Number(r.gateway_fee) }),

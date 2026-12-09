@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 /**
  * A gateway retries a callback it thinks we missed. The same transaction must
  * be handled once: the second delivery is answered as a duplicate before any
@@ -62,7 +63,7 @@ function chain(table: string) {
   return api;
 }
 
-mock.module('@/lib/supabase-server', () => ({ supabaseServer: { from: (t: string) => chain(t), rpc: async () => ({ data: { success: true }, error: null }) } }));
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({ supabaseServer: { from: (t: string) => chain(t), rpc: async () => ({ data: { success: true }, error: null }) } })));
 
 const { POST } = await import('@/app/api/payment/webhook/route');
 

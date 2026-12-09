@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 // =====================================================
 // Payment Webhook — Phase 7 Cross-Teacher Multi-Subject Test
 // =====================================================
@@ -175,9 +176,9 @@ const mockSupabaseServer = {
   }),
 };
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: mockSupabaseServer,
-}));
+})));
 
 mock.module('@/lib/payment/logger', () => ({
   logPaymentEvent: () => {},

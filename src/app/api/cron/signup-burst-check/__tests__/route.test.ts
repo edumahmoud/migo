@@ -1,14 +1,15 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
 const state = { count: 0, error: null as null | { message: string }, alerts: [] as string[] };
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: {
     from: () => ({
       select: () => ({ gte: async () => ({ count: state.count, error: state.error }) }),
     }),
   },
-}));
+})));
 mock.module('@/lib/ops-alert', () => ({
   raiseOpsAlert: async (_cat: string, _key: string, msg: string) => { state.alerts.push(msg); return true; },
 }));

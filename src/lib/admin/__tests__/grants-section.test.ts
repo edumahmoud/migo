@@ -14,7 +14,7 @@ describe('grants section (v259)', () => {
   });
 
   test('manual activation requests now render inside the grants section', () => {
-    expect(SECTION_UI).toContain('<AdminManualActivationPanel />');
+    expect(SECTION_UI).toContain('<AdminManualActivationPanel onCountChange={setActivationCount} />');
     expect(PANEL).toContain('/api/admin/manual-activation-requests');
   });
 

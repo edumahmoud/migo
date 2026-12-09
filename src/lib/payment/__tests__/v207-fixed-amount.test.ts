@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 /**
  * v207: fixed amount per payment on top of the percentage, capped at the price.
  */
@@ -22,9 +23,9 @@ function chain(table: string) {
   return c;
 }
 
-mock.module('@/lib/supabase-server', () => ({
+mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient(({
   supabaseServer: { from: (t: string) => chain(t) },
-}));
+})));
 
 const { calculateSharesFromOrderFees } = await import('@/lib/payment/commission');
 

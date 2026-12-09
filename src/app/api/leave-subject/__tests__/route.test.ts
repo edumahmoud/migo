@@ -1,3 +1,4 @@
+import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
 const state: {
@@ -26,7 +27,7 @@ mock.module('@/lib/supabase-server', () => {
     };
     return q;
   };
-  return {
+  return withGetSupabaseServerClient({
     supabaseServer: {
       auth: { getUser: async () => ({ data: { user: { id: 's1', email: 's@x' } }, error: null }) },
       from(table: string) {
@@ -35,7 +36,7 @@ mock.module('@/lib/supabase-server', () => {
       },
     },
     getSupabaseServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: null }, error: null }) } }),
-  };
+  });
 });
 
 const { POST } = await import('../route');
