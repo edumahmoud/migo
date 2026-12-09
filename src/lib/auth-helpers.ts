@@ -469,6 +469,18 @@ async function fetchRoleAndStatus(userId: string): Promise<RoleStatusRow> {
 }
 
 /**
+ * True when an administrator revoked this account's sessions after the token behind this
+ * request was issued. Routes that do their own authentication (/api/auth/me) call this so a
+ * revoked session is refused there too.
+ */
+export async function isSessionRevoked(request: NextRequest, userId: string): Promise<boolean> {
+  const { revokedAt } = await fetchRoleAndStatus(userId);
+  if (!revokedAt) return false;
+  const issuedAt = tokenIssuedAtSeconds(request);
+  return issuedAt !== null && issuedAt * 1000 < new Date(revokedAt).getTime();
+}
+
+/**
  * The moment the access token behind this request was issued (unix seconds), read from the
  * JWT payload. Returns null when no token can be read, in which case the revocation check is
  * skipped rather than guessing.
