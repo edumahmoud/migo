@@ -22,6 +22,7 @@ import {
   Award,
   ClipboardList,
   Ban,
+  Gift,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
@@ -197,6 +198,9 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   // Status column detection
   const [statusColumnExists, setStatusColumnExists] = useState(true);
 
+  // Admin grants on this course: the seat is unpaid and it ends on a date.
+  const [grants, setGrants] = useState<Record<string, { expires: string | null }>>({});
+
   // Performance modal state
   const [performanceStudentId, setPerformanceStudentId] = useState<string | null>(null);
   const [performanceData, setPerformanceData] = useState<{
@@ -254,7 +258,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       // 1. Fetch ALL subject_students rows (any status).
       const { data: enrollments, error: enrollErr } = await supabase
         .from('subject_students')
-        .select('student_id, status, student:users!student_id(*)')
+        .select('student_id, status, enrollment_method, grant_expires_at, student:users!student_id(*)')
         .eq('subject_id', subjectId);
 
       if (enrollErr) {
@@ -263,13 +267,18 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
 
       const seenStudentIds = new Set<string>();
       const studentsData: UserProfile[] = [];
+      const grantMap: Record<string, { expires: string | null }> = {};
       for (const e of (enrollments ?? []) as Array<Record<string, unknown>>) {
         const student = e.student as UserProfile | null;
         if (student && student.id && !seenStudentIds.has(student.id)) {
           seenStudentIds.add(student.id);
           studentsData.push(student);
         }
+        if (student?.id && e.enrollment_method === 'admin_grant') {
+          grantMap[student.id] = { expires: (e.grant_expires_at as string | null) ?? null };
+        }
       }
+      setGrants(grantMap);
 
       // 2. ALSO fetch pending orders — students who subscribed via the
       //    payment flow but don't have a subject_students row yet.
@@ -920,6 +929,15 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                     showAvatar={true}
                     showUsername={false}
                   />
+                  {grants[student.id] && (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:border-border dark:bg-white/10 dark:text-foreground">
+                      <Gift className="h-3 w-3 shrink-0" />
+                      {t('studentsTab.grantBadge')}
+                      {grants[student.id].expires
+                        ? ` · ${t('subjectsSection.grantUntil', { date: new Date(grants[student.id].expires as string).toLocaleDateString('ar-EG') })}`
+                        : ''}
+                    </span>
+                  )}
                 </div>
                 <div className="col-span-4 text-sm text-muted-foreground truncate flex items-center gap-1">
                   <Mail className="h-3 w-3 shrink-0" />
