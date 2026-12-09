@@ -49,6 +49,9 @@ const T = {
     attendanceTitle: 'حضر؟',
     attendanceLine: (t: number, a: number, p: number | null) =>
       `${a} من ${t} محاضرة${p === null ? '' : ` — نسبة الحضور ${p}%`}`,
+    attendanceCount: (t: number, a: number) => `${a} من ${t} محاضرة`,
+    subjectNoActivity: 'لسه مفيش نشاط',
+    noReasons: 'مفيش حاجة محتاجة متابعة دلوقتي.',
     noLectures: 'مفيش محاضرات اتسجلت لسه.',
     absencesTitle: 'الغياب',
     lastAbsence: 'آخر غياب',
@@ -84,6 +87,9 @@ const T = {
     attendanceTitle: 'Attended?',
     attendanceLine: (t: number, a: number, p: number | null) =>
       `${a} of ${t} lectures${p === null ? '' : ` — ${p}% attendance`}`,
+    attendanceCount: (t: number, a: number) => `${a} of ${t} lectures`,
+    subjectNoActivity: 'No activity yet',
+    noReasons: 'Nothing needs follow-up right now.',
     noLectures: 'No lectures recorded yet.',
     absencesTitle: 'Absences',
     lastAbsence: 'Last absence',
@@ -113,8 +119,12 @@ function fmtDate(iso: string | null, lang: Lang): string {
   return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function Card({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm">{children}</section>;
+function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`flex flex-col rounded-2xl border border-sky-100 bg-white p-4 shadow-sm ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export default function GuardianPage() {
@@ -198,9 +208,9 @@ export default function GuardianPage() {
   };
 
   return (
-    <div dir={t.dir} className="min-h-screen w-full overflow-x-hidden bg-gradient-to-b from-sky-50 to-white px-4 py-8">
-      <div className="mx-auto w-full max-w-md">
-        <header className="mb-6 flex items-center justify-between gap-3">
+    <div dir={t.dir} className="min-h-screen w-full overflow-x-hidden bg-gradient-to-b from-sky-50 to-white px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl">
+        <header className="mb-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <BrandLogo size="sm" />
             <div>
@@ -218,138 +228,171 @@ export default function GuardianPage() {
         </header>
 
         {checking ? (
-          <p className="py-10 text-center text-sm text-slate-500">{t.loading}</p>
+          <p className="py-16 text-center text-sm text-slate-500">{t.loading}</p>
         ) : !authed ? (
-          <Card>
-            <form onSubmit={submit} className="space-y-3">
-              <div>
-                <label htmlFor="g-code" className="mb-1 block text-xs font-medium text-slate-600">{t.code}</label>
-                <input
-                  id="g-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  dir="ltr"
-                  autoComplete="username"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                  placeholder="P-000000"
-                />
-              </div>
-              <div>
-                <label htmlFor="g-pass" className="mb-1 block text-xs font-medium text-slate-600">{t.password}</label>
-                <input
-                  id="g-pass"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  dir="ltr"
-                  autoComplete="current-password"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-              {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
-              <button
-                type="submit"
-                disabled={busy || !code || !password}
-                className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-              >
-                {busy ? t.loggingIn : t.login}
-              </button>
-            </form>
-          </Card>
+          <div className="mx-auto w-full max-w-sm">
+            <Card>
+              <form onSubmit={submit} className="space-y-3">
+                <div>
+                  <label htmlFor="g-code" className="mb-1 block text-xs font-medium text-slate-600">{t.code}</label>
+                  <input
+                    id="g-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    dir="ltr"
+                    autoComplete="username"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    placeholder="P-000000"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="g-pass" className="mb-1 block text-xs font-medium text-slate-600">{t.password}</label>
+                  <input
+                    id="g-pass"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    dir="ltr"
+                    autoComplete="current-password"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={busy || !code || !password}
+                  className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {busy ? t.loggingIn : t.login}
+                </button>
+              </form>
+            </Card>
+          </div>
         ) : !overview ? (
-          <p className="py-10 text-center text-sm text-slate-500">{error || t.loading}</p>
+          <p className="py-16 text-center text-sm text-slate-500">{error || t.loading}</p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-sm font-semibold text-slate-800">{overview.student.name}</p>
-              <button type="button" onClick={logout} className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600">
+              <p className="truncate text-base font-semibold text-slate-800">{overview.student.name}</p>
+              <button
+                type="button"
+                onClick={logout}
+                className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600"
+              >
                 {t.logout}
               </button>
             </div>
 
-            <Card>
-              <h2 className="mb-2 text-sm font-bold text-sky-900">{t.attendanceTitle}</h2>
-              {overview.attendance.lectures_total === 0 ? (
-                <p className="text-xs text-slate-500">{t.noLectures}</p>
-              ) : (
-                <>
-                  <p className="text-sm text-slate-800">
-                    {t.attendanceLine(overview.attendance.lectures_total, overview.attendance.lectures_attended, overview.attendance.percent)}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-slate-600">{t.absencesTitle}</p>
-                  {overview.attendance.absences.length === 0 ? (
-                    <p className="text-xs text-emerald-700">{t.noAbsences}</p>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <Card>
+                <h2 className="text-sm font-bold text-sky-900">{t.attendanceTitle}</h2>
+                {overview.attendance.lectures_total === 0 ? (
+                  <p className="mt-3 text-sm text-slate-400">{t.noLectures}</p>
+                ) : (
+                  <>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-3xl font-bold tabular-nums text-slate-900">
+                        {overview.attendance.percent === null ? '—' : `${overview.attendance.percent}%`}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {t.attendanceCount(overview.attendance.lectures_total, overview.attendance.lectures_attended)}
+                      </span>
+                    </div>
+                    <div className="mt-3 border-t border-slate-100 pt-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t.absencesTitle}</p>
+                      {overview.attendance.absences.length === 0 ? (
+                        <p className="mt-1 text-xs text-emerald-700">{t.noAbsences}</p>
+                      ) : (
+                        <ul className="mt-1 max-h-32 space-y-1 overflow-auto">
+                          {overview.attendance.absences.map((a, i) => (
+                            <li key={`${a.lecture}-${i}`} className="text-xs leading-5 text-slate-700">
+                              <span className="font-medium">{a.lecture}</span>
+                              {a.subject ? ` · ${a.subject}` : ''}
+                              {a.date ? ` · ${fmtDate(a.date, lang)}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </>
+                )}
+              </Card>
+
+              <Card>
+                <h2 className="text-sm font-bold text-sky-900">{t.performanceTitle}</h2>
+                <div className="mt-2 flex items-baseline gap-2">
+                  {overview.performance.overall_percent === null ? (
+                    <span className="text-sm text-slate-400">{t.noIndicator}</span>
                   ) : (
-                    <ul className="mt-1 space-y-1">
-                      {overview.attendance.absences.map((a, i) => (
-                        <li key={`${a.lecture}-${i}`} className="text-xs text-slate-700">
-                          <span className="font-medium">{a.lecture}</span>
-                          {a.subject ? ` · ${a.subject}` : ''}
-                          {a.date ? ` · ${fmtDate(a.date, lang)}` : ''}
+                    <>
+                      <span className="text-3xl font-bold tabular-nums text-slate-900">
+                        {overview.performance.overall_percent}%
+                      </span>
+                      {overview.performance.letter ? (
+                        <span className="rounded-md bg-sky-50 px-1.5 py-0.5 text-xs font-bold text-sky-800">
+                          {overview.performance.letter}
+                        </span>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">{t.overall}</p>
+                {overview.performance.subjects.length > 0 && (
+                  <div className="mt-3 border-t border-slate-100 pt-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t.perSubject}</p>
+                    <ul className="mt-1 space-y-1.5">
+                      {overview.performance.subjects.map((s) => (
+                        <li key={s.subject} className="text-xs text-slate-700">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="truncate font-medium">{s.subject}</span>
+                            {s.percent === null ? (
+                              <span className="shrink-0 text-[11px] text-slate-400">{t.subjectNoActivity}</span>
+                            ) : (
+                              <span className="shrink-0 tabular-nums">
+                                {s.percent}%{s.letter ? ` (${s.letter})` : ''}
+                              </span>
+                            )}
+                          </div>
+                          {s.last_quiz ? (
+                            <span className="block text-[11px] text-slate-500">
+                              {t.lastQuiz}: {s.last_quiz.title} · {s.last_quiz.score}/{s.last_quiz.max}
+                              {s.last_quiz.date ? ` · ${fmtDate(s.last_quiz.date, lang)}` : ''}
+                            </span>
+                          ) : null}
                         </li>
                       ))}
                     </ul>
-                  )}
-                </>
-              )}
-            </Card>
-
-            <Card>
-              <h2 className="mb-2 text-sm font-bold text-sky-900">{t.performanceTitle}</h2>
-              <p className="text-sm text-slate-800">
-                {t.overall}:{' '}
-                {overview.performance.overall_percent === null ? (
-                  <span className="text-slate-500">{t.noIndicator}</span>
-                ) : (
-                  <span className="font-bold">
-                    {overview.performance.overall_percent}%{overview.performance.letter ? ` · ${overview.performance.letter}` : ''}
-                  </span>
+                  </div>
                 )}
-              </p>
-              {overview.performance.subjects.length > 0 && (
-                <>
-                  <p className="mt-2 text-xs font-semibold text-slate-600">{t.perSubject}</p>
-                  <ul className="mt-1 space-y-1.5">
-                    {overview.performance.subjects.map((s) => (
-                      <li key={s.subject} className="text-xs text-slate-700">
-                        <span className="font-medium">{s.subject}</span>
-                        {s.percent === null ? ' · —' : ` · ${s.percent}%${s.letter ? ` (${s.letter})` : ''}`}
-                        {s.last_quiz ? (
-                          <span className="block text-[11px] text-slate-500">
-                            {t.lastQuiz}: {s.last_quiz.title} · {s.last_quiz.score}/{s.last_quiz.max}
-                            {s.last_quiz.date ? ` · ${fmtDate(s.last_quiz.date, lang)}` : ''}
-                          </span>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </Card>
+              </Card>
 
-            <Card>
-              <h2 className="mb-2 text-sm font-bold text-sky-900">{t.followupTitle}</h2>
-              {overview.followup.status === 'no_data' ? (
-                <p className="text-xs text-slate-500">{t.noData}</p>
-              ) : overview.followup.status === 'fine' ? (
-                <p className="text-sm font-semibold text-emerald-700">{t.no}</p>
-              ) : (
-                <>
-                  <p className="text-sm font-semibold text-amber-700">{t.yes}</p>
-                  <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {overview.followup.reasons.map((r, i) => (
-                      <li key={i} className="rounded-full bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
-                        {r.kind === 'absence'
-                          ? t.reasonAbsence(r.consecutive, r.subject)
-                          : r.kind === 'subject'
-                            ? t.reasonSubject(r.subject, r.percent)
-                            : t.reasonInactivity(r.days)}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </Card>
+              <Card>
+                <h2 className="text-sm font-bold text-sky-900">{t.followupTitle}</h2>
+                {overview.followup.status === 'no_data' ? (
+                  <p className="mt-3 text-sm text-slate-400">{t.noData}</p>
+                ) : overview.followup.status === 'fine' ? (
+                  <>
+                    <p className="mt-2 text-3xl font-bold text-emerald-700">{t.no}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">{t.noReasons}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-2 text-3xl font-bold text-amber-700">{t.yes}</p>
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {overview.followup.reasons.map((r, i) => (
+                        <li key={i} className="rounded-full bg-amber-50 px-2 py-1 text-[11px] leading-4 text-amber-800">
+                          {r.kind === 'absence'
+                            ? t.reasonAbsence(r.consecutive, r.subject)
+                            : r.kind === 'subject'
+                              ? t.reasonSubject(r.subject, r.percent)
+                              : t.reasonInactivity(r.days)}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </Card>
+            </div>
 
             <p className="pt-1 text-center text-[11px] text-slate-400">{t.note}</p>
           </div>
