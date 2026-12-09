@@ -71,7 +71,7 @@ interface GrantOutcome {
 }
 
 export default function AdminPendingEnrollmentsSection() {
-  const { t } = useTranslations();
+  const { t, locale } = useTranslations();
 
   const [rows, setRows] = useState<PendingEnrollment[]>([]);
   const [activationCount, setActivationCount] = useState<number | null>(null);
@@ -113,10 +113,14 @@ export default function AdminPendingEnrollmentsSection() {
   const periodLabel = useMemo(() => {
     if (durationUnit === 'year') return t('pendingEnrollments.grant.durationYear');
     if (durationUnit === 'days') {
-      return t('pendingEnrollments.grant.periodDays', { count: Number(durationDays) || 0 });
+      const days = Number(durationDays) || 0;
+      return t('pendingEnrollments.grant.periodDays', {
+        count: days,
+        num: locale.startsWith('ar') ? arabicDigits(String(days)) : String(days),
+      });
     }
     return t('pendingEnrollments.grant.durationMonth');
-  }, [durationUnit, durationDays, t]);
+  }, [durationUnit, durationDays, locale, t]);
 
   const load = useCallback(async () => {
     setLoading(true);
