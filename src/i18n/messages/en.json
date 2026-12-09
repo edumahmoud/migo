@@ -4095,6 +4095,7 @@
       "refundedBadge": "Refunded",
       "refundOf": "Refund of {ref}",
       "saleRef": "Payment {ref}",
+      "providerRefundRef": "Provider refund ref: {ref}",
       "pending": "Refunds in progress: {amount}, not deducted yet.",
       "mismatch": "Note: the closing balance does not match payout eligibility by {diff}.",
       "exportUnsupported": "Could not save the file on this device. Update the app to the latest version and try again."
@@ -7622,6 +7623,8 @@
     "colTeacherFee": "Gateway fee on teacher",
     "colPlatformPart": "Platform share",
     "colState": "Teacher deduction",
+    "colProviderRef": "Provider refund ref",
+    "providerRefPerCourse": "per course",
     "colMode": "Processed",
     "colOrder": "Order",
     "modeGateway": "Via Paymob",

@@ -291,7 +291,7 @@ describe('teacher-statement', () => {
     const st = buildStatement({
       month: '2026-12',
       sales: [sale()],
-      refunds: [refund()],
+      refunds: [refund({ provider_refund_id: '774422' })],
       payouts: [],
       openDebits: 14,
       eligible: 0,
@@ -300,6 +300,7 @@ describe('teacher-statement', () => {
       headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'الأثر على رصيدك', 'الرصيد'],
       kinds: { sale: 'بيع', refund: 'مرتجع', payout: 'تسوية' },
       withdraw: 'سحب',
+      refHeader: 'مرجع مرتجع المزود',
       netMovement: 'صافي حركة الشهر',
       totals: {
         opening: 'رصيد افتتاحي',
@@ -320,11 +321,39 @@ describe('teacher-statement', () => {
     const lines = csv.split('\r\n').filter(Boolean);
     expect(lines[0].replace('\uFEFF', '').split(',')[0]).toBe('التاريخ');
     expect(lines[lines.length - 1]).toBe('رسوم بوابة مدين بها,14.00');
-    // six columns, and the row under the table carries the net movement + closing balance
-    expect(lines[0].replace('\uFEFF', '').split(',')).toHaveLength(6);
+    // seven columns: the last one is the gateway's own refund reference
+    expect(lines[0].replace('\uFEFF', '').split(',')).toHaveLength(7);
+    expect(lines[0].replace('\uFEFF', '').split(',')[6]).toBe('مرجع مرتجع المزود');
+    const refundRow = lines.find((l) => l.includes('مرتجع') && l.includes('2026-12-10'))!;
+    expect(refundRow.split(',')[6]).toBe('774422');
+    // a sale row leaves the reference column empty
+    const saleRow = lines.find((l) => l.includes('بيع') && l.includes('2026-12-05'))!;
+    expect(saleRow.split(',')[6]).toBe('');
     const closingRow = lines.find((l) => l.includes('صافي حركة الشهر'))!;
-    expect(closingRow.split(',')).toHaveLength(6);
+    expect(closingRow.split(',')).toHaveLength(7);
     expect(closingRow.split(',')[5]).toBe(st.totals.closing.toFixed(2));
+  });
+
+  it('carries the gateway refund reference on the refund row only', () => {
+    const st = buildStatement({
+      month: '2026-12',
+      sales: [sale()],
+      refunds: [
+        refund({ id: 'r-gateway', provider_refund_id: ' 998877 ' }),
+        refund({ id: 'r-manual', provider_refund_id: null }),
+      ],
+      payouts: [],
+      eligible: 0,
+    });
+    const refunds = st.rows.filter((r) => r.kind === 'refund');
+    const gateway = refunds.find((r) => r.id === 'r-gateway')!;
+    const manual = refunds.find((r) => r.id === 'r-manual')!;
+    // The provider's own refund id, trimmed — what an admin reads off the gateway dashboard.
+    expect(gateway.refund_ref).toBe('998877');
+    // A manual refund never touched a gateway, so there is nothing to show.
+    expect(manual.refund_ref).toBeNull();
+    const saleRow = st.rows.find((r) => r.kind === 'sale')!;
+    expect(saleRow.refund_ref ?? null).toBeNull();
   });
 });
 
