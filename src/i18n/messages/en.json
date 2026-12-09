@@ -7724,7 +7724,7 @@
       "verifyStudents": "Check {count} codes",
       "resolvedSummary": "Ready: {found} · Not found: {missing} · Not eligible: {blocked}",
       "expiryNote": "The grant runs until {date} (period: {period}).",
-      "periodDays": "{count, plural, one {# day} other {# days}}",
+      "periodDays": "{count, plural, one {{num} day} other {{num} days}}",
       "confirmTitle": "Confirm the grant",
       "confirmDesc": "The course is handed over with no payment, and access closes automatically when the chosen period ends.",
       "confirmCount": "Students: {count}",
