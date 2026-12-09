@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { TEACHER_ADD_METHOD } from '@/lib/enrollment/teacher-add';
 
 const GRANT_ROUTE = readFileSync('src/app/api/admin/enrollments/grant/route.ts', 'utf8');
 const CRON = readFileSync('src/app/api/cron/expire-grants/route.ts', 'utf8');
@@ -41,7 +42,11 @@ describe('a late payment wins, and the expiry cron cannot take it away', () => {
   });
 
   test('the cron closes granted seats only, never a paid one', () => {
-    expect(CRON).toContain(".eq('enrollment_method', 'admin_grant')");
+    // Granted seats are an admin's grant and a teacher's hand-added seat. A
+    // paid seat is somebody's purchase and must never be closed by this cron.
+    expect(CRON).toContain(".in('enrollment_method', ['admin_grant', TEACHER_ADD_METHOD])");
+    expect(CRON).not.toContain("'self_paid'");
+    expect(CRON).not.toContain("'agent_register'");
     expect(CRON).toContain(".eq('status', 'approved')");
     expect(CRON).toContain(".lt('grant_expires_at', now)");
   });
