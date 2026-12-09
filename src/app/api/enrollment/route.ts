@@ -42,6 +42,7 @@ async function remeasureTeacherAddExpiry(subjectId: string, studentIds: string[]
           grant_expires_at: expiresAt,
           enrolled_at: approvedAt.toISOString(),
           current_period_end: expiresAt,
+          next_billing_at: expiresAt,
         })
         .eq('id', row.id);
       if (error) console.error('[enrollment] expiry re-measure failed:', error.message);
@@ -319,7 +320,11 @@ export async function POST(request: Request) {
           enrollment_method: TEACHER_ADD_METHOD,
           current_period_start: addStartedAt.toISOString(),
           current_period_end: addExpiresAt,
-          next_billing_at: null,
+          // subject_students_period_required_check refuses an approved row that
+          // has a period but no next_billing_at, so the seat's own end is
+          // mirrored here. Nothing bills it: a hand-added seat has no order and
+          // monthly_price 0, and the expiry cron closes it by grant_expires_at.
+          next_billing_at: addExpiresAt,
           monthly_price: subject.price ?? 0,
           enrolled_at: addStartedAt.toISOString(),
           enrolled_by: profile.id,
