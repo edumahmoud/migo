@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 
 /**
  * The guardian page: one page, three answers.
@@ -201,7 +202,7 @@ export default function GuardianPage() {
       <div className="mx-auto w-full max-w-md">
         <header className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <img src="/api/institution-logo" alt="" className="h-9 w-9 rounded-lg object-contain" />
+            <BrandLogo size="sm" />
             <div>
               <h1 className="text-lg font-bold text-sky-900">{t.title}</h1>
               <p className="text-xs text-slate-500">{t.subtitle}</p>
