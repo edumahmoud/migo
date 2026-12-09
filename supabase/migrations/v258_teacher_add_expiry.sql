@@ -20,12 +20,7 @@ SET grant_expires_at = GREATEST(
 WHERE enrollment_method = 'teacher_add'
   AND grant_expires_at IS NULL;
 
--- An approved seat with a period must also carry next_billing_at, otherwise
--- subject_students_period_required_check rejects the row.
-UPDATE subject_students
-SET current_period_end = grant_expires_at,
-    next_billing_at = grant_expires_at
-WHERE enrollment_method = 'teacher_add'
-  AND status = 'approved'
-  AND current_period_end IS NULL
-  AND grant_expires_at IS NOT NULL;
+-- current_period_end is left alone on purpose. subject_students_period_required_check
+-- only ties an approved row's period together when current_period_end is set, and
+-- the student card reads the end of a grant from grant_expires_at, so a legacy
+-- seat needs no invented monthly_price to show its end.
