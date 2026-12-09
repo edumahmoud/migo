@@ -6050,6 +6050,7 @@
     "freeBadge": "Free",
     "paidBadge": "Paid",
     "grantedBadge": "Granted by admin",
+    "grantUntil": "until {date}",
     "paymentPendingTitle": "Waiting for payment approval",
     "paymentPendingDesc": "Subscription request sent. It will be activated after payment.",
     "statusRefunded": "Refunded",
