@@ -164,6 +164,7 @@ export default function RefundsList({ role }: { role: Role }) {
                       <th className="p-3 text-start font-medium">{t('refunds.colTeacherFee')}</th>
                       {!teacher && <th className="p-3 text-start font-medium">{t('refunds.colPlatformPart')}</th>}
                       <th className="p-3 text-start font-medium">{t('refunds.colState')}</th>
+                      <th className="p-3 text-start font-medium">{t('refunds.colProviderRef')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,6 +200,11 @@ export default function RefundsList({ role }: { role: Role }) {
                             <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(first)}`}>{groupState(g)}</Badge>
                             {g.remaining > 0 && <div className="text-[11px] text-muted-foreground mt-1">{t('refunds.remaining')}: {money(g.remaining, g.currency)}</div>}
                           </td>
+                          {/* The gateway's own refund reference: the id the provider's dashboard shows.
+                              A grouped purchase has one per course, so they live in the detail dialog. */}
+                          <td className="p-3 whitespace-nowrap font-mono text-[11px] text-muted-foreground" dir="ltr">
+                            {many ? t('refunds.providerRefPerCourse') : (first.provider_refund_id ?? '—')}
+                          </td>
                         </tr>
                       );
                     })}
@@ -230,6 +236,7 @@ export default function RefundsList({ role }: { role: Role }) {
                         <span>{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${g.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-300' : ''}`}>{money(g.teacher_fee, g.currency)}</span></span>
                         {!teacher && <span>{t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(g.platform_part, g.currency)}</span></span>}
                         <span>{date(g.latest)}</span>
+                        <span>{t('refunds.colProviderRef')}: <span dir="ltr" className="font-mono">{many ? t('refunds.providerRefPerCourse') : (first.provider_refund_id ?? '—')}</span></span>
                       </div>
                       <Badge variant="secondary" className={`whitespace-normal text-[11px] font-medium ${stateTone(first)}`}>{groupState(g)}{g.remaining > 0 ? ` (${t('refunds.remaining')}: ${money(g.remaining, g.currency)})` : ''}</Badge>
                     </div>
@@ -261,6 +268,9 @@ export default function RefundsList({ role }: { role: Role }) {
                         {t('refunds.colTeacherPart')}: <span dir="ltr" className="tabular-nums">{money(r.teacher_part, r.currency)}</span>
                         {' · '}{t('refunds.colTeacherFee')}: <span dir="ltr" className={`tabular-nums ${r.teacher_fee > 0 ? 'text-rose-600 dark:text-rose-300' : ''}`}>{money(r.teacher_fee, r.currency)}</span>
                         {!teacher && <> · {t('refunds.colPlatformPart')}: <span dir="ltr" className="tabular-nums">{money(r.platform_part, r.currency)}</span></>}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {t('refunds.colProviderRef')}: <span dir="ltr" className="font-mono">{r.provider_refund_id ?? '—'}</span>
                       </div>
                     </div>
                     <div className="text-sm font-semibold tabular-nums shrink-0" dir="ltr">{money(r.amount, r.currency)}</div>

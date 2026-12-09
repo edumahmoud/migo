@@ -59,6 +59,7 @@ export async function GET(request: NextRequest) {
       headers: ['التاريخ', 'النوع', 'البيان', 'المبلغ', 'الأثر على رصيدك', 'الرصيد'],
       kinds: { sale: 'بيع', refund: 'مرتجع', payout: 'تسوية' },
       withdraw: 'سحب',
+      refHeader: 'مرجع مرتجع المزود',
       netMovement: 'صافي حركة الشهر',
       totals: {
         opening: 'رصيد افتتاحي',

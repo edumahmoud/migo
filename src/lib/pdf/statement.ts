@@ -66,6 +66,7 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     pending: 'مرتجعات قيد التنفيذ: {amount} لم تُخفض بعد.',
     mismatch: 'تنبيه: رصيد الإقفال لا يطابق أهلية الصرف بفرق {diff}. أبلغ الدعم قبل طلب أي تسوية.',
     empty: 'لا توجد حركة على الحساب في هذا الشهر.',
+    providerRefundRef: 'مرجع المرتجع من المزود:',
     footer: 'تم إنشاء هذا الكشف تلقائياً بواسطة AttenDo.',
   },
   en: {
@@ -101,6 +102,7 @@ const LABELS: Record<StatementPdfLang, Record<string, string>> = {
     pending: 'Refunds in progress: {amount}, not deducted yet.',
     mismatch: 'Warning: the closing balance does not match payout eligibility by {diff}. Contact support before requesting a payout.',
     empty: 'No movement on the account this month.',
+    providerRefundRef: 'Provider refund ref:',
     footer: 'This statement was generated automatically by AttenDo.',
   },
 };
@@ -355,7 +357,8 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
     const badgeW = widthOf(await prepared(badgeText, true), 6.5) + 11;
     const labelW = cols[1].w - badgeW - 16;
     const labelLines = await wrap(name, 8, false, labelW);
-    const h = Math.max(22, labelLines.length * 10 + (code ? 9 : 0) + 12);
+    const refundRefLine = r.kind === 'refund' && r.refund_ref ? `${T.providerRefundRef} ${r.refund_ref}` : null;
+    const h = Math.max(22, labelLines.length * 10 + (code ? 9 : 0) + (refundRefLine ? 9 : 0) + 12);
     if (y - h < M + FOOTER_H) {
       await newPage(false);
       await tableHead();
@@ -390,6 +393,10 @@ export async function buildStatementPdf(input: StatementPdfInput): Promise<Uint8
       ly -= 10;
     }
     if (code) await line(page, code, { x: lab.x + 5, y: ly + 1, boxW: labelW, size: 6.5, color: COLOR_MUTED });
+    if (refundRefLine) {
+      if (code) ly -= 9;
+      await line(page, refundRefLine, { x: lab.x + 5, y: ly + 1, boxW: labelW, size: 6.5, color: COLOR_MUTED });
+    }
     y -= h;
   };
 

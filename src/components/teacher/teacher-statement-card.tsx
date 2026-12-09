@@ -455,6 +455,13 @@ export default function TeacherStatementCard({
                             : t('financial.statement.saleRef', { ref: r.ref })}
                         </span>
                       )}
+                      {/* The gateway's own refund reference — what the provider's dashboard
+                          shows for the money that went back. Refund rows only. */}
+                      {r.kind === 'refund' && r.refund_ref && (
+                        <span className="block font-mono text-[9px] text-muted-foreground" dir="ltr">
+                          {t('financial.statement.providerRefundRef', { ref: r.refund_ref })}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="hidden p-1.5 text-center font-mono text-[11px] text-muted-foreground sm:table-cell sm:p-2 sm:text-xs">
                       {money(r.gross)}

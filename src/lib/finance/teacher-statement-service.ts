@@ -42,7 +42,7 @@ export async function loadTeacherStatement(teacherId: string, month: string): Pr
       pageRows<StatementRefundRow>((from, to) =>
         supabaseServer
           .from('refunds')
-          .select('id, created_at, completed_at, amount, teacher_part, status, subject_id, ledger_id')
+          .select('id, created_at, completed_at, amount, teacher_part, status, subject_id, ledger_id, provider_refund_id')
           .eq('teacher_id', teacherId)
           .order('created_at', { ascending: true })
           .range(from, to)

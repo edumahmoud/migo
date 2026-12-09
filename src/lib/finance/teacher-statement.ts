@@ -69,6 +69,8 @@ export interface StatementRefundRow {
   subject_title?: string | null;
   /** The course's join code, filled by the caller. */
   subject_code?: string | null;
+  /** The gateway's own refund reference (`refunds.provider_refund_id`), when the refund went through one. */
+  provider_refund_id?: string | null;
 }
 
 export interface StatementPayoutRow {
@@ -101,6 +103,9 @@ export interface StatementRow {
    * as one purchase instead of two unrelated movements.
    */
   ref?: string | null;
+  /** Refund rows only: the gateway's own refund reference, so the refund can be found
+   *  in the provider's dashboard. Null for a pending or manual refund. */
+  refund_ref?: string | null;
   /** Sale rows only: this purchase was refunded, its refund row carries the same `ref`. */
   refunded?: boolean;
 }
@@ -301,6 +306,7 @@ function collect(input: {
         status: r.status,
         // Same reference as the sale it reverses: that is the visual link between the two rows.
         ref: (r.ledger_id ? refByLedger.get(r.ledger_id) : null) ?? null,
+        refund_ref: String(r.provider_refund_id ?? '').trim() || null,
         refunded: false,
       },
     });
@@ -474,6 +480,8 @@ export function statementCsv(statement: TeacherStatement, opts: {
   kinds: Record<StatementKind, string>;
   /** Row label for a payout (the row has no course name). */
   withdraw: string;
+  /** Header of the last column: the gateway's own refund reference (empty on non-refund rows). */
+  refHeader: string;
   /** Label of the closing row under the table. */
   netMovement: string;
   totals: StatementCsvTotals;
@@ -483,7 +491,7 @@ export function statementCsv(statement: TeacherStatement, opts: {
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines: string[] = [];
-  lines.push(opts.headers.map(esc).join(','));
+  lines.push([...opts.headers, opts.refHeader].map(esc).join(','));
   for (const r of statement.rows) {
     const day = cairoDay(r.date).slice(0, 10);
     lines.push([
@@ -493,6 +501,9 @@ export function statementCsv(statement: TeacherStatement, opts: {
       r.gross.toFixed(2),
       r.change.toFixed(2),
       r.balance.toFixed(2),
+      // The gateway's own refund reference: what the provider's dashboard shows for the
+      // money that went back. Empty on sales and payouts.
+      r.refund_ref ?? '',
     ].map(esc).join(','));
   }
   // Closing row: the month's net movement and the closing balance, the two numbers
@@ -504,6 +515,7 @@ export function statementCsv(statement: TeacherStatement, opts: {
     '',
     netMovement(statement.rows).toFixed(2),
     statement.totals.closing.toFixed(2),
+    '',
   ].join(','));
   lines.push('');
   const t = statement.totals;

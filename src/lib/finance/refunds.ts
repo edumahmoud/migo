@@ -41,10 +41,16 @@ export interface RefundRow {
   order_code: string | null;
   /** The gateway transaction number the student sees on their receipt (search key). */
   tx_code: string | null;
+  /**
+   * The gateway's own refund reference (`refunds.provider_refund_id`) — the id that
+   * appears in the provider's dashboard for the money that went back. Null while the
+   * refund is still pending, or for a manual refund that never touched a gateway.
+   */
+  provider_refund_id: string | null;
   error_message: string | null;
 }
 
-const COLS = 'id, created_at, completed_at, status, mode, amount, currency, teacher_part, platform_part, gateway_fee, teacher_was_settled, teacher_recovered, reason, error_message, student_id, teacher_id, subject_id, order_id';
+const COLS = 'id, created_at, completed_at, status, mode, amount, currency, teacher_part, platform_part, gateway_fee, teacher_was_settled, teacher_recovered, reason, error_message, student_id, teacher_id, subject_id, order_id, provider_refund_id';
 
 type Raw = Record<string, unknown> & { student_id: string; teacher_id: string; subject_id: string; order_id: string | null };
 
@@ -139,6 +145,7 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
       order_id: (r.order_id as string | null) ?? null,
       order_code: r.order_id ? oCode.get(r.order_id) ?? null : null,
       tx_code: r.order_id ? txByOrder.get(r.order_id) ?? (oCode.get(r.order_id) ?? null) : null,
+      provider_refund_id: (r.provider_refund_id as string | null) ?? null,
       error_message: (r.error_message as string | null) ?? null,
     };
   });
