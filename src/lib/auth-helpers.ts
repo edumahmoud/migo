@@ -145,7 +145,22 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
   // net behind requireEligibleStudent, which only protects the routes that
   // remember to call it.
   {
-    const { role, status } = await fetchRoleAndStatus(authUser.id);
+    const { role, status, revokedAt } = await fetchRoleAndStatus(authUser.id);
+
+    // An administrator can sign this account out of every device. Any token issued before
+    // that moment is refused here, so every open session dies on its next request, not just
+    // the one in the browser that was used. Sign-out itself stays reachable.
+    if (revokedAt && !isBanExemptPath(request)) {
+      const issuedAt = tokenIssuedAtSeconds(request);
+      if (issuedAt !== null && issuedAt * 1000 < new Date(revokedAt).getTime()) {
+        return {
+          success: false,
+          error: 'تم تسجيل الخروج من جميع الأجهزة. سجّل الدخول من جديد.',
+          status: 401,
+        };
+      }
+    }
+
     if (shouldBlockPendingVerification(role, status, requestPathname(request))) {
       return {
         success: false,
@@ -417,28 +432,60 @@ async function fetchAccountStatus(userId: string): Promise<'pending_verification
   }
 }
 
-const roleStatusCache = new Map<string, { role: string | null; status: string | null; at: number }>();
-async function fetchRoleAndStatus(userId: string): Promise<{ role: string | null; status: string | null }> {
+import { roleStatusCache, type RoleStatusRow } from '@/lib/auth-session-cache';
+async function fetchRoleAndStatus(userId: string): Promise<RoleStatusRow> {
   const hit = roleStatusCache.get(userId);
-  if (hit && Date.now() - hit.at < 10_000) return { role: hit.role, status: hit.status };
+  if (hit && Date.now() - hit.at < 10_000) return { role: hit.role, status: hit.status, revokedAt: hit.revokedAt };
   try {
     const { data, error } = await supabaseServer
       .from('users')
-      .select('role, account_status')
+      .select('role, account_status, sessions_revoked_at')
       .eq('id', userId)
       .maybeSingle();
     if (error || !data) {
       if (error) console.error('[Auth] fetchRoleAndStatus DB error:', error.message);
-      return { role: null, status: null };
+      return { role: null, status: null, revokedAt: null };
     }
-    const row = data as { role?: string | null; account_status?: string | null };
-    const out = { role: row.role ?? null, status: row.account_status ?? null };
+    const row = data as { role?: string | null; account_status?: string | null; sessions_revoked_at?: string | null };
+    const out = { role: row.role ?? null, status: row.account_status ?? null, revokedAt: row.sessions_revoked_at ?? null };
     if (roleStatusCache.size > 5000) roleStatusCache.clear();
     roleStatusCache.set(userId, { ...out, at: Date.now() });
     return out;
   } catch (err) {
     console.error('[Auth] fetchRoleAndStatus exception:', err);
-    return { role: null, status: null };
+    return { role: null, status: null, revokedAt: null };
+  }
+}
+
+/**
+ * The moment the access token behind this request was issued (unix seconds), read from the
+ * JWT payload. Returns null when no token can be read, in which case the revocation check is
+ * skipped rather than guessing.
+ */
+function tokenIssuedAtSeconds(request: NextRequest): number | null {
+  const authHeader = request.headers.get('authorization');
+  let token: string | null = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+  if (!token) {
+    for (const cookie of request.cookies.getAll()) {
+      if (!cookie.name.startsWith('sb-') || !cookie.name.endsWith('-auth-token')) continue;
+      try {
+        const raw = cookie.value.startsWith('base64-') ? atob(cookie.value.slice(7)) : cookie.value;
+        const parsed = JSON.parse(raw) as { access_token?: string } | Array<{ access_token?: string }>;
+        const candidate = Array.isArray(parsed) ? parsed[0]?.access_token : parsed.access_token;
+        if (candidate) token = candidate;
+      } catch {
+        // Not the session cookie shape we expect; ignore it.
+      }
+    }
+  }
+  if (!token) return null;
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof json.iat === 'number' ? json.iat : null;
+  } catch {
+    return null;
   }
 }
 
