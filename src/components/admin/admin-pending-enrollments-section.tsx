@@ -21,7 +21,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { parseStudentCodes, grantExpiry } from '@/lib/enrollment/grant-lifecycle';
+import { parseStudentCodes, grantExpiryFor, type GrantDurationUnit } from '@/lib/enrollment/grant-lifecycle';
 import {
 
   Dialog,
@@ -58,13 +58,14 @@ interface GrantCourse {
 
 interface ResolvedStudent {
   code: string;
-  status: 'found' | 'not_found';
+  /** found = may be granted; ineligible = already paid; already = already granted. */
+  status: 'found' | 'not_found' | 'ineligible' | 'already';
   name: string | null;
 }
 
 interface GrantOutcome {
   student_code: string;
-  status: 'granted' | 'not_found' | 'already' | 'failed';
+  status: 'granted' | 'not_found' | 'already' | 'ineligible' | 'failed';
   student_name: string | null;
   error?: string;
 }
@@ -93,10 +94,22 @@ export default function AdminPendingEnrollmentsSection() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewDone, setReviewDone] = useState<{ ok: boolean; message: string } | null>(null);
 
+  const [durationUnit, setDurationUnit] = useState<GrantDurationUnit>('month');
+  const [durationDays, setDurationDays] = useState('30');
+  const duration = useMemo(
+    () => (durationUnit === 'days' ? { unit: 'days' as const, days: Number(durationDays) } : { unit: durationUnit }),
+    [durationUnit, durationDays],
+  );
+
   const codes = useMemo(() => parseStudentCodes(codesText), [codesText]);
   const foundStudents = useMemo(() => resolved.filter((s) => s.status === 'found'), [resolved]);
   const missingStudents = useMemo(() => resolved.filter((s) => s.status === 'not_found'), [resolved]);
-  const expiresPreview = useMemo(() => grantExpiry(new Date()), []);
+  // A student who already holds the seat is never granted it: paid stays paid, a grant is not renewed by accident.
+  const blockedStudents = useMemo(
+    () => resolved.filter((s) => s.status === 'ineligible' || s.status === 'already'),
+    [resolved],
+  );
+  const expiresPreview = useMemo(() => grantExpiryFor(new Date(), duration), [duration]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -146,12 +159,18 @@ export default function AdminPendingEnrollmentsSection() {
       const results = await Promise.all(
         list.map(async (code): Promise<ResolvedStudent> => {
           try {
-            const res = await fetch(`/api/admin/enrollments/grant?student_code=${encodeURIComponent(code)}`, {
+            const course = courseCode.trim().toUpperCase();
+            const courseParam = course ? `&course_code=${encodeURIComponent(course)}` : '';
+            const res = await fetch(`/api/admin/enrollments/grant?student_code=${encodeURIComponent(code)}${courseParam}`, {
               headers: await getCachedAuthHeaders(),
             });
             const json = await res.json();
             if (res.ok && json.success) {
-              return { code, status: 'found', name: json.student?.name ?? null };
+              const seat = json.enrollment as { status?: string | null; method?: string | null } | null;
+              const blocked = seat && seat.status === 'approved'
+                ? (seat.method === 'admin_grant' ? 'already' as const : 'ineligible' as const)
+                : null;
+              return { code, status: blocked ?? 'found', name: json.student?.name ?? null };
             }
             return { code, status: 'not_found', name: null };
           } catch {
@@ -163,7 +182,7 @@ export default function AdminPendingEnrollmentsSection() {
     } finally {
       setResolving(false);
     }
-  }, [codesText]);
+  }, [codesText, courseCode]);
 
   const submitGrant = useCallback(async () => {
     if (!course || foundStudents.length === 0) return;
@@ -175,6 +194,7 @@ export default function AdminPendingEnrollmentsSection() {
         body: JSON.stringify({
           studentCodes: foundStudents.map((s) => s.code),
           courseCode: courseCode.trim().toUpperCase(),
+          duration,
         }),
       });
       const json = await res.json();
@@ -199,7 +219,7 @@ export default function AdminPendingEnrollmentsSection() {
       setGranting(false);
       setConfirmOpen(false);
     }
-  }, [course, foundStudents, courseCode, expiresPreview, t]);
+  }, [course, foundStudents, courseCode, duration, expiresPreview, t]);
 
   const review = useCallback(async () => {
     if (!reviewTarget) return;
@@ -236,8 +256,10 @@ export default function AdminPendingEnrollmentsSection() {
       ? t('pendingEnrollments.grant.resultGranted')
       : outcome.status === 'already'
         ? t('pendingEnrollments.grant.resultAlready')
-        : outcome.status === 'not_found'
-          ? t('pendingEnrollments.grant.resultNotFound')
+        : outcome.status === 'ineligible'
+          ? t('pendingEnrollments.grant.resultIneligible')
+          : outcome.status === 'not_found'
+            ? t('pendingEnrollments.grant.resultNotFound')
           : t('pendingEnrollments.grant.resultFailed');
 
   return (
@@ -329,6 +351,7 @@ export default function AdminPendingEnrollmentsSection() {
                   {t('pendingEnrollments.grant.resolvedSummary', {
                     found: String(foundStudents.length),
                     missing: String(missingStudents.length),
+                    blocked: String(blockedStudents.length),
                   })}
                 </span>
               )}
@@ -342,22 +365,63 @@ export default function AdminPendingEnrollmentsSection() {
                     className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${
                       s.status === 'found'
                         ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
-                        : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
+                        : s.status === 'not_found'
+                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
+                          : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
                     }`}
                   >
-                    {s.status === 'found' ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    {s.status === 'found' ? <Check className="h-3 w-3" /> : s.status === 'not_found' ? <X className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
                     <span dir="ltr">{s.code}</span>
                     {s.name ? <span className="opacity-80">· {s.name}</span> : null}
+                    {s.status === 'ineligible' ? <span>· {t('pendingEnrollments.grant.chipPaid')}</span> : null}
+                    {s.status === 'already' ? <span>· {t('pendingEnrollments.grant.chipGranted')}</span> : null}
                   </li>
                 ))}
               </ul>
             )}
           </div>
 
+          <div className="flex flex-wrap items-end gap-2 border-t pt-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+                {t('pendingEnrollments.grant.durationLabel')}
+              </label>
+              <div className="flex items-center gap-2">
+                <select
+                  value={durationUnit}
+                  onChange={(e) => setDurationUnit(e.target.value as GrantDurationUnit)}
+                  className="rounded-lg border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="month">{t('pendingEnrollments.grant.durationMonth')}</option>
+                  <option value="year">{t('pendingEnrollments.grant.durationYear')}</option>
+                  <option value="days">{t('pendingEnrollments.grant.durationCustom')}</option>
+                </select>
+                {durationUnit === 'days' && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={3650}
+                    value={durationDays}
+                    onChange={(e) => setDurationDays(e.target.value)}
+                    className="w-24 rounded-lg border bg-background px-3 py-2 text-sm"
+                    aria-label={t('pendingEnrollments.grant.durationDaysLabel')}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-            <p className="text-[11px] text-muted-foreground">
-              {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
-            </p>
+            <div className="space-y-1">
+              <p className="text-[11px] text-muted-foreground">
+                {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
+              </p>
+              {foundStudents.length === 0 && blockedStudents.length > 0 && (
+                <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                  {t('pendingEnrollments.grant.noEligible')}
+                </p>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setConfirmOpen(true)}
@@ -455,6 +519,12 @@ export default function AdminPendingEnrollmentsSection() {
                 {t('pendingEnrollments.grant.confirmSkipped', { count: String(missingStudents.length) })}
               </p>
             )}
+            {blockedStudents.length > 0 && (
+              <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {t('pendingEnrollments.grant.confirmBlocked', { count: String(blockedStudents.length) })}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <button
@@ -468,7 +538,7 @@ export default function AdminPendingEnrollmentsSection() {
             <button
               type="button"
               onClick={() => void submitGrant()}
-              disabled={granting}
+              disabled={granting || foundStudents.length === 0}
               className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
             >
               {granting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}

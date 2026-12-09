@@ -3,7 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
 import { ADMIN_GRANT_METHOD, ADMIN_GRANT_NOTE, ADMIN_GRANT_ROW, normalizeCode } from '@/lib/enrollment/admin-grant';
-import { grantExpiry } from '@/lib/enrollment/grant-lifecycle';
+import { classifyExistingEnrollment, grantExpiryFor, parseGrantDuration } from '@/lib/enrollment/grant-lifecycle';
 
 /**
  * GET  /api/admin/enrollments/grant?student_code=...  → the student
@@ -36,9 +36,33 @@ export async function GET(request: NextRequest) {
     if (!student) {
       return NextResponse.json({ success: false, error: 'لا يوجد طالب بهذا الكود' }, { status: 404 });
     }
+    // A seat this student already holds decides whether a grant may land at all,
+    // so the form can mark it before the administrator presses anything.
+    type Seat = { status: string | null; enrollment_method: string | null; grant_expires_at: string | null };
+    let seat: Seat | null = null;
+    if (courseCode) {
+      const { data: subjectRow } = await supabaseServer
+        .from('subjects')
+        .select('id')
+        .eq('join_code', courseCode)
+        .maybeSingle();
+      const subjectId = (subjectRow as { id: string } | null)?.id;
+      if (subjectId) {
+        const { data: current } = await supabaseServer
+          .from('subject_students')
+          .select('status, enrollment_method, grant_expires_at')
+          .eq('student_id', student.id)
+          .eq('subject_id', subjectId)
+          .maybeSingle();
+        seat = (current as Seat | null) ?? null;
+      }
+    }
     return NextResponse.json({
       success: true,
       student: { id: student.id, name: student.name, email: student.email, student_code: student.student_code, account_status: student.account_status },
+      enrollment: seat
+        ? { status: seat.status, method: seat.enrollment_method, grant_expires_at: seat.grant_expires_at }
+        : null,
     });
   }
 
@@ -95,6 +119,7 @@ export async function POST(request: NextRequest) {
     ),
   );
   const courseCode = normalizeCode((body as { courseCode?: unknown })?.courseCode);
+  const duration = parseGrantDuration((body as { duration?: unknown })?.duration);
   if (codes.length === 0 || !courseCode) {
     return NextResponse.json({ success: false, error: 'كود الطالب وكود المقرر مطلوبان' }, { status: 400 });
   }
@@ -115,11 +140,11 @@ export async function POST(request: NextRequest) {
   }
 
   const grantedAt = new Date();
-  const expiresAt = grantExpiry(grantedAt);
+  const expiresAt = grantExpiryFor(grantedAt, duration);
 
   type Outcome =
     | { student_code: string; status: 'granted'; student_name: string | null; student_id: string; expires_at: string }
-    | { student_code: string; status: 'not_found' | 'already' | 'failed'; student_name: string | null; student_id?: string; error?: string };
+    | { student_code: string; status: 'not_found' | 'already' | 'ineligible' | 'failed'; student_name: string | null; student_id?: string; error?: string };
 
   const outcomes: Outcome[] = [];
 
@@ -136,18 +161,23 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
+    // A seat this student already holds is theirs: a grant never overwrites a paid
+    // enrolment, shortens it or relabels it. The administrator is told which case it is.
     const { data: existing } = await supabaseServer
       .from('subject_students')
-      .select('id, status')
+      .select('id, status, enrollment_method')
       .eq('subject_id', subject.id)
       .eq('student_id', student.id)
       .maybeSingle();
-    const current = existing as { id: string; status: string } | null;
-    if (current && current.status === 'approved') {
+    const current = existing as { id: string; status: string | null; enrollment_method: string | null } | null;
+    const eligibility = classifyExistingEnrollment(current);
+    if (eligibility !== 'eligible') {
+      const status = eligibility === 'already_granted' ? 'already' : 'ineligible';
+      const error = eligibility === 'already_granted' ? 'ممنوح بالفعل' : 'غير مؤهل — دافع بالفعل';
       if (codes.length === 1) {
-        return NextResponse.json({ success: false, error: 'الطالب مشترك بالفعل في هذا المقرر' }, { status: 409 });
+        return NextResponse.json({ success: false, error, status }, { status: 409 });
       }
-      outcomes.push({ student_code: studentCode, status: 'already', student_name: student.name, student_id: student.id, error: 'مشترك بالفعل' });
+      outcomes.push({ student_code: studentCode, status, student_name: student.name, student_id: student.id, error });
       continue;
     }
 

@@ -108,6 +108,7 @@ import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar
 import UserLink from '@/components/shared/user-link';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAnnouncementBannerStore } from '@/stores/announcement-banner-store';
 import { useAppStore } from '@/stores/app-store';

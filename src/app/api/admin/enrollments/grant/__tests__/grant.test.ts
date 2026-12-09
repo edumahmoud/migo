@@ -35,7 +35,8 @@ describe('admin course grant (v259)', () => {
   });
 
   test('an already approved enrolment is not granted twice', () => {
-    expect(ROUTE).toContain("current.status === 'approved'");
+    // The rule lives in one tested place: approved means somebody already owns the seat.
+    expect(ROUTE).toContain('classifyExistingEnrollment(');
     expect(ROUTE).toContain('409');
   });
 });
