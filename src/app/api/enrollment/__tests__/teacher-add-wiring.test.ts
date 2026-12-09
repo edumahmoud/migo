@@ -21,4 +21,12 @@ describe('teacher-add wiring (v257)', () => {
     expect(REVIEW).toContain("row.status !== 'pending'");
     expect(REVIEW).toContain("status: 'approved'");
   });
+
+  test('a hand-added seat satisfies the period-required check (next_billing_at is written)', () => {
+    // subject_students_period_required_check: an approved row with a period must
+    // carry next_billing_at too, otherwise the insert is rejected at the DB.
+    expect(ENROLL).toContain('next_billing_at: addExpiresAt');
+    expect(ENROLL).not.toContain('next_billing_at: null,');
+    expect(ENROLL).toContain('next_billing_at: expiresAt');
+  });
 });
