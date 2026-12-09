@@ -110,6 +110,13 @@ export default function AdminPendingEnrollmentsSection() {
     [resolved],
   );
   const expiresPreview = useMemo(() => grantExpiryFor(new Date(), duration), [duration]);
+  const periodLabel = useMemo(() => {
+    if (durationUnit === 'year') return t('pendingEnrollments.grant.durationYear');
+    if (durationUnit === 'days') {
+      return t('pendingEnrollments.grant.periodDays', { count: String(Number(durationDays) || 0) });
+    }
+    return t('pendingEnrollments.grant.durationMonth');
+  }, [durationUnit, durationDays, t]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -414,7 +421,7 @@ export default function AdminPendingEnrollmentsSection() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <div className="space-y-1">
               <p className="text-[11px] text-muted-foreground">
-                {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
+                {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview), period: periodLabel })}
               </p>
               {foundStudents.length === 0 && blockedStudents.length > 0 && (
                 <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
@@ -511,7 +518,7 @@ export default function AdminPendingEnrollmentsSection() {
               {t('pendingEnrollments.grant.confirmCount', { count: String(foundStudents.length) })}
             </p>
             <p className="text-xs text-muted-foreground">
-              {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview) })}
+              {t('pendingEnrollments.grant.expiryNote', { date: formatGrantDate(expiresPreview), period: periodLabel })}
             </p>
             {missingStudents.length > 0 && (
               <p className="flex items-start gap-1 text-xs text-rose-600 dark:text-rose-300">
