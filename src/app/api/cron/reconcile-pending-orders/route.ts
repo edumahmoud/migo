@@ -15,13 +15,15 @@ import { raiseOpsAlert } from '@/lib/ops-alert';
  *
  * Background reconciliation job — scheduled via vercel.json cron.
  * Runs every 5 minutes and:
- *   1. Finds ALL pending orders with a `provider_order_ref` (Paymob order/intention ID)
- *      that have been pending for > 2 minutes (gives Paymob time to index the transaction).
- *   2. For each, queries Paymob directly via `getOrderTransactions` to look for a successful transaction.
+ *   1. Finds ALL pending orders with a `provider_order_ref` that have been pending
+ *      for > 2 minutes (gives the gateway time to index the transaction).
+ *   2. For each, asks the order's OWN gateway (via `listProviderTransactions`) for
+ *      its record of that order and looks for a successful transaction.
  *   3. If found → calls `activate_subscription_after_payment` RPC (idempotent + atomic).
  *
  * This is the SAFETY NET for auto-activation:
- *   - Paymob's Accept API does NOT honor per-transaction `notification_url` for the webhook,
+ *   - Gateways do not reliably deliver the webhook (Paymob's Accept API does not
+ *     honor a per-transaction `notification_url`),
  *     so the webhook often doesn't fire (account-level webhook URL must be configured
  *     in the Paymob Dashboard, which is easy to forget).
  *   - The `verify-after-redirect` fallback only fires when the student returns to the site
@@ -103,10 +105,12 @@ export async function GET(request: NextRequest) {
 
     const orders = (pendingOrders ?? []) as PendingOrderRow[];
 
-    // v257: this cron asks Paymob for the order's transactions, so only a
-    // Paymob order belongs in it. The old filter accepted any reference we did
-    // not generate ourselves, which sent Kashier's `TX-...` ids to the Paymob
-    // inquiry endpoint. Resolve each order's gateway and keep Paymob's.
+    // v259: every gateway that can be asked "was this paid?" is reconciled
+    // here. `listProviderTransactions` below routes through the order's own
+    // adapter, so the paymob-only filter that used to live here is gone:
+    // Kashier answers with GET /v3/payment/orders keyed on the merchant order
+    // id we stored. The reference check stays — it keeps a reference shaped for
+    // one gateway from being sent to another.
     const gatewayIds = Array.from(new Set(orders.map((o) => o.gateway_id).filter(Boolean))) as string[];
     const providerByGateway = new Map<string, string>();
     if (gatewayIds.length > 0) {
@@ -121,13 +125,12 @@ export async function GET(request: NextRequest) {
 
     const validOrders = orders.filter((o) => {
       const provider = o.gateway_id ? providerByGateway.get(o.gateway_id) ?? null : null;
-      if (provider && provider !== 'paymob') return false;
       return isGatewayReferenceFor(provider ?? 'paymob', o.provider_order_ref);
     });
 
     console.info('[cron:reconcile-pending-orders] found pending orders', {
       total: orders.length,
-      withValidPaymobRef: validOrders.length,
+      withValidReference: validOrders.length,
     });
 
     if (validOrders.length === 0) {

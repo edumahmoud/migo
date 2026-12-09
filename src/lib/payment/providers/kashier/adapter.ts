@@ -24,6 +24,7 @@ import type {
   CreatePaymentResult,
   VerifyPaymentInput,
   VerifyPaymentResult,
+  ProviderTransaction,
   WebhookInput,
   WebhookResult,
   GatewayConnectionTestResult,
@@ -32,7 +33,7 @@ import type {
 } from '../../types';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
 import { verifyKashierSignature } from './hmac';
-import { createPaymentSession, getPaymentSessionPayment, KashierApiError } from './client';
+import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, KashierApiError } from './client';
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
@@ -293,6 +294,82 @@ export class KashierAdapter implements PaymentGateway {
         },
       };
     }
+  }
+
+  /**
+   * Kashier's own record for an order we created (GET /v3/payment/orders).
+   *
+   * This is what the periodic reconcile asks when a webhook never arrived. It
+   * keys on the merchant order id WE sent, which is already stored on the order
+   * as `provider_order_ref`, so no session id has to be kept anywhere.
+   *
+   * A declined attempt is still a stored transaction inside an HTTP 200, so the
+   * order-level status decides: only CAPTURED plus a successful `pay` operation
+   * counts as money received. Anything else is reported as not successful (and
+   * `pending` while Kashier still considers the order undecided), which keeps
+   * the caller from activating on a declined payment.
+   */
+  async listTransactions(
+    providerOrderRef: string,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<ProviderTransaction[]> {
+    const creds = credentials as unknown as KashierCredentials;
+    const config = asConfig(configuration);
+    const reference = (providerOrderRef ?? '').trim();
+    if (!creds?.secretKey || !reference) return [];
+
+    const response = await searchOrdersByMerchantOrder(reference, creds, config);
+    const orders = Array.isArray(response?.data) ? response.data : [];
+    const wanted = reference.toLowerCase();
+    const order =
+      orders.find((o) => String(o.merchantOrderId ?? '').toLowerCase() === wanted) ?? orders[0];
+    if (!order) return [];
+
+    const orderStatus = String(order.status ?? '').toUpperCase();
+    const orderPaid = orderStatus === 'CAPTURED';
+    const orderUndecided = orderStatus === 'INITIATED' || orderStatus === 'AUTHORIZED';
+    const amountCents = Math.round(fromMajorUnits(order.amount) * 100);
+    const currency = typeof order.currency === 'string' && order.currency ? order.currency : 'EGP';
+    const merchantOrderId = typeof order.merchantOrderId === 'string' ? order.merchantOrderId : reference;
+    const orderId = typeof order.orderId === 'string' ? order.orderId : reference;
+
+    const transactions = Array.isArray(order.transactions) ? order.transactions : [];
+    const mapped: ProviderTransaction[] = transactions.map((tx) => {
+      const operation = String(tx.operation ?? 'pay').toLowerCase();
+      const txStatus = String(tx.status ?? '').toUpperCase();
+      return {
+        id: String(tx.transactionId ?? orderId),
+        success: orderPaid && operation === 'pay' && txStatus === 'SUCCESS',
+        pending: orderUndecided,
+        amountCents,
+        currency,
+        merchantOrderId,
+        sourceData: {
+          orderStatus,
+          operation: tx.operation ?? null,
+          transactionStatus: tx.status ?? null,
+          responseCode: tx.transactionResponseCode ?? null,
+        },
+      };
+    });
+
+    // Some orders come back without a transaction array: the order-level status
+    // is then the only thing Kashier tells us, so report it as one transaction.
+    if (mapped.length === 0) {
+      return [
+        {
+          id: orderId,
+          success: orderPaid,
+          pending: orderUndecided,
+          amountCents,
+          currency,
+          merchantOrderId,
+          sourceData: { orderStatus },
+        },
+      ];
+    }
+    return mapped;
   }
 
   async handleWebhook(
