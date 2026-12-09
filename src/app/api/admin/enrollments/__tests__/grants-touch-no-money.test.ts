@@ -47,7 +47,8 @@ function makeClient() {
   };
   return {
     from(table: string) {
-      const proxy: Record<string, unknown> = {};
+      const target: Record<string, unknown> = {};
+      let proxy: Record<string, unknown> = target;
       const handler: ProxyHandler<Record<string, unknown>> = {
         get(_target, prop) {
           if (prop === 'then') {
@@ -70,7 +71,8 @@ function makeClient() {
           };
         },
       };
-      return new Proxy(proxy, handler);
+      proxy = new Proxy(target, handler);
+      return proxy;
     },
     auth: { getUser: async () => ({ data: { user: { id: 'admin-1' } }, error: null }) },
   };
