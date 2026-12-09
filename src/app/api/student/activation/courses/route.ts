@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { getBannedTeacherIds } from '@/lib/banned-teachers';
-import { requirePendingStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * GET /api/student/activation/courses
@@ -13,7 +13,7 @@ import { requirePendingStudent, authErrorResponse } from '@/lib/auth-helpers';
  * the client can never manipulate price).
  */
 export async function GET(request: NextRequest) {
-  const auth = await requirePendingStudent(request);
+  const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
 
   const studentId = auth.user.id;
