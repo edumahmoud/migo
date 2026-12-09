@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import { TEACHER_ADD_METHOD } from '@/lib/enrollment/teacher-add';
 import { normalizeCode } from '@/lib/enrollment/admin-grant';
+import { notifyAdmins } from '@/lib/notifications/notify-admins';
 
 /**
  * POST /api/teacher/enrollments/grant  { studentCode, courseCode }
@@ -72,6 +73,18 @@ export async function POST(request: NextRequest) {
   if (error) {
     console.error('[teacher/enrollments/grant] insert failed:', error.message);
     return NextResponse.json({ success: false, error: 'تعذّر إنشاء المنحة' }, { status: 500 });
+  }
+
+  // The seat waits for an administrator, so the administrator has to hear about it.
+  try {
+    await notifyAdmins(
+      'enrollment',
+      'طلب منحة جديد بانتظار موافقتك',
+      `${auth.user.name ?? 'معلم'} أضاف ${student.name ?? student.student_code ?? 'طالب'} إلى مقرر "${subject.name}" بدون دفع.`,
+      'admin:grants',
+    );
+  } catch (notifyError) {
+    console.error('[teacher/enrollments/grant] admin notification failed:', notifyError);
   }
 
   return NextResponse.json({

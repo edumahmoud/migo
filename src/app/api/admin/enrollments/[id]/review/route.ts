@@ -47,10 +47,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const { data: subject } = await supabaseServer
     .from('subjects')
-    .select('name')
+    .select('name, teacher_id')
     .eq('id', row.subject_id)
     .maybeSingle();
-  const subjectName = (subject as { name?: string } | null)?.name ?? 'المقرر';
+  const subjectRow = subject as { name?: string; teacher_id?: string | null } | null;
+  const subjectName = subjectRow?.name ?? 'المقرر';
 
   const now = new Date().toISOString();
   const { error } = await supabaseServer
@@ -77,6 +78,31 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       : `رفضت الإدارة اشتراكك في مقرر "${subjectName}".`,
     `subject:${row.subject_id}:students`,
   );
+
+  // The teacher asked for this seat: tell them what the administrator decided.
+  const { data: studentRow } = await supabaseServer
+    .from('users')
+    .select('name, student_code')
+    .eq('id', row.student_id)
+    .maybeSingle();
+  const studentRowTyped = studentRow as { name?: string | null; student_code?: string | null } | null;
+  const studentName = studentRowTyped?.name ?? studentRowTyped?.student_code ?? null;
+  const teacherId = subjectRow?.teacher_id ?? null;
+  if (teacherId) {
+    try {
+      await notifyUser(
+        teacherId,
+        'enrollment',
+        action === 'approve' ? 'تمت الموافقة على طلب المنحة' : 'تم رفض طلب المنحة',
+        action === 'approve'
+          ? `وافقت الإدارة على منح ${studentName ?? 'الطالب'} مقرر "${subjectName}".`
+          : `رفضت الإدارة منح ${studentName ?? 'الطالب'} مقرر "${subjectName}".`,
+        `subject:${row.subject_id}:students`,
+      );
+    } catch (notifyError) {
+      console.error('[admin/enrollments/review] teacher notification failed:', notifyError);
+    }
+  }
 
   return NextResponse.json({ success: true, status: action === 'approve' ? 'approved' : 'rejected' });
 }
