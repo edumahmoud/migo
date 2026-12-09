@@ -132,7 +132,10 @@ export async function buildStudentOverview(studentId: string, opts?: { now?: Dat
     if (attended) {
       lecturesAttended += 1;
       if (!lastAttendanceAt || new Date(session.started_at) > new Date(lastAttendanceAt)) lastAttendanceAt = session.started_at;
-    } else if (status === 'absent') {
+    } else {
+      // Any lecture that took place and was not attended is an absence: the
+      // percentage above already counts it, so the list must say it too —
+      // otherwise the page shows "0 of 4" next to "no absences recorded".
       absences.push({
         subject: subjectName.get(lecture.subject_id) ?? '',
         lecture: lecture.title,
