@@ -113,6 +113,8 @@ interface SubscriptionInfo {
   next_billing_at: string | null;
   monthly_price: number | null;
   enrolled_at: string | null;
+  /** Admin grants only: when the granted month ends. Null for every other seat. */
+  grant_expires_at?: string | null;
 }
 const SUBJECTS_CACHE_TTL = 30000; // 30 seconds
 
@@ -543,7 +545,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         // Student: two separate queries to avoid PostgREST JOIN (PGRST200)
         const { data: enrollmentData, error: enrollmentError } = await supabase
           .from('subject_students')
-          .select('id, subject_id, status, enrollment_method, current_period_start, current_period_end, next_billing_at, monthly_price, enrolled_at')
+          .select('id, subject_id, status, enrollment_method, current_period_start, current_period_end, next_billing_at, monthly_price, enrolled_at, grant_expires_at')
           .eq('student_id', profile.id);
 
         // ALSO fetch pending orders (courses that the student has
@@ -605,6 +607,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               period_start: string | null;
               period_end: string | null;
               next_billing_at: string | null;
+              grant_expires_at: string | null;
               monthly_price: number | null;
               enrolled_at: string | null;
             }> = {};
@@ -619,6 +622,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               current_period_start?: string | null;
               current_period_end?: string | null;
               next_billing_at?: string | null;
+              grant_expires_at?: string | null;
               monthly_price?: number | null;
               enrolled_at?: string | null;
             }) => {
@@ -633,6 +637,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                   period_start: e.current_period_start ?? null,
                   period_end: e.current_period_end ?? null,
                   next_billing_at: e.next_billing_at ?? null,
+                  grant_expires_at: e.grant_expires_at ?? null,
                   monthly_price: e.monthly_price !== null && e.monthly_price !== undefined ? Number(e.monthly_price) : null,
                   enrolled_at: e.enrolled_at ?? null,
                 };
@@ -2388,6 +2393,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                   <span className="bg-sky-50 dark:bg-white/10 border border-sky-200 dark:border-border text-sky-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                     <Gift className="h-3 w-3 shrink-0" />
                                     {t('subjectsSection.grantedBadge')}
+                                    {subscriptions[subject.id]?.grant_expires_at
+                                      ? ` · ${t('subjectsSection.grantUntil', { date: new Date(subscriptions[subject.id].grant_expires_at as string).toLocaleDateString('ar-EG') })}`
+                                      : ''}
                                   </span>
                                 ) : isFree ? (
                                   <span className="bg-emerald-50 dark:bg-white/10 border border-emerald-200 dark:border-border text-emerald-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
