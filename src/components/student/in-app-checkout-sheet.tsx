@@ -390,6 +390,9 @@ export default function InAppCheckoutSheet({
           const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
           if (!drawn) {
             console.error('[in-app-checkout] payment form drew nothing');
+            // The SDK can leave its own error text behind in the container; it
+            // is raw English for a developer, so it never stays on screen.
+            if (host) host.replaceChildren();
             setFailure('form_not_rendered');
             setPhase((p) => (p === 'ready' ? 'failed' : p));
           }
@@ -400,6 +403,7 @@ export default function InAppCheckoutSheet({
         // Keep the reason reachable: on screen as a code, and in the WebView
         // console for whoever inspects the device.
         console.error('[in-app-checkout] payment form failed to load:', reason);
+        document.getElementById(containerId)?.replaceChildren();
         setFailure(reason);
         setPhase('failed');
       }
