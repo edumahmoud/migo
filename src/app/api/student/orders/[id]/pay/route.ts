@@ -231,7 +231,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // same Paymob page instead of a second session that could be paid separately.
   // Past the window the URL may be dead at the gateway, so a fresh attempt is
   // started below rather than leaving the student stuck on an expired page.
+  // The sheet's «إعادة المحاولة» sends force_new: the stored session did not
+  // draw for this student, so reusing it again would keep them stuck on it.
+  const forceNew = request.nextUrl.searchParams.get('force_new') === '1';
   if (
+    !forceNew &&
     shouldReuseAttempt({
       checkoutUrl: o.payment_checkout_url,
       attemptAt: o.payment_attempt_at,

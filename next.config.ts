@@ -20,7 +20,7 @@ const cspReportOnly = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.ingest.sentry.io https://*.googleapis.com https://accept.paymob.com https://*.paymob.com https://www.atfawry.com https://atfawry.fawrystaging.com",
-  "frame-src 'self' https://accounts.google.com https://docs.google.com https://*.paymob.com https://www.atfawry.com https://atfawry.fawrystaging.com https://www.youtube.com",
+  "frame-src 'self' https://accounts.google.com https://docs.google.com https://*.paymob.com https://payments.kashier.io https://*.kashier.io https://www.atfawry.com https://atfawry.fawrystaging.com https://www.youtube.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -421,7 +421,18 @@ export default function InAppCheckoutSheet({
       }
     })();
 
-    return () => {
+    // A form that never drew must not leave the student pressing retry on the
+  // same dead session. Once the sheet reports failure, hand them the gateway's
+  // own page automatically; the card stays on screen so they can still choose.
+  const hostedFallbackUsed = useRef(false);
+  useEffect(() => {
+    if (phase !== 'failed' || hostedFallbackUsed.current) return;
+    hostedFallbackUsed.current = true;
+    const timer = window.setTimeout(() => onUseHostedCheckout(), 2500);
+    return () => window.clearTimeout(timer);
+  }, [phase, onUseHostedCheckout]);
+
+  return () => {
       cancelled = true;
       stopPolling();
     };
