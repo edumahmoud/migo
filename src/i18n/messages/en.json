@@ -4587,7 +4587,8 @@
     "noCourseMatch": "No course by that name",
     "searchPlaceholderUnified": "Search by teacher name, course name, or code",
     "searchTeacherByName": "Search for a teacher by name",
-    "searchCoursePlaceholder": "Search by course name or code"
+    "searchCoursePlaceholder": "Search by course name or code",
+    "showAllTeachersSwitch": "Show all teachers"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

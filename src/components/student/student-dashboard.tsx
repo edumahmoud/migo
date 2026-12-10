@@ -4792,27 +4792,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             className="w-full rounded-xl border bg-card py-2.5 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
+        {/* One switch instead of two tabs: off shows the linked teachers, on
+            shows every published teacher. Hidden unless the platform allows it. */}
         {showAllTeachers && (
-          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
-            {([
-              { key: 'linked' as const, label: t('student.teachersTabLinked'), count: linkedTeachers.length },
-              { key: 'all' as const, label: t('student.teachersTabAll'), count: allTeachers.length },
-            ]).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setTeacherTab(tab.key)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  teacherTab === tab.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {tab.label}
-                <span className={`rounded-full px-1.5 text-[10px] font-bold ${teacherTab === tab.key ? 'bg-teal-600/10 text-teal-700' : 'bg-muted text-muted-foreground'}`}>
-                  {tab.count}
-                </span>
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={teacherTab === 'all'}
+            onClick={() => setTeacherTab(teacherTab === 'all' ? 'linked' : 'all')}
+            className="inline-flex items-center gap-2 rounded-xl border bg-card px-3 py-1.5 text-sm font-semibold text-foreground"
+          >
+            <span className={`relative h-5 w-9 rounded-full transition-colors ${teacherTab === 'all' ? 'bg-teal-600' : 'bg-muted-foreground/30'}`}>
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${teacherTab === 'all' ? 'start-4.5' : 'start-0.5'}`} />
+            </span>
+            {t('student.showAllTeachersSwitch')}
+          </button>
         )}
       </motion.div>
 
