@@ -40,4 +40,11 @@ describe('visible teachers list (v258)', () => {
     expect(ROUTE).toContain('my_courses');
     expect(ROUTE).toContain('heldOnlyIds');
   });
+
+  test('the details card lists the plans a course really sells', () => {
+    // Only active rows, so the card never shows a retired plan.
+    expect(ROUTE).toContain("from('subject_subscription_plans')");
+    expect(ROUTE).toContain("eq('is_active', true)");
+    expect(ROUTE).toContain('plans:');
+  });
 });

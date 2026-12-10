@@ -4599,7 +4599,11 @@
     "courseScopeAll": "كل مقررات المنصة",
     "courseScopeMine": "المقررات المشترك فيها فقط",
     "allCategories": "كل التصنيفات",
-    "noOwnedCourses": "مش مشترك في أي مقرر لسه"
+    "noOwnedCourses": "مش مشترك في أي مقرر لسه",
+    "goToCourse": "الذهاب إلى المقرر",
+    "availablePlans": "الخطط المتاحة",
+    "planDaysUnit": "يوم",
+    "plansCountLabel": "خطط"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",

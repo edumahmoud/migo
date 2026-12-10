@@ -151,6 +151,31 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // The plans a course really sells. The details card shows these instead of
+  // inventing a price ladder; a course with none keeps its single price.
+  const plansBySubject = new Map<string, Array<{ id: string; label: string | null; periodType: string | null; durationDays: number | null; price: number; currency: string }>>();
+  if (courseIds.length > 0) {
+    const { data: planRows } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('id, subject_id, period_type, period_label, duration_days, price, currency, sort_order')
+      .in('subject_id', courseIds)
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+    for (const plan of ((planRows ?? []) as Array<{ id: string; subject_id: string | null; period_type: string | null; period_label: string | null; duration_days: number | null; price: number; currency: string }>)) {
+      if (!plan.subject_id) continue;
+      const list = plansBySubject.get(plan.subject_id) ?? [];
+      list.push({
+        id: plan.id,
+        label: plan.period_label,
+        periodType: plan.period_type,
+        durationDays: plan.duration_days,
+        price: Number(plan.price),
+        currency: plan.currency,
+      });
+      plansBySubject.set(plan.subject_id, list);
+    }
+  }
+
   // Category chips list the categories teachers actually used on these
   // courses, never a fixed list: the rows come from subjects.category_id.
   const categoryIds = [...new Set(allRows.map((row) => row.category_id).filter((id): id is string => Boolean(id)))];
@@ -185,6 +210,7 @@ export async function GET(request: NextRequest) {
       categoryColor: category?.color ?? null,
       lessonsCount: lessonCounts.get(row.id) ?? 0,
       studentsCount: studentCounts.get(row.id) ?? 0,
+      plans: plansBySubject.get(row.id) ?? [],
     };
   };
 
