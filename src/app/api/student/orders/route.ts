@@ -324,7 +324,7 @@ export async function POST(request: NextRequest) {
     // A gateway with no tariff computes a zero fee for every order. That is not
     // a silent zero any more: it is a configuration gap someone has to see.
     await raiseOpsAlert(
-      'payments',
+      'payment',
       `fees:zero:${checkoutProvider}`,
       `لا توجد رسوم مسجلة للبوابة ${checkoutProvider} — الطلبات بتتحسب برسوم صفر`,
     );
