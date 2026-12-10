@@ -946,6 +946,7 @@ export function PaymentSummaryDialog({
         amountLabel={`${totalAmount.toFixed(2)} ${currency}`}
         courseLabel={items[0]?.subjectName}
         walletAvailable={availableMethods.some((m) => m.id === 'wallet')}
+        initialMethod={paymentMethod === 'wallet' ? 'wallet' : 'card'}
         variant="bank"
         onPaid={() => {
           toast.success(t('paymentSummary.paidSuccessActivating'));
