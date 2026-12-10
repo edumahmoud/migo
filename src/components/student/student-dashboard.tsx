@@ -2,6 +2,7 @@
 
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import { dedupedGet } from '@/lib/dedupe-fetch';
+import { courseBrowsingTeachers } from '@/lib/student/course-browsing';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -4432,8 +4433,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
       : activeTeachers;
     // Every published course with the teacher who owns it, for the course search.
+    // The course tab browses the platform, so it does not wait on the teacher
+    // tab's switch: that switch is not even on screen here.
     type TeacherCourse = Omit<BrowseCourse, 'teacherName' | 'teacher'>;
-    const allCourses: BrowseCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
+    const browsingTeachers = courseBrowsingTeachers(allTeachers, linkedTeachers);
+    const allCourses: BrowseCourse[] = browsingTeachers
       .flatMap((teacher) => (((teacher as UserProfile & { courses?: TeacherCourse[] }).courses) ?? [])
         .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
     // The course tab has its own two views: the whole platform, or the seats
