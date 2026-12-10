@@ -5903,7 +5903,7 @@
     "preparingPayment": "Preparing payment...",
     "pendingPaymentCourses": "Courses pending payment",
     "pendingPaymentDesc": "Waiting for the center to activate after payment proof.",
-    "paidActivating": "Paid, activating...",
+    "paidActivating": "Checking the payment…",
     "periodMonthly": "monthly",
     "periodTerm": "term",
     "periodYearly": "yearly",
