@@ -589,12 +589,6 @@ export class KashierAdapter implements PaymentGateway {
       provider: 'kashier',
       orderId: data.merchantOrderId,
       status,
-      // A refund event that Kashier rejects still arrives as a refund; without
-      // this the webhook cannot tell it from an ordinary failed payment and the
-      // refund row stays pending forever.
-      metadata: event === 'refund' || event === 'partial_refund' || event === 'reversal'
-        ? { kind: 'refund', kashierEvent: event }
-        : { kashierEvent: event },
       amount: fromMajorUnits(data.amount),
       currency: data.currency || 'EGP',
       paymentReference: data.transactionId ?? data.orderReference,
@@ -602,6 +596,12 @@ export class KashierAdapter implements PaymentGateway {
       paidAt: status === 'paid' ? new Date().toISOString() : undefined,
       metadata: {
         event,
+        // A refund event that Kashier rejects still arrives as a refund;
+        // without this the webhook cannot tell it from an ordinary failed
+        // payment and the refund row stays pending forever.
+        ...(event === 'refund' || event === 'partial_refund' || event === 'reversal'
+          ? { kind: 'refund' as const }
+          : {}),
         kashierOrderId: data.kashierOrderId,
         orderReference: data.orderReference,
         method: data.method,

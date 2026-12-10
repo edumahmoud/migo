@@ -618,7 +618,7 @@ export async function POST(request: NextRequest) {
         // A missing provider transaction id must not become a fake gateway
         // reference: an internal id keeps the payments UNIQUE key deterministic
         // per order, and the real event stays in raw_payload.
-        const basePaymobTxId = webhookResult.providerTransactionId || `internal:session:${checkoutSessionId ?? 'unknown'}`;
+        const basePaymobTxId = webhookResult.providerTransactionId || `internal:session:${webhookResult.orderId}`;
         const activationResults: Array<{ order_id: string; success: boolean; already_paid?: boolean; error?: string }> = [];
 
         for (const sessOrder of sessOrders) {
