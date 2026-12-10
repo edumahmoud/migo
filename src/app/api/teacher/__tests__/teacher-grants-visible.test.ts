@@ -20,6 +20,6 @@ describe('a teacher sees the grants they sent, with their status', () => {
 
   test('the pending counter counts orders and pending grants together', () => {
     expect(SECTION).toContain("const pendingTotal = orders.length + grants.filter((g) => g.status === 'pending').length;");
-    expect(SECTION).toContain('{pendingTotal}');
+    expect(SECTION).toContain("t('pendingOrders.pendingCount', { count: pendingTotal })");
   });
 });
