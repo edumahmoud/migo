@@ -92,6 +92,8 @@ export interface InAppCheckoutSheetProps {
   courseLabel?: string;
   /** Mobile wallet is only offered when the gateway has a wallet integration. */
   walletAvailable?: boolean;
+  /** The method the student already picked in the summary dialog. */
+  initialMethod?: Method;
   /** Dev preview only: point the loader at the local mock instead of the SDK. */
   pixelScriptUrl?: string;
   variant?: InAppSheetVariant;
@@ -186,6 +188,7 @@ export default function InAppCheckoutSheet({
   amountLabel,
   courseLabel,
   walletAvailable = false,
+  initialMethod = 'card',
   pixelScriptUrl,
   variant = 'bank',
   onPaid,
@@ -200,7 +203,7 @@ export default function InAppCheckoutSheet({
   // The only card signal Pixel exposes: whether the fields pass its own
   // validation. No brand, no digits, no name — by design.
   const [cardValid, setCardValid] = useState(false);
-  const [method, setMethod] = useState<Method>('card');
+  const [method, setMethod] = useState<Method>(initialMethod);
   const [msisdn, setMsisdn] = useState('');
   const [walletBusy, setWalletBusy] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
