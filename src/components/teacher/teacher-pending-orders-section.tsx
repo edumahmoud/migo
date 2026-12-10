@@ -5,6 +5,7 @@ import { Loader2, Ban, Clock, RefreshCw, Inbox, User, BookOpen, Copy, Search, Gi
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -211,7 +212,17 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
           <Clock className="h-5 w-5 text-white" />
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold">{t('pendingOrders.title')}</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-xl font-bold">{t('pendingOrders.title')}</h1>
+            {/* The pending counter lives in the header now, so it is visible on
+                every tab: pending orders plus grants still waiting for an admin. */}
+            <Badge
+              variant="secondary"
+              className="bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground"
+            >
+              {t('pendingOrders.pendingCount', { count: pendingTotal })}
+            </Badge>
+          </div>
           <p className="text-sm text-muted-foreground">
             {t('pendingOrders.subtitle')}
           </p>
@@ -229,22 +240,32 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
       {/* v113: removed PaymentCodeSearchBox (SUB-XXXXXXXX search) —
           unified search is now inline in the orders list header below. */}
 
-      <TeacherGrantCard />
+      {/* One tab per block. The blocks used to sit stacked on one page and
+          their borders crossed; as tabs they never share space. */}
+      <Tabs defaultValue="orders" className="gap-3">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border bg-card p-1">
+          <TabsTrigger value="orders" className="gap-1.5 text-xs font-bold sm:text-sm">
+            <Inbox className="h-4 w-4" />
+            {t('pendingOrders.ordersTitle')}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">
+              {orders.length}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="grants" className="gap-1.5 text-xs font-bold sm:text-sm">
+            <Send className="h-4 w-4" />
+            {t('pendingOrders.grantsTitle')}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground">
+              {grants.length}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="grant" className="gap-1.5 text-xs font-bold sm:text-sm">
+            <Gift className="h-4 w-4" />
+            {t('pendingOrders.grantFormTitle')}
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Stats card — pending orders plus the grants still waiting for an administrator */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3">
-            <Inbox className="h-8 w-8 text-amber-600 dark:text-foreground" />
-            <div>
-              <div className="text-2xl font-bold">{pendingTotal}</div>
-              <div className="text-xs text-muted-foreground">{t('pendingOrders.pendingCount', { count: pendingTotal })}</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Grants this teacher sent, with their status */}
+        {/* Grants this teacher sent, with their status */}
+        <TabsContent value="grants" className="mt-0">
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
@@ -307,7 +328,15 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
         </CardContent>
       </Card>
 
-      {/* Orders list */}
+        </TabsContent>
+
+        {/* Grant form: one seat on one of the teacher's own courses */}
+        <TabsContent value="grant" className="mt-0">
+          <TeacherGrantCard />
+        </TabsContent>
+
+        {/* Orders list */}
+        <TabsContent value="orders" className="mt-0">
       <Card>
         <CardHeader className="pb-3">
           {/* v112: header with title + total count badge + inline search */}
@@ -593,6 +622,9 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
+
       <Dialog
         open={!!requestTarget}
         onOpenChange={(open) => {

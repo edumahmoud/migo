@@ -6340,6 +6340,7 @@
     "cancelOrderTitle": "Cancel pending order",
     "cancelButton": "Cancel",
     "grantsTitle": "Grants you sent",
+    "grantFormTitle": "Grant a course seat",
     "grantsEmpty": "You have not sent a grant yet.",
     "grantStatusPending": "Pending",
     "grantStatusApproved": "Approved",
