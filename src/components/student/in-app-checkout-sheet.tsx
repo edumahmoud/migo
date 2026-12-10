@@ -42,6 +42,8 @@ import {
 const PIXEL_SCRIPT = (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() || pixelScriptPath();
 /** A WebView with a stalled connection never fires load or error — we must time out. */
 const PIXEL_LOAD_TIMEOUT_MS = 15000;
+/** A resolved mount that never draws a field is a failed load, not a ready form. */
+const FORM_RENDER_TIMEOUT_MS = 6000;
 /** How long we wait for the dialog's own container to exist before giving up. */
 const CONTAINER_WAIT_MS = 2500;
 /**
@@ -377,6 +379,21 @@ export default function InAppCheckoutSheet({
           },
         }) as { pay?: () => void };
         if (!cancelled) setPhase('ready');
+        // The SDK can resolve and still draw nothing: a cross-origin refusal
+        // (the public key not allowing this domain) fails inside it silently,
+        // leaving an empty sheet with a pay button that does nothing. Watch the
+        // container once, and treat an empty one as a failed load so the sheet
+        // offers the retry and the hosted way out.
+        window.setTimeout(() => {
+          if (cancelled) return;
+          const host = document.getElementById(containerId);
+          const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
+          if (!drawn) {
+            console.error('[in-app-checkout] payment form drew nothing');
+            setFailure('form_not_rendered');
+            setPhase((p) => (p === 'ready' ? 'failed' : p));
+          }
+        }, FORM_RENDER_TIMEOUT_MS);
       } catch (err) {
         if (cancelled) return;
         const reason = err instanceof Error && err.message ? err.message : 'init_failed';
