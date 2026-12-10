@@ -32,7 +32,7 @@ describe('reconcile-pending-orders is provider-aware (v257, v259)', () => {
   test('an order whose reference was cleared is still reconciled from its attempt history', () => {
     expect(ROUTE).toContain('order_payment_attempts');
     expect(ROUTE).toContain('orphanRefs');
-    expect(ROUTE).toContain('.eq('status', 'pending')');
+    expect(ROUTE).toContain("eq('status', 'pending')");
   });
 
   test('one run at a time, a bounded batch, and a heartbeat that can go stale', () => {
