@@ -39,3 +39,16 @@ describe('the sheet lets the student pick the method the server charges', () => 
     expect(SHEET).toContain("initiatePayment(orderId, await getCachedAuthHeaders(), 'wallet'");
   });
 });
+
+describe('a sheet outside the dialog content opts back into pointer events', () => {
+  for (const file of ['kashier-checkout-sheet.tsx', 'hosted-checkout-sheet.tsx']) {
+    test(`${file} is interactive inside a modal dialog`, () => {
+      const src = readFileSync(`src/components/student/${file}`, 'utf8');
+      // Radix's modal dialog sets pointer-events: none on the body while it is
+      // open; a sheet rendered outside DialogContent inherits it and takes no
+      // taps at all unless it opts back in.
+      expect(src).toContain("pointerEvents: 'auto'");
+      expect(src).toContain("touchAction: 'manipulation'");
+    });
+  }
+});
