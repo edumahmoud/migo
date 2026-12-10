@@ -116,7 +116,7 @@ export default function KashierCheckoutSheet({
   }, [phase]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" dir={direction}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" dir={direction}>
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-background shadow-2xl sm:h-[85vh] sm:rounded-2xl">
         <div className="border-b px-4 py-3">
           <div className="flex items-center justify-between gap-3">
