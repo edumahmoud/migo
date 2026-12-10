@@ -4387,7 +4387,7 @@
     "teacherNotFound": "Teacher not found",
     "teachersDesc": "Manage your linked teachers",
     "teachersLinkDesc": "Link with teachers to access their courses and quizzes",
-    "teachersTitle": "Teachers and courses",
+    "teachersTitle": "Teachers",
     "transcribeFileHint": "AI will transcribe the file content",
     "transcribeFileOnly": "Transcribe File Only",
     "transcribeFileOnlyDesc": "Extract text from file without summarizing",

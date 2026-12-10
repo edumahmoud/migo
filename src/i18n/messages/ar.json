@@ -4388,7 +4388,7 @@
     "teacherNotFound": "لم يتم العثور على المعلم",
     "teachersDesc": "إدارة المعلمين المرتبطين",
     "teachersLinkDesc": "اربط مع معلمين للوصول إلى مقرراتهم واختباراتهم",
-    "teachersTitle": "المعلمون والمقررات",
+    "teachersTitle": "المعلمون",
     "transcribeFileHint": "سيقوم الذكاء الاصطناعي بنسخ محتوى الملف",
     "transcribeFileOnly": "نسخ الملف فقط",
     "transcribeFileOnlyDesc": "استخراج النص من الملف بدون تلخيص",
