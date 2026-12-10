@@ -20,4 +20,15 @@ describe('visible teachers list (v258)', () => {
   test('only an eligible student can read it', () => {
     expect(ROUTE).toContain('requireEligibleStudent(request)');
   });
+
+  test('each course carries the facts its card shows', () => {
+    // Cover, description and unit name come from the course row itself.
+    expect(ROUTE).toContain('thumbnail_url');
+    expect(ROUTE).toContain('description');
+    expect(ROUTE).toContain('term_label');
+    // Lesson and student totals are counted, never invented.
+    expect(ROUTE).toContain("from('lectures')");
+    expect(ROUTE).toContain('lessonsCount');
+    expect(ROUTE).toContain('studentsCount');
+  });
 });

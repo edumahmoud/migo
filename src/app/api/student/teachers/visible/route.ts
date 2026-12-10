@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
   // with the teacher row instead of a second round-trip per teacher.
   const { data: courseRows } = await supabaseServer
     .from('subjects')
-    .select('id, name, price, currency, join_code, teacher_id')
+    .select('id, name, price, currency, join_code, teacher_id, description, thumbnail_url, color, term_label')
     .in('teacher_id', teacherIds)
     .eq('is_paused', false)
     .eq('subscription_open', true);
@@ -100,8 +100,58 @@ export async function GET(request: NextRequest) {
     if (endsAt && new Date(endsAt).getTime() < nowMs) expiredIds.add(row.subject_id);
   }
 
-  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string; code: string | null; owned: boolean; expired: boolean }>>();
-  for (const row of ((courseRows ?? []) as Array<{ id: string; name: string; price: number; currency: string; join_code: string | null; teacher_id: string | null }>)) {
+  type CourseRow = {
+    id: string;
+    name: string;
+    price: number;
+    currency: string;
+    join_code: string | null;
+    teacher_id: string | null;
+    description: string | null;
+    thumbnail_url: string | null;
+    color: string | null;
+    term_label: string | null;
+  };
+  const rows = (courseRows ?? []) as CourseRow[];
+
+  // What a browsing student wants on the card before deciding: how much
+  // material is inside and how many students already sit in it. Two grouped
+  // reads beat one round-trip per course.
+  const courseIds = [...new Set(rows.map((row) => row.id))];
+  const lessonCounts = new Map<string, number>();
+  const studentCounts = new Map<string, number>();
+  if (courseIds.length > 0) {
+    const [lessonRows, enrollRows] = await Promise.all([
+      supabaseServer.from('lectures').select('subject_id, title').in('subject_id', courseIds),
+      supabaseServer.from('subject_students').select('subject_id').in('subject_id', courseIds).eq('status', 'approved'),
+    ]);
+    for (const row of ((lessonRows.data ?? []) as Array<{ subject_id: string | null; title: string | null }>)) {
+      // Titles starting with __ are internal markers, not lessons a student sees.
+      if (!row.subject_id || (row.title ?? '').startsWith('__')) continue;
+      lessonCounts.set(row.subject_id, (lessonCounts.get(row.subject_id) ?? 0) + 1);
+    }
+    for (const row of ((enrollRows.data ?? []) as Array<{ subject_id: string | null }>)) {
+      if (!row.subject_id) continue;
+      studentCounts.set(row.subject_id, (studentCounts.get(row.subject_id) ?? 0) + 1);
+    }
+  }
+
+  const coursesByTeacher = new Map<string, Array<{
+    id: string;
+    name: string;
+    price: number;
+    currency: string;
+    code: string | null;
+    owned: boolean;
+    expired: boolean;
+    description: string | null;
+    thumbnailUrl: string | null;
+    color: string | null;
+    termLabel: string | null;
+    lessonsCount: number;
+    studentsCount: number;
+  }>>();
+  for (const row of rows) {
     if (!row.teacher_id) continue;
     const list = coursesByTeacher.get(row.teacher_id) ?? [];
     list.push({
@@ -112,6 +162,12 @@ export async function GET(request: NextRequest) {
       code: row.join_code,
       owned: held.has(row.id),
       expired: expiredIds.has(row.id),
+      description: row.description,
+      thumbnailUrl: row.thumbnail_url,
+      color: row.color,
+      termLabel: row.term_label,
+      lessonsCount: lessonCounts.get(row.id) ?? 0,
+      studentsCount: studentCounts.get(row.id) ?? 0,
     });
     coursesByTeacher.set(row.teacher_id, list);
   }

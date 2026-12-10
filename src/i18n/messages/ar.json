@@ -4589,7 +4589,13 @@
     "searchPlaceholderUnified": "ابحث باسم المعلم أو اسم المقرر أو الكود",
     "searchTeacherByName": "ابحث عن معلم بالاسم",
     "searchCoursePlaceholder": "ابحث عن مقرر بالاسم أو الكود",
-    "showAllTeachersSwitch": "إظهار كل المعلمين"
+    "showAllTeachersSwitch": "إظهار كل المعلمين",
+    "courseLessonsShort": "{count} درس",
+    "courseStudentsShort": "{count} طالب",
+    "courseMetaLessons": "الدروس",
+    "courseMetaStudents": "الطلاب",
+    "courseMetaPrice": "السعر",
+    "courseMetaCode": "الكود"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",

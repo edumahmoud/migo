@@ -101,6 +101,7 @@ import { toast } from 'sonner';
 import { PaymentSummaryDialog, type PaymentSummaryOrder } from '@/components/student/payment-summary-dialog';
 import { resolveCreatedOrder } from '@/lib/payment/created-order';
 import type { UserProfile, Summary, Quiz, Score, StudentSection, Subject, UserFile, Submission, Assignment } from '@/lib/types';
+import { fileServeUrl } from '@/lib/serve-url';
 import { extractPdfTextClient, extractTextFromFile, looksGarbled, runOcrExtraction, createSummaryImageUploader } from '@/lib/pdf-client';
 import { useIsMobile } from '@/hooks/use-mobile';
 import UserAvatar from '@/components/shared/user-avatar';
@@ -122,6 +123,28 @@ interface PendingSummary {
   startedAt: number;
   abortController: AbortController;
 }
+
+// -------------------------------------------------------
+// A published course as the student browses it (teachers section, course search).
+// Everything here comes from the course itself, never invented for the card.
+// -------------------------------------------------------
+type BrowseCourse = {
+  id: string;
+  name: string;
+  price: number;
+  currency: string;
+  code?: string | null;
+  owned?: boolean;
+  expired?: boolean;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  color?: string | null;
+  termLabel?: string | null;
+  lessonsCount?: number;
+  studentsCount?: number;
+  teacherName: string;
+  teacher: UserProfile;
+};
 
 // -------------------------------------------------------
 // Props
@@ -402,6 +425,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [showAllTeachers, setShowAllTeachers] = useState(false);
   const [allTeachers, setAllTeachers] = useState<UserProfile[]>([]);
   const [teacherTab, setTeacherTab] = useState<'linked' | 'all'>('linked');
+  // The course whose details dialog is open (teachers section, course search).
+  const [selectedBrowseCourse, setSelectedBrowseCourse] = useState<BrowseCourse | null>(null);
   const [teacherQuery, setTeacherQuery] = useState('');
   // «المعلمون والمقررات» searches two ways: by teacher, or by course.
   const [teacherSearchMode, setTeacherSearchMode] = useState<'teacher' | 'course'>('teacher');
@@ -4370,14 +4395,17 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
       : activeTeachers;
     // Every published course with the teacher who owns it, for the course search.
-    type SearchCourse = { id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
-    const allCourses: SearchCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
-      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean }> }).courses) ?? [])
+    type TeacherCourse = Omit<BrowseCourse, 'teacherName' | 'teacher'>;
+    const allCourses: BrowseCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
+      .flatMap((teacher) => (((teacher as UserProfile & { courses?: TeacherCourse[] }).courses) ?? [])
         .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
     const shownCourses = query
       ? allCourses.filter((course) =>
           (course.name ?? '').toLowerCase().includes(query) || (course.code ?? '').toLowerCase().includes(query))
       : allCourses;
+    // One neutral chip for every fact on a course card: readable in light and
+    // in the grey-glass dark theme.
+    const courseChipClass = 'inline-flex items-center gap-1 rounded-md bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground';
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -4812,44 +4840,115 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
       {/* The active list: a course search result, or the teachers themselves. */}
       {teacherSearchMode === 'course' ? (
-        <motion.div variants={containerVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <motion.div variants={containerVariants} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {shownCourses.length === 0 ? (
-            <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground sm:col-span-2 lg:col-span-3 xl:col-span-4">
               {t('student.noCourseMatch')}
             </p>
           ) : (
-            shownCourses.map((course) => (
-              <motion.div key={course.id} variants={itemVariants} className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3 text-end">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{course.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {course.teacherName} · {Number(course.price).toFixed(2)} {course.currency}
-                    {course.code ? ` · ${course.code}` : ''}
-                  </p>
-                </div>
-                {course.owned && !course.expired ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {t('student.courseOwned')}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleSubscribeCourse(course, (course.teacher as UserProfile & { teacher_code?: string | null }).teacher_code)}
-                    disabled={subscribingCourseId === course.id}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+            shownCourses.map((course) => {
+              const accent = course.color || '#0D9488';
+              const price = Number(course.price) || 0;
+              const owned = !!course.owned && !course.expired;
+              return (
+                <motion.div key={course.id} variants={itemVariants} className="h-full">
+                  {/* The whole card opens the course's details; the subscribe
+                      button stays the one action that does not. */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedBrowseCourse(course)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedBrowseCourse(course);
+                      }
+                    }}
+                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-card text-end shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40"
                   >
-                    {subscribingCourseId === course.id
-                      ? t('common.loading')
-                      : course.expired
-                        ? t('student.renewChip')
-                        : Number(course.price) > 0
-                          ? t('student.subscribeChip')
-                          : t('subjects.confirmJoin')}
-                  </button>
-                )}
-              </motion.div>
-            ))
+                    {/* Cover: the course's own image when it has one, else a calm tile with its initial */}
+                    <div className="relative h-28 w-full shrink-0 overflow-hidden bg-muted/40">
+                      {course.thumbnailUrl ? (
+                        <img
+                          src={fileServeUrl(course.thumbnailUrl)}
+                          alt={course.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <span className="select-none text-4xl font-bold opacity-25" style={{ color: accent }}>
+                            {course.name.trim().charAt(0)}
+                          </span>
+                        </div>
+                      )}
+                      {(owned || course.expired) && (
+                        <span className={`absolute top-2 start-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${course.expired ? 'bg-rose-600' : 'bg-teal-700'}`}>
+                          {course.expired ? t('student.courseExpired') : t('student.courseOwned')}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-2 p-3">
+                      <div className="min-w-0">
+                        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground">{course.name}</h3>
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{course.teacherName}</p>
+                      </div>
+                      {course.description && (
+                        <p className="line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{course.description}</p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {course.termLabel && <span className={courseChipClass}>{course.termLabel}</span>}
+                        <span className={courseChipClass}>
+                          <BookOpen className="h-3 w-3" />
+                          {t('student.courseLessonsShort', { count: course.lessonsCount ?? 0 })}
+                        </span>
+                        <span className={courseChipClass}>
+                          <Users className="h-3 w-3" />
+                          {t('student.courseStudentsShort', { count: course.studentsCount ?? 0 })}
+                        </span>
+                      </div>
+                      {course.code && (
+                        <span className="inline-flex items-center gap-1 self-start rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-muted-foreground">
+                          <Hash className="h-2.5 w-2.5" />
+                          {course.code}
+                        </span>
+                      )}
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+                        <span className="text-sm font-bold text-foreground">
+                          {price > 0 ? `${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge')}
+                        </span>
+                        {owned ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground">
+                            <CheckCircle2 className="h-3 w-3" />
+                            {t('student.courseOwned')}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void handleSubscribeCourse(course, (course.teacher as UserProfile & { teacher_code?: string | null }).teacher_code);
+                            }}
+                            disabled={subscribingCourseId === course.id}
+                            className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+                          >
+                            {subscribingCourseId === course.id
+                              ? t('common.loading')
+                              : course.expired
+                                ? t('student.renewChip')
+                                : price > 0
+                                  ? t('student.subscribeChip')
+                                  : t('subjects.confirmJoin')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })
           )}
         </motion.div>
       ) : shownTeachers.length === 0 ? (
@@ -4939,6 +5038,125 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           })}
         </motion.div>
       )}
+
+      {/* Course details — what the card cannot hold. Header stays put, the
+          body scrolls, and the one action sits at the bottom. */}
+      <AnimatePresence>
+        {selectedBrowseCourse && (() => {
+          const course = selectedBrowseCourse;
+          const price = Number(course.price) || 0;
+          const owned = !!course.owned && !course.expired;
+          const accent = course.color || '#0D9488';
+          const meta = [
+            { label: t('student.courseMetaLessons'), value: String(course.lessonsCount ?? 0) },
+            { label: t('student.courseMetaStudents'), value: String(course.studentsCount ?? 0) },
+            { label: t('student.courseMetaPrice'), value: price > 0 ? `${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge') },
+            { label: t('student.courseMetaCode'), value: course.code || '—' },
+          ];
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, pointerEvents: 'none' as const }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+              onClick={() => setSelectedBrowseCourse(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.96, opacity: 0, y: 10 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.96, opacity: 0 }}
+                className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border bg-card shadow-xl"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3 border-b p-4">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-bold text-foreground">{course.name}</h3>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {course.teacherName}
+                      {course.termLabel ? ` · ${course.termLabel}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBrowseCourse(null)}
+                    className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label={t('common.close')}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto">
+                  <div className="relative h-36 w-full overflow-hidden bg-muted/40">
+                    {course.thumbnailUrl ? (
+                      <img
+                        src={fileServeUrl(course.thumbnailUrl)}
+                        alt={course.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <span className="select-none text-5xl font-bold opacity-25" style={{ color: accent }}>
+                          {course.name.trim().charAt(0)}
+                        </span>
+                      </div>
+                    )}
+                    {(owned || course.expired) && (
+                      <span className={`absolute top-3 start-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white ${course.expired ? 'bg-rose-600' : 'bg-teal-700'}`}>
+                        {course.expired ? t('student.courseExpired') : t('student.courseOwned')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-3 p-4">
+                    {course.description && (
+                      <p className="text-sm leading-relaxed text-muted-foreground">{course.description}</p>
+                    )}
+                    <dl className="grid grid-cols-2 gap-2">
+                      {meta.map((item) => (
+                        <div key={item.label} className="rounded-lg border bg-muted/30 px-3 py-2">
+                          <dt className="text-[10px] text-muted-foreground">{item.label}</dt>
+                          <dd className="mt-0.5 truncate text-sm font-bold text-foreground">{item.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+
+                <div className="border-t p-4">
+                  {owned ? (
+                    <div className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-muted/60 px-3 py-2 text-sm font-semibold text-muted-foreground">
+                      <CheckCircle2 className="h-4 w-4" />
+                      {t('student.courseOwned')}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = selectedBrowseCourse;
+                        setSelectedBrowseCourse(null);
+                        void handleSubscribeCourse(target, (target.teacher as UserProfile & { teacher_code?: string | null }).teacher_code);
+                      }}
+                      disabled={subscribingCourseId === course.id}
+                      className={`w-full rounded-lg px-3 py-2 text-sm font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+                    >
+                      {subscribingCourseId === course.id
+                        ? t('common.loading')
+                        : course.expired
+                          ? t('student.renewChip')
+                          : price > 0
+                            ? t('student.subscribeChip')
+                            : t('subjects.confirmJoin')}
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* Teacher Detail Modal */}
       <AnimatePresence>
