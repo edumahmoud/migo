@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { getShowAllPublishedTeachers } from '@/lib/platform/teacher-visibility';
 
 /**
  * GET /api/student/activation/me
@@ -9,8 +10,11 @@ import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
  *   - student_code (existing Student Code from v64)
  *   - account_status
  *   - linked teachers (from teacher_student_links where status='approved')
- *   - available courses for those teachers (subscription_open=true, is_paused=false)
- *     with their real price (server-side source of truth)
+ *   - available courses (subscription_open=true, is_paused=false) with their real
+ *     price (server-side source of truth). With the platform switch
+ *     show_all_published_teachers ON, that is every published course, not only
+ *     the courses of the teachers this student is linked to — the same rule the
+ *     dashboard's teacher list follows. Listing writes nothing.
  *
  * Used by the activation page to render the whole flow.
  */
@@ -56,13 +60,18 @@ export async function GET(request: NextRequest) {
     teacher_id: string;
     teacher_name: string | null;
   }> = [];
-  if (teacherIds.length > 0) {
-    const { data: subjectRows, error: subjectErr } = await supabaseServer
+  // The admin switch decides whether a student browses every published course or
+  // only the courses of teachers they are linked to. It never writes a link.
+  const showAllPublished = await getShowAllPublishedTeachers();
+  if (teacherIds.length > 0 || showAllPublished) {
+    const subjectSelect = 'id, name, description, level, sub_level, price, currency, join_code, teacher_id, is_paused, subscription_open';
+    let subjectQuery = supabaseServer
       .from('subjects')
-      .select('id, name, description, level, sub_level, price, currency, join_code, teacher_id, is_paused, subscription_open')
-      .in('teacher_id', teacherIds)
+      .select(subjectSelect)
       .eq('is_paused', false)
       .eq('subscription_open', true);
+    if (!showAllPublished) subjectQuery = subjectQuery.in('teacher_id', teacherIds);
+    const { data: subjectRows, error: subjectErr } = await subjectQuery;
 
     if (subjectErr) {
       console.error('[activation/me] subjects query error:', subjectErr);
@@ -75,6 +84,21 @@ export async function GET(request: NextRequest) {
     }>) {
       if (l.teacher) {
         teacherNameById.set(l.teacher_id, l.teacher.name);
+      }
+    }
+    // Courses found through the switch belong to teachers with no link row, so
+    // their names are looked up directly.
+    const courseTeacherIds = [...new Set(((subjectRows ?? []) as Array<{ teacher_id: string | null }>)
+      .map((s) => s.teacher_id)
+      .filter((id): id is string => Boolean(id)))];
+    const missingNameIds = courseTeacherIds.filter((id) => !teacherNameById.has(id));
+    if (missingNameIds.length > 0) {
+      const { data: teacherRows } = await supabaseServer
+        .from('users')
+        .select('id, name')
+        .in('id', missingNameIds);
+      for (const t of (teacherRows ?? []) as Array<{ id: string; name: string | null }>) {
+        teacherNameById.set(t.id, t.name);
       }
     }
 
