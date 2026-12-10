@@ -56,6 +56,26 @@ import { categorizePaymentError } from '@/lib/student/payment-error-categories';
  *   by the admin if needed).
  */
 
+/**
+ * A stored Paymob checkout URL carries the public key and the per-order client
+ * secret as query parameters. Rebuilding the embedded payload from it keeps a
+ * resumed session usable inside the sheet instead of dropping the student onto
+ * a page with nothing to type into.
+ */
+function paymobEmbeddedFromCheckoutUrl(url?: string | null): { publicKey: string; clientSecret: string } | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.toLowerCase().endsWith('paymob.com')) return null;
+    const publicKey = (parsed.searchParams.get('publicKey') ?? '').trim();
+    const clientSecret = (parsed.searchParams.get('clientSecret') ?? '').trim();
+    if (!publicKey || !clientSecret) return null;
+    return { publicKey, clientSecret };
+  } catch {
+    return null;
+  }
+}
+
 interface RouteContext { params: Promise<{ id: string }> }
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
@@ -230,16 +250,27 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       sessionId: reusedSession?.sessionId ?? null,
       mode: reusedSession?.mode,
     });
+    // A resumed Paymob session keeps its embedded form: the same payload shape
+    // the fresh attempt returns, rebuilt from the stored session URL.
+    const reusedPaymob = paymobEmbeddedFromCheckoutUrl(o.payment_checkout_url);
+    const reusedInApp = buildInAppCheckout({
+      enabled: isInAppCheckoutEnabled(),
+      provider: reusedPaymob ? 'paymob' : '',
+      paymentMethod: requestedPaymentMethod,
+      clientSecret: reusedPaymob?.clientSecret ?? null,
+      publicKey: reusedPaymob?.publicKey ?? null,
+    });
+    const embedded = Boolean(reusedInApp || reusedIframe);
     return NextResponse.json({
       success: true,
       checkout_url: o.payment_checkout_url,
       payment_reference: o.provider_order_ref,
       provider: 'card',
       metadata: null,
-      in_app: null,
+      in_app: reusedInApp,
       iframe_checkout: reusedIframe,
-      checkout_mode: reusedIframe ? 'embedded' : 'hosted',
-      hosted_redirect: reusedIframe ? null : { reason: 'session-reused' },
+      checkout_mode: embedded ? 'embedded' : 'hosted',
+      hosted_redirect: embedded ? null : { reason: 'session-reused' },
       wallet_approval_url: null,
       reused: true,
       message: 'تم استئناف جلسة الدفع المفتوحة.',

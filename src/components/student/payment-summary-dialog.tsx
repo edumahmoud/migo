@@ -467,6 +467,11 @@ export function PaymentSummaryDialog({
     if (state === 'preparing' || state === 'redirecting' || state === 'fawry_pending') return; // prevent double-click
     setState('preparing');
     setErrorMessage(null);
+    // A previous attempt's surface must not survive into this one: if the new
+    // answer carries no embedded payload, the sheet has to close instead of
+    // showing a form with nothing behind it.
+    setInAppCheckout(null);
+    setIframeCheckout(null);
     try {
       const headers = await getCachedAuthHeaders();
       const result = isMultiMode
