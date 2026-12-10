@@ -16,32 +16,34 @@
  */
 
 import { useEffect, useState } from 'react';
-import { GraduationCap } from 'lucide-react';
 import { useInstitutionStore } from '@/stores/institution-store';
 import { fileServeUrl } from '@/lib/serve-url';
-
-/** The icon that ships in the build, used when there is no usable logo. */
-export const DEFAULT_BRAND_ICON = '/api/icon/192';
 
 export interface InstitutionLogoProps {
   /** Tailwind size classes for the box, e.g. `h-8 w-8 rounded-xl`. */
   boxClassName: string;
-  /** Classes for the fallback icon inside the box. */
+  /** Kept for callers that still pass it; the mark no longer draws a glyph. */
   iconClassName?: string;
   /** Extra classes on the image itself. */
   imgClassName?: string;
   alt?: string;
 }
 
+/**
+ * The mark comes from one place only: `institution_settings.logo_url`.
+ *
+ * No cached copy, no bundled icon, no substitute image. When the institution
+ * has no logo, or the stored file no longer loads, this renders nothing at
+ * all and the institution's name stands alone — never a broken image and
+ * never someone else's logo.
+ */
 export function InstitutionLogo({
   boxClassName,
-  iconClassName = 'h-4 w-4',
   imgClassName = 'h-full w-full object-cover',
   alt,
 }: InstitutionLogoProps) {
   const institution = useInstitutionStore((s) => s.institution);
-  const storedUrl = institution?.logo_url ?? null;
-  const resolved = fileServeUrl(storedUrl);
+  const resolved = fileServeUrl(institution?.logo_url ?? null);
   const [failed, setFailed] = useState(false);
 
   // A new logo saved by the admin must get a fresh chance to load.
@@ -49,30 +51,14 @@ export function InstitutionLogo({
     setFailed(false);
   }, [resolved]);
 
-  if (resolved && !failed) {
-    return (
-      <img
-        src={resolved}
-        alt={alt ?? institution?.name ?? 'AttenDo'}
-        onError={() => setFailed(true)}
-        className={`${boxClassName} ${imgClassName} shrink-0`}
-      />
-    );
-  }
+  if (!resolved || failed) return null;
 
   return (
-    <div className={`${boxClassName} flex shrink-0 items-center justify-center overflow-hidden bg-primary`}>
-      <img
-        src={DEFAULT_BRAND_ICON}
-        alt={alt ?? institution?.name ?? 'AttenDo'}
-        onError={(event) => {
-          // The bundled icon should always load; if it does not, keep the
-          // box filled with the icon glyph rather than a broken image.
-          (event.currentTarget as HTMLImageElement).style.display = 'none';
-        }}
-        className="h-full w-full object-cover"
-      />
-      <GraduationCap className={`hidden ${iconClassName}`} />
-    </div>
+    <img
+      src={resolved}
+      alt={alt ?? institution?.name ?? ''}
+      onError={() => setFailed(true)}
+      className={`${boxClassName} ${imgClassName} shrink-0`}
+    />
   );
 }
