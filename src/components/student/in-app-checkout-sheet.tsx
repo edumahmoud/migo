@@ -388,6 +388,9 @@ export default function InAppCheckoutSheet({
           if (cancelled) return;
           const host = document.getElementById(containerId);
           const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
+          // A drawn form is a working form: whatever the SDK reported in the
+          // background, the student can type in it, so the failure card never
+          // covers it.
           if (!drawn) {
             console.error('[in-app-checkout] payment form drew nothing');
             // The SDK can leave its own error text behind in the container; it
@@ -403,7 +406,16 @@ export default function InAppCheckoutSheet({
         // Keep the reason reachable: on screen as a code, and in the WebView
         // console for whoever inspects the device.
         console.error('[in-app-checkout] payment form failed to load:', reason);
-        document.getElementById(containerId)?.replaceChildren();
+        // The SDK can throw after it has already drawn the fields (a background
+        // call of its own fails while the form itself is fine). Only a sheet
+        // with nothing in it is a failed load.
+        const host = document.getElementById(containerId);
+        const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
+        if (drawn > 0) {
+          setPhase((p) => (p === 'loading' ? 'ready' : p));
+          return;
+        }
+        host?.replaceChildren();
         setFailure(reason);
         setPhase('failed');
       }

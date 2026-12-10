@@ -5,10 +5,17 @@ const DIALOG = readFileSync('src/components/student/payment-summary-dialog.tsx',
 const SHEET = readFileSync('src/components/student/hosted-checkout-sheet.tsx', 'utf8');
 
 describe('the web gets the gateway page inside our sheet', () => {
-  test('a web answer with a checkout url opens the hosted sheet, the app keeps the SDK form', () => {
-    expect(DIALOG).toContain('!isMultiMode && !isNativeApp()');
-    expect(DIALOG).toContain('setHostedSheet({ url: result.checkoutUrl');
+  test('the SDK form stays the primary path, the hosted page only replaces it on failure', () => {
+    // The embedded form is what real devices use; it is never skipped on web.
+    expect(DIALOG).not.toContain('!isNativeApp()');
+    expect(DIALOG).toContain('setHostedSheet({ url, orderId');
     expect(DIALOG).toContain('<HostedCheckoutSheet');
+  });
+
+  test('a drawn form is never reported as a failed load', () => {
+    const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+    expect(SHEET).toContain("querySelectorAll('input, iframe, select').length");
+    expect(SHEET).toContain('if (drawn > 0) {');
   });
 
   test('the sheet only shows paid after the server confirms', () => {
