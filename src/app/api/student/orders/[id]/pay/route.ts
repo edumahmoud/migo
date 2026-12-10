@@ -515,15 +515,49 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         state: checkoutUrlForReuse && !error ? 'active' : 'closed',
       });
       if (attemptErr) {
-        logPaymentEvent({
-          level: 'warn',
-          operation: 'createPayment',
-          provider: providerName ?? undefined,
-          orderId: o.id,
-          success: false,
-          message: `attempt history not recorded: ${attemptErr.message}`,
-          durationMs: 0,
-        });
+        // 23505 = the partial unique index says another attempt is already
+        // active for this order (a concurrent tap). Point the order at that
+        // attempt instead of leaving two sessions in play.
+        if (attemptErr.code === '23505') {
+          const { data: active } = await supabaseServer
+            .from('order_payment_attempts')
+            .select('provider_order_ref, provider_session_id, checkout_url')
+            .eq('order_id', o.id)
+            .eq('state', 'active')
+            .maybeSingle();
+          const activeAttempt = active as { provider_order_ref: string | null; provider_session_id: string | null; checkout_url: string | null } | null;
+          if (activeAttempt) {
+            await supabaseServer
+              .from('orders')
+              .update({
+                provider_order_ref: activeAttempt.provider_order_ref,
+                provider_session_id: activeAttempt.provider_session_id,
+                payment_checkout_url: activeAttempt.checkout_url,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', o.id)
+              .eq('status', 'pending');
+          }
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'createPayment',
+            provider: providerName ?? undefined,
+            orderId: o.id,
+            success: true,
+            message: 'a concurrent attempt was already active — the order follows that one',
+            durationMs: 0,
+          });
+        } else {
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'createPayment',
+            provider: providerName ?? undefined,
+            orderId: o.id,
+            success: false,
+            message: `attempt history not recorded: ${attemptErr.message}`,
+            durationMs: 0,
+          });
+        }
       }
     };
 

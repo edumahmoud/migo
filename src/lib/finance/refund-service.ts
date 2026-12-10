@@ -156,8 +156,19 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
           .maybeSingle(),
       ]);
       const providerOrderRef = (orderRow as { provider_order_ref: string | null } | null)?.provider_order_ref ?? null;
-      const gatewayOrderId =
+      let gatewayOrderId =
         (paymentRow as { raw_payload?: { kashierOrderId?: string } | null } | null)?.raw_payload?.kashierOrderId ?? null;
+      if (!gatewayOrderId && providerOrderRef) {
+        // No id was stored (an activation path that never saw the webhook). Ask
+        // the gateway about the session before falling back to a search.
+        const readBack = await gatewayAdapter.adapter.verifyPayment!(
+          { paymentReference: providerOrderRef, providerOrderReference: providerOrderRef },
+          gatewayAdapter.gateway.credentials,
+          gatewayAdapter.gateway.configuration,
+        ).catch(() => null);
+        const fromReadBack = (readBack?.metadata as { kashierOrderId?: string } | undefined)?.kashierOrderId ?? null;
+        if (fromReadBack) gatewayOrderId = fromReadBack;
+      }
       const result = await gatewayAdapter.adapter.refundPayment!(
         {
           paymentReference: txRef,

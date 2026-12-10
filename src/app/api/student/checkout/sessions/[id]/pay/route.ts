@@ -356,13 +356,17 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }));
     const { error: attemptErr } = await supabaseServer.from('order_payment_attempts').insert(attemptRows);
     if (attemptErr) {
+      // 23505 = a concurrent request already has an active attempt for one of
+      // these orders; the session it created is the one to follow.
       logPaymentEvent({
         level: 'warn',
         operation: 'createPayment',
         provider: result.provider ?? undefined,
         orderId: firstOrderId,
-        success: false,
-        message: `session attempt history not recorded: ${attemptErr.message}`,
+        success: attemptErr.code === '23505',
+        message: attemptErr.code === '23505'
+          ? 'a concurrent session attempt was already active — leaving it in place'
+          : `session attempt history not recorded: ${attemptErr.message}`,
         durationMs: 0,
       });
     }

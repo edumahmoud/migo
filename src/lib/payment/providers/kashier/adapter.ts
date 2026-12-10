@@ -424,6 +424,9 @@ export class KashierAdapter implements PaymentGateway {
           source: 'kashier-session-readback',
           sessionId,
           orderReference: input.providerOrderReference ?? null,
+          // The gateway's own order id, when its answer carries one: refunds
+          // address the order by this, not by our merchant reference.
+          ...(typeof payment?.order === 'string' && payment.order ? { kashierOrderId: payment.order } : {}),
         },
       };
     } catch (error) {
@@ -626,7 +629,12 @@ export class KashierAdapter implements PaymentGateway {
         // without this the webhook cannot tell it from an ordinary failed
         // payment and the refund row stays pending forever.
         ...(event === 'refund' || event === 'partial_refund' || event === 'reversal'
-          ? { kind: 'refund' as const }
+          ? {
+              kind: 'refund' as const,
+              // The gateway's own refund id, so a rejected refund can be matched
+              // to the exact refund row instead of the newest pending one.
+              providerRefundId: data.transactionId ?? null,
+            }
           : {}),
         kashierOrderId: data.kashierOrderId,
         orderReference: data.orderReference,

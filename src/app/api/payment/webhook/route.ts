@@ -404,16 +404,45 @@ export async function POST(request: NextRequest) {
     if (md.kind === 'refund' && webhookResult.status === 'failed') {
       const orderId = webhookResult.orderId;
       if (orderId) {
-        // One rejected refund belongs to one refund row: take the newest pending
-        // one for this order instead of failing every pending refund it has.
-        const { data: pendingRefunds } = await supabaseServer
-          .from('refunds')
-          .select('id, created_at')
-          .eq('order_id', orderId)
-          .eq('status', 'pending')
-          .order('created_at', { ascending: false })
-          .limit(1);
-        const targetRefundId = ((pendingRefunds ?? [])[0] as { id: string } | undefined)?.id ?? null;
+        // Match the refund the event is about, not the newest pending one: a
+        // partial-refund order can have several. The event names either the
+        // gateway's refund id (what we stored as provider_refund_id) or the
+        // parent transaction (what we stored as provider_transaction_id). When
+        // it names neither, nothing is updated — a guess here fails the wrong
+        // refund.
+        const refundRef = (md as { providerRefundId?: string }).providerRefundId ?? webhookResult.providerTransactionId ?? null;
+        const parentTxnId = md.parentTransactionId ?? null;
+        let targetRefundId: string | null = null;
+        if (refundRef) {
+          const { data: byRefund } = await supabaseServer
+            .from('refunds')
+            .select('id')
+            .eq('order_id', orderId)
+            .eq('status', 'pending')
+            .eq('provider_refund_id', refundRef)
+            .maybeSingle();
+          targetRefundId = (byRefund as { id: string } | null)?.id ?? null;
+        }
+        if (!targetRefundId && parentTxnId) {
+          const { data: byParent } = await supabaseServer
+            .from('refunds')
+            .select('id')
+            .eq('order_id', orderId)
+            .eq('status', 'pending')
+            .eq('provider_transaction_id', parentTxnId)
+            .maybeSingle();
+          targetRefundId = (byParent as { id: string } | null)?.id ?? null;
+        }
+        if (!targetRefundId) {
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'handleWebhook',
+            provider: webhookResult.provider,
+            orderId,
+            success: true,
+            message: 'Refund rejected event could not be tied to a refund row — left untouched',
+          });
+        }
         const { data: failedRows } = targetRefundId
           ? await supabaseServer
               .from('refunds')
