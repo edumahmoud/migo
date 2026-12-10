@@ -5904,7 +5904,7 @@
     "preparingPayment": "جارٍ تجهيز الدفع...",
     "pendingPaymentCourses": "المقررات قيد الدفع",
     "pendingPaymentDesc": "بانتظار تفعيل المركز بعد إثبات الدفع.",
-    "paidActivating": "تم الدفع — جارٍ التفعيل",
+    "paidActivating": "جارٍ التحقق من الدفع…",
     "periodMonthly": "شهري",
     "periodTerm": "ترم",
     "periodYearly": "سنوي",
