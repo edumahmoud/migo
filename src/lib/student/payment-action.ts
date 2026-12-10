@@ -823,3 +823,29 @@ export async function removeCheckoutSessionItem(
     item_count: itemCount,
   };
 }
+
+/**
+ * Tell the server the card sheet closed without a payment.
+ *
+ * The stored gateway session (checkout URL + client secret) is dropped, so the
+ * next open asks the gateway for a fresh intention instead of handing back one
+ * that may already be expired. Closing and reopening the sheet is the student
+ * saying "start over", and this is what makes that true.
+ *
+ * Best effort on purpose: if this call fails, the reuse window still expires the
+ * old session, and a failed request must never block the student from paying.
+ */
+export async function abandonStoredSession(
+  orderId: string,
+  headers: Record<string, string> = {},
+): Promise<void> {
+  if (!orderId) return;
+  try {
+    await fetch(`/api/student/orders/${encodeURIComponent(orderId)}/pay/abandon`, {
+      method: 'POST',
+      headers: { ...headers },
+    });
+  } catch {
+    // Offline or blocked: the server-side reuse window still covers this.
+  }
+}

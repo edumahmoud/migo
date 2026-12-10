@@ -118,6 +118,7 @@ import { toast } from 'sonner';
 import type { UserProfile, Subject, Score, AdminSection, BannedUser, Announcement } from '@/lib/types';
 import PlatformAnnouncementsSection from '@/components/admin/platform-announcements-section';
 import AdminPerformanceTrackingSection from '@/components/admin/admin-performance-tracking-section';
+import AdminVisitsSection from '@/components/admin/admin-visits-section';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 // -------------------------------------------------------
@@ -162,6 +163,7 @@ const adminNavItemDefs = [
   { id: 'banned', labelKey: 'nav.banned', icon: <Ban className="h-5 w-5" /> },
   { id: 'comments', labelKey: 'admin.comments', icon: <Flag className="h-5 w-5" /> },
   { id: 'performanceTracking', labelKey: 'nav.performanceTracking', icon: <Activity className="h-5 w-5" /> },
+  { id: 'visits', labelKey: 'nav.visits', icon: <Eye className="h-5 w-5" /> },
   { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
   { id: 'reports', labelKey: 'nav.reports', icon: <TrendingUp className="h-5 w-5" /> },
   { id: 'notifications', labelKey: 'nav.notifications', icon: <Bell className="h-5 w-5" /> },
@@ -4422,6 +4424,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {activeSection === 'performanceTracking' && (
                 <motion.div key="performanceTracking" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
                   <AdminPerformanceTrackingSection profile={profile} />
+                </motion.div>
+              )}
+              {activeSection === 'visits' && (
+                <motion.div key="visits" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminVisitsSection />
                 </motion.div>
               )}
               {activeSection === 'complaints' && (

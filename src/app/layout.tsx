@@ -11,6 +11,7 @@ import NativePushRegistrar from "@/components/shared/native-push-registrar";
 import NativeStatusBar from "@/components/shared/native-status-bar";
 import AppDeviceGate from "@/components/shared/app-device-gate";
 import PwaInstallTracker from "@/components/shared/pwa-install-tracker";
+import VisitBeacon from "@/components/shared/visit-beacon";
 import InstallPrompt from "@/components/shared/install-prompt";
 import SocketErrorBoundary from "@/components/shared/socket-error-boundary";
 import VideoUploadIndicator from "@/components/shared/video-upload-indicator";
@@ -213,6 +214,7 @@ export default function RootLayout({
             <NativeStatusBar />
             <AppDeviceGate />
             <PwaInstallTracker />
+            <VisitBeacon />
             <InstallPrompt />
             <VideoUploadIndicator />
             <FileUploadIndicator />
