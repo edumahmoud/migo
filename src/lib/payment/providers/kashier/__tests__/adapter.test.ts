@@ -152,8 +152,9 @@ describe('Kashier adapter webhook mapping', () => {
     expect(adapter.listMethods({}, {})).toEqual(['card', 'wallet']);
   });
 
-  test('refunds stay off until verified live', () => {
-    expect(adapter.capabilities.supportsRefund).toBe(false);
+  test('refunds are on, and the capability carries the implementation', () => {
+    expect(adapter.capabilities.supportsRefund).toBe(true);
+    expect(typeof adapter.refundPayment).toBe('function');
   });
 });
 

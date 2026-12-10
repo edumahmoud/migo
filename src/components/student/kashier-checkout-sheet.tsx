@@ -79,6 +79,15 @@ export default function KashierCheckoutSheet({
     }
   }, [onPaid, orderId]);
 
+  // Safety net: the form is usable the moment it is on screen, whether or not
+  // the gateway ever reports itself ready.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPhase((current) => (current === 'loading' ? 'ready' : current));
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const action = readKashierMessage(event.origin, event.data);
@@ -184,8 +193,11 @@ export default function KashierCheckoutSheet({
             allow="payment"
             onLoad={() => setPhase((current) => (current === 'loading' ? 'ready' : current))}
           />
+          {/* The waiting layer must never swallow taps: it covers the form until
+              the first load event, so a page that never fires one would leave the
+              student tapping a dead overlay. */}
           {(phase === 'loading' || phase === 'confirming') && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80">
+            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 ${phase === 'loading' ? 'pointer-events-none' : ''}`}>
               <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
               <p className="text-sm font-semibold text-foreground">
                 {phase === 'confirming' ? t('paymentSummary.inApp.confirming') : t('paymentSummary.inApp.loading')}

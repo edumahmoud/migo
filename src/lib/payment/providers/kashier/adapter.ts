@@ -31,10 +31,13 @@ import type {
   GatewayCredentials,
   GatewayConfiguration,
   RedirectVerificationResult,
+  RefundInput,
+  RefundResult,
 } from '../../types';
+import { PaymentVerificationFailedError } from '../../errors';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
 import { matchesKashierSignature, verifyKashierSignature } from './hmac';
-import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, KashierApiError } from './client';
+import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, refundOrder, KashierApiError } from './client';
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
@@ -44,9 +47,10 @@ const DEFAULT_CHECKOUT_BACKGROUND = '#ffffff';
 /** Shown on the hosted page under the amount when the caller passes no description. */
 const DEFAULT_DESCRIPTION = 'اشتراك مقرر على منصة AttenDo';
 const CAPABILITIES: GatewayCapabilities = {
-  // The refund endpoint (PUT /v3/payment/refund/{orderId}) is documented but
-  // stays switched off until it is verified against a live account.
-  supportsRefund: false,
+  // PUT /v3/payment/refund/{orderId} with apiOperation=REFUND repays the student
+  // in part or in full from the merchant balance; the answer is SUCCESS, PENDING
+  // or FAILURE.
+  supportsRefund: true,
   supportsVerify: true,
   supportsWebhook: true,
   supportsTestConnection: true,
@@ -303,6 +307,66 @@ export class KashierAdapter implements PaymentGateway {
       transactionRef: (params.transactionId ?? '').trim(),
       amountCents: Number.isFinite(amountMajor) ? Math.round(amountMajor * 100) : 0,
       currency: params.currency || undefined,
+    };
+  }
+
+  /**
+   * PUT /v3/payment/refund/{orderId} — repay part or all of a paid order.
+   *
+   * Kashier answers SUCCESS (the processor took it), PENDING (initiated, waiting
+   * on the processor) or FAILURE (not processed, and the merchant balance is
+   * credited back). A refund never exceeds the original transaction and draws on
+   * the available balance.
+   */
+  async refundPayment(
+    input: RefundInput,
+    credentials: GatewayCredentials,
+    configuration?: GatewayConfiguration,
+  ): Promise<RefundResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    const config = asConfig(configuration);
+    const kashierOrderId = String(
+      (input.metadata?.kashierOrderId as string | undefined) ??
+        input.metadata?.providerOrderId ??
+        input.paymentReference ??
+        '',
+    ).trim();
+    if (!kashierOrderId) {
+      throw new PaymentVerificationFailedError('kashier', 'Missing Kashier order id for refund');
+    }
+    if (!(input.amount > 0)) {
+      throw new PaymentVerificationFailedError('kashier', 'Invalid refund amount');
+    }
+
+    const raw = (await refundOrder(
+      kashierOrderId,
+      {
+        apiOperation: 'REFUND',
+        ...(input.reason ? { reason: input.reason } : {}),
+        transaction: { amount: input.amount },
+      },
+      creds,
+      config,
+    )) as { status?: string; transactionId?: string; messages?: { en?: string; ar?: string } };
+
+    const status = String(raw?.status ?? '').toUpperCase();
+    const mapped: RefundResult['status'] = status === 'SUCCESS' ? 'completed' : status === 'PENDING' ? 'pending' : 'failed';
+
+    logPaymentEvent({
+      level: mapped === 'failed' ? 'error' : 'info',
+      operation: 'refundPayment',
+      provider: 'kashier',
+      success: mapped !== 'failed',
+      errorCode: mapped === 'failed' ? 'KASHIER_REFUND_FAILED' : undefined,
+      message: mapped === 'failed' ? `Kashier refund answered ${status || 'no status'}` : undefined,
+    });
+
+    return {
+      success: mapped !== 'failed',
+      refundReference: raw?.transactionId ? String(raw.transactionId) : undefined,
+      amount: input.amount,
+      status: mapped,
+      metadata: { providerStatus: status || null, message: raw?.messages?.ar ?? raw?.messages?.en ?? null },
     };
   }
 

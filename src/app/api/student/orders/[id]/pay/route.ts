@@ -272,6 +272,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // - Otherwise → use the order's gateway_id or the default gateway
     let gatewayId: string | undefined = o.gateway_id ?? undefined;
 
+    // A pending order that has not been charged yet follows the gateway that is
+    // default NOW: the snapshot on the order must not pin a gateway the admin has
+    // since replaced. Orders whose fees were computed for one gateway keep their
+    // snapshot — switching those would charge a different fee than the student saw.
+    if (gatewayId && requestedPaymentMethod !== 'fawry') {
+      const { data: defaultGateway } = await supabaseServer
+        .from('payment_gateways')
+        .select('id')
+        .eq('is_default', true)
+        .eq('is_enabled', true)
+        .maybeSingle();
+      const defaultGatewayId = (defaultGateway as { id: string } | null)?.id ?? null;
+      if (defaultGatewayId && defaultGatewayId !== gatewayId) {
+        const { data: pinnedFeeRows } = await supabaseServer
+          .from('order_fees')
+          .select('gateway_provider')
+          .eq('order_id', o.id)
+          .not('gateway_provider', 'is', null);
+        if (((pinnedFeeRows ?? []) as unknown[]).length === 0) {
+          gatewayId = defaultGatewayId;
+        }
+      }
+    }
+
     if (requestedPaymentMethod === 'fawry') {
       const { data: fawryGateway, error: fawryErr } = await supabaseServer
         .from('payment_gateways')
