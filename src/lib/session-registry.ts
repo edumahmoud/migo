@@ -108,7 +108,17 @@ export async function registerRequestSession(request: NextRequest, userId: strin
  * passed, so a minute is enough — and it is also the activity stamp's granularity.
  */
 const sessionCheckCache = new Map<string, { outcome: SessionOutcome | null; at: number }>();
+/**
+ * How long a session's standing is remembered.
+ *
+ * In 'log' nothing is refused, so a minute is free. In 'enforce' the answer decides
+ * whether someone gets in, and "sign out the other devices" should be felt promptly:
+ * a shorter window bounds how long another instance can keep saying "allowed" after
+ * a session was ended there. There is no shared cache to clear across instances, so
+ * this window is the honest bound on how fast a revocation travels.
+ */
 const CHECK_TTL_MS = 60_000;
+const CHECK_TTL_ENFORCE_MS = 15_000;
 
 /** Forget a session's cached answer (tests; and when a session is ended). */
 export function forgetSessionCheck(sessionId: string): void {
@@ -133,8 +143,9 @@ export async function checkRequestSession(
   // A token without a session id (older tokens, a hand-built request): no opinion.
   if (!claims.sessionId) return { verdict: 'allow', outcome: null, mode: policy.enforcement };
 
+  const ttl = policy.enforcement === 'enforce' ? CHECK_TTL_ENFORCE_MS : CHECK_TTL_MS;
   const hit = sessionCheckCache.get(claims.sessionId);
-  if (hit && Date.now() - hit.at < CHECK_TTL_MS) {
+  if (hit && Date.now() - hit.at < ttl) {
     return { verdict: sessionVerdict(policy.enforcement, hit.outcome), outcome: hit.outcome, mode: policy.enforcement };
   }
 
@@ -175,8 +186,74 @@ export async function revokeOtherSessions(request: NextRequest, userId: string):
       p_reason: 'revoked-by-user',
     });
     if (error) return 0;
+    // This instance should not keep saying "allowed" for the sessions it just ended.
+    sessionCheckCache.clear();
     return Number(data ?? 0);
   } catch {
     return 0;
+  }
+}
+
+/** One row of the devices screen. */
+export interface UserSessionRow {
+  id: string;
+  label: string | null;
+  deviceId: string | null;
+  userAgent: string | null;
+  ip: string | null;
+  lastActivity: string | null;
+  createdAt: string | null;
+  isActive: boolean;
+  revokedAt: string | null;
+  revokedReason: string | null;
+  current: boolean;
+}
+
+/**
+ * The account's sessions, newest activity first, with the one behind this request
+ * marked. Only rows that carry a Supabase session id are listed: the rows written by
+ * the retired client tracker cannot be matched to a request or ended from here.
+ */
+export async function listRequestSessions(request: NextRequest, userId: string): Promise<UserSessionRow[]> {
+  try {
+    const claims = readTokenClaims(readAccessToken(request));
+    const { data, error } = await supabaseServer
+      .from('user_sessions')
+      .select('id, label, device_id, user_agent, ip_address, last_activity, created_at, is_active, revoked_at, revoked_reason, supabase_session_id')
+      .eq('user_id', userId)
+      .not('supabase_session_id', 'is', null)
+      .order('last_activity', { ascending: false })
+      .limit(50);
+    if (error || !data) return [];
+    return (data as Array<Record<string, unknown>>).map((row) => ({
+      id: String(row.supabase_session_id ?? ''),
+      label: (row.label as string | null) ?? null,
+      deviceId: (row.device_id as string | null) ?? null,
+      userAgent: (row.user_agent as string | null) ?? null,
+      ip: (row.ip_address as string | null) ?? null,
+      lastActivity: (row.last_activity as string | null) ?? null,
+      createdAt: (row.created_at as string | null) ?? null,
+      isActive: row.is_active === true && row.revoked_at == null,
+      revokedAt: (row.revoked_at as string | null) ?? null,
+      revokedReason: (row.revoked_reason as string | null) ?? null,
+      current: !!claims.sessionId && row.supabase_session_id === claims.sessionId,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/** End one session of this account by its Supabase session id. */
+export async function revokeSessionById(userId: string, sessionId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabaseServer.rpc('session_end', {
+      p_user: userId,
+      p_session: sessionId,
+      p_reason: 'revoked-by-user',
+    });
+    forgetSessionCheck(sessionId);
+    return !error && data === true;
+  } catch {
+    return false;
   }
 }

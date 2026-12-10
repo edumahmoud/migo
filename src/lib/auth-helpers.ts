@@ -67,6 +67,15 @@ function isSignOutPath(request: NextRequest): boolean {
     || p === '/api/auth/session/end' || p.startsWith('/api/auth/session/end/');
 }
 
+/**
+ * The devices screen's own routes. A session that was refused has to be able to open
+ * it and end the session that is holding the account, so these stay reachable.
+ */
+function isSessionExemptPath(request: NextRequest): boolean {
+  const p = requestPathname(request);
+  return p === '/api/auth/sessions' || p.startsWith('/api/auth/sessions/');
+}
+
 function isBanExemptPath(request: NextRequest): boolean {
   const p = requestPathname(request);
   return BAN_EXEMPT_PATHS.some((x) => p === x || p.startsWith(x + '/'));
@@ -197,7 +206,7 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
   // have refused it is written, but nobody is refused. Sign-out stays reachable so a
   // refused device can always clear itself. Any failure inside the check is "no
   // opinion" — a session check must never be the reason someone cannot sign in.
-  if (!isSignOutPath(request)) {
+  if (!isSignOutPath(request) && !isSessionExemptPath(request)) {
     const session = await checkRequestSession(request, authUser.id);
     if (session.verdict === 'refuse') {
       return {

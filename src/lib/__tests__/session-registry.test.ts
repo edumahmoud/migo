@@ -14,6 +14,8 @@ const db = {
   rpcError: null as null | { message: string },
   rpcCalls: [] as Array<{ name: string; args: Record<string, unknown> }>,
   endResult: true as boolean,
+  sessionRows: [] as Array<Record<string, unknown>>,
+  listError: null as null | { message: string },
 };
 
 // Keep the real module's other exports: mock.module is process-wide in bun, and a
@@ -23,11 +25,21 @@ const actualSupabaseServer = await import('@/lib/supabase-server');
 mock.module('@/lib/supabase-server', () => ({
   ...actualSupabaseServer,
   supabaseServer: {
-    from: () => ({
-      select: () => ({
-        maybeSingle: async () => ({ data: db.policy, error: db.policyError }),
-      }),
-    }),
+    from: (table: string) => {
+      if (table === 'session_policy') {
+        return { select: () => ({ maybeSingle: async () => ({ data: db.policy, error: db.policyError }) }) };
+      }
+      // The devices screen's list query: every builder step is a no-op that returns
+      // the chain, and the terminal `limit` answers.
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        not: () => chain,
+        order: () => chain,
+        limit: async () => ({ data: db.sessionRows, error: db.listError }),
+      };
+      return chain;
+    },
     rpc: async (name: string, args: Record<string, unknown>) => {
       db.rpcCalls.push({ name, args });
       if (db.rpcError) return { data: null, error: db.rpcError };
@@ -59,6 +71,8 @@ const {
   endRequestSession,
   revokeOtherSessions,
   forgetSessionCheck,
+  listRequestSessions,
+  revokeSessionById,
 } = await import('@/lib/session-registry');
 
 const b64url = (value: unknown) =>
@@ -81,6 +95,8 @@ beforeEach(() => {
   db.rpcError = null;
   db.rpcCalls = [];
   db.endResult = true;
+  db.sessionRows = [];
+  db.listError = null;
   forgetSessionPolicy();
   for (const id of ['sess-1', 'sess-2', 'sess-3']) forgetSessionCheck(id);
 });
@@ -202,5 +218,57 @@ describe('revokeOtherSessions', () => {
   it('reports zero on a database error instead of throwing', async () => {
     db.rpcError = { message: 'nope' };
     expect(await revokeOtherSessions(request('sess-1'), 'u1')).toBe(0);
+  });
+});
+
+describe('the devices screen', () => {
+  it('lists the account sessions and marks the one asking', async () => {
+    db.sessionRows = [
+      {
+        id: 'row-1', supabase_session_id: 'sess-1', label: 'متصفح · Android', device_id: 'dev-1',
+        user_agent: 'UA/1', ip_address: '1.2.3.4', last_activity: '2026-12-11T00:00:00Z',
+        created_at: '2026-12-10T00:00:00Z', is_active: true, revoked_at: null, revoked_reason: null,
+      },
+      {
+        id: 'row-2', supabase_session_id: 'sess-2', label: 'تطبيق أندرويد', device_id: 'dev-2',
+        user_agent: 'UA/2', ip_address: '5.6.7.8', last_activity: '2026-12-10T00:00:00Z',
+        created_at: '2026-12-09T00:00:00Z', is_active: false, revoked_at: '2026-12-10T01:00:00Z',
+        revoked_reason: 'revoked-by-user',
+      },
+    ];
+    const rows = await listRequestSessions(request('sess-1'), 'u1');
+    expect(rows.length).toBe(2);
+    expect(rows[0].current).toBe(true);
+    expect(rows[0].isActive).toBe(true);
+    expect(rows[1].current).toBe(false);
+    expect(rows[1].isActive).toBe(false);
+  });
+
+  it('an ended session is not shown as active', async () => {
+    db.sessionRows = [{
+      id: 'row-1', supabase_session_id: 'sess-1', label: null, device_id: null, user_agent: null,
+      ip_address: null, last_activity: null, created_at: null, is_active: true,
+      revoked_at: '2026-12-11T00:00:00Z', revoked_reason: 'signout',
+    }];
+    const rows = await listRequestSessions(request('sess-1'), 'u1');
+    expect(rows[0].isActive).toBe(false);
+  });
+
+  it('returns an empty list instead of throwing when the database errors', async () => {
+    db.listError = { message: 'boom' };
+    expect(await listRequestSessions(request('sess-1'), 'u1')).toEqual([]);
+  });
+
+  it('revokes one of the account sessions by id', async () => {
+    expect(await revokeSessionById('u1', 'sess-2')).toBe(true);
+    expect(db.rpcCalls[0]).toEqual({
+      name: 'session_end',
+      args: { p_user: 'u1', p_session: 'sess-2', p_reason: 'revoked-by-user' },
+    });
+  });
+
+  it('reports an unknown or already-ended session as not revoked', async () => {
+    db.endResult = false;
+    expect(await revokeSessionById('u1', 'sess-9')).toBe(false);
   });
 });
