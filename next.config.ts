@@ -75,6 +75,19 @@ const nextConfig: NextConfig = {
     '.z.ai',
     'localhost',
   ],
+  // The app download page moved to its own site. Permanent (308) so links,
+  // bookmarks and search results follow it instead of keeping a second copy of
+  // the page here. `/download/apk` is a different path and stays as it is: the
+  // in-app update card still points at it.
+  async redirects() {
+    return [
+      {
+        source: '/download',
+        destination: 'https://attendo-app-download.vercel.app',
+        permanent: true,
+      },
+    ];
+  },
   // Proxy Socket.IO requests to the chat service on port 3003
   // Only works in local/self-hosted environments (not Vercel)
   async rewrites() {
