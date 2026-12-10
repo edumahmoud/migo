@@ -455,7 +455,7 @@ export default function InAppCheckoutSheet({
               single X to close. No second title row. */}
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
+              <InstitutionLogo boxClassName="h-9 w-9 rounded-xl border border-primary/20 shadow-sm" imgClassName="object-cover" />
               <div className="min-w-0">
                 <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
                 <p className="truncate text-[11px] font-medium text-muted-foreground">

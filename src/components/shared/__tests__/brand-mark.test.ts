@@ -5,7 +5,8 @@
 // `user-files` bucket is private, so that URL answers 403 and every screen
 // that rendered it raw showed a broken-image icon (login, teacher/student
 // header, sidebar, splash). `InstitutionLogo` rewrites it through
-// `fileServeUrl` and falls back to the bundled icon when it still fails.
+// `fileServeUrl`, and that URL is the ONLY source: no cached copy, no bundled
+// icon, and nothing at all when it is missing or broken.
 
 import { describe, test, expect } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -30,10 +31,15 @@ describe('brand mark', () => {
     }
   });
 
-  test('the component resolves the stored URL and falls back to the bundled icon', () => {
-    const source = readFileSync('src/components/shared/institution-logo.tsx', 'utf8');
-    expect(source).toContain('fileServeUrl(storedUrl)');
-    expect(source).toContain("DEFAULT_BRAND_ICON = '/api/icon/192'");
-    expect(source).toContain('onError={() => setFailed(true)}');
+  test('the mark has one source and no substitute image', () => {
+    for (const file of ['src/components/shared/institution-logo.tsx', 'src/components/shared/brand-logo.tsx']) {
+      const source = readFileSync(file, 'utf8');
+      expect(source).toContain('fileServeUrl(');
+      expect(source).toContain('onError={() => setFailed(true)}');
+      // No cached copy and no bundled icon standing in for the real logo.
+      expect(source).not.toContain('attendo-institution-logo');
+      expect(source).not.toContain('/api/icon/192');
+      expect(source).not.toContain('GraduationCap');
+    }
   });
 });
