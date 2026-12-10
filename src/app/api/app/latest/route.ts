@@ -21,7 +21,9 @@ export async function GET() {
         versionName: String(j.versionName || ''),
         apkUrl: String(j.apkUrl || ''),
         sha256: String(j.sha256 || ''),
-        notes: parseNotes(j.notes),
+        // `notes` is plain text for the native dialog; the structured lists ride
+        // along as notesSections. Either form works here.
+        notes: parseNotes(j.notesSections ?? j.notes),
       },
       { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } },
     );

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import { tr } from '@/lib/tr';
-import { ArrowDownToLine, CheckCircle2, Gauge, Sparkles, Smartphone, Wrench } from 'lucide-react';
+import { ArrowDownToLine, CheckCircle2, Gauge, Sparkles, Smartphone } from 'lucide-react';
 
 type Notes = { fixes: string[]; features: string[]; improvements: string[]; other: string[] };
 type Latest = { versionCode: number; versionName: string; apkUrl: string; notes: Notes };
@@ -62,12 +62,15 @@ export default function AppUpdateCard() {
   const upToDate = inApp && installed !== null && !hasUpdate;
   const groups: { key: keyof Notes; title: string; icon: ComponentType<{ className?: string }>; tint: string }[] = [
     { key: 'features', title: tr('إضافات جديدة', 'New'), icon: Sparkles, tint: 'text-sky-600 dark:text-foreground' },
-    { key: 'fixes', title: tr('إصلاحات', 'Fixes'), icon: Wrench, tint: 'text-teal-600 dark:text-foreground' },
+    // Fixes and improvements share one heading: the notes say what got better,
+    // not which old bug it was.
     { key: 'improvements', title: tr('تحسينات', 'Improvements'), icon: Gauge, tint: 'text-indigo-600 dark:text-foreground' },
     { key: 'other', title: tr('ما الجديد', 'What is new'), icon: Sparkles, tint: 'text-muted-foreground' },
   ];
-  const visible = groups.filter((g) => latest.notes[g.key].length > 0);
-  const total = visible.reduce((n, g) => n + latest.notes[g.key].length, 0);
+  // Fixes read as improvements here: one heading, what got better.
+  const notes = { ...latest.notes, improvements: [...latest.notes.improvements, ...latest.notes.fixes] };
+  const visible = groups.filter((g) => notes[g.key].length > 0);
+  const total = visible.reduce((n, g) => n + notes[g.key].length, 0);
 
   return (
     <div
@@ -107,7 +110,7 @@ export default function AppUpdateCard() {
                 {g.title}
               </p>
               <ul className="mt-1 space-y-1">
-                {latest.notes[g.key].map((item, i) => (
+                {notes[g.key].map((item, i) => (
                   <li key={i} className="flex gap-1.5 text-xs leading-relaxed text-foreground/90">
                     <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/50" />
                     <span>{item}</span>
