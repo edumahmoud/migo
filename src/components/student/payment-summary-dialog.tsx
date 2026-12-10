@@ -61,8 +61,9 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
 import HostedCheckoutNotice from '@/components/student/hosted-checkout-notice';
-import { inAppCheckoutAllowedHere } from '@/lib/platform/native-shell';
+import { inAppCheckoutAllowedHere, isNativeApp } from '@/lib/platform/native-shell';
 import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
+import HostedCheckoutSheet from '@/components/student/hosted-checkout-sheet';
 import type { IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { toast } from 'sonner';
 import {
@@ -156,6 +157,7 @@ export function PaymentSummaryDialog({
   const [inAppCheckout, setInAppCheckout] = useState<{ clientSecret: string; publicKey: string; checkoutUrl: string } | null>(null);
   // Kashier's hosted page rendered in an iframe (no in-page SDK).
   const [iframeCheckout, setIframeCheckout] = useState<{ checkout: IframeCheckout; orderId: string | null } | null>(null);
+  const [hostedSheet, setHostedSheet] = useState<{ url: string; orderId: string | null } | null>(null);
   // Set when the gateway has no embedded form. The student reads why the page is
   // about to leave the app before it does — never a silent redirect.
   const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string; provider?: string | null } | null>(null);
@@ -472,6 +474,7 @@ export function PaymentSummaryDialog({
     // showing a form with nothing behind it.
     setInAppCheckout(null);
     setIframeCheckout(null);
+    setHostedSheet(null);
     try {
       const headers = await getCachedAuthHeaders();
       const result = isMultiMode
@@ -511,6 +514,15 @@ export function PaymentSummaryDialog({
       // QA preview: the server marks the payload for the test-domain account,
       // so the sheet can be exercised in production while the web build flag
       // stays off for every real student.
+      // On the web the in-page SDK's own request to the gateway is refused, so
+      // the student gets the gateway's hosted page inside this same sheet
+      // instead of a form that never fills. The app keeps the SDK form.
+      if (result.checkoutUrl && !isMultiMode && !isNativeApp()) {
+        setHostedSheet({ url: result.checkoutUrl, orderId: (order as PaymentSummaryOrder | null)?.orderId ?? null });
+        setState('ready');
+        return;
+      }
+
       if (result.inApp && !isMultiMode && (inAppCheckoutAllowedHere() || result.inApp.qa === true)) {
         setInAppCheckout({
           clientSecret: result.inApp.clientSecret,
@@ -821,11 +833,12 @@ export function PaymentSummaryDialog({
             </div>
           )}
 
-          {/* Error display (categorized Arabic message) */}
-          {state === 'error' && errorMessage && (
+          {/* Error display: the student reads a plain Arabic sentence. The raw
+              reason is for whoever reads the console, never for the screen. */}
+          {state === 'error' && (
             <div className="flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-md p-2">
               <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-              <span className="leading-relaxed">{errorMessage}</span>
+              <span className="leading-relaxed">{t('student.payment.paymentInitFailed')}</span>
             </div>
           )}
 
@@ -950,6 +963,20 @@ export function PaymentSummaryDialog({
           setInAppCheckout(null);
           redirectToCheckout(url);
         }}
+      />
+    )}
+
+    {hostedSheet && (
+      <HostedCheckoutSheet
+        checkoutUrl={hostedSheet.url}
+        orderId={hostedSheet.orderId}
+        onPaid={() => {
+          toast.success(t('paymentSummary.paidSuccessActivating'));
+          setTimeout(() => {
+            if (typeof window !== 'undefined') window.location.reload();
+          }, 900);
+        }}
+        onClose={() => setHostedSheet(null)}
       />
     )}
 
