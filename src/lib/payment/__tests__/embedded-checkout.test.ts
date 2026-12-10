@@ -12,16 +12,16 @@ describe('resolveEmbeddedCheckout', () => {
   });
 
   it('still records what the gateway can do when our gate is closed', () => {
-    const r = resolveEmbeddedCheckout({ provider: 'paymob', paymentMethod: 'card', enabled: false });
+    const r = resolveEmbeddedCheckout({ provider: 'kashier', paymentMethod: 'card', enabled: false });
     expect(r.requiresHostedRedirect).toBe(true);
     expect(r.reason).toBe('embedded-checkout-disabled');
     // The gateway is capable; we simply are not offering it on this attempt.
-    expect(r.capability.gateway).toBe('native-fields');
+    expect(r.capability.gateway).toBe('iframe-hosted');
     expect(r.capability.effective).toBe('redirect-only');
   });
 
   it('sends a wallet payment to the hosted flow, because wallets approve in their own app', () => {
-    const r = resolveEmbeddedCheckout({ provider: 'paymob', paymentMethod: 'wallet', enabled: true });
+    const r = resolveEmbeddedCheckout({ provider: 'kashier', paymentMethod: 'wallet', enabled: true });
     expect(r.requiresHostedRedirect).toBe(true);
     expect(r.reason).toBe('method-has-no-embedded-form');
   });
