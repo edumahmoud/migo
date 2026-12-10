@@ -46,6 +46,30 @@ function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
+/**
+ * A lecture counts towards attendance only when it actually took place and the
+ * student was already enrolled for it. A lecture scheduled for the future, or
+ * one that happened before the student joined the subject, is neither attended
+ * nor missed: counting it would invent an absence and drag the percentage down.
+ */
+export function lectureCounts(input: {
+  sessionStartedAt: string;
+  lectureDate: string | null;
+  enrolledAt: string | null;
+  now: Date;
+}): boolean {
+  const started = new Date(input.sessionStartedAt);
+  if (Number.isNaN(started.getTime())) return false;
+  if (started.getTime() > input.now.getTime()) return false;
+  const lectureAt = input.lectureDate ? new Date(input.lectureDate) : null;
+  const when = lectureAt && !Number.isNaN(lectureAt.getTime()) ? lectureAt : started;
+  if (input.enrolledAt) {
+    const enrolled = new Date(input.enrolledAt);
+    if (!Number.isNaN(enrolled.getTime()) && when.getTime() < enrolled.getTime()) return false;
+  }
+  return true;
+}
+
 export async function buildStudentOverview(studentId: string, opts?: { now?: Date }): Promise<StudentOverview | null> {
   const now = opts?.now ?? new Date();
 
@@ -67,6 +91,10 @@ export async function buildStudentOverview(studentId: string, opts?: { now?: Dat
     .filter((e) => !e.grant_expires_at || new Date(e.grant_expires_at) > now)
     .map((e) => e.subject_id);
   const subjectIds = Array.from(new Set(activeSubjectIds));
+
+  const enrolledAtBySubject = new Map<string, string | null>(
+    enrollments.map((e) => [e.subject_id, e.enrolled_at]),
+  );
 
   const startedAt = enrollments
     .map((e) => e.enrolled_at)
@@ -126,6 +154,16 @@ export async function buildStudentOverview(studentId: string, opts?: { now?: Dat
   for (const lecture of lectures) {
     const session = sessionByLecture.get(lecture.id);
     if (!session) continue;
+    if (
+      !lectureCounts({
+        sessionStartedAt: session.started_at,
+        lectureDate: lecture.lecture_date,
+        enrolledAt: enrolledAtBySubject.get(lecture.subject_id) ?? null,
+        now,
+      })
+    ) {
+      continue;
+    }
     const status = recordsBySession.get(session.id);
     const attended = status === 'present' || status === 'late';
     lecturesTotal += 1;
