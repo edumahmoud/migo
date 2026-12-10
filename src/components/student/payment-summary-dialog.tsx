@@ -67,6 +67,7 @@ import HostedCheckoutSheet from '@/components/student/hosted-checkout-sheet';
 import type { IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { toast } from 'sonner';
 import {
+  abandonStoredSession,
   initiatePayment,
   initiateSessionPayment,
   redirectToCheckout,
@@ -954,7 +955,22 @@ export function PaymentSummaryDialog({
             if (typeof window !== 'undefined') window.location.reload();
           }, 900);
         }}
-        onClose={() => setInAppCheckout(null)}
+        onClose={() => {
+          // The student closed the form without paying: drop the stored
+          // session so the next open starts a fresh intention instead of
+          // resuming one that may already be dead at the gateway.
+          const closedOrderId = (order as PaymentSummaryOrder | null)?.orderId;
+          if (closedOrderId) {
+            void (async () => {
+              try {
+                await abandonStoredSession(closedOrderId, await getCachedAuthHeaders());
+              } catch {
+                // best effort — the reuse window still expires it
+              }
+            })();
+          }
+          setInAppCheckout(null);
+        }}
         onRetryNewSession={() => void handlePayNow(true)}
         onUseHostedCheckout={() => {
           // Fallback only: the form did not draw, so the gateway's own page
