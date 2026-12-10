@@ -40,7 +40,7 @@ export interface KashierCheckoutSheetProps {
   onPaid: () => void;
 }
 
-type Phase = 'loading' | 'ready' | 'confirming' | 'unconfirmed';
+type Phase = 'loading' | 'ready' | 'confirming' | 'unconfirmed' | 'failed';
 
 export default function KashierCheckoutSheet({
   checkout,
@@ -98,6 +98,9 @@ export default function KashierCheckoutSheet({
         case 'paid':
           void confirm();
           break;
+        case 'failed':
+          setPhase('failed');
+          break;
         case 'redirect':
           window.location.assign(action.url);
           break;
@@ -111,6 +114,17 @@ export default function KashierCheckoutSheet({
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [confirm, onClose]);
+
+  // A confirmation that never comes back must not leave the student on a
+  // spinner: the payment may well have gone through, so hand them the recheck
+  // instead of an endless wait.
+  useEffect(() => {
+    if (phase !== 'confirming') return;
+    const timer = window.setTimeout(() => {
+      setPhase((current) => (current === 'confirming' ? 'unconfirmed' : current));
+    }, 20000);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   // The gateway's `contentLoaded` postMessage is the clean signal, but it does
   // not always arrive (the page can finish loading before this listener is
@@ -206,7 +220,7 @@ export default function KashierCheckoutSheet({
           )}
         </div>
 
-        {phase === 'unconfirmed' && (
+        {(phase === 'unconfirmed' || phase === 'failed') && (
           <div className="border-t border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900 dark:border-border dark:bg-white/5 dark:text-foreground">
             <p className="font-semibold">{t('paymentSummary.inApp.unconfirmedTitle')}</p>
             <p className="mt-1 leading-relaxed">{t('paymentSummary.inApp.unconfirmedBody')}</p>

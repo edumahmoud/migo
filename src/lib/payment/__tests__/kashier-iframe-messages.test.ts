@@ -36,7 +36,10 @@ describe('Kashier iframe messages', () => {
   });
 
   it('ignores unknown and malformed payloads', () => {
-    expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, { message: 'success' })).toEqual({ kind: 'ignored' });
+    expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, { message: 'success' })).toEqual({ kind: 'paid' });
+    expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, { message: 'failure' })).toEqual({ kind: 'failed' });
+    expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, { message: 'merchantStoreRedirect', params: { redirectUrl: 'https://lms-attendo.vercel.app/pay/return' } }))
+      .toEqual({ kind: 'redirect', url: 'https://lms-attendo.vercel.app/pay/return' });
     expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, null)).toEqual({ kind: 'ignored' });
     expect(readKashierMessage(KASHIER_CHECKOUT_ORIGIN, 'paymentSuccess')).toEqual({ kind: 'ignored' });
   });

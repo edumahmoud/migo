@@ -12,6 +12,7 @@ import { KASHIER_CHECKOUT_ORIGIN } from './in-app-checkout';
 export type KashierMessageAction =
   | { kind: 'ready' }
   | { kind: 'paid' }
+  | { kind: 'failed' }
   | { kind: 'redirect'; url: string }
   | { kind: 'closed' }
   | { kind: 'ignored' };
@@ -23,7 +24,15 @@ export function readKashierMessage(origin: string, data: unknown): KashierMessag
     case 'contentLoaded':
       return { kind: 'ready' };
     case 'paymentSuccess':
+    case 'success':
+      // `paymentSuccess` is the sheet's own signal, `success` is the gateway's
+      // final word. Neither proves money moved: the server confirms the order.
       return { kind: 'paid' };
+    case 'failure':
+      return { kind: 'failed' };
+    // The 3-D Secure step hands the browser back to us through the top window;
+    // without this the student sits inside the frame on a finished form.
+    case 'merchantStoreRedirect':
     case 'urlRedirection': {
       const url = payload?.params?.redirectUrl;
       return typeof url === 'string' && url ? { kind: 'redirect', url } : { kind: 'ignored' };
