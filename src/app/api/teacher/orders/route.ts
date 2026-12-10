@@ -94,8 +94,37 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Seats this teacher handed over themselves (`teacher_add`). They carry no
+  // order, so without this the teacher's own list stayed empty after a grant
+  // while the request sat in the administrator's queue. Status is the seat's
+  // own status: pending until an administrator approves or rejects it.
+  const { data: grantRows } = await supabaseServer
+    .from('subject_students')
+    .select('id, subject_id, student_id, status, enrollment_method, enrolled_at, grant_expires_at, subjects:subject_id ( id, name, teacher_id ), users:student_id ( id, name, student_code )')
+    .eq('enrollment_method', 'teacher_add')
+    .order('enrolled_at', { ascending: false })
+    .limit(100);
+  const grants = ((grantRows ?? []) as unknown as Array<{
+    id: string; subject_id: string; student_id: string; status: string;
+    enrolled_at: string | null; grant_expires_at: string | null;
+    subjects: { id: string; name: string; teacher_id: string } | null;
+    users: { id: string; name: string | null; student_code: string | null } | null;
+  }>)
+    .filter((g) => g.subjects?.teacher_id === teacherId)
+    .map((g) => ({
+      id: g.id,
+      subject_id: g.subject_id,
+      student_id: g.student_id,
+      status: g.status,
+      created_at: g.enrolled_at,
+      grant_expires_at: g.grant_expires_at,
+      subject: g.subjects ? { id: g.subjects.id, name: g.subjects.name } : null,
+      student: g.users ? { id: g.users.id, name: g.users.name, student_code: g.users.student_code } : null,
+    }));
+
   return NextResponse.json({
     success: true,
+    grants,
     orders: teacherOrders.map((o) => ({
       id: o.id,
       student_id: o.student_id,
@@ -125,6 +154,7 @@ export async function GET(request: NextRequest) {
         : null,
     })),
     count: teacherOrders.length,
+    grants_count: grants.length,
   });
 }
 

@@ -6314,7 +6314,14 @@
     "activationRequestPending": "طلب قيد المراجعة",
     "activationRequestRejected": "طلب مرفوض",
     "cancelOrderTitle": "إلغاء الطلب المعلّق",
-    "cancelButton": "إلغاء"
+    "cancelButton": "إلغاء",
+    "grantsTitle": "منح أرسلتها",
+    "grantsEmpty": "لم ترسل أي منحة بعد.",
+    "grantStatusPending": "معلّق",
+    "grantStatusApproved": "مقبول",
+    "grantStatusRejected": "مرفوض",
+    "grantDate": "تاريخ الإرسال",
+    "grantExpires": "صالحة حتى"
   },
   "subscriptionPlans": {
     "periodMonthly": "شهري",

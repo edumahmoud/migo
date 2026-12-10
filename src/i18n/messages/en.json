@@ -1638,7 +1638,6 @@
       "copied": "Copied",
       "copyFailed": "Could not copy"
     },
-
     "privacy": {
       "email": "My email",
       "emailHint": "Shown to anyone who opens your profile",
@@ -6314,7 +6313,14 @@
     "activationRequestPending": "Request under review",
     "activationRequestRejected": "Request rejected",
     "cancelOrderTitle": "Cancel pending order",
-    "cancelButton": "Cancel"
+    "cancelButton": "Cancel",
+    "grantsTitle": "Grants you sent",
+    "grantsEmpty": "You have not sent a grant yet.",
+    "grantStatusPending": "Pending",
+    "grantStatusApproved": "Approved",
+    "grantStatusRejected": "Rejected",
+    "grantDate": "Sent",
+    "grantExpires": "Valid until"
   },
   "subscriptionPlans": {
     "periodMonthly": "Monthly",
@@ -7746,7 +7752,6 @@
     "confirmAction": "Confirm",
     "resultOkTitle": "Done",
     "resultFailTitle": "The action did not go through",
-
     "title": "Grants & Activation",
     "subtitle": "Courses granted to students with no payment, plus hand-added enrolments waiting for approval.",
     "empty": "No pending subscriptions",
