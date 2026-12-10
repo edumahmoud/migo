@@ -3671,11 +3671,6 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             </motion.div>
           </motion.div>
         )}
-      <PaymentSummaryDialog
-        open={paymentSummaryOpen}
-        onOpenChange={setPaymentSummaryOpen}
-        order={paymentSummaryOrder}
-      />
       </AnimatePresence>
 
       {/* New Summary Modal */}
@@ -5326,6 +5321,15 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Mounted at the root, not inside a section: the payment dialog is opened
+          from the link-teacher modal and the activation flow as well as from the
+          subjects section, and a dialog that is not mounted cannot open. */}
+      <PaymentSummaryDialog
+        open={paymentSummaryOpen}
+        onOpenChange={setPaymentSummaryOpen}
+        order={paymentSummaryOrder}
+      />
     </div>
   );
 }

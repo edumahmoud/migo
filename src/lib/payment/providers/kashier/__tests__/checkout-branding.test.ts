@@ -53,12 +53,10 @@ describe('Kashier session — branding', () => {
     expect(body.allowedMethods).toBe('card,wallet');
   });
 
-  test('our own description and notes ride along', async () => {
+  test('our own description rides along', async () => {
     const body = await sessionBody();
     expect(body.description).toBe('مقرر دفع');
-    const notes = (body.metaData as { displayNotes?: Record<string, string> } | undefined)?.displayNotes;
-    expect(notes?.payment).toContain('كاشير');
-    expect(Object.keys(notes ?? {}).length).toBeGreaterThan(0);
+    expect(body.metaData).toBeUndefined();
   });
 
   test('a gateway config can override the colours without touching the rest', async () => {

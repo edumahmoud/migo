@@ -35,7 +35,6 @@ export interface KashierConfiguration {
   /** Which method the hosted page opens on. Defaults to card. */
   defaultMethod?: 'card' | 'wallet';
   /** Short lines shown on the hosted page above the form (key → text). */
-  displayNotes?: Record<string, string>;
   /** Comma-separated methods: card,wallet. */
   allowedMethods?: string;
 }

@@ -116,43 +116,81 @@ export default function KashierCheckoutSheet({
   }, [phase]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" dir={direction}>
-      <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-background shadow-2xl sm:h-[85vh] sm:rounded-2xl">
-        <div className="border-b px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-bold text-foreground">{t('paymentSummary.inApp.kashierTitle')}</p>
-            <button type="button" onClick={onClose} aria-label={t('paymentSummary.inApp.close')} className="rounded-full p-1 text-muted-foreground hover:bg-muted">
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+      dir={direction}
+    >
+      <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[86vh] sm:rounded-3xl">
+        {/* Header: our own wordmark, then a plain-language summary of what is
+            being paid. The gateway page below is theirs, so everything the
+            student needs to recognise the purchase sits here. */}
+        <div className="border-b border-border/60 px-5 pb-4 pt-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm font-black text-white shadow-sm"
+              >
+                A
+              </span>
+              <div className="min-w-0">
+                <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
+                <p className="truncate text-[11px] font-medium text-muted-foreground">
+                  {t('paymentSummary.inApp.kashierTitle')}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('paymentSummary.inApp.close')}
+              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
-          {/* The gateway page shows the amount in its own layout; keeping the
-              course and the amount here means the student sees what they are
-              paying for before the form, and again if the iframe is slow. */}
-          {(courseLabel || amountLabel) && (
-            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              {courseLabel && (
-                <p className="min-w-0 truncate text-[13px] font-semibold text-muted-foreground">{courseLabel}</p>
-              )}
-              {amountLabel && (
-                <p dir="ltr" className="text-[15px] font-extrabold tabular-nums text-teal-700 dark:text-teal-400">
+
+          <div className="mt-3.5 rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 dark:border-border dark:bg-card/60">
+            {courseLabel && (
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  {t('paymentSummary.inApp.orderSummary')}
+                </span>
+                <span className="min-w-0 truncate text-[13px] font-bold text-foreground">{courseLabel}</span>
+              </div>
+            )}
+            {amountLabel && (
+              <div className="mt-2 flex items-baseline justify-between gap-3">
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  {t('paymentSummary.inApp.amount')}
+                </span>
+                <span dir="ltr" className="text-lg font-extrabold tabular-nums text-teal-700 dark:text-teal-400">
                   {amountLabel}
-                </p>
-              )}
+                </span>
+              </div>
+            )}
+            <div className="mt-1.5 flex items-baseline justify-between gap-3">
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                {t('paymentSummary.inApp.method')}
+              </span>
+              <span className="text-[12px] font-semibold text-foreground">
+                {t('paymentSummary.inApp.cardMethod')} · {t('paymentSummary.inApp.walletMethod')}
+              </span>
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="relative flex-1">
+        <div className="relative flex-1 bg-muted/30">
           <iframe
             title={t('paymentSummary.inApp.kashierTitle')}
             src={checkout.session_url}
-            className="h-full w-full border-0"
+            className="h-full w-full border-0 bg-white"
             allow="payment"
             onLoad={() => setPhase((current) => (current === 'loading' ? 'ready' : current))}
           />
           {(phase === 'loading' || phase === 'confirming') && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/85">
-              <Loader2 className="h-6 w-6 animate-spin text-sky-700" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80">
+              <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
               <p className="text-sm font-semibold text-foreground">
                 {phase === 'confirming' ? t('paymentSummary.inApp.confirming') : t('paymentSummary.inApp.loading')}
               </p>
@@ -161,7 +199,7 @@ export default function KashierCheckoutSheet({
         </div>
 
         {phase === 'unconfirmed' && (
-          <div className="border-t bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-white/5 dark:text-foreground">
+          <div className="border-t border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-900 dark:border-border dark:bg-white/5 dark:text-foreground">
             <p className="font-semibold">{t('paymentSummary.inApp.unconfirmedTitle')}</p>
             <p className="mt-1 leading-relaxed">{t('paymentSummary.inApp.unconfirmedBody')}</p>
             <button
