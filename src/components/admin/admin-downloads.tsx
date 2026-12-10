@@ -103,6 +103,8 @@ export default function AdminDownloads() {
         : action === 'force_update' ? `تم طلب التحديث على ${ids.length} جهاز، وأُرسل إشعار نظام إلى ${j.pushed ?? 0} منها`
         : action === 'block' ? `تم حظر ${ids.length} جهاز`
         : action === 'unblock' ? `تم فك حظر ${ids.length} جهاز`
+        : action === 'mark_shared' ? `تم تعليم ${j.updated ?? 0} جهاز كجهاز مشترك`
+        : action === 'unmark_shared' ? `تم إلغاء مشاركة ${j.updated ?? 0} جهاز`
         : `تم التنفيذ على ${ids.length} جهاز`);
       await load();
     } finally { setBusy(false); }
