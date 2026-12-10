@@ -5,7 +5,6 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, parseKashierSessionUrl, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
-import { canEmbedProvider } from '@/lib/payment/embedded-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
 
@@ -260,9 +259,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     const reusedPaymob = paymobEmbeddedFromCheckoutUrl(o.payment_checkout_url);
     const reusedInApp = buildInAppCheckout({
       enabled: isInAppCheckoutEnabled(),
-      // Only a gateway this build really embeds reaches the sheet; Paymob pays
-      // on its hosted page (see embedded-checkout.ts).
-      provider: reusedPaymob && canEmbedProvider('paymob') ? 'paymob' : '',
+      provider: reusedPaymob ? 'paymob' : '',
       paymentMethod: requestedPaymentMethod,
       clientSecret: reusedPaymob?.clientSecret ?? null,
       publicKey: reusedPaymob?.publicKey ?? null,
@@ -485,13 +482,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // v234: the embedded form is offered only by the gateway that actually
       // served this payment, and only for a card attempt.
       inAppCheckout = buildInAppCheckout({
-        // Everyone gets the embedded sheet unless the kill switch is set, and
-        // only for a gateway this build actually embeds: Paymob answers its
-        // Pixel's intention request without a CORS header on some edges, so its
-        // card form never draws and it pays on its own hosted page instead.
+        // Everyone gets the embedded sheet unless the kill switch is set.
         // Nothing here can mark an order paid.
         enabled: isInAppCheckoutEnabled(),
-        provider: canEmbedProvider(servedProvider) ? (servedProvider ?? '') : '',
+        provider: servedProvider ?? '',
         paymentMethod: requestedPaymentMethod,
         clientSecret: result.clientSecret,
         publicKey: publicKeyFromResult(result),
