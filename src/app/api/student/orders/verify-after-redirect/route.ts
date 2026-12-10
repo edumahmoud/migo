@@ -343,7 +343,9 @@ export async function POST(request: NextRequest) {
 
               // The signed redirect is the provider's own statement that the
               // payment went through; build the transaction from what it signed.
-              const txId = verified.transactionRef || `redirect_${o.id.slice(0, 8)}`;
+              // No gateway transaction id in the signed redirect: record our own marker as
+              // an internal reference. It must never look like a gateway transaction.
+              const txId = verified.transactionRef || `internal:redirect:${o.id}`;
               successfulTx = {
                 id: txId,
                 success: true,
@@ -949,7 +951,8 @@ export async function POST(request: NextRequest) {
       for (const ord of verifiedOrdersToActivate) {
         try {
           const now = new Date().toISOString();
-          const fallbackPaymentId = `timefallback_${ord.id}`;
+          // Internal marker, not a gateway reference: the gateway never issued it.
+          const fallbackPaymentId = `internal:timefallback:${ord.id}`;
 
           // v110: Try the RPC FIRST — it creates subject_students + orders + payments +
           // financial_ledger ALL in one atomic transaction. If it succeeds, we're done.

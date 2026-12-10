@@ -445,7 +445,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
                           Shows the real Paymob Order ID (from provider_order_ref)
                           when available. Falls back to UUID-short when not. */}
                       {(() => {
-                        const INTERNAL_PREFIXES = ['order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:', 'pi_test_', 'pi_live_'];
+                        const INTERNAL_PREFIXES = ['order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:', 'redirect_', 'timefallback_', 'pi_test_', 'pi_live_'];
                         const raw = o.provider_order_ref;
                         // Only the gateway's own reference is meaningful here.
                         // Anything internal reads as «—» instead of a code the

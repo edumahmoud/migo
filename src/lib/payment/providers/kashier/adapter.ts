@@ -325,12 +325,28 @@ export class KashierAdapter implements PaymentGateway {
   ): Promise<RefundResult> {
     const creds = credentials as unknown as KashierCredentials;
     const config = asConfig(configuration);
-    const kashierOrderId = String(
-      (input.metadata?.kashierOrderId as string | undefined) ??
-        input.metadata?.providerOrderId ??
-        input.paymentReference ??
-        '',
+    // Kashier's refund endpoint takes ITS order id (`orderId` in its own
+    // payloads), not our merchant order id. The webhook delivered it and the
+    // activation stored it in raw_payload; when it is missing, ask Kashier for
+    // the order and take its id rather than sending ours into the path.
+    let kashierOrderId = String(
+      (input.metadata?.kashierOrderId as string | undefined) ?? '',
     ).trim();
+    if (!kashierOrderId) {
+      const merchantRef = String(
+        (input.metadata?.merchantOrderRef as string | undefined) ??
+          (input.metadata?.providerOrderId as string | undefined) ??
+          input.paymentReference ??
+          '',
+      ).trim();
+      if (merchantRef && creds?.secretKey) {
+        const found = await searchOrdersByMerchantOrder(merchantRef, creds, config).catch(() => null);
+        const match = (Array.isArray(found?.data) ? found.data : []).find(
+          (o) => String(o.merchantOrderId ?? '').toLowerCase() === merchantRef.toLowerCase(),
+        );
+        kashierOrderId = String(match?.orderId ?? '').trim();
+      }
+    }
     if (!kashierOrderId) {
       throw new PaymentVerificationFailedError('kashier', 'Missing Kashier order id for refund');
     }

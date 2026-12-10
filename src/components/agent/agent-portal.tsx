@@ -457,7 +457,7 @@ export default function AgentPortal({
   };
 
   // ─── Resolve payment_order_id (no SUB-XXXX) ───
-  const INTERNAL_PREFIXES = ['order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:', 'pi_test_', 'pi_live_'];
+  const INTERNAL_PREFIXES = ['order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:', 'redirect_', 'timefallback_', 'pi_test_', 'pi_live_'];
   const resolveOrderId = (ref: string | null | undefined): string => {
     if (!ref) return '—';
     if (INTERNAL_PREFIXES.some(p => ref.startsWith(p))) return '—';

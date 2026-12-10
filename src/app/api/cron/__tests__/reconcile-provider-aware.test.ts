@@ -29,4 +29,18 @@ describe('reconcile-pending-orders is provider-aware (v257, v259)', () => {
     expect(ADAPTER).toContain("orderStatus === 'CAPTURED'");
     expect(ADAPTER).toContain('operation === \'pay\'');
   });
+  test('an order whose reference was cleared is still reconciled from its attempt history', () => {
+    expect(ROUTE).toContain('order_payment_attempts');
+    expect(ROUTE).toContain('orphanRefs');
+    expect(ROUTE).toContain('.eq('status', 'pending')');
+  });
+
+  test('one run at a time, a bounded batch, and a heartbeat that can go stale', () => {
+    expect(ROUTE).toContain('cron_try_lock');
+    expect(ROUTE).toContain('cron_unlock');
+    expect(ROUTE).toContain('BATCH_LIMIT');
+    expect(ROUTE).toContain('TIME_BUDGET_MS');
+    expect(ROUTE).toContain('cron_heartbeats');
+    expect(ROUTE).toContain('STALE_HEARTBEAT_MS');
+  });
 });

@@ -487,36 +487,36 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // not in the database yet, save the reference on its own rather than lose it.
       if (error && checkoutUrlForReuse) await write(base);
 
-      // Keep the attempt itself. The order columns only remember the newest one,
-      // and a superseded attempt can still be payable at the gateway, so the
-      // history is what reconciliation reads when the order no longer points at
-      // anything.
-      if (!error && checkoutUrlForReuse) {
-        await supabaseServer
-          .from('order_payment_attempts')
-          .update({ state: 'superseded', superseded_at: new Date().toISOString() })
-          .eq('order_id', o.id)
-          .eq('state', 'active');
-        const { error: attemptErr } = await supabaseServer.from('order_payment_attempts').insert({
-          order_id: o.id,
-          provider: providerName,
-          provider_order_ref: ref,
-          provider_session_id: sessionId,
-          checkout_url: checkoutUrlForReuse,
-          payment_method: attemptMethod,
-          state: 'active',
+      // Keep the attempt itself, whether or not it produced something payable.
+      // The order columns only remember the newest one, and a superseded attempt
+      // can still be payable at the gateway, so the history is what
+      // reconciliation reads when the order no longer points at anything. A
+      // failed attempt is recorded too: "we tried and the gateway refused" is
+      // exactly what someone investigating a stuck order needs to see.
+      await supabaseServer
+        .from('order_payment_attempts')
+        .update({ state: 'superseded', superseded_at: new Date().toISOString() })
+        .eq('order_id', o.id)
+        .eq('state', 'active');
+      const { error: attemptErr } = await supabaseServer.from('order_payment_attempts').insert({
+        order_id: o.id,
+        provider: providerName,
+        provider_order_ref: ref,
+        provider_session_id: sessionId,
+        checkout_url: checkoutUrlForReuse,
+        payment_method: attemptMethod,
+        state: checkoutUrlForReuse && !error ? 'active' : 'closed',
+      });
+      if (attemptErr) {
+        logPaymentEvent({
+          level: 'warn',
+          operation: 'createPayment',
+          provider: providerName ?? undefined,
+          orderId: o.id,
+          success: false,
+          message: `attempt history not recorded: ${attemptErr.message}`,
+          durationMs: 0,
         });
-        if (attemptErr) {
-          logPaymentEvent({
-            level: 'warn',
-            operation: 'createPayment',
-            provider: providerName ?? undefined,
-            orderId: o.id,
-            success: false,
-            message: `attempt history not recorded: ${attemptErr.message}`,
-            durationMs: 0,
-          });
-        }
       }
     };
 

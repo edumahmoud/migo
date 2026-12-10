@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { displayGatewayReference } from '@/lib/payment/display-reference';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
@@ -70,12 +71,10 @@ export async function GET(request: NextRequest) {
     .in('order_id', ordersData.map((o) => o.id))
     .eq('status', 'paid');
   for (const pay of (paymentsData ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
-    const head = (pay.provider_payment_id ?? '').split(':')[0];
-    // Same rule as the receipt: the real Paymob transaction id, else the internal payment reference
-    // (manual / forced activations have no gateway transaction).
-    const raw = (pay.provider_payment_id ?? '').trim();
-    if (/^[0-9]{5,}$/.test(head)) txMap[pay.order_id] = head;
-    else if (raw) txMap[pay.order_id] = raw;
+    // Same rule as the receipt: the real gateway reference, or nothing.
+    // Internal ids (manual / forced activations) are not transaction numbers.
+    const shown = displayGatewayReference(pay.provider_payment_id);
+    if (shown) txMap[pay.order_id] = shown;
   }
 
   // 3. Merge: attach subject to each order

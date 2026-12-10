@@ -139,21 +139,40 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   let providerRefundId: string | null = null;
   if (gatewayAdapter) {
     try {
-      // Kashier's refund endpoint takes the merchant order id we sent when the
-      // session was created (orders.provider_order_ref), not the transaction
-      // reference: passing the transaction id there refunds nothing.
-      const { data: orderRow } = await supabaseServer
-        .from('orders')
-        .select('provider_order_ref')
-        .eq('id', ledger.order_id)
-        .maybeSingle();
+      // Kashier's refund endpoint addresses the order by the gateway's own
+      // order id, which its webhook delivered (payments.raw_payload holds the
+      // event metadata). The merchant order id we sent is only the fallback:
+      // a transaction reference there refunds nothing.
+      const [{ data: orderRow }, { data: paymentRow }] = await Promise.all([
+        supabaseServer
+          .from('orders')
+          .select('provider_order_ref')
+          .eq('id', ledger.order_id)
+          .maybeSingle(),
+        supabaseServer
+          .from('payments')
+          .select('raw_payload')
+          .eq('id', ledger.payment_id)
+          .maybeSingle(),
+      ]);
       const providerOrderRef = (orderRow as { provider_order_ref: string | null } | null)?.provider_order_ref ?? null;
+      const gatewayOrderId =
+        (paymentRow as { raw_payload?: { kashierOrderId?: string } | null } | null)?.raw_payload?.kashierOrderId ?? null;
       const result = await gatewayAdapter.adapter.refundPayment!(
         {
           paymentReference: txRef,
           amount,
           reason,
-          ...(providerOrderRef ? { metadata: { kashierOrderId: providerOrderRef, providerOrderId: providerOrderRef } } : {}),
+          ...(gatewayOrderId || providerOrderRef
+            ? {
+                metadata: {
+                  ...(gatewayOrderId ? { kashierOrderId: gatewayOrderId } : {}),
+                  // Our own merchant order id, used to look the gateway order up when
+                  // the webhook never delivered its id.
+                  ...(providerOrderRef ? { merchantOrderRef: providerOrderRef } : {}),
+                },
+              }
+            : {}),
         },
         gatewayAdapter.gateway.credentials,
         gatewayAdapter.gateway.configuration,

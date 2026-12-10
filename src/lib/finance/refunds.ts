@@ -1,5 +1,6 @@
 import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { supabaseServer } from '@/lib/supabase-server';
+import { displayGatewayReference } from '@/lib/payment/display-reference';
 import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
 
 export type RefundTeacherState =
@@ -97,10 +98,9 @@ export async function listRefunds(opts: { teacherId?: string; limit?: number }):
   const txByOrder = new Map<string, string>();
   for (const p of (paidRows ?? []) as Array<{ order_id: string; provider_payment_id: string | null }>) {
     if (txByOrder.has(p.order_id)) continue; // newest first
-    const raw = (p.provider_payment_id ?? '').trim();
-    if (!raw) continue;
-    const head = raw.split(':')[0];
-    txByOrder.set(p.order_id, /^[0-9]{5,}$/.test(head) ? head : raw);
+    const shown = displayGatewayReference(p.provider_payment_id);
+    if (!shown) continue;
+    txByOrder.set(p.order_id, shown);
   }
 
   // The gateway fee a teacher bears on each refund lives on `teacher_debits` —

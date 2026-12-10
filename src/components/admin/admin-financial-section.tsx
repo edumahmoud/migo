@@ -482,7 +482,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   // Rule: if the value doesn't start with any known internal prefix,
   // it's a real gateway Order ID → display it.
   const INTERNAL_PREFIXES = [
-    'order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:',
+    'order_', 'free_', 'manual_', 'force_', 'backfill_', 'verify_', 'gateway_', 'internal:', 'redirect_', 'timefallback_',
     'pi_test_', 'pi_live_', // Paymob Intention IDs — not real Order IDs
   ];
   const resolvePaymentOrderId = (row: LedgerRow): string => {

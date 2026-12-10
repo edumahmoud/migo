@@ -404,16 +404,28 @@ export async function POST(request: NextRequest) {
     if (md.kind === 'refund' && webhookResult.status === 'failed') {
       const orderId = webhookResult.orderId;
       if (orderId) {
-        const { data: failedRows } = await supabaseServer
+        // One rejected refund belongs to one refund row: take the newest pending
+        // one for this order instead of failing every pending refund it has.
+        const { data: pendingRefunds } = await supabaseServer
           .from('refunds')
-          .update({
-            status: 'failed',
-            error_message: 'رفضت البوابة طلب الاسترداد',
-            updated_at: new Date().toISOString(),
-          })
+          .select('id, created_at')
           .eq('order_id', orderId)
           .eq('status', 'pending')
-          .select('id');
+          .order('created_at', { ascending: false })
+          .limit(1);
+        const targetRefundId = ((pendingRefunds ?? [])[0] as { id: string } | undefined)?.id ?? null;
+        const { data: failedRows } = targetRefundId
+          ? await supabaseServer
+              .from('refunds')
+              .update({
+                status: 'failed',
+                error_message: 'رفضت البوابة طلب الاسترداد',
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', targetRefundId)
+              .eq('status', 'pending')
+              .select('id')
+          : { data: [] as Array<{ id: string }> };
         logPaymentEvent({
           level: 'warn',
           operation: 'handleWebhook',

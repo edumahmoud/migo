@@ -1,3 +1,4 @@
+import { INTERNAL_REFERENCE_PREFIXES } from './display-reference';
 /**
  * What a provider reference is, per gateway (v257).
  *
@@ -14,7 +15,7 @@
  */
 
 /** References we generate ourselves — never a gateway's. */
-const INTERNAL_PREFIXES = ['order_', 'free_', 'fallback_', 'sess_', 'internal:'];
+const INTERNAL_PREFIXES = INTERNAL_REFERENCE_PREFIXES;
 
 /** Paymob hands back a numeric transaction/order id. */
 const PAYMOB_REF = /^[0-9]{4,}$/;
