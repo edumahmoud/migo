@@ -4570,7 +4570,12 @@
     "usageLimitQuizzesNoCount": "Cannot create new quizzes. Enable the section to continue.",
     "enterJoinCode": "Enter the course code",
     "teacherCourses": "Courses",
-    "pickCourseToSubscribe": "Pick a course from the list to subscribe"
+    "pickCourseToSubscribe": "Pick a course from the list to subscribe",
+    "searchTeachers": "Search teachers by name",
+    "teachersTabLinked": "Linked teachers",
+    "teachersTabAll": "All teachers",
+    "noTeacherMatch": "No teacher matches that name.",
+    "noTeachersYet": "No teachers yet."
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

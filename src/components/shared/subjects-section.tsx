@@ -245,6 +245,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   const [availableCoursesOpen, setAvailableCoursesOpen] = useState(false);
   const [availableCoursesData, setAvailableCoursesData] = useState<{
     available_courses: Array<{ id: string; name: string; price: number; currency: string; level: string | null; sub_level: string | null; teacher_name: string | null; teacher_id?: string | null }>;
+    owned_subject_ids?: string[];
     subscriptions: Array<{ subject_id: string; current_period_end: string | null }>;
   } | null>(null);
   const [subscribingCourseId, setSubscribingCourseId] = useState<string | null>(null);
@@ -3641,7 +3642,12 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                             <div className="divide-y">
                               {group.courses.map((c) => {
                                 const sub = availableCoursesData.subscriptions?.find((s) => s.subject_id === c.id);
-                                const isSubActive = sub?.current_period_end && new Date(sub.current_period_end) > new Date();
+                                // Ownership, not billing: a granted or activated course has
+                                // no subscription period, and it must never be sold again.
+                                const isSubActive = Boolean(
+                                  availableCoursesData.owned_subject_ids?.includes(c.id)
+                                  || (sub?.current_period_end && new Date(sub.current_period_end) > new Date()),
+                                );
                                 const isPaying = subscribingCourseId === c.id;
                                 const isSelected = selectedAvailableCourseIds.has(c.id);
                                 return (

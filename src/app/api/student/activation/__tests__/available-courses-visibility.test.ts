@@ -3,18 +3,25 @@ import { readFileSync } from 'node:fs';
 
 const ME = readFileSync('src/app/api/student/activation/me/route.ts', 'utf8');
 
-describe('the available-courses dialog follows the teacher-visibility switch', () => {
-  test('it reads the platform switch', () => {
-    expect(ME).toContain('getShowAllPublishedTeachers');
+describe('the available-courses dialog never follows the teacher-visibility switch', () => {
+  test('it does not read the platform switch at all', () => {
+    // The switch decides one thing only: whether the teachers page offers a
+    // «كل المعلمين» tab. The courses dialog is always the linked teachers.
+    expect(ME).not.toContain('getShowAllPublishedTeachers');
+    expect(ME).not.toContain('showAllPublished');
   });
 
-  test('with the switch ON the course list is not narrowed to linked teachers', () => {
-    // The .in('teacher_id', …) filter must be behind the switch, not applied always.
-    expect(ME).toContain('if (!showAllPublished) subjectQuery = subjectQuery.in(');
-    expect(ME).not.toContain(".in('teacher_id', teacherIds)\n      .eq('is_paused', false)");
+  test('the course list is always narrowed to the linked teachers', () => {
+    expect(ME).toContain("subjectQuery = subjectQuery.in('teacher_id', teacherIds)");
+    expect(ME).toContain("if (teacherIds.length > 0)");
   });
 
-  test('the switch path only lists published courses and still writes nothing', () => {
+  test('linked means an approved teacher_student_links row', () => {
+    expect(ME).toContain(".eq('status', 'approved')");
+    expect(ME).not.toContain("'prospect'");
+  });
+
+  test('it only lists published courses and still writes nothing', () => {
     expect(ME).toContain(".eq('is_paused', false)");
     expect(ME).toContain(".eq('subscription_open', true)");
     expect(ME).not.toContain('.insert(');
