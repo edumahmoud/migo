@@ -258,6 +258,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         .from('orders')
         .update({
           gateway_id: result.gatewayId ?? null,
+          // v258: the student has now actually started paying, so these
+          // orders become visible to the teacher as pending requests.
+          payment_attempt_at: new Date().toISOString(),
+          payment_attempt_method: requestedPaymentMethod,
           updated_at: new Date().toISOString(),
         })
         .eq('checkout_session_id', sessionId)
