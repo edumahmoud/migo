@@ -443,6 +443,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         .maybeSingle();
 
       if (fawryErr || !fawryGateway) {
+        // A configuration problem is not a payment attempt: give the claim back
+        // so the student is not locked out for the claim window because of it.
+        await releaseOrderClaim(o.id);
         return NextResponse.json(
           { success: false, error: 'بوابة فوري غير مُفعّلة — تواصل مع الإدارة' },
           { status: 400 },
