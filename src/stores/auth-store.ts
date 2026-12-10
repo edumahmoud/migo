@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import type { UserProfile } from '@/lib/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { registerSession, validateSession, endSession, startSessionValidation } from '@/lib/session-tracker';
 import { useLocaleStore } from '@/i18n/locale-store';
 import { ensureDeviceId } from '@/lib/device-id';
 
@@ -244,7 +243,6 @@ interface AuthState {
 }
 
 // Cleanup function for session validation interval
-let sessionCheckCleanup: (() => void) | null = null;
 
 // Auth state change subscription (must be unsubscribed to prevent memory leaks)
 let authSubscription: { data: { subscription: { unsubscribe: () => void } } } | null = null;
@@ -397,42 +395,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                     banInfo
                   });
                   applyProfileLocale(profile);
-
-                  if (sessionCheckCleanup) sessionCheckCleanup();
-                  sessionCheckCleanup = startSessionValidation(profile.id, async () => {
-                    await supabase.auth.signOut();
-                    set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر', banInfo: null });
-                  });
                   return;
                 }
-
-                // Start periodic session validation
-                if (sessionCheckCleanup) sessionCheckCleanup();
-                sessionCheckCleanup = startSessionValidation(profile.id, async () => {
-                  await supabase.auth.signOut();
-                  set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر' });
-                });
 
                 set({ user: profile, loading: false, initialized: true, banInfo: null });
                 applyProfileLocale(profile);
               } else {
                 // Profile couldn't be created — use fallback from auth metadata
                 const fallbackProfile = createFallbackProfile(session.user);
-                if (sessionCheckCleanup) sessionCheckCleanup();
-                sessionCheckCleanup = startSessionValidation(fallbackProfile.id, async () => {
-                  await supabase.auth.signOut();
-                  set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر' });
-                });
                 set({ user: fallbackProfile, loading: false, initialized: true, banInfo: null });
               }
             } else {
               // A rejected token (logged out elsewhere / revoked on logout) must show the login screen, not an empty dashboard.
               if (res.status === 401) {
+                // The server refused this session: signed out everywhere, revoked by
+                // an admin, or another device holds the account (v272). Its own
+                // message is the one that explains it; a bare login screen is not.
+                let refusedMessage: string | null = null;
+                try {
+                  const body = await res.clone().json() as { error?: string };
+                  if (typeof body?.error === 'string' && body.error.trim()) refusedMessage = body.error.trim();
+                } catch { /* not JSON — keep the generic screen */ }
                 try {
                   await supabase.auth.signOut({ scope: 'local' });
                   for (const k of Object.keys(localStorage)) if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
                 } catch { /* ignore */ }
-                set({ user: null, loading: false, initialized: true, banInfo: null });
+                set({ user: null, loading: false, initialized: true, banInfo: null, sessionKickedMessage: refusedMessage });
                 return;
               }
               // API call failed — use fallback from auth metadata
@@ -602,23 +590,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             }
             
             if (profile) {
-              void registerSession(profile.id);
-              if (sessionCheckCleanup) sessionCheckCleanup();
-              sessionCheckCleanup = startSessionValidation(profile.id, async () => {
-                await supabase.auth.signOut();
-                set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر', banInfo: null });
-              });
               set({ user: profile, loading: false, banInfo: banInfo || null });
               applyProfileLocale(profile);
             } else {
               // Fallback from auth metadata
               const fallbackProfile = createFallbackProfile(session.user);
-              void registerSession(fallbackProfile.id);
-              if (sessionCheckCleanup) sessionCheckCleanup();
-              sessionCheckCleanup = startSessionValidation(fallbackProfile.id, async () => {
-                await supabase.auth.signOut();
-                set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر', banInfo: null });
-              });
               set({ user: fallbackProfile, loading: false, banInfo: null });
             }
           } else {
@@ -656,11 +632,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return;
         }
 
-        // Clean up session validation interval
-        if (sessionCheckCleanup) {
-          sessionCheckCleanup();
-          sessionCheckCleanup = null;
-        }
         // Clean up notification store — stop polling + unsubscribe realtime
         // Use dynamic import instead of require() for ESM/Next.js App Router compatibility
         try {
@@ -770,17 +741,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             signInRateLimit.attempts = 0;
             set({ user: profile, loading: false, banInfo: banInfo || null });
             applyProfileLocale(profile);
-            // Session registration is bookkeeping: run it after the user is in
-            // instead of making login wait for an extra DB round-trip.
-            void registerSession(authUser.id)
-              .catch(() => {})
-              .then(() => {
-                if (sessionCheckCleanup) sessionCheckCleanup();
-                sessionCheckCleanup = startSessionValidation(authUser.id, async () => {
-                  await supabase.auth.signOut();
-                  set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر', banInfo: null });
-                });
-              });
             return { error: null };
           }
         }
@@ -790,12 +750,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       // Fallback: create profile from auth metadata
       const fallbackProfile = createFallbackProfile(authUser);
-      void registerSession(authUser.id);
-      if (sessionCheckCleanup) sessionCheckCleanup();
-      sessionCheckCleanup = startSessionValidation(authUser.id, async () => {
-        await supabase.auth.signOut();
-        set({ user: null, loading: false, sessionKickedMessage: 'تم تسجيل دخولك من جهاز آخر', banInfo: null });
-      });
       signInRateLimit.attempts = 0;
       set({ user: fallbackProfile, loading: false, banInfo: null });
       return { error: null };
@@ -960,21 +914,29 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     }
 
-    // End session tracking while the token is still valid, but never wait more
-    // than 1.5s for it: logout must feel instant.
+    // End this session on the server while its token is still valid, so the account
+    // is free to sign in elsewhere straight away. Never wait more than 1.5s for it:
+    // logout must feel instant, and a session that fails to end here is ended by
+    // its own expiry anyway.
     try {
-      await Promise.race([
-        endSession().catch(() => {}),
-        new Promise<void>((resolve) => setTimeout(resolve, 1500)),
-      ]);
+      const token = earlyToken;
+      if (token) {
+        await Promise.race([
+          fetch('/api/auth/session/end', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            keepalive: true,
+          }).then(() => undefined).catch(() => undefined),
+          new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+        ]);
+      }
     } catch {
       // Non-critical
     }
 
-    // Capture the access token, then clear the local session immediately
-    // (scope 'local' makes no network call, so cookies/storage are wiped at once
-    // and the auth page is not held up by a slow Supabase round-trip).
-    const accessToken: string | null = earlyToken;
+    // Clear the local session immediately (scope 'local' makes no network call, so
+    // cookies/storage are wiped at once and the auth page is not held up by a slow
+    // Supabase round-trip).
     try {
       const done = await withTimeout(supabase.auth.signOut({ scope: 'local' }).then(() => true), 2500);
       if (!done) {
@@ -994,21 +956,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       document.cookie.split(';').forEach((c) => { const n = c.split('=')[0].trim(); if (n.startsWith('sb-')) document.cookie = `${n}=; Max-Age=0; path=/`; });
     } catch { /* ignore */ }
 
-    // Revoke the refresh tokens server-side in the background (same effect as the
-    // previous global sign-out, without blocking the UI).
-    const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (accessToken && sbUrl && sbKey) {
-      try {
-        void fetch(`${sbUrl}/auth/v1/logout?scope=global`, {
-          method: 'POST',
-          headers: { apikey: sbKey, Authorization: `Bearer ${accessToken}` },
-          keepalive: true,
-        }).catch(() => {});
-      } catch {
-        // Non-critical
-      }
-    }
+    // No global revoke here any more. Signing out used to revoke every refresh token
+    // the account had, which is why signing out on the phone also threw the laptop
+    // out. The session this request was made on is ended above; ending the others is
+    // a separate, deliberate action (the devices screen, or an admin sign-out-all).
   },
   
   updateProfile: async (updates) => {
@@ -1129,12 +1080,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   
   cleanup: () => {
-    // Clean up session validation interval
-    if (sessionCheckCleanup) {
-      sessionCheckCleanup();
-      sessionCheckCleanup = null;
-    }
-
     // NOTE: We intentionally do NOT unsubscribe the auth listener here.
     // Unsubscribing breaks the re-login flow: after sign-out, the listener
     // is gone, so when the user signs in again, the SIGNED_IN event is not

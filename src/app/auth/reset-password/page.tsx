@@ -186,9 +186,10 @@ export default function ResetPasswordPage() {
       console.log('[ResetPassword] Password updated successfully');
       setPageState('success');
 
-      // Sign out and redirect after delay
+      // Sign out and redirect after delay. Global on purpose: the password just
+      // changed, so the other devices must not keep the access it gave them.
       setTimeout(async () => {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'global' });
         window.location.href = '/';
       }, 2500);
     } catch (err: any) {

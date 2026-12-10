@@ -11,6 +11,8 @@ import type { UserRole } from '@/lib/types';
 import { checkAdminMfa, checkSecondFactor } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
 import { shouldBlockPendingVerification } from '@/lib/pending-verification-guard';
+import { checkRequestSession } from '@/lib/session-registry';
+import { SESSION_CONFLICT_MESSAGE, readAccessToken, readTokenClaims } from '@/lib/session-identity';
 
 // ─── Types ───
 
@@ -56,7 +58,10 @@ function isSecondFactorExemptPath(request: NextRequest): boolean {
 function isSignOutPath(request: NextRequest): boolean {
   const p = requestPathname(request);
   return p === '/api/auth/logout' || p.startsWith('/api/auth/logout/')
-    || p === '/api/auth/signout' || p.startsWith('/api/auth/signout/');
+    || p === '/api/auth/signout' || p.startsWith('/api/auth/signout/')
+    // A refused session must still be able to end itself (v272), or the account
+    // stays occupied by a device that has already been turned away.
+    || p === '/api/auth/session/end' || p.startsWith('/api/auth/session/end/');
 }
 
 function isBanExemptPath(request: NextRequest): boolean {
@@ -178,6 +183,30 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
         error: 'يجب تأكيد رقم هاتفك أولاً عبر تليجرام.',
         status: 403,
       };
+    }
+  }
+
+  // One session per account (v272). The access token names its own session, so the
+  // server can tell whether this request comes from the session the account is
+  // currently open on.
+  //
+  // The policy starts at 'log': a second device is recorded and the line that would
+  // have refused it is written, but nobody is refused. Sign-out stays reachable so a
+  // refused device can always clear itself. Any failure inside the check is "no
+  // opinion" — a session check must never be the reason someone cannot sign in.
+  if (!isSignOutPath(request)) {
+    const session = await checkRequestSession(request, authUser.id);
+    if (session.verdict === 'refuse') {
+      return {
+        success: false,
+        error: SESSION_CONFLICT_MESSAGE,
+        status: 401,
+      };
+    }
+    if (session.verdict === 'allow-and-log') {
+      console.warn(
+        `[session] would refuse: user=${authUser.id} mode=${session.mode} outcome=${session.outcome}`,
+      );
     }
   }
 
@@ -486,30 +515,9 @@ export async function isSessionRevoked(request: NextRequest, userId: string): Pr
  * skipped rather than guessing.
  */
 function tokenIssuedAtSeconds(request: NextRequest): number | null {
-  const authHeader = request.headers.get('authorization');
-  let token: string | null = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
-  if (!token) {
-    for (const cookie of request.cookies.getAll()) {
-      if (!cookie.name.startsWith('sb-') || !cookie.name.endsWith('-auth-token')) continue;
-      try {
-        const raw = cookie.value.startsWith('base64-') ? atob(cookie.value.slice(7)) : cookie.value;
-        const parsed = JSON.parse(raw) as { access_token?: string } | Array<{ access_token?: string }>;
-        const candidate = Array.isArray(parsed) ? parsed[0]?.access_token : parsed.access_token;
-        if (candidate) token = candidate;
-      } catch {
-        // Not the session cookie shape we expect; ignore it.
-      }
-    }
-  }
-  if (!token) return null;
-  try {
-    const payload = token.split('.')[1];
-    if (!payload) return null;
-    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-    return typeof json.iat === 'number' ? json.iat : null;
-  } catch {
-    return null;
-  }
+  // The same reader the session check uses (Authorization header, then the
+  // Supabase session cookie), so both read the identical token.
+  return readTokenClaims(readAccessToken(request)).issuedAt;
 }
 
 
