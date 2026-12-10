@@ -28,6 +28,14 @@ export interface KashierConfiguration {
   gatewayId?: string;
   /** Checkout page language. */
   display?: 'en' | 'ar';
+  /** Accent colour of the hosted checkout (hex or rgba). Defaults to the platform teal. */
+  brandColor?: string;
+  /** Background of the embedded checkout page. Defaults to white. */
+  iframeBackgroundColor?: string;
+  /** Which method the hosted page opens on. Defaults to card. */
+  defaultMethod?: 'card' | 'wallet';
+  /** Short lines shown on the hosted page above the form (key → text). */
+  displayNotes?: Record<string, string>;
   /** Comma-separated methods: card,wallet. */
   allowedMethods?: string;
 }

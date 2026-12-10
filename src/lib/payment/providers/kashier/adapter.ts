@@ -38,6 +38,17 @@ import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantO
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
+/** AttenDo teal — the accent the hosted checkout uses when the gateway config sets none. */
+const DEFAULT_BRAND_COLOR = '#0d9488';
+const DEFAULT_CHECKOUT_BACKGROUND = '#ffffff';
+/** Shown on the hosted page under the amount when the caller passes no description. */
+const DEFAULT_DESCRIPTION = 'اشتراك مقرر على منصة AttenDo';
+/** Lines the hosted page shows above the card form. Kept short: the page renders them small. */
+const DEFAULT_DISPLAY_NOTES: Record<string, string> = {
+  payment: 'دفع آمن عبر كاشير',
+  refund: 'الدفع مسترد بالكامل خلال ١٤ يومًا حسب سياسة الاسترداد',
+};
+
 const CAPABILITIES: GatewayCapabilities = {
   // The refund endpoint (PUT /v3/payment/refund/{orderId}) is documented but
   // stays switched off until it is verified against a live account.
@@ -170,7 +181,14 @@ export class KashierAdapter implements PaymentGateway {
       type: 'one-time',
       allowedMethods: config.allowedMethods || 'card,wallet',
       merchantId: creds.merchantId,
-      description: input.description || 'Attendo subscription',
+      description: input.description || DEFAULT_DESCRIPTION,
+      // The hosted page wears the platform's own colours: without these it
+      // renders in Kashier's green on a grey page, which reads as a different
+      // product inside our sheet.
+      brandColor: config.brandColor || DEFAULT_BRAND_COLOR,
+      iframeBackgroundColor: config.iframeBackgroundColor || DEFAULT_CHECKOUT_BACKGROUND,
+      defaultMethod: config.defaultMethod || 'card',
+      metaData: { displayNotes: config.displayNotes || DEFAULT_DISPLAY_NOTES },
     };
     const serverWebhook = resolveServerWebhook(config, merchantRedirect);
     if (serverWebhook) body.serverWebhook = serverWebhook;
