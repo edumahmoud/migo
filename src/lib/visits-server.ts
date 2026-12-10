@@ -20,6 +20,11 @@ export function visitorHashFromRequest(input: {
     .digest('hex');
 }
 
+/** The stored dedupe key: a hash, so the row carries no readable identifier. */
+export function visitDedupeHash(source: string): string {
+  return createHash('sha256').update(source).digest('hex');
+}
+
 /** The client IP as Vercel forwards it. */
 export function clientIpFromHeaders(headers: Headers): string | null {
   const forwarded = headers.get('x-forwarded-for');

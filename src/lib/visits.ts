@@ -1,11 +1,11 @@
 /**
  * Page-visit counting: the pure parts.
  *
- * What a visit is: one open of a path by one visitor in one hour. The visitor is
- * identified by a server-side hash of the request (never the IP itself), so a
- * client cannot claim to be someone else and inflate the count: the only field
- * the browser sends that reaches the counter is the path and the platform, and
- * both are validated here.
+ * What a visit is: one open of a path by one visitor in one hour. What we keep
+ * is a count, not a person: the row holds the time, the path, the platform and a
+ * rough place, plus a hash that exists only so the same visit is not counted
+ * twice. The hash is built on the server from the request and a salt that
+ * changes daily, and it is stored as a hash with no identifier beside it.
  *
  * The place comes from Vercel's own geo headers. When a request has none (local
  * dev, a proxy that strips them, an unknown IP) the visit is counted under
@@ -65,13 +65,13 @@ export function hourBucket(at: Date): string {
 }
 
 /**
- * The unique key for one visit.
+ * The input to the dedupe hash.
  *
- * `visitorHash` is computed on the server from the request itself, so two
- * requests from the same visitor to the same path in the same hour collapse into
- * one row. A client-supplied device id is deliberately not part of this key.
+ * This string never reaches the database: the route hashes it and stores only
+ * the hash. `visitorHash` is itself computed on the server from the request, so
+ * nothing a client sends can decide who is a unique visitor.
  */
-export function visitDedupeKey(input: {
+export function visitDedupeSource(input: {
   platform: VisitPlatform;
   path: string;
   visitorHash: string;

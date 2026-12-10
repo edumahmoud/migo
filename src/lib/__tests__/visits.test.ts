@@ -6,8 +6,9 @@ import {
   normalizePlace,
   normalizePlatform,
   sanitizePath,
-  visitDedupeKey,
+  visitDedupeSource,
 } from '../visits';
+import { visitDedupeHash } from '../visits-server';
 
 describe('normalizePlatform', () => {
   it('accepts the two platforms we count', () => {
@@ -45,22 +46,29 @@ describe('normalizePlace', () => {
   });
 });
 
-describe('visitDedupeKey', () => {
+describe('visit dedupe', () => {
   const at = new Date('2026-12-10T19:41:00Z');
   it('is one key per visitor, path, platform and hour', () => {
-    const a = visitDedupeKey({ platform: 'web', path: '/', visitorHash: 'h1', at });
-    const b = visitDedupeKey({ platform: 'web', path: '/', visitorHash: 'h1', at: new Date('2026-12-10T19:59:00Z') });
-    const c = visitDedupeKey({ platform: 'web', path: '/', visitorHash: 'h1', at: new Date('2026-12-10T20:01:00Z') });
+    const a = visitDedupeSource({ platform: 'web', path: '/', visitorHash: 'h1', at });
+    const b = visitDedupeSource({ platform: 'web', path: '/', visitorHash: 'h1', at: new Date('2026-12-10T19:59:00Z') });
+    const c = visitDedupeSource({ platform: 'web', path: '/', visitorHash: 'h1', at: new Date('2026-12-10T20:01:00Z') });
     expect(a).toBe(b);
     expect(a).not.toBe(c);
     expect(hourBucket(at)).toBe('2026-12-10T19');
   });
   it('separates the same visitor on two paths and two platforms', () => {
     const base = { visitorHash: 'h1', at };
-    expect(visitDedupeKey({ ...base, platform: 'web', path: '/' }))
-      .not.toBe(visitDedupeKey({ ...base, platform: 'web', path: '/courses' }));
-    expect(visitDedupeKey({ ...base, platform: 'web', path: '/' }))
-      .not.toBe(visitDedupeKey({ ...base, platform: 'app', path: '/' }));
+    expect(visitDedupeSource({ ...base, platform: 'web', path: '/' }))
+      .not.toBe(visitDedupeSource({ ...base, platform: 'web', path: '/courses' }));
+    expect(visitDedupeSource({ ...base, platform: 'web', path: '/' }))
+      .not.toBe(visitDedupeSource({ ...base, platform: 'app', path: '/' }));
+  });
+  it('stores only a hash, never the source with its identifiers', () => {
+    const source = visitDedupeSource({ platform: 'web', path: '/courses', visitorHash: 'h1', at });
+    const hash = visitDedupeHash(source);
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(hash).not.toContain('/courses');
+    expect(hash).not.toContain('h1');
   });
 });
 
