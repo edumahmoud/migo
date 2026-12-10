@@ -68,6 +68,7 @@ import type { UserProfile, UserStatus } from '@/lib/types';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import { BioSettingsSection } from '@/components/shared/bio-settings';
 import GuardianCard from '@/components/shared/guardian-card';
+import CollapsibleHeader from '@/components/shared/collapsible-header';
 import AppUpdateCard from '@/components/shared/app-update-card';
 import { SupportDataCard } from '@/components/shared/support-data-card';
 import { useTranslations } from '@/i18n/use-translations';
@@ -905,15 +906,13 @@ export default function SettingsSection({
           {/* Profile Info Card */}
           <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            data-collapsible="profile"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={0}
           >
-            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <User className="h-4 w-4 text-sky-700 dark:text-foreground" />
-              <h3 className="font-semibold text-foreground text-sm">{t('settings.profile.title')}</h3>
-            </div>
+            <CollapsibleHeader id="profile" title={t('settings.profile.title')} icon={<User className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
 
             <div className="p-4 space-y-4">
               {/* Avatar + Name row */}
@@ -1216,17 +1215,13 @@ export default function SettingsSection({
           {/* ─── Privacy Card (v237): what other users can see ─── */}
           <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            data-collapsible="privacy"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={1}
           >
-            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                <Eye className="h-3 w-3 text-sky-700 dark:text-foreground" />
-              </div>
-              <h3 className="font-semibold text-foreground text-sm">{t('settings.privacy.title')}</h3>
-            </div>
+            <CollapsibleHeader id="privacy" title={t('settings.privacy.title')} icon={<Eye className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
 
             <div className="p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground">{t('settings.privacy.desc')}</p>
@@ -1260,18 +1255,14 @@ export default function SettingsSection({
           {/* ─── Status / Presence Card ─── */}
           <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            data-collapsible="presence"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={1}
           >
             {/* Header */}
-            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                <div className={`h-2.5 w-2.5 rounded-full ${currentStatusInfo.color} ${userStatus === 'online' && isConnected ? 'animate-pulse' : ''}`} />
-              </div>
-              <h3 className="font-semibold text-foreground text-sm">{t('settings.status.presenceTitle')}</h3>
-            </div>
+            <CollapsibleHeader id="presence" title={t('settings.status.presenceTitle')} />
 
             <div className="p-4 space-y-4">
               {/* Current status display - clean and prominent */}
@@ -1379,15 +1370,13 @@ export default function SettingsSection({
           {/* App Settings Card (Notifications + Orientation) */}
           <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            data-collapsible="app-settings"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={2}
           >
-            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <Smartphone className="h-4 w-4 text-sky-700 dark:text-foreground" />
-              <h3 className="font-semibold text-foreground text-sm">{t('settings.appSettingsTitle')}</h3>
-            </div>
+            <CollapsibleHeader id="app-settings" title={t('settings.appSettingsTitle')} icon={<Smartphone className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
 
             <div className="p-4 space-y-4">
               {/* Push Notifications Toggle */}
@@ -1551,15 +1540,13 @@ export default function SettingsSection({
           <AdminMfaSettings />
             <motion.div
             className="rounded-xl border bg-card shadow-sm overflow-hidden"
+            data-collapsible="password"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={2}
           >
-            <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-              <Lock className="h-4 w-4 text-sky-700 dark:text-foreground" />
-              <h3 className="font-semibold text-foreground text-sm">{t('settings.password.title')}</h3>
-            </div>
+            <CollapsibleHeader id="password" title={t('settings.password.title')} icon={<Lock className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
 
             <div className="p-4 space-y-3">
               {/* Current password */}
@@ -1696,15 +1683,13 @@ export default function SettingsSection({
           {profile.role !== 'superadmin' && (
           <motion.div
             className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/30 dark:bg-rose-500/15 shadow-sm overflow-hidden"
+            data-collapsible="danger"
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
             custom={3}
           >
-            <div className="flex items-center gap-2 border-b border-rose-200 dark:border-rose-500/30 px-4 py-2.5 bg-rose-50/50 dark:bg-rose-500/15">
-              <Shield className="h-4 w-4 text-rose-500" />
-              <h3 className="font-semibold text-rose-700 dark:text-rose-300 text-sm">{t('settings.danger.title')}</h3>
-            </div>
+            <CollapsibleHeader id="danger" title={t('settings.danger.title')} icon={<Shield className="h-3 w-3" />} tone="danger" />
 
             <div className="p-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

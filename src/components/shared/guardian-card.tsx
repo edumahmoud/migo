@@ -5,6 +5,7 @@ import { Copy, KeyRound, Loader2, RefreshCw, Share2, Users } from 'lucide-react'
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
+import CollapsibleHeader from '@/components/shared/collapsible-header';
 
 /**
  * «ولي الأمر» card in the student's settings.
@@ -110,13 +111,12 @@ export default function GuardianCard({ studentId }: { studentId?: string }) {
           : '—';
 
   return (
-    <div dir={direction} className="rounded-xl border bg-card shadow-sm overflow-hidden">
-      <div className="flex items-center gap-2 border-b px-4 py-2.5 bg-muted/30">
-        <div className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-          <Users className="h-3 w-3 text-sky-700 dark:text-foreground" />
-        </div>
-        <h3 className="font-semibold text-foreground text-sm">{t('settings.guardian.title')}</h3>
-      </div>
+    <div dir={direction} data-collapsible="guardian" className="rounded-xl border bg-card shadow-sm overflow-hidden">
+      <CollapsibleHeader
+        id="guardian"
+        title={t('settings.guardian.title')}
+        icon={<Users className="h-3 w-3 text-sky-700 dark:text-foreground" />}
+      />
 
       <div className="p-4 space-y-3">
         <p className="text-[11px] text-muted-foreground">{t('settings.guardian.desc')}</p>

@@ -9,6 +9,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { isMailConfigured, sendMail } from '@/lib/email/mailer';
 import { isBotConfigured, sendBotMessage } from '@/lib/telegram-bot';
 import { generateGuardianPassword, hashGuardianPassword } from '@/lib/guardian-auth';
+import { guardianCredentialsEmail } from '@/lib/email/guardian-credentials-email';
 
 export type GuardianChannel = 'telegram' | 'email' | 'manual';
 
@@ -47,22 +48,8 @@ async function verifiedChatId(studentId: string): Promise<number | null> {
   return id ? Number(id) : null;
 }
 
-function credentialsMessage(code: string, password: string): { html: string; text: string; subject: string } {
-  const subject = 'بيانات الدخول إلى حساب ولي الأمر على AttenDo';
-  const text = [
-    'بيانات الدخول إلى حساب ولي الأمر على AttenDo:',
-    `الرمز: ${code}`,
-    `كلمة المرور: ${password}`,
-    '',
-    'افتح صفحة ولي الأمر من المنصة ثم أدخل الرمز وكلمة المرور.',
-    'إذا لم تكن أنت من طلب ذلك، فبادر بإبلاغ الطالب أو المعلم لتغيير البيانات.',
-  ].join('\n');
-  const html = `<div dir="rtl" style="font-family:system-ui,sans-serif">
-    <h2 style="margin:0 0 12px">بيانات الدخول إلى حساب ولي الأمر</h2>
-    <p style="margin:0 0 8px">الرمز: <b style="font-size:18px">${code}</b></p>
-    <p style="margin:0 0 8px">كلمة المرور: <b style="font-size:18px">${password}</b></p>
-    <p style="margin:12px 0 0;color:#555">إذا لم تكن أنت من طلب ذلك، فبادر بإبلاغ الطالب أو المعلم لتغيير البيانات.</p>
-  </div>`;
+function credentialsMessage(code: string, password: string, studentName?: string | null): { html: string; text: string; subject: string } {
+  const { html, text, subject } = guardianCredentialsEmail({ code, password, studentName });
   return { html, text, subject };
 }
 
@@ -154,7 +141,7 @@ export async function issueGuardianCredentials(params: {
   let channel: GuardianChannel = 'manual';
   let deliveryError: string | undefined;
 
-  const message = credentialsMessage(loginCode, password);
+  const message = credentialsMessage(loginCode, password, student.name);
   if (chatId && isBotConfigured()) {
     const sent = await sendBotMessage(
       chatId,
