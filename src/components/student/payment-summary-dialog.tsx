@@ -910,6 +910,8 @@ export function PaymentSummaryDialog({
       <KashierCheckoutSheet
         checkout={iframeCheckout.checkout}
         orderId={iframeCheckout.orderId}
+        courseLabel={items[0]?.subjectName}
+        amountLabel={`${totalAmount.toFixed(2)} ${currency}`}
         onPaid={() => {
           toast.success(t('paymentSummary.paidSuccessActivating'));
           setTimeout(() => {

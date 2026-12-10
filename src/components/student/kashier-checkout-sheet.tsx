@@ -30,6 +30,10 @@ export interface KashierCheckoutSheetProps {
   checkout: IframeCheckout;
   /** The order this session belongs to — the server confirmation is per order. */
   orderId?: string | null;
+  /** What is being paid for, shown above the gateway page. */
+  courseLabel?: string;
+  /** The amount, shown above the gateway page. */
+  amountLabel?: string;
   onClose: () => void;
   /** Called only after the server confirmed the payment. */
   onPaid: () => void;
@@ -37,7 +41,14 @@ export interface KashierCheckoutSheetProps {
 
 type Phase = 'loading' | 'ready' | 'confirming' | 'unconfirmed';
 
-export default function KashierCheckoutSheet({ checkout, orderId, onClose, onPaid }: KashierCheckoutSheetProps) {
+export default function KashierCheckoutSheet({
+  checkout,
+  orderId,
+  courseLabel,
+  amountLabel,
+  onClose,
+  onPaid,
+}: KashierCheckoutSheetProps) {
   const { t, direction } = useTranslations();
   const [phase, setPhase] = useState<Phase>('loading');
   const confirming = useRef(false);
@@ -94,11 +105,28 @@ export default function KashierCheckoutSheet({ checkout, orderId, onClose, onPai
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" dir={direction}>
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-background shadow-2xl sm:h-[85vh] sm:rounded-2xl">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <p className="text-sm font-bold text-foreground">{t('paymentSummary.inApp.kashierTitle')}</p>
-          <button type="button" onClick={onClose} aria-label={t('paymentSummary.inApp.close')} className="rounded-full p-1 text-muted-foreground hover:bg-muted">
-            <X className="h-4 w-4" />
-          </button>
+        <div className="border-b px-4 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold text-foreground">{t('paymentSummary.inApp.kashierTitle')}</p>
+            <button type="button" onClick={onClose} aria-label={t('paymentSummary.inApp.close')} className="rounded-full p-1 text-muted-foreground hover:bg-muted">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {/* The gateway page shows the amount in its own layout; keeping the
+              course and the amount here means the student sees what they are
+              paying for before the form, and again if the iframe is slow. */}
+          {(courseLabel || amountLabel) && (
+            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              {courseLabel && (
+                <p className="min-w-0 truncate text-[13px] font-semibold text-muted-foreground">{courseLabel}</p>
+              )}
+              {amountLabel && (
+                <p dir="ltr" className="text-[15px] font-extrabold tabular-nums text-teal-700 dark:text-teal-400">
+                  {amountLabel}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="relative flex-1">
