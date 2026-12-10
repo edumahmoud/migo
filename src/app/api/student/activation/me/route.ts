@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
-import { getShowAllPublishedTeachers } from '@/lib/platform/teacher-visibility';
 
 /**
  * GET /api/student/activation/me
@@ -10,11 +9,10 @@ import { getShowAllPublishedTeachers } from '@/lib/platform/teacher-visibility';
  *   - student_code (existing Student Code from v64)
  *   - account_status
  *   - linked teachers (from teacher_student_links where status='approved')
- *   - available courses (subscription_open=true, is_paused=false) with their real
- *     price (server-side source of truth). With the platform switch
- *     show_all_published_teachers ON, that is every published course, not only
- *     the courses of the teachers this student is linked to — the same rule the
- *     dashboard's teacher list follows. Listing writes nothing.
+ *   - available courses (subscription_open=true, is_paused=false) of those linked
+ *     teachers only, with their real price (server-side source of truth). The
+ *     teacher-visibility switch does not reach this list: it only decides whether
+ *     the teachers page offers a «كل المعلمين» tab. Listing writes nothing.
  *
  * Used by the activation page to render the whole flow.
  */
@@ -39,11 +37,13 @@ export async function GET(request: NextRequest) {
   }
 
   // 2. Linked teachers (auto-approved links from the activation flow).
+  // «المرتبطين» means one thing everywhere: a teacher_student_links row with
+  // status='approved'. A prospect row (written by a code search) is not a link.
   const { data: links } = await supabaseServer
     .from('teacher_student_links')
     .select('teacher_id, status, created_at, teacher:users!teacher_id(id, name, teacher_code)')
     .eq('student_id', studentId)
-    .in('status', ['approved', 'prospect']);
+    .eq('status', 'approved');
 
   const teacherIds = ((links ?? []) as Array<{ teacher_id: string }>).map((l) => l.teacher_id);
 
@@ -60,17 +60,17 @@ export async function GET(request: NextRequest) {
     teacher_id: string;
     teacher_name: string | null;
   }> = [];
-  // The admin switch decides whether a student browses every published course or
-  // only the courses of teachers they are linked to. It never writes a link.
-  const showAllPublished = await getShowAllPublishedTeachers();
-  if (teacherIds.length > 0 || showAllPublished) {
+  // Courses never follow the teacher-visibility switch: the courses dialog lists
+  // the courses of the student's linked teachers only. That switch belongs to
+  // the teachers page and nothing else.
+  if (teacherIds.length > 0) {
     const subjectSelect = 'id, name, description, level, sub_level, price, currency, join_code, teacher_id, is_paused, subscription_open';
     let subjectQuery = supabaseServer
       .from('subjects')
       .select(subjectSelect)
       .eq('is_paused', false)
       .eq('subscription_open', true);
-    if (!showAllPublished) subjectQuery = subjectQuery.in('teacher_id', teacherIds);
+    subjectQuery = subjectQuery.in('teacher_id', teacherIds);
     const { data: subjectRows, error: subjectErr } = await subjectQuery;
 
     if (subjectErr) {
