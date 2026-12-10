@@ -8,6 +8,7 @@
 // allows is what the page offers.
 
 import { describe, test, expect } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { KashierAdapter } from '../adapter';
 
 async function sessionBody(
@@ -82,5 +83,18 @@ describe('Kashier session — the sheet shows what is being paid for', () => {
     expect(SHEET).toContain('amountLabel');
     expect(DIALOG).toContain('courseLabel={items[0]?.subjectName}');
     expect(DIALOG).toContain('amountLabel={`${totalAmount.toFixed(2)} ${currency}`}');
+  });
+});
+
+// The spinner that sits over the gateway iframe must not outlive the frame's
+// own load: the `contentLoaded` postMessage can be missed (the page can finish
+// before our listener is attached), and a stuck spinner hides a checkout the
+// student can already use.
+describe('Kashier sheet — the loading overlay clears', () => {
+  test('the frame load and a short safety timer both drop the overlay', () => {
+    const src = readFileSync('src/components/student/kashier-checkout-sheet.tsx', 'utf8');
+    expect(src).toContain('onLoad={() => setPhase((current) => (current === \'loading\' ? \'ready\' : current))}');
+    expect(src).toContain('12000');
+    expect(src).toContain("current === 'loading' ? 'ready' : current");
   });
 });

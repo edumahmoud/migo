@@ -99,6 +99,7 @@ import StoragePlansView from '@/components/shared/storage-plans-view';
 import { checkSectionUsage } from '@/lib/section-usage-check';
 import { toast } from 'sonner';
 import { PaymentSummaryDialog, type PaymentSummaryOrder } from '@/components/student/payment-summary-dialog';
+import { resolveCreatedOrder } from '@/lib/payment/created-order';
 import type { UserProfile, Summary, Quiz, Score, StudentSection, Subject, UserFile, Submission, Assignment } from '@/lib/types';
 import { extractPdfTextClient, extractTextFromFile, looksGarbled, runOcrExtraction, createSummaryImageUploader } from '@/lib/pdf-client';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -2809,14 +2810,15 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         toast.error(json.error || t('common.unexpectedError'));
         return;
       }
-      const created = (json.created_orders ?? []).find((o: { subject_id?: string }) => o.subject_id === course.id)
-        ?? (json.skipped_orders ?? []).find((o: { subject_id?: string }) => o.subject_id === course.id);
-      if (!created?.id) {
+      // A brand-new order and an order the student already had pending arrive in
+      // different buckets under different keys; both open the same dialog.
+      const created = resolveCreatedOrder(json, course.id);
+      if (!created) {
         const notAvailable = (json.not_available ?? []).find((n: { subject_id?: string }) => n.subject_id === course.id);
         toast.error(notAvailable?.reason || json.message || t('subjectsSection.orderCreateRetry'));
         return;
       }
-      if (Number(created.amount ?? 0) === 0) {
+      if (created.amount === 0) {
         toast.success(json.message || t('subjectsSection.freeOrderCreated'));
         setLinkTeacherOpen(false);
         setActiveSection('subjects');
@@ -2824,13 +2826,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         return;
       }
       setPaymentSummaryOrder({
-        orderId: String(created.id),
+        orderId: created.orderId,
         subjectName: course.name,
-        amount: Number(created.grand_total ?? created.amount ?? course.price),
-        currency: String(created.currency ?? course.currency ?? 'EGP'),
-        baseAmount: Number(created.base_amount ?? course.price),
-        feesTotal: Number(created.fees_total ?? 0),
-        grandTotal: Number(created.grand_total ?? course.price),
+        amount: created.grandTotal ?? created.amount ?? course.price,
+        currency: created.currency ?? course.currency ?? 'EGP',
+        baseAmount: created.baseAmount ?? course.price,
+        feesTotal: created.feesTotal ?? 0,
+        grandTotal: created.grandTotal ?? course.price,
       });
       setPaymentSummaryOpen(true);
     } catch {

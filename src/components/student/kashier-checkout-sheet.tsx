@@ -102,6 +102,19 @@ export default function KashierCheckoutSheet({
     return () => window.removeEventListener('message', onMessage);
   }, [confirm, onClose]);
 
+  // The gateway's `contentLoaded` postMessage is the clean signal, but it does
+  // not always arrive (the page can finish loading before this listener is
+  // attached). The frame's own load event is the fallback: once its document
+  // is there the spinner has done its job, and a stuck spinner must never sit
+  // over a checkout the student can already use.
+  useEffect(() => {
+    if (phase !== 'loading') return;
+    const timer = window.setTimeout(() => {
+      setPhase((current) => (current === 'loading' ? 'ready' : current));
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" dir={direction}>
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-background shadow-2xl sm:h-[85vh] sm:rounded-2xl">
@@ -135,6 +148,7 @@ export default function KashierCheckoutSheet({
             src={checkout.session_url}
             className="h-full w-full border-0"
             allow="payment"
+            onLoad={() => setPhase((current) => (current === 'loading' ? 'ready' : current))}
           />
           {(phase === 'loading' || phase === 'confirming') && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/85">
