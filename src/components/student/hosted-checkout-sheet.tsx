@@ -111,7 +111,7 @@ export default function HostedCheckoutSheet({
   }, [phase]);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6" dir={direction}>
+    <div style={{ touchAction: 'manipulation' }} className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 sm:items-center sm:p-6" dir={direction}>
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[86vh] sm:rounded-3xl">
         <div className="border-b border-border/60 px-5 pb-4 pt-4">
           <div className="flex items-start justify-between gap-3">
@@ -166,7 +166,7 @@ export default function HostedCheckoutSheet({
             onLoad={() => setPhase((current) => (current === 'loading' ? 'ready' : current))}
           />
           {(phase === 'loading' || phase === 'confirming') && (
-            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 ${phase === 'loading' ? 'pointer-events-none' : ''}`}>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80">
               <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
               <p className="text-sm font-semibold text-foreground">
                 {phase === 'confirming' ? t('paymentSummary.inApp.confirming') : t('paymentSummary.inApp.loading')}

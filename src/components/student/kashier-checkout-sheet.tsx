@@ -141,7 +141,8 @@ export default function KashierCheckoutSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+      style={{ touchAction: 'manipulation' }}
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 sm:items-center sm:p-6"
       dir={direction}
     >
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[86vh] sm:rounded-3xl">
@@ -211,7 +212,10 @@ export default function KashierCheckoutSheet({
               the first load event, so a page that never fires one would leave the
               student tapping a dead overlay. */}
           {(phase === 'loading' || phase === 'confirming') && (
-            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 ${phase === 'loading' ? 'pointer-events-none' : ''}`}>
+            {/* The waiting layer never takes a tap: the gateway's own page is
+                underneath and a WebView hands the first touch to whatever sits
+                on top, so covering it costs the student a tap every time. */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80">
               <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
               <p className="text-sm font-semibold text-foreground">
                 {phase === 'confirming' ? t('paymentSummary.inApp.confirming') : t('paymentSummary.inApp.loading')}
