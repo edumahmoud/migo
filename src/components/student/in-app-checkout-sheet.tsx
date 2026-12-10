@@ -406,6 +406,12 @@ export default function InAppCheckoutSheet({
             if (host) host.replaceChildren();
             setFailure('form_not_rendered');
             setPhase((p) => (p === 'ready' ? 'failed' : p));
+            // Same hand-over as an init failure: a form that never drew must not
+            // leave the student pressing retry on a session that will not draw.
+            if (!hostedFallbackUsed.current) {
+              hostedFallbackUsed.current = true;
+              window.setTimeout(() => onUseHostedCheckout(), 2500);
+            }
           }
         }, FORM_RENDER_TIMEOUT_MS);
       } catch (err) {
