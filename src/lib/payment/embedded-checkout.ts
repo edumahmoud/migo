@@ -68,11 +68,32 @@ const GATEWAY_CAPABILITY: Record<string, EmbeddedCheckoutMode> = {
   kashier: 'iframe-hosted',
 };
 
-/** What this build can render, per gateway. */
+/**
+ * What this build can render, per gateway.
+ *
+ * Paymob is redirect-only here on purpose. Its Pixel draws the card form only
+ * after its own XHR to `/v1/intention/element/<pk>/<csk>/` succeeds, and that
+ * XHR is a cross-origin request that depends on Paymob answering with a CORS
+ * header. Measured 2026-12-10: the same URL answered 200 with
+ * `access-control-allow-origin` for our origin from a server, and the browser
+ * blocked the identical request for a missing header, so the form drew nothing
+ * and the student saw a failed load. Paymob now pays on its own hosted page,
+ * which needs no CORS at all. Kashier keeps its iframe.
+ */
 const APP_CAPABILITY: Record<string, EmbeddedCheckoutMode> = {
-  paymob: 'native-fields',
+  paymob: 'redirect-only',
   kashier: 'iframe-hosted',
 };
+
+/**
+ * Whether this build renders an embedded form for a gateway. The pay route asks
+ * this before it hands the browser anything to mount, so a gateway we do not
+ * embed never reaches the sheet.
+ */
+export function canEmbedProvider(provider: string | null | undefined): boolean {
+  const key = (provider ?? '').trim().toLowerCase();
+  return (APP_CAPABILITY[key] ?? 'redirect-only') !== 'redirect-only';
+}
 
 function modeRank(mode: EmbeddedCheckoutMode): number {
   return mode === 'native-fields' ? 2 : mode === 'iframe-hosted' ? 1 : 0;

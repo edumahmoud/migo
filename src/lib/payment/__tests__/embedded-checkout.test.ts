@@ -2,11 +2,13 @@ import { describe, expect, it } from 'bun:test';
 import { resolveEmbeddedCheckout } from '../embedded-checkout';
 
 describe('resolveEmbeddedCheckout', () => {
-  it('offers the embedded form for Paymob card when the gate is open', () => {
+  it('sends Paymob to its hosted page: this build does not embed it', () => {
+    // The Pixel's intention request is cross-origin and Paymob answered it
+    // without a CORS header in the browser, so the embedded form never drew.
     const r = resolveEmbeddedCheckout({ provider: 'paymob', paymentMethod: 'card', enabled: true });
-    expect(r.requiresHostedRedirect).toBe(false);
-    expect(r.reason).toBeUndefined();
-    expect(r.capability).toEqual({ gateway: 'native-fields', app: 'native-fields', effective: 'native-fields' });
+    expect(r.requiresHostedRedirect).toBe(true);
+    expect(r.reason).toBe('embedded-checkout-not-built-yet');
+    expect(r.capability).toEqual({ gateway: 'native-fields', app: 'redirect-only', effective: 'redirect-only' });
   });
 
   it('still records what the gateway can do when our gate is closed', () => {
@@ -45,7 +47,7 @@ describe('resolveEmbeddedCheckout', () => {
   });
 
   it('matches the provider regardless of case or padding', () => {
-    const r = resolveEmbeddedCheckout({ provider: '  PayMob ', paymentMethod: 'card', enabled: true });
+    const r = resolveEmbeddedCheckout({ provider: '  Kashier ', paymentMethod: 'card', enabled: true });
     expect(r.requiresHostedRedirect).toBe(false);
   });
 });
