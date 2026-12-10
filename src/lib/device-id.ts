@@ -3,7 +3,7 @@
 // (attendo_did). The server reads it from every request. attendo_client says whether it is the web site or the app.
 // Clearing site data creates a new id; that is expected and is why alerts never block anyone.
 
-import { legacyNative, nativeValue } from '@/lib/native-bridge';
+import { legacyNative } from '@/lib/native-bridge';
 
 const DID = 'attendo_did';
 const CLIENT = 'attendo_client';
@@ -35,16 +35,18 @@ function newId(): string {
  * one-account-per-device rule cannot tolerate.
  */
 function nativeDeviceId(): string {
-  try {
-    const value = nativeValue(
-      'AttendoNative',
-      'getDeviceId',
-      () => legacyNative<{ getDeviceId?: () => string }>()?.getDeviceId?.(),
-    );
-    return typeof value === 'string' ? value.trim().slice(0, 80) : '';
-  } catch {
-    return '';
-  }
+  const read = (): string => {
+    try {
+      const value = legacyNative<{ getDeviceId?: () => string }>()?.getDeviceId?.();
+      return typeof value === 'string' ? value.trim().slice(0, 80) : '';
+    } catch {
+      return '';
+    }
+  };
+  // Read the injected object directly. Every app build injects AttendoNative, and its
+  // answer must not depend on the listener's prefetch cache: an id that changes with
+  // cache timing would make one phone look like several devices.
+  return read();
 }
 
 export function ensureDeviceId(): string {
