@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
     .eq('status', 'pending'));
   const enrolledP = Promise.resolve(supabaseServer
     .from('subject_students')
-    .select('subject_id, status, current_period_end')
+    .select('subject_id, status, current_period_end, grant_expires_at')
     .eq('student_id', studentId)
     .in('subject_id', requestedSubjectIds)
     .eq('status', 'approved'));
@@ -269,9 +269,15 @@ export async function POST(request: NextRequest) {
   // Already subscribed (approved enrolment with a period still running, or no end date):
   // no new order, so a student who already paid cannot pile up duplicate pending orders.
   const { data: enrolledRows } = await enrolledP;
+  // A seat still running blocks a second order. A grant carries its end date on
+  // grant_expires_at instead of current_period_end, so an expired grant counts as
+  // ended and the student can renew it.
   const alreadySubscribed = new Set(
-    ((enrolledRows ?? []) as Array<{ subject_id: string; current_period_end: string | null }>)
-      .filter((r) => !r.current_period_end || new Date(r.current_period_end).getTime() > Date.now())
+    ((enrolledRows ?? []) as Array<{ subject_id: string; current_period_end: string | null; grant_expires_at: string | null }>)
+      .filter((r) => {
+        const endsAt = r.current_period_end ?? r.grant_expires_at;
+        return !endsAt || new Date(endsAt).getTime() > Date.now();
+      })
       .map((r) => r.subject_id),
   );
 

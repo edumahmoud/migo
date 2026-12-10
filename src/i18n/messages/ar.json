@@ -4578,7 +4578,14 @@
     "teachersTabAll": "كل المعلمين",
     "noTeacherMatch": "لا يوجد معلم بهذا الاسم.",
     "noTeachersYet": "لا يوجد معلمون بعد.",
-    "searchTeacherCta": "بحث عن معلم"
+    "searchTeacherCta": "بحث عن معلم",
+    "courseOwned": "مشترك",
+    "subscribeChip": "اشتراك",
+    "courseExpired": "منتهي",
+    "renewChip": "تجديد",
+    "searchModeTeacher": "بحث عن معلم",
+    "searchModeCourse": "بحث عن مقرر",
+    "noCourseMatch": "لا يوجد مقرر بهذا الاسم"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",
