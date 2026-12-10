@@ -73,6 +73,11 @@ export function BrandLogo({
   // to read localStorage, which meant the first render saw null → showed
   // GraduationCap for one frame → then swapped to the logo.
   const [cachedLogo, setCachedLogo] = useState<string | null>(readLogoFromStorage);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [storeLogo, cachedLogo]);
 
   // When the store updates, also update the localStorage cache + state.
   useEffect(() => {
@@ -97,7 +102,7 @@ export function BrandLogo({
 
   const shadowClass = withShadow ? 'shadow-lg shadow-sky-500/30' : '';
 
-  if (logoUrl) {
+  if (logoUrl && !failed) {
     // v132d: NO gradient background — just a transparent surface so
     // the logo appears naturally. v132e: add a subtle fade-in + scale
     // animation so the logo "pops in" smoothly instead of appearing
@@ -110,10 +115,10 @@ export function BrandLogo({
           src={logoUrl}
           alt={t('brand.logoAlt')}
           className="w-full h-full object-contain"
-          onError={(e) => {
-            // If the logo fails to load (e.g., 404, broken URL),
-            // hide the img so the fallback gradient shows.
-            (e.currentTarget as HTMLImageElement).style.display = 'none';
+          onError={() => {
+            // A stored logo that 404s (private bucket, deleted file) falls back
+            // to the mark below instead of leaving an empty box.
+            setFailed(true);
           }}
         />
       </div>

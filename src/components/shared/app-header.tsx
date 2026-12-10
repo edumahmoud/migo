@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  GraduationCap,
   Settings,
   LogOut,
   ChevronDown,
@@ -19,6 +18,7 @@ import { useLocaleStore } from '@/i18n/locale-store';
 import NotificationBell from '@/components/shared/notification-bell';
 import UserAvatar from '@/components/shared/user-avatar';
 import ThemeToggle from '@/components/shared/theme-toggle';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 import { supabase } from '@/lib/supabase';
 
 
@@ -392,20 +392,12 @@ function HeaderLogo() {
     if (!loaded) fetchInstitution();
   }, [loaded, fetchInstitution]);
 
-  if (institution?.logo_url) {
-    return (
-      <img
-        src={institution.logo_url}
-        alt={institution.name}
-        className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-xl object-cover border border-primary/20 shadow-sm"
-      />
-    );
-  }
-
   return (
-    <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-primary shadow-sm">
-      <GraduationCap className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-    </div>
+    <InstitutionLogo
+      boxClassName="h-8 w-8 sm:h-9 sm:w-9 rounded-xl border border-primary/20 shadow-sm"
+      imgClassName="object-cover"
+      alt={institution?.name}
+    />
   );
 }
 
