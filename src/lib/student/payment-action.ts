@@ -206,7 +206,7 @@ export async function initiatePayment(
   orderId: string,
   headers: Record<string, string> = {},
   paymentMethod: 'card' | 'wallet' | 'fawry' = 'card',
-  options: { msisdn?: string } = {},
+  options: { msisdn?: string; forceNew?: boolean } = {},
 ): Promise<PaymentActionResult> {
   if (!orderId) {
     throw new PaymentActionError('HTTP_ERROR', 'orderId is required');
@@ -218,7 +218,10 @@ export async function initiatePayment(
 
   let res: Response;
   try {
-    res = await fetch(`/api/student/orders/${encodeURIComponent(orderId)}/pay?method=${paymentMethod}`, {
+    // forceNew: the sheet's retry. The stored session did not draw, so the
+    // server must open a fresh one instead of handing back the same URL.
+    const forceNewParam = options.forceNew ? '&force_new=1' : '';
+    res = await fetch(`/api/student/orders/${encodeURIComponent(orderId)}/pay?method=${paymentMethod}${forceNewParam}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -99,6 +99,8 @@ export interface InAppCheckoutSheetProps {
   onClose: () => void;
   /** Offered when the embedded form cannot load: the hosted checkout. */
   onUseHostedCheckout: () => void;
+  /** Retry with a fresh gateway session instead of the dead one. */
+  onRetryNewSession?: () => void;
 }
 
 type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed' | 'declined';
@@ -189,6 +191,7 @@ export default function InAppCheckoutSheet({
   onPaid,
   onClose,
   onUseHostedCheckout,
+  onRetryNewSession,
 }: InAppCheckoutSheetProps) {
   const { t, isRTL } = useTranslations();
   const [phase, setPhase] = useState<Phase>('loading');
@@ -598,7 +601,13 @@ export default function InAppCheckoutSheet({
                     </p>
                     <Button
                       className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
-                      onClick={() => setReloadKey((n) => n + 1)}
+                      onClick={() => {
+                        if (onRetryNewSession) {
+                          onRetryNewSession();
+                          return;
+                        }
+                        setReloadKey((n) => n + 1);
+                      }}
                     >
                       {t('paymentSummary.inApp.retry')}
                     </Button>

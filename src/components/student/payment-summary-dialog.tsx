@@ -465,7 +465,7 @@ export function PaymentSummaryDialog({
   );
   const currency = items[0]?.currency ?? 'EGP';
 
-  const handlePayNow = useCallback(async () => {
+  const handlePayNow = useCallback(async (forceNewSession = false) => {
     if (state === 'preparing' || state === 'redirecting' || state === 'fawry_pending') return; // prevent double-click
     setState('preparing');
     setErrorMessage(null);
@@ -479,7 +479,12 @@ export function PaymentSummaryDialog({
       const headers = await getCachedAuthHeaders();
       const result = isMultiMode
         ? await initiateSessionPayment(sessionId as string, headers, paymentMethod)
-        : await initiatePayment((order as PaymentSummaryOrder).orderId, headers, paymentMethod);
+        : await initiatePayment(
+            (order as PaymentSummaryOrder).orderId,
+            headers,
+            paymentMethod,
+            forceNewSession === true ? { forceNew: true } : {},
+          );
 
       // v88+ — Fawry Code path: the adapter returns a reference code
       // (no checkoutUrl). Display it + poll for payment status.
@@ -881,7 +886,7 @@ export function PaymentSummaryDialog({
 
         <DialogFooter className="gap-2 sm:gap-2 flex-row-reverse sm:flex-row-reverse">
           <Button
-            onClick={handlePayNow}
+            onClick={() => void handlePayNow()}
             disabled={state === 'preparing' || state === 'redirecting'}
             className="bg-teal-600 hover:bg-teal-700 text-white flex-1 sm:flex-none dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
           >
@@ -949,6 +954,7 @@ export function PaymentSummaryDialog({
           }, 900);
         }}
         onClose={() => setInAppCheckout(null)}
+        onRetryNewSession={() => void handlePayNow(true)}
         onUseHostedCheckout={() => {
           // Fallback only: the form did not draw, so the gateway's own page
           // opens inside this sheet instead of sending the student away.
