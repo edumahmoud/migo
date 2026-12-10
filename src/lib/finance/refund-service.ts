@@ -161,13 +161,25 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       if (!gatewayOrderId && providerOrderRef) {
         // No id was stored (an activation path that never saw the webhook). Ask
         // the gateway about the session before falling back to a search.
-        const readBack = await gatewayAdapter.adapter.verifyPayment!(
-          { paymentReference: providerOrderRef, providerOrderReference: providerOrderRef },
-          gatewayAdapter.gateway.credentials,
-          gatewayAdapter.gateway.configuration,
-        ).catch(() => null);
-        const fromReadBack = (readBack?.metadata as { kashierOrderId?: string } | undefined)?.kashierOrderId ?? null;
-        if (fromReadBack) gatewayOrderId = fromReadBack;
+        // A gateway is not required to implement verifyPayment, and asserting
+        // that it does threw synchronously — outside the promise's .catch — so a
+        // refund on such a gateway failed with a TypeError instead of falling
+        // through to the search below.
+        try {
+          const verifyPayment = gatewayAdapter.adapter.verifyPayment;
+          const readBack = verifyPayment
+            ? await verifyPayment.call(
+                gatewayAdapter.adapter,
+                { paymentReference: providerOrderRef, providerOrderReference: providerOrderRef },
+                gatewayAdapter.gateway.credentials,
+                gatewayAdapter.gateway.configuration,
+              )
+            : null;
+          const fromReadBack = (readBack?.metadata as { kashierOrderId?: string } | undefined)?.kashierOrderId ?? null;
+          if (fromReadBack) gatewayOrderId = fromReadBack;
+        } catch {
+          // Best effort only: the search below is the fallback.
+        }
       }
       const result = await gatewayAdapter.adapter.refundPayment!(
         {

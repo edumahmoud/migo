@@ -10,6 +10,7 @@ import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
+import { raiseOpsAlert } from '@/lib/ops-alert';
 
 /**
  * POST /api/payment/webhook?provider=paymob&gateway_id={gatewayId}
@@ -442,6 +443,14 @@ export async function POST(request: NextRequest) {
             success: true,
             message: 'Refund rejected event could not be tied to a refund row — left untouched',
           });
+          // A log line is not enough here: the refund row stays 'pending' for
+          // good and the money was never returned. Someone has to look at the
+          // gateway's dashboard for this order.
+          await raiseOpsAlert(
+            'payment',
+            `refund:unmatched-rejection:${orderId}`,
+            `رفض استرداد من ${webhookResult.provider} للطلب ${orderId} لم يُطابق أي صف استرداد — الصف يبقى معلّقاً حتى المراجعة`,
+          );
         }
         const { data: failedRows } = targetRefundId
           ? await supabaseServer

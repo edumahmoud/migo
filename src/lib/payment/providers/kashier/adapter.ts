@@ -390,6 +390,9 @@ export class KashierAdapter implements PaymentGateway {
    * Kashier's own record of the session's payment (GET
    * /v3/payment/sessions/{id}/payment). The webhook is still the primary
    * signal; this is what settles an order whose webhook never arrived.
+   *
+   * The answer is `{ message, data: { … } }` — see KashierSessionPaymentData
+   * in ./types for the documented shape this reads.
    */
   async verifyPayment(
     input: VerifyPaymentInput,
@@ -409,24 +412,61 @@ export class KashierAdapter implements PaymentGateway {
       };
     }
     try {
-      const payment = await getPaymentSessionPayment(sessionId, creds, config);
-      const raw = String(payment?.status ?? '').toUpperCase();
+      // Kashier answers with an envelope: { message, data: { sessionId, status,
+      // merchantOrderId, amount, currency, orderId, … } }. The status lives
+      // inside `data` — reading it off the envelope made this return 'pending'
+      // for every session, paid or not.
+      const response = await getPaymentSessionPayment(sessionId, creds, config);
+      const payment = response?.data;
+      if (!payment || typeof payment !== 'object') {
+        // An answer we cannot read is not a pending session: the caller has to
+        // treat it exactly like a request that never came back.
+        logPaymentEvent({
+          level: 'warn',
+          operation: 'verifyPayment',
+          provider: 'kashier',
+          success: false,
+          errorCode: 'KASHIER_UNREADABLE_SESSION',
+          message: 'Kashier read-back answered without a session document',
+        });
+        return {
+          success: false,
+          status: 'pending',
+          amount: 0,
+          currency: 'EGP',
+          metadata: {
+            readbackFailed: true,
+            message: 'قراءة حالة الدفع من كاشير رجعت بدون بيانات الجلسة — ستأتي الحالة من الـ webhook',
+            sessionId,
+          },
+        };
+      }
+      const raw = String(payment.status ?? '').toUpperCase();
       const status: VerifyPaymentResult['status'] =
         raw === 'SUCCESS' ? 'paid' : raw === 'FAILURE' ? 'failed' : 'pending';
+      // data.orderId is the gateway's own order id, and it is the string "NA"
+      // until the session has a payment. "NA" is not an id: storing it sends a
+      // refund at an order that does not exist.
+      const gatewayOrderId = typeof payment.orderId === 'string' ? payment.orderId.trim() : '';
+      const usableOrderId = gatewayOrderId && gatewayOrderId.toUpperCase() !== 'NA' ? gatewayOrderId : null;
       return {
         success: status === 'paid',
         status,
-        amount: fromMajorUnits(payment?.amount),
-        currency: typeof payment?.currency === 'string' && payment.currency ? payment.currency : 'EGP',
-        providerTransactionId:
-          typeof payment?.transactionId === 'string' ? payment.transactionId : undefined,
+        amount: fromMajorUnits(payment.amount),
+        currency: typeof payment.currency === 'string' && payment.currency ? payment.currency : 'EGP',
+        // The documented session document carries no transaction id; the webhook
+        // is where that comes from.
         metadata: {
           source: 'kashier-session-readback',
           sessionId,
           orderReference: input.providerOrderReference ?? null,
-          // The gateway's own order id, when its answer carries one: refunds
-          // address the order by this, not by our merchant reference.
-          ...(typeof payment?.order === 'string' && payment.order ? { kashierOrderId: payment.order } : {}),
+          merchantOrderId:
+            typeof payment.merchantOrderId === 'string' && payment.merchantOrderId
+              ? payment.merchantOrderId
+              : (input.providerOrderReference ?? null),
+          // The gateway's own order id: refunds address the order by this, not
+          // by our merchant reference.
+          ...(usableOrderId ? { kashierOrderId: usableOrderId } : {}),
         },
       };
     } catch (error) {

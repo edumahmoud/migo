@@ -11,6 +11,7 @@ import { PaymentService, isPaymentError } from '@/lib/payment';
 import { categorizePaymentError } from '@/lib/student/payment-error-categories';
 import { decideSessionAction, isKashierCheckoutUrl, type PreviousSessionStatus } from '@/lib/payment/session-guard';
 import { parseKashierSessionUrl } from '@/lib/payment/in-app-checkout';
+import { PAYMENT_CLAIM_WINDOW_MS } from '@/lib/payment/attempt-reuse';
 
 /**
  * POST /api/student/checkout/sessions/[id]/pay
@@ -208,16 +209,25 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   // 3c. Claim the session before any gateway call. Two taps used to reach
   //     Kashier/Paymob twice and leave an orphan session behind; this conditional
-  //     update lets exactly one request through per 20-second window.
+  //     update lets exactly one request through while another one is still
+  //     creating a session.
+  //
+  //     The claim has its own column (v271) rather than reusing
+  //     payment_attempt_at, which is the timestamp the session guard measures: a
+  //     claim written into it made a failed creation look like a fresh attempt
+  //     and the next tap was handed back the page that had just failed. The
+  //     window outlives the gateway's timeout, and the claim is given back as
+  //     soon as this request is done — see releaseSessionClaim.
+  const claimWindowStart = new Date(Date.now() - PAYMENT_CLAIM_WINDOW_MS).toISOString();
+  const claimedOrderIds: string[] = [];
   {
-    const claimWindowStart = new Date(Date.now() - 20_000).toISOString();
     const { data: claimedRows, error: claimErr } = await supabaseServer
       .from('orders')
-      .update({ payment_attempt_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .update({ payment_claim_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq('checkout_session_id', sessionId)
       .eq('student_id', auth.user.id)
       .eq('status', 'pending')
-      .or(`payment_attempt_at.is.null,payment_attempt_at.lt.${claimWindowStart}`)
+      .or(`payment_claim_at.is.null,payment_claim_at.lt.${claimWindowStart}`)
       .select('id');
     if (claimErr) {
       return NextResponse.json({ success: false, error: 'تعذّر بدء محاولة الدفع، حاول تاني' }, { status: 500 });
@@ -228,6 +238,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         { status: 409 },
       );
     }
+    for (const row of claimedRows as Array<{ id: string }>) claimedOrderIds.push(row.id);
   }
 
   // 4. Idempotency: if any order already has a Paymob intention ID
@@ -273,6 +284,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // v210: the fees on these orders must come from the gateway that is about to be charged.
   const feeGatewayError = await checkOrderFeesMatchGateway(orders.map((o) => o.id), undefined);
   if (feeGatewayError) {
+    await releaseSessionClaim(claimedOrderIds);
     return NextResponse.json({ success: false, error: feeGatewayError }, { status: 409 });
   }
 
@@ -306,6 +318,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         errorCode: 'PAYMENT_CREATION_FAILED',
         message: 'PaymentService.createPayment returned success=false without throwing',
       });
+      await releaseSessionClaim(claimedOrderIds);
       return NextResponse.json(
         {
           success: false,
@@ -336,6 +349,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
           // orders become visible to the teacher as pending requests.
           payment_attempt_at: new Date().toISOString(),
           payment_attempt_method: requestedPaymentMethod,
+          // The session exists now: the claim has done its job.
+          payment_claim_at: null,
           updated_at: new Date().toISOString(),
         })
         .eq('checkout_session_id', sessionId)
@@ -403,6 +418,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       message: `تم إنشاء دفعة موحدة لـ ${orders.length} مقرر بقيمة ${totalAmount.toFixed(2)} ${currency}. سيتم تحويلك لبوابة الدفع.`,
     });
   } catch (err) {
+    // The gateway call failed: hand the claim back so the student can retry
+    // immediately instead of being told a session is already being created.
+    await releaseSessionClaim(claimedOrderIds);
     // Categorize the error → safe Arabic message + appropriate HTTP status.
     const categorized = categorizePaymentError(err, firstOrderGatewayId);
 
@@ -423,6 +441,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       },
       { status: categorized.httpStatus },
     );
+  }
+}
+
+/**
+ * Give the payment claim back on the orders a failed request was holding.
+ *
+ * A claim is only held while a request is creating a gateway session; leaving it
+ * behind after a failure would lock the student out of their own orders until
+ * the window expires.
+ */
+async function releaseSessionClaim(orderIds: string[]): Promise<void> {
+  if (orderIds.length === 0) return;
+  const { error } = await supabaseServer
+    .from('orders')
+    .update({ payment_claim_at: null })
+    .in('id', orderIds);
+  if (error) {
+    // Nothing to recover: the claim expires on its own.
+    logPaymentEvent({
+      level: 'warn',
+      operation: 'createPayment',
+      success: false,
+      message: `payment claim not released: ${error.message}`,
+    });
   }
 }
 
