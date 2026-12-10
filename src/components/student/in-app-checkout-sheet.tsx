@@ -213,6 +213,8 @@ export default function InAppCheckoutSheet({
   // is pressed, and releases itself if the iframe never responds.
   const [cardBusy, setCardBusy] = useState(false);
   const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One automatic hand-over to the hosted page per sheet, never a loop.
+  const hostedFallbackUsed = useRef(false);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -421,19 +423,14 @@ export default function InAppCheckoutSheet({
         host?.replaceChildren();
         setFailure(reason);
         setPhase('failed');
+        // A form that never drew must not leave the student pressing retry on
+        // the same dead session: hand them the gateway's own page once.
+        if (!hostedFallbackUsed.current) {
+          hostedFallbackUsed.current = true;
+          window.setTimeout(() => onUseHostedCheckout(), 2500);
+        }
       }
     })();
-
-    // A form that never drew must not leave the student pressing retry on the
-  // same dead session. Once the sheet reports failure, hand them the gateway's
-  // own page automatically; the card stays on screen so they can still choose.
-  const hostedFallbackUsed = useRef(false);
-  useEffect(() => {
-    if (phase !== 'failed' || hostedFallbackUsed.current) return;
-    hostedFallbackUsed.current = true;
-    const timer = window.setTimeout(() => onUseHostedCheckout(), 2500);
-    return () => window.clearTimeout(timer);
-  }, [phase, onUseHostedCheckout]);
 
   return () => {
       cancelled = true;
