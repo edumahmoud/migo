@@ -61,7 +61,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import InAppCheckoutSheet from '@/components/student/in-app-checkout-sheet';
 import HostedCheckoutNotice from '@/components/student/hosted-checkout-notice';
-import { inAppCheckoutAllowedHere, isNativeApp } from '@/lib/platform/native-shell';
+import { inAppCheckoutAllowedHere } from '@/lib/platform/native-shell';
 import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
 import HostedCheckoutSheet from '@/components/student/hosted-checkout-sheet';
 import type { IframeCheckout } from '@/lib/payment/in-app-checkout';
@@ -514,15 +514,6 @@ export function PaymentSummaryDialog({
       // QA preview: the server marks the payload for the test-domain account,
       // so the sheet can be exercised in production while the web build flag
       // stays off for every real student.
-      // On the web the in-page SDK's own request to the gateway is refused, so
-      // the student gets the gateway's hosted page inside this same sheet
-      // instead of a form that never fills. The app keeps the SDK form.
-      if (result.checkoutUrl && !isMultiMode && !isNativeApp()) {
-        setHostedSheet({ url: result.checkoutUrl, orderId: (order as PaymentSummaryOrder | null)?.orderId ?? null });
-        setState('ready');
-        return;
-      }
-
       if (result.inApp && !isMultiMode && (inAppCheckoutAllowedHere() || result.inApp.qa === true)) {
         setInAppCheckout({
           clientSecret: result.inApp.clientSecret,
@@ -959,8 +950,14 @@ export function PaymentSummaryDialog({
         }}
         onClose={() => setInAppCheckout(null)}
         onUseHostedCheckout={() => {
+          // Fallback only: the form did not draw, so the gateway's own page
+          // opens inside this sheet instead of sending the student away.
           const url = inAppCheckout.checkoutUrl;
           setInAppCheckout(null);
+          if (url) {
+            setHostedSheet({ url, orderId: (order as PaymentSummaryOrder | null)?.orderId ?? null });
+            return;
+          }
           redirectToCheckout(url);
         }}
       />

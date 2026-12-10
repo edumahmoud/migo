@@ -388,6 +388,9 @@ export default function InAppCheckoutSheet({
           if (cancelled) return;
           const host = document.getElementById(containerId);
           const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
+          // A drawn form is a working form: whatever the SDK reported in the
+          // background, the student can type in it, so the failure card never
+          // covers it.
           if (!drawn) {
             console.error('[in-app-checkout] payment form drew nothing');
             // The SDK can leave its own error text behind in the container; it
@@ -403,7 +406,16 @@ export default function InAppCheckoutSheet({
         // Keep the reason reachable: on screen as a code, and in the WebView
         // console for whoever inspects the device.
         console.error('[in-app-checkout] payment form failed to load:', reason);
-        document.getElementById(containerId)?.replaceChildren();
+        // The SDK can throw after it has already drawn the fields (a background
+        // call of its own fails while the form itself is fine). Only a sheet
+        // with nothing in it is a failed load.
+        const host = document.getElementById(containerId);
+        const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
+        if (drawn > 0) {
+          setPhase((p) => (p === 'loading' ? 'ready' : p));
+          return;
+        }
+        host?.replaceChildren();
         setFailure(reason);
         setPhase('failed');
       }
@@ -533,6 +545,35 @@ export default function InAppCheckoutSheet({
                   repeats it. If the form ever grows past the screen it scrolls
                   inside this box, so the button and the security note below
                   can never be pushed out of view. */}
+              {/* The method the student came for is their choice, made here:
+                  the card form and the wallet flow are two different
+                  integrations on the gateway, so this switch is what decides
+                  which one the server charges. */}
+              {walletAvailable && (phase === 'loading' || phase === 'ready' || phase === 'failed') && (
+                <div className="mt-3.5 inline-flex w-full rounded-xl border border-gray-200 bg-muted/40 p-1 dark:border-border" role="tablist">
+                  {(['card', 'wallet'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="tab"
+                      aria-selected={method === option}
+                      onClick={() => {
+                        setMethod(option);
+                        setWalletError(null);
+                        setPhase((p) => (p === 'failed' ? 'ready' : p));
+                      }}
+                      className={`flex-1 rounded-lg px-3 py-2 text-[13px] font-bold transition-colors ${
+                        method === option
+                          ? 'bg-card text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {t(option === 'card' ? 'paymentSummary.inApp.cardTab' : 'paymentSummary.inApp.walletTab')}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="mt-3.5">
                 {phase === 'declined' ? (
                   /* The bank refused (or never answered): say so plainly, offer one

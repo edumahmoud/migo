@@ -5,10 +5,17 @@ const DIALOG = readFileSync('src/components/student/payment-summary-dialog.tsx',
 const SHEET = readFileSync('src/components/student/hosted-checkout-sheet.tsx', 'utf8');
 
 describe('the web gets the gateway page inside our sheet', () => {
-  test('a web answer with a checkout url opens the hosted sheet, the app keeps the SDK form', () => {
-    expect(DIALOG).toContain('!isMultiMode && !isNativeApp()');
-    expect(DIALOG).toContain('setHostedSheet({ url: result.checkoutUrl');
+  test('the SDK form stays the primary path, the hosted page only replaces it on failure', () => {
+    // The embedded form is what real devices use; it is never skipped on web.
+    expect(DIALOG).not.toContain('!isNativeApp()');
+    expect(DIALOG).toContain('setHostedSheet({ url, orderId');
     expect(DIALOG).toContain('<HostedCheckoutSheet');
+  });
+
+  test('a drawn form is never reported as a failed load', () => {
+    const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+    expect(SHEET).toContain("querySelectorAll('input, iframe, select').length");
+    expect(SHEET).toContain('if (drawn > 0) {');
   });
 
   test('the sheet only shows paid after the server confirms', () => {
@@ -21,4 +28,27 @@ describe('the web gets the gateway page inside our sheet', () => {
     expect(SHEET).toContain('href.startsWith(window.location.origin)');
     expect(SHEET).toContain('void confirm()');
   });
+});
+
+describe('the sheet lets the student pick the method the server charges', () => {
+  const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+
+  test('the picker exists and switches the method the pay call carries', () => {
+    expect(SHEET).toContain('setMethod(option)');
+    expect(SHEET).toContain("paymentSummary.inApp.walletTab");
+    expect(SHEET).toContain("initiatePayment(orderId, await getCachedAuthHeaders(), 'wallet'");
+  });
+});
+
+describe('a sheet outside the dialog content opts back into pointer events', () => {
+  for (const file of ['kashier-checkout-sheet.tsx', 'hosted-checkout-sheet.tsx']) {
+    test(`${file} is interactive inside a modal dialog`, () => {
+      const src = readFileSync(`src/components/student/${file}`, 'utf8');
+      // Radix's modal dialog sets pointer-events: none on the body while it is
+      // open; a sheet rendered outside DialogContent inherits it and takes no
+      // taps at all unless it opts back in.
+      expect(src).toContain("pointerEvents: 'auto'");
+      expect(src).toContain("touchAction: 'manipulation'");
+    });
+  }
 });
