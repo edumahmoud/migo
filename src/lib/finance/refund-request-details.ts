@@ -1,3 +1,4 @@
+import { displayGatewayReference } from '@/lib/payment/display-reference';
 import { supabaseServer } from '@/lib/supabase-server';
 
 /**
@@ -44,11 +45,9 @@ export interface RefundRequestDetail extends RefundRequestBase {
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs.filter(Boolean))) as string[];
 
-/** The visible transaction number for one payment row. */
+/** The visible transaction number for one payment row: the gateway's, or none. */
 function txOf(providerPaymentId: string | null | undefined): string | null {
-  if (!providerPaymentId) return null;
-  const head = providerPaymentId.trim().split(':')[0];
-  return /^[0-9]{5,}$/.test(head) ? head : providerPaymentId.trim() || null;
+  return displayGatewayReference(providerPaymentId);
 }
 
 export async function enrichRefundRequests(rows: RefundRequestBase[]): Promise<RefundRequestDetail[]> {

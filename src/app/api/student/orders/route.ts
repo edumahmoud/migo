@@ -1,3 +1,5 @@
+import { raiseOpsAlert } from '@/lib/ops-alert';
+import { zeroGatewayFeeIsAnomaly } from '@/lib/payment/provider-reference';
 import { getDefaultGatewayProvider, feeAppliesToProvider } from '@/lib/payment/fee-gateway';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
@@ -317,6 +319,16 @@ export async function POST(request: NextRequest) {
       fee_kind: 'percentage' | 'flat'; value: number; fixed_value?: number; sort_order: number;
       charge_mode?: 'on_top' | 'deducted'; teacher_share_percent?: number; gateway_provider?: string | null;
     }> | null };
+
+  if ((!activeFees.data || activeFees.data.length === 0) && zeroGatewayFeeIsAnomaly(checkoutProvider, true)) {
+    // A gateway with no tariff computes a zero fee for every order. That is not
+    // a silent zero any more: it is a configuration gap someone has to see.
+    await raiseOpsAlert(
+      'payments',
+      `fees:zero:${checkoutProvider}`,
+      `لا توجد رسوم مسجلة للبوابة ${checkoutProvider} — الطلبات بتتحسب برسوم صفر`,
+    );
+  }
 
   if (!activeFees.data || activeFees.data.length === 0) {
     // v117: synthesize a 0% platform_commission placeholder so the order

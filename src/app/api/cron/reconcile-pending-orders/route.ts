@@ -92,16 +92,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  // One run at a time. Two overlapping runs would ask the gateways twice and
-  // race each other on the same orders.
-  const { data: gotLock, error: lockErr } = await supabaseServer.rpc('cron_try_lock', {
-    p_name: 'reconcile-pending-orders',
-  });
+  // One run at a time, with a row lock. An advisory lock is per database session
+  // and this route runs over a connection pool, so taking and releasing it in two
+  // separate calls could leave it held forever; a claim on a row is atomic and
+  // expires on its own.
+  const LOCK_TTL_MS = 3 * 60_000;
+  await supabaseServer
+    .from('cron_heartbeats')
+    .upsert({ name: 'reconcile-pending-orders' }, { onConflict: 'name', ignoreDuplicates: true });
+  const { data: claimedLock, error: lockErr } = await supabaseServer
+    .from('cron_heartbeats')
+    .update({ locked_until: new Date(Date.now() + LOCK_TTL_MS).toISOString() })
+    .eq('name', 'reconcile-pending-orders')
+    .or(`locked_until.is.null,locked_until.lt.${new Date().toISOString()}`)
+    .select('name');
   if (lockErr) {
     console.error('[cron:reconcile-pending-orders] lock error:', lockErr.message);
     return NextResponse.json({ error: 'lock unavailable', details: lockErr.message }, { status: 500 });
   }
-  if (!gotLock) {
+  if (!claimedLock || claimedLock.length === 0) {
     console.info('[cron:reconcile-pending-orders] another run holds the lock — skipping');
     return NextResponse.json({ success: true, skipped: 'locked' });
   }
@@ -426,12 +435,18 @@ export async function GET(request: NextRequest) {
       { status: 500 },
     );
   } finally {
-    // Always give the lock back: the connection is pooled, so a lock left behind
-    // would keep every later run out.
-    const { error: unlockErr } = await supabaseServer.rpc('cron_unlock', {
-      p_name: 'reconcile-pending-orders',
-    });
-    if (unlockErr) console.error('[cron:reconcile-pending-orders] unlock failed:', unlockErr.message);
+    // Always give the lock back. If this does not land, the run that follows will
+    // see a held lock and skip — say so instead of passing silently.
+    const { data: released, error: unlockErr } = await supabaseServer
+      .from('cron_heartbeats')
+      .update({ locked_until: null })
+      .eq('name', 'reconcile-pending-orders')
+      .select('name');
+    if (unlockErr) {
+      console.error('[cron:reconcile-pending-orders] unlock failed:', unlockErr.message);
+    } else if (!released || released.length === 0) {
+      console.warn('[cron:reconcile-pending-orders] unlock matched no row — the next run may skip as locked');
+    }
   }
 }
 

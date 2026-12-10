@@ -357,34 +357,41 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   try {
-    // Clear any previous payment attempt on this order so the student
-    // can retry without stale state. The old provider_order_ref from a
-    // previous Paymob/Fawry attempt is cleared — the new call will
-    // generate a fresh reference. This ensures "cancel saving payment
-    // operation until payment is completed" semantics: the order stays
-    // clean (pending, no provider_order_ref) until the student actually
-    // initiates a new payment.
-    // The attempt row stays: the order stops pointing at it, but the session it
-    // created may still be payable, and reconciliation needs to find it.
-    await supabaseServer
-      .from('order_payment_attempts')
-      .update({ state: 'closed', superseded_at: new Date().toISOString() })
-      .eq('order_id', o.id)
-      .eq('state', 'active');
+    // The previous reference is NOT cleared here any more. Clearing it opened a
+    // window where the order pointed at nothing: a webhook arriving in that
+    // window could not find the order it was paying for, and the session it
+    // reports on was real money. The new attempt overwrites these columns when
+    // the gateway accepts it (saveAttempt); if creation fails, the old
+    // reference stays, which is exactly what a late webhook needs to settle.
+    // The attempt history keeps the old attempt too, superseded once the new one
+    // is written.
 
-    await supabaseServer
-      .from('orders')
-      .update({
-        provider_order_ref: null,
-        provider_session_id: null,
-        gateway_id: null,
-        payment_checkout_url: null,
-        payment_attempt_at: null,
-        payment_attempt_method: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', o.id)
-      .eq('status', 'pending');
+    // Two taps on Pay used to race: the guard reads, then acts, so both requests
+    // could create a session. This conditional update is the claim — only the
+    // request that moves payment_attempt_at forward gets to create one.
+    {
+      const claimWindowStart = new Date(Date.now() - 20_000).toISOString();
+      const { data: claimedRows, error: claimErr } = await supabaseServer
+        .from('orders')
+        .update({ payment_attempt_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', o.id)
+        .eq('student_id', auth.user.id)
+        .eq('status', 'pending')
+        .or(`payment_attempt_at.is.null,payment_attempt_at.lt.${claimWindowStart}`)
+        .select('id');
+      if (claimErr) {
+        return NextResponse.json(
+          { success: false, error: 'تعذّر بدء محاولة الدفع، حاول تاني' },
+          { status: 500 },
+        );
+      }
+      if (!claimedRows || claimedRows.length === 0) {
+        return NextResponse.json(
+          { success: false, error: 'جاري إنشاء صفحة دفع بالفعل — استنى لحظة وجرّب تاني', category: 'ATTEMPT_IN_PROGRESS' },
+          { status: 409 },
+        );
+      }
+    }
 
     // Resolve the gateway to use:
     // - If method=fawry → find a Fawry-enabled gateway

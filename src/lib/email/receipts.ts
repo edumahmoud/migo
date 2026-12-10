@@ -15,6 +15,7 @@ import { fileServeUrl } from '@/lib/serve-url';
 import { after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { isMailConfigured, sendMail } from './mailer';
+import { displayGatewayReference } from '@/lib/payment/display-reference';
 import { buildPurchaseReceipt, buildRefundReceipt } from './receipt-templates';
 import { getRefundWindowHours } from '@/lib/finance/refund-window';
 
@@ -170,7 +171,7 @@ async function sweepPurchases(): Promise<number> {
       courses: list.map((l) => ({ name: names.get(l.subject_id)?.name ?? 'مقرر', code: names.get(l.subject_id)?.join_code ?? null, amount: Number(l.gross_amount) })),
       total: list.reduce((s, l) => s + Number(l.gross_amount), 0),
       currency: list[0].currency || 'EGP',
-      transactionId: list[0].provider_payment_id ? list[0].provider_payment_id.split(':')[0] : null,
+      transactionId: displayGatewayReference(list[0].provider_payment_id),
       orderCode: (ord as { provider_order_ref?: string } | null)?.provider_order_ref ?? null,
       paidAt: list[0].created_at,
       baseUrl: baseUrl(),

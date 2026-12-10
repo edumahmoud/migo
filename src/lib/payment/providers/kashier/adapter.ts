@@ -485,8 +485,18 @@ export class KashierAdapter implements PaymentGateway {
     const orderStatus = String(order.status ?? '').toUpperCase();
     const orderPaid = orderStatus === 'CAPTURED';
     const orderUndecided = orderStatus === 'INITIATED' || orderStatus === 'AUTHORIZED';
-    const amountCents = Math.round(fromMajorUnits(order.amount) * 100);
-    const currency = typeof order.currency === 'string' && order.currency ? order.currency : 'EGP';
+    // The documented order payload does not promise amount/currency at the
+    // order level, so fall back to the transaction's own figures and never let
+    // a missing one turn into NaN.
+    const firstTx = Array.isArray(order.transactions) ? order.transactions[0] : undefined;
+    const orderAmount = order.amount ?? firstTx?.amount;
+    const amountCents = Number.isFinite(fromMajorUnits(orderAmount))
+      ? Math.round(fromMajorUnits(orderAmount) * 100)
+      : 0;
+    const currency =
+      (typeof order.currency === 'string' && order.currency)
+        ? order.currency
+        : (typeof firstTx?.currency === 'string' && firstTx.currency ? firstTx.currency : 'EGP');
     const merchantOrderId = typeof order.merchantOrderId === 'string' ? order.merchantOrderId : reference;
     const orderId = typeof order.orderId === 'string' ? order.orderId : reference;
 

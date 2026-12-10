@@ -36,8 +36,11 @@ describe('reconcile-pending-orders is provider-aware (v257, v259)', () => {
   });
 
   test('one run at a time, a bounded batch, and a heartbeat that can go stale', () => {
-    expect(ROUTE).toContain('cron_try_lock');
-    expect(ROUTE).toContain('cron_unlock');
+    // v268: a row claim with an expiry, not a session-scoped advisory lock
+    expect(ROUTE).toContain('locked_until');
+    expect(ROUTE).toContain('LOCK_TTL_MS');
+    expect(ROUTE).not.toContain('pg_try_advisory_lock');
+    expect(ROUTE).toContain('unlock matched no row');
     expect(ROUTE).toContain('BATCH_LIMIT');
     expect(ROUTE).toContain('TIME_BUDGET_MS');
     expect(ROUTE).toContain('cron_heartbeats');
