@@ -22,6 +22,9 @@ export interface AuthResult {
     id: string;
     email?: string;
     app_metadata?: Record<string, unknown>;
+    // Supabase's own user metadata, passed through as-is for the routes that read
+    // the name and avatar out of it.
+    user_metadata?: Record<string, unknown>;
   };
 }
 

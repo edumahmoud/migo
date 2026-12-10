@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
-import { isSessionRevoked } from '@/lib/auth-helpers';
+import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * Override the profile's role from app_metadata if the user is a superadmin.
@@ -48,38 +48,14 @@ async function applySuperadminOverride(
  */
 export async function GET(request: NextRequest) {
   try {
-    // Try Bearer token first (from client-side auth header)
-    let authUser = null;
-    const authHeader = request.headers.get('authorization');
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const { data: { user }, error } = await supabaseServer.auth.getUser(token);
-      if (!error && user) authUser = user;
-    }
-
-    // Fallback: try server-side cookie auth
-    if (!authUser) {
-      try {
-        const serverClient = await getSupabaseServerClient();
-        const { data: { user }, error } = await serverClient.auth.getUser();
-        if (!error && user) authUser = user;
-      } catch {
-        // Cookie auth might fail in API routes
-      }
-    }
-
-    if (!authUser) {
-      return NextResponse.json({ error: 'غير مسجل الدخول' }, { status: 401 });
-    }
-
-    // An administrator can sign this account out of every device: a token issued before
-    // that moment must not keep the app looking signed in.
-    if (await isSessionRevoked(request, authUser.id)) {
-      return NextResponse.json(
-        { success: false, error: 'تم تسجيل الخروج من جميع الأجهزة. سجّل الدخول من جديد.', session_revoked: true },
-        { status: 401 },
-      );
-    }
+    // This used to verify the token itself, which meant the boot call skipped every
+    // check authenticateRequest makes: the revoked-session rule, a ban, the pending
+    // verification, the second factor, and the one-session rule. It is also the call
+    // the app uses to find out that it was signed out, so it has to answer with the
+    // server's own reason instead of a bare 401.
+    const auth = await authenticateRequest(request);
+    if (!auth.success) return authErrorResponse(auth);
+    const authUser = auth.user;
 
     // Fetch user profile using service role (bypasses RLS)
     const { data: profile, error: profileError } = await supabaseServer
