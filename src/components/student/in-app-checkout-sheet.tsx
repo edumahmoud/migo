@@ -328,6 +328,14 @@ export default function InAppCheckoutSheet({
           if (cancelled) return;
         }
         if (cancelled) return;
+        // The wallet method is a different gateway integration (its own
+        // intention), so the card form must not be built at all: with both on
+        // screen the student saw card fields under the wallet tab and the
+        // card form's validation rejected the wallet number.
+        if (method !== 'card') {
+          setPhase((p) => (p === 'loading' ? 'ready' : p));
+          return;
+        }
         if (!window.Pixel) throw new Error('no_global');
         const host = await waitForContainer(containerId, CONTAINER_WAIT_MS, () => cancelled);
         if (cancelled) return;
@@ -547,8 +555,8 @@ export default function InAppCheckoutSheet({
                     {t('paymentSummary.inApp.method')}
                   </span>
                   <span className="text-[12px] font-semibold text-foreground">
-                    {walletAvailable
-                      ? `${t('paymentSummary.inApp.cardMethod')} · ${t('paymentSummary.inApp.walletMethod')}`
+                    {method === 'wallet'
+                      ? t('paymentSummary.inApp.walletMethod')
                       : t('paymentSummary.inApp.cardMethod')}
                   </span>
                 </div>
@@ -586,6 +594,10 @@ export default function InAppCheckoutSheet({
                     </button>
                   ))}
                 </div>
+              )}
+
+              {method === 'card' && (
+                <div id={containerId} className="mt-3.5 min-h-[206px]" />
               )}
 
               <div className="mt-3.5">
@@ -671,9 +683,7 @@ export default function InAppCheckoutSheet({
                       </p>
                     )}
                   </div>
-                ) : (
-                  <div id={containerId} className="min-h-[206px]" />
-                )}
+                ) : null}
               </div>
 
               <div className="mt-auto shrink-0 pt-2">
