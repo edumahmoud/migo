@@ -40,7 +40,6 @@ import {
   MoreVertical,
   Pencil,
   Clock,
-  Search,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { computeAllMetrics } from '@/lib/performance-calculator';
