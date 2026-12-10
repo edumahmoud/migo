@@ -383,6 +383,7 @@
     "tracking": "Performance Tracking",
     "studentTracking": "Performance Tracking",
     "performanceTracking": "Performance Tracking",
+    "visits": "Site and app visits",
     "paymentGateways": "Payment Gateways",
     "files": "My Files",
     "summaries": "Summaries",
@@ -2718,6 +2719,16 @@
     }
   },
   "admin": {
+    "visits": {
+      "todayTotal": "Visits today",
+      "todayWeb": "From the site",
+      "todayApp": "From the app",
+      "topCountries": "Top countries (7 days)",
+      "topCities": "Top cities (7 days)",
+      "noData": "No visits yet",
+      "loadFailed": "Could not load the visit numbers",
+      "note": "One visit per visitor per hour, with no IP address stored."
+    },
     "guardians": {
       "title": "Guardians",
       "desc": "Every student's guardian login: the code, the channel the credentials went to, and the last sign-in. Passwords are stored hashed, so none can appear here.",
