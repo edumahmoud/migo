@@ -24,7 +24,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, CreditCard, Loader2, ShieldCheck, Wallet } from 'lucide-react';
+import { Check, CreditCard, Loader2, ShieldCheck, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useTranslations } from '@/i18n/use-translations';
@@ -435,18 +435,6 @@ export default function InAppCheckoutSheet({
     }
   }, [msisdn, orderId, startConfirming, t]);
 
-  // Where the student is in the flow, in words a 12-year-old reads once.
-  const step: 1 | 2 | 3 =
-    phase === 'paid' ? 3 : phase === 'confirming' || phase === 'awaiting_wallet' ? 2 : 1;
-  const stepLabel =
-    step === 3
-      ? t('paymentSummary.inApp.stepDone')
-      : step === 2
-        ? t('paymentSummary.inApp.stepConfirm')
-        : method === 'wallet'
-          ? t('paymentSummary.inApp.stepWallet')
-          : t('paymentSummary.inApp.stepCard');
-
   return (
     <Dialog
       open={open}
@@ -463,60 +451,34 @@ export default function InAppCheckoutSheet({
         <DialogTitle className="sr-only">{t('paymentSummary.inApp.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('paymentSummary.inApp.subtitle')}</DialogDescription>
         <div className="flex h-full min-h-0 flex-col bg-white dark:bg-card">
-          {/* Top bar: back arrow, title, cancel. */}
-          <div className="relative flex shrink-0 items-center justify-center border-b border-gray-100 px-4 pb-2.5 pt-[max(0.6rem,env(safe-area-inset-top))] dark:border-border">
-            <button
-              type="button"
-              onClick={() => callbacks.current.onClose()}
-              aria-label={t('paymentSummary.inApp.close')}
-              className="absolute start-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-700 outline-none transition-colors hover:bg-gray-100 dark:text-foreground"
-            >
-              <ArrowRight className="h-6 w-6" />
-            </button>
-            <span className="text-[17px] font-bold text-gray-900 dark:text-foreground">
-              {t('paymentSummary.inApp.title')}
-            </span>
+          {/* One bar, like the Kashier sheet: the wordmark and what this is, and a
+              single X to close. No second title row. */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
+              <div className="min-w-0">
+                <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
+                <p className="truncate text-[11px] font-medium text-muted-foreground">
+                  {t('paymentSummary.inApp.tagline')}
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => callbacks.current.onClose()}
               disabled={phase === 'confirming'}
-              className="absolute end-3 text-[14px] font-semibold text-gray-500 outline-none transition-colors hover:text-gray-700 disabled:opacity-50 dark:text-muted-foreground"
+              aria-label={t('paymentSummary.inApp.close')}
+              className="shrink-0 rounded-full p-1.5 text-muted-foreground outline-none transition-colors hover:bg-muted disabled:opacity-50"
             >
-              {t('paymentSummary.inApp.close')}
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Where am I? Three steps; the current one is named in plain words. */}
-          <div className="shrink-0 px-4 pt-2.5">
-            <div className="flex gap-1.5" aria-hidden="true">
-              {[1, 2, 3].map((n) => (
-                <span
-                  key={n}
-                  className={`h-1.5 flex-1 rounded-full ${n <= step ? 'bg-teal-600' : 'bg-gray-200 dark:bg-muted'}`}
-                />
-              ))}
-            </div>
-            <p className="mt-1.5 text-center text-[13px] font-semibold text-gray-600 dark:text-muted-foreground">
-              {stepLabel}
-            </p>
-          </div>
-
-          {/* Phone: one column, full screen. Desktop: summary beside the form. */}
-          <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3 dark:border-border sm:w-[40%] sm:overflow-hidden sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-5 sm:py-5 dark:sm:bg-sky-950/15">
-              {/* Same opening as the Kashier sheet: our wordmark, then what is being
-                  paid. The two gateways should not feel like two products. */}
-              <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3.5">
-                <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
-                <div className="min-w-0">
-                  <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
-                  <p className="truncate text-[11px] font-medium text-muted-foreground">
-                    {t('paymentSummary.inApp.cardMethod')}
-                  </p>
-                </div>
-              </div>
+          {/* One column at every width, like the Kashier sheet. */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div className="flex min-h-full flex-col px-5 pb-4 pt-3.5">
               {/* What the student is paying for, and how much — before anything else. */}
-              <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 sm:rounded-2xl sm:border-teal-100 sm:bg-teal-50/60 sm:p-4 dark:border-border dark:bg-card/60">
+              <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 dark:border-border dark:bg-card/60">
                 <p className="text-[11px] font-semibold text-muted-foreground">
                   {t('paymentSummary.inApp.orderSummary')}
                 </p>
@@ -526,11 +488,21 @@ export default function InAppCheckoutSheet({
                   </p>
                 )}
                 <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-gray-500 dark:text-muted-foreground">
-                    {t('paymentSummary.inApp.total')}
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {t('paymentSummary.inApp.amount')}
                   </span>
-                  <span dir="ltr" className="text-[24px] font-extrabold leading-none text-teal-700 dark:text-teal-400">
+                  <span dir="ltr" className="text-[22px] font-extrabold leading-none text-teal-700 dark:text-teal-400">
                     {amountLabel}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {t('paymentSummary.inApp.method')}
+                  </span>
+                  <span className="text-[12px] font-semibold text-foreground">
+                    {walletAvailable
+                      ? `${t('paymentSummary.inApp.cardMethod')} · ${t('paymentSummary.inApp.walletMethod')}`
+                      : t('paymentSummary.inApp.cardMethod')}
                   </span>
                 </div>
               </div>
@@ -540,7 +512,7 @@ export default function InAppCheckoutSheet({
                   repeats it. If the form ever grows past the screen it scrolls
                   inside this box, so the button and the security note below
                   can never be pushed out of view. */}
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="mt-3.5">
                 {phase === 'declined' ? (
                   /* The bank refused (or never answered): say so plainly, offer one
                      retry and a way out. No codes, no spinner. */
@@ -618,9 +590,7 @@ export default function InAppCheckoutSheet({
                     )}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-gray-200 bg-white p-2 dark:border-border dark:bg-card sm:p-3">
-                    <div id={containerId} className="min-h-[206px]" />
-                  </div>
+                  <div id={containerId} className="min-h-[206px]" />
                 )}
               </div>
 
@@ -713,12 +683,15 @@ export default function InAppCheckoutSheet({
                       </span>
                     </button>
                   ))}
-                <p className="mt-2 flex items-start justify-center gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-center text-[12.5px] leading-snug text-gray-500 dark:text-muted-foreground">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
-                  <span>{t('paymentSummary.inApp.securityNote')}</span>
-                </p>
               </div>
             </div>
+          </div>
+          {/* Pinned to the bottom of the sheet, the way Kashier closes its page. */}
+          <div className="shrink-0 border-t border-border/60 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <p className="flex items-start justify-center gap-1.5 text-center text-[12.5px] leading-snug text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+              <span>{t('paymentSummary.inApp.securityNote')}</span>
+            </p>
           </div>
         </div>
       </DialogContent>
