@@ -206,6 +206,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
   }
 
+  // 3c. Claim the session before any gateway call. Two taps used to reach
+  //     Kashier/Paymob twice and leave an orphan session behind; this conditional
+  //     update lets exactly one request through per 20-second window.
+  {
+    const claimWindowStart = new Date(Date.now() - 20_000).toISOString();
+    const { data: claimedRows, error: claimErr } = await supabaseServer
+      .from('orders')
+      .update({ payment_attempt_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq('checkout_session_id', sessionId)
+      .eq('student_id', auth.user.id)
+      .eq('status', 'pending')
+      .or(`payment_attempt_at.is.null,payment_attempt_at.lt.${claimWindowStart}`)
+      .select('id');
+    if (claimErr) {
+      return NextResponse.json({ success: false, error: 'تعذّر بدء محاولة الدفع، حاول تاني' }, { status: 500 });
+    }
+    if (!claimedRows || claimedRows.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'جاري إنشاء صفحة دفع بالفعل — استنى لحظة وجرّب تاني', category: 'ATTEMPT_IN_PROGRESS' },
+        { status: 409 },
+      );
+    }
+  }
+
   // 4. Idempotency: if any order already has a Paymob intention ID
   //    (provider_order_ref set to a Paymob-style ID, not the original
   //    `order_<uuid>` placeholder), return the existing checkout URL.
