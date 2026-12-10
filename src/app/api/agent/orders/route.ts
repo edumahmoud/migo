@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAgent, authErrorResponse } from '@/lib/auth-helpers';
+import { isTeacherVisibleOrder } from '@/lib/teacher/order-visibility';
 
 /**
  * GET /api/agent/orders
@@ -32,6 +33,8 @@ interface OrderRow {
   checkout_session_id?: string | null;
   currency: string;
   status: string;
+  provider?: string | null;
+  payment_attempt_at?: string | null;
   provider_order_ref: string | null;
   created_at: string;
   subjects: { id: string; name: string; teacher_id: string; price: number | null } | null;
@@ -54,6 +57,7 @@ export async function GET(request: NextRequest) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, currency, status,
+      provider, payment_attempt_at,
       base_amount, fees_total, grand_total, fees_breakdown,
       provider_order_ref, checkout_session_id, created_at,
       plan_id, plan_duration_days,
@@ -72,8 +76,10 @@ export async function GET(request: NextRequest) {
   }
 
   const allOrders = (orders ?? []) as unknown as OrderRow[];
+  // Same rule as the teacher's own list: a pending order the student never
+  // started paying is not a request yet, so it does not reach the agent either.
   const teacherOrders = allOrders.filter(
-    (o) => o.subjects?.teacher_id === teacherId,
+    (o) => o.subjects?.teacher_id === teacherId && isTeacherVisibleOrder(o, false),
   );
 
   return NextResponse.json({

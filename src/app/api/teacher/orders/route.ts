@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
+import { isTeacherVisibleOrder } from '@/lib/teacher/order-visibility';
 
 /**
  * GET /api/teacher/orders
@@ -33,6 +34,8 @@ interface OrderRow {
   grand_total?: number | null;
   currency: string;
   status: string;
+  provider?: string | null;
+  payment_attempt_at?: string | null;
   provider_order_ref: string | null;
   checkout_session_id: string | null;
   created_at: string;
@@ -54,6 +57,7 @@ export async function GET(request: NextRequest) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, currency, status,
+      provider, payment_attempt_at,
       base_amount, fees_total, grand_total,
       provider_order_ref, checkout_session_id, created_at,
       plan_id, plan_duration_days,
@@ -94,6 +98,15 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // A pending order is a request the teacher has to act on only once the
+  // student actually started paying. An order created by a tap on «اشتراك»
+  // that never reached the gateway stays out of this list; a free order is a
+  // real request from the start, and so is one the student asked to activate
+  // manually.
+  const visibleOrders = teacherOrders.filter((o) =>
+    isTeacherVisibleOrder(o, requestByOrder.has(o.id)),
+  );
+
   // Seats this teacher handed over themselves (`teacher_add`). They carry no
   // order, so without this the teacher's own list stayed empty after a grant
   // while the request sat in the administrator's queue. Status is the seat's
@@ -125,7 +138,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     success: true,
     grants,
-    orders: teacherOrders.map((o) => ({
+    orders: visibleOrders.map((o) => ({
       id: o.id,
       student_id: o.student_id,
       subject_id: o.subject_id,
@@ -153,7 +166,7 @@ export async function GET(request: NextRequest) {
           }
         : null,
     })),
-    count: teacherOrders.length,
+    count: visibleOrders.length,
     grants_count: grants.length,
   });
 }
