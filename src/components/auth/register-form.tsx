@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 import {
   Card,
   CardContent,
@@ -86,7 +87,6 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   }, [loaded, fetchInstitution]);
 
   const displayName = institution?.name || t('common.appName');
-  const displayLogo = institution?.logo_url;
 
   const passwordStrength = useMemo(() => getPasswordStrength(password, t), [password, t]);
 
@@ -230,14 +230,14 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       >
         <Card className="border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block overflow-y-auto">
           <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
-            {displayLogo && (
+            {(
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
-                <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
+                <InstitutionLogo boxClassName="h-full w-full" imgClassName="h-full w-full object-cover" alt={displayName} />
               </motion.div>
             )}
             <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">

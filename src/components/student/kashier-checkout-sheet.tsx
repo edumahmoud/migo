@@ -25,6 +25,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { type IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { readKashierMessage } from '@/lib/payment/kashier-iframe-messages';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 
 export interface KashierCheckoutSheetProps {
   checkout: IframeCheckout;
@@ -127,12 +128,7 @@ export default function KashierCheckoutSheet({
         <div className="border-b border-border/60 px-5 pb-4 pt-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm font-black text-white shadow-sm"
-              >
-                A
-              </span>
+              <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
               <div className="min-w-0">
                 <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
                 <p className="truncate text-[11px] font-medium text-muted-foreground">

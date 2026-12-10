@@ -25,7 +25,6 @@ import {
   Megaphone,
   Building2,
   StickyNote,
-  GraduationCap,
   Package,
   UserCog,
   Wallet,
@@ -50,6 +49,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useInstitutionStore } from '@/stores/institution-store';
 import { useLockedSectionsStore } from '@/stores/locked-sections-store';
 import StickyNoteModal from '@/components/shared/sticky-note-modal';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 
 // -------------------------------------------------------
 // Types
@@ -224,20 +224,12 @@ function SidebarLogo() {
     if (!loaded) fetchInstitution();
   }, [loaded, fetchInstitution]);
 
-  if (institution?.logo_url) {
-    return (
-      <img
-        src={institution.logo_url}
-        alt={institution.name}
-        className="h-8 w-8 shrink-0 rounded-xl object-cover border border-sidebar-primary/20 shadow-sm"
-      />
-    );
-  }
-
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary shadow-sm">
-      <GraduationCap className="h-4 w-4 text-sidebar-primary-foreground" />
-    </div>
+    <InstitutionLogo
+      boxClassName="h-8 w-8 rounded-xl border border-sidebar-primary/20 shadow-sm"
+      imgClassName="object-cover"
+      alt={institution?.name}
+    />
   );
 }
 

@@ -17,6 +17,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { toast } from 'sonner';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction } from '@/components/ui/alert-dialog';
 import TelegramLogin from '@/components/auth/telegram-login';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 
 interface LoginFormProps {
   onSwitchToRegister?: () => void;
@@ -45,7 +46,6 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
   }, [loaded, fetchInstitution]);
 
   const displayName = loaded ? (institution?.name || t('common.appName')) : '';
-  const displayLogo = institution?.logo_url;
 
   const routeAfterLogin = async () => {
     const user = useAuthStore.getState().user;
@@ -187,7 +187,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
       >
         <Card className="auth-login-card border-0 shadow-2xl bg-white/95 dark:bg-none dark:bg-card/95 backdrop-blur-sm flex-1 sm:flex-none flex flex-col sm:block">
           <CardHeader className="text-center pb-1 pt-3 sm:pt-6 sm:pb-2 px-4 sm:px-6">
-            {displayLogo && (
+            {(
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -195,7 +195,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 data-login-logo
                 className="mx-auto mb-2 sm:mb-4 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 shadow-lg overflow-hidden dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
               >
-                <img loading="lazy" decoding="async" src={displayLogo} alt={displayName} className="h-full w-full object-cover" />
+                <InstitutionLogo boxClassName="h-full w-full" imgClassName="h-full w-full object-cover" alt={displayName} />
               </motion.div>
             )}
             <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-foreground">
