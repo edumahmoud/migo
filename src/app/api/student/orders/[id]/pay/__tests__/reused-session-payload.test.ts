@@ -25,3 +25,13 @@ describe('a resumed session returns the payload its surface needs', () => {
     expect(fetchPay).toBeGreaterThan(clearInApp);
   });
 });
+
+describe('an embedded form that draws nothing is a failure, not a ready sheet', () => {
+  const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+
+  test('an empty container flips the sheet to failed so the way out shows', () => {
+    expect(SHEET).toContain('FORM_RENDER_TIMEOUT_MS');
+    expect(SHEET).toContain("querySelectorAll('input, iframe, select')");
+    expect(SHEET).toContain("setFailure('form_not_rendered')");
+  });
+});
