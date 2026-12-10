@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound, Loader2, RefreshCw, Share2, ShieldOff, ShieldCheck, Users } from 'lucide-react';
+import { Copy, KeyRound, Loader2, RefreshCw, Share2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
@@ -27,7 +27,7 @@ export default function GuardianCard({ studentId }: { studentId?: string }) {
   const { t, direction } = useTranslations();
   const [state, setState] = useState<GuardianState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState<'rotate' | 'disable' | 'enable' | null>(null);
+  const [busy, setBusy] = useState<'rotate' | null>(null);
   const [once, setOnce] = useState<{ code: string; password: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -69,30 +69,6 @@ export default function GuardianCard({ studentId }: { studentId?: string }) {
           json.channel === 'telegram' ? t('settings.guardian.sentTelegram') : t('settings.guardian.sentEmail'),
         );
       }
-      await load();
-    } catch {
-      toast.error(t('settings.guardian.failed'));
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const toggle = async () => {
-    const next = state?.status === 'disabled' ? 'active' : 'disabled';
-    setBusy(next === 'active' ? 'enable' : 'disable');
-    try {
-      const headers = await getCachedAuthHeaders();
-      const res = await fetch('/api/guardian/credentials/disable', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify({ studentId, status: next }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        toast.error(json.error || t('settings.guardian.failed'));
-        return;
-      }
-      toast.success(next === 'active' ? t('settings.guardian.enabled') : t('settings.guardian.disabled'));
       await load();
     } catch {
       toast.error(t('settings.guardian.failed'));
@@ -193,15 +169,6 @@ export default function GuardianCard({ studentId }: { studentId?: string }) {
           >
             {busy === 'rotate' ? <Loader2 className="h-3 w-3 animate-spin" /> : state.credentials_issued ? <RefreshCw className="h-3 w-3" /> : <KeyRound className="h-3 w-3" />}
             {state.credentials_issued ? t('settings.guardian.rotate') : t('settings.guardian.issue')}
-          </button>
-          <button
-            type="button"
-            onClick={toggle}
-            disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium text-muted-foreground disabled:opacity-60"
-          >
-            {state.status === 'disabled' ? <ShieldCheck className="h-3 w-3" /> : <ShieldOff className="h-3 w-3" />}
-            {state.status === 'disabled' ? t('settings.guardian.enable') : t('settings.guardian.disable')}
           </button>
         </div>
       </div>

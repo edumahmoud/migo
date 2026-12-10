@@ -24,12 +24,14 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
   const actor = profile as { id: string; role: string; email: string | null } | null;
   if (!actor) return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
+  // The student cannot disable their own guardian account; only a teacher or admin can.
+  if (actor.role === 'student') return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
   if (!(await canManageGuardian(actor, studentId))) {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
   }
 
   const ok = await setGuardianStatus({ studentId, status, actorId: actor.id, actorEmail: actor.email, actorRole: actor.role });
-  if (!ok) return NextResponse.json({ success: false, error: 'تعذر تحديث الحساب' }, { status: 500 });
+  if (!ok) return NextResponse.json({ success: false, error: 'تعذّر تحديث الحساب' }, { status: 500 });
   return NextResponse.json({ success: true, status });
 }
 
