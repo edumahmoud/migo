@@ -6341,6 +6341,7 @@
     "cancelOrderTitle": "إلغاء الطلب المعلّق",
     "cancelButton": "إلغاء",
     "grantsTitle": "منح أرسلتها",
+    "grantFormTitle": "منح مقرر لطالب",
     "grantsEmpty": "لم ترسل أي منحة بعد.",
     "grantStatusPending": "معلّق",
     "grantStatusApproved": "مقبول",
