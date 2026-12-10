@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { pushFcmToToken } from '@/lib/fcm';
-import { setDeviceShared } from '@/lib/device-accounts';
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
@@ -44,18 +43,6 @@ export async function POST(request: NextRequest) {
 
   const now = new Date().toISOString();
   switch (body.action) {
-    // One account per device is the default. This is the admin's way to say a device
-    // is meant to carry more than one (a family tablet, a lab machine), and to take
-    // that back. Off unless an admin sets it.
-    case 'mark_shared':
-    case 'unmark_shared': {
-      const shared = body.action === 'mark_shared';
-      let updated = 0;
-      for (const id of ids) {
-        if (await setDeviceShared(id, shared, auth.user.id)) updated++;
-      }
-      return NextResponse.json({ success: true, updated, isShared: shared });
-    }
     case 'force_update': {
       // Each device is told to update from the version it runs now; it clears itself when the version changes.
       const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version, fcm_token').in('device_id', ids);

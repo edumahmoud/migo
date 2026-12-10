@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Send, RefreshCw, Ban, X, ChevronDown, ListChecks, Users } from 'lucide-react';
+import { Search, Send, RefreshCw, Ban, X, ChevronDown, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -301,12 +301,6 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
               <Button size="sm" variant="outline" disabled={busy || !chosen.length} onClick={() => onAction('force_update', chosen)}>
                 <RefreshCw className="me-1.5 h-4 w-4" />طلب تحديث
               </Button>
-              <Button size="sm" variant="outline" disabled={busy || !chosen.length} onClick={() => onAction('mark_shared', chosen)}>
-                <Users className="me-1.5 h-4 w-4" />جهاز مشترك
-              </Button>
-              <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => onAction('unmark_shared', chosen)}>
-                إلغاء المشاركة
-              </Button>
               <Button size="sm" variant="ghost" disabled={busy || !chosen.length} onClick={() => setPicked(new Set())}>
                 <X className="me-1.5 h-4 w-4" />مسح التحديد
               </Button>
@@ -332,9 +326,6 @@ export function AppDevicesView({ data, busy, msg, onAction }: AppDevicesViewProp
           )}
           <p className="mt-2 text-xs text-muted-foreground">
             «طلب تحديث» يعرض للمستخدم شاشة تحديث إجبارية حتى يحدّث التطبيق. لحظر شخص بالكامل استخدم «حظر المستخدم» في صف الجهاز.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            الجهاز الواحد لحساب واحد افتراضيًا. «جهاز مشترك» يسمح لأكثر من حساب باستخدامه (تابلت عائلي أو جهاز معمل)، و«إلغاء المشاركة» يرجّعه للقاعدة.
           </p>
         </div>}
         {msg && <p className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-foreground">{msg}</p>}

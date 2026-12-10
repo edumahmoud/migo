@@ -228,39 +228,22 @@ REVOKE ALL ON FUNCTION public.session_revoke_others(uuid,text,text) FROM PUBLIC,
 GRANT EXECUTE ON FUNCTION public.session_revoke_others(uuid,text,text) TO service_role;
 
 -- ── 4. One account per device ───────────────────────────────────────────────
--- A phone, a family tablet, a shared classroom PC: the same device can be used by
--- more than one account, and the account holder has no way to see it. The default is
--- that a device belongs to one account at a time; a device the admin marks as shared
--- (a family tablet, a lab machine) may carry several.
+-- device_registry (v161) already records the first account that used a device, and
+-- `is_shared` is the admin's mark for a family tablet or a lab machine — the
+-- «الأجهزة المشتركة» screen sets it. What was missing is a rule at sign-in: nothing
+-- read that record, so a second account on the same device went unnoticed unless it
+-- happened inside an exam window. device_claim reads it and answers.
 --
--- Like everything else here, it records first and refuses only when the policy
--- enforces. 'log' means a switch is written down and nothing blocks.
-CREATE TABLE IF NOT EXISTS public.device_accounts (
-  device_id     text PRIMARY KEY,
-  user_id       uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
-  -- Set by an admin for a device that is meant to carry more than one account.
-  is_shared     boolean NOT NULL DEFAULT false,
-  -- The account that was on this device before the current one, and when it changed.
-  previous_user uuid,
-  switched_at   timestamptz,
-  first_seen    timestamptz NOT NULL DEFAULT now(),
-  last_seen     timestamptz NOT NULL DEFAULT now(),
-  set_by        uuid,
-  set_at        timestamptz
-);
-CREATE INDEX IF NOT EXISTS idx_device_accounts_user ON public.device_accounts(user_id);
-ALTER TABLE public.device_accounts ENABLE ROW LEVEL SECURITY;
--- No policies: only the service role (server routes) reads or writes it.
-
-COMMENT ON COLUMN public.device_accounts.is_shared IS
-  'Admin-marked device that may carry more than one account. Default false: one account per device.';
-
-CREATE OR REPLACE FUNCTION public.device_claim(p_user uuid, p_device text)
+-- No new table: the device already has one, and its `uses` counter is what the cheat
+-- alerts read. Like everything else here, it records first and refuses only when the
+-- policy enforces.
+CREATE OR REPLACE FUNCTION public.device_claim(p_user uuid, p_device text, p_ip text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_policy session_policy;
-  v_row    device_accounts;
+  v_row    device_registry;
+  v_shared boolean;
   v_owner  uuid;
 BEGIN
   IF p_user IS NULL OR p_device IS NULL OR p_device = '' THEN
@@ -269,58 +252,62 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtext('device_claim:' || p_device));
 
-  SELECT * INTO v_row FROM device_accounts WHERE device_id = p_device FOR UPDATE;
+  SELECT * INTO v_row FROM device_registry WHERE device_id = p_device FOR UPDATE;
 
   IF v_row.device_id IS NULL THEN
-    INSERT INTO device_accounts (device_id, user_id, first_seen, last_seen)
-    VALUES (p_device, p_user, now(), now());
-    RETURN jsonb_build_object('outcome', 'registered');
+    INSERT INTO device_registry (device_id, owner_id, last_seen, last_ip)
+    VALUES (p_device, p_user, now(), p_ip)
+    ON CONFLICT (device_id) DO UPDATE SET last_seen = now(), last_ip = coalesce(excluded.last_ip, device_registry.last_ip);
+    INSERT INTO device_accounts (device_id, user_id) VALUES (p_device, p_user)
+    ON CONFLICT (device_id, user_id) DO UPDATE SET last_seen = now(), uses = device_accounts.uses + 1;
+    RETURN jsonb_build_object('outcome', 'registered', 'is_shared', false);
   END IF;
 
-  IF v_row.user_id = p_user THEN
-    UPDATE device_accounts SET last_seen = now() WHERE device_id = p_device;
-    RETURN jsonb_build_object('outcome', 'same', 'is_shared', v_row.is_shared);
+  -- The admin's mark, or a request from a registered lab network.
+  v_shared := coalesce(v_row.is_shared, false) OR public.is_shared_context(p_device, p_ip);
+
+  IF v_row.owner_id IS NULL THEN
+    UPDATE device_registry
+       SET owner_id = p_user, last_seen = now(), last_ip = coalesce(p_ip, last_ip)
+     WHERE device_id = p_device;
+    INSERT INTO device_accounts (device_id, user_id) VALUES (p_device, p_user)
+    ON CONFLICT (device_id, user_id) DO UPDATE SET last_seen = now(), uses = device_accounts.uses + 1;
+    RETURN jsonb_build_object('outcome', 'registered', 'is_shared', v_shared);
   END IF;
 
-  -- A device the admin marked as shared carries several accounts on purpose.
-  IF v_row.is_shared THEN
-    UPDATE device_accounts SET last_seen = now() WHERE device_id = p_device;
+  IF v_row.owner_id = p_user THEN
+    UPDATE device_registry SET last_seen = now(), last_ip = coalesce(p_ip, last_ip) WHERE device_id = p_device;
+    INSERT INTO device_accounts (device_id, user_id) VALUES (p_device, p_user)
+    ON CONFLICT (device_id, user_id) DO UPDATE SET last_seen = now(), uses = device_accounts.uses + 1;
+    RETURN jsonb_build_object('outcome', 'same', 'is_shared', v_shared);
+  END IF;
+
+  -- Another account owns this device. A shared device carries several on purpose.
+  IF v_shared THEN
+    UPDATE device_registry SET last_seen = now(), last_ip = coalesce(p_ip, last_ip) WHERE device_id = p_device;
+    INSERT INTO device_accounts (device_id, user_id) VALUES (p_device, p_user)
+    ON CONFLICT (device_id, user_id) DO UPDATE SET last_seen = now(), uses = device_accounts.uses + 1;
     RETURN jsonb_build_object('outcome', 'shared', 'is_shared', true);
   END IF;
 
   SELECT * INTO v_policy FROM session_policy WHERE id;
 
   IF coalesce(v_policy.enforcement, 'log') = 'enforce' THEN
-    RETURN jsonb_build_object('outcome', 'refused', 'is_shared', false, 'last_seen', v_row.last_seen);
+    -- Nothing is written: this account did not get in.
+    RETURN jsonb_build_object('outcome', 'refused', 'is_shared', false, 'owner_id', v_row.owner_id);
   END IF;
 
-  -- Log-only: record the switch and let it through.
-  v_owner := v_row.user_id;
-  UPDATE device_accounts
-     SET user_id = p_user, previous_user = v_owner, switched_at = now(), last_seen = now()
+  -- Log-only: the second account works, and the switch is recorded so it can be seen.
+  v_owner := v_row.owner_id;
+  UPDATE device_registry
+     SET owner_id = p_user, last_seen = now(), last_ip = coalesce(p_ip, last_ip)
    WHERE device_id = p_device;
+  INSERT INTO device_accounts (device_id, user_id) VALUES (p_device, p_user)
+  ON CONFLICT (device_id, user_id) DO UPDATE SET last_seen = now(), uses = device_accounts.uses + 1;
   RETURN jsonb_build_object('outcome', 'switch-logged', 'is_shared', false, 'previous_user', v_owner);
 END $$;
-REVOKE ALL ON FUNCTION public.device_claim(uuid,text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.device_claim(uuid,text) TO service_role;
-
-CREATE OR REPLACE FUNCTION public.device_set_shared(p_device text, p_shared boolean, p_admin uuid)
-RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF p_device IS NULL OR p_device = '' THEN
-    RETURN jsonb_build_object('updated', false);
-  END IF;
-  UPDATE device_accounts
-     SET is_shared = coalesce(p_shared, false), set_by = p_admin, set_at = now()
-   WHERE device_id = p_device;
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('updated', false);
-  END IF;
-  RETURN jsonb_build_object('updated', true, 'is_shared', coalesce(p_shared, false));
-END $$;
-REVOKE ALL ON FUNCTION public.device_set_shared(text,boolean,uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.device_set_shared(text,boolean,uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.device_claim(uuid,text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.device_claim(uuid,text,text) TO service_role;
 
 -- ── 5. Retire the client-side tracker's rows ────────────────────────────────
 -- Rows written by src/lib/session-tracker.ts carry no Supabase session id, so they
