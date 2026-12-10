@@ -3217,7 +3217,8 @@
     "refundRequestApproved": "Request approved",
     "refundRequestRejected": "Request rejected",
     "excelPeriodLine": "Period: {from} → {to}",
-    "excelGeneratedLine": "Generated: {stamp}"
+    "excelGeneratedLine": "Generated: {stamp}",
+    "studentEnrollmentExpired": "Expired"
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
@@ -4324,8 +4325,8 @@
     "inputMethod": "Input Method",
     "latestResults": "Latest Results",
     "latestSummaries": "Latest Summaries",
-    "linkNewTeacher": "Link New Teacher",
-    "linkNewTeacherTitle": "Link to a New Teacher",
+    "linkNewTeacher": "Search for a teacher",
+    "linkNewTeacherTitle": "Search for a teacher",
     "linkRequestSent": "You can now view the teacher courses and subscribe",
     "loadingData": "Loading data...",
     "loadingFiles": "Loading files...",
@@ -4575,7 +4576,8 @@
     "teachersTabLinked": "Linked teachers",
     "teachersTabAll": "All teachers",
     "noTeacherMatch": "No teacher matches that name.",
-    "noTeachersYet": "No teachers yet."
+    "noTeachersYet": "No teachers yet.",
+    "searchTeacherCta": "Search for a teacher"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",
