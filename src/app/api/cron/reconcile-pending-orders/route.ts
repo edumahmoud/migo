@@ -12,7 +12,6 @@ import { raiseOpsAlert } from '@/lib/ops-alert';
 
 // One run must finish inside the function's limit: the batch is capped and the
 // loop stops on its own clock rather than being cut off mid-order.
-export const maxDuration = 60;
 const BATCH_LIMIT = 20;
 const TIME_BUDGET_MS = 45_000;
 /** A scheduled job that has not succeeded for this long is not working, even if it is still being called. */
