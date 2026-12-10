@@ -227,6 +227,101 @@ END $$;
 REVOKE ALL ON FUNCTION public.session_revoke_others(uuid,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.session_revoke_others(uuid,text,text) TO service_role;
 
+-- ── 5. One account per device ───────────────────────────────────────────────
+-- A phone, a family tablet, a shared classroom PC: the same device can be used by
+-- more than one account, and the account holder has no way to see it. The default is
+-- that a device belongs to one account at a time; a device the admin marks as shared
+-- (a family tablet, a lab machine) may carry several.
+--
+-- Like everything else here, it records first and refuses only when the policy
+-- enforces. 'log' means a switch is written down and nothing blocks.
+CREATE TABLE IF NOT EXISTS public.device_accounts (
+  device_id     text PRIMARY KEY,
+  user_id       uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  -- Set by an admin for a device that is meant to carry more than one account.
+  is_shared     boolean NOT NULL DEFAULT false,
+  -- The account that was on this device before the current one, and when it changed.
+  previous_user uuid,
+  switched_at   timestamptz,
+  first_seen    timestamptz NOT NULL DEFAULT now(),
+  last_seen     timestamptz NOT NULL DEFAULT now(),
+  set_by        uuid,
+  set_at        timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_device_accounts_user ON public.device_accounts(user_id);
+ALTER TABLE public.device_accounts ENABLE ROW LEVEL SECURITY;
+-- No policies: only the service role (server routes) reads or writes it.
+
+COMMENT ON COLUMN public.device_accounts.is_shared IS
+  'Admin-marked device that may carry more than one account. Default false: one account per device.';
+
+CREATE OR REPLACE FUNCTION public.device_claim(p_user uuid, p_device text)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_policy session_policy;
+  v_row    device_accounts;
+  v_owner  uuid;
+BEGIN
+  IF p_user IS NULL OR p_device IS NULL OR p_device = '' THEN
+    RETURN jsonb_build_object('outcome', 'unknown');
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('device_claim:' || p_device));
+
+  SELECT * INTO v_row FROM device_accounts WHERE device_id = p_device FOR UPDATE;
+
+  IF v_row.device_id IS NULL THEN
+    INSERT INTO device_accounts (device_id, user_id, first_seen, last_seen)
+    VALUES (p_device, p_user, now(), now());
+    RETURN jsonb_build_object('outcome', 'registered');
+  END IF;
+
+  IF v_row.user_id = p_user THEN
+    UPDATE device_accounts SET last_seen = now() WHERE device_id = p_device;
+    RETURN jsonb_build_object('outcome', 'same', 'is_shared', v_row.is_shared);
+  END IF;
+
+  -- A device the admin marked as shared carries several accounts on purpose.
+  IF v_row.is_shared THEN
+    UPDATE device_accounts SET last_seen = now() WHERE device_id = p_device;
+    RETURN jsonb_build_object('outcome', 'shared', 'is_shared', true);
+  END IF;
+
+  SELECT * INTO v_policy FROM session_policy WHERE id;
+
+  IF coalesce(v_policy.enforcement, 'log') = 'enforce' THEN
+    RETURN jsonb_build_object('outcome', 'refused', 'is_shared', false, 'last_seen', v_row.last_seen);
+  END IF;
+
+  -- Log-only: record the switch and let it through.
+  v_owner := v_row.user_id;
+  UPDATE device_accounts
+     SET user_id = p_user, previous_user = v_owner, switched_at = now(), last_seen = now()
+   WHERE device_id = p_device;
+  RETURN jsonb_build_object('outcome', 'switch-logged', 'is_shared', false, 'previous_user', v_owner);
+END $$;
+REVOKE ALL ON FUNCTION public.device_claim(uuid,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.device_claim(uuid,text) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.device_set_shared(p_device text, p_shared boolean, p_admin uuid)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF p_device IS NULL OR p_device = '' THEN
+    RETURN jsonb_build_object('updated', false);
+  END IF;
+  UPDATE device_accounts
+     SET is_shared = coalesce(p_shared, false), set_by = p_admin, set_at = now()
+   WHERE device_id = p_device;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('updated', false);
+  END IF;
+  RETURN jsonb_build_object('updated', true, 'is_shared', coalesce(p_shared, false));
+END $$;
+REVOKE ALL ON FUNCTION public.device_set_shared(text,boolean,uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.device_set_shared(text,boolean,uuid) TO service_role;
+
 -- ── 4. Retire the client-side tracker's rows ────────────────────────────────
 -- Rows written by src/lib/session-tracker.ts carry no Supabase session id, so they
 -- can never be matched to a request and only add noise. The client stops writing

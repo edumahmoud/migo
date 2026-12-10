@@ -16,6 +16,7 @@ const db = {
   endResult: true as boolean,
   sessionRows: [] as Array<Record<string, unknown>>,
   listError: null as null | { message: string },
+  deviceOutcome: 'same' as string,
 };
 
 // Keep the real module's other exports: mock.module is process-wide in bun, and a
@@ -43,6 +44,7 @@ mock.module('@/lib/supabase-server', () => ({
     rpc: async (name: string, args: Record<string, unknown>) => {
       db.rpcCalls.push({ name, args });
       if (db.rpcError) return { data: null, error: db.rpcError };
+      if (name === 'device_claim') return { data: { outcome: db.deviceOutcome }, error: null };
       if (name === 'session_end') return { data: db.endResult, error: null };
       if (name === 'session_revoke_others') return { data: 3, error: null };
       return { data: { outcome: db.outcome }, error: null };
@@ -97,6 +99,7 @@ beforeEach(() => {
   db.endResult = true;
   db.sessionRows = [];
   db.listError = null;
+  db.deviceOutcome = 'same';
   forgetSessionPolicy();
   for (const id of ['sess-1', 'sess-2', 'sess-3']) forgetSessionCheck(id);
 });
@@ -270,5 +273,37 @@ describe('the devices screen', () => {
   it('reports an unknown or already-ended session as not revoked', async () => {
     db.endResult = false;
     expect(await revokeSessionById('u1', 'sess-9')).toBe(false);
+  });
+});
+
+describe('one account per device', () => {
+  it('lets the same account use the device again', async () => {
+    db.deviceOutcome = 'same';
+    const result = await checkRequestSession(request('sess-1'), 'u1');
+    expect(result.verdict).toBe('allow');
+  });
+
+  it('allows an admin-marked shared device', async () => {
+    db.deviceOutcome = 'shared';
+    expect((await checkRequestSession(request('sess-2'), 'u1')).verdict).toBe('allow');
+  });
+
+  it('records a switch of account and lets it through while not enforcing', async () => {
+    db.deviceOutcome = 'switch-logged';
+    const result = await checkRequestSession(request('sess-2'), 'u1');
+    expect(result.verdict).toBe('allow-and-log');
+  });
+
+  it('refuses a device held by another account once the policy enforces', async () => {
+    db.policy = { enforcement: 'enforce', max_active_sessions: 1, stale_after_minutes: 60 };
+    forgetSessionPolicy();
+    db.deviceOutcome = 'refused';
+    expect((await checkRequestSession(request('sess-2'), 'u1')).verdict).toBe('refuse');
+  });
+
+  it('still fails open when the device check cannot answer', async () => {
+    db.deviceOutcome = 'same';
+    db.rpcError = { message: 'boom' };
+    expect((await checkRequestSession(request('sess-3'), 'u1')).verdict).toBe('allow');
   });
 });

@@ -13,6 +13,7 @@
 import type { NextRequest } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { describeRequestDevice } from '@/lib/audit-context';
+import { claimRequestDevice, type DeviceOutcome } from '@/lib/device-accounts';
 import {
   readAccessToken,
   readTokenClaims,
@@ -107,7 +108,10 @@ export async function registerRequestSession(request: NextRequest, userId: strin
  * session's standing cannot change faster than this without a request having
  * passed, so a minute is enough — and it is also the activity stamp's granularity.
  */
-const sessionCheckCache = new Map<string, { outcome: SessionOutcome | null; at: number }>();
+const sessionCheckCache = new Map<
+  string,
+  { outcome: SessionOutcome | null; device: DeviceOutcome | null; at: number }
+>();
 /**
  * How long a session's standing is remembered.
  *
@@ -146,13 +150,35 @@ export async function checkRequestSession(
   const ttl = policy.enforcement === 'enforce' ? CHECK_TTL_ENFORCE_MS : CHECK_TTL_MS;
   const hit = sessionCheckCache.get(claims.sessionId);
   if (hit && Date.now() - hit.at < ttl) {
-    return { verdict: sessionVerdict(policy.enforcement, hit.outcome), outcome: hit.outcome, mode: policy.enforcement };
+    return {
+      verdict: combineVerdicts(sessionVerdict(policy.enforcement, hit.outcome), hit.device),
+      outcome: hit.outcome,
+      mode: policy.enforcement,
+    };
   }
 
   const outcome = await registerRequestSession(request, userId);
+  // The device behind the request: one account per device unless an admin marked it
+  // shared. Same rule as the session check — it only refuses when the policy does.
+  const device = await claimRequestDevice(request, userId);
   if (sessionCheckCache.size > 5000) sessionCheckCache.clear();
-  sessionCheckCache.set(claims.sessionId, { outcome, at: Date.now() });
-  return { verdict: sessionVerdict(policy.enforcement, outcome), outcome, mode: policy.enforcement };
+  sessionCheckCache.set(claims.sessionId, { outcome, device, at: Date.now() });
+  return {
+    verdict: combineVerdicts(sessionVerdict(policy.enforcement, outcome), device),
+    outcome,
+    mode: policy.enforcement,
+  };
+}
+
+/**
+ * The session verdict and the device verdict together. Either one can refuse; a
+ * device that switched account while not enforcing is logged like a session conflict.
+ */
+function combineVerdicts(session: SessionVerdict, device: DeviceOutcome | null): SessionVerdict {
+  if (session === 'refuse') return 'refuse';
+  if (device === 'refused') return 'refuse';
+  if (device === 'switch-logged') return 'allow-and-log';
+  return session;
 }
 
 /** End the session behind this request (sign-out). */
