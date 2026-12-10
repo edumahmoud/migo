@@ -4333,11 +4333,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
       : activeTeachers;
     // Every published course with the teacher who owns it, for the course search.
-    type SearchCourse = { id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
+    type SearchCourse = { id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
     const allCourses: SearchCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
-      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean }> }).courses) ?? [])
+      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean }> }).courses) ?? [])
         .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
-    const shownCourses = query ? allCourses.filter((course) => (course.name ?? '').toLowerCase().includes(query)) : allCourses;
+    const shownCourses = query
+      ? allCourses.filter((course) =>
+          (course.name ?? '').toLowerCase().includes(query) || (course.code ?? '').toLowerCase().includes(query))
+      : allCourses;
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -4348,7 +4351,26 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           <p className="text-muted-foreground mt-1">{t('student.teachersDesc')}</p>
         </div>
         <div className="flex items-center gap-2">
-          {/* Incoming Link Requests Button */}
+          {/* The two ways to search, in the row the old buttons used */}
+          {showAllTeachers && (
+            <div className="inline-flex rounded-xl border bg-muted/40 p-1">
+              {([
+                { key: 'teacher' as const, label: t('student.searchModeTeacher') },
+                { key: 'course' as const, label: t('student.searchModeCourse') },
+              ]).map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  onClick={() => setTeacherSearchMode(mode.key)}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    teacherSearchMode === mode.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </motion.div>
 
@@ -4729,29 +4751,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 void handleSearchTeacher(typed);
               }
             }}
-            placeholder={t('student.searchPlaceholderUnified')}
+            placeholder={teacherSearchMode === 'course' ? t('student.searchCoursePlaceholder') : t('student.searchTeacherByName')}
             className="w-full rounded-xl border bg-card py-2.5 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
-        {showAllTeachers && (
-          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
-            {([
-              { key: 'teacher' as const, label: t('student.searchModeTeacher') },
-              { key: 'course' as const, label: t('student.searchModeCourse') },
-            ]).map((mode) => (
-              <button
-                key={mode.key}
-                type="button"
-                onClick={() => setTeacherSearchMode(mode.key)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  teacherSearchMode === mode.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-        )}
         {showAllTeachers && (
           <div className="inline-flex rounded-xl border bg-muted/40 p-1">
             {([
@@ -4790,6 +4793,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   <p className="truncate text-sm font-semibold text-foreground">{course.name}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {course.teacherName} · {Number(course.price).toFixed(2)} {course.currency}
+                    {course.code ? ` · ${course.code}` : ''}
                   </p>
                 </div>
                 {course.owned && !course.expired ? (

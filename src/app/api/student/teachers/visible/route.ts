@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
   // with the teacher row instead of a second round-trip per teacher.
   const { data: courseRows } = await supabaseServer
     .from('subjects')
-    .select('id, name, price, currency, teacher_id')
+    .select('id, name, price, currency, join_code, teacher_id')
     .in('teacher_id', teacherIds)
     .eq('is_paused', false)
     .eq('subscription_open', true);
@@ -100,8 +100,8 @@ export async function GET(request: NextRequest) {
     if (endsAt && new Date(endsAt).getTime() < nowMs) expiredIds.add(row.subject_id);
   }
 
-  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string; owned: boolean; expired: boolean }>>();
-  for (const row of ((courseRows ?? []) as Array<{ id: string; name: string; price: number; currency: string; teacher_id: string | null }>)) {
+  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string; code: string | null; owned: boolean; expired: boolean }>>();
+  for (const row of ((courseRows ?? []) as Array<{ id: string; name: string; price: number; currency: string; join_code: string | null; teacher_id: string | null }>)) {
     if (!row.teacher_id) continue;
     const list = coursesByTeacher.get(row.teacher_id) ?? [];
     list.push({
@@ -109,6 +109,7 @@ export async function GET(request: NextRequest) {
       name: row.name,
       price: Number(row.price),
       currency: row.currency,
+      code: row.join_code,
       owned: held.has(row.id),
       expired: expiredIds.has(row.id),
     });
