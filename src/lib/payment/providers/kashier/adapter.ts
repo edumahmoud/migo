@@ -43,12 +43,6 @@ const DEFAULT_BRAND_COLOR = '#0d9488';
 const DEFAULT_CHECKOUT_BACKGROUND = '#ffffff';
 /** Shown on the hosted page under the amount when the caller passes no description. */
 const DEFAULT_DESCRIPTION = 'اشتراك مقرر على منصة AttenDo';
-/** Lines the hosted page shows above the card form. Kept short: the page renders them small. */
-const DEFAULT_DISPLAY_NOTES: Record<string, string> = {
-  payment: 'دفع آمن عبر كاشير',
-  refund: 'الدفع مسترد بالكامل خلال ١٤ يومًا حسب سياسة الاسترداد',
-};
-
 const CAPABILITIES: GatewayCapabilities = {
   // The refund endpoint (PUT /v3/payment/refund/{orderId}) is documented but
   // stays switched off until it is verified against a live account.
@@ -188,7 +182,6 @@ export class KashierAdapter implements PaymentGateway {
       brandColor: config.brandColor || DEFAULT_BRAND_COLOR,
       iframeBackgroundColor: config.iframeBackgroundColor || DEFAULT_CHECKOUT_BACKGROUND,
       defaultMethod: config.defaultMethod || 'card',
-      metaData: { displayNotes: config.displayNotes || DEFAULT_DISPLAY_NOTES },
     };
     const serverWebhook = resolveServerWebhook(config, merchantRedirect);
     if (serverWebhook) body.serverWebhook = serverWebhook;
