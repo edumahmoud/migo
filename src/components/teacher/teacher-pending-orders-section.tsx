@@ -37,6 +37,17 @@ interface PendingOrder {
   student: { id: string; name: string | null; email: string; student_code: string | null } | null;
 }
 
+interface TeacherGrant {
+  id: string;
+  subject_id: string;
+  student_id: string;
+  status: string;
+  created_at: string | null;
+  grant_expires_at: string | null;
+  subject: { id: string; name: string } | null;
+  student: { id: string; name: string | null; student_code: string | null } | null;
+}
+
 interface TeacherPendingOrdersSectionProps {
   profile: UserProfile;
 }
@@ -58,6 +69,9 @@ interface TeacherPendingOrdersSectionProps {
 export default function TeacherPendingOrdersSection({ profile }: TeacherPendingOrdersSectionProps) {
   const { t, locale } = useTranslations();
   const [orders, setOrders] = useState<PendingOrder[]>([]);
+  // Seats this teacher handed over themselves. They have no order, so they are
+  // listed separately with their own status.
+  const [grants, setGrants] = useState<TeacherGrant[]>([]);
   const [loading, setLoading] = useState(true);
   const [actioningOrderId, setActioningOrderId] = useState<string | null>(null);
   // v112: inline search by op code (SUB-XXXXXXXX format OR bare 8-char code
@@ -77,6 +91,7 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
       const json = await res.json();
       if (json.success) {
         setOrders(json.orders ?? []);
+        setGrants(json.grants ?? []);
       } else {
         toast.error(json.error || t('pendingOrders.fetchFailed'));
       }
@@ -184,6 +199,10 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
     });
   }, [orders, searchQuery]);
 
+  // The counter has to agree with what the teacher sees: pending orders plus
+  // grants still waiting for an administrator.
+  const pendingTotal = orders.length + grants.filter((g) => g.status === 'pending').length;
+
   return (
     <div className="space-y-4 p-3 sm:p-6 max-w-6xl mx-auto">
       {/* Header */}
@@ -212,16 +231,79 @@ export default function TeacherPendingOrdersSection({ profile }: TeacherPendingO
 
       <TeacherGrantCard />
 
-      {/* Stats card */}
+      {/* Stats card — pending orders plus the grants still waiting for an administrator */}
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <Inbox className="h-8 w-8 text-amber-600 dark:text-foreground" />
             <div>
-              <div className="text-2xl font-bold">{orders.length}</div>
-              <div className="text-xs text-muted-foreground">{t('pendingOrders.pendingCount', { count: orders.length })}</div>
+              <div className="text-2xl font-bold">{pendingTotal}</div>
+              <div className="text-xs text-muted-foreground">{t('pendingOrders.pendingCount', { count: pendingTotal })}</div>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Grants this teacher sent, with their status */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Gift className="h-4 w-4" />
+            {t('pendingOrders.grantsTitle')}
+            <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-white/10 dark:text-foreground">
+              {grants.length}
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {grants.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-muted-foreground">{t('pendingOrders.grantsEmpty')}</p>
+          ) : (
+            <div className="divide-y">
+              {grants.map((g) => {
+                const statusLabel = g.status === 'approved'
+                  ? t('pendingOrders.grantStatusApproved')
+                  : g.status === 'rejected'
+                    ? t('pendingOrders.grantStatusRejected')
+                    : t('pendingOrders.grantStatusPending');
+                const statusClass = g.status === 'approved'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground'
+                  : g.status === 'rejected'
+                    ? 'bg-rose-100 text-rose-700 dark:bg-white/10 dark:text-foreground'
+                    : 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground';
+                return (
+                  <div key={g.id} className="flex items-start justify-between gap-3 px-4 py-3 flex-wrap">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <div className="flex items-center gap-2 text-sm flex-wrap">
+                        <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                        <span className="font-medium truncate">{g.student?.name ?? '—'}</span>
+                        {g.student?.student_code && (
+                          <Badge variant="outline" className="text-xs font-mono">{g.student.student_code}</Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                        <BookOpen className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{g.subject?.name ?? '—'}</span>
+                        {g.created_at && (
+                          <>
+                            <span>·</span>
+                            <span>{t('pendingOrders.grantDate')} {new Date(g.created_at).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB')}</span>
+                          </>
+                        )}
+                        {g.status === 'approved' && g.grant_expires_at && (
+                          <>
+                            <span>·</span>
+                            <span>{t('pendingOrders.grantExpires')} {new Date(g.grant_expires_at).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB')}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <Badge variant="secondary" className={statusClass}>{statusLabel}</Badge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
 
