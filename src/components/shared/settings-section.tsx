@@ -67,6 +67,7 @@ import { useStatusStore, getStatusColor } from '@/stores/status-store';
 import type { UserProfile, UserStatus } from '@/lib/types';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import { BioSettingsSection } from '@/components/shared/bio-settings';
+import MyDevicesCard from '@/components/shared/my-devices-card';
 import GuardianCard from '@/components/shared/guardian-card';
 import CollapsibleHeader from '@/components/shared/collapsible-header';
 import AppUpdateCard from '@/components/shared/app-update-card';
@@ -1666,6 +1667,7 @@ export default function SettingsSection({
             animate="visible"
             custom={2}
           >
+            <MyDevicesCard />
             <BioSettingsSection />
           </motion.div>
 
