@@ -1,25 +1,7 @@
-import { NextResponse } from 'next/server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
 import { PROFILE_VISIBILITY_ALL, resolveProfileVisibility } from '@/lib/profile-visibility';
-
-// Auth helper
-async function getAuthUser(request: Request) {
-  let authUser = null;
-  const authHeader = request.headers.get('authorization');
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.substring(7);
-    const { data: { user }, error } = await supabaseServer.auth.getUser(token);
-    if (!error && user) authUser = user;
-  }
-  if (!authUser) {
-    try {
-      const serverClient = await getSupabaseServerClient();
-      const { data: { user }, error } = await serverClient.auth.getUser();
-      if (!error && user) authUser = user;
-    } catch {}
-  }
-  return authUser;
-}
+import { authenticateRequest } from '@/lib/auth-helpers';
 
 export async function GET(
   request: Request,
@@ -27,14 +9,15 @@ export async function GET(
 ) {
   try {
     const { userId } = await params;
-    const authUser = await getAuthUser(request);
-
     // SECURITY (audit #8): profiles (name/role/avatar/files) were readable
     // with NO authentication, enabling anonymous bulk scraping of every
-    // user's public data by enumerating IDs. Require a logged-in caller.
-    if (!authUser) {
-      return NextResponse.json({ error: 'يجب تسجيل الدخول أولاً' }, { status: 401 });
+    // user's public data by enumerating IDs. Require a logged-in caller — and a
+    // caller whose session is still good, which the helper checks.
+    const auth = await authenticateRequest(request as unknown as NextRequest);
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
+    const authUser = auth.user;
 
     // Fetch user profile - try with username first, fallback without
     // SECURITY: only expose student_code/teacher_code to the profile owner.

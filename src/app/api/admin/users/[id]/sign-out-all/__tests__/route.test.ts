@@ -10,6 +10,7 @@ const db: {
 } = { users: {}, updates: [], audits: [], forgotten: [] };
 
 mock.module('@/lib/auth-helpers', () => ({
+  authenticateRequest: async () => ({ success: true, user: { id: 'admin-1', email: 'a@x' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', email: 'a@x' } }),
   authErrorResponse: () => new Response('x', { status: 401 }),
 

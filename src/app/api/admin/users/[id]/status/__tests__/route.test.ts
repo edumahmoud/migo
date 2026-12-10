@@ -5,6 +5,7 @@ type Row = Record<string, unknown> | null;
 const db: { users: Record<string, Row>; ban: Row; updates: Array<Record<string, unknown>> } = { users: {}, ban: null, updates: [] };
 
 mock.module('@/lib/auth-helpers', () => ({
+  authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
   authErrorResponse: () => new Response('x', { status: 401 }),
 

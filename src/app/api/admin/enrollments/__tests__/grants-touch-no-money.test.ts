@@ -80,6 +80,9 @@ function makeClient() {
 
 mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient({ supabaseServer: makeClient() }));
 mock.module('@/lib/auth-helpers', () => ({
+  // A partial mock is process-wide in bun: anything the module exports that another
+  // route under test imports has to be here too, or that route fails to load.
+  authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
   authErrorResponse: () => new Response('unauthorized', { status: 401 }),
 }));

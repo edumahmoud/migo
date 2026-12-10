@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * POST /api/auth/change-password
@@ -48,33 +49,12 @@ export async function POST(request: NextRequest) {
     }
 
     // ── 2. Authenticate the user ──
-    let authUser = null;
-
-    // Try Bearer token first
-    const authHeader = request.headers.get('authorization');
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const { data: { user }, error } = await supabaseServer.auth.getUser(token);
-      if (!error && user) authUser = user;
-    }
-
-    // Fallback: try server-side cookie auth
-    if (!authUser) {
-      try {
-        const serverClient = await getSupabaseServerClient();
-        const { data: { user }, error } = await serverClient.auth.getUser();
-        if (!error && user) authUser = user;
-      } catch {
-        // Cookie auth might fail in API routes
-      }
-    }
-
-    if (!authUser) {
-      return NextResponse.json(
-        { error: 'غير مسجل الدخول. يرجى تسجيل الدخول مرة أخرى' },
-        { status: 401 }
-      );
-    }
+    // Through the shared helper, so a banned account, an unverified one, one that
+    // still owes a second factor, or a session that was ended cannot change its
+    // password. This route verified the token by itself before.
+    const auth = await authenticateRequest(request);
+    if (!auth.success) return authErrorResponse(auth);
+    const authUser = auth.user;
 
     // ── 3. Verify current password by attempting sign-in ──
     // We use the anon-key client (not service_role) to verify the password,

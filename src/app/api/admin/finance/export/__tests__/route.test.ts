@@ -4,6 +4,7 @@ import ExcelJS from 'exceljs';
 
 // ---- mocks ---------------------------------------------------------------
 mock.module('@/lib/auth-helpers', () => ({
+  authenticateRequest: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' } }),
   authErrorResponse: (a: { status: number }) => new Response('x', { status: a.status }),
 }));
