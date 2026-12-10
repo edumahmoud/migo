@@ -106,11 +106,14 @@ type Method = 'card' | 'wallet';
 // gutter on a phone and squeezed the pay button until its label was clipped.
 // `max-w-none!` is deliberate and must survive every variant: the phone sheet is
 // full-bleed, and only the `sm` cap differs per variant.
+// On a phone the sheet rises from the bottom like the Kashier one: rounded top
+// corners and 85% height, so the page behind it stays visible and paying does
+// not feel like leaving the app. Desktop keeps a centred card.
 const SHELL =
-  'inset-0 h-[100dvh] max-h-none! w-full max-w-none! translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
-  'sm:top-[50%] sm:left-[50%] sm:h-[min(93dvh,620px)] sm:max-h-[93dvh]! sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95';
+  'inset-x-0 bottom-0 top-auto left-0 right-0 h-[85dvh] max-h-none! w-full max-w-none! translate-x-0 translate-y-0 rounded-t-3xl border-0 bg-white p-0 shadow-2xl overflow-hidden dark:bg-card ' +
+  'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:h-[min(86dvh,660px)] sm:max-h-[86dvh]! sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:bg-white/95 sm:backdrop-blur-sm dark:sm:bg-card/95';
 
-const SHELL_WIDE = `${SHELL} sm:max-w-4xl!`.replace('sm:h-[min(93dvh,620px)]', 'sm:h-[min(93dvh,660px)]');
+const SHELL_WIDE = `${SHELL} sm:max-w-2xl!`;
 
 const SURFACE: Record<InAppSheetVariant, string> = {
   bank: SHELL_WIDE,
