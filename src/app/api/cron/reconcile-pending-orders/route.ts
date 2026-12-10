@@ -70,17 +70,20 @@ export async function GET(request: NextRequest) {
   // ── Authentication ──
   // If CRON_SECRET is set, the request must include Authorization: Bearer <secret>.
   // This is the standard Vercel Cron auth pattern.
+  // v266: the secret is required, not optional. This endpoint activates orders,
+  // so an unset secret used to leave it open to anyone who knew the path.
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const authHeader = request.headers.get('authorization');
-    const providedSecret = authHeader?.replace(/^Bearer\s+/i, '');
-    if (providedSecret !== cronSecret) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  if (!cronSecret) {
+    console.error('[cron:reconcile-pending-orders] CRON_SECRET is not set — refusing to run');
+    return NextResponse.json(
+      { error: 'CRON_SECRET is not configured; refusing to run' },
+      { status: 503 },
+    );
   }
-  // If CRON_SECRET is not set, the endpoint can be called without auth (e.g., for
-  // local development or manual testing via a browser). In production, ALWAYS set
-  // CRON_SECRET to prevent abuse.
+  const providedSecret = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  if (providedSecret !== cronSecret) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
   console.info('[cron:reconcile-pending-orders] starting reconciliation');
 
@@ -104,6 +107,35 @@ export async function GET(request: NextRequest) {
     }
 
     const orders = (pendingOrders ?? []) as PendingOrderRow[];
+
+    // An order can be pending with no reference because a retry cleared it. The
+    // attempt history keeps the reference, so those orders are reconciled too
+    // instead of being forgotten the moment the student taps «إعادة المحاولة».
+    const { data: orphanAttempts } = await supabaseServer
+      .from('order_payment_attempts')
+      .select('order_id, provider_order_ref, created_at')
+      .not('provider_order_ref', 'is', null)
+      .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    const referencedIds = new Set(orders.map((o) => o.id));
+    const orphanRefs = new Map<string, string>();
+    for (const row of (orphanAttempts ?? []) as Array<{ order_id: string; provider_order_ref: string | null }>) {
+      if (!row.provider_order_ref || referencedIds.has(row.order_id) || orphanRefs.has(row.order_id)) continue;
+      orphanRefs.set(row.order_id, row.provider_order_ref);
+    }
+    if (orphanRefs.size > 0) {
+      const { data: orphanOrders } = await supabaseServer
+        .from('orders')
+        .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, provider_order_ref, created_at')
+        .in('id', Array.from(orphanRefs.keys()))
+        .eq('status', 'pending');
+      for (const row of (orphanOrders ?? []) as PendingOrderRow[]) {
+        if (row.provider_order_ref) continue;
+        orders.push({ ...row, provider_order_ref: orphanRefs.get(row.id) ?? null });
+      }
+    }
 
     // v259: every gateway that can be asked "was this paid?" is reconciled
     // here. `listProviderTransactions` below routes through the order's own

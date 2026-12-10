@@ -31,8 +31,14 @@ describe('provider references', () => {
     expect(isGatewayReferenceFor('paymob', null)).toBe(false);
   });
 
-  it('only flags a zero gateway fee for the gateway that should report one', () => {
+  it('treats a zero fee as an anomaly for every gateway that has a tariff', () => {
     expect(zeroGatewayFeeIsAnomaly('paymob')).toBe(true);
-    expect(zeroGatewayFeeIsAnomaly('Kashier')).toBe(false);
+    expect(zeroGatewayFeeIsAnomaly('Kashier')).toBe(true);
+  });
+
+  it('accepts a zero fee when no tariff exists to charge', () => {
+    expect(zeroGatewayFeeIsAnomaly('Kashier', false)).toBe(false);
+    expect(zeroGatewayFeeIsAnomaly('paymob', false)).toBe(false);
+    expect(zeroGatewayFeeIsAnomaly(null, true)).toBe(false);
   });
 });

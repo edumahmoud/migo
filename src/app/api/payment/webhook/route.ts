@@ -391,7 +391,43 @@ export async function POST(request: NextRequest) {
   // 4b. Refund events. A refund is its own Paymob transaction; it must never
   // be treated as a payment. Booked at most once, safe for late/duplicate callbacks.
   {
-    const md = (webhookResult.metadata ?? {}) as { isRefund?: boolean; refundSucceeded?: boolean; parentTransactionId?: string };
+    const md = (webhookResult.metadata ?? {}) as {
+      isRefund?: boolean;
+      refundSucceeded?: boolean;
+      parentTransactionId?: string;
+      kind?: string;
+    };
+
+    // A rejected refund is still a refund event. Every gateway sends it, and
+    // leaving it out kept the refund row 'pending' forever while the money was
+    // never returned.
+    if (md.kind === 'refund' && webhookResult.status === 'failed') {
+      const orderId = webhookResult.orderId;
+      if (orderId) {
+        const { data: failedRows } = await supabaseServer
+          .from('refunds')
+          .update({
+            status: 'failed',
+            error_message: 'رفضت البوابة طلب الاسترداد',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('order_id', orderId)
+          .eq('status', 'pending')
+          .select('id');
+        logPaymentEvent({
+          level: 'warn',
+          operation: 'handleWebhook',
+          provider: webhookResult.provider,
+          orderId,
+          success: true,
+          message: `Refund rejected by gateway — ${(failedRows ?? []).length} refund row(s) marked failed`,
+          durationMs: Date.now() - startTime,
+        });
+        markEventProcessed('refund:rejected');
+        return NextResponse.json({ ok: true, refund: 'failed' });
+      }
+    }
+
     if (webhookResult.status === 'refunded' || md.isRefund) {
       try {
         const { reconcileRefundEvent } = await import('@/lib/finance/refunds');
@@ -579,7 +615,10 @@ export async function POST(request: NextRequest) {
         // Use a per-order unique provider_payment_id so the payments
         // table UNIQUE constraint is satisfied and each order has its
         // own payment row + financial_ledger entry.
-        const basePaymobTxId = webhookResult.providerTransactionId || `gateway_${randomUUID()}`;
+        // A missing provider transaction id must not become a fake gateway
+        // reference: an internal id keeps the payments UNIQUE key deterministic
+        // per order, and the real event stays in raw_payload.
+        const basePaymobTxId = webhookResult.providerTransactionId || `internal:session:${checkoutSessionId ?? 'unknown'}`;
         const activationResults: Array<{ order_id: string; success: boolean; already_paid?: boolean; error?: string }> = [];
 
         for (const sessOrder of sessOrders) {
@@ -861,7 +900,7 @@ export async function POST(request: NextRequest) {
         gateway_id: string | null; checkout_session_id: string | null;
       }>;
 
-      const basePaymobTxId = webhookResult.providerTransactionId || `gateway_${randomUUID()}`;
+      const basePaymobTxId = webhookResult.providerTransactionId || `internal:session:${webhookResult.orderId ?? 'unknown'}`;
       const activationResults: Array<{ order_id: string; success: boolean; error?: string }> = [];
 
       for (const sessOrder of sessOrders) {
@@ -1040,7 +1079,7 @@ export async function POST(request: NextRequest) {
       'activate_subscription_after_payment',
       {
         p_order_id: o.id,
-        p_provider_payment_id: webhookResult.providerTransactionId || `gateway_${randomUUID()}`,
+        p_provider_payment_id: webhookResult.providerTransactionId || `internal:order:${o.id}`,
         p_amount: Number(o.grand_total ?? o.amount),
         p_currency: o.currency,
         p_status: 'paid',

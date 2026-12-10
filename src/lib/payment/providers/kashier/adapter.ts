@@ -389,7 +389,7 @@ export class KashierAdapter implements PaymentGateway {
         status: 'pending',
         amount: 0,
         currency: 'EGP',
-        metadata: { message: 'قراءة حالة الجلسة تحتاج المفتاح السري ومعرّف الجلسة' },
+        metadata: { readbackFailed: true, message: 'قراءة حالة الجلسة تحتاج المفتاح السري ومعرّف الجلسة' },
       };
     }
     try {
@@ -426,6 +426,9 @@ export class KashierAdapter implements PaymentGateway {
         amount: 0,
         currency: 'EGP',
         metadata: {
+          // Not the same as "Kashier says pending": we never got an answer, so
+          // the caller must not treat this as a live session.
+          readbackFailed: true,
           message: 'تعذّر قراءة حالة الدفع من كاشير الآن — ستأتي الحالة من الـ webhook',
           sessionId,
         },
@@ -460,7 +463,7 @@ export class KashierAdapter implements PaymentGateway {
     const orders = Array.isArray(response?.data) ? response.data : [];
     const wanted = reference.toLowerCase();
     const order =
-      orders.find((o) => String(o.merchantOrderId ?? '').toLowerCase() === wanted) ?? orders[0];
+      orders.find((o) => String(o.merchantOrderId ?? '').toLowerCase() === wanted);
     if (!order) return [];
 
     const orderStatus = String(order.status ?? '').toUpperCase();
@@ -586,6 +589,12 @@ export class KashierAdapter implements PaymentGateway {
       provider: 'kashier',
       orderId: data.merchantOrderId,
       status,
+      // A refund event that Kashier rejects still arrives as a refund; without
+      // this the webhook cannot tell it from an ordinary failed payment and the
+      // refund row stays pending forever.
+      metadata: event === 'refund' || event === 'partial_refund' || event === 'reversal'
+        ? { kind: 'refund', kashierEvent: event }
+        : { kashierEvent: event },
       amount: fromMajorUnits(data.amount),
       currency: data.currency || 'EGP',
       paymentReference: data.transactionId ?? data.orderReference,

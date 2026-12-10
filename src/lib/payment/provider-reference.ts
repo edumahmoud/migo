@@ -14,7 +14,7 @@
  */
 
 /** References we generate ourselves — never a gateway's. */
-const INTERNAL_PREFIXES = ['order_', 'free_', 'fallback_', 'sess_'];
+const INTERNAL_PREFIXES = ['order_', 'free_', 'fallback_', 'sess_', 'internal:'];
 
 /** Paymob hands back a numeric transaction/order id. */
 const PAYMOB_REF = /^[0-9]{4,}$/;
@@ -51,6 +51,15 @@ export function isGatewayReferenceFor(provider: string | null | undefined, ref: 
  * Kashier order is legitimate until its statement says otherwise; a Paymob
  * order with no fee is worth looking at.
  */
-export function zeroGatewayFeeIsAnomaly(provider: string | null | undefined): boolean {
-  return (provider ?? '').trim().toLowerCase() === 'paymob';
+export function zeroGatewayFeeIsAnomaly(
+  provider: string | null | undefined,
+  hasFeeRule: boolean = true,
+): boolean {
+  // A zero fee is only suspicious when a fee rule exists for this gateway: with
+  // no rule there is nothing to charge, so zero is the honest number. Every
+  // gateway is judged the same way — Kashier used to be exempt, which hid its
+  // missing fee rule behind a "legitimate zero".
+  const name = (provider ?? '').trim().toLowerCase();
+  if (!name) return false;
+  return hasFeeRule;
 }

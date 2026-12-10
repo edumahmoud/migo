@@ -139,8 +139,22 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   let providerRefundId: string | null = null;
   if (gatewayAdapter) {
     try {
+      // Kashier's refund endpoint takes the merchant order id we sent when the
+      // session was created (orders.provider_order_ref), not the transaction
+      // reference: passing the transaction id there refunds nothing.
+      const { data: orderRow } = await supabaseServer
+        .from('orders')
+        .select('provider_order_ref')
+        .eq('id', ledger.order_id)
+        .maybeSingle();
+      const providerOrderRef = (orderRow as { provider_order_ref: string | null } | null)?.provider_order_ref ?? null;
       const result = await gatewayAdapter.adapter.refundPayment!(
-        { paymentReference: txRef, amount, reason },
+        {
+          paymentReference: txRef,
+          amount,
+          reason,
+          ...(providerOrderRef ? { metadata: { kashierOrderId: providerOrderRef, providerOrderId: providerOrderRef } } : {}),
+        },
         gatewayAdapter.gateway.credentials,
         gatewayAdapter.gateway.configuration,
       );
