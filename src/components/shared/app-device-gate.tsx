@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/stores/auth-store';
 import { ensureDeviceId } from '@/lib/device-id';
+import { callNativeNoWait, hasNativeListener, legacyNative, nativeGet } from '@/lib/native-bridge';
 
 interface CapacitorLike {
   isNativePlatform?: () => boolean;
@@ -34,12 +35,14 @@ export default function AppDeviceGate() {
         if (userId) {
           try { const { getCachedAuthHeaders } = await import('@/lib/client-auth'); headers = await getCachedAuthHeaders(); } catch { /* anonymous */ }
         }
-        let nativeId = '';
-        try { nativeId = (window as unknown as { AttendoNative?: { getDeviceId?: () => string } }).AttendoNative?.getDeviceId?.() || ''; } catch { /* old app */ }
+        type DeviceBridge = { getDeviceId?: () => string; getDeviceInfo?: () => string; getFcmToken?: () => string };
+        const nativeId = await nativeGet('AttendoNative', 'getDeviceId', () => legacyNative<DeviceBridge>()?.getDeviceId?.());
         let info: unknown = null;
-        try { const raw = (window as unknown as { AttendoNative?: { getDeviceInfo?: () => string } }).AttendoNative?.getDeviceInfo?.(); if (raw) info = JSON.parse(raw); } catch { /* old app */ }
-        let fcmToken = '';
-        try { fcmToken = (window as unknown as { AttendoNative?: { getFcmToken?: () => string } }).AttendoNative?.getFcmToken?.() || ''; } catch { /* old app */ }
+        try {
+          const raw = await nativeGet('AttendoNative', 'getDeviceInfo', () => legacyNative<DeviceBridge>()?.getDeviceInfo?.());
+          if (raw) info = JSON.parse(raw);
+        } catch { /* old app */ }
+        const fcmToken = await nativeGet('AttendoNative', 'getFcmToken', () => legacyNative<DeviceBridge>()?.getFcmToken?.());
         const res = await fetch('/api/app/ping', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...headers },
@@ -50,7 +53,10 @@ export default function AppDeviceGate() {
         setBlocked(j?.blocked === true);
         if (j?.forceUpdate) {
           // Same in-app updater dialog as a normal update (download + install inside the app), in forced mode.
-          try { (window as unknown as { AttendoNative?: { forceUpdate?: () => void } }).AttendoNative?.forceUpdate?.(); } catch { /* old app */ }
+          try {
+            if (hasNativeListener()) callNativeNoWait('AttendoNative', 'forceUpdate');
+            else legacyNative<{ forceUpdate?: () => void }>()?.forceUpdate?.();
+          } catch { /* old app */ }
         }
         let seen = '';
         try { seen = localStorage.getItem('attendo_notice_seen') || ''; } catch { /* ignore */ }

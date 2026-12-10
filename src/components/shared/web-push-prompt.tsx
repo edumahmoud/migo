@@ -13,6 +13,7 @@ import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/auth-store';
 import { useTranslations } from '@/i18n/use-translations';
+import { hasNativeBridge } from '@/lib/native-bridge';
 
 const DISMISS_KEY = 'web_push_prompt_dismissed_at';
 const DISMISS_DAYS = 7;
@@ -27,7 +28,7 @@ export default function WebPushPrompt() {
     'Notification' in window &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
-    !(window as unknown as { AttendoNative?: unknown }).AttendoNative;
+    !hasNativeBridge();
 
   useEffect(() => {
     if (!userId || !supported()) { setShow(false); return; }

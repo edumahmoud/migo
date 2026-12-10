@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useAuthStore } from '@/stores/auth-store';
 import { getNativeFcmToken, FCM_REGISTERED_KEY } from '@/lib/native-push';
+import { hasNativeBridge } from '@/lib/native-bridge';
 
 /**
  * Inside the Android app: link this phone's FCM token to the signed-in user so every
@@ -14,7 +15,7 @@ export default function NativePushRegistrar() {
 
   useEffect(() => {
     if (!userId || typeof window === 'undefined') return;
-    if (!(window as unknown as { AttendoNative?: unknown }).AttendoNative) return;
+    if (!hasNativeBridge()) return;
 
     let cancelled = false;
 

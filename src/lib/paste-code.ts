@@ -1,3 +1,5 @@
+import { callNative, hasNativeListener, legacyNative } from '@/lib/native-bridge';
+
 /** Reads a 6-digit code from the clipboard. In the Android app it uses the native bridge (the WebView refuses navigator.clipboard). */
 export type PasteResult = { code: string } | { error: 'unreadable' | 'no-code' };
 
@@ -11,11 +13,17 @@ function toLatinDigits(s: string): string {
 export async function pasteCodeFromClipboard(): Promise<PasteResult> {
   let text: string | null = null;
   try {
-    const native = (window as unknown as { AttendoNative?: { readClipboard?: () => string } }).AttendoNative;
-    if (native && typeof native.readClipboard === 'function') {
-      text = native.readClipboard() ?? '';
-    } else if (navigator.clipboard?.readText) {
-      text = await navigator.clipboard.readText();
+    if (hasNativeListener()) {
+      const v = await callNative<string>('AttendoNative', 'readClipboard');
+      text = typeof v === 'string' ? v : null;
+    }
+    if (text === null) {
+      const native = legacyNative<{ readClipboard?: () => string }>();
+      if (native && typeof native.readClipboard === 'function') {
+        text = native.readClipboard() ?? '';
+      } else if (navigator.clipboard?.readText) {
+        text = await navigator.clipboard.readText();
+      }
     }
   } catch {
     text = null;

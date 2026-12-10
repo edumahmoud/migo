@@ -1,7 +1,10 @@
 /**
- * Bridge to the Android app (Capacitor shell). `window.AttendoNative` is injected by the app only.
- * In a normal browser everything here is a no-op.
+ * Bridge to the Android app (Capacitor shell). The app injects it only inside the app,
+ * and native-bridge.ts picks the channel (the origin-restricted listener when the app has it,
+ * the older injected object otherwise). In a normal browser everything here is a no-op.
  */
+import { nativeValue } from '@/lib/native-bridge';
+
 interface AttendoNativeBridge { getFcmToken?: () => string }
 
 function bridge(): AttendoNativeBridge | null {
@@ -10,7 +13,9 @@ function bridge(): AttendoNativeBridge | null {
 }
 
 export function getNativeFcmToken(): string {
-  try { return bridge()?.getFcmToken?.() || ''; } catch { return ''; }
+  return nativeValue('AttendoNative', 'getFcmToken', () => {
+    try { return bridge()?.getFcmToken?.() || ''; } catch { return ''; }
+  });
 }
 
 export const FCM_REGISTERED_KEY = 'attendo_fcm_registered';

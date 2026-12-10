@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { callNativeNoWait, hasNativeListener, legacyNative } from "@/lib/native-bridge";
 
 /**
  * Keeps the Android status bar in step with the app theme.
@@ -27,9 +28,22 @@ export default function NativeStatusBar() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const bridge = (window as unknown as { AttendoNative?: NativeStatusBarBridge })
-      .AttendoNative;
-    if (!bridge?.setStatusBarColor) return; // not inside the app
+    const legacy = legacyNative<NativeStatusBarBridge>();
+    const hasChannel = hasNativeListener();
+    if (!hasChannel && !legacy?.setStatusBarColor) return; // not inside the app
+
+    // Paint through whichever channel this app build exposes.
+    const paintBar = (hex: string, lightIcons: boolean) => {
+      if (hasChannel) {
+        callNativeNoWait("AttendoNative", "setStatusBarColor", [hex, lightIcons]);
+        return;
+      }
+      try {
+        legacy?.setStatusBarColor?.(hex, lightIcons);
+      } catch {
+        /* older app build without the bridge method */
+      }
+    };
 
     const timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -39,11 +53,7 @@ export default function NativeStatusBar() {
       const onAuthHero =
         !!document.querySelector(".auth-mobile-hero") && window.innerWidth < 1024;
       if (!isDark || onAuthHero) return;
-      try {
-        bridge.setStatusBarColor?.(DARK_BAR, true);
-      } catch {
-        /* older app build without the bridge method */
-      }
+      paintBar(DARK_BAR, true);
     };
 
     // The native shim repaints up to 400ms after a navigation, so re-apply afterwards too.

@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
+import { hasNativeBridge, nativeGet } from '@/lib/native-bridge';
+import { nativeSaveStatus } from '@/lib/native-download';
 
 const CATEGORIES = ['Question', 'Bug', 'Payment', 'Account'] as const;
 
@@ -54,39 +56,16 @@ export function SupportDataCard() {
       const blob = await res.blob();
       const name = 'my-data.zip';
       // Android app: blob downloads don't work inside the WebView, so hand the bytes (base64) to the native bridge.
-      type NativeStatus = { ok?: boolean; where?: string; error?: string };
-      type NativeFiles = {
-        saveFile?: (b64: string, n: string, m: string) => boolean;
-        shareFile?: (b64: string, n: string, m: string) => boolean;
-        saveFileResult?: (b64: string, n: string, m: string) => string;
-        shareFileResult?: (b64: string, n: string, m: string) => string;
-        appVersion?: () => string;
-      };
-      const native = (window as unknown as { AttendoNative?: NativeFiles }).AttendoNative;
-      if (native && (typeof native.saveFile === 'function' || typeof native.saveFileResult === 'function')) {
+      if (hasNativeBridge()) {
         const bytes = new Uint8Array(await blob.arrayBuffer());
         let bin = '';
         for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
         const b64 = btoa(bin);
-        const read = (raw: string): NativeStatus => { try { return JSON.parse(raw) as NativeStatus; } catch { return {}; } };
-        let saved = false;
-        let reason = '';
-        if (typeof native.saveFileResult === 'function') {
-          try { const r = read(native.saveFileResult(b64, name, 'application/zip')); saved = !!r.ok; reason = r.error || ''; } catch (e) { reason = e instanceof Error ? e.message : 'fail'; }
-        }
-        if (!saved && typeof native.saveFile === 'function') {
-          try { saved = !!native.saveFile(b64, name, 'application/zip'); } catch { saved = false; }
-        }
-        if (!saved && typeof native.shareFileResult === 'function') {
-          try { const r = read(native.shareFileResult(b64, name, 'application/zip')); saved = !!r.ok; if (!saved && r.error) reason = r.error; } catch { saved = false; }
-        }
-        if (!saved && typeof native.shareFile === 'function') {
-          try { saved = !!native.shareFile(b64, name, 'application/zip'); } catch { saved = false; }
-        }
-        if (!saved) {
-          let version = '';
-          try { version = native.appVersion ? (native.appVersion() || '') : ''; } catch { version = ''; }
-          const detail = [reason, version ? `v${version}` : ''].filter(Boolean).join(' | ');
+        let status = await nativeSaveStatus('saveFile', b64, name, 'application/zip');
+        if (!status.ok) status = await nativeSaveStatus('shareFile', b64, name, 'application/zip');
+        if (!status.ok) {
+          const version = await nativeGet('AttendoNative', 'appVersion');
+          const detail = [status.error || '', version ? `v${version}` : ''].filter(Boolean).join(' | ');
           throw new Error(detail ? `${t('supportCenter.exportSaveFailed')} (${detail})` : t('supportCenter.exportSaveFailed'));
         }
         return;

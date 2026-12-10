@@ -1,3 +1,5 @@
+import { callNativeNoWait, hasNativeListener, legacyNative } from '@/lib/native-bridge';
+
 /**
  * Is this page running inside the Android app (Capacitor webview)?
  *
@@ -26,7 +28,13 @@ export function isNativeApp(): boolean {
  */
 export function openExternal(url: string): boolean {
   if (typeof window === 'undefined' || !url) return false;
-  const nat = (window as unknown as { AttendoNative?: { openCheckout?: (u: string) => boolean } }).AttendoNative;
+  // The listener channel answers asynchronously, so this one is fire-and-forget: the app
+  // opens the system browser for a Paymob URL, which is the only thing this is used for.
+  if (hasNativeListener()) {
+    callNativeNoWait('AttendoNative', 'openCheckout', [url]);
+    return true;
+  }
+  const nat = legacyNative<{ openCheckout?: (u: string) => boolean }>();
   if (nat && typeof nat.openCheckout === 'function') {
     try {
       if (nat.openCheckout(url)) return true;
