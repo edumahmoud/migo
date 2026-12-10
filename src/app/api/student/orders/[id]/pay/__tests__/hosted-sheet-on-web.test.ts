@@ -29,3 +29,13 @@ describe('the web gets the gateway page inside our sheet', () => {
     expect(SHEET).toContain('void confirm()');
   });
 });
+
+describe('the sheet lets the student pick the method the server charges', () => {
+  const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+
+  test('the picker exists and switches the method the pay call carries', () => {
+    expect(SHEET).toContain('setMethod(option)');
+    expect(SHEET).toContain("paymentSummary.inApp.walletTab");
+    expect(SHEET).toContain("initiatePayment(orderId, await getCachedAuthHeaders(), 'wallet'");
+  });
+});

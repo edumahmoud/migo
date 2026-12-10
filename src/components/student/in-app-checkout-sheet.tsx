@@ -545,6 +545,35 @@ export default function InAppCheckoutSheet({
                   repeats it. If the form ever grows past the screen it scrolls
                   inside this box, so the button and the security note below
                   can never be pushed out of view. */}
+              {/* The method the student came for is their choice, made here:
+                  the card form and the wallet flow are two different
+                  integrations on the gateway, so this switch is what decides
+                  which one the server charges. */}
+              {walletAvailable && (phase === 'loading' || phase === 'ready' || phase === 'failed') && (
+                <div className="mt-3.5 inline-flex w-full rounded-xl border border-gray-200 bg-muted/40 p-1 dark:border-border" role="tablist">
+                  {(['card', 'wallet'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="tab"
+                      aria-selected={method === option}
+                      onClick={() => {
+                        setMethod(option);
+                        setWalletError(null);
+                        setPhase((p) => (p === 'failed' ? 'ready' : p));
+                      }}
+                      className={`flex-1 rounded-lg px-3 py-2 text-[13px] font-bold transition-colors ${
+                        method === option
+                          ? 'bg-card text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {t(option === 'card' ? 'paymentSummary.inApp.cardTab' : 'paymentSummary.inApp.walletTab')}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="mt-3.5">
                 {phase === 'declined' ? (
                   /* The bank refused (or never answered): say so plainly, offer one
