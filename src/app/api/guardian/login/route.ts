@@ -12,7 +12,7 @@ import {
 const MAX_FAILED = 8;
 const LOCK_MINUTES = 15;
 /** One message for every failure: never say whether the code exists. */
-const FAIL = 'الكود أو الباسورد غلط';
+const FAIL = 'الرمز أو كلمة المرور غير صحيحة';
 
 export async function POST(request: NextRequest) {
   let body: { code?: string; password?: string };
@@ -27,9 +27,9 @@ export async function POST(request: NextRequest) {
 
   // 20 attempts / 10 minutes per IP, 8 / 10 minutes per code.
   const ipLimit = await checkRateLimitDistributed(request, { maxRequests: 20, windowMs: 10 * 60_000, scope: 'guardian-login-ip' });
-  if (!ipLimit.allowed) return guardianJson({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
+  if (!ipLimit.allowed) return guardianJson({ success: false, error: 'محاولات كثيرة. يُرجى المحاولة بعد قليل.' }, { status: 429 });
   const codeLimit = await checkRateLimitDistributed(request, { userId: code, maxRequests: MAX_FAILED, windowMs: 10 * 60_000, scope: 'guardian-login-code' });
-  if (!codeLimit.allowed) return guardianJson({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
+  if (!codeLimit.allowed) return guardianJson({ success: false, error: 'محاولات كثيرة. يُرجى المحاولة بعد قليل.' }, { status: 429 });
 
   const { data } = await supabaseServer
     .from('guardian_accounts')
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   }
   if (row.status !== 'active') return guardianJson({ success: false, error: FAIL }, { status: 401 });
   if (row.locked_until && new Date(row.locked_until) > new Date()) {
-    return guardianJson({ success: false, error: 'الحساب مقفول مؤقتًا، حاول بعد ١٥ دقيقة' }, { status: 429 });
+    return guardianJson({ success: false, error: 'تم إيقاف الحساب مؤقتًا. يُرجى المحاولة بعد ١٥ دقيقة.' }, { status: 429 });
   }
 
   const ok = await verifyGuardianPassword(password, row.password_hash);

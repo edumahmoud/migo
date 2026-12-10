@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   }
 
   const rl = await checkRateLimitDistributed(request, { userId: auth.user.id, maxRequests: 10, windowMs: 60 * 60_000, scope: 'guardian-rotate' });
-  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة. يُرجى المحاولة بعد قليل.' }, { status: 429 });
 
   const result = await issueGuardianCredentials({
     studentId,
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     actorRole: actor.role,
     mode,
   });
-  if (!result) return NextResponse.json({ success: false, error: 'تعذر إصدار بيانات الدخول' }, { status: 500 });
+  if (!result) return NextResponse.json({ success: false, error: 'تعذّر إصدار بيانات الدخول' }, { status: 500 });
 
   return NextResponse.json({ success: true, ...result });
 }

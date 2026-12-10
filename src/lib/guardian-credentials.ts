@@ -48,20 +48,20 @@ async function verifiedChatId(studentId: string): Promise<number | null> {
 }
 
 function credentialsMessage(code: string, password: string): { html: string; text: string; subject: string } {
-  const subject = 'بيانات دخول حساب ولي الأمر على AttenDo';
+  const subject = 'بيانات الدخول إلى حساب ولي الأمر على AttenDo';
   const text = [
-    'بيانات دخول حساب ولي الأمر على AttenDo:',
-    `الكود: ${code}`,
-    `الباسورد: ${password}`,
+    'بيانات الدخول إلى حساب ولي الأمر على AttenDo:',
+    `الرمز: ${code}`,
+    `كلمة المرور: ${password}`,
     '',
-    'افتح صفحة ولي الأمر من المنصة وأدخل الكود والباسورد.',
-    'لو مش إنت اللي طلبت ده، كلّم الطالب أو المعلم فورًا لتغيير البيانات.',
+    'افتح صفحة ولي الأمر من المنصة ثم أدخل الرمز وكلمة المرور.',
+    'إذا لم تكن أنت من طلب ذلك، فبادر بإبلاغ الطالب أو المعلم لتغيير البيانات.',
   ].join('\n');
   const html = `<div dir="rtl" style="font-family:system-ui,sans-serif">
-    <h2 style="margin:0 0 12px">بيانات دخول حساب ولي الأمر</h2>
-    <p style="margin:0 0 8px">الكود: <b style="font-size:18px">${code}</b></p>
-    <p style="margin:0 0 8px">الباسورد: <b style="font-size:18px">${password}</b></p>
-    <p style="margin:12px 0 0;color:#555">لو مش إنت اللي طلبت ده، كلّم الطالب أو المعلم فورًا لتغيير البيانات.</p>
+    <h2 style="margin:0 0 12px">بيانات الدخول إلى حساب ولي الأمر</h2>
+    <p style="margin:0 0 8px">الرمز: <b style="font-size:18px">${code}</b></p>
+    <p style="margin:0 0 8px">كلمة المرور: <b style="font-size:18px">${password}</b></p>
+    <p style="margin:12px 0 0;color:#555">إذا لم تكن أنت من طلب ذلك، فبادر بإبلاغ الطالب أو المعلم لتغيير البيانات.</p>
   </div>`;
   return { html, text, subject };
 }
@@ -158,7 +158,7 @@ export async function issueGuardianCredentials(params: {
   if (chatId && isBotConfigured()) {
     const sent = await sendBotMessage(
       chatId,
-      `<b>بيانات دخول حساب ولي الأمر</b>\nالكود: <code>${loginCode}</code>\nالباسورد: <code>${password}</code>\n\nلو مش إنت اللي طلبت ده، كلّم الطالب أو المعلم فورًا.`,
+      `<b>بيانات الدخول إلى حساب ولي الأمر</b>\nالرمز: <code>${loginCode}</code>\nكلمة المرور: <code>${password}</code>\n\nإذا لم تكن أنت من طلب ذلك، فبادر بإبلاغ الطالب أو المعلم فورًا.`,
       undefined,
       'HTML',
     );

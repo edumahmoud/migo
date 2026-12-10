@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   }
 
   const guardianId = await ensureGuardianForStudent(studentId);
-  if (!guardianId) return NextResponse.json({ success: false, error: 'تعذر تحميل بيانات ولي الأمر' }, { status: 500 });
+  if (!guardianId) return NextResponse.json({ success: false, error: 'تعذّر تحميل بيانات ولي الأمر' }, { status: 500 });
 
   const { data } = await supabaseServer
     .from('guardian_accounts')
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     delivered_at: string | null; delivered_channel: string | null;
     last_login_at: string | null; login_count: number;
   } | null;
-  if (!row) return NextResponse.json({ success: false, error: 'تعذر تحميل بيانات ولي الأمر' }, { status: 500 });
+  if (!row) return NextResponse.json({ success: false, error: 'تعذّر تحميل بيانات ولي الأمر' }, { status: 500 });
 
   return NextResponse.json({
     success: true,

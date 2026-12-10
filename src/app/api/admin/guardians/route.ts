@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { data: students, error } = await studentQuery;
-  if (error) return NextResponse.json({ success: false, error: 'تعذر تحميل الطلاب' }, { status: 500 });
+  if (error) return NextResponse.json({ success: false, error: 'تعذّر تحميل الطلاب' }, { status: 500 });
 
   const rows = (students ?? []) as Array<{ id: string; name: string | null; email: string | null; student_code: string | null }>;
   const ids = rows.map((r) => r.id);
