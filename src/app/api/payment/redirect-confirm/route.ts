@@ -49,6 +49,13 @@ export async function POST(request: NextRequest) {
   // the signature checked below.
   const providerOrderRef = provider ? providerRedirectOrderRef(provider, p) : null;
   if (!provider || !providerOrderRef) {
+    // A return that carries something to confirm but no order reference: the
+    // gateway sent the student back, yet nothing here can be bound to an order.
+    // Say "still confirming" rather than claiming a failure — or a success.
+    const looksLikeReturn = Boolean(
+      p.signature || p.hmac || p.paymentStatus || p.payment_callback === 'success',
+    );
+    if (looksLikeReturn) return NextResponse.json({ ok: true, status: 'pending', unbound: true });
     return NextResponse.json({ ok: false, error: 'missing_params' }, { status: 400 });
   }
 

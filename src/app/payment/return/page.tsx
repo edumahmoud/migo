@@ -100,8 +100,15 @@ export default function PaymentReturnPage() {
             body: JSON.stringify({ urlParams }),
             signal: controller.signal,
           });
-          const data = (await res.json().catch(() => ({}))) as { status?: unknown };
+          const data = (await res.json().catch(() => ({}))) as { status?: unknown; unbound?: unknown };
           const status = typeof data.status === 'string' ? data.status : '';
+          // A return the server could not bind to any order: nothing will ever
+          // settle it from this page, so stop asking and say it is still being
+          // confirmed instead of spinning until the deadline.
+          if (status === 'pending' && data.unbound === true) {
+            if (!cancelled) setPhase('pending');
+            return;
+          }
           if (status === 'activated' || status === 'already_paid' || status === 'paid') next = 'paid';
           else if (status === 'not_successful') next = 'failed';
           else if (status === 'pending') next = 'pending';

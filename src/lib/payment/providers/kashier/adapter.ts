@@ -30,9 +30,10 @@ import type {
   GatewayConnectionTestResult,
   GatewayCredentials,
   GatewayConfiguration,
+  RedirectVerificationResult,
 } from '../../types';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
-import { verifyKashierSignature } from './hmac';
+import { matchesKashierSignature, verifyKashierSignature } from './hmac';
 import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, KashierApiError } from './client';
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
@@ -231,6 +232,67 @@ export class KashierAdapter implements PaymentGateway {
         },
       };
     }
+  }
+
+  // ─── Provider hooks for the shared payment routes ───
+
+  /** Kashier sends our order id back as `merchantOrderId` on the redirect. */
+  extractRedirectOrderRef(params: Record<string, string>): string | null {
+    const ref = (params.merchantOrderId ?? '').trim();
+    return ref.length > 0 ? ref : null;
+  }
+
+  /**
+   * The redirect back from Kashier's hosted page.
+   *
+   * Kashier signs the params it appends with the Payment API Key and returns
+   * the result as `signature` — the same key that signs the webhook. Only that
+   * signature is trusted here: `payment_callback`, the course name and the
+   * amount label are ours and prove nothing, and the amount and currency are
+   * checked against the order by the caller before anything is activated.
+   */
+  async verifyRedirect(
+    params: Record<string, string>,
+    credentials: GatewayCredentials,
+  ): Promise<RedirectVerificationResult> {
+    const creds = credentials as unknown as KashierCredentials;
+    const empty: RedirectVerificationResult = {
+      valid: false,
+      successful: false,
+      providerOrderRef: '',
+      transactionRef: '',
+      amountCents: 0,
+    };
+    if (!creds?.apiKey) return empty;
+    const orderRef = this.extractRedirectOrderRef(params);
+    if (!orderRef) return empty;
+
+    // Our own labels ride along on the return URL. A signature is accepted only
+    // when it covers every param of the set being verified, so trying both the
+    // full set and the gateway's own set never lets a tampered value through.
+    const ours = new Set(['payment_callback', 'c', 'a']);
+    const withoutSignature = Object.fromEntries(
+      Object.entries(params).filter(([key]) => key !== 'signature'),
+    );
+    const gatewayOnly = Object.fromEntries(
+      Object.entries(withoutSignature).filter(([key]) => !ours.has(key)),
+    );
+    const signed = [gatewayOnly, withoutSignature].some((set) =>
+      matchesKashierSignature(set, Object.keys(set), creds.apiKey, params.signature),
+    );
+    if (!signed) return empty;
+
+    const amountMajor = Number(params.amount);
+    return {
+      valid: true,
+      // `paymentStatus` is the gateway's own verdict; the `payment_callback`
+      // marker we added to the return URL is never read here.
+      successful: (params.paymentStatus ?? '').toUpperCase() === 'SUCCESS',
+      providerOrderRef: orderRef,
+      transactionRef: (params.transactionId ?? '').trim(),
+      amountCents: Number.isFinite(amountMajor) ? Math.round(amountMajor * 100) : 0,
+      currency: params.currency || undefined,
+    };
   }
 
   /**
