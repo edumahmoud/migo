@@ -9,6 +9,8 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import '@/lib/payment/providers/all';
 import { PaymentService, isPaymentError } from '@/lib/payment';
 import { categorizePaymentError } from '@/lib/student/payment-error-categories';
+import { decideSessionAction, isKashierCheckoutUrl, type PreviousSessionStatus } from '@/lib/payment/session-guard';
+import { parseKashierSessionUrl } from '@/lib/payment/in-app-checkout';
 
 /**
  * POST /api/student/checkout/sessions/[id]/pay
@@ -65,6 +67,9 @@ interface OrderRow {
   currency: string;
   status: string;
   provider_order_ref: string | null;
+  provider_session_id?: string | null;
+  payment_checkout_url?: string | null;
+  payment_attempt_at?: string | null;
   gateway_id: string | null;
   checkout_session_id: string | null;
   subjects: { name: string } | null;
@@ -94,7 +99,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, currency, status,
-      provider_order_ref, gateway_id, checkout_session_id,
+      provider_order_ref, provider_session_id, payment_checkout_url, payment_attempt_at,
+      gateway_id, checkout_session_id,
       subjects:subject_id (name)
     `)
     .eq('checkout_session_id', sessionId)
@@ -155,6 +161,50 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   // 3. Compute the total server-side.
   const totalAmount = orders.reduce((sum, o) => sum + Number(o.amount), 0);
+
+  // 3b. Same session rule as the single-order route: ask the gateway what the
+  //     session we stored is doing before starting another one. The reference
+  //     lives on the first order, so that is the one read back.
+  {
+    const anchor = orders.find((o) => o.provider_order_ref) ?? orders[0];
+    const storedSessionId =
+      anchor.provider_session_id ?? parseKashierSessionUrl(anchor.payment_checkout_url ?? null)?.sessionId ?? null;
+    let previousStatus: PreviousSessionStatus = null;
+    if (anchor.provider_order_ref && isKashierCheckoutUrl(anchor.payment_checkout_url)) {
+      const readBack = await PaymentService.verifyPayment(
+        {
+          paymentReference: storedSessionId ?? anchor.provider_order_ref,
+          providerOrderReference: anchor.provider_order_ref,
+        },
+        anchor.gateway_id ?? undefined,
+      ).catch(() => null);
+      previousStatus = (readBack?.metadata as { readbackFailed?: boolean } | undefined)?.readbackFailed
+        ? 'unknown'
+        : readBack?.status ?? 'unknown';
+    }
+    const action = decideSessionAction({
+      providerRef: anchor.provider_order_ref,
+      checkoutUrl: anchor.payment_checkout_url ?? null,
+      previousStatus,
+      attemptAgeMs: anchor.payment_attempt_at ? Date.now() - new Date(anchor.payment_attempt_at).getTime() : null,
+    });
+    if (action === 'refuse-paid') {
+      return NextResponse.json(
+        { success: false, error: 'هذه الجلسة مدفوعة بالفعل — حدّث الصفحة', category: 'ALREADY_PAID' },
+        { status: 409 },
+      );
+    }
+    if (action === 'reuse' && anchor.payment_checkout_url) {
+      return NextResponse.json({
+        success: true,
+        checkout_url: anchor.payment_checkout_url,
+        payment_reference: anchor.provider_order_ref,
+        session_id: sessionId,
+        reused: true,
+        message: 'لديك صفحة دفع مفتوحة بالفعل لهذه الجلسة',
+      });
+    }
+  }
 
   // 4. Idempotency: if any order already has a Paymob intention ID
   //    (provider_order_ref set to a Paymob-style ID, not the original
@@ -277,12 +327,45 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         .from('orders')
         .update({
           provider_order_ref: result.providerOrderReference ?? paymentReference,
+          provider_session_id: (result.metadata?.sessionId as string | undefined) ?? null,
+          payment_checkout_url: checkoutUrl ?? null,
           updated_at: new Date().toISOString(),
         })
         .eq('id', firstOrderId)
         .eq('student_id', auth.user.id)
         .eq('status', 'pending'),
     ]);
+
+    // Keep the attempt for every order in the session: the order columns only
+    // remember the newest one, and reconciliation reads the history when an
+    // order stops pointing at a reference.
+    await supabaseServer
+      .from('order_payment_attempts')
+      .update({ state: 'superseded', superseded_at: new Date().toISOString() })
+      .in('order_id', orders.map((o) => o.id))
+      .eq('state', 'active');
+    const attemptRef = result.providerOrderReference ?? paymentReference ?? null;
+    const attemptRows = orders.map((o) => ({
+      order_id: o.id,
+      provider: result.provider ?? null,
+      provider_order_ref: attemptRef,
+      provider_session_id: (result.metadata?.sessionId as string | undefined) ?? null,
+      checkout_url: checkoutUrl ?? null,
+      payment_method: requestedPaymentMethod,
+      state: checkoutUrl ? 'active' : 'closed',
+    }));
+    const { error: attemptErr } = await supabaseServer.from('order_payment_attempts').insert(attemptRows);
+    if (attemptErr) {
+      logPaymentEvent({
+        level: 'warn',
+        operation: 'createPayment',
+        provider: result.provider ?? undefined,
+        orderId: firstOrderId,
+        success: false,
+        message: `session attempt history not recorded: ${attemptErr.message}`,
+        durationMs: 0,
+      });
+    }
 
     return NextResponse.json({
       success: true,
