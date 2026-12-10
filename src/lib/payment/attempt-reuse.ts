@@ -11,7 +11,7 @@
  * gateway, and the route starts a fresh attempt rather than leaving the student
  * on a dead page.
  */
-export const PAYMENT_ATTEMPT_REUSE_MS = 30 * 60_000;
+export const PAYMENT_ATTEMPT_REUSE_MS = 10 * 60_000;
 
 export function shouldReuseAttempt(input: {
   checkoutUrl?: string | null;

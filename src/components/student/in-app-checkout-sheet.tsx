@@ -99,6 +99,8 @@ export interface InAppCheckoutSheetProps {
   onClose: () => void;
   /** Offered when the embedded form cannot load: the hosted checkout. */
   onUseHostedCheckout: () => void;
+  /** Retry with a fresh gateway session instead of the dead one. */
+  onRetryNewSession?: () => void;
 }
 
 type Phase = 'loading' | 'ready' | 'confirming' | 'awaiting_wallet' | 'paid' | 'failed' | 'declined';
@@ -189,6 +191,7 @@ export default function InAppCheckoutSheet({
   onPaid,
   onClose,
   onUseHostedCheckout,
+  onRetryNewSession,
 }: InAppCheckoutSheetProps) {
   const { t, isRTL } = useTranslations();
   const [phase, setPhase] = useState<Phase>('loading');
@@ -210,6 +213,8 @@ export default function InAppCheckoutSheet({
   // is pressed, and releases itself if the iframe never responds.
   const [cardBusy, setCardBusy] = useState(false);
   const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One automatic hand-over to the hosted page per sheet, never a loop.
+  const hostedFallbackUsed = useRef(false);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -418,10 +423,16 @@ export default function InAppCheckoutSheet({
         host?.replaceChildren();
         setFailure(reason);
         setPhase('failed');
+        // A form that never drew must not leave the student pressing retry on
+        // the same dead session: hand them the gateway's own page once.
+        if (!hostedFallbackUsed.current) {
+          hostedFallbackUsed.current = true;
+          window.setTimeout(() => onUseHostedCheckout(), 2500);
+        }
       }
     })();
 
-    return () => {
+  return () => {
       cancelled = true;
       stopPolling();
     };
@@ -587,7 +598,13 @@ export default function InAppCheckoutSheet({
                     </p>
                     <Button
                       className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
-                      onClick={() => setReloadKey((n) => n + 1)}
+                      onClick={() => {
+                        if (onRetryNewSession) {
+                          onRetryNewSession();
+                          return;
+                        }
+                        setReloadKey((n) => n + 1);
+                      }}
                     >
                       {t('paymentSummary.inApp.retry')}
                     </Button>
