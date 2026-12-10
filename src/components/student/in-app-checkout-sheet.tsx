@@ -31,6 +31,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { isNativeApp, openExternal } from '@/lib/platform/native-shell';
 import { normalizeWalletMsisdn, pixelScriptPath } from '@/lib/payment/in-app-checkout';
+import { InstitutionLogo } from '@/components/shared/institution-logo';
 import {
   getPaymentActionErrorMessage,
   initiatePayment,
@@ -105,11 +106,14 @@ type Method = 'card' | 'wallet';
 // gutter on a phone and squeezed the pay button until its label was clipped.
 // `max-w-none!` is deliberate and must survive every variant: the phone sheet is
 // full-bleed, and only the `sm` cap differs per variant.
+// On a phone the sheet rises from the bottom like the Kashier one: rounded top
+// corners and 85% height, so the page behind it stays visible and paying does
+// not feel like leaving the app. Desktop keeps a centred card.
 const SHELL =
-  'inset-0 h-[100dvh] max-h-none! w-full max-w-none! translate-x-0 translate-y-0 rounded-none border-0 bg-white p-0 shadow-none overflow-hidden dark:bg-card ' +
-  'sm:top-[50%] sm:left-[50%] sm:h-[min(93dvh,620px)] sm:max-h-[93dvh]! sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:bg-white/95 sm:shadow-2xl sm:backdrop-blur-sm dark:sm:bg-card/95';
+  'inset-x-0 bottom-0 top-auto left-0 right-0 h-[85dvh] max-h-none! w-full max-w-none! translate-x-0 translate-y-0 rounded-t-3xl border-0 bg-white p-0 shadow-2xl overflow-hidden dark:bg-card ' +
+  'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:h-[min(86dvh,660px)] sm:max-h-[86dvh]! sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:bg-white/95 sm:backdrop-blur-sm dark:sm:bg-card/95';
 
-const SHELL_WIDE = `${SHELL} sm:max-w-4xl!`.replace('sm:h-[min(93dvh,620px)]', 'sm:h-[min(93dvh,660px)]');
+const SHELL_WIDE = `${SHELL} sm:max-w-2xl!`;
 
 const SURFACE: Record<InAppSheetVariant, string> = {
   bank: SHELL_WIDE,
@@ -343,7 +347,7 @@ export default function InAppCheckoutSheet({
           customStyle: {
             Direction: isRTL ? 'rtl' : 'ltr',
             Color_Primary: BRAND,
-            Radius_Border: '10',
+            Radius_Border: '14',
             Font_Family: 'inherit',
             // Pixel's labels default to 14px inside a third-width field, which
             // clipped the security-code label. A slightly smaller label keeps
@@ -500,9 +504,20 @@ export default function InAppCheckoutSheet({
           {/* Phone: one column, full screen. Desktop: summary beside the form. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
             <div className="shrink-0 border-b border-gray-100 px-4 pb-3 pt-3 dark:border-border sm:w-[40%] sm:overflow-hidden sm:border-b-0 sm:border-e sm:bg-sky-50/50 sm:px-5 sm:py-5 dark:sm:bg-sky-950/15">
+              {/* Same opening as the Kashier sheet: our wordmark, then what is being
+                  paid. The two gateways should not feel like two products. */}
+              <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3.5">
+                <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
+                <div className="min-w-0">
+                  <p className="text-[15px] font-extrabold leading-tight text-foreground">AttenDo</p>
+                  <p className="truncate text-[11px] font-medium text-muted-foreground">
+                    {t('paymentSummary.inApp.cardMethod')}
+                  </p>
+                </div>
+              </div>
               {/* What the student is paying for, and how much — before anything else. */}
-              <div className="rounded-2xl border border-gray-200 bg-gray-50/80 px-4 py-2.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 dark:border-border dark:bg-muted/30 dark:sm:bg-transparent">
-                <p className="text-[13px] font-semibold text-gray-500 dark:text-muted-foreground">
+              <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 sm:rounded-2xl sm:border-teal-100 sm:bg-teal-50/60 sm:p-4 dark:border-border dark:bg-card/60">
+                <p className="text-[11px] font-semibold text-muted-foreground">
                   {t('paymentSummary.inApp.orderSummary')}
                 </p>
                 {courseLabel && (
