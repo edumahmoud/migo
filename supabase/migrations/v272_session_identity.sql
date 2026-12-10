@@ -227,7 +227,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.session_revoke_others(uuid,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.session_revoke_others(uuid,text,text) TO service_role;
 
--- ── 5. One account per device ───────────────────────────────────────────────
+-- ── 4. One account per device ───────────────────────────────────────────────
 -- A phone, a family tablet, a shared classroom PC: the same device can be used by
 -- more than one account, and the account holder has no way to see it. The default is
 -- that a device belongs to one account at a time; a device the admin marks as shared
@@ -322,7 +322,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.device_set_shared(text,boolean,uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.device_set_shared(text,boolean,uuid) TO service_role;
 
--- ── 4. Retire the client-side tracker's rows ────────────────────────────────
+-- ── 5. Retire the client-side tracker's rows ────────────────────────────────
 -- Rows written by src/lib/session-tracker.ts carry no Supabase session id, so they
 -- can never be matched to a request and only add noise. The client stops writing
 -- them in the same change; these are closed here so nothing looks "active" twice.
