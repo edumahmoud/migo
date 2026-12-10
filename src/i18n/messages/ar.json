@@ -3218,7 +3218,8 @@
     "refundRequestApproved": "تمت الموافقة على الطلب",
     "refundRequestRejected": "تم رفض الطلب",
     "excelPeriodLine": "الفترة: {from} → {to}",
-    "excelGeneratedLine": "تاريخ الإصدار: {stamp}"
+    "excelGeneratedLine": "تاريخ الإصدار: {stamp}",
+    "studentEnrollmentExpired": "منتهي"
   },
   "adminFinancial": {
     "title": "اللوحة المالية",
@@ -4325,8 +4326,8 @@
     "inputMethod": "طريقة الإدخال",
     "latestResults": "أحدث النتائج",
     "latestSummaries": "أحدث الملخصات",
-    "linkNewTeacher": "ربط معلم جديد",
-    "linkNewTeacherTitle": "الربط مع معلم جديد",
+    "linkNewTeacher": "بحث عن معلم",
+    "linkNewTeacherTitle": "بحث عن معلم",
     "linkRequestSent": "يمكنك الآن الاطلاع على مقررات المعلم والاشتراك",
     "loadingData": "جارٍ تحميل البيانات...",
     "loadingFiles": "جارٍ تحميل الملفات...",
@@ -4576,7 +4577,8 @@
     "teachersTabLinked": "المعلمين المرتبطين",
     "teachersTabAll": "كل المعلمين",
     "noTeacherMatch": "لا يوجد معلم بهذا الاسم.",
-    "noTeachersYet": "لا يوجد معلمون بعد."
+    "noTeachersYet": "لا يوجد معلمون بعد.",
+    "searchTeacherCta": "بحث عن معلم"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",

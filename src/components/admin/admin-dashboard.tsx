@@ -584,6 +584,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     enrolled_at: string | null;
   }>>([]);
   const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
+  // «اشتراكات الطالب» opens and closes; it starts open so nothing hides by default.
+  const [enrollmentsOpen, setEnrollmentsOpen] = useState(true);
 
   useEffect(() => {
     const target = selectedUser;
@@ -2187,11 +2189,22 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
                     {/* Every seat this student holds, with how it was taken */}
                     <div className="rounded-lg border bg-background/60 dark:bg-background/40">
-                      <div className="flex items-center gap-2 border-b px-3 py-2">
-                        <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
-                        <p className="text-xs font-bold text-foreground">{t('admin.studentEnrollmentsTitle')}</p>
-                      </div>
-                      {enrollmentsLoading ? (
+                      <button
+                        type="button"
+                        onClick={() => setEnrollmentsOpen((open) => !open)}
+                        aria-expanded={enrollmentsOpen}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start"
+                      >
+                        <span className="flex items-center gap-2">
+                          <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span className="text-xs font-bold text-foreground">{t('admin.studentEnrollmentsTitle')}</span>
+                          <span className="rounded-full bg-muted px-1.5 text-[10px] font-bold text-muted-foreground">
+                            {studentEnrollments.length}
+                          </span>
+                        </span>
+                        <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${enrollmentsOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                      {!enrollmentsOpen ? null : enrollmentsLoading ? (
                         <div className="flex items-center justify-center py-4">
                           <Loader2 className="h-4 w-4 animate-spin text-sky-700" />
                         </div>
@@ -2201,11 +2214,17 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         <ul className="divide-y">
                           {studentEnrollments.map((row) => {
                             const isGrant = row.method === 'admin_grant';
+                            const endsAt = row.grant_expires_at ? new Date(row.grant_expires_at) : null;
+                            const expired = Boolean(endsAt && endsAt.getTime() < Date.now());
                             return (
                               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                                 <span className="min-w-0 truncate text-sm text-foreground">{row.subject_name || '—'}</span>
                                 <span className="flex items-center gap-1.5">
-                                  {isGrant ? (
+                                  {expired ? (
+                                    <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:border-border dark:bg-white/10 dark:text-foreground">
+                                      {t('admin.studentEnrollmentExpired')}
+                                    </span>
+                                  ) : isGrant ? (
                                     <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:border-border dark:bg-white/10 dark:text-foreground">
                                       <Gift className="h-3 w-3 shrink-0" />
                                       {t('admin.studentEnrollmentGrant')}
@@ -2215,7 +2234,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                                       {t('admin.studentEnrollmentPaid')}
                                     </span>
                                   )}
-                                  {isGrant && row.grant_expires_at && (
+                                  {!expired && isGrant && row.grant_expires_at && (
                                     <span className="text-[11px] text-muted-foreground">
                                       {t('admin.studentEnrollmentUntil', { date: new Date(row.grant_expires_at).toLocaleDateString('ar-EG') })}
                                     </span>

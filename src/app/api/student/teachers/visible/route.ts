@@ -74,9 +74,28 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
   }
 
+  // The «كل المعلمين» tab shows each teacher's own courses, so they ride along
+  // with the teacher row instead of a second round-trip per teacher.
+  const { data: courseRows } = await supabaseServer
+    .from('subjects')
+    .select('id, name, price, currency, teacher_id')
+    .in('teacher_id', teacherIds)
+    .eq('is_paused', false)
+    .eq('subscription_open', true);
+  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string }>>();
+  for (const row of ((courseRows ?? []) as Array<{ id: string; name: string; price: number; currency: string; teacher_id: string | null }>)) {
+    if (!row.teacher_id) continue;
+    const list = coursesByTeacher.get(row.teacher_id) ?? [];
+    list.push({ id: row.id, name: row.name, price: Number(row.price), currency: row.currency });
+    coursesByTeacher.set(row.teacher_id, list);
+  }
+
   return NextResponse.json({
     success: true,
     show_all_published_teachers: true,
-    teachers: teachers ?? [],
+    teachers: ((teachers ?? []) as Array<{ id: string }>).map((teacher) => ({
+      ...teacher,
+      courses: coursesByTeacher.get(teacher.id) ?? [],
+    })),
   });
 }

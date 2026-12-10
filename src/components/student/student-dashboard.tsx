@@ -4767,11 +4767,17 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       ) : (
         <motion.div variants={containerVariants} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           {shownTeachers.map((teacher) => {
+            // The «كل المعلمين» tab lists each teacher with the courses they
+            // publish; the linked tab stays the plain contact list it was.
+            const teacherCourses = teacherTab === 'all'
+              ? ((teacher as UserProfile & { courses?: Array<{ id: string; name: string }> }).courses ?? [])
+              : [];
             return (
               <motion.div key={teacher.id} variants={itemVariants}>
                 <div
-                  className="group w-full flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm hover:shadow-md transition-shadow text-end"
+                  className="group w-full flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm hover:shadow-md transition-shadow text-end"
                 >
+                <div className="flex items-center gap-3">
                   <UserLink
                     userId={teacher.id}
                     name={teacher.name}
@@ -4791,6 +4797,16 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
+                </div>
+                {teacherCourses.length > 0 && (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {teacherCourses.map((course) => (
+                      <li key={course.id} className="max-w-full truncate rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-foreground">
+                        {course.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 </div>
               </motion.div>
             );
