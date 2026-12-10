@@ -1450,3 +1450,12 @@ body.quiz-capture-detected {
 .dark [data-slot="tabs-list"] [role="tab"][aria-selected="true"] {
   background-color: rgba(255, 255, 255, 0.16);
 }
+
+/* ── Collapsible settings cards ──────────────────────────────────────────
+   A settings card marked `data-collapsible` is collapsed by
+   `data-collapsed="true"`: everything except its header is hidden.
+   Kept in CSS so a section can become collapsible without moving its
+   body into another component. */
+[data-collapsible][data-collapsed='true'] > :not([data-collapsible-header]) {
+  display: none;
+}
