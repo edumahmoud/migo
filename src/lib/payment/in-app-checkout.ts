@@ -106,6 +106,32 @@ export function kashierSessionUrl(sessionId: string, mode?: 'test' | 'live'): st
 }
 
 /**
+ * Read the session id (and mode) back out of a Kashier session URL.
+ *
+ * The pay route reuses a fresh attempt instead of opening a second gateway
+ * session. That reuse must land back in the embedded sheet, so it needs the
+ * session id the URL already carries:
+ *   https://payments.kashier.io/session/<sessionId>?mode=test|live
+ */
+export function parseKashierSessionUrl(url: string | null | undefined): { sessionId: string; mode: 'test' | 'live' } | null {
+  const value = (url ?? '').trim();
+  if (!value) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== KASHIER_CHECKOUT_ORIGIN) return null;
+  const match = parsed.pathname.match(/^\/session\/([^/]+)\/?$/);
+  if (!match) return null;
+  const sessionId = decodeURIComponent(match[1]);
+  if (!sessionId) return null;
+  const mode = parsed.searchParams.get('mode') === 'test' ? 'test' : 'live';
+  return { sessionId, mode };
+}
+
+/**
  * Build the payload for an iframe-hosted checkout, or null when this attempt
  * cannot be embedded (wrong method, switched off, no session to show).
  */

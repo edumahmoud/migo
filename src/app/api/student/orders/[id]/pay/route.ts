@@ -4,7 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
-import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
+import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, parseKashierSessionUrl, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
 
@@ -219,6 +219,17 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       requestedMethod: requestedPaymentMethod,
     })
   ) {
+    // A reused session is still an embeddable one: hand the sheet the same
+    // session URL instead of sending the student out to the gateway's page.
+    // Only a gateway that cannot embed keeps the hosted notice.
+    const reusedSession = parseKashierSessionUrl(o.payment_checkout_url);
+    const reusedIframe = buildIframeCheckout({
+      enabled: isInAppCheckoutEnabled(),
+      provider: reusedSession ? 'kashier' : '',
+      paymentMethod: requestedPaymentMethod,
+      sessionId: reusedSession?.sessionId ?? null,
+      mode: reusedSession?.mode,
+    });
     return NextResponse.json({
       success: true,
       checkout_url: o.payment_checkout_url,
@@ -226,11 +237,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       provider: 'card',
       metadata: null,
       in_app: null,
-      checkout_mode: 'hosted',
-      // A resumed session still finishes on the gateway's own page, so the
-      // student gets the same notice as a fresh one. Returning null here made
-      // the notice appear on the first attempt and vanish on the second.
-      hosted_redirect: { reason: 'session-reused' },
+      iframe_checkout: reusedIframe,
+      checkout_mode: reusedIframe ? 'embedded' : 'hosted',
+      hosted_redirect: reusedIframe ? null : { reason: 'session-reused' },
       wallet_approval_url: null,
       reused: true,
       message: 'تم استئناف جلسة الدفع المفتوحة.',
