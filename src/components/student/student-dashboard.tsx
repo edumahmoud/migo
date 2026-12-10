@@ -2770,8 +2770,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     initAuthCacheListener();
   }, []);
 
-  const handleSearchTeacher = async () => {
-    const code = teacherCode.trim().toUpperCase();
+  const handleSearchTeacher = async (codeArg?: string) => {
+    const code = (codeArg ?? teacherCode).trim().toUpperCase();
     if (!code) {
       toast.error(t('student.enterTeacherCode'));
       return;
@@ -4349,29 +4349,6 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         </div>
         <div className="flex items-center gap-2">
           {/* Incoming Link Requests Button */}
-          <button
-            onClick={() => setIncomingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-border bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-foreground hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>{t('student.incomingRequests')}</span>
-            {incomingLinkRequests.length > 0 ? (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
-                {incomingLinkRequests.length}
-              </span>
-            ) : (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
-                0
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setLinkTeacherOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-          >
-            <UserPlus className="h-4 w-4" />
-            {t('student.linkNewTeacher')}
-          </button>
         </div>
       </motion.div>
 
@@ -4741,7 +4718,18 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           <input
             value={teacherQuery}
             onChange={(event) => setTeacherQuery(event.target.value)}
-            placeholder={t('student.searchTeachers')}
+            onKeyDown={(event) => {
+              // One box, two jobs: a teacher code opens that teacher's card with
+              // their courses; anything else filters the list by name.
+              const typed = teacherQuery.trim();
+              if (event.key !== 'Enter' || !typed) return;
+              if (/^[A-Za-z0-9-]{4,12}$/.test(typed) && !/\s/.test(typed)) {
+                setTeacherCode(typed.toUpperCase());
+                setLinkTeacherOpen(true);
+                void handleSearchTeacher(typed);
+              }
+            }}
+            placeholder={t('student.searchPlaceholderUnified')}
             className="w-full rounded-xl border bg-card py-2.5 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
@@ -5015,7 +5003,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   )}
                 </div>
 
-                {/* Unlink section */}
+                {/* Unlink section: only a teacher the student is actually linked to */}
+                {linkedTeachers.some((linked) => linked.id === selectedTeacher.id) && (
                 <div className="rounded-lg border border-rose-100 bg-rose-50/30 dark:bg-rose-500/15 p-3 space-y-2 dark:border-rose-500/30">
                   {!unlinkConfirmOpen ? (
                     <button
@@ -5056,6 +5045,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     </div>
                   )}
                 </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

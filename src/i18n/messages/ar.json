@@ -4585,7 +4585,8 @@
     "renewChip": "تجديد",
     "searchModeTeacher": "بحث عن معلم",
     "searchModeCourse": "بحث عن مقرر",
-    "noCourseMatch": "لا يوجد مقرر بهذا الاسم"
+    "noCourseMatch": "لا يوجد مقرر بهذا الاسم",
+    "searchPlaceholderUnified": "ابحث باسم المعلم أو اسم المقرر أو الكود"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",

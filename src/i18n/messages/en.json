@@ -4584,7 +4584,8 @@
     "renewChip": "Renew",
     "searchModeTeacher": "Search for a teacher",
     "searchModeCourse": "Search for a course",
-    "noCourseMatch": "No course by that name"
+    "noCourseMatch": "No course by that name",
+    "searchPlaceholderUnified": "Search by teacher name, course name, or code"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",
