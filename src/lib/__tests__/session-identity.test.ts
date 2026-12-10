@@ -64,6 +64,19 @@ describe('readAccessToken', () => {
     expect(readAccessToken(request({ cookies: [{ name: 'sb-xyz-auth-token', value: JSON.stringify([{ access_token: t }]) }] }))).toBe(t);
   });
 
+  it('puts a chunked session cookie back together', () => {
+    // Supabase splits a cookie that outgrows 4KB into .0, .1, … in that order.
+    const whole = JSON.stringify({ access_token: t });
+    const first = whole.slice(0, 20);
+    const second = whole.slice(20);
+    expect(readAccessToken(request({
+      cookies: [
+        { name: 'sb-xyz-auth-token.1', value: second },
+        { name: 'sb-xyz-auth-token.0', value: first },
+      ],
+    }))).toBe(t);
+  });
+
   it('returns null when there is no token at all', () => {
     expect(readAccessToken(request({}))).toBeNull();
     expect(readAccessToken(request({ authorization: 'Basic abc' }))).toBeNull();

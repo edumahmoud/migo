@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
+import { endThisSessionFirst } from '@/lib/session-end';
 import { useTranslations } from '@/i18n/use-translations';
 import { toast } from 'sonner';
 import MascotLoader from '@/components/shared/mascot-loader';
@@ -181,6 +182,7 @@ export default function UpdatePasswordForm({ onSuccess }: UpdatePasswordFormProp
       // This one is global on purpose: the password just changed, so no other device
       // should keep working on the old one. Every routine sign-out is scope:'local'.
       setTimeout(async () => {
+        await endThisSessionFirst(supabase);
         await supabase.auth.signOut({ scope: 'global' });
         onSuccess();
       }, 2000);

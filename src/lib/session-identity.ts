@@ -78,16 +78,25 @@ export function readAccessToken(request: NextRequest): string | null {
   const authHeader = request.headers.get('authorization');
   if (authHeader?.startsWith('Bearer ')) return authHeader.substring(7) || null;
 
+  // Supabase splits a session cookie that outgrows the 4KB cookie limit into
+  // `sb-<ref>-auth-token.0`, `.1`, … A server-rendered request carries those, so
+  // matching only the unsuffixed name would quietly skip the check on every page
+  // load. Collect the chunks and put them back in order.
+  const chunks: Array<{ index: number; value: string }> = [];
   for (const cookie of request.cookies.getAll()) {
-    if (!cookie.name.startsWith('sb-') || !cookie.name.endsWith('-auth-token')) continue;
-    try {
-      const raw = cookie.value.startsWith('base64-') ? atob(cookie.value.slice(7)) : cookie.value;
-      const parsed = JSON.parse(raw) as { access_token?: string } | Array<{ access_token?: string }>;
-      const candidate = Array.isArray(parsed) ? parsed[0]?.access_token : parsed.access_token;
-      if (candidate) return candidate;
-    } catch {
-      // Not the session cookie shape we expect; ignore it.
-    }
+    const match = /^sb-.+-auth-token(?:\.(\d+))?$/.exec(cookie.name);
+    if (!match) continue;
+    chunks.push({ index: match[1] ? Number(match[1]) : 0, value: cookie.value });
+  }
+  if (chunks.length === 0) return null;
+  const raw = chunks.sort((a, b) => a.index - b.index).map((c) => c.value).join('');
+  try {
+    const decoded = raw.startsWith('base64-') ? atob(raw.slice(7)) : raw;
+    const parsed = JSON.parse(decoded) as { access_token?: string } | Array<{ access_token?: string }>;
+    const candidate = Array.isArray(parsed) ? parsed[0]?.access_token : parsed.access_token;
+    if (candidate) return candidate;
+  } catch {
+    // Not the session cookie shape we expect; ignore it.
   }
   return null;
 }

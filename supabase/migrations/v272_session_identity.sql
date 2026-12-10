@@ -96,15 +96,33 @@ BEGIN
      AND user_id = p_user
    RETURNING * INTO v_active;
   IF FOUND THEN
-    -- A session that was ended (sign-out, or the student ended it from the
-    -- devices screen) must not come back to life because its token is still
-    -- inside its lifetime. That is a different answer from "this is the session".
-    RETURN jsonb_build_object(
-      'outcome', CASE WHEN v_active.is_active AND v_active.revoked_at IS NULL THEN 'same' ELSE 'revoked' END,
-      'session_id', v_active.supabase_session_id,
-      'device_id', v_active.device_id,
-      'is_active', v_active.is_active
-    );
+    IF v_active.is_active AND v_active.revoked_at IS NULL THEN
+      RETURN jsonb_build_object(
+        'outcome', 'same',
+        'session_id', v_active.supabase_session_id,
+        'device_id', v_active.device_id,
+        'is_active', true
+      );
+    END IF;
+
+    -- A session that was ended (sign-out, or the student ended it from the devices
+    -- screen) must not come back to life because its token is still inside its
+    -- lifetime. That is a different answer from "this is the session".
+    --
+    -- A conflict marker is not an ending: it records that this device was the
+    -- second one while the account was open elsewhere. Once the other device signs
+    -- out, this device must be able to become the active one on its next request —
+    -- otherwise it stays shut out for ever and only a fresh sign-in helps. The
+    -- marker is dropped and the session is evaluated like a new one below.
+    IF coalesce(v_active.revoked_reason, '') <> 'conflict-log-only' THEN
+      RETURN jsonb_build_object(
+        'outcome', 'revoked',
+        'session_id', v_active.supabase_session_id,
+        'device_id', v_active.device_id,
+        'is_active', false
+      );
+    END IF;
+    DELETE FROM user_sessions WHERE id = v_active.id;
   END IF;
 
   SELECT count(*) INTO v_active_count
@@ -172,19 +190,6 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.session_register(uuid,text,text,text,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.session_register(uuid,text,text,text,text,text) TO service_role;
-
--- Activity stamp, written at most once a minute per session.
-CREATE OR REPLACE FUNCTION public.session_touch(p_session text)
-RETURNS void
-LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
-  UPDATE user_sessions
-     SET last_activity = now()
-   WHERE supabase_session_id = p_session
-     AND is_active
-     AND last_activity < now() - interval '60 seconds';
-$$;
-REVOKE ALL ON FUNCTION public.session_touch(text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.session_touch(text) TO service_role;
 
 -- End one session (sign-out, or the student ending a device from the devices screen).
 CREATE OR REPLACE FUNCTION public.session_end(p_user uuid, p_session text, p_reason text DEFAULT 'signout')
