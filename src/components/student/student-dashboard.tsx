@@ -554,6 +554,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [selectedTeacher, setSelectedTeacher] = useState<UserProfile | null>(null);
   const [teacherSubjects, setTeacherSubjects] = useState<Subject[]>([]);
   const [teacherSubjectState, setTeacherSubjectState] = useState<Record<string, 'enrolled' | 'pending'>>({});
+  // Seats whose period has run out: the dialog offers a renewal, like the card.
+  const [teacherExpiredIds, setTeacherExpiredIds] = useState<Set<string>>(new Set());
   const [loadingTeacherSubjects, setLoadingTeacherSubjects] = useState(false);
   const [unlinkConfirmOpen, setUnlinkConfirmOpen] = useState(false);
 
@@ -3096,6 +3098,29 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         for (const e of enrollmentsRes.data as Array<{ subject_id: string }>) stateMap[e.subject_id] = 'enrolled';
       }
 
+      // The card already carries this teacher's published courses from the API,
+      // so the dialog shows the very same list (the browser query below is
+      // blocked by RLS for a teacher the student is not linked to yet).
+      const carried = (teacher as UserProfile & {
+        courses?: Array<{ id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean }>;
+      }).courses;
+      if (carried && carried.length > 0) {
+        for (const course of carried) {
+          if (course.owned) stateMap[course.id] = 'enrolled';
+        }
+        setTeacherSubjectState(stateMap);
+        setTeacherExpiredIds(new Set(carried.filter((c) => c.expired).map((c) => c.id)));
+        setTeacherSubjects(carried.map((course) => ({
+          id: course.id,
+          name: course.name,
+          price: course.price,
+          currency: course.currency,
+          description: null,
+        })) as unknown as Subject[]);
+        setLoadingTeacherSubjects(false);
+        return;
+      }
+
       const { data: owned, error } = await supabase
         .from('subjects')
         .select('*')
@@ -5007,11 +5032,34 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               <p className="text-xs text-muted-foreground line-clamp-1">{subject.description}</p>
                             )}
                           </div>
-                          {teacherSubjectState[subject.id] === 'enrolled' && (
-                            <span className="shrink-0 rounded-full bg-emerald-100 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-foreground">{t('student.teacherCourseEnrolled')}</span>
-                          )}
-                          {teacherSubjectState[subject.id] === 'pending' && (
+                          {teacherSubjectState[subject.id] === 'pending' ? (
                             <span className="shrink-0 rounded-full bg-amber-100 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-foreground">{t('student.teacherCoursePending')}</span>
+                          ) : teacherSubjectState[subject.id] === 'enrolled' && !teacherExpiredIds.has(subject.id) ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-white/10 dark:text-foreground">
+                              <CheckCircle2 className="h-3 w-3" />
+                              {t('student.courseOwned')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleSubscribeCourse(
+                                {
+                                  id: subject.id,
+                                  name: subject.name,
+                                  price: Number((subject as Subject & { price?: number }).price ?? 0),
+                                  currency: (subject as Subject & { currency?: string }).currency ?? 'EGP',
+                                },
+                                (selectedTeacher as UserProfile & { teacher_code?: string | null }).teacher_code,
+                              )}
+                              disabled={subscribingCourseId === subject.id}
+                              className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${teacherExpiredIds.has(subject.id) ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+                            >
+                              {subscribingCourseId === subject.id
+                                ? t('common.loading')
+                                : teacherExpiredIds.has(subject.id)
+                                  ? t('student.renewChip')
+                                  : t('student.subscribeChip')}
+                            </button>
                           )}
                         </div>
                       ))}
@@ -5207,7 +5255,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 {!teacherPreview ? (
                   <>
                     <button
-                      onClick={handleSearchTeacher}
+                      onClick={() => void handleSearchTeacher()}
                       disabled={searchingTeacher || !teacherCode.trim()}
                       className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
