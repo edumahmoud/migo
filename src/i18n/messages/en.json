@@ -4602,7 +4602,8 @@
     "goToCourse": "Go to course",
     "availablePlans": "Available plans",
     "planDaysUnit": "days",
-    "plansCountLabel": "plans"
+    "plansCountLabel": "plans",
+    "cardsPerRow": "Cards per row"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

@@ -128,6 +128,15 @@ interface PendingSummary {
 // A published course as the student browses it (teachers section, course search).
 // Everything here comes from the course itself, never invented for the card.
 // -------------------------------------------------------
+// How many course cards a row shows. The student picks it and the choice
+// sticks on the device; phones always keep one card per row.
+const COURSE_GRID_CLASSES: Record<number, string> = {
+  2: 'grid grid-cols-1 gap-3 sm:grid-cols-2',
+  3: 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3',
+  4: 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+};
+const COURSE_GRID_STORAGE_KEY = 'migo.courseGridCols';
+
 type CoursePlan = {
   id: string;
   label?: string | null;
@@ -442,6 +451,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [teacherTab, setTeacherTab] = useState<'linked' | 'all'>('linked');
   // The course whose details dialog is open (teachers section, course search).
   const [selectedBrowseCourse, setSelectedBrowseCourse] = useState<BrowseCourse | null>(null);
+  const [courseGridCols, setCourseGridCols] = useState<number>(4);
+  useEffect(() => {
+    const stored = Number(localStorage.getItem(COURSE_GRID_STORAGE_KEY));
+    if (stored === 2 || stored === 3 || stored === 4) setCourseGridCols(stored);
+  }, []);
   // Course tab: every published course, or only the seats the student holds.
   const [courseScope, setCourseScope] = useState<'all' | 'mine'>('all');
   // Category filter, built from the categories the teachers actually used.
@@ -4898,44 +4912,73 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {/* The active list: a course search result, or the teachers themselves. */}
       {teacherSearchMode === 'course' ? (
         <div className="space-y-3">
-          {/* Category chips: the categories these courses actually carry. */}
-          {courseCategories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCourseCategoryId(null)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                  courseCategoryId === null
-                    ? 'border-teal-600 bg-teal-600 text-white'
-                    : 'bg-card text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {t('student.allCategories')}
-              </button>
-              {courseCategories.map((category) => {
-                const active = courseCategoryId === category.categoryId;
-                return (
-                  <button
-                    key={category.categoryId}
-                    type="button"
-                    onClick={() => setCourseCategoryId(active ? null : (category.categoryId as string))}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                      active ? 'border-teal-600 bg-teal-600 text-white' : 'bg-card text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: active ? '#FFFFFF' : (category.categoryColor || '#0D9488') }}
-                    />
-                    {courseCategoryLabel(category)}
-                  </button>
-                );
-              })}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Category chips: the categories these courses actually carry. */}
+            {courseCategories.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setCourseCategoryId(null)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    courseCategoryId === null
+                      ? 'border-teal-600 bg-teal-600 text-white'
+                      : 'bg-card text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t('student.allCategories')}
+                </button>
+                {courseCategories.map((category) => {
+                  const active = courseCategoryId === category.categoryId;
+                  return (
+                    <button
+                      key={category.categoryId}
+                      type="button"
+                      onClick={() => setCourseCategoryId(active ? null : (category.categoryId as string))}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                        active ? 'border-teal-600 bg-teal-600 text-white' : 'bg-card text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: active ? '#FFFFFF' : (category.categoryColor || '#0D9488') }}
+                      />
+                      {courseCategoryLabel(category)}
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {/* Cards per row: the student's own choice, kept on the device. */}
+            <div
+              role="group"
+              aria-label={t('student.cardsPerRow')}
+              className="ms-auto hidden items-center gap-0.5 rounded-full border bg-card p-0.5 sm:inline-flex"
+            >
+              {[2, 3, 4].map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  aria-pressed={courseGridCols === count}
+                  onClick={() => {
+                    setCourseGridCols(count);
+                    try {
+                      localStorage.setItem(COURSE_GRID_STORAGE_KEY, String(count));
+                    } catch {
+                      // A blocked storage keeps the choice for this visit only.
+                    }
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    courseGridCols === count ? 'bg-teal-600 text-white' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {count}
+                </button>
+              ))}
             </div>
-          )}
-        <motion.div variants={containerVariants} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          </div>
+        <motion.div variants={containerVariants} className={COURSE_GRID_CLASSES[courseGridCols] ?? COURSE_GRID_CLASSES[4]}>
           {shownCourses.length === 0 ? (
-            <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground sm:col-span-2 lg:col-span-3 xl:col-span-4">
+            <p className="col-span-full rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
               {courseScope === 'mine' ? t('student.noOwnedCourses') : t('student.noCourseMatch')}
             </p>
           ) : (
