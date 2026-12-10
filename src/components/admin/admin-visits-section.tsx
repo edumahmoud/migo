@@ -46,7 +46,7 @@ function PlaceList({ title, icon, rows, empty }: { title: string; icon: React.Re
  * visitor.
  */
 export default function AdminVisitsSection() {
-  const t = useTranslations();
+  const { t } = useTranslations();
   const [data, setData] = useState<Payload | null>(null);
   const [failed, setFailed] = useState(false);
 
