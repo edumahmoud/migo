@@ -912,7 +912,7 @@ export default function SettingsSection({
             animate="visible"
             custom={0}
           >
-            <CollapsibleHeader id="profile" title={t('settings.profile.title')} icon={<User className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
+            <CollapsibleHeader id="profile" defaultOpen title={t('settings.profile.title')} icon={<User className="h-3 w-3 text-sky-700 dark:text-foreground" />} />
 
             <div className="p-4 space-y-4">
               {/* Avatar + Name row */}
