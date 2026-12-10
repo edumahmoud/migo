@@ -2,7 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { PAYMENT_ATTEMPT_REUSE_MS, shouldReuseAttempt } from '../attempt-reuse';
 
 const now = Date.parse('2026-12-08T12:00:00Z');
-const fresh = new Date(now - 5 * 60_000).toISOString();
+// Inside the two-minute window, and inside Paymob's intention lifetime.
+const fresh = new Date(now - 60_000).toISOString();
 const stale = new Date(now - PAYMENT_ATTEMPT_REUSE_MS - 60_000).toISOString();
 
 describe('shouldReuseAttempt', () => {

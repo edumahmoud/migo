@@ -7,11 +7,13 @@
  * attempt is now reused for a short window: the student lands back on the same
  * Paymob page instead of a second chargeable session.
  *
- * The window is deliberately short. Past it the URL may have expired at the
- * gateway, and the route starts a fresh attempt rather than leaving the student
- * on a dead page.
+ * The window is deliberately short: Paymob's intention element answers
+ * `Intention Expired` (410) well inside ten minutes, so a session reused at the
+ * old ten-minute edge was already dead and the form could never draw. Two
+ * minutes keeps the double-charge guard while staying inside the gateway's
+ * lifetime.
  */
-export const PAYMENT_ATTEMPT_REUSE_MS = 10 * 60_000;
+export const PAYMENT_ATTEMPT_REUSE_MS = 2 * 60_000;
 
 export function shouldReuseAttempt(input: {
   checkoutUrl?: string | null;
