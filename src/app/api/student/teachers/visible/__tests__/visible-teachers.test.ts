@@ -31,4 +31,20 @@ describe('visible teachers list (v258)', () => {
     expect(ROUTE).toContain('lessonsCount');
     expect(ROUTE).toContain('studentsCount');
   });
+
+  test('the course tab gets its categories and the student own seats', () => {
+    // Categories are read from what the teachers used, never a fixed list.
+    expect(ROUTE).toContain("from('categories')");
+    expect(ROUTE).toContain('categoryNameAr');
+    // «مشترك فيها فقط» is its own list, so a paused course stays visible.
+    expect(ROUTE).toContain('my_courses');
+    expect(ROUTE).toContain('heldOnlyIds');
+  });
+
+  test('the details card lists the plans a course really sells', () => {
+    // Only active rows, so the card never shows a retired plan.
+    expect(ROUTE).toContain("from('subject_subscription_plans')");
+    expect(ROUTE).toContain("eq('is_active', true)");
+    expect(ROUTE).toContain('plans:');
+  });
 });

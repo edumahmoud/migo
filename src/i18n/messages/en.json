@@ -4594,7 +4594,15 @@
     "courseMetaLessons": "Lessons",
     "courseMetaStudents": "Students",
     "courseMetaPrice": "Price",
-    "courseMetaCode": "Code"
+    "courseMetaCode": "Code",
+    "courseScopeAll": "All platform courses",
+    "courseScopeMine": "Only my courses",
+    "allCategories": "All categories",
+    "noOwnedCourses": "You are not enrolled in any course yet.",
+    "goToCourse": "Go to course",
+    "availablePlans": "Available plans",
+    "planDaysUnit": "days",
+    "plansCountLabel": "plans"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",
