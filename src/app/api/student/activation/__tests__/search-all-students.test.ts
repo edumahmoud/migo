@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const COURSES = readFileSync('src/app/api/student/activation/courses/route.ts', 'utf8');
 const LINK = readFileSync('src/app/api/student/activation/link-teacher/route.ts', 'utf8');
-const SUBJECTS = readFileSync('src/components/shared/subjects-section.tsx', 'utf8');
+const DASH = readFileSync('src/components/student/student-dashboard.tsx', 'utf8');
 
 describe('course and teacher search works for every eligible student', () => {
   test('the lookup routes no longer require a pending account', () => {
@@ -19,14 +19,14 @@ describe('course and teacher search works for every eligible student', () => {
     expect(COURSES).not.toContain('teacher_student_links").insert');
   });
 
-  test('the dialog search uses the lookup for teacher and course codes', () => {
-    expect(SUBJECTS).toContain('/api/student/activation/courses?');
-    expect(SUBJECTS).toContain("/^T-/i.test(code)");
+  test('the teachers section searches by teacher code through the read-only lookup', () => {
+    expect(DASH).toContain('/api/teachers/search');
+    expect(DASH).not.toContain("fetch('/api/link-teacher'");
   });
 
   test('the prospect row is written at the buy tap, before the order', () => {
-    const link = SUBJECTS.indexOf("'/api/student/activation/link-teacher'");
-    const order = SUBJECTS.indexOf("fetch('/api/student/orders'", link);
+    const link = DASH.indexOf("'/api/student/activation/link-teacher'");
+    const order = DASH.indexOf("fetch('/api/student/orders'", link);
     expect(link).toBeGreaterThan(-1);
     expect(order).toBeGreaterThan(link);
   });

@@ -24,8 +24,9 @@ describe('teacher search is read-only (v257)', () => {
     expect(DASH).not.toContain("fetch('/api/link-teacher'");
   });
 
-  test('the join-code field lives inside the courses dialog only', () => {
-    expect(SUBJECTS).toContain("t('student.enterJoinCode')");
-    expect(SUBJECTS).not.toContain('setJoinCodeOpen(true)');
+  test('the courses section sells nothing: the code search lives in the teachers section', () => {
+    expect(SUBJECTS).not.toContain("t('student.enterJoinCode')");
+    expect(SUBJECTS).not.toContain("t('subjectsSection.availableCoursesTitle')");
+    expect(DASH).toContain("t('student.searchModeCourse')");
   });
 });

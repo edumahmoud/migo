@@ -554,6 +554,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [selectedTeacher, setSelectedTeacher] = useState<UserProfile | null>(null);
   const [teacherSubjects, setTeacherSubjects] = useState<Subject[]>([]);
   const [teacherSubjectState, setTeacherSubjectState] = useState<Record<string, 'enrolled' | 'pending'>>({});
+  // Seats whose period has run out: the dialog offers a renewal, like the card.
+  const [teacherExpiredIds, setTeacherExpiredIds] = useState<Set<string>>(new Set());
   const [loadingTeacherSubjects, setLoadingTeacherSubjects] = useState(false);
   const [unlinkConfirmOpen, setUnlinkConfirmOpen] = useState(false);
 
@@ -2770,8 +2772,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     initAuthCacheListener();
   }, []);
 
-  const handleSearchTeacher = async () => {
-    const code = teacherCode.trim().toUpperCase();
+  const handleSearchTeacher = async (codeArg?: string) => {
+    const code = (codeArg ?? teacherCode).trim().toUpperCase();
     if (!code) {
       toast.error(t('student.enterTeacherCode'));
       return;
@@ -2805,9 +2807,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     }
   };
 
-  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }) => {
+  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }, teacherCode?: string | null) => {
     setSubscribingCourseId(course.id);
     try {
+      // The order API only accepts a course whose teacher the student already
+      // knows, so the buy tap writes that link first (a prospect row until the
+      // purchase goes through).
+      if (teacherCode) {
+        try {
+          await fetch('/api/student/activation/link-teacher', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+            body: JSON.stringify({ teacherCode }),
+          });
+        } catch { /* the order call below reports the real failure */ }
+      }
       const res = await fetch('/api/student/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
@@ -3082,6 +3096,29 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       }
       if (enrollmentsRes.data) {
         for (const e of enrollmentsRes.data as Array<{ subject_id: string }>) stateMap[e.subject_id] = 'enrolled';
+      }
+
+      // The card already carries this teacher's published courses from the API,
+      // so the dialog shows the very same list (the browser query below is
+      // blocked by RLS for a teacher the student is not linked to yet).
+      const carried = (teacher as UserProfile & {
+        courses?: Array<{ id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean }>;
+      }).courses;
+      if (carried && carried.length > 0) {
+        for (const course of carried) {
+          if (course.owned) stateMap[course.id] = 'enrolled';
+        }
+        setTeacherSubjectState(stateMap);
+        setTeacherExpiredIds(new Set(carried.filter((c) => c.expired).map((c) => c.id)));
+        setTeacherSubjects(carried.map((course) => ({
+          id: course.id,
+          name: course.name,
+          price: course.price,
+          currency: course.currency,
+          description: null,
+        })) as unknown as Subject[]);
+        setLoadingTeacherSubjects(false);
+        return;
       }
 
       const { data: owned, error } = await supabase
@@ -4333,11 +4370,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
       : activeTeachers;
     // Every published course with the teacher who owns it, for the course search.
-    type SearchCourse = { id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
+    type SearchCourse = { id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
     const allCourses: SearchCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
-      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean }> }).courses) ?? [])
+      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; code?: string | null; owned?: boolean; expired?: boolean }> }).courses) ?? [])
         .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
-    const shownCourses = query ? allCourses.filter((course) => (course.name ?? '').toLowerCase().includes(query)) : allCourses;
+    const shownCourses = query
+      ? allCourses.filter((course) =>
+          (course.name ?? '').toLowerCase().includes(query) || (course.code ?? '').toLowerCase().includes(query))
+      : allCourses;
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -4348,30 +4388,26 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           <p className="text-muted-foreground mt-1">{t('student.teachersDesc')}</p>
         </div>
         <div className="flex items-center gap-2">
-          {/* Incoming Link Requests Button */}
-          <button
-            onClick={() => setIncomingPanelOpen(true)}
-            className="relative flex items-center gap-2 rounded-xl border border-amber-200/70 dark:border-border bg-gradient-to-b from-amber-50 to-orange-50/50 px-3.5 py-2 text-sm font-medium text-amber-700 dark:text-foreground hover:from-amber-100 hover:to-orange-100/60 shadow-sm shadow-amber-100/30 hover:shadow-md hover:shadow-amber-100/40 transition-all duration-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>{t('student.incomingRequests')}</span>
-            {incomingLinkRequests.length > 0 ? (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-amber-300/50 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground">
-                {incomingLinkRequests.length}
-              </span>
-            ) : (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-200/80 px-1.5 text-[10px] font-bold text-amber-600 dark:text-foreground dark:bg-white/15 dark:border dark:border-border dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
-                0
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setLinkTeacherOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
-          >
-            <UserPlus className="h-4 w-4" />
-            {t('student.linkNewTeacher')}
-          </button>
+          {/* The two ways to search, in the row the old buttons used */}
+          {showAllTeachers && (
+            <div className="inline-flex rounded-xl border bg-muted/40 p-1">
+              {([
+                { key: 'teacher' as const, label: t('student.searchModeTeacher') },
+                { key: 'course' as const, label: t('student.searchModeCourse') },
+              ]).map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  onClick={() => setTeacherSearchMode(mode.key)}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    teacherSearchMode === mode.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </motion.div>
 
@@ -4741,50 +4777,36 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           <input
             value={teacherQuery}
             onChange={(event) => setTeacherQuery(event.target.value)}
-            placeholder={t('student.searchTeachers')}
+            onKeyDown={(event) => {
+              // One box, two jobs: a teacher code opens that teacher's card with
+              // their courses; anything else filters the list by name.
+              const typed = teacherQuery.trim();
+              if (event.key !== 'Enter' || !typed) return;
+              if (/^[A-Za-z0-9-]{4,12}$/.test(typed) && !/\s/.test(typed)) {
+                setTeacherCode(typed.toUpperCase());
+                setLinkTeacherOpen(true);
+                void handleSearchTeacher(typed);
+              }
+            }}
+            placeholder={teacherSearchMode === 'course' ? t('student.searchCoursePlaceholder') : t('student.searchTeacherByName')}
             className="w-full rounded-xl border bg-card py-2.5 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
           />
         </div>
+        {/* One switch instead of two tabs: off shows the linked teachers, on
+            shows every published teacher. Hidden unless the platform allows it. */}
         {showAllTeachers && (
-          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
-            {([
-              { key: 'teacher' as const, label: t('student.searchModeTeacher') },
-              { key: 'course' as const, label: t('student.searchModeCourse') },
-            ]).map((mode) => (
-              <button
-                key={mode.key}
-                type="button"
-                onClick={() => setTeacherSearchMode(mode.key)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  teacherSearchMode === mode.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {showAllTeachers && (
-          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
-            {([
-              { key: 'linked' as const, label: t('student.teachersTabLinked'), count: linkedTeachers.length },
-              { key: 'all' as const, label: t('student.teachersTabAll'), count: allTeachers.length },
-            ]).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setTeacherTab(tab.key)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  teacherTab === tab.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {tab.label}
-                <span className={`rounded-full px-1.5 text-[10px] font-bold ${teacherTab === tab.key ? 'bg-teal-600/10 text-teal-700' : 'bg-muted text-muted-foreground'}`}>
-                  {tab.count}
-                </span>
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={teacherTab === 'all'}
+            onClick={() => setTeacherTab(teacherTab === 'all' ? 'linked' : 'all')}
+            className="inline-flex items-center gap-2 rounded-xl border bg-card px-3 py-1.5 text-sm font-semibold text-foreground"
+          >
+            <span className={`relative h-5 w-9 rounded-full transition-colors ${teacherTab === 'all' ? 'bg-teal-600' : 'bg-muted-foreground/30'}`}>
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${teacherTab === 'all' ? 'start-4.5' : 'start-0.5'}`} />
+            </span>
+            {t('student.showAllTeachersSwitch')}
+          </button>
         )}
       </motion.div>
 
@@ -4802,6 +4824,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   <p className="truncate text-sm font-semibold text-foreground">{course.name}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {course.teacherName} · {Number(course.price).toFixed(2)} {course.currency}
+                    {course.code ? ` · ${course.code}` : ''}
                   </p>
                 </div>
                 {course.owned && !course.expired ? (
@@ -4812,7 +4835,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 ) : (
                   <button
                     type="button"
-                    onClick={() => void handleSubscribeCourse(course)}
+                    onClick={() => void handleSubscribeCourse(course, (course.teacher as UserProfile & { teacher_code?: string | null }).teacher_code)}
                     disabled={subscribingCourseId === course.id}
                     className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
                   >
@@ -4880,7 +4903,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         ) : (
                           <button
                             type="button"
-                            onClick={() => void handleSubscribeCourse(course)}
+                            onClick={() => void handleSubscribeCourse(course, (teacher as UserProfile & { teacher_code?: string | null }).teacher_code)}
                             disabled={subscribingCourseId === course.id}
                             className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
                               course.expired
@@ -5003,11 +5026,34 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                               <p className="text-xs text-muted-foreground line-clamp-1">{subject.description}</p>
                             )}
                           </div>
-                          {teacherSubjectState[subject.id] === 'enrolled' && (
-                            <span className="shrink-0 rounded-full bg-emerald-100 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-foreground">{t('student.teacherCourseEnrolled')}</span>
-                          )}
-                          {teacherSubjectState[subject.id] === 'pending' && (
+                          {teacherSubjectState[subject.id] === 'pending' ? (
                             <span className="shrink-0 rounded-full bg-amber-100 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-foreground">{t('student.teacherCoursePending')}</span>
+                          ) : teacherSubjectState[subject.id] === 'enrolled' && !teacherExpiredIds.has(subject.id) ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-white/10 dark:text-foreground">
+                              <CheckCircle2 className="h-3 w-3" />
+                              {t('student.courseOwned')}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleSubscribeCourse(
+                                {
+                                  id: subject.id,
+                                  name: subject.name,
+                                  price: Number((subject as Subject & { price?: number }).price ?? 0),
+                                  currency: (subject as Subject & { currency?: string }).currency ?? 'EGP',
+                                },
+                                (selectedTeacher as UserProfile & { teacher_code?: string | null }).teacher_code,
+                              )}
+                              disabled={subscribingCourseId === subject.id}
+                              className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${teacherExpiredIds.has(subject.id) ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+                            >
+                              {subscribingCourseId === subject.id
+                                ? t('common.loading')
+                                : teacherExpiredIds.has(subject.id)
+                                  ? t('student.renewChip')
+                                  : t('student.subscribeChip')}
+                            </button>
                           )}
                         </div>
                       ))}
@@ -5015,7 +5061,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                   )}
                 </div>
 
-                {/* Unlink section */}
+                {/* Unlink section: only a teacher the student is actually linked to */}
+                {linkedTeachers.some((linked) => linked.id === selectedTeacher.id) && (
                 <div className="rounded-lg border border-rose-100 bg-rose-50/30 dark:bg-rose-500/15 p-3 space-y-2 dark:border-rose-500/30">
                   {!unlinkConfirmOpen ? (
                     <button
@@ -5056,6 +5103,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     </div>
                   )}
                 </div>
+                )}
               </div>
             </motion.div>
           </motion.div>
@@ -5201,7 +5249,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 {!teacherPreview ? (
                   <>
                     <button
-                      onClick={handleSearchTeacher}
+                      onClick={() => void handleSearchTeacher()}
                       disabled={searchingTeacher || !teacherCode.trim()}
                       className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
                     >
