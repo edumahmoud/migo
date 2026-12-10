@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
   // with the teacher row instead of a second round-trip per teacher.
   const { data: courseRows } = await supabaseServer
     .from('subjects')
-    .select('id, name, price, currency, join_code, teacher_id, description, thumbnail_url, color, term_label')
+    .select('id, name, price, currency, join_code, teacher_id, description, thumbnail_url, color, term_label, category_id')
     .in('teacher_id', teacherIds)
     .eq('is_paused', false)
     .eq('subscription_open', true);
@@ -111,13 +111,28 @@ export async function GET(request: NextRequest) {
     thumbnail_url: string | null;
     color: string | null;
     term_label: string | null;
+    category_id: string | null;
   };
   const rows = (courseRows ?? []) as CourseRow[];
+
+  // A course the student holds that its teacher paused or closed is still
+  // theirs: «مشترك فيها فقط» must never hide a course they paid for.
+  const publishedIds = new Set(rows.map((row) => row.id));
+  const heldOnlyIds = [...held.keys()].filter((id) => !publishedIds.has(id));
+  let heldOnlyRows: CourseRow[] = [];
+  if (heldOnlyIds.length > 0) {
+    const { data: mineRows } = await supabaseServer
+      .from('subjects')
+      .select('id, name, price, currency, join_code, teacher_id, description, thumbnail_url, color, term_label, category_id')
+      .in('id', heldOnlyIds);
+    heldOnlyRows = (mineRows ?? []) as CourseRow[];
+  }
+  const allRows = [...rows, ...heldOnlyRows];
 
   // What a browsing student wants on the card before deciding: how much
   // material is inside and how many students already sit in it. Two grouped
   // reads beat one round-trip per course.
-  const courseIds = [...new Set(rows.map((row) => row.id))];
+  const courseIds = [...new Set(allRows.map((row) => row.id))];
   const lessonCounts = new Map<string, number>();
   const studentCounts = new Map<string, number>();
   if (courseIds.length > 0) {
@@ -136,25 +151,23 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const coursesByTeacher = new Map<string, Array<{
-    id: string;
-    name: string;
-    price: number;
-    currency: string;
-    code: string | null;
-    owned: boolean;
-    expired: boolean;
-    description: string | null;
-    thumbnailUrl: string | null;
-    color: string | null;
-    termLabel: string | null;
-    lessonsCount: number;
-    studentsCount: number;
-  }>>();
-  for (const row of rows) {
-    if (!row.teacher_id) continue;
-    const list = coursesByTeacher.get(row.teacher_id) ?? [];
-    list.push({
+  // Category chips list the categories teachers actually used on these
+  // courses, never a fixed list: the rows come from subjects.category_id.
+  const categoryIds = [...new Set(allRows.map((row) => row.category_id).filter((id): id is string => Boolean(id)))];
+  const categoryById = new Map<string, { nameAr: string | null; nameEn: string | null; color: string | null }>();
+  if (categoryIds.length > 0) {
+    const { data: categoryRows } = await supabaseServer
+      .from('categories')
+      .select('id, name_ar, name_en, color')
+      .in('id', categoryIds);
+    for (const category of ((categoryRows ?? []) as Array<{ id: string; name_ar: string | null; name_en: string | null; color: string | null }>)) {
+      categoryById.set(category.id, { nameAr: category.name_ar, nameEn: category.name_en, color: category.color });
+    }
+  }
+
+  const toCard = (row: CourseRow) => {
+    const category = row.category_id ? categoryById.get(row.category_id) : undefined;
+    return {
       id: row.id,
       name: row.name,
       price: Number(row.price),
@@ -166,11 +179,42 @@ export async function GET(request: NextRequest) {
       thumbnailUrl: row.thumbnail_url,
       color: row.color,
       termLabel: row.term_label,
+      categoryId: row.category_id,
+      categoryNameAr: category?.nameAr ?? null,
+      categoryNameEn: category?.nameEn ?? null,
+      categoryColor: category?.color ?? null,
       lessonsCount: lessonCounts.get(row.id) ?? 0,
       studentsCount: studentCounts.get(row.id) ?? 0,
-    });
+    };
+  };
+
+  const coursesByTeacher = new Map<string, Array<ReturnType<typeof toCard>>>();
+  for (const row of rows) {
+    if (!row.teacher_id) continue;
+    const list = coursesByTeacher.get(row.teacher_id) ?? [];
+    list.push(toCard(row));
     coursesByTeacher.set(row.teacher_id, list);
   }
+
+  // «مشترك فيها فقط»: every seat the student holds, each with its teacher's
+  // name so the card reads the same in both views.
+  const myCourseRows = allRows.filter((row) => held.has(row.id));
+  const myTeacherIds = [...new Set(myCourseRows.map((row) => row.teacher_id).filter((id): id is string => Boolean(id)))];
+  const teacherNameById = new Map<string, string>();
+  if (myTeacherIds.length > 0) {
+    const { data: myTeachers } = await supabaseServer
+      .from('users')
+      .select('id, name')
+      .in('id', myTeacherIds);
+    for (const teacher of ((myTeachers ?? []) as Array<{ id: string; name: string | null }>)) {
+      teacherNameById.set(teacher.id, teacher.name ?? '');
+    }
+  }
+  const myCourses = myCourseRows.map((row) => ({
+    ...toCard(row),
+    teacherId: row.teacher_id,
+    teacherName: row.teacher_id ? (teacherNameById.get(row.teacher_id) ?? '') : '',
+  }));
 
   return NextResponse.json({
     success: true,
@@ -179,5 +223,6 @@ export async function GET(request: NextRequest) {
       ...teacher,
       courses: coursesByTeacher.get(teacher.id) ?? [],
     })),
+    my_courses: myCourses,
   });
 }
