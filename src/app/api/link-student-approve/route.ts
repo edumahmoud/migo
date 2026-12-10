@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
 
 /**
@@ -24,31 +25,14 @@ export async function POST(request: Request) {
 
     // 1. Verify the user is authenticated and is a student
     // Try Authorization header first, then fall back to cookie-based auth
-    let authUser = null;
-    const authHeader = request.headers.get('authorization');
-
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const { data: { user: headerUser }, error: headerError } = await supabaseServer.auth.getUser(token);
-      if (!headerError && headerUser) {
-        authUser = headerUser;
-      }
+    // Verified through the shared helper: a banned account, an unverified one, one
+    // that still owes a second factor, or a session that was ended cannot link or
+    // unlink students and teachers. This route checked the token by itself before.
+    const auth = await authenticateRequest(request as unknown as NextRequest);
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-
-    if (!authUser) {
-      const serverClient = await getSupabaseServerClient();
-      const { data: { user: cookieUser }, error: cookieError } = await serverClient.auth.getUser();
-      if (!cookieError && cookieUser) {
-        authUser = cookieUser;
-      }
-    }
-
-    if (!authUser) {
-      return NextResponse.json(
-        { error: 'يجب تسجيل الدخول أولاً' },
-        { status: 401 }
-      );
-    }
+    const authUser = auth.user;
 
     // Get student profile
     const { data: profile, error: profileError } = await supabaseServer
