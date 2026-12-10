@@ -13,6 +13,12 @@ import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
  * draw. Clearing it means the next open asks the gateway for a fresh intention,
  * which is what the student expects from closing and reopening the sheet.
  *
+ * Paymob only. A Paymob intention is short-lived and the order keeps its
+ * `provider_order_ref`, so the next attempt can ask Paymob about it. Kashier
+ * does not cancel a session when our sheet closes and its sessions stay payable,
+ * so clearing one there would risk a second chargeable session for the same
+ * order: for any other gateway this endpoint does nothing.
+ *
  * What this never touches:
  *   - `provider_order_ref` — the webhook matches a real payment on it, so a
  *     payment that is still being confirmed keeps its reference even if the
@@ -24,6 +30,16 @@ import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
  */
 
 interface RouteContext { params: Promise<{ id: string }> }
+
+/** Only a Paymob session is dropped here; see the note at the top. */
+function isPaymobCheckoutUrl(url: string | null): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).hostname.toLowerCase().endsWith('paymob.com');
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
   const rl = await checkRateLimitDistributed(request, { maxRequests: 30, windowMs: 10 * 60_000, scope: 'student-orders-pay-abandon' });
@@ -67,6 +83,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   if (!o.payment_checkout_url && !o.payment_attempt_at) {
     return NextResponse.json({ success: true, cleared: false, reason: 'nothing-stored' });
+  }
+
+  if (!isPaymobCheckoutUrl(o.payment_checkout_url)) {
+    return NextResponse.json({ success: true, cleared: false, reason: 'gateway-not-paymob' });
   }
 
   const { error: updateErr } = await supabaseServer

@@ -7,6 +7,7 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, parseKashierSessionUrl, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
+import { decideSessionAction, isKashierCheckoutUrl } from '@/lib/payment/session-guard';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -77,6 +78,8 @@ function paymobEmbeddedFromCheckoutUrl(url?: string | null): { publicKey: string
 }
 
 interface RouteContext { params: Promise<{ id: string }> }
+
+
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
   {
@@ -275,6 +278,65 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       iframe_checkout: reusedIframe,
       checkout_mode: embedded ? 'embedded' : 'hosted',
       hosted_redirect: embedded ? null : { reason: 'session-reused' },
+      wallet_approval_url: null,
+      reused: true,
+      message: 'تم استئناف جلسة الدفع المفتوحة.',
+    });
+  }
+
+  // One order, one chargeable session: a sheet closed at 3-DS, or a success
+  // whose webhook has not landed yet, must not leave a second Kashier session
+  // that can be paid for the same order. `decideSessionAction` holds the rule;
+  // the gateway is only asked when the stored reference is a session id it can
+  // resolve. See src/lib/payment/session-guard.ts.
+  const previousStatus =
+    o.provider_order_ref && isKashierCheckoutUrl(o.payment_checkout_url)
+      ? (
+          await PaymentService.verifyPayment(
+            { paymentReference: o.provider_order_ref, providerOrderReference: o.provider_order_ref },
+            o.gateway_id ?? undefined,
+          ).catch(() => null)
+        )?.status ?? null
+      : null;
+
+  const sessionAction = decideSessionAction({
+    providerRef: o.provider_order_ref,
+    checkoutUrl: o.payment_checkout_url,
+    previousStatus,
+  });
+
+  if (sessionAction === 'refuse-paid') {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'تم استلام دفعتك ويجري تأكيدها. لا تعِد الدفع لنفس المقرر.',
+        category: 'PAYMENT_ALREADY_PAID',
+        payment_reference: o.provider_order_ref,
+      },
+      { status: 409 },
+    );
+  }
+
+  if (sessionAction === 'reuse') {
+    const pendingSession = parseKashierSessionUrl(o.payment_checkout_url);
+    const pendingIframe = buildIframeCheckout({
+      enabled: isInAppCheckoutEnabled(),
+      provider: pendingSession ? 'kashier' : '',
+      paymentMethod: requestedPaymentMethod,
+      sessionId: pendingSession?.sessionId ?? null,
+      mode: pendingSession?.mode,
+    });
+    const pendingEmbedded = Boolean(pendingIframe);
+    return NextResponse.json({
+      success: true,
+      checkout_url: o.payment_checkout_url,
+      payment_reference: o.provider_order_ref,
+      provider: 'card',
+      metadata: null,
+      in_app: null,
+      iframe_checkout: pendingIframe,
+      checkout_mode: pendingEmbedded ? 'embedded' : 'hosted',
+      hosted_redirect: pendingEmbedded ? null : { reason: 'session-reused' },
       wallet_approval_url: null,
       reused: true,
       message: 'تم استئناف جلسة الدفع المفتوحة.',
