@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminMfa } from '@/lib/mfa-server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { authenticateRequest } from '@/lib/auth-helpers';
 
 /**
  * POST /api/admin/apply-rls-fix
@@ -19,6 +20,12 @@ export async function POST(request: NextRequest) {
 
   try {
     // ─── 1. Verify the requester is an admin ────────────────────────────
+    // The session gate first: a session that was ended, a banned admin, or one that
+    // still owes a second factor must not run this.
+    const sessionGate = await authenticateRequest(request);
+    if (!sessionGate.success) {
+      return NextResponse.json({ success: false, error: sessionGate.error }, { status: sessionGate.status });
+    }
     const serverClient = await getSupabaseServerClient();
     const { data: { user: authUser }, error: authError } = await serverClient.auth.getUser();
 

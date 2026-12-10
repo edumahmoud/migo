@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { NextRequest, NextResponse } from 'next/server';
+import { authenticateRequest } from '@/lib/auth-helpers';
+import { supabaseServer } from '@/lib/supabase-server';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
 import { decideJoinByCode, effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
 
@@ -24,48 +25,23 @@ export async function POST(request: Request) {
 
     const code = joinCode.trim().toUpperCase();
 
-    // 1. Verify the user is authenticated and get their profile
-    // Try Authorization header first, then fall back to cookie-based auth
-    // Both paths have a timeout to prevent infinite hanging on mobile/PWA
-    let authUser = null;
-    const authHeader = request.headers.get('authorization');
-
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const authVerification = supabaseServer.auth.getUser(token);
-      const authTimeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000));
-      const authResult = await Promise.race([authVerification, authTimeout]);
-      if (authResult && 'data' in authResult) {
-        const { data: { user: headerUser }, error: headerError } = authResult as Awaited<typeof authVerification>;
-        if (!headerError && headerUser) {
-          authUser = headerUser;
-        }
-      }
+    // 1. Verify the user is authenticated and get their profile.
+    //
+    // Through the shared helper, so a banned account, an unverified one, one that
+    // still owes a second factor, or a session that was ended cannot join a subject.
+    // The wait is bounded: this runs on mobile and PWA, where a stuck auth call used
+    // to leave the button spinning for ever.
+    const auth = await Promise.race([
+      authenticateRequest(request as unknown as NextRequest),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+    ]);
+    if (!auth) {
+      return NextResponse.json({ error: 'تعذّر التحقق من الجلسة. حاول مرة أخرى' }, { status: 401 });
     }
-
-    if (!authUser) {
-      try {
-        const serverClient = await getSupabaseServerClient();
-        const cookieAuthVerification = serverClient.auth.getUser();
-        const cookieAuthTimeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000));
-        const cookieAuthResult = await Promise.race([cookieAuthVerification, cookieAuthTimeout]);
-        if (cookieAuthResult && 'data' in cookieAuthResult) {
-          const { data: { user: cookieUser }, error: cookieError } = cookieAuthResult as Awaited<typeof cookieAuthVerification>;
-          if (!cookieError && cookieUser) {
-            authUser = cookieUser;
-          }
-        }
-      } catch (err) {
-        console.error('[join-subject] Cookie auth error:', err);
-      }
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-
-    if (!authUser) {
-      return NextResponse.json(
-        { error: 'يجب تسجيل الدخول أولاً' },
-        { status: 401 }
-      );
-    }
+    const authUser = auth.user;
 
     // Get student profile
     const { data: profile, error: profileError } = await supabaseServer
