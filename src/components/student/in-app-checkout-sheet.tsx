@@ -218,6 +218,8 @@ export default function InAppCheckoutSheet({
   const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // One automatic hand-over to the hosted page per sheet, never a loop.
   const hostedFallbackUsed = useRef(false);
+  // Silent remounts left before the student is told anything went wrong.
+  const silentRemounts = useRef(0);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -409,6 +411,16 @@ export default function InAppCheckoutSheet({
           // covers it.
           if (!drawn) {
             console.error('[in-app-checkout] payment form drew nothing');
+            // The SDK's first intention call can come back without CORS
+            // headers; remounting draws it. Do that quietly, twice, so the
+            // student never sees a failure for a form that just needed a
+            // second try.
+            if (silentRemounts.current < 2) {
+              silentRemounts.current += 1;
+              setPhase((p) => (p === 'failed' ? 'loading' : p));
+              setReloadKey((n) => n + 1);
+              return;
+            }
             // The SDK can leave its own error text behind in the container; it
             // is raw English for a developer, so it never stays on screen.
             if (host) host.replaceChildren();
@@ -438,6 +450,12 @@ export default function InAppCheckoutSheet({
           return;
         }
         host?.replaceChildren();
+        if (silentRemounts.current < 2) {
+          silentRemounts.current += 1;
+          setPhase('loading');
+          setReloadKey((n) => n + 1);
+          return;
+        }
         setFailure(reason);
         setPhase('failed');
         // A form that never drew must not leave the student pressing retry on
