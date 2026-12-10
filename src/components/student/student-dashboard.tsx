@@ -40,6 +40,7 @@ import {
   MoreVertical,
   Pencil,
   Clock,
+  Search,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { computeAllMetrics } from '@/lib/performance-calculator';
@@ -397,6 +398,12 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [attendanceRecords, setAttendanceRecords] = useState<{ id: string; session_id: string; student_id: string; checked_in_at: string; attendance_status?: 'present' | 'late' | 'partial' | 'absent' }[]>([]);
   const [attendanceSessions, setAttendanceSessions] = useState<{ id: string; subject_id: string; status: string }[]>([]);
   const [linkedTeachers, setLinkedTeachers] = useState<UserProfile[]>([]);
+  // The platform switch decides whether the teachers page offers a second tab
+  // with every published teacher. Off by default: linked teachers only.
+  const [showAllTeachers, setShowAllTeachers] = useState(false);
+  const [allTeachers, setAllTeachers] = useState<UserProfile[]>([]);
+  const [teacherTab, setTeacherTab] = useState<'linked' | 'all'>('linked');
+  const [teacherQuery, setTeacherQuery] = useState('');
   const [fileCount, setFileCount] = useState(0);
   const [loadingData, setLoadingData] = useState(true);
 
@@ -857,6 +864,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const fetchLinkedTeachers = useCallback(async () => {
     // v258: with the platform switch ON a student browses every published
     // teacher. OFF keeps the linked-only list below. Neither path writes a link.
+    // The switch only adds a list; it never replaces the student's own links.
     try {
       const visToken = await waitForSession(5000);
       const visRes = await fetch('/api/student/teachers/visible', {
@@ -864,15 +872,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       });
       if (visRes.ok) {
         const vis = await visRes.json();
-        if (vis?.show_all_published_teachers) {
-          setLinkedTeachers((vis.teachers ?? []) as UserProfile[]);
-          setPendingLinkTeachers([]);
-          setRejectedLinkTeachers([]);
-          return;
-        }
+        const on = Boolean(vis?.show_all_published_teachers);
+        setShowAllTeachers(on);
+        setAllTeachers(on ? ((vis.teachers ?? []) as UserProfile[]) : []);
+        if (!on) setTeacherTab('linked');
       }
     } catch {
-      // fall through to the linked list
+      setShowAllTeachers(false);
+      setAllTeachers([]);
     }
 
     // Try fetching with status filter (new schema)
@@ -4315,6 +4322,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // -------------------------------------------------------
   const renderTeachers = () => {
     const hasAnyTeachers = linkedTeachers.length > 0 || pendingLinkTeachers.length > 0 || rejectedLinkTeachers.length > 0;
+    // «المعلمين المرتبطين» is the only list until the platform switch is on;
+    // then «كل المعلمين» appears as a second tab and the search covers both.
+    const activeTeachers = teacherTab === 'all' && showAllTeachers ? allTeachers : linkedTeachers;
+    const query = teacherQuery.trim().toLowerCase();
+    const shownTeachers = query
+      ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
+      : activeTeachers;
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -4711,10 +4725,49 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         </motion.div>
       )}
 
-      {/* Approved teachers list - grid layout */}
-      {linkedTeachers.length > 0 && (
+      {/* Search + tabs: one tab unless the platform lists every published teacher. */}
+      <motion.div variants={itemVariants} className="space-y-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={teacherQuery}
+            onChange={(event) => setTeacherQuery(event.target.value)}
+            placeholder={t('student.searchTeachers')}
+            className="w-full rounded-xl border bg-card py-2.5 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/25"
+          />
+        </div>
+        {showAllTeachers && (
+          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
+            {([
+              { key: 'linked' as const, label: t('student.teachersTabLinked'), count: linkedTeachers.length },
+              { key: 'all' as const, label: t('student.teachersTabAll'), count: allTeachers.length },
+            ]).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setTeacherTab(tab.key)}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  teacherTab === tab.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {tab.label}
+                <span className={`rounded-full px-1.5 text-[10px] font-bold ${teacherTab === tab.key ? 'bg-teal-600/10 text-teal-700' : 'bg-muted text-muted-foreground'}`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </motion.div>
+
+      {/* The active list: linked teachers, or every published teacher. */}
+      {shownTeachers.length === 0 ? (
+        <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+          {query ? t('student.noTeacherMatch') : t('student.noTeachersYet')}
+        </p>
+      ) : (
         <motion.div variants={containerVariants} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {linkedTeachers.map((teacher) => {
+          {shownTeachers.map((teacher) => {
             return (
               <motion.div key={teacher.id} variants={itemVariants}>
                 <div

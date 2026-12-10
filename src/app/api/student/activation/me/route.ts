@@ -186,11 +186,29 @@ export async function GET(request: NextRequest) {
     .eq('enrollment_method', 'self_paid')
     .order('current_period_end', { ascending: false, nullsFirst: false });
 
+  // Every course this student already owns, whatever put them there: a paid
+  // subscription, an activation, or a grant. The subscribe button keys off this,
+  // so a granted course never offers itself for sale again.
+  const { data: ownedRows } = await supabaseServer
+    .from('subject_students')
+    .select('subject_id, status, current_period_end, grant_expires_at')
+    .eq('student_id', studentId);
+  const now = Date.now();
+  const ownedSubjectIds = ((ownedRows ?? []) as Array<{ subject_id: string; status?: string | null; current_period_end?: string | null; grant_expires_at?: string | null }>)
+    .filter((row) => {
+      if (!row.subject_id) return false;
+      if (row.status && ['withdrawn', 'removed', 'cancelled', 'inactive'].includes(row.status)) return false;
+      const end = row.grant_expires_at ?? row.current_period_end;
+      return !end || new Date(end).getTime() > now;
+    })
+    .map((row) => row.subject_id);
+
   return NextResponse.json({
     success: true,
     student: profile,
     linked_teachers: (links ?? []) as Array<unknown>,
     available_courses: courses,
+    owned_subject_ids: ownedSubjectIds,
     recent_orders: orders ?? [],
     subscriptions: subscriptions ?? [],
   });
