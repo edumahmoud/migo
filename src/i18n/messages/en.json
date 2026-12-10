@@ -4387,7 +4387,7 @@
     "teacherNotFound": "Teacher not found",
     "teachersDesc": "Manage your linked teachers",
     "teachersLinkDesc": "Link with teachers to access their courses and quizzes",
-    "teachersTitle": "Teachers",
+    "teachersTitle": "Teachers and courses",
     "transcribeFileHint": "AI will transcribe the file content",
     "transcribeFileOnly": "Transcribe File Only",
     "transcribeFileOnlyDesc": "Extract text from file without summarizing",
@@ -4577,7 +4577,14 @@
     "teachersTabAll": "All teachers",
     "noTeacherMatch": "No teacher matches that name.",
     "noTeachersYet": "No teachers yet.",
-    "searchTeacherCta": "Search for a teacher"
+    "searchTeacherCta": "Search for a teacher",
+    "courseOwned": "Enrolled",
+    "subscribeChip": "Subscribe",
+    "courseExpired": "Expired",
+    "renewChip": "Renew",
+    "searchModeTeacher": "Search for a teacher",
+    "searchModeCourse": "Search for a course",
+    "noCourseMatch": "No course by that name"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

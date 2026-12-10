@@ -82,11 +82,36 @@ export async function GET(request: NextRequest) {
     .in('teacher_id', teacherIds)
     .eq('is_paused', false)
     .eq('subscription_open', true);
-  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string }>>();
+
+  // A seat the student already holds is not for sale again: those chips read
+  // «مشترك», or «منتهي» with a renewal button once the access has run out.
+  const { data: heldRows } = await supabaseServer
+    .from('subject_students')
+    .select('subject_id, grant_expires_at, current_period_end')
+    .eq('student_id', auth.user.id)
+    .eq('status', 'approved');
+  const held = new Map<string, string | null>();
+  const nowMs = Date.now();
+  const expiredIds = new Set<string>();
+  for (const row of ((heldRows ?? []) as Array<{ subject_id: string | null; grant_expires_at: string | null; current_period_end: string | null }>)) {
+    if (!row.subject_id) continue;
+    held.set(row.subject_id, row.grant_expires_at ?? row.current_period_end ?? null);
+    const endsAt = row.grant_expires_at ?? row.current_period_end;
+    if (endsAt && new Date(endsAt).getTime() < nowMs) expiredIds.add(row.subject_id);
+  }
+
+  const coursesByTeacher = new Map<string, Array<{ id: string; name: string; price: number; currency: string; owned: boolean; expired: boolean }>>();
   for (const row of ((courseRows ?? []) as Array<{ id: string; name: string; price: number; currency: string; teacher_id: string | null }>)) {
     if (!row.teacher_id) continue;
     const list = coursesByTeacher.get(row.teacher_id) ?? [];
-    list.push({ id: row.id, name: row.name, price: Number(row.price), currency: row.currency });
+    list.push({
+      id: row.id,
+      name: row.name,
+      price: Number(row.price),
+      currency: row.currency,
+      owned: held.has(row.id),
+      expired: expiredIds.has(row.id),
+    });
     coursesByTeacher.set(row.teacher_id, list);
   }
 

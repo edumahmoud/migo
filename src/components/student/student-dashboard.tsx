@@ -403,6 +403,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [allTeachers, setAllTeachers] = useState<UserProfile[]>([]);
   const [teacherTab, setTeacherTab] = useState<'linked' | 'all'>('linked');
   const [teacherQuery, setTeacherQuery] = useState('');
+  // «المعلمون والمقررات» searches two ways: by teacher, or by course.
+  const [teacherSearchMode, setTeacherSearchMode] = useState<'teacher' | 'course'>('teacher');
   const [fileCount, setFileCount] = useState(0);
   const [loadingData, setLoadingData] = useState(true);
 
@@ -4325,9 +4327,17 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     // then «كل المعلمين» appears as a second tab and the search covers both.
     const activeTeachers = teacherTab === 'all' && showAllTeachers ? allTeachers : linkedTeachers;
     const query = teacherQuery.trim().toLowerCase();
+    // The search covers the course names too: a student looking for a course can
+    // find it without knowing which teacher publishes it.
     const shownTeachers = query
       ? activeTeachers.filter((teacher) => (teacher.name ?? '').toLowerCase().includes(query))
       : activeTeachers;
+    // Every published course with the teacher who owns it, for the course search.
+    type SearchCourse = { id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean; teacherName: string; teacher: UserProfile };
+    const allCourses: SearchCourse[] = (teacherTab === 'all' && showAllTeachers ? allTeachers : [])
+      .flatMap((teacher) => (((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean }> }).courses) ?? [])
+        .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
+    const shownCourses = query ? allCourses.filter((course) => (course.name ?? '').toLowerCase().includes(query)) : allCourses;
 
     return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
@@ -4738,6 +4748,25 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         {showAllTeachers && (
           <div className="inline-flex rounded-xl border bg-muted/40 p-1">
             {([
+              { key: 'teacher' as const, label: t('student.searchModeTeacher') },
+              { key: 'course' as const, label: t('student.searchModeCourse') },
+            ]).map((mode) => (
+              <button
+                key={mode.key}
+                type="button"
+                onClick={() => setTeacherSearchMode(mode.key)}
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  teacherSearchMode === mode.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {showAllTeachers && (
+          <div className="inline-flex rounded-xl border bg-muted/40 p-1">
+            {([
               { key: 'linked' as const, label: t('student.teachersTabLinked'), count: linkedTeachers.length },
               { key: 'all' as const, label: t('student.teachersTabAll'), count: allTeachers.length },
             ]).map((tab) => (
@@ -4759,8 +4788,48 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         )}
       </motion.div>
 
-      {/* The active list: linked teachers, or every published teacher. */}
-      {shownTeachers.length === 0 ? (
+      {/* The active list: a course search result, or the teachers themselves. */}
+      {teacherSearchMode === 'course' ? (
+        <motion.div variants={containerVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {shownCourses.length === 0 ? (
+            <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+              {t('student.noCourseMatch')}
+            </p>
+          ) : (
+            shownCourses.map((course) => (
+              <motion.div key={course.id} variants={itemVariants} className="flex items-center justify-between gap-2 rounded-xl border bg-card p-3 text-end">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">{course.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {course.teacherName} · {Number(course.price).toFixed(2)} {course.currency}
+                  </p>
+                </div>
+                {course.owned && !course.expired ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {t('student.courseOwned')}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void handleSubscribeCourse(course)}
+                    disabled={subscribingCourseId === course.id}
+                    className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
+                  >
+                    {subscribingCourseId === course.id
+                      ? t('common.loading')
+                      : course.expired
+                        ? t('student.renewChip')
+                        : Number(course.price) > 0
+                          ? t('student.subscribeChip')
+                          : t('subjects.confirmJoin')}
+                  </button>
+                )}
+              </motion.div>
+            ))
+          )}
+        </motion.div>
+      ) : shownTeachers.length === 0 ? (
         <p className="rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
           {query ? t('student.noTeacherMatch') : t('student.noTeachersYet')}
         </p>
@@ -4770,7 +4839,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             // The «كل المعلمين» tab lists each teacher with the courses they
             // publish; the linked tab stays the plain contact list it was.
             const teacherCourses = teacherTab === 'all'
-              ? ((teacher as UserProfile & { courses?: Array<{ id: string; name: string }> }).courses ?? [])
+              ? ((teacher as UserProfile & { courses?: Array<{ id: string; name: string; price: number; currency: string; owned?: boolean; expired?: boolean }> }).courses ?? [])
               : [];
             return (
               <motion.div key={teacher.id} variants={itemVariants}>
@@ -4801,8 +4870,42 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 {teacherCourses.length > 0 && (
                   <ul className="flex flex-wrap gap-1.5">
                     {teacherCourses.map((course) => (
-                      <li key={course.id} className="max-w-full truncate rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-foreground">
-                        {course.name}
+                      <li key={course.id} className="max-w-full">
+                        {course.owned && !course.expired ? (
+                          <span className="inline-flex max-w-full items-center gap-1 truncate rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground">
+                            <span className="truncate">{course.name}</span>
+                            <CheckCircle2 className="h-3 w-3 shrink-0" />
+                            {t('student.courseOwned')}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleSubscribeCourse(course)}
+                            disabled={subscribingCourseId === course.id}
+                            className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
+                              course.expired
+                                ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-border dark:bg-white/10 dark:text-foreground'
+                                : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-border dark:bg-white/10 dark:text-foreground'
+                            }`}
+                            title={`${Number(course.price).toFixed(2)} ${course.currency}`}
+                          >
+                            <span className="truncate">{course.name}</span>
+                            {subscribingCourseId === course.id ? (
+                              <Loader2 className="h-3 w-3 shrink-0 animate-spin" />
+                            ) : (
+                              <span className={`shrink-0 rounded px-1 py-0.5 text-[10px] font-bold text-white ${course.expired ? 'bg-rose-600' : 'bg-teal-700'}`}>
+                                {course.expired
+                                  ? t('student.renewChip')
+                                  : Number(course.price) > 0
+                                    ? t('student.subscribeChip')
+                                    : t('subjects.confirmJoin')}
+                              </span>
+                            )}
+                            {course.expired && (
+                              <span className="shrink-0 text-[10px] font-medium text-rose-600">{t('student.courseExpired')}</span>
+                            )}
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>
