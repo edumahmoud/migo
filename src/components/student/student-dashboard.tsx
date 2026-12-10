@@ -2805,9 +2805,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     }
   };
 
-  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }) => {
+  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }, teacherCode?: string | null) => {
     setSubscribingCourseId(course.id);
     try {
+      // The order API only accepts a course whose teacher the student already
+      // knows, so the buy tap writes that link first (a prospect row until the
+      // purchase goes through).
+      if (teacherCode) {
+        try {
+          await fetch('/api/student/activation/link-teacher', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+            body: JSON.stringify({ teacherCode }),
+          });
+        } catch { /* the order call below reports the real failure */ }
+      }
       const res = await fetch('/api/student/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
@@ -4804,7 +4816,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 ) : (
                   <button
                     type="button"
-                    onClick={() => void handleSubscribeCourse(course)}
+                    onClick={() => void handleSubscribeCourse(course, (course.teacher as UserProfile & { teacher_code?: string | null }).teacher_code)}
                     disabled={subscribingCourseId === course.id}
                     className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
                   >
@@ -4872,7 +4884,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         ) : (
                           <button
                             type="button"
-                            onClick={() => void handleSubscribeCourse(course)}
+                            onClick={() => void handleSubscribeCourse(course, (teacher as UserProfile & { teacher_code?: string | null }).teacher_code)}
                             disabled={subscribingCourseId === course.id}
                             className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
                               course.expired
