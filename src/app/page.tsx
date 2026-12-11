@@ -26,6 +26,7 @@ import FloatingLoginFeatures from '@/components/auth/floating-login-features';
 import AuthLanguageToggle from '@/components/auth/auth-language-toggle';
 import AppHeader from '@/components/shared/app-header';
 import AppSidebar from '@/components/shared/app-sidebar';
+import { buildAdminNavItems } from '@/lib/admin-nav-items';
 import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import BannedUserOverlay from '@/components/shared/banned-user-overlay';
@@ -1176,6 +1177,13 @@ onSignOut={async () => {
           role={user.role as 'student' | 'teacher' | 'admin' | 'superadmin'}
           activeSection={profileActiveSection}
           onSectionChange={profileSectionChangeHandler}
+          // The profile screen renders the same sidebar as the dashboard, so it has
+          // to hand it the same menu: without this the drawer opened empty here.
+          customNavItems={
+            user.role === 'admin' || user.role === 'superadmin'
+              ? buildAdminNavItems(t as unknown as (key: string) => string, user.role)
+              : undefined
+          }
         />
         <main
           className={`flex-1 min-w-0 overflow-x-hidden pt-14 sm:pt-16 pb-20 md:pb-0 transition-[margin,padding] duration-300 ease-in-out ${
