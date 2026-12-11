@@ -2750,7 +2750,9 @@
       "downloadSiteVisits": "زيارات موقع التحميل",
       "chartTitle": "الزيارات يوم بيوم",
       "refresh": "تحديث",
-      "updatedAt": "آخر تحديث"
+      "updatedAt": "آخر تحديث",
+      "downloadsPeriod": "تحميلات {period}",
+      "downloadsAllTime": "الإجمالي الكلي منذ البداية: {total}"
     },
     "guardians": {
       "title": "أولياء الأمور",

@@ -15,7 +15,7 @@ interface Summary {
   by_platform: Record<string, number>; by_site: Record<string, number>;
   countries: Place[]; cities: Place[];
 }
-interface Downloads { total: number; site: number; app: number; last24: number; previous_total?: number }
+interface Downloads { total: number; site: number; app: number; last24: number; previous_total?: number; all_time?: number }
 interface GithubRef { total: number; latest_version: string | null; latest_downloads: number }
 interface Payload {
   period: VisitPeriod;
@@ -166,7 +166,14 @@ export default function AdminVisitsSection() {
         <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" trailing={<Change delta={changePct(web, prevWeb)} />} />
         <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" trailing={<Change delta={changePct(app, prevApp)} />} />
         <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" trailing={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />
-        <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" trailing={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
+        <div className="space-y-1">
+          <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsPeriod', { period: periods.find((p) => p.id === period)?.label ?? '' })} value={downloads ? downloads.total : '—'} color="amber" trailing={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
+          {downloads?.all_time !== undefined && (
+            <p className="px-1 text-[11px] leading-snug text-muted-foreground">
+              {t('admin.visits.downloadsAllTime', { total: downloads.all_time })}
+            </p>
+          )}
+        </div>
       </div>
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
