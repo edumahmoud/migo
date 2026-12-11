@@ -3,9 +3,9 @@ import { createHash, randomBytes } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { clientIp } from '@/lib/audit-context';
 import { checkRateLimit } from '@/lib/api-security';
-import { isBot, parseOs, geoVal } from '@/lib/download-track';
+import { isBot, parseOs, geoVal, normalizeDownloadSource } from '@/lib/download-track';
 
-// Tracked APK link. Logs one row per visitor per day (bots, link previews and HEAD requests are ignored),
+// Tracked APK link. Logs one row per visitor per day per source (bots, link previews and HEAD requests are ignored),
 // then always redirects to the file. A logging error never blocks the download.
 // Visitor identity is a first-party anonymous cookie (random ID per browser), NOT the IP: many people share one
 // public IP (home Wi-Fi, campus, mobile carrier NAT). A browser without the cookie counts as a new visitor and
@@ -18,6 +18,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const res = NextResponse.redirect(APK_URL, 302);
+  // Which of our two buttons sent this: the download site (`src=site`, default)
+  // or the app's own update button (`src=app`). The column splits the counter.
+  const source = normalizeDownloadSource(request.nextUrl.searchParams.get('src'));
   try {
     const ua = request.headers.get('user-agent') || '';
     let id = request.cookies.get(COOKIE)?.value || '';
@@ -33,11 +36,12 @@ export async function GET(request: NextRequest) {
           {
             kind: 'apk',
             day,
+            source,
             visitor: createHash('sha256').update(`${id}|${day}`).digest('hex').slice(0, 32),
             country: geoVal(request.headers.get('x-vercel-ip-country')),
             os: parseOs(ua),
           },
-          { onConflict: 'kind,day,visitor', ignoreDuplicates: true },
+          { onConflict: 'kind,day,visitor,source', ignoreDuplicates: true },
         );
       }
     }

@@ -9,8 +9,9 @@ import { useTranslations } from '@/i18n/use-translations';
 
 interface Place { name: string; count: number }
 interface Summary { total: number; by_platform: Record<string, number>; by_site: Record<string, number>; countries: Place[]; cities: Place[] }
-interface Downloads { total: number; latest_version: string | null; latest_downloads: number; latest_published_at: string | null; checked_at: string }
-interface Payload { today: Summary; week: Summary; downloads: Downloads | null }
+interface Downloads { total: number; site: number; app: number; last24: number }
+interface GithubRef { total: number; latest_version: string | null; latest_downloads: number; latest_published_at: string | null; checked_at: string }
+interface Payload { today: Summary; week: Summary; downloads: Downloads | null; github: GithubRef | null }
 
 const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
 
@@ -58,7 +59,7 @@ export default function AdminVisitsSection() {
       const res = await fetch('/api/admin/visits', { headers: { Authorization: `Bearer ${authToken}` } });
       const json = await res.json().catch(() => null);
       if (json?.success) {
-        setData({ today: json.today ?? EMPTY, week: json.week ?? EMPTY, downloads: json.downloads ?? null });
+        setData({ today: json.today ?? EMPTY, week: json.week ?? EMPTY, downloads: json.downloads ?? null, github: json.github ?? null });
         setFailed(false);
       } else {
         setFailed(true);
@@ -76,6 +77,7 @@ export default function AdminVisitsSection() {
   const app = today.by_platform.app ?? 0;
   const downloadSite = today.by_site.download ?? 0;
   const downloads = data?.downloads ?? null;
+  const github = data?.github ?? null;
 
   return (
     <div className="space-y-4">
@@ -86,16 +88,27 @@ export default function AdminVisitsSection() {
         <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteToday')} value={data ? downloadSite : '—'} color="sky" />
         <StatCard
           icon={<Download className="h-5 w-5" />}
-          label={downloads?.latest_version ? t('admin.visits.downloadsWithVersion', { version: downloads.latest_version }) : t('admin.visits.downloads')}
+          label={t('admin.visits.downloadsTotal')}
           value={downloads ? downloads.total : '—'}
           color="amber"
         />
       </div>
 
       {downloads && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.downloadsNote', { latest: downloads.latest_downloads })}
-        </p>
+        <div className="space-y-0.5">
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            {t('admin.visits.downloadsBreakdown', {
+              site: downloads.site,
+              app: downloads.app,
+              last24: downloads.last24,
+            })}
+          </p>
+          {github && (
+            <p className="text-[11px] leading-snug text-muted-foreground">
+              {t('admin.visits.downloadsGithubRef', { total: github.total, latest: github.latest_downloads })}
+            </p>
+          )}
+        </div>
       )}
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}

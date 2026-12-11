@@ -4,6 +4,21 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { cairoDayStart } from '@/lib/visits';
 import { getDownloadStats } from '@/lib/github-downloads';
 
+/** The APK counter we own: one row per visitor per day per source. */
+async function downloadCounts(since: Date | null) {
+  const base = () => {
+    let q = supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk');
+    if (since) q = q.gte('created_at', since.toISOString());
+    return q;
+  };
+  const one = async (source?: 'site' | 'app') => {
+    const q = source ? base().eq('source', source) : base();
+    return (await q).count ?? 0;
+  };
+  const [total, site, app] = await Promise.all([one(), one('site'), one('app')]);
+  return { total, site, app };
+}
+
 /**
  * GET /api/admin/visits — the numbers behind the admin's visits card.
  *
@@ -12,8 +27,10 @@ import { getDownloadStats } from '@/lib/github-downloads';
  * aggregation runs in Postgres (`visits_summary`), so the response stays small
  * however many visits there are.
  *
- * `downloads` comes from the public GitHub releases of the download site's APK
- * repo. GitHub counts downloads, not people.
+ * `downloads` is our own counter: every tracked APK download, split into the
+ * download site and the app. `github` is the public release's own count, kept as
+ * a reference line — GitHub counts file downloads, not people, and it also sees
+ * downloads our counter never does.
  */
 
 type Summary = {
@@ -33,10 +50,12 @@ export async function GET(request: NextRequest) {
   const todayStart = cairoDayStart();
   const weekStart = new Date(Date.now() - 7 * 24 * 3600_000);
 
-  const [today, week, downloads] = await Promise.all([
+  const [today, week, github, downloadsAll, downloads24] = await Promise.all([
     supabaseServer.rpc('visits_summary', { p_since: todayStart.toISOString() }),
     supabaseServer.rpc('visits_summary', { p_since: weekStart.toISOString() }),
     getDownloadStats(),
+    downloadCounts(null),
+    downloadCounts(new Date(Date.now() - 24 * 3600_000)),
   ]);
 
   if (today.error) console.error('[admin/visits] today:', today.error.message);
@@ -47,7 +66,9 @@ export async function GET(request: NextRequest) {
     today_since: todayStart.toISOString(),
     today: (today.data as Summary | null) ?? EMPTY,
     week: (week.data as Summary | null) ?? EMPTY,
-    // null when GitHub could not be read; the card shows a dash, not a guess.
-    downloads,
+    // Our own counter is the number Mahmoud reads; GitHub is only a reference
+    // line (null when GitHub could not be read).
+    downloads: { ...downloadsAll, last24: downloads24.total },
+    github,
   });
 }

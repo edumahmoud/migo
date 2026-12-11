@@ -32,3 +32,16 @@ export const geoVal = (v: string | null): string | null => {
   if (!v) return null;
   try { return decodeURIComponent(v).slice(0, 60); } catch { return v.slice(0, 60); }
 };
+
+/**
+ * Where an APK download came from: the download site, or the app's own update
+ * button. Anything else falls back to `site`, because that is the only path the
+ * public buttons take.
+ */
+export const DOWNLOAD_SOURCES = ['site', 'app'] as const;
+export type DownloadSource = (typeof DOWNLOAD_SOURCES)[number];
+
+export function normalizeDownloadSource(value: unknown): DownloadSource {
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return (DOWNLOAD_SOURCES as readonly string[]).includes(v) ? (v as DownloadSource) : 'site';
+}

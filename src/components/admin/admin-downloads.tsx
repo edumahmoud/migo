@@ -12,7 +12,7 @@ import { SortTh } from '@/components/ui/sort-th';
 import { sortRows, type SortDir } from '@/lib/ui/sort';
 
 interface Counters {
-  apk: { clicks: number; clicks24: number; installs: number; installs24: number };
+  apk: { clicks: number; clicks24: number; installs: number; installs24: number; bySource?: { site: number; app: number } };
   pwa: { total: number; active24: number; ios: number };
 }
 interface PwaRow {
@@ -162,14 +162,15 @@ export default function AdminDownloads() {
   ];
 
   return (
-    <div dir="rtl" className="space-y-5">
+    <div dir="rtl" className="space-y-5 pb-6">
       <div>
         <h2 className="text-2xl font-bold text-foreground">التنزيلات</h2>
         <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
+        <p className="mt-1 text-xs text-muted-foreground">«تحميلات التطبيق» = كل تنزيل لملف الـAPK عدّاه زرار التحميل عندنا، من موقع التحميل أو من التطبيق. التحميلات المباشرة من GitHub مش داخلة فيه، ورقم GitHub المرجعي ظاهر في قسم «الزيارات».</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Counter icon={<DownloadIcon className="h-5 w-5" />} color="ocean" title="نقرات تحميل APK" value={counters?.apk.clicks ?? 0} sub={`آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0} (زائر واحد مرة في اليوم)`} />
+        <Counter icon={<DownloadIcon className="h-5 w-5" />} color="ocean" title="تحميلات التطبيق (الموقع + التطبيق)" value={counters?.apk.clicks ?? 0} sub={`من الموقع: ${counters?.apk.bySource?.site ?? 0} · من التطبيق: ${counters?.apk.bySource?.app ?? 0} · آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0}`} />
         <Counter icon={<Smartphone className="h-5 w-5" />} color="teal" title="تطبيقات أندرويد مثبّتة" value={counters?.apk.installs ?? 0} sub={`فتحت آخر 24 ساعة: ${counters?.apk.installs24 ?? 0}`} />
         <Counter icon={<Globe className="h-5 w-5" />} color="violet" title="PWA مثبّت (كل الأنظمة)" value={counters?.pwa.total ?? 0} sub={`فتح آخر 24 ساعة: ${counters?.pwa.active24 ?? 0}`} />
         <Counter icon={<Apple className="h-5 w-5" />} color="amber" title="منهم على iOS" value={counters?.pwa.ios ?? 0} sub="جزء من PWA وليس إضافة عليه" />
@@ -201,7 +202,11 @@ export default function AdminDownloads() {
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو المتصفح أو الجهاز" className="h-10 pe-9" />
             </div>
           </div>
-          {tab === 'all' && <p className="text-xs text-muted-foreground">إجراءات التحديث والإشعار والحظر متاحة في تبويب APK فقط.</p>}
+          {tab === 'all' && (
+            <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-900 dark:bg-white/10 dark:text-foreground">
+              إجراءات التحديث والإشعارات والحظر متاحة في تبويب APK فقط.
+            </p>
+          )}
 
           <Card className="hidden md:block">
             <CardHeader><CardTitle className="text-sm">{shown.length} صف</CardTitle></CardHeader>

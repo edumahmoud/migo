@@ -5,7 +5,8 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 /**
  * Admin only. Counters for the downloads section plus the web-app (PWA) rows.
  * ?summary=1 returns just the counters (used by the dashboard card).
- * apk.clicks = tracked APK link clicks (one per visitor per day, bots ignored).
+ * apk.clicks = tracked APK downloads (one per visitor per day per source, bots ignored).
+ * apk.bySource = the same count split into the download site and the app.
  * apk.installs = Android apps that opened (devices registry). pwa = installed web apps, iOS is a subset of PWA.
  */
 export async function GET(request: NextRequest) {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   const since24 = new Date(Date.now() - 24 * 3600_000).toISOString();
   const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
 
-  const [clicks, clicks24, installs, installs24, pwa, pwa24, ios] = await Promise.all([
+  const [clicks, clicks24, installs, installs24, pwa, pwa24, ios, siteClicks, appClicks] = await Promise.all([
     cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk')),
     cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').gte('created_at', since24)),
     cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true })),
@@ -23,9 +24,11 @@ export async function GET(request: NextRequest) {
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true })),
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).gte('last_seen', since24)),
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).eq('os', 'iOS')),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site')),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'app')),
   ]);
   const counters = {
-    apk: { clicks, clicks24, installs, installs24 },
+    apk: { clicks, clicks24, installs, installs24, bySource: { site: siteClicks, app: appClicks } },
     pwa: { total: pwa, active24: pwa24, ios },
   };
   if (summary) return NextResponse.json({ success: true, ...counters });
