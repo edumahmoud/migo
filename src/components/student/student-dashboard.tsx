@@ -458,7 +458,6 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     if (stored === 2 || stored === 3 || stored === 4) setCourseGridCols(stored);
   }, []);
   // Course tab: every published course, or only the seats the student holds.
-  const [courseScope, setCourseScope] = useState<'all' | 'mine'>('all');
   // Category filter, built from the categories the teachers actually used.
   const [courseCategoryId, setCourseCategoryId] = useState<string | null>(null);
   const [myCourses, setMyCourses] = useState<BrowseCourse[]>([]);
@@ -4440,9 +4439,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     const allCourses: BrowseCourse[] = browsingTeachers
       .flatMap((teacher) => (((teacher as UserProfile & { courses?: TeacherCourse[] }).courses) ?? [])
         .map((course) => ({ ...course, teacherName: teacher.name ?? '', teacher })));
-    // The course tab has its own two views: the whole platform, or the seats
-    // this student already holds.
-    const courseSource = courseScope === 'mine' ? myCourses : allCourses;
+    // Off: the seats this student already holds. On: the whole platform. The
+    // platform switch is the only control, so there is no second toggle to fight it.
+    const courseSource = showAllTeachers ? allCourses : myCourses;
     // Categories come from the courses themselves, so the chips are exactly
     // the categories teachers used here — never a fixed list.
     const courseCategories = [...new Map(
@@ -4475,7 +4474,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         </div>
         <div className="flex items-center gap-2">
           {/* The two ways to search, in the row the old buttons used */}
-          {showAllTeachers && (
+          {/* The courses tab exists whether or not the platform switch is on: off it
+              shows the courses this student is enrolled in, on it shows the platform. */}
+          {(
             <div className="inline-flex rounded-xl border bg-muted/40 p-1">
               {([
                 { key: 'teacher' as const, label: t('student.searchModeTeacher') },
@@ -4894,23 +4895,6 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             {t('student.showAllTeachersSwitch')}
           </button>
         )}
-        {teacherSearchMode === 'course' && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={courseScope === 'all'}
-            onClick={() => {
-              setCourseScope(courseScope === 'all' ? 'mine' : 'all');
-              setCourseCategoryId(null);
-            }}
-            className="inline-flex items-center gap-2 rounded-xl border bg-card px-3 py-1.5 text-sm font-semibold text-foreground"
-          >
-            <span className={`relative h-5 w-9 rounded-full transition-colors ${courseScope === 'all' ? 'bg-teal-600' : 'bg-muted-foreground/30'}`}>
-              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${courseScope === 'all' ? 'start-4.5' : 'start-0.5'}`} />
-            </span>
-            {courseScope === 'all' ? t('student.courseScopeAll') : t('student.courseScopeMine')}
-          </button>
-        )}
       </motion.div>
 
       {/* The active list: a course search result, or the teachers themselves. */}
@@ -4983,7 +4967,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         <motion.div variants={containerVariants} className={COURSE_GRID_CLASSES[courseGridCols] ?? COURSE_GRID_CLASSES[4]}>
           {shownCourses.length === 0 ? (
             <p className="col-span-full rounded-xl border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
-              {courseScope === 'mine' ? t('student.noOwnedCourses') : t('student.noCourseMatch')}
+              {showAllTeachers ? t('student.noCourseMatch') : t('student.noOwnedCourses')}
             </p>
           ) : (
             shownCourses.map((course) => {

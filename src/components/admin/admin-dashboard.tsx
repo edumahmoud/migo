@@ -105,6 +105,7 @@ import ReportsSection from '@/components/reports/reports-section';
 import NotificationsSection from '@/components/shared/notifications-section';
 import StatCard from '@/components/shared/stat-card';
 import AdminDownloads, { DownloadsStatCard } from '@/components/admin/admin-downloads';
+import { adminNavItemDefs, buildAdminNavItems } from '@/lib/admin-nav-items';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
 import { Badge } from '@/components/ui/badge';
@@ -154,31 +155,6 @@ const cardHover = {
 // -------------------------------------------------------
 // Admin navigation items (labelKey used for i18n, t() called at render time)
 // -------------------------------------------------------
-const adminNavItemDefs = [
-  { id: 'dashboard', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { id: 'users', labelKey: 'nav.users', icon: <Users className="h-5 w-5" /> },
-  { id: 'subjects', labelKey: 'nav.subjects', icon: <BookOpen className="h-5 w-5" /> },
-  { id: 'announcements', labelKey: 'nav.announcements', icon: <Megaphone className="h-5 w-5" /> },
-  { id: 'platformAnnouncements', labelKey: 'nav.platformAnnouncements', icon: <PartyPopper className="h-5 w-5" /> },
-  { id: 'banned', labelKey: 'nav.banned', icon: <Ban className="h-5 w-5" /> },
-  { id: 'performanceTracking', labelKey: 'nav.performanceTracking', icon: <Activity className="h-5 w-5" /> },
-  { id: 'visits', labelKey: 'nav.visits', icon: <Eye className="h-5 w-5" /> },
-  { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
-  { id: 'reports', labelKey: 'nav.reports', icon: <TrendingUp className="h-5 w-5" /> },
-  { id: 'notifications', labelKey: 'nav.notifications', icon: <Bell className="h-5 w-5" /> },
-  { id: 'chat', labelKey: 'nav.chat', icon: <MessageCircle className="h-5 w-5" /> },
-  { id: 'settings', labelKey: 'nav.settings', icon: <Settings className="h-5 w-5" /> },
-  { id: 'financialManagement', labelKey: 'nav.financialManagement', icon: <DollarSign className="h-5 w-5" /> },
-  { id: 'institution', labelKey: 'nav.institution', icon: <Building2 className="h-5 w-5" />, superadminOnly: true },
-  { id: 'dataManagement', labelKey: 'nav.dataManagement', icon: <Database className="h-5 w-5" />, superadminOnly: true },
-  { id: 'paidServices', labelKey: 'nav.paidServices', icon: <Wallet className="h-5 w-5" /> },
-  { id: 'pendingEnrollments', labelKey: 'nav.pendingEnrollments', icon: <ClipboardList className="h-5 w-5" /> },
-  { id: 'guardians', labelKey: 'nav.guardians', icon: <Users className="h-5 w-5" /> },
-  { id: 'sendNotification', labelKey: 'nav.sendNotification', icon: <Send className="h-5 w-5" /> },
-  { id: 'legalPolicies', labelKey: 'nav.legalPolicies', icon: <FileText className="h-5 w-5" />, superadminOnly: true },
-  { id: 'auditLog', labelKey: 'nav.auditLog', icon: <ClipboardList className="h-5 w-5" />, superadminOnly: true },
-  { id: 'sharedLabs', labelKey: 'nav.auditLog', icon: <Monitor className="h-5 w-5" />, superadminOnly: true },
-];
 
 // -------------------------------------------------------
 // Helper: format date to Arabic-friendly string
@@ -4380,7 +4356,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         role={profile.role as 'student' | 'teacher' | 'admin'}
         activeSection={activeSection}
         onSectionChange={handleSectionChange}
-        customNavItems={adminNavItemDefs.map(item => ({ ...item, label: item.id === 'auditLog' ? (locale === 'en' ? 'Audit log' : 'سجل التدقيق') : item.id === 'sharedLabs' ? (locale === 'en' ? 'Shared devices' : 'الأجهزة المشتركة') : t(item.labelKey) })).filter(item => !(item as { superadminOnly?: boolean }).superadminOnly || profile.role === 'superadmin')}
+        customNavItems={buildAdminNavItems(t as unknown as (key: string) => string, profile.role)}
       />
 
       {/* Main content - dynamic offset for collapsible sidebar */}

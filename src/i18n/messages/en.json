@@ -4617,7 +4617,7 @@
     "searchPlaceholderUnified": "Search by teacher name, course name, or code",
     "searchTeacherByName": "Search for a teacher by name",
     "searchCoursePlaceholder": "Search by course name or code",
-    "showAllTeachersSwitch": "Show all teachers",
+    "showAllTeachersSwitch": "Show all teachers and courses",
     "courseLessonsShort": "{count} lessons",
     "courseStudentsShort": "{count} students",
     "courseMetaLessons": "Lessons",
