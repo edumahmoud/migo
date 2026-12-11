@@ -80,7 +80,7 @@ const CATEGORY_TABLES: Record<string, string[]> = {
   ],
   // Gateway configuration is its own choice: a financial wipe can keep the
   // configured gateways and their credentials. Deleted last so the cascade from
-  // payment_gateways (payments.gateway_id) never surprises a financial wipe.
+  // payment_gateways (payment_gateway_audit_log) never surprises a financial wipe.
   gateways: ['payment_gateway_audit_log', 'payment_gateways'],
   communication: [
     'report_messages', 'report_responses', 'reports',
@@ -99,6 +99,10 @@ const CATEGORY_TABLES: Record<string, string[]> = {
     'app_devices', 'web_installs', 'download_events', 'usage_events',
     'csp_violations', 'ops_alerts', 'admin_notification_log',
   ],
+  // Traffic and device history: separate choices, deleted only when selected.
+  // device_accounts before device_registry (it references it with ON DELETE CASCADE).
+  visits: ['page_visits'],
+  devices: ['device_accounts', 'device_registry'],
 };
 
 export async function POST(request: NextRequest) {

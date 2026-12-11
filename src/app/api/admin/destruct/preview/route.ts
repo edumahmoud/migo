@@ -113,6 +113,16 @@ export async function GET(request: NextRequest) {
         'csp_violations', 'ops_alerts', 'admin_notification_log',
       ],
     },
+    // Traffic and device history are their own choices: nothing here is deleted
+    // unless it is picked, and neither is part of the analytics wipe.
+    visits: {
+      label: 'بيانات الزيارات',
+      tables: ['page_visits'],
+    },
+    devices: {
+      label: 'سجلات الأجهزة',
+      tables: ['device_accounts', 'device_registry'],
+    },
   };
 
   // Fetch counts for all tables in parallel.
