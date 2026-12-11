@@ -3254,7 +3254,8 @@
     "refundRequestRejected": "Request rejected",
     "excelPeriodLine": "Period: {from} → {to}",
     "excelGeneratedLine": "Generated: {stamp}",
-    "studentEnrollmentExpired": "Expired"
+    "studentEnrollmentExpired": "Expired",
+    "dashboardPeriod": "Data as of the last page load"
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
@@ -4639,7 +4640,8 @@
     "availablePlans": "Available plans",
     "planDaysUnit": "days",
     "plansCountLabel": "plans",
-    "cardsPerRow": "Cards per row"
+    "cardsPerRow": "Cards per row",
+    "dashboardPeriod": "Data as of the last page load"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

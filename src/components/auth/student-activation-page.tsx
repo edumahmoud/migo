@@ -540,7 +540,7 @@ export default function StudentActivationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
         <div className="flex items-center gap-2 text-sky-700 dark:text-foreground">
           <Loader2 className="h-5 w-5 animate-spin" /><span>{t('activation.loadingPage')}</span>
         </div>
@@ -550,7 +550,7 @@ export default function StudentActivationPage() {
 
   if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-6" dir={direction}>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background p-6" dir={direction}>
         <div className="w-full max-w-sm space-y-3 rounded-xl border border-sky-100 bg-white/90 p-6 text-center dark:border-border dark:bg-none dark:bg-card">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
           <p className="text-sm text-muted-foreground">{loadError || t('common.unexpectedError')}</p>
@@ -595,7 +595,7 @@ export default function StudentActivationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-teal-50 dark:from-background dark:via-background dark:to-background p-3 sm:p-6">
+    <div className="min-h-screen bg-slate-50 dark:bg-background p-3 sm:p-6">
       {/* Subtle refresh indicator — shows a thin bar when silently refreshing */}
       {silentRefreshing && (
         <div className="fixed top-0 left-0 right-0 h-0.5 bg-sky-500 z-50 animate-pulse dark:bg-white/10 dark:border dark:border-border" />
@@ -604,7 +604,7 @@ export default function StudentActivationPage() {
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 flex items-center justify-center shadow-lg dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+            <div className="h-10 w-10 rounded-lg bg-teal-700 flex items-center justify-center dark:bg-card/60 dark:border dark:border-border">
               <KeyRound className="h-5 w-5 text-white" />
             </div>
             <div>
@@ -825,7 +825,7 @@ export default function StudentActivationPage() {
                     </div>
                   );
                 })}
-                <Button onClick={handleSubmitOrders} disabled={submitting || selectedCourses.size === 0} className="w-full h-11 bg-gradient-to-l from-sky-700 to-teal-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+                <Button onClick={handleSubmitOrders} disabled={submitting || selectedCourses.size === 0} className="w-full h-11 bg-teal-700 hover:bg-teal-800 dark:bg-card/60 dark:border dark:border-border">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin me-2" /> : <CreditCard className="h-5 w-5 me-2" />}
                   {submitting ? t('activation.preparingPayment') : t('activation.continueToPayment', { count: selectedCourses.size })}
                 </Button>
