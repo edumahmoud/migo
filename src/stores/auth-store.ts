@@ -4,6 +4,31 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useLocaleStore } from '@/i18n/locale-store';
 import { ensureDeviceId } from '@/lib/device-id';
 
+/**
+ * The server refused this session — a 401 from /api/auth/me.
+ *
+ * One behaviour wherever /api/auth/me is read: drop the local token and land on the
+ * login screen with the server's own explanation. The auth listener used to keep the
+ * student signed in with a fallback profile instead, which left them on a session every
+ * API call rejects. Never throws.
+ */
+async function refuseLocalSession(res: Response): Promise<string | null> {
+  let message: string | null = null;
+  try {
+    const body = (await res.clone().json()) as { error?: string };
+    if (typeof body?.error === 'string' && body.error.trim()) message = body.error.trim();
+  } catch { /* not JSON — keep the generic screen */ }
+  try {
+    await supabase.auth.signOut({ scope: 'local' });
+    if (typeof window !== 'undefined') {
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
+      }
+    }
+  } catch { /* ignore */ }
+  return message;
+}
+
 // --- Input Sanitization Helpers ---
 
 /** Strip HTML tags and trim whitespace to prevent XSS */
@@ -411,15 +436,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 // The server refused this session: signed out everywhere, revoked by
                 // an admin, or another device holds the account (v272). Its own
                 // message is the one that explains it; a bare login screen is not.
-                let refusedMessage: string | null = null;
-                try {
-                  const body = await res.clone().json() as { error?: string };
-                  if (typeof body?.error === 'string' && body.error.trim()) refusedMessage = body.error.trim();
-                } catch { /* not JSON — keep the generic screen */ }
-                try {
-                  await supabase.auth.signOut({ scope: 'local' });
-                  for (const k of Object.keys(localStorage)) if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
-                } catch { /* ignore */ }
+                const refusedMessage = await refuseLocalSession(res);
                 set({ user: null, loading: false, initialized: true, banInfo: null, sessionKickedMessage: refusedMessage });
                 return;
               }
@@ -597,6 +614,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
               const fallbackProfile = createFallbackProfile(session.user);
               set({ user: fallbackProfile, loading: false, banInfo: null });
             }
+          } else if (res.status === 401) {
+            // Same refusal as the initial load, same behaviour: sign out locally and
+            // show the server's reason. A fallback profile here would hide it.
+            const refusedMessage = await refuseLocalSession(res);
+            set({ user: null, loading: false, banInfo: null, sessionKickedMessage: refusedMessage });
+            return;
           } else {
             // API failed - use fallback
             const fallbackProfile = createFallbackProfile(session.user);
