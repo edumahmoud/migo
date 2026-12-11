@@ -24,6 +24,14 @@ describe('botReason', () => {
   });
 });
 
+describe('datacenter visits', () => {
+  it('are a note, not an exclusion: only bots are filtered', () => {
+    // classifyVisitor is the only place that can see an IP, and it returns
+    // filtered:false for a hosting address. This test pins the bot half.
+    expect(botReason(CHROME)).toBeNull();
+  });
+});
+
 describe('clientAddress', () => {
   it('takes the first address in x-forwarded-for', () => {
     const h = new Headers({ 'x-forwarded-for': '41.33.1.2, 10.0.0.1, 76.76.21.21' });
