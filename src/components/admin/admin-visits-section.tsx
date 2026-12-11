@@ -38,15 +38,15 @@ const token = async () => (await supabase.auth.getSession()).data.session?.acces
 function Change({ delta }: { delta: Delta }) {
   const Icon = delta.pct === null ? Minus : delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
   const tone = delta.pct === null
-    ? 'bg-white/20 text-white'
+    ? 'text-muted-foreground'
     : delta.direction === 'up'
-      ? 'bg-white text-emerald-600'
+      ? 'text-emerald-700 dark:text-emerald-400'
       : delta.direction === 'down'
-        ? 'bg-white text-rose-600'
-        : 'bg-white/90 text-slate-500';
+        ? 'text-rose-600 dark:text-rose-400'
+        : 'text-muted-foreground';
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-lg font-bold leading-none tabular-nums shadow-sm ${tone}`}>
-      <Icon className="h-5 w-5" />
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium leading-none tabular-nums ${tone}`}>
+      <Icon className="h-3 w-3" />
       {delta.pct === null ? '—' : `${Math.abs(delta.pct)}%`}
     </span>
   );
@@ -162,7 +162,7 @@ export default function AdminVisitsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" trailing={<Change delta={changePct(current.total, previous.total)} />} />
+        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} primary trailing={<Change delta={changePct(current.total, previous.total)} />} />
         <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" trailing={<Change delta={changePct(web, prevWeb)} />} />
         <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" trailing={<Change delta={changePct(app, prevApp)} />} />
         <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" trailing={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />

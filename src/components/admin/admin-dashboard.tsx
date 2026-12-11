@@ -1614,7 +1614,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <h2 className="text-2xl font-bold text-foreground">
           {profile.role === 'superadmin' ? t('admin.dashboardLabel') : t('admin.dashboardLabel')}
         </h2>
-        <p className="text-muted-foreground mt-1">{t('admin.welcome')}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t('admin.dashboardPeriod')}</p>
       </motion.div>
 
       {/* Stats row */}
@@ -1623,7 +1623,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           icon={<Users className="h-5 w-5" />}
           label={t('admin.statTotalUsers')}
           value={userTotals.total}
-          color="sky"
+          primary
         />
         <StatCard
           icon={<GraduationCap className="h-5 w-5" />}

@@ -3254,7 +3254,8 @@
     "refundRequestRejected": "تم رفض الطلب",
     "excelPeriodLine": "الفترة: {from} → {to}",
     "excelGeneratedLine": "تاريخ الإصدار: {stamp}",
-    "studentEnrollmentExpired": "منتهي"
+    "studentEnrollmentExpired": "منتهي",
+    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة"
   },
   "adminFinancial": {
     "title": "اللوحة المالية",
@@ -4639,7 +4640,8 @@
     "availablePlans": "الخطط المتاحة",
     "planDaysUnit": "يوم",
     "plansCountLabel": "خطط",
-    "cardsPerRow": "عدد الكروت في الصف"
+    "cardsPerRow": "عدد الكروت في الصف",
+    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",

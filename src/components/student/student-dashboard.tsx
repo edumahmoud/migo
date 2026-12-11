@@ -3349,7 +3349,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       {/* Header */}
       <motion.div variants={itemVariants}>
         <h2 className="text-2xl font-bold text-foreground">{t('student.dashboardTitle')}</h2>
-        <p className="text-muted-foreground mt-1">{t('student.welcomeMessage')}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t('student.dashboardPeriod')}</p>
       </motion.div>
 
       {/* Stats row */}
@@ -3358,7 +3358,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           icon={<FileText className="h-5 w-5" />}
           label={t('student.statSummaries')}
           value={summaries.length}
-          color="sky"
+          primary
         />
         <StatCard
           icon={<Folder className="h-5 w-5" />}
@@ -4608,10 +4608,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               dir={direction}
             >
               {/* Modal Header */}
-              <div className="shrink-0 px-6 pt-6 pb-5 bg-gradient-to-b from-amber-50/60 via-sky-50/30 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+              <div className="shrink-0 px-6 pt-6 pb-5 bg-card dark:bg-card/60 dark:border dark:border-border">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 shadow-sm shadow-amber-200/50 dark:shadow-md dark:shadow-black/20 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-teal-50 dark:bg-card/60 dark:border dark:border-border">
                       <UserPlus className="h-5 w-5 text-amber-600 dark:text-foreground" />
                     </div>
                     <div>

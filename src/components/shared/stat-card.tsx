@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
 
 // -------------------------------------------------------
@@ -12,118 +11,65 @@ interface StatCardProps {
   icon: React.ReactNode;
   label: string;
   value: ReactNode;
-  color: 'ocean' | 'amber' | 'rose' | 'teal' | 'violet' | 'sky';
-  /** Optional line under the value, inside the card (a change badge, a breakdown). */
+  /**
+   * Kept so the call sites do not change, but no longer paints the card: a
+   * colour per number is decoration, not information. One colour, always.
+   */
+  color?: 'ocean' | 'amber' | 'rose' | 'teal' | 'violet' | 'sky';
+  /** Optional line under the value, inside the card (a change note, a breakdown). */
   footnote?: ReactNode;
-  /** Optional block at the far end of the card (a big change badge). */
+  /** Optional block at the far end of the card. */
   trailing?: ReactNode;
+  /**
+   * The one number the screen is about. It is the only card that carries the
+   * accent and the only one at the larger size; everything else is secondary.
+   */
+  primary?: boolean;
 }
-
-// -------------------------------------------------------
-// Color map – each card gets a distinct, vibrant identity
-// -------------------------------------------------------
-const colorMap = {
-  ocean: {
-    gradient: 'from-sky-500 to-sky-700',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-sky-100',
-    cardBg: 'bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    border: 'border-sky-400',
-    shadow: 'shadow-sky-200/50 hover:shadow-sky-300/60',
-  },
-  teal: {
-    gradient: 'from-teal-500 to-teal-600',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-teal-100',
-    cardBg: 'bg-teal-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    border: 'border-teal-400',
-    shadow: 'shadow-teal-200/50 hover:shadow-teal-300/60',
-  },
-  amber: {
-    gradient: 'from-amber-400 to-amber-500',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-amber-100',
-    cardBg: 'bg-amber-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    border: 'border-amber-300',
-    shadow: 'shadow-amber-200/50 hover:shadow-amber-300/60',
-  },
-  rose: {
-    gradient: 'from-rose-400 to-rose-500',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-rose-100',
-    cardBg: 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30',
-    border: 'border-rose-300',
-    shadow: 'shadow-rose-200/50 hover:shadow-rose-300/60',
-  },
-  violet: {
-    gradient: 'from-violet-500 to-violet-600',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-violet-100',
-    cardBg: 'bg-violet-600 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    border: 'border-violet-400',
-    shadow: 'shadow-violet-200/50 hover:shadow-violet-300/60',
-  },
-  sky: {
-    gradient: 'from-sky-400 to-sky-500',
-    iconBg: 'bg-white/25',
-    iconText: 'text-white',
-    valueText: 'text-white',
-    labelText: 'text-sky-100',
-    cardBg: 'bg-sky-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border',
-    border: 'border-sky-300',
-    shadow: 'shadow-sky-200/50 hover:shadow-sky-300/60',
-  },
-} as const;
 
 // -------------------------------------------------------
 // Component
 // -------------------------------------------------------
-export default function StatCard({ icon, label, value, color, footnote, trailing }: StatCardProps) {
+/**
+ * One number, one weight. The icon is a quiet mark beside the label rather than
+ * a coloured tile, the figure is the only thing that is loud, and the card is a
+ * hairline outline instead of a floating panel — a shadow is for what sits
+ * above the page, not for a box that is part of it.
+ */
+export default function StatCard({ icon, label, value, footnote, trailing, primary = false }: StatCardProps) {
   const { direction } = useTranslations();
-  const colors = colorMap[color];
 
   return (
     <motion.div
-      whileHover={{ scale: 1.04, y: -4 }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className="group h-full"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className="h-full"
     >
-      <Card
-        className={`h-full ${colors.cardBg} ${colors.border} ${colors.shadow} transition-all duration-200 shadow-md hover:shadow-lg cursor-default border-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:hover:shadow-none`}
+      <div
         dir={direction}
+        className={`flex h-full flex-col justify-between gap-3 rounded-lg border bg-card ${
+          primary ? 'border-teal-600/30 px-4 py-4 sm:px-5 sm:py-5' : 'border-border px-3.5 py-3'
+        }`}
       >
-        <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-          {/* Icon */}
-          <div
-            className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${colors.iconBg} dark:bg-white/10 backdrop-blur-sm transition-transform duration-200 group-hover:scale-110`}
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          <span className={`shrink-0 ${primary ? 'text-teal-700 dark:text-teal-400' : ''}`}>{icon}</span>
+          <span className={`truncate font-medium leading-snug ${primary ? 'text-sm' : 'text-xs'}`}>{label}</span>
+        </div>
+
+        <div className="flex items-end justify-between gap-2">
+          <span
+            className={`font-bold leading-none tabular-nums text-foreground ${
+              primary ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-[28px]'
+            }`}
           >
-            <span className={`${colors.iconText} dark:text-foreground`}>{icon}</span>
-          </div>
+            {value ?? 0}
+          </span>
+          {trailing && <div className="shrink-0 pb-0.5">{trailing}</div>}
+        </div>
 
-          {/* Label & Value */}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
-            <span className={`text-xs sm:text-sm font-medium leading-snug break-words ${colors.labelText} dark:text-muted-foreground`}>{label}</span>
-            <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText} dark:text-foreground`}>
-              {value ?? 0}
-            </span>
-            {footnote && <div className="mt-1">{footnote}</div>}
-          </div>
-
-          {/* Far end of the card (RTL: the left side), for a change badge. */}
-          {trailing && <div className="ms-auto shrink-0">{trailing}</div>}
-        </CardContent>
-      </Card>
+        {footnote && <div className="text-[11px] leading-snug text-muted-foreground">{footnote}</div>}
+      </div>
     </motion.div>
   );
 }
