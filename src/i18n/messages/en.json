@@ -6641,7 +6641,10 @@
       "financial": "Financial data",
       "communication": "Communication data",
       "settings": "Platform settings",
-      "analytics": "Analytics data"
+      "analytics": "Analytics data",
+      "gateways": "Payment gateway data",
+      "visits": "Visit data",
+      "devices": "Device history"
     },
     "catDesc": {
       "users": "All users (students, teachers, agents) + their related data",
@@ -6649,7 +6652,10 @@
       "financial": "Orders, payments, financial ledger, commissions, payment methods",
       "communication": "Notifications, announcements, messages, polls, reports",
       "settings": "Organization settings (name, logo, etc.)",
-      "analytics": "Cached analytics data"
+      "analytics": "Cached analytics data",
+      "gateways": "Configured gateways, their keys and the change log. Clearing it does not touch orders or payments.",
+      "visits": "Every page view on the platform (visits page and reports). Clearing it zeroes the visit numbers.",
+      "devices": "Registered devices and the accounts tied to them. Clearing it zeroes the device history."
     },
     "previewFailed": "Failed to load preview",
     "unexpected": "An unexpected error occurred",
