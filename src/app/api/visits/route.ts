@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
-import { normalizePlace, normalizePlatform, sanitizePath, visitDedupeSource } from '@/lib/visits';
+import { normalizePlace, normalizePlatform, normalizeSite, sanitizePath, visitDedupeSource } from '@/lib/visits';
 import { clientIpFromHeaders, visitDedupeHash, visitorHashFromRequest } from '@/lib/visits-server';
 
 /**
@@ -23,11 +23,35 @@ import { clientIpFromHeaders, visitDedupeHash, visitorHashFromRequest } from '@/
  */
 
 const RETENTION_DAYS = 30;
+
+/**
+ * The download site is its own project on its own origin, so its beacon is a
+ * cross-origin request. Only that origin is allowed, and only for this endpoint.
+ */
+const DOWNLOAD_SITE_ORIGIN = 'https://attendo-app-download.vercel.app';
+
+function corsHeaders(request: NextRequest): Record<string, string> {
+  const origin = request.headers.get('origin');
+  if (origin !== DOWNLOAD_SITE_ORIGIN) return {};
+  return {
+    'Access-Control-Allow-Origin': DOWNLOAD_SITE_ORIGIN,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+/** The preflight the download site's beacon sends before its POST. */
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(request) });
+}
 /** Roughly one request in two hundred also clears rows past the retention window. */
 const PURGE_CHANCE = 1 / 200;
 
 export async function POST(request: NextRequest) {
-  const noContent = new NextResponse(null, { status: 204 });
+  const cors = corsHeaders(request);
+  const noContent = new NextResponse(null, { status: 204, headers: cors });
 
   try {
     const rl = await checkRateLimitDistributed(request, { maxRequests: 120, windowMs: 60_000, scope: 'visits' });
@@ -39,6 +63,7 @@ export async function POST(request: NextRequest) {
 
     const at = new Date();
     const platform = normalizePlatform(body?.platform) ?? 'web';
+    const site = normalizeSite(body?.site) ?? 'main';
     const headers = request.headers;
 
     const visitorHash = visitorHashFromRequest({
@@ -51,9 +76,10 @@ export async function POST(request: NextRequest) {
       ts: at.toISOString(),
       path,
       platform,
+      site,
       country: normalizePlace(headers.get('x-vercel-ip-country')),
       city: normalizePlace(headers.get('x-vercel-ip-city')),
-      dedupe_key: visitDedupeHash(visitDedupeSource({ platform, path, visitorHash, at })),
+      dedupe_key: visitDedupeHash(visitDedupeSource({ platform, path, visitorHash, at, site })),
     };
 
     after(async () => {

@@ -5,6 +5,7 @@ import {
   hourBucket,
   normalizePlace,
   normalizePlatform,
+  normalizeSite,
   sanitizePath,
   visitDedupeSource,
 } from '../visits';
@@ -81,5 +82,30 @@ describe('cairoDayStart', () => {
   it('handles a moment just after Cairo midnight', () => {
     const start = cairoDayStart(new Date('2026-12-10T22:05:00Z'));
     expect(start.toISOString()).toBe('2026-12-10T22:00:00.000Z');
+  });
+});
+
+describe('normalizeSite', () => {
+  it('accepts the two sites we count', () => {
+    expect(normalizeSite('main')).toBe('main');
+    expect(normalizeSite(' DOWNLOAD ')).toBe('download');
+  });
+  it('refuses anything else so the caller can default to main', () => {
+    expect(normalizeSite('blog')).toBeNull();
+    expect(normalizeSite(undefined)).toBeNull();
+  });
+});
+
+describe('visitDedupeSource with a site', () => {
+  const at = new Date('2026-12-10T20:30:00Z');
+  const base = { platform: 'web' as const, path: '/', visitorHash: 'h1', at };
+
+  it('treats the same path on the two sites as two visits', () => {
+    expect(visitDedupeSource({ ...base, site: 'main' })).not.toBe(
+      visitDedupeSource({ ...base, site: 'download' }),
+    );
+  });
+  it('defaults to main when the caller sends no site', () => {
+    expect(visitDedupeSource(base)).toBe(visitDedupeSource({ ...base, site: 'main' }));
   });
 });
