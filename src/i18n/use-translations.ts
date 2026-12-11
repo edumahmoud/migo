@@ -3,11 +3,18 @@
 import { useCallback } from 'react';
 import { useTranslations as useNextIntlTranslations } from 'next-intl';
 import { useLocaleStore } from './locale-store';
+import { useAuthStore } from '@/stores/auth-store';
+import { applyVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
 
 // Re-export useTranslations from next-intl with our enhancements
 export function useTranslations(namespace?: string) {
   const rawT = useNextIntlTranslations(namespace);
   const { locale, direction } = useLocaleStore();
+  // A teacher's title decides what their own screens call things: دروس and حصص for
+  // a مدرس, محاضرات for everyone else, كورسات for a مدرب. The swap happens on the
+  // rendered string, so one wording lives in the translation files.
+  const titleId = useAuthStore((s) => s.user?.title_id ?? null);
+  const role = useAuthStore((s) => s.user?.role ?? null);
   
   // Wrap the translation function to handle missing keys gracefully
   // In development: log a warning for missing keys
@@ -34,9 +41,12 @@ export function useTranslations(namespace?: string) {
       // This is better than showing "auth.auth.restorePassword" which confuses users
       return '';
     }
-    
+
+    if (role === 'teacher' && locale === 'ar') {
+      return applyVocabulary(result, vocabularyForTitle(titleId, 'ar'));
+    }
     return result;
-  }, [rawT, namespace, locale]);
+  }, [rawT, namespace, locale, role, titleId]);
   
   return {
     t,
