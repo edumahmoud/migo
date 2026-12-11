@@ -7,6 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
+/**
+ * "أجهزتي" card: the student's signed-in devices.
+ *
+ * Talks to three routes, all of which skip the session-registry check so a
+ * device can always see and drop its own sessions:
+ *   GET  /api/auth/sessions                  list
+ *   POST /api/auth/sessions/[id]/revoke      drop one (scope: local, this device stays)
+ *   POST /api/auth/sessions/revoke-others    drop every other device
+ */
+
 interface SessionRow {
   id: string;
   label: string | null;
