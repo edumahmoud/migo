@@ -161,7 +161,6 @@ const adminNavItemDefs = [
   { id: 'announcements', labelKey: 'nav.announcements', icon: <Megaphone className="h-5 w-5" /> },
   { id: 'platformAnnouncements', labelKey: 'nav.platformAnnouncements', icon: <PartyPopper className="h-5 w-5" /> },
   { id: 'banned', labelKey: 'nav.banned', icon: <Ban className="h-5 w-5" /> },
-  { id: 'comments', labelKey: 'admin.comments', icon: <Flag className="h-5 w-5" /> },
   { id: 'performanceTracking', labelKey: 'nav.performanceTracking', icon: <Activity className="h-5 w-5" /> },
   { id: 'visits', labelKey: 'nav.visits', icon: <Eye className="h-5 w-5" /> },
   { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
@@ -539,6 +538,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
   // ─── Navigation ───
   const [visitsTab, setVisitsTab] = useState<'visits' | 'downloads'>('visits');
+  const [feedbackTab, setFeedbackTab] = useState<'complaints' | 'comments'>('complaints');
   const [activeSection, setActiveSection] = useState<AdminSection>(
     storedAdminSection && storedAdminSection !== 'scormLibrary' ? storedAdminSection : 'dashboard',
   );
@@ -546,8 +546,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // Keep local state in sync when store changes (e.g. notification navigation)
   useEffect(() => {
     // A stored 'downloads' is the old section id; it now lives inside visits.
-    const stored = storedAdminSection === 'downloads' ? 'visits' : storedAdminSection;
+    const stored = storedAdminSection === 'downloads' ? 'visits' : storedAdminSection === 'comments' ? 'complaints' : storedAdminSection;
     if (storedAdminSection === 'downloads') setVisitsTab('downloads');
+    if (storedAdminSection === 'comments') setFeedbackTab('comments');
     if (stored && stored !== 'scormLibrary' && stored !== activeSection) {
       setActiveSection(stored as AdminSection);
     }
@@ -984,7 +985,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const handleSectionChange = (section: string) => {
     // Visits and downloads are one section with two tabs now. The old section id
     // still works: a saved link or a stored preference lands on the downloads tab.
-    const target = section === 'downloads' ? 'visits' : section;
+    if (section === 'comments') setFeedbackTab('comments');
+    const target = section === 'downloads' ? 'visits' : section === 'comments' ? 'complaints' : section;
     if (section === 'downloads') setVisitsTab('downloads');
     setActiveSection(target as AdminSection);
     storeSetAdminSection(target as AdminSection);
@@ -4451,8 +4453,20 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 </motion.div>
               )}
               {activeSection === 'complaints' && (
-                <motion.div key="complaints" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <ReportsSection profile={profile} role={profile.role as 'admin' | 'superadmin'} />
+                <motion.div key="complaints" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {([['complaints', 'admin.visits.tabComplaints'], ['comments', 'admin.visits.tabComments']] as const).map(([id, key]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => { setFeedbackTab(id); storeSetAdminSection('complaints'); }}
+                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${feedbackTab === id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                  {feedbackTab === 'comments' ? renderCommentModeration() : <ReportsSection profile={profile} role={profile.role as 'admin' | 'superadmin'} />}
                 </motion.div>
               )}
               {activeSection === 'notifications' && (

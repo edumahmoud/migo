@@ -393,7 +393,7 @@
     "questionBank": "Question Bank",
     "analytics": "Analytics",
     "profile": "Profile",
-    "complaints": "Complaints",
+    "complaints": "Complaints & comments",
     "more": "More",
     "openMenu": "Open Menu",
     "closeMenu": "Close Menu",
@@ -2736,7 +2736,10 @@
       "downloadsGithubRef": "GitHub reference: {total} APK file downloads (includes downloads outside our site; counts files, not people).",
       "tabVisits": "Visits",
       "tabDownloads": "Downloads",
-      "filterNote": "Raw total today: {raw} visits; {filtered} were automated or from a datacenter and left out."
+      "filterNote": "Raw total today: {raw} visits; {filtered} were automated or from a datacenter and left out.",
+      "tabComplaints": "Complaints",
+      "tabComments": "Comments",
+      "navComplaints": "Complaints & comments"
     },
     "guardians": {
       "title": "Guardians",
