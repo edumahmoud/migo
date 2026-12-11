@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
 
 interface Place { name: string; count: number }
-interface Summary { total: number; by_platform: Record<string, number>; by_site: Record<string, number>; countries: Place[]; cities: Place[] }
+interface Summary { total: number; raw_total?: number; filtered_total?: number; by_platform: Record<string, number>; by_site: Record<string, number>; countries: Place[]; cities: Place[] }
 interface Downloads { total: number; site: number; app: number; last24: number }
 interface GithubRef { total: number; latest_version: string | null; latest_downloads: number; latest_published_at: string | null; checked_at: string }
 interface Payload { today: Summary; week: Summary; downloads: Downloads | null; github: GithubRef | null }
@@ -112,6 +112,15 @@ export default function AdminVisitsSection() {
       )}
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
+
+      {data && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          {t('admin.visits.filterNote', {
+            raw: today.raw_total ?? today.total,
+            filtered: today.filtered_total ?? 0,
+          })}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <PlaceList

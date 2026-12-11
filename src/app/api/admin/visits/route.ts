@@ -35,13 +35,15 @@ async function downloadCounts(since: Date | null) {
 
 type Summary = {
   total: number;
+  raw_total: number;
+  filtered_total: number;
   by_platform: Record<string, number>;
   by_site: Record<string, number>;
   countries: { name: string; count: number }[];
   cities: { name: string; count: number }[];
 };
 
-const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
+const EMPTY: Summary = { total: 0, raw_total: 0, filtered_total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
