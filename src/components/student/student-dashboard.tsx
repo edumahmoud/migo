@@ -92,6 +92,7 @@ import { useAppStore } from '@/stores/app-store';
 import { useAnnouncementBannerStore } from '@/stores/announcement-banner-store';
 import { useLockedSectionsStore } from '@/stores/locked-sections-store';
 import { useTranslations } from '@/i18n/use-translations';
+import { applyVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
 import { useAuthStore } from '@/stores/auth-store';
 import { playNotificationFeedback, useNotificationStore } from '@/stores/notification-store';
 import SectionLockedView from '@/components/shared/section-locked-view';
@@ -167,6 +168,8 @@ type BrowseCourse = {
   studentsCount?: number;
   plans?: CoursePlan[];
   teacherName: string;
+  /** The owner's title (users.title_id) — it decides the words on this card. */
+  teacherTitleId?: string | null;
   // Missing on «مشترك فيها فقط» rows, which never need a subscribe action.
   teacher?: UserProfile;
 };
@@ -5026,7 +5029,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         {course.termLabel && <span className={courseChipClass}>{course.termLabel}</span>}
                         <span className={courseChipClass}>
                           <BookOpen className="h-3 w-3" />
-                          {t('student.courseLessonsShort', { count: course.lessonsCount ?? 0 })}
+                          {applyVocabulary(t('student.courseLessonsShort', { count: course.lessonsCount ?? 0 }), vocabularyForTitle(course.teacherTitleId ?? null))}
                         </span>
                         <span className={courseChipClass}>
                           <Users className="h-3 w-3" />
