@@ -161,7 +161,6 @@ const adminNavItemDefs = [
   { id: 'announcements', labelKey: 'nav.announcements', icon: <Megaphone className="h-5 w-5" /> },
   { id: 'platformAnnouncements', labelKey: 'nav.platformAnnouncements', icon: <PartyPopper className="h-5 w-5" /> },
   { id: 'banned', labelKey: 'nav.banned', icon: <Ban className="h-5 w-5" /> },
-  { id: 'comments', labelKey: 'admin.comments', icon: <Flag className="h-5 w-5" /> },
   { id: 'performanceTracking', labelKey: 'nav.performanceTracking', icon: <Activity className="h-5 w-5" /> },
   { id: 'visits', labelKey: 'nav.visits', icon: <Eye className="h-5 w-5" /> },
   { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
@@ -175,7 +174,6 @@ const adminNavItemDefs = [
   { id: 'paidServices', labelKey: 'nav.paidServices', icon: <Wallet className="h-5 w-5" /> },
   { id: 'pendingEnrollments', labelKey: 'nav.pendingEnrollments', icon: <ClipboardList className="h-5 w-5" /> },
   { id: 'guardians', labelKey: 'nav.guardians', icon: <Users className="h-5 w-5" /> },
-  { id: 'downloads', labelKey: 'nav.downloads', icon: <Download className="h-5 w-5" /> },
   { id: 'sendNotification', labelKey: 'nav.sendNotification', icon: <Send className="h-5 w-5" /> },
   { id: 'legalPolicies', labelKey: 'nav.legalPolicies', icon: <FileText className="h-5 w-5" />, superadminOnly: true },
   { id: 'auditLog', labelKey: 'nav.auditLog', icon: <ClipboardList className="h-5 w-5" />, superadminOnly: true },
@@ -539,14 +537,20 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const bannerHeight = useAnnouncementBannerStore((s) => s.bannerHeight);
 
   // ─── Navigation ───
+  const [visitsTab, setVisitsTab] = useState<'visits' | 'downloads'>('visits');
+  const [feedbackTab, setFeedbackTab] = useState<'complaints' | 'comments'>('complaints');
   const [activeSection, setActiveSection] = useState<AdminSection>(
     storedAdminSection && storedAdminSection !== 'scormLibrary' ? storedAdminSection : 'dashboard',
   );
 
   // Keep local state in sync when store changes (e.g. notification navigation)
   useEffect(() => {
-    if (storedAdminSection && storedAdminSection !== 'scormLibrary' && storedAdminSection !== activeSection) {
-      setActiveSection(storedAdminSection);
+    // A stored 'downloads' is the old section id; it now lives inside visits.
+    const stored = storedAdminSection === 'downloads' ? 'visits' : storedAdminSection === 'comments' ? 'complaints' : storedAdminSection;
+    if (storedAdminSection === 'downloads') setVisitsTab('downloads');
+    if (storedAdminSection === 'comments') setFeedbackTab('comments');
+    if (stored && stored !== 'scormLibrary' && stored !== activeSection) {
+      setActiveSection(stored as AdminSection);
     }
   }, [storedAdminSection, activeSection]);
 
@@ -979,8 +983,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // Section change handler
   // -------------------------------------------------------
   const handleSectionChange = (section: string) => {
-    setActiveSection(section as AdminSection);
-    storeSetAdminSection(section as AdminSection);
+    // Visits and downloads are one section with two tabs now. The old section id
+    // still works: a saved link or a stored preference lands on the downloads tab.
+    if (section === 'comments') setFeedbackTab('comments');
+    const target = section === 'downloads' ? 'visits' : section === 'comments' ? 'complaints' : section;
+    if (section === 'downloads') setVisitsTab('downloads');
+    setActiveSection(target as AdminSection);
+    storeSetAdminSection(target as AdminSection);
     // Fetch section-specific data
     if (section === 'banned' || section === 'users') fetchBannedUsers();
     if (section === 'announcements') fetchAnnouncements();
@@ -4427,13 +4436,37 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 </motion.div>
               )}
               {activeSection === 'visits' && (
-                <motion.div key="visits" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <AdminVisitsSection />
+                <motion.div key="visits" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {([['visits', 'admin.visits.tabVisits'], ['downloads', 'admin.visits.tabDownloads']] as const).map(([id, key]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => { setVisitsTab(id); storeSetAdminSection('visits'); }}
+                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${visitsTab === id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                  {visitsTab === 'downloads' ? <AdminDownloads /> : <AdminVisitsSection />}
                 </motion.div>
               )}
               {activeSection === 'complaints' && (
-                <motion.div key="complaints" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <ReportsSection profile={profile} role={profile.role as 'admin' | 'superadmin'} />
+                <motion.div key="complaints" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {([['complaints', 'admin.visits.tabComplaints'], ['comments', 'admin.visits.tabComments']] as const).map(([id, key]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => { setFeedbackTab(id); storeSetAdminSection('complaints'); }}
+                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${feedbackTab === id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                  {feedbackTab === 'comments' ? renderCommentModeration() : <ReportsSection profile={profile} role={profile.role as 'admin' | 'superadmin'} />}
                 </motion.div>
               )}
               {activeSection === 'notifications' && (

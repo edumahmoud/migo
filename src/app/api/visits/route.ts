@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { normalizePlace, normalizePlatform, normalizeSite, sanitizePath, visitDedupeSource } from '@/lib/visits';
+import { classifyVisitor, clientAddress } from '@/lib/visitor-filter';
 import { clientIpFromHeaders, visitDedupeHash, visitorHashFromRequest } from '@/lib/visits-server';
 
 /**
@@ -66,6 +67,10 @@ export async function POST(request: NextRequest) {
     const site = normalizeSite(body?.site) ?? 'main';
     const headers = request.headers;
 
+    // Real people only: a crawler, a link preview or a datacenter address is
+    // recorded but flagged, and the dashboard leaves it out of the numbers.
+    const verdict = await classifyVisitor(headers.get('user-agent'), clientAddress(headers));
+
     const visitorHash = visitorHashFromRequest({
       ip: clientIpFromHeaders(headers),
       userAgent: headers.get('user-agent'),
@@ -77,6 +82,8 @@ export async function POST(request: NextRequest) {
       path,
       platform,
       site,
+      filtered: verdict.filtered,
+      filter_reason: verdict.reason,
       country: normalizePlace(headers.get('x-vercel-ip-country')),
       city: normalizePlace(headers.get('x-vercel-ip-city')),
       dedupe_key: visitDedupeHash(visitDedupeSource({ platform, path, visitorHash, at, site })),

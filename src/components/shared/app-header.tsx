@@ -340,13 +340,15 @@ function ActiveSectionLabel({ role }: { role: 'student' | 'teacher' | 'admin' | 
   const { studentSection, teacherSection, adminSection } = useAppStore();
   const { t } = useTranslations();
 
+  // A student's own courses and linked teachers carry their own labels.
+  const isStudent = role === 'student';
   const sectionLabels: Record<string, string> = {
     dashboard: t('nav.dashboard'),
-    subjects: t('nav.subjects'),
+    subjects: isStudent ? t('nav.studentSubjects') : t('nav.subjects'),
     summaries: t('nav.summaries'),
     assignments: t('nav.assignments'),
     files: t('nav.files'),
-    teachers: t('nav.teachers'),
+    teachers: isStudent ? t('nav.studentTeachers') : t('nav.teachers'),
     students: t('nav.students'),
     analytics: t('nav.analytics'),
     settings: t('nav.settings'),
