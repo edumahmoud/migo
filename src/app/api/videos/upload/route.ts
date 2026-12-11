@@ -17,21 +17,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'بيانات الفيديو غير مكتملة' }, { status: 400 });
     }
 
-<<<<<<< HEAD
-    // A video is a part of a lesson, so the lesson is required and must be one of
-    // this course's own lessons. A lesson holds as many parts as the teacher needs.
-    if (!lessonId || typeof lessonId !== 'string') {
-      return NextResponse.json(
-        { success: false, error: 'اختر الدرس الذي ينتمي إليه الفيديو' },
-        { status: 400 },
-      );
-=======
     // Uploading is free: with no course the row is a library video (subject_id and
     // lesson_id both empty) and no course and no student sees it. The lesson becomes
     // mandatory at assignment, which is the step that puts a video inside a course.
     if (!subjectId && lessonId) {
       return NextResponse.json({ success: false, error: 'لا يمكن إسناد فيديو لدرس بدون مقرر' }, { status: 400 });
->>>>>>> origin/feat/video-library-assign
     }
 
     const ownershipError = verifyOwnership(authResult.user.id, uploadedBy);
@@ -64,31 +54,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'مسار الفيديو غير صالح' }, { status: 400 });
     }
 
-<<<<<<< HEAD
-    const { data: lesson } = await supabaseServer
-      .from('lessons')
-      .select('id')
-      .eq('id', lessonId)
-      .eq('subject_id', subjectId)
-      .maybeSingle();
-    if (!lesson) {
-      return NextResponse.json(
-        { success: false, error: 'الدرس المختار غير موجود في هذا المقرر' },
-        { status: 400 },
-      );
-    }
-
-    // The parts of a lesson are numbered in the order they were added.
-    const { data: lastPart } = await supabaseServer
-      .from('subject_videos')
-      .select('sort_order')
-      .eq('lesson_id', lessonId)
-      .order('sort_order', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const nextOrder = Number((lastPart as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
-
-=======
     let nextOrder = 0;
     if (subjectId) {
       if (!lessonId || typeof lessonId !== 'string') {
@@ -114,7 +79,6 @@ export async function POST(request: NextRequest) {
       nextOrder = Number((lastPart as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
     }
 
->>>>>>> origin/feat/video-library-assign
     const { data: video, error: dbError } = await supabaseServer
       .from('subject_videos')
       .insert({
@@ -127,14 +91,9 @@ export async function POST(request: NextRequest) {
         video_size: Number(videoSize) || 0,
         thumbnail_url: thumbnailUrl || null,
         video_source: 'upload',
-<<<<<<< HEAD
-        lesson_id: lessonId,
-        sort_order: nextOrder,
-=======
         lesson_id: subjectId ? lessonId : null,
         sort_order: nextOrder,
         assigned_at: subjectId ? new Date().toISOString() : null,
->>>>>>> origin/feat/video-library-assign
       })
       .select()
       .single();

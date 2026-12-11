@@ -170,14 +170,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   const [assignLessonId, setAssignLessonId] = useState('');
   const [assigning, setAssigning] = useState(false);
   const [videoFiles, setVideoFiles] = useState<File[]>([]);
-<<<<<<< HEAD
-  // The lesson the new videos belong to. Required: a video is a part of a lesson,
-  // and one lesson takes as many parts as the teacher uploads.
   const [lessonId, setLessonId] = useState('');
-  const [lessons, setLessons] = useState<Array<{ id: string; title: string; order_index: number | null }>>([]);
-=======
-  const [lessonId, setLessonId] = useState('');
->>>>>>> origin/feat/video-library-assign
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -325,18 +318,6 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
      
   }, [subjectId]);
 
-<<<<<<< HEAD
-  // The lessons of this course, for the upload form and the lesson label on a card.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from('lessons')
-        .select('id, title, order_index')
-        .eq('subject_id', subjectId)
-        .order('order_index', { ascending: true });
-      if (!cancelled) setLessons((data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
-=======
   // The course's units and lessons: the lesson picker groups lessons under their
   // unit, and a card shows which lesson it belongs to.
   useEffect(() => {
@@ -349,13 +330,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       if (cancelled) return;
       setLessons((lessonsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null; unit_id?: string | null }>);
       setUnits((unitsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
->>>>>>> origin/feat/video-library-assign
     })();
     return () => { cancelled = true; };
   }, [subjectId]);
 
-<<<<<<< HEAD
-=======
   // The card's controls belong to whoever teaches the course. The prop is typed for
   // teacher/student, so an admin viewing the course is matched by name.
   const canManageVideos = (['teacher', 'admin', 'superadmin'] as string[]).includes(role as string);
@@ -373,7 +351,6 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
     }
   }
 
->>>>>>> origin/feat/video-library-assign
   // Sync selectedVideo to ref
   useEffect(() => { selectedVideoRef.current = selectedVideo; }, [selectedVideo]);
 
@@ -680,11 +657,8 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   const handleUpload = async () => {
     if (!videoFiles.length || !title.trim()) return;
-<<<<<<< HEAD
-=======
     // Uploading from a course assigns in the same step, so the lesson is required
     // here: a video that is not assigned never reaches this course's students.
->>>>>>> origin/feat/video-library-assign
     if (!lessonId) {
       toast.error(locale === 'en' ? 'Choose the lesson this video belongs to' : 'اختر الدرس الذي ينتمي إليه الفيديو');
       return;
@@ -1182,8 +1156,6 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     <p className="flex items-center gap-1 text-[11px] text-sky-800 dark:text-sky-300">
                       <BookOpen className="h-3 w-3" />
                       {lessonTitleById.get(video.lesson_id ?? '') ?? (locale === 'en' ? 'No lesson' : 'بدون درس')}
-<<<<<<< HEAD
-=======
                       {video.lesson_id && canManageVideos && (
                         <button
                           type="button"
@@ -1211,7 +1183,6 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                           {locale === 'en' ? 'Assign to a lesson' : 'إسناد لدرس'}
                         </button>
                       )}
->>>>>>> origin/feat/video-library-assign
                     </p>
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">

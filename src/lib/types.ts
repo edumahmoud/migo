@@ -388,12 +388,6 @@ export interface SubjectVideo {
   duration?: number;
   view_count: number;
   comments_enabled: boolean;
-<<<<<<< HEAD
-  /** The lesson this video is a part of (v103 column, required by the upload form). */
-  lesson_id?: string | null;
-  /** The video's place among the parts of its lesson (v282). */
-  sort_order?: number;
-=======
   /** The lesson this video is assigned to (v103 column). NULL = library video. */
   lesson_id?: string | null;
   /** The video's place among the parts of its lesson (v283). */
@@ -402,7 +396,6 @@ export interface SubjectVideo {
   assigned_at?: string | null;
   /** Hidden videos stay assigned but are not shown to students (v284). */
   is_visible?: boolean;
->>>>>>> origin/feat/video-library-assign
   created_at: string;
   updated_at: string;
   uploader_name?: string;
