@@ -23,9 +23,11 @@ import {
   Eye,
   Image as ImageIcon,
   Flag,
+  BookOpen,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useVideoUploadStore } from '@/stores/video-upload-store';
 import { useAppStore } from '@/stores/app-store';
 import ReportButton from '@/components/reports/report-button';
@@ -160,6 +162,13 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
 
   // ─── Upload state ───
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  // A video with no lesson is not inside any course yet: it shows «بدون درس» and its
+  // owner assigns it to a lesson, which is the only way it reaches the students.
+  const [lessons, setLessons] = useState<Array<{ id: string; title: string; order_index: number | null; unit_id?: string | null }>>([]);
+  const [units, setUnits] = useState<Array<{ id: string; title: string; order_index: number | null }>>([]);
+  const [assignVideo, setAssignVideo] = useState<SubjectVideoWithUploader | null>(null);
+  const [assignLessonId, setAssignLessonId] = useState('');
+  const [assigning, setAssigning] = useState(false);
   const [videoFiles, setVideoFiles] = useState<File[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -305,6 +314,35 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
     fetchVideos();
      
   }, [subjectId]);
+
+  // The course's units and lessons: the lesson picker groups lessons under their
+  // unit, and a card shows which lesson it belongs to.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [lessonsRes, unitsRes] = await Promise.all([
+        supabase.from('lessons').select('id, title, order_index, unit_id').eq('subject_id', subjectId).order('order_index', { ascending: true }),
+        supabase.from('lesson_units').select('id, title, order_index').eq('subject_id', subjectId).order('order_index', { ascending: true }),
+      ]);
+      if (cancelled) return;
+      setLessons((lessonsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null; unit_id?: string | null }>);
+      setUnits((unitsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
+    })();
+    return () => { cancelled = true; };
+  }, [subjectId]);
+
+  const lessonTitleById = new Map(lessons.map((l) => [l.id, l.title]));
+  const lessonsByUnit = new Map<string, typeof lessons>();
+  const looseLessons: typeof lessons = [];
+  for (const lesson of lessons) {
+    if (lesson.unit_id) {
+      const list = lessonsByUnit.get(lesson.unit_id) ?? [];
+      list.push(lesson);
+      lessonsByUnit.set(lesson.unit_id, list);
+    } else {
+      looseLessons.push(lesson);
+    }
+  }
 
   // Sync selectedVideo to ref
   useEffect(() => { selectedVideoRef.current = selectedVideo; }, [selectedVideo]);
@@ -656,6 +694,38 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
     // Close modal immediately — uploads continue in background
     setUploadModalOpen(false);
     resetUploadForm();
+  };
+
+  // -------------------------------------------------------
+  // Assign a video to a lesson of this course
+  // -------------------------------------------------------
+  const handleAssign = async () => {
+    if (!assignVideo || !assignLessonId) {
+      toast.error(locale === 'en' ? 'Choose the lesson first' : 'اختر الدرس الأول');
+      return;
+    }
+    setAssigning(true);
+    try {
+      const headers = await getCachedAuthHeaders();
+      const res = await fetch('/api/videos/assign', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ videoId: assignVideo.id, subjectId, lessonId: assignLessonId }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        toast.error(result.error || (locale === 'en' ? 'Could not assign the video' : 'تعذّر إسناد الفيديو'));
+        return;
+      }
+      toast.success(locale === 'en' ? 'Video assigned to the lesson' : 'تم إسناد الفيديو للدرس');
+      setAssignVideo(null);
+      setAssignLessonId('');
+      fetchVideos(false);
+    } catch {
+      toast.error(locale === 'en' ? 'Could not assign the video' : 'تعذّر إسناد الفيديو');
+    } finally {
+      setAssigning(false);
+    }
   };
 
   // -------------------------------------------------------
@@ -1039,6 +1109,19 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     {video.description && (
                       <p className="text-xs text-muted-foreground line-clamp-1">{video.description}</p>
                     )}
+                    <p className="flex items-center gap-1 text-[11px] text-sky-800 dark:text-sky-300">
+                      <BookOpen className="h-3 w-3" />
+                      {lessonTitleById.get(video.lesson_id ?? '') ?? (locale === 'en' ? 'No lesson' : 'بدون درس')}
+                      {!video.lesson_id && (role === 'teacher' || role === 'admin' || role === 'superadmin') && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setAssignVideo(video); setAssignLessonId(''); }}
+                          className="ms-1 rounded border border-sky-300 px-1.5 py-0.5 text-[10px] font-medium text-sky-800 hover:bg-sky-50 dark:border-sky-800 dark:text-sky-300 dark:hover:bg-sky-950/40"
+                        >
+                          {locale === 'en' ? 'Assign to a lesson' : 'إسناد لدرس'}
+                        </button>
+                      )}
+                    </p>
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
                         <User className="h-3 w-3" />
@@ -1413,6 +1496,73 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
           {renderVideoGrid()}
         </div>
       )}
+
+      {/* ─── Assign Modal ─── */}
+      <AnimatePresence>
+        {assignVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            onClick={() => setAssignVideo(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border bg-background p-5 shadow-xl"
+              dir={direction}
+            >
+              <h3 className="mb-1 text-lg font-bold text-foreground">
+                {locale === 'en' ? 'Assign the video to a lesson' : 'إسناد الفيديو لدرس'}
+              </h3>
+              <p className="mb-4 text-xs text-muted-foreground line-clamp-2">{assignVideo.title}</p>
+              <label className="mb-1.5 block text-sm font-medium text-foreground">
+                {locale === 'en' ? 'Lesson' : 'الدرس'} <span className="text-rose-500">*</span>
+              </label>
+              <select
+                value={assignLessonId}
+                onChange={(e) => setAssignLessonId(e.target.value)}
+                className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+              >
+                <option value="">{locale === 'en' ? 'Choose a lesson' : 'اختر الدرس'}</option>
+                {units.map((unit) => {
+                  const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+                  if (unitLessons.length === 0) return null;
+                  return (
+                    <optgroup key={unit.id} label={unit.title}>
+                      {unitLessons.map((lesson) => (
+                        <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+                {looseLessons.length > 0 && (
+                  <optgroup label={locale === 'en' ? 'Lessons without a unit' : 'دروس بدون وحدة'}>
+                    {looseLessons.map((lesson) => (
+                      <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+              <div className="mt-4 flex justify-end gap-2">
+                <button onClick={() => setAssignVideo(null)} className="rounded-lg border px-3 py-2 text-sm">
+                  {locale === 'en' ? 'Cancel' : 'إلغاء'}
+                </button>
+                <button
+                  onClick={handleAssign}
+                  disabled={assigning || !assignLessonId}
+                  className="rounded-lg bg-sky-700 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                >
+                  {assigning ? (locale === 'en' ? 'Assigning…' : 'جاري الإسناد…') : (locale === 'en' ? 'Assign' : 'إسناد')}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ─── Upload Modal ─── */}
       <AnimatePresence>

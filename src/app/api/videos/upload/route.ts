@@ -11,10 +11,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { subjectId, uploadedBy, title, description, videoUrl, storagePath, videoType, videoSize, thumbnailUrl } = body;
+    const { subjectId, uploadedBy, title, description, videoUrl, storagePath, videoType, videoSize, thumbnailUrl, lessonId } = body;
 
-    if (!subjectId || !uploadedBy || !title || !videoUrl) {
+    if (!uploadedBy || !title || !videoUrl) {
       return NextResponse.json({ success: false, error: 'بيانات الفيديو غير مكتملة' }, { status: 400 });
+    }
+
+    // Uploading is free: with no course the row is a library video (subject_id and
+    // lesson_id both empty) and no course and no student sees it. The lesson becomes
+    // mandatory at assignment, which is the step that puts a video inside a course.
+    if (!subjectId && lessonId) {
+      return NextResponse.json({ success: false, error: 'لا يمكن إسناد فيديو لدرس بدون مقرر' }, { status: 400 });
     }
 
     const ownershipError = verifyOwnership(authResult.user.id, uploadedBy);
@@ -32,7 +39,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'رفع الفيديوهات متاح للمعلمين والمشرفين فقط' }, { status: 403 });
     }
 
-    if (role === 'teacher') {
+    if (role === 'teacher' && subjectId) {
       const { data: owner } = await supabaseServer
         .from('subjects').select('id').eq('id', subjectId).eq('teacher_id', authResult.user.id).maybeSingle();
       const { data: coTeacher } = await supabaseServer
@@ -47,10 +54,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'مسار الفيديو غير صالح' }, { status: 400 });
     }
 
+    let nextOrder = 0;
+    if (subjectId) {
+      if (!lessonId || typeof lessonId !== 'string') {
+        return NextResponse.json({ success: false, error: 'اختر الدرس الذي ينتمي إليه الفيديو' }, { status: 400 });
+      }
+      const { data: lesson } = await supabaseServer
+        .from('lessons')
+        .select('id')
+        .eq('id', lessonId)
+        .eq('subject_id', subjectId)
+        .maybeSingle();
+      if (!lesson) {
+        return NextResponse.json({ success: false, error: 'الدرس المختار غير موجود في هذا المقرر' }, { status: 400 });
+      }
+      // The parts of a lesson are numbered in the order they were added.
+      const { data: lastPart } = await supabaseServer
+        .from('subject_videos')
+        .select('sort_order')
+        .eq('lesson_id', lessonId)
+        .order('sort_order', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      nextOrder = Number((lastPart as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
+    }
+
     const { data: video, error: dbError } = await supabaseServer
       .from('subject_videos')
       .insert({
-        subject_id: subjectId,
+        subject_id: subjectId || null,
         uploaded_by: authResult.user.id,
         title: String(title).trim(),
         description: description || null,
@@ -59,6 +91,9 @@ export async function POST(request: NextRequest) {
         video_size: Number(videoSize) || 0,
         thumbnail_url: thumbnailUrl || null,
         video_source: 'upload',
+        lesson_id: subjectId ? lessonId : null,
+        sort_order: nextOrder,
+        assigned_at: subjectId ? new Date().toISOString() : null,
       })
       .select()
       .single();
