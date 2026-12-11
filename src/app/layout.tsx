@@ -13,6 +13,7 @@ import AppDeviceGate from "@/components/shared/app-device-gate";
 import PwaInstallTracker from "@/components/shared/pwa-install-tracker";
 import VisitBeacon from "@/components/shared/visit-beacon";
 import InstallPrompt from "@/components/shared/install-prompt";
+import { SessionConflictGate } from "@/components/shared/session-conflict-gate";
 import SocketErrorBoundary from "@/components/shared/socket-error-boundary";
 import VideoUploadIndicator from "@/components/shared/video-upload-indicator";
 import FileUploadIndicator from "@/components/shared/file-upload-indicator";
@@ -222,6 +223,7 @@ export default function RootLayout({
             <StickyNotesOverlay />
             <ConnectivityMonitor />
             <WebPushPrompt />
+            <SessionConflictGate />
             </ClientProviders>
           </DirectionProvider>
         </I18nProvider>

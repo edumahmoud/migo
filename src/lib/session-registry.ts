@@ -181,6 +181,65 @@ function combineVerdicts(session: SessionVerdict, device: DeviceOutcome | null):
   return session;
 }
 
+/**
+ * A refused request, written where an admin can see it.
+ *
+ * The console line is for a developer; the audit row answers "why was my student
+ * locked out at 9pm, and from which device". One row per session and outcome every ten
+ * minutes: a client that keeps retrying must not fill the log. Never throws, and never
+ * changes the decision — the caller has already made it.
+ */
+const refusalLoggedAt = new Map<string, number>();
+const REFUSAL_LOG_TTL_MS = 10 * 60_000;
+
+/** Forget the refusal throttle (tests, and after an admin clears a log). */
+export function forgetRefusalLog(): void {
+  refusalLoggedAt.clear();
+}
+
+export async function recordSessionRefusal(
+  request: NextRequest,
+  userId: string,
+  outcome: SessionOutcome | null,
+  mode: SessionMode,
+): Promise<void> {
+  try {
+    const claims = readTokenClaims(readAccessToken(request));
+    const refused = outcome === 'refused' || outcome === 'revoked';
+    const key = `${claims.sessionId ?? 'no-session'}:${outcome ?? 'unknown'}`;
+    const now = Date.now();
+    const last = refusalLoggedAt.get(key);
+    if (last && now - last < REFUSAL_LOG_TTL_MS) return;
+    if (refusalLoggedAt.size > 5000) refusalLoggedAt.clear();
+    refusalLoggedAt.set(key, now);
+
+    const device = describeRequestDevice(request);
+    const { error } = await supabaseServer.from('audit_events').insert({
+      category: 'auth',
+      action: refused ? 'auth.session_refused' : 'auth.session_conflict',
+      outcome: refused ? 'denied' : 'success',
+      severity: refused ? 'warning' : 'info',
+      actor_id: userId,
+      target_type: 'session',
+      target_id: claims.sessionId ?? null,
+      reason: outcome ?? 'unknown',
+      metadata: { outcome: outcome ?? 'unknown', mode, device_id: device.deviceId, client: device.client },
+      ip_address: device.ip,
+      user_agent: device.userAgent,
+      device_type: device.deviceType,
+      os_name: device.os,
+      browser_name: device.browser,
+      device_id: device.deviceId,
+      client_type: device.client,
+      request_id: device.requestId,
+      source: 'api',
+    });
+    if (error) console.warn('[session] refusal audit failed:', error.message);
+  } catch (err) {
+    console.warn('[session] refusal audit failed:', err instanceof Error ? err.message : err);
+  }
+}
+
 /** End the session behind this request (sign-out). */
 export async function endRequestSession(
   request: NextRequest,

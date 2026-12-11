@@ -11,7 +11,7 @@ import type { UserRole } from '@/lib/types';
 import { checkAdminMfa, checkSecondFactor } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
 import { shouldBlockPendingVerification } from '@/lib/pending-verification-guard';
-import { checkRequestSession } from '@/lib/session-registry';
+import { checkRequestSession, recordSessionRefusal } from '@/lib/session-registry';
 import { SESSION_CONFLICT_MESSAGE, readAccessToken, readTokenClaims } from '@/lib/session-identity';
 
 // ─── Types ───
@@ -209,6 +209,9 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
   if (!isSignOutPath(request) && !isSessionExemptPath(request)) {
     const session = await checkRequestSession(request, authUser.id);
     if (session.verdict === 'refuse') {
+      // Written where an admin can see it: who was turned away, from which device,
+      // and why. The client shows the same message with a way out of it.
+      await recordSessionRefusal(request, authUser.id, session.outcome, session.mode);
       return {
         success: false,
         error: SESSION_CONFLICT_MESSAGE,
@@ -216,6 +219,9 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
       };
     }
     if (session.verdict === 'allow-and-log') {
+      // Log mode: nobody is refused, so the row is how this conflict becomes visible
+      // before enforcement is turned on.
+      await recordSessionRefusal(request, authUser.id, session.outcome, session.mode);
       console.warn(
         `[session] would refuse: user=${authUser.id} mode=${session.mode} outcome=${session.outcome}`,
       );

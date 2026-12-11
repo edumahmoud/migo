@@ -3,31 +3,8 @@ import type { UserProfile } from '@/lib/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useLocaleStore } from '@/i18n/locale-store';
 import { ensureDeviceId } from '@/lib/device-id';
+import { refuseLocalSession } from '@/lib/session-refusal-client';
 
-/**
- * The server refused this session — a 401 from /api/auth/me.
- *
- * One behaviour wherever /api/auth/me is read: drop the local token and land on the
- * login screen with the server's own explanation. The auth listener used to keep the
- * student signed in with a fallback profile instead, which left them on a session every
- * API call rejects. Never throws.
- */
-async function refuseLocalSession(res: Response): Promise<string | null> {
-  let message: string | null = null;
-  try {
-    const body = (await res.clone().json()) as { error?: string };
-    if (typeof body?.error === 'string' && body.error.trim()) message = body.error.trim();
-  } catch { /* not JSON — keep the generic screen */ }
-  try {
-    await supabase.auth.signOut({ scope: 'local' });
-    if (typeof window !== 'undefined') {
-      for (const k of Object.keys(localStorage)) {
-        if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
-      }
-    }
-  } catch { /* ignore */ }
-  return message;
-}
 
 // --- Input Sanitization Helpers ---
 
