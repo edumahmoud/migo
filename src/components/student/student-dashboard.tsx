@@ -537,8 +537,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // read-only. Nothing is linked until the student subscribes to a course.
   const [teacherCourses, setTeacherCourses] = useState<Array<{ id: string; name: string; price: number; currency: string }>>([]);
   const [subscribingCourseId, setSubscribingCourseId] = useState<string | null>(null);
+  const [resumingPaymentId, setResumingPaymentId] = useState<string | null>(null);
   const [paymentSummaryOpen, setPaymentSummaryOpen] = useState(false);
   const [paymentSummaryOrder, setPaymentSummaryOrder] = useState<PaymentSummaryOrder | null>(null);
+  // The tap that closes the payment sheet also lands on whatever sits under it
+  // (the course chips in the teacher dialog). Without a short lock that tap
+  // re-runs the subscribe handler, which re-opens the summary and fires another
+  // /pay for the same order — the flow that looped on 11 Dec.
+  const lastPaymentCloseRef = useRef<number>(0);
   const [searchingTeacher, setSearchingTeacher] = useState(false);
 
   // ─── Deleting summary state ───
@@ -2873,6 +2879,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   };
 
   const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }, teacherCode?: string | null) => {
+    // A tap that closes the payment sheet must not start a new purchase.
+    if (Date.now() - lastPaymentCloseRef.current < 800) return;
     setSubscribingCourseId(course.id);
     try {
       // The order API only accepts a course whose teacher the student already
@@ -2928,6 +2936,48 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       setSubscribingCourseId(null);
     }
   };
+
+  // A pending order is not a subscription. The chip on a course the student
+  // still owes money for resumes that order instead of creating another one.
+  const handleResumePendingPayment = useCallback(async (course: { id: string; name: string; price: number; currency: string }) => {
+    if (Date.now() - lastPaymentCloseRef.current < 800) return;
+    setResumingPaymentId(course.id);
+    try {
+      const { data } = await supabase
+        .from('orders')
+        .select('id, amount, currency, base_amount, fees_total, grand_total')
+        .eq('student_id', profile.id)
+        .eq('subject_id', course.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const o = data as {
+        id?: string; amount?: number | string; currency?: string;
+        base_amount?: number | string | null; fees_total?: number | string | null; grand_total?: number | string | null;
+      } | null;
+      if (!o?.id) {
+        // No pending order after all (it was paid or cancelled meanwhile).
+        toast.info(t('student.payment.completePaymentDesc'));
+        return;
+      }
+      const grand = Number(o.grand_total ?? o.amount ?? course.price);
+      setPaymentSummaryOrder({
+        orderId: String(o.id),
+        subjectName: course.name,
+        amount: grand,
+        currency: o.currency ?? course.currency ?? 'EGP',
+        baseAmount: Number(o.base_amount ?? o.amount ?? course.price),
+        feesTotal: Number(o.fees_total ?? 0),
+        grandTotal: grand,
+      });
+      setPaymentSummaryOpen(true);
+    } catch {
+      toast.error(t('common.unexpectedError'));
+    } finally {
+      setResumingPaymentId(null);
+    }
+  }, [profile.id, t]);
 
   // -------------------------------------------------------
   // Unlink teacher handler (uses server-side API)
@@ -3156,11 +3206,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       // enrolled, pending payment, or not subscribed. (Previously enrolled courses were hidden, so a
       // student subscribed to every course saw "no courses".)
       const stateMap: Record<string, 'enrolled' | 'pending'> = {};
-      if (pendingOrdersRes.data) {
-        for (const o of pendingOrdersRes.data as Array<{ subject_id: string }>) stateMap[o.subject_id] = 'pending';
-      }
       if (enrollmentsRes.data) {
         for (const e of enrollmentsRes.data as Array<{ subject_id: string }>) stateMap[e.subject_id] = 'enrolled';
+      }
+      // Pending wins over enrolled: a course waiting for payment is not a
+      // subscription yet, and showing «مشترك» for it tells the student they
+      // already own something they have not paid for.
+      if (pendingOrdersRes.data) {
+        for (const o of pendingOrdersRes.data as Array<{ subject_id: string }>) stateMap[o.subject_id] = 'pending';
       }
 
       // The card already carries this teacher's published courses from the API,
@@ -3171,7 +3224,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       }).courses;
       if (carried && carried.length > 0) {
         for (const course of carried) {
-          if (course.owned) stateMap[course.id] = 'enrolled';
+          if (course.owned && stateMap[course.id] !== 'pending') stateMap[course.id] = 'enrolled';
         }
         setTeacherSubjectState(stateMap);
         setTeacherExpiredIds(new Set(carried.filter((c) => c.expired).map((c) => c.id)));
@@ -5425,7 +5478,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                             )}
                           </div>
                           {teacherSubjectState[subject.id] === 'pending' ? (
-                            <span className="shrink-0 rounded-full bg-amber-100 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-foreground">{t('student.teacherCoursePending')}</span>
+                            <button
+                              type="button"
+                              onClick={() => void handleResumePendingPayment({
+                                id: subject.id,
+                                name: subject.name,
+                                price: Number((subject as Subject & { price?: number }).price ?? 0),
+                                currency: (subject as Subject & { currency?: string }).currency ?? 'EGP',
+                              })}
+                              disabled={resumingPaymentId === subject.id}
+                              className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition-colors hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-foreground"
+                            >
+                              {resumingPaymentId === subject.id
+                                ? t('common.loading')
+                                : t('student.payment.completePayment')}
+                            </button>
                           ) : teacherSubjectState[subject.id] === 'enrolled' && !teacherExpiredIds.has(subject.id) ? (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-white/10 dark:text-foreground">
                               <CheckCircle2 className="h-3 w-3" />
@@ -5944,7 +6011,12 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           subjects section, and a dialog that is not mounted cannot open. */}
       <PaymentSummaryDialog
         open={paymentSummaryOpen}
-        onOpenChange={setPaymentSummaryOpen}
+        onOpenChange={(next) => {
+          // Record the close so the tap that closed it cannot start a new
+          // purchase underneath (see lastPaymentCloseRef).
+          if (!next) lastPaymentCloseRef.current = Date.now();
+          setPaymentSummaryOpen(next);
+        }}
         order={paymentSummaryOrder}
       />
     </div>

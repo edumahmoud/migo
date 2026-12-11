@@ -49,7 +49,7 @@
  *   - max-h-[90vh] overflow-y-auto for long item lists.
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { Loader2, CreditCard, X, AlertCircle, ShieldCheck, ExternalLink } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
@@ -163,6 +163,11 @@ export function PaymentSummaryDialog({
   // about to leave the app before it does — never a silent redirect.
   const [hostedNotice, setHostedNotice] = useState<{ url: string; reason: string; provider?: string | null } | null>(null);
   const [fawryPollCount, setFawryPollCount] = useState(0);
+  // Closing the payment surface reveals this dialog again, and the tap that
+  // closed it lands on the button underneath — «ادفع الآن» — which fired a
+  // second /pay for the same order on 11 Dec. Ignore taps right after a close.
+  const payLockRef = useRef(0);
+  const lockPayAfterClose = () => { payLockRef.current = Date.now(); };
 
   // Determine mode + items to display
   const isMultiMode = !order && Array.isArray(sessionItems) && sessionItems.length > 0 && !!sessionId;
@@ -468,6 +473,8 @@ export function PaymentSummaryDialog({
 
   const handlePayNow = useCallback(async (forceNewSession = false) => {
     if (state === 'preparing' || state === 'redirecting' || state === 'fawry_pending') return; // prevent double-click
+    // A tap that just closed the sheet must not start a new attempt.
+    if (Date.now() - payLockRef.current < 800) return;
     setState('preparing');
     setErrorMessage(null);
     // A previous attempt's surface must not survive into this one: if the new
@@ -933,7 +940,7 @@ export function PaymentSummaryDialog({
             if (typeof window !== 'undefined') window.location.reload();
           }, 900);
         }}
-        onClose={() => setIframeCheckout(null)}
+        onClose={() => { lockPayAfterClose(); setIframeCheckout(null); }}
       />
     )}
 
@@ -969,6 +976,8 @@ export function PaymentSummaryDialog({
               }
             })();
           }
+          // The close tap is still travelling to whatever sits underneath.
+          lockPayAfterClose();
           setInAppCheckout(null);
         }}
         onRetryNewSession={() => void handlePayNow(true)}
@@ -996,7 +1005,7 @@ export function PaymentSummaryDialog({
             if (typeof window !== 'undefined') window.location.reload();
           }, 900);
         }}
-        onClose={() => setHostedSheet(null)}
+        onClose={() => { lockPayAfterClose(); setHostedSheet(null); }}
       />
     )}
 
