@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { NextRequest, NextResponse } from 'next/server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest } from '@/lib/auth-helpers';
 import { notifyUser, notifyUsers } from '@/lib/notifications-service';
 import { effectiveJoinPrice } from '@/lib/enrollment/join-by-code';
 import { decideTeacherAddStatus, TEACHER_ADD_METHOD, TEACHER_ADD_PENDING_NOTE, teacherAddApprovalExpiry } from '@/lib/enrollment/teacher-add';
@@ -64,29 +65,14 @@ export async function POST(request: Request) {
     }
 
     // 1. Verify the user is authenticated and is a teacher
-    // Try Authorization header first, then fall back to cookie-based auth
-    let authUser = null;
-    const authHeader = request.headers.get('authorization');
-
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const { data: { user: headerUser }, error: headerError } = await supabaseServer.auth.getUser(token);
-      if (!headerError && headerUser) {
-        authUser = headerUser;
-      }
+    // Through the shared helper, so a banned, unverified, second-factor-pending or
+    // ended session cannot enrol or remove students. This route checked the token
+    // by itself before.
+    const auth = await authenticateRequest(request as unknown as NextRequest);
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-
-    if (!authUser) {
-      const serverClient = await getSupabaseServerClient();
-      const { data: { user: cookieUser }, error: cookieError } = await serverClient.auth.getUser();
-      if (!cookieError && cookieUser) {
-        authUser = cookieUser;
-      }
-    }
-
-    if (!authUser) {
-      return NextResponse.json({ error: 'يجب تسجيل الدخول أولاً' }, { status: 401 });
-    }
+    const authUser = auth.user;
 
     // Get teacher profile (with name for notification messages)
     const { data: profile, error: profileError } = await supabaseServer

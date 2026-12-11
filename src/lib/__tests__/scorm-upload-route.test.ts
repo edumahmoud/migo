@@ -4,6 +4,9 @@ import JSZip from 'jszip';
 import { existsSync } from 'node:fs';
 let role = 'teacher'; let owns = true; let calls = 0; let storeInput: any; let removed: string[] = [];
 mock.module('@/lib/auth-helpers', () => ({
+  // Partial mocks are process-wide in bun: every export another route under test
+  // imports has to be present here too.
+  authenticateRequest: async () => ({ success: true, user: { id: 'teacher-id' } }),
   requireTeacher: async () => role === 'student' ? { success: false, status: 403, error: 'teacher only' } : { success: true, user: { id: 'teacher-id' } },
   requireAdmin: async () => role !== 'admin' ? { success: false, status: 403, error: 'admin only' } : { success: true, user: { id: 'admin-id' } },
   authErrorResponse: (a: any) => Response.json({ success: false, error: a.error }, { status: a.status }),

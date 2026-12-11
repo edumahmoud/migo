@@ -31,3 +31,22 @@ describe('join-subject — paid courses go through the order + payment path (v25
     expect(UI).toContain("fetch('/api/student/orders'");
   });
 });
+
+describe('join-subject — a slow auth check is a retry, not a sign-out', () => {
+  test('the wait is twelve seconds, not six', () => {
+    expect(ROUTE).toContain('const AUTH_WAIT_MS = 12_000;');
+    expect(ROUTE).not.toContain('resolve(null), 6000)');
+  });
+
+  test('a timeout answers 503 with Retry-After, never 401', () => {
+    const timeoutBranch = ROUTE.slice(ROUTE.indexOf('if (!auth) {'), ROUTE.indexOf('if (!auth.success)'));
+    expect(timeoutBranch.length).toBeGreaterThan(0);
+    expect(timeoutBranch).toContain('status: 503');
+    expect(timeoutBranch).toContain("'Retry-After': '2'");
+    expect(timeoutBranch).not.toContain('status: 401');
+  });
+
+  test('the client waits longer than the server, so it cannot abort first', () => {
+    expect(UI).toContain("controller.abort(), 20000");
+  });
+});

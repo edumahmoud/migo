@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminMfa } from '@/lib/mfa-server';
-import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
+import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest } from '@/lib/auth-helpers';
 import { notifyUsers } from '@/lib/notifications-service';
 
 // ─── Schema detection cache ───
@@ -55,31 +56,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Verify the requester is authenticated - try Bearer token first, then cookie auth
-    let authUser = null;
-    const authHeader = request.headers.get('authorization');
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      const { data: { user }, error } = await supabaseServer.auth.getUser(token);
-      if (!error && user) authUser = user;
+    // Verify the requester is authenticated. Through the shared helper, so the ban
+    // cannot be issued from a session that was ended, a banned admin, or one that
+    // still owes a second factor.
+    const auth = await authenticateRequest(request);
+    if (!auth.success) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
-
-    if (!authUser) {
-      try {
-        const serverClient = await getSupabaseServerClient();
-        const { data: { user }, error } = await serverClient.auth.getUser();
-        if (!error && user) authUser = user;
-      } catch {
-        // Cookie auth failed
-      }
-    }
-
-    if (!authUser) {
-      return NextResponse.json(
-        { success: false, error: 'يجب تسجيل الدخول أولاً' },
-        { status: 401 }
-      );
-    }
+    const authUser = auth.user;
 
     // SECURITY FIX: Derive bannedBy from the authenticated session, not the request body.
     // Previously, admins could forge the banned_by field to attribute bans to other admins.

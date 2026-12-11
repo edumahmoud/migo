@@ -63,11 +63,15 @@ export async function GET(request: NextRequest) {
     let prevActiveUsersCount = 0;
 
     try {
+      // Activity in a period is a fact about `last_activity`, not about whether the
+      // session is still open now: a session that was used on Monday and ended on
+      // Tuesday still proves the account was active on Monday. Filtering on
+      // is_active made this number drop whenever sessions were closed or retired
+      // (v272 retires the rows written by the old client tracker).
       const { data: activeUserSessions, error: activeUsersError } = await supabaseServer
         .from('user_sessions')
         .select('user_id')
-        .gte('last_activity', periodStartISO)
-        .eq('is_active', true);
+        .gte('last_activity', periodStartISO);
 
       if (!activeUsersError && activeUserSessions && activeUserSessions.length > 0) {
         const activeUserIds = new Set(activeUserSessions.map((s: { user_id: string }) => s.user_id));
@@ -77,8 +81,7 @@ export async function GET(request: NextRequest) {
           .from('user_sessions')
           .select('user_id')
           .gte('last_activity', prevPeriodStartISO)
-          .lt('last_activity', periodStartISO)
-          .eq('is_active', true);
+          .lt('last_activity', periodStartISO);
 
         const prevActiveUserIds = new Set((prevActiveUserSessions || []).map((s: { user_id: string }) => s.user_id));
         prevActiveUsersCount = prevActiveUserIds.size;

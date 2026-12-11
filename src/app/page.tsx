@@ -220,7 +220,7 @@ interface NavSnapshotFields {
 }
 
 function HomeContent() {
-  const { user, loading, initialized, initialize, signOut, sessionKickedMessage, banInfo, passwordRecoveryMode, clearPasswordRecovery } = useAuthStore();
+  const { user, loading, initialized, initialize, signOut, banInfo, passwordRecoveryMode, clearPasswordRecovery } = useAuthStore();
   const { currentPage, viewingQuizId, viewingSummaryId, profileUserId, setCurrentPage, setViewingQuizId, setViewingSummaryId, setQuizReviewMode, reset: resetAppStore, sidebarOpen, setSidebarOpen, setStudentSection, setTeacherSection, setAdminSection, studentSection: storedStudentSection, teacherSection: storedTeacherSection, adminSection: storedAdminSection, quizReviewMode, previousStudentSection, selectedSubjectId, courseTab, selectedVideoId, selectedStudentId } = useAppStore();
   // While the login screen is showing, start downloading the student dashboard code so it is already there after login.
   useEffect(() => {
@@ -905,14 +905,6 @@ function HomeContent() {
     }
   }, [searchParams, t]);
 
-  // Show session kicked toast if another device logged in
-  useEffect(() => {
-    if (sessionKickedMessage) {
-      import('sonner').then(({ toast }) => {
-        toast.error(sessionKickedMessage, { duration: 5000 });
-      });
-    }
-  }, [sessionKickedMessage]);
 
   // Initialize shared socket auth and status store when user is available
   useEffect(() => {

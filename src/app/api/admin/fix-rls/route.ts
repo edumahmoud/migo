@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminMfa } from '@/lib/mfa-server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
+import { authenticateRequest } from '@/lib/auth-helpers';
 
 /**
  * POST /api/admin/fix-rls
@@ -150,6 +151,14 @@ export async function POST(request: NextRequest) {
     }
 
     const accessToken = authHeader.substring(7);
+
+    // The session gate first: this endpoint executes SQL with the service role, so a
+    // session that was ended, a banned admin, or one that still owes a second factor
+    // must not reach it. The checks below stay as they are.
+    const sessionGate = await authenticateRequest(request);
+    if (!sessionGate.success) {
+      return NextResponse.json({ success: false, error: sessionGate.error }, { status: sessionGate.status });
+    }
 
     // Verify the token with Supabase and check admin role
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -1386,8 +1386,11 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
     try {
       // Use AbortController with timeout to prevent infinite loading
+      // The server waits up to 12s for its auth check before answering 503, so the
+      // client has to stay longer than that or it aborts first and the student sees a
+      // network error instead of the retry message.
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       const response = await fetch('/api/join-subject', {
         method: 'POST',

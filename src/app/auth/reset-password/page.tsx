@@ -7,6 +7,7 @@ import { Lock, Loader2, CheckCircle2, Eye, EyeOff, ShieldCheck, ArrowRight } fro
 import { motion } from 'framer-motion';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { endThisSessionFirst } from '@/lib/session-end';
 
 // ─── Supabase config ───
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -186,9 +187,11 @@ export default function ResetPasswordPage() {
       console.log('[ResetPassword] Password updated successfully');
       setPageState('success');
 
-      // Sign out and redirect after delay
+      // Sign out and redirect after delay. Global on purpose: the password just
+      // changed, so the other devices must not keep the access it gave them.
       setTimeout(async () => {
-        await supabase.auth.signOut();
+        await endThisSessionFirst(supabase);
+        await supabase.auth.signOut({ scope: 'global' });
         window.location.href = '/';
       }, 2500);
     } catch (err: any) {
