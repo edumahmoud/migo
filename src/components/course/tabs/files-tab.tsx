@@ -47,6 +47,7 @@ import type { UserProfile, Subject, SubjectFile } from '@/lib/types';
 import { useTranslations } from '@/i18n/use-translations';
 import { stripFileExtension } from '@/lib/utils';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { fileServeUrl } from '@/lib/serve-url';
 
 // -------------------------------------------------------
 // Props
@@ -1091,14 +1092,14 @@ export default function FilesTab({ profile, role, subjectId }: FilesTabProps) {
                 {previewFile.file_type.toLowerCase().includes('image') ? (
                   <div className="flex items-center justify-center p-4 min-h-[300px]">
                     <img loading="lazy" decoding="async"
-                      src={previewFile.file_url}
+                      src={fileServeUrl(previewFile.file_url)}
                       alt={previewFile.file_name}
                       className="max-w-full max-h-[70vh] object-contain rounded-lg"
                     />
                   </div>
                 ) : previewFile.file_type.toLowerCase().includes('pdf') ? (
                   <iframe
-                    src={previewFile.file_url}
+                    src={fileServeUrl(previewFile.file_url)}
                     className="w-full h-[70vh] border-0"
                     title={previewFile.file_name}
                   />

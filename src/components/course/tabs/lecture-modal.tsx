@@ -41,6 +41,7 @@ import { Badge } from '@/components/ui/badge';
 import type { UserProfile, LectureWithAttendance, AttendanceRecordWithStudent, LectureNote, LectureNoteWithAuthor } from '@/lib/types';
 import { stripFileExtension } from '@/lib/utils';
 import UserAvatar from '@/components/shared/user-avatar';
+import { fileServeUrl } from '@/lib/serve-url';
 
 // -------------------------------------------------------
 // Props
@@ -1739,13 +1740,13 @@ export default function LectureModal({
               <div className="flex items-center justify-center p-4" style={{ height: 'calc(90vh - 70px)' }}>
                 {getFilePreviewType(previewFile.url, previewFile.name) === 'image' ? (
                   <img loading="lazy" decoding="async"
-                    src={previewFile.url}
+                    src={fileServeUrl(previewFile.url)}
                     alt={previewFile.name}
                     className="max-w-full max-h-full object-contain rounded-lg"
                   />
                 ) : getFilePreviewType(previewFile.url, previewFile.name) === 'pdf' ? (
                   <iframe
-                    src={previewFile.url}
+                    src={fileServeUrl(previewFile.url)}
                     className="w-full h-full rounded-lg border"
                     title={previewFile.name}
                   />

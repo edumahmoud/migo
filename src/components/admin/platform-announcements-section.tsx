@@ -41,6 +41,7 @@ import type {
   PlatformAnnouncementSize,
 } from '@/lib/types';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { fileServeUrl } from '@/lib/serve-url';
 
 // -------------------------------------------------------
 // Props
@@ -1094,7 +1095,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                     <div className="space-y-2">
                       <div className="relative rounded-lg overflow-hidden border border-border bg-muted/30">
                         <img loading="lazy" decoding="async"
-                          src={form.image_url}
+                          src={fileServeUrl(form.image_url)}
                           alt={locale === 'en' ? 'Announcement image preview' : 'معاينة صورة الإعلان'}
                           className="w-full h-40 object-cover"
                         />
