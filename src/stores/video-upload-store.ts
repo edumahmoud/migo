@@ -23,6 +23,8 @@ export type UploadStatus = 'uploading' | 'paused' | 'saving' | 'done' | 'error' 
 export interface VideoUploadTask {
   id: string;            // unique task ID
   subjectId: string;
+  /** The lesson this upload is assigned to. Assignment is what puts a video in a course. */
+  lessonId?: string;
   file: File;
   title: string;
   description: string;
@@ -330,6 +332,7 @@ export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
         headers,
         body: JSON.stringify({
           subjectId,
+          lessonId: task.lessonId,
           uploadedBy: userId,
           title: title.trim(),
           description: description.trim() || null,
@@ -565,6 +568,7 @@ async function resumeUploadLoop(taskId: string) {
       headers,
       body: JSON.stringify({
         subjectId: updatedTask.subjectId,
+        lessonId: updatedTask.lessonId,
         uploadedBy: session.user.id,
         title: updatedTask.title.trim(),
         description: updatedTask.description.trim() || null,
@@ -685,6 +689,7 @@ async function directUpload(
     headers,
     body: JSON.stringify({
       subjectId,
+      lessonId: task.lessonId,
       uploadedBy: userId,
       title: title.trim(),
       description: description.trim() || null,

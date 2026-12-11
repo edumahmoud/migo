@@ -15,6 +15,15 @@ ALTER TABLE public.subject_videos ALTER COLUMN subject_id DROP NOT NULL;
 ALTER TABLE public.subject_videos
   ADD COLUMN IF NOT EXISTS assigned_at TIMESTAMPTZ;
 
+-- The parts of one lesson need an order: a video split into parts must play in the
+-- order the teacher uploaded them, not in whatever order the rows come back.
+ALTER TABLE public.subject_videos
+  ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_subject_videos_lesson_order
+  ON public.subject_videos (lesson_id, sort_order)
+  WHERE lesson_id IS NOT NULL;
+
 COMMENT ON COLUMN public.subject_videos.assigned_at IS
   'v283: when the video was assigned to a lesson in a course. NULL = library video.';
 

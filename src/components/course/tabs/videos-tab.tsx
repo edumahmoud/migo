@@ -170,6 +170,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   const [assignLessonId, setAssignLessonId] = useState('');
   const [assigning, setAssigning] = useState(false);
   const [videoFiles, setVideoFiles] = useState<File[]>([]);
+  const [lessonId, setLessonId] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -648,6 +649,12 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   const handleUpload = async () => {
     if (!videoFiles.length || !title.trim()) return;
+    // Uploading from a course assigns in the same step, so the lesson is required
+    // here: a video that is not assigned never reaches this course's students.
+    if (!lessonId) {
+      toast.error(locale === 'en' ? 'Choose the lesson this video belongs to' : 'اختر الدرس الذي ينتمي إليه الفيديو');
+      return;
+    }
 
     const optimisticVideos: SubjectVideoWithUploader[] = [];
 
@@ -657,6 +664,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       const taskId = addTask({
         id: '', // will be assigned by addTask
         subjectId,
+        lessonId,
         file,
         title: videoTitle,
         description: description.trim(),
@@ -733,6 +741,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   const resetUploadForm = () => {
     setVideoFiles([]);
+    setLessonId('');
     setTitle('');
     setDescription('');
     setThumbnailFile(null);
@@ -1606,6 +1615,41 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
               {/* Body — scrollable */}
               <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
                 {/* Title */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">
+                    {locale === 'en' ? 'Lesson' : 'الدرس'} <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={lessonId}
+                    onChange={(e) => setLessonId(e.target.value)}
+                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                  >
+                    <option value="">{locale === 'en' ? 'Choose a lesson' : 'اختر الدرس'}</option>
+                    {units.map((unit) => {
+                      const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+                      if (unitLessons.length === 0) return null;
+                      return (
+                        <optgroup key={unit.id} label={unit.title}>
+                          {unitLessons.map((lesson) => (
+                            <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                    {looseLessons.length > 0 && (
+                      <optgroup label={locale === 'en' ? 'Lessons without a unit' : 'دروس بدون وحدة'}>
+                        {looseLessons.map((lesson) => (
+                          <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {locale === 'en'
+                      ? 'The video is assigned to this lesson, and a lesson can hold several parts.'
+                      : 'الفيديو بيتسند للدرس ده، والدرس الواحد يقبل أكتر من جزء.'}
+                  </p>
+                </div>
                 <div>
                   <label className="text-sm font-medium text-foreground mb-1.5 block">
                     {t('course.videoTitle')} <span className="text-rose-500">*</span>
