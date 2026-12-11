@@ -1,42 +1,68 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { getCache, setCache, isCacheValid } from '@/lib/platform-announcements-cache';
+import { audienceForRole } from '@/lib/announcement-audience';
+import { getUserRole } from '@/lib/auth-helpers';
 
 // Force dynamic rendering — never cache this API response at the Next.js level
 export const dynamic = 'force-dynamic';
 
-// GET /api/platform-announcements - get active platform announcements (no auth required)
-export async function GET() {
+// The role of the caller, read from their session — never from the request body or
+// query string, which anyone can set. No session means no role: the login screen
+// only ever sees announcements aimed at everyone.
+async function callerRole(request: NextRequest): Promise<string | null> {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader?.startsWith('Bearer ')) return null;
   try {
-    // Return cached result if still fresh
-    if (isCacheValid()) {
-      const cached = getCache();
-      return NextResponse.json({ success: true, data: cached!.data });
+    const { data: { user } } = await supabaseServer.auth.getUser(authHeader.substring(7));
+    if (!user) return null;
+    return await getUserRole(user.id);
+  } catch {
+    return null;
+  }
+}
+
+// GET /api/platform-announcements
+// Active announcements for the caller: everything aimed at everyone, plus the ones
+// aimed at the caller's own role.
+export async function GET(request: NextRequest) {
+  const own = audienceForRole(await callerRole(request));
+  const now = new Date().toISOString();
+
+  try {
+    // The cache holds the raw active rows. The audience filter runs per request,
+    // otherwise one role's list would be served to the next caller.
+    let rows: Record<string, unknown>[];
+    const cached = isCacheValid() ? getCache() : null;
+
+    if (cached) {
+      rows = cached.data as Record<string, unknown>[];
+    } else {
+      const { data, error } = await supabaseServer
+        .from('platform_announcements')
+        .select('id, title, message, title_en, message_en, type, image_url, bg_color, icon, display_location, display_size, audience, is_active, start_at, end_at, created_at')
+        .eq('is_active', true)
+        .lte('start_at', now)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('[platform-announcements] Query error:', error.message, error.code);
+        // Don't cache errors — let the next request try again
+        return NextResponse.json({ success: true, data: [] });
+      }
+
+      rows = (data || []) as Record<string, unknown>[];
+      setCache(rows);
     }
 
-    const now = new Date().toISOString();
+    // Filter out announcements that have ended (end_at IS NOT NULL AND end_at <= now),
+    // and the ones aimed at another audience.
+    const activeData = rows.filter((item) => {
+      const live = item.end_at === null || (item.end_at as string) > now;
+      const aimed = (item.audience ?? 'all') === 'all' || item.audience === own;
+      return live && aimed;
+    });
 
-    const { data, error } = await supabaseServer
-      .from('platform_announcements')
-      .select('id, title, message, title_en, message_en, type, image_url, bg_color, icon, display_location, display_size, is_active, start_at, end_at, created_at')
-      .eq('is_active', true)
-      .lte('start_at', now)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('[platform-announcements] Query error:', error.message, error.code);
-      // Don't cache errors — let the next request try again
-      return NextResponse.json({ success: true, data: [] });
-    }
-
-    console.log('[platform-announcements] Fetched', data?.length || 0, 'active announcements');
-
-    // Filter out announcements that have ended (end_at IS NOT NULL AND end_at <= now)
-    const activeData = (data || []).filter(
-      (item: Record<string, unknown>) => item.end_at === null || (item.end_at as string) > now
-    );
-
-    setCache(activeData);
     return NextResponse.json({ success: true, data: activeData });
   } catch (err) {
     console.error('[platform-announcements] Unhandled error:', err);

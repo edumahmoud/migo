@@ -40,6 +40,7 @@ import type {
   PlatformAnnouncementLocation,
   PlatformAnnouncementSize,
 } from '@/lib/types';
+import type { AnnouncementAudience } from '@/lib/announcement-audience';
 import MascotLoader from '@/components/shared/mascot-loader';
 import { fileServeUrl } from '@/lib/serve-url';
 
@@ -149,6 +150,7 @@ interface FormState {
   icon: string;
   display_location: PlatformAnnouncementLocation;
   display_size: PlatformAnnouncementSize;
+  audience: AnnouncementAudience;
   start_at: string;
   end_at: string;
   image_url: string;
@@ -164,6 +166,7 @@ const INITIAL_FORM: FormState = {
   icon: '🎉',
   display_location: 'everywhere',
   display_size: 'fullscreen',
+  audience: 'all',
   start_at: '',
   end_at: '',
   image_url: '',
@@ -295,6 +298,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
           icon: form.icon || '🎉',
           display_location: form.display_location,
           display_size: form.display_size,
+          audience: form.audience,
           start_at: form.start_at ? new Date(form.start_at).toISOString() : new Date().toISOString(),
           end_at: form.end_at ? new Date(form.end_at).toISOString() : null,
           image_url: form.image_url.trim() || null,
@@ -388,6 +392,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
       icon: announcement.icon || '🎉',
       display_location: announcement.display_location,
       display_size: announcement.display_size,
+      audience: announcement.audience || 'all',
       start_at: announcement.start_at ? new Date(announcement.start_at).toISOString().slice(0, 16) : '',
       end_at: announcement.end_at ? new Date(announcement.end_at).toISOString().slice(0, 16) : '',
       image_url: announcement.image_url || '',
@@ -420,6 +425,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
           icon: form.icon || '🎉',
           display_location: form.display_location,
           display_size: form.display_size,
+          audience: form.audience,
           start_at: form.start_at ? new Date(form.start_at).toISOString() : undefined,
           end_at: form.end_at ? new Date(form.end_at).toISOString() : null,
           image_url: form.image_url.trim() || null,
@@ -511,6 +517,18 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
   ];
 
   // ─── Size options ───
+  const audienceOptions: { value: AnnouncementAudience; labelAr: string; labelEn: string }[] = [
+    { value: 'all', labelAr: 'الكل', labelEn: 'Everyone' },
+    { value: 'students', labelAr: 'الطلاب', labelEn: 'Students' },
+    { value: 'teachers', labelAr: 'المعلمين', labelEn: 'Teachers' },
+    { value: 'supervisors', labelAr: 'المشرفين', labelEn: 'Supervisors' },
+  ];
+
+  const getAudienceLabel = (aud: AnnouncementAudience | undefined): string => {
+    const found = audienceOptions.find((o) => o.value === (aud || 'all'));
+    return found ? (locale === 'en' ? found.labelEn : found.labelAr) : (aud || 'all');
+  };
+
   const sizeOptions: { value: PlatformAnnouncementSize; labelAr: string; labelEn: string }[] = [
     { value: 'fullscreen', labelAr: 'ملء الشاشة', labelEn: 'Fullscreen' },
     { value: 'banner', labelAr: 'شريط', labelEn: 'Banner' },
@@ -683,6 +701,11 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         {/* Display size badge */}
                         <Badge variant="outline" className="text-[10px] px-2 py-0.5">
                           {getSizeLabel(announcement.display_size)}
+                        </Badge>
+
+                        {/* Audience badge */}
+                        <Badge variant="outline" className="text-[10px] px-2 py-0.5">
+                          {getAudienceLabel(announcement.audience)}
                         </Badge>
 
                         {/* Start date */}
@@ -989,6 +1012,29 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                         </button>
                       ))}
                     </div>
+                  </div>
+                </div>
+
+                {/* Audience */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">
+                    {locale === 'en' ? 'Audience' : 'الجمهور'}
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {audienceOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, audience: opt.value }))}
+                        className={`rounded-lg p-2 border-2 transition-all text-[10px] sm:text-xs font-medium ${
+                          form.audience === opt.value
+                            ? 'border-sky-600 bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground shadow-sm'
+                            : 'border-border text-muted-foreground hover:border-sky-200 dark:hover:border-sky-900/60'
+                        }`}
+                      >
+                        {locale === 'en' ? opt.labelEn : opt.labelAr}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
