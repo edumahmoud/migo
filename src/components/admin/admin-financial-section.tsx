@@ -215,10 +215,12 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   const [filters, setFilters] = useState(() => {
     const today = new Date();
     // The ledger opens on the current month, not a rolling 30-day window.
-    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    // Local date parts, not toISOString: in Cairo that shifts the first of the
+    // month back a day and the ledger would open on the previous month.
+    const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     return {
-      from_date: monthStart.toISOString().split('T')[0],
-      to_date: today.toISOString().split('T')[0],
+      from_date: iso(new Date(today.getFullYear(), today.getMonth(), 1)),
+      to_date: iso(today),
       teacher_id: 'all',
       subject_id: 'all',
       gateway_id: 'all',
