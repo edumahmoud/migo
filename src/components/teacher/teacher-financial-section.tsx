@@ -537,11 +537,13 @@ export default function TeacherFinancialSection() {
 
       {/* v112: Conditional render — cards (default) or charts */}
       {summaryView === 'cards' && summary && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <SummaryCard
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('financial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
+            primary
+            className="row-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />
@@ -997,6 +999,7 @@ export function SummaryCard({
   sub,
   primary,
   negative,
+  className,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -1007,6 +1010,7 @@ export function SummaryCard({
   iconBg?: string;
   primary?: boolean;
   negative?: boolean;
+  className?: string;
 }) {
   return (
     <StatCard
@@ -1016,6 +1020,7 @@ export function SummaryCard({
       footnote={sub}
       primary={primary}
       tone={negative ? 'negative' : 'default'}
+      className={className}
     />
   );
 }

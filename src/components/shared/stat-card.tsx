@@ -27,6 +27,8 @@ interface StatCardProps {
   primary?: boolean;
   /** A negative figure keeps its own colour so the sign is not lost. */
   tone?: 'default' | 'negative';
+  /** Grid placement for the card itself, e.g. a row span in a fixed column grid. */
+  className?: string;
 }
 
 // -------------------------------------------------------
@@ -38,7 +40,7 @@ interface StatCardProps {
  * hairline outline instead of a floating panel — a shadow is for what sits
  * above the page, not for a box that is part of it.
  */
-export default function StatCard({ icon, label, value, footnote, trailing, primary = false, tone = 'default' }: StatCardProps) {
+export default function StatCard({ icon, label, value, footnote, trailing, primary = false, tone = 'default', className }: StatCardProps) {
   const { direction } = useTranslations();
 
   return (
@@ -46,7 +48,7 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18 }}
-      className="h-full"
+      className={`h-full ${className ?? ''}`}
     >
       <div
         dir={direction}

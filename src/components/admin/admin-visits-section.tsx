@@ -162,7 +162,7 @@ export default function AdminVisitsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} primary trailing={<Change delta={changePct(current.total, previous.total)} />} />
+        <StatCard className="sm:row-span-2" icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} primary trailing={<Change delta={changePct(current.total, previous.total)} />} />
         <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" trailing={<Change delta={changePct(web, prevWeb)} />} />
         <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" trailing={<Change delta={changePct(app, prevApp)} />} />
         <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" trailing={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />

@@ -665,12 +665,13 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
 
       {/* ─── Summary Cards (only shown when view = 'cards') ─── */}
       {summaryView === 'cards' && summary && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <SummaryCard
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('adminFinancial.summary.totalGross')}
             value={formatAmount(summary.total_gross)}
             primary
+            className="row-span-2"
             color="bg-sky-700 text-white"
           />
           <SummaryCard
@@ -1310,6 +1311,7 @@ function SummaryCard({
   value,
   primary,
   negative,
+  className,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -1319,6 +1321,7 @@ function SummaryCard({
   /** The one figure the screen is about. */
   primary?: boolean;
   negative?: boolean;
+  className?: string;
 }) {
   return (
     <StatCard
@@ -1327,6 +1330,7 @@ function SummaryCard({
       value={value}
       primary={primary}
       tone={negative ? 'negative' : 'default'}
+      className={className}
     />
   );
 }
