@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { usesLessonVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
+import { applyVocabulary, usesLessonVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
 
 describe('vocabulary by teacher title', () => {
   test('مدرس works in lessons and takes attendance in a حصة', () => {
@@ -33,5 +33,25 @@ describe('vocabulary by teacher title', () => {
     expect(usesLessonVocabulary('instructor')).toBe(false);
     expect(usesLessonVocabulary('dr')).toBe(false);
     expect(usesLessonVocabulary(null)).toBe(false);
+  });
+
+  test('a مدرس reads دروس and حصص, and keeps مقرر', () => {
+    const v = vocabularyForTitle('teacher');
+    expect(applyVocabulary('إضافة محاضرة', v)).toBe('إضافة درس');
+    expect(applyVocabulary('إجمالي الجلسات', v)).toBe('إجمالي الحصص');
+    expect(applyVocabulary('المقررات', v)).toBe('المقررات');
+  });
+
+  test('a مدرب reads كورسات, and محاضرات for both the unit and the session', () => {
+    const v = vocabularyForTitle('instructor');
+    expect(applyVocabulary('إضافة محاضرة', v)).toBe('إضافة محاضرة');
+    expect(applyVocabulary('إجمالي الجلسات', v)).toBe('إجمالي المحاضرات');
+    expect(applyVocabulary('المقررات', v)).toBe('الكورسات');
+  });
+
+  test('any other title keeps محاضرات and مقرر', () => {
+    const v = vocabularyForTitle('dr');
+    expect(applyVocabulary('إجمالي الجلسات', v)).toBe('إجمالي المحاضرات');
+    expect(applyVocabulary('المقررات', v)).toBe('المقررات');
   });
 });

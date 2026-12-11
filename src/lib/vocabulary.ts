@@ -29,19 +29,25 @@ export type TeacherTitleId =
   | 'teaching_assist';
 
 export interface Vocabulary {
-  /** The unit inside a course: a درس or a محاضرة. */
+  /** The container a teacher publishes: a مقرر or a كورس. */
+  container: { one: string; many: string };
+  /** The unit inside it: a درس or a محاضرة. */
   lesson: { one: string; many: string };
   /** A live attendance session: a حصة or a محاضرة. */
   session: { one: string; many: string };
 }
 
-const AR: Record<'lesson' | 'lecture' | 'session', { one: string; many: string }> = {
+const AR: Record<'container' | 'course' | 'lesson' | 'lecture' | 'session', { one: string; many: string }> = {
+  container: { one: 'مقرر', many: 'مقررات' },
+  course: { one: 'كورس', many: 'كورسات' },
   lesson: { one: 'درس', many: 'دروس' },
   lecture: { one: 'محاضرة', many: 'محاضرات' },
   session: { one: 'حصة', many: 'حصص' },
 };
 
-const EN: Record<'lesson' | 'lecture' | 'session', { one: string; many: string }> = {
+const EN: Record<'container' | 'course' | 'lesson' | 'lecture' | 'session', { one: string; many: string }> = {
+  container: { one: 'Course', many: 'Courses' },
+  course: { one: 'Course', many: 'Courses' },
   lesson: { one: 'Lesson', many: 'Lessons' },
   lecture: { one: 'Lecture', many: 'Lectures' },
   session: { one: 'Session', many: 'Sessions' },
@@ -54,12 +60,53 @@ const EN: Record<'lesson' | 'lecture' | 'session', { one: string; many: string }
 export function vocabularyForTitle(titleId: string | null | undefined, locale: 'ar' | 'en' = 'ar'): Vocabulary {
   const words = locale === 'en' ? EN : AR;
   const isTeacher = titleId === 'teacher';
+  const isCoach = titleId === 'instructor';
   const unit = isTeacher ? words.lesson : words.lecture;
   const session = isTeacher ? words.session : words.lecture;
-  return { lesson: { one: unit.one, many: unit.many }, session: { one: session.one, many: session.many } };
+  const container = isCoach ? words.course : words.container;
+  return {
+    container: { one: container.one, many: container.many },
+    lesson: { one: unit.one, many: unit.many },
+    session: { one: session.one, many: session.many },
+  };
 }
 
 /** Does this title use the درس vocabulary (rather than محاضرة)? */
 export function usesLessonVocabulary(titleId: string | null | undefined): boolean {
   return titleId === 'teacher';
+}
+
+/**
+ * The canonical words the platform's own strings use, and what a title reads instead.
+ *
+ * The translation files keep one wording — the wording a student sees: محاضرة for a
+ * unit, جلسة for a session, مقرر for the container. A teacher with a different title
+ * reads their own words, and this swaps them in the rendered string. Doing it here
+ * means one place changes, not three hundred call sites.
+ */
+const CANONICAL = {
+  unitOne: 'محاضرة',
+  unitMany: 'محاضرات',
+  sessionOne: 'جلسة',
+  sessionMany: 'جلسات',
+  containerOne: 'مقرر',
+  containerMany: 'مقررات',
+} as const;
+
+function swap(text: string, from: string, to: string): string {
+  if (from === to || !text.includes(from)) return text;
+  // Arabic attaches the article and the conjunction to the word: «المحاضرة», «والمحاضرات».
+  return text.split(from).join(to);
+}
+
+/** Rewrite the canonical nouns of one string into the vocabulary of a title. */
+export function applyVocabulary(text: string, vocab: Vocabulary): string {
+  let out = text;
+  out = swap(out, CANONICAL.unitMany, vocab.lesson.many);
+  out = swap(out, CANONICAL.unitOne, vocab.lesson.one);
+  out = swap(out, CANONICAL.sessionMany, vocab.session.many);
+  out = swap(out, CANONICAL.sessionOne, vocab.session.one);
+  out = swap(out, CANONICAL.containerMany, vocab.container.many);
+  out = swap(out, CANONICAL.containerOne, vocab.container.one);
+  return out;
 }
