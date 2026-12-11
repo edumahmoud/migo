@@ -13,6 +13,8 @@ interface StatCardProps {
   label: string;
   value: ReactNode;
   color: 'ocean' | 'amber' | 'rose' | 'teal' | 'violet' | 'sky';
+  /** Optional line under the value, inside the card (a change badge, a breakdown). */
+  footnote?: ReactNode;
 }
 
 // -------------------------------------------------------
@@ -84,7 +86,7 @@ const colorMap = {
 // -------------------------------------------------------
 // Component
 // -------------------------------------------------------
-export default function StatCard({ icon, label, value, color }: StatCardProps) {
+export default function StatCard({ icon, label, value, color, footnote }: StatCardProps) {
   const { direction } = useTranslations();
   const colors = colorMap[color];
 
@@ -113,6 +115,7 @@ export default function StatCard({ icon, label, value, color }: StatCardProps) {
             <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText} dark:text-foreground`}>
               {value ?? 0}
             </span>
+            {footnote && <div className="mt-1">{footnote}</div>}
           </div>
         </CardContent>
       </Card>

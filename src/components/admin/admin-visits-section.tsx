@@ -30,17 +30,24 @@ const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], 
 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
 
-/** A change badge: an arrow and a percentage, or a dash when there is nothing to compare. */
+/**
+ * A change badge: an arrow and a percentage on a soft chip, so it stays legible on
+ * the card's colour and never sits against the edge. A dash when the previous
+ * window had nothing to compare against.
+ */
 function Change({ delta }: { delta: Delta }) {
-  if (delta.pct === null) {
-    return <span className="text-[11px] text-muted-foreground">—</span>;
-  }
-  const Icon = delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
-  const tone = delta.direction === 'up' ? 'text-emerald-600' : delta.direction === 'down' ? 'text-rose-600' : 'text-muted-foreground';
+  const Icon = delta.pct === null ? Minus : delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
+  const tone = delta.pct === null
+    ? 'bg-black/10 text-white/90 dark:bg-white/10 dark:text-muted-foreground'
+    : delta.direction === 'up'
+      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+      : delta.direction === 'down'
+        ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+        : 'bg-black/10 text-white/90 dark:bg-white/10 dark:text-muted-foreground';
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${tone}`}>
       <Icon className="h-3 w-3" />
-      {Math.abs(delta.pct)}%
+      {delta.pct === null ? '—' : `${Math.abs(delta.pct)}%`}
     </span>
   );
 }
@@ -141,26 +148,11 @@ export default function AdminVisitsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="space-y-1">
-          <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" />
-          <Change delta={changePct(current.total, previous.total)} />
-        </div>
-        <div className="space-y-1">
-          <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" />
-          <Change delta={changePct(web, prevWeb)} />
-        </div>
-        <div className="space-y-1">
-          <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" />
-          <Change delta={changePct(app, prevApp)} />
-        </div>
-        <div className="space-y-1">
-          <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" />
-          <Change delta={changePct(downloadSite, prevDownloadSite)} />
-        </div>
-        <div className="space-y-1">
-          <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" />
-          <Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />
-        </div>
+        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" footnote={<Change delta={changePct(current.total, previous.total)} />} />
+        <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" footnote={<Change delta={changePct(web, prevWeb)} />} />
+        <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" footnote={<Change delta={changePct(app, prevApp)} />} />
+        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" footnote={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />
+        <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" footnote={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
       </div>
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
@@ -175,7 +167,7 @@ export default function AdminVisitsSection() {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">{t('admin.visits.chartTitle')}</CardTitle>
         </CardHeader>
-        <CardContent className="h-56 pt-0" dir="ltr">
+        <CardContent className="h-64 w-full min-w-0 pt-0 pb-2" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data?.series ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
               <defs>
