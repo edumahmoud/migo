@@ -2729,9 +2729,9 @@
       "loadFailed": "Could not load the visit numbers",
       "note": "One visit per visitor per hour, with no IP address stored.",
       "downloadSiteToday": "Download site visits",
-      "downloadsApkTotal": "APK file downloads (all releases)",
-      "downloadsLatest": "Newest release {version}: {latest} downloads.",
-      "downloadsNote": "GitHub counts file downloads, not people. The Downloads page counts something else: installs detected on devices."
+      "downloadsTotal": "App downloads (site + app)",
+      "downloadsBreakdown": "From the site: {site} · from the app: {app} · last 24h: {last24}. One visitor counts once a day per source.",
+      "downloadsGithubRef": "GitHub reference: {total} APK file downloads (includes downloads outside our site; counts files, not people)."
     },
     "guardians": {
       "title": "Guardians",
