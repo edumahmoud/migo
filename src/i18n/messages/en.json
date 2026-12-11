@@ -423,7 +423,9 @@
     "searchStudent": "Search for a student",
     "subscriptionActivated": "Your subscription has been activated successfully",
     "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status",
-    "pendingEnrollments": "Grants & Activation"
+    "pendingEnrollments": "Grants & Activation",
+    "studentSubjects": "My courses",
+    "studentTeachers": "Teachers & courses"
   },
   "roles": {
     "student": "Student",

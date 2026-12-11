@@ -424,7 +424,9 @@
     "searchStudent": "البحث عن طالب",
     "subscriptionActivated": "تم تفعيل اشتراكك بنجاح",
     "autoVerifyFailed": "تعذّر التحقق التلقائي — انتقل لسجل الاشتراكات لمعرفة الحالة",
-    "pendingEnrollments": "المنح والتفعيل"
+    "pendingEnrollments": "المنح والتفعيل",
+    "studentSubjects": "مقرراتي",
+    "studentTeachers": "المعلمين والمقررات"
   },
   "roles": {
     "student": "طالب",

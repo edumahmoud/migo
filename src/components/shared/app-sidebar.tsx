@@ -71,13 +71,15 @@ interface NavItem {
 // -------------------------------------------------------
 // Navigation items per role (using translation keys)
 // -------------------------------------------------------
+// The student sees their own courses and the teachers they are linked to, so the
+// two labels say so: «مقرراتي» and «المعلمين والمقررات».
 const studentNavItems: NavItem[] = [
   { id: 'dashboard', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { id: 'subjects', labelKey: 'nav.subjects', icon: <BookOpen className="h-5 w-5" /> },
+  { id: 'subjects', labelKey: 'nav.studentSubjects', icon: <BookOpen className="h-5 w-5" /> },
   { id: 'tracking', labelKey: 'nav.studentTracking', icon: <Activity className="h-5 w-5" /> },
   { id: 'grades', labelKey: 'nav.grades', icon: <Award className="h-5 w-5" /> },
   { id: 'chat', labelKey: 'nav.chat', icon: <MessageCircle className="h-5 w-5" /> },
-  { id: 'teachers', labelKey: 'nav.teachers', icon: <Users className="h-5 w-5" /> },
+  { id: 'teachers', labelKey: 'nav.studentTeachers', icon: <Users className="h-5 w-5" /> },
   { id: 'summaries', labelKey: 'nav.summaries', icon: <FileText className="h-5 w-5" /> },
   { id: 'assignments', labelKey: 'nav.assignments', icon: <FileSpreadsheet className="h-5 w-5" /> },
   { id: 'videos', labelKey: 'nav.videos', icon: <Video className="h-5 w-5" /> },
