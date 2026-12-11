@@ -54,7 +54,7 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
         dir={direction}
         className={`flex h-full flex-col justify-between gap-3 rounded-lg border ${
           primary
-            ? 'border-teal-700 bg-teal-700 px-4 py-4 text-white sm:px-5 sm:py-5 dark:border-teal-500/40 dark:bg-teal-800'
+            ? 'border-teal-700 bg-teal-700 px-4 py-4 text-white sm:px-5 sm:py-5 dark:border-teal-700 dark:bg-teal-900'
             : 'border-border bg-card px-3.5 py-3'
         }`}
       >

@@ -5120,7 +5120,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 ? t('student.renewChip')
                                 : price > 0
                                   ? t('student.subscribeChip')
-                                  : t('subjects.confirmJoin')}
+                                  : t('student.joinChip')}
                           </button>
                         )}
                       </div>
@@ -5201,7 +5201,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                   ? t('student.renewChip')
                                   : Number(course.price) > 0
                                     ? t('student.subscribeChip')
-                                    : t('subjects.confirmJoin')}
+                                    : t('student.joinChip')}
                               </span>
                             )}
                             {course.expired && (
@@ -5381,7 +5381,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                           ? t('student.renewChip')
                           : price > 0
                             ? t('student.subscribeChip')
-                            : t('subjects.confirmJoin')}
+                            : t('student.joinChip')}
                     </button>
                   )}
                 </div>
@@ -5702,7 +5702,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         disabled={subscribingCourseId === course.id}
                         className="shrink-0 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-sky-800 disabled:opacity-50"
                       >
-                        {Number(course.price) > 0 ? t('subjectsSection.subscribeAndPay') : t('subjects.confirmJoin')}
+                        {Number(course.price) > 0 ? t('subjectsSection.subscribeAndPay') : t('student.joinChip')}
                       </button>
                     </div>
                   ))}

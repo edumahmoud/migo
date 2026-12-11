@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { durationLabelFromDays, monthlyPrice, monthsFromDays } from '@/lib/subscriptions/duration';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { getShowAllPublishedTeachers } from '@/lib/platform/teacher-visibility';
 
@@ -142,7 +143,7 @@ export async function GET(request: NextRequest) {
 
   // The plans a course really sells. The details card shows these instead of
   // inventing a price ladder; a course with none keeps its single price.
-  const plansBySubject = new Map<string, Array<{ id: string; label: string | null; periodType: string | null; durationDays: number | null; price: number; currency: string }>>();
+  const plansBySubject = new Map<string, Array<{ id: string; label: string | null; periodType: string | null; durationDays: number | null; price: number; currency: string; months: number | null; durationLabel: string; monthlyPrice: number | null }>>();
   if (courseIds.length > 0) {
     const { data: planRows } = await supabaseServer
       .from('subject_subscription_plans')
@@ -159,6 +160,10 @@ export async function GET(request: NextRequest) {
         periodType: plan.period_type,
         durationDays: plan.duration_days,
         price: Number(plan.price),
+        // Days are the source of truth for length; months are derived (30 = 1 month).
+        months: monthsFromDays(plan.duration_days),
+        durationLabel: durationLabelFromDays(plan.duration_days),
+        monthlyPrice: monthlyPrice(Number(plan.price), plan.duration_days),
         currency: plan.currency,
       });
       plansBySubject.set(plan.subject_id, list);
@@ -181,10 +186,17 @@ export async function GET(request: NextRequest) {
 
   const toCard = (row: CourseRow) => {
     const category = row.category_id ? categoryById.get(row.category_id) : undefined;
+    // A course that sells by plan carries its real price on the plan, not on the
+    // subject row (which often stays 0). Reading the subject price alone made a
+    // 500-EGP course look free and its chip read as the confirm-join fallback.
+    const plans = plansBySubject.get(row.id) ?? [];
+    const planPrice = plans.length ? Math.min(...plans.map((p) => p.price)) : 0;
+    const subjectPrice = Number(row.price);
+    const price = subjectPrice > 0 ? subjectPrice : planPrice;
     return {
       id: row.id,
       name: row.name,
-      price: Number(row.price),
+      price,
       currency: row.currency,
       code: row.join_code,
       owned: held.has(row.id),

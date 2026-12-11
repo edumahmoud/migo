@@ -4642,7 +4642,9 @@
     "planDaysUnit": "days",
     "plansCountLabel": "plans",
     "cardsPerRow": "Cards per row",
-    "dashboardPeriod": "Data as of the last page load"
+    "dashboardPeriod": "Data as of the last page load",
+    "joinChip": "Join",
+    "priceFrom": "From"
   },
   "supabaseConfig": {
     "configError": "Configuration Error",

@@ -4642,7 +4642,9 @@
     "planDaysUnit": "يوم",
     "plansCountLabel": "خطط",
     "cardsPerRow": "عدد الكروت في الصف",
-    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة"
+    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة",
+    "joinChip": "انضمام",
+    "priceFrom": "يبدأ من"
   },
   "supabaseConfig": {
     "configError": "خطأ في الإعدادات",
