@@ -1619,12 +1619,14 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
       {/* Stats row */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={<Users className="h-5 w-5" />}
-          label={t('admin.statTotalUsers')}
-          value={userTotals.total}
-          primary
-        />
+        <div className="sm:col-span-2 lg:col-span-2 lg:row-span-2">
+          <StatCard
+            icon={<Users className="h-5 w-5" />}
+            label={t('admin.statTotalUsers')}
+            value={userTotals.total}
+            primary
+          />
+        </div>
         <StatCard
           icon={<GraduationCap className="h-5 w-5" />}
           label={t('admin.statTeachers')}
@@ -1767,8 +1769,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             <div className="p-5 space-y-4">
               {/* Total quizzes */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                  <ClipboardList className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <ClipboardList className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">{t('admin.totalQuizzes')}</p>
@@ -1778,8 +1780,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Total lessons */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-white/15 dark:border dark:border-border">
-                  <BookOpen className="h-4 w-4 text-emerald-600 dark:text-foreground" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <BookOpen className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">{t('admin.totalLessons')}</p>
@@ -1789,8 +1791,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Total submissions */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                  <Award className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <Award className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">{t('admin.totalSubmissions')}</p>
@@ -1800,8 +1802,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Active subjects */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
-                  <BookOpen className="h-4 w-4 text-teal-600 dark:text-foreground" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <BookOpen className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">{t('admin.activeSubjects')}</p>
@@ -1811,8 +1813,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
               {/* Average score */}
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-                  <TrendingUp className="h-4 w-4 text-amber-600 dark:text-foreground" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <TrendingUp className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">{t('admin.avgScore')}</p>

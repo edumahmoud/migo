@@ -48,19 +48,21 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
     >
       <div
         dir={direction}
-        className={`flex h-full flex-col justify-between gap-3 rounded-lg border bg-card ${
-          primary ? 'border-teal-600/30 px-4 py-4 sm:px-5 sm:py-5' : 'border-border px-3.5 py-3'
+        className={`flex h-full flex-col justify-between gap-3 rounded-lg border ${
+          primary
+            ? 'border-teal-700 bg-teal-700 px-4 py-4 text-white sm:px-5 sm:py-5 dark:border-teal-500/40 dark:bg-teal-800'
+            : 'border-border bg-card px-3.5 py-3'
         }`}
       >
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <span className={`shrink-0 ${primary ? 'text-teal-700 dark:text-teal-400' : ''}`}>{icon}</span>
+        <div className={`flex items-center gap-1.5 ${primary ? 'text-teal-50' : 'text-muted-foreground'}`}>
+          <span className={`shrink-0 ${primary ? 'text-white' : 'text-teal-700 dark:text-teal-400'}`}>{icon}</span>
           <span className={`truncate font-medium leading-snug ${primary ? 'text-sm' : 'text-xs'}`}>{label}</span>
         </div>
 
         <div className="flex items-end justify-between gap-2">
           <span
-            className={`font-bold leading-none tabular-nums text-foreground ${
-              primary ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-[28px]'
+            className={`font-bold leading-none tabular-nums ${
+              primary ? 'text-4xl text-white sm:text-5xl' : 'text-2xl text-teal-800 sm:text-[28px] dark:text-teal-300'
             }`}
           >
             {value ?? 0}
@@ -68,7 +70,9 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
           {trailing && <div className="shrink-0 pb-0.5">{trailing}</div>}
         </div>
 
-        {footnote && <div className="text-[11px] leading-snug text-muted-foreground">{footnote}</div>}
+        {footnote && (
+          <div className={`text-[11px] leading-snug ${primary ? 'text-teal-50' : 'text-muted-foreground'}`}>{footnote}</div>
+        )}
       </div>
     </motion.div>
   );
