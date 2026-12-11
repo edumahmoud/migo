@@ -11,6 +11,9 @@ import { decideJoinByCode, effectiveJoinPrice } from '@/lib/enrollment/join-by-c
  * 2. action='join' (default) — Creates a pending enrollment request
  * Uses service role to bypass RLS issues.
  */
+/** How long a request may wait for the shared auth check before we ask the client to retry. */
+const AUTH_WAIT_MS = 12_000;
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -31,12 +34,20 @@ export async function POST(request: Request) {
     // still owes a second factor, or a session that was ended cannot join a subject.
     // The wait is bounded: this runs on mobile and PWA, where a stuck auth call used
     // to leave the button spinning for ever.
+    // Twelve seconds: the helper makes several round trips (token, profile, session
+    // registry, second factor), and six was not enough on a slow mobile network.
     const auth = await Promise.race([
       authenticateRequest(request as unknown as NextRequest),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), AUTH_WAIT_MS)),
     ]);
     if (!auth) {
-      return NextResponse.json({ error: 'تعذّر التحقق من الجلسة. حاول مرة أخرى' }, { status: 401 });
+      // A timeout is not a rejected session: 503 tells the client to try again, and
+      // no client clears a session on it. 401 here used to sign people out for having
+      // a slow connection.
+      return NextResponse.json(
+        { error: 'تعذّر التحقق من الجلسة بسبب الشبكة. حاول مرة أخرى.', retryable: true },
+        { status: 503, headers: { 'Retry-After': '2' } },
+      );
     }
     if (!auth.success) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
