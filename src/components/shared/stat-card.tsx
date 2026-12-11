@@ -67,7 +67,7 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
           <span
             className={`font-semibold leading-none tabular-nums ${
               primary
-                ? 'text-3xl text-white sm:text-4xl'
+                ? 'text-4xl text-white sm:text-5xl'
                 : tone === 'negative'
                   ? 'text-2xl text-rose-600 sm:text-3xl dark:text-rose-400'
                   : 'text-2xl text-teal-800 sm:text-3xl dark:text-teal-300'
