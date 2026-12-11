@@ -2,8 +2,12 @@
 --
 -- Section 4 below (device_claim) counts a device_accounts row on every session check and,
 -- in 'log' mode, moves device_registry.owner_id to the account that just signed in. Both
--- were fixed in v273_device_claim_check_only.sql. Replaying this file after v273 restores
--- the old function silently; run v273 again afterwards.
+-- were fixed in v273_device_claim_check_only.sql.
+--
+-- IF YOU RUN THIS FILE AFTER v273, THE BUG COMES BACK, SILENTLY: device_accounts.uses
+-- climbs on every session check until the v162 unusual_device rule (own_uses <= 1) can
+-- never fire again, and device_owner_mismatch starts naming the real owner instead of the
+-- second account. Nothing errors. Run v273_device_claim_check_only.sql again afterwards.
 --
 -- v272: a real session record per Supabase session, and one active session per account.
 --
