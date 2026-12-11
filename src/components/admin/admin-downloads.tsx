@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download as DownloadIcon, Search, Smartphone, Globe, Apple, Info } from 'lucide-react';
+import { Download as DownloadIcon, Search, Smartphone, Globe, Apple, Info, Clock } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { Input } from '@/components/ui/input';
@@ -264,13 +264,22 @@ export default function AdminDownloads() {
           <div className="space-y-2 md:hidden">
             {sortedShown.map((r) => (
               <Card key={r.key} className="p-3 text-sm">
+                {/* Line 1: the device, and what kind of client it is */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium" dir="ltr">{r.name}</span>
-                  <Badge variant="secondary" className="text-[10px]">{r.kind}</Badge>
+                  <span className="truncate font-medium" dir="ltr">{r.name}</span>
+                  <Badge variant="secondary" className="shrink-0 text-[10px]">{r.kind}</Badge>
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground" dir="ltr">{r.detail} · {r.version}</div>
-                <div className="mt-1 text-xs">{r.place || '—'} · {r.user || 'لم يسجّل دخول'}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{ago(r.last)}</div>
+                {/* Line 2: system and app version */}
+                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="truncate" dir="ltr">{r.detail}{r.version && r.version !== '—' ? ` · ${r.version}` : ''}</span>
+                </div>
+                {/* Line 3: place and account */}
+                <div className="mt-1 truncate text-xs">{r.place || '—'} · {r.user || 'لم يسجّل دخول'}</div>
+                {/* Line 4: last activity, labelled and part of the card */}
+                <div className="mt-1.5 flex items-center gap-1 border-t pt-1.5 text-[11px] text-muted-foreground">
+                  <Clock className="h-3 w-3" />
+                  آخر نشاط {ago(r.last)}
+                </div>
               </Card>
             ))}
             {shown.length === 0 && <p className="p-6 text-center text-muted-foreground">لا توجد صفوف</p>}

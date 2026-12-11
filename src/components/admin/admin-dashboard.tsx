@@ -2776,17 +2776,15 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                 variants={itemVariants}
                 {...cardHover}
               >
-                <div className="group rounded-xl border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: subject.color ? `${subject.color}20` : '#f0f9ff', color: subject.color || '#0369a1' }} // TODO: Replace #f0f9ff and #0369a1 with CSS variables for dark mode
-                    >
-                      <BookOpen className="h-5 w-5" />
-                    </div>
+                <div className="group flex h-full flex-col rounded-xl border bg-card p-4 transition-colors hover:border-teal-700/40 dark:hover:border-teal-500/40">
+                  {/* Identity: one neutral mark, the name, and the state — no colour per course */}
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-teal-700 dark:text-teal-400">
+                      <BookOpen className="h-4 w-4" />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-foreground truncate">{subject.name}</h3>
+                        <h3 className="truncate font-semibold leading-tight text-foreground">{subject.name}</h3>
                         {subject.is_paused && (
                           <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-white/10 dark:text-foreground">
                             {t('course.paused')}
@@ -2794,13 +2792,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         )}
                       </div>
                       {subject.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{subject.description}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs leading-snug text-muted-foreground">{subject.description}</p>
                       )}
                     </div>
                   </div>
 
-                  {/* Teacher info */}
-                  <div className="flex items-center gap-2 mb-3">
+                  {/* Owner and price on one line */}
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
                     {teacher ? (
                       <UserLink
                         userId={teacher.id}
@@ -2816,30 +2814,30 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     ) : (
                       <span className="text-xs text-muted-foreground">{t('admin.unknownTeacher')}</span>
                     )}
+                    {typeof subject.price === 'number' && (
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                        {subject.price} {subject.currency && subject.currency !== 'EGP' ? subject.currency : t('financeDash.currency')}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Price */}
-                  {typeof subject.price === 'number' && (
-                    <div className="mb-3 text-sm font-bold text-sky-700 dark:text-foreground">
-                      {subject.price} {subject.currency && subject.currency !== 'EGP' ? subject.currency : t('financeDash.currency')}
-                    </div>
-                  )}
-
-                  {/* Actions */}
-                  <div className="flex items-center justify-between pt-2 border-t">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  {/* Dates and the one action, in a single footer line */}
+                  <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
                       {formatDate(subject.created_at)}
                     </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleViewSubject(subject)}
-                        className="flex items-center gap-1 text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground font-medium"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        {t('common.view')}
-                      </button>
-                    </div>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      آخر نشاط {formatDate(subject.updated_at)}
+                    </span>
+                    <button
+                      onClick={() => handleViewSubject(subject)}
+                      className="ms-auto flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      {t('common.view')}
+                    </button>
                   </div>
                 </div>
               </motion.div>
@@ -2873,8 +2871,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               <div className="flex items-center justify-between border-b p-5">
                 <div className="flex items-center gap-3">
                   <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                    style={{ backgroundColor: selectedSubject.color ? `${selectedSubject.color}20` : '#f0f9ff', color: selectedSubject.color || '#0369a1' }} // TODO: Replace #f0f9ff and #0369a1 with CSS variables for dark mode
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-teal-700 dark:text-teal-400"
                   >
                     <BookOpen className="h-5 w-5" />
                   </div>
