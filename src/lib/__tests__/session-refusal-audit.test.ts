@@ -19,6 +19,27 @@ mock.module('@/lib/supabase-server', () => ({
   },
 }));
 
+const actualAuditContext = await import('@/lib/audit-context');
+// Another test file in the same process mocks this module too (bun's mock.module is
+// process-wide), so the device facts are pinned here instead of depending on order.
+mock.module('@/lib/audit-context', () => ({
+  ...actualAuditContext,
+  describeRequestDevice: (request: { headers: { get(name: string): string | null } }) => {
+    const cookie = request.headers.get('cookie') ?? '';
+    const did = /attendo_did=([^;]+)/.exec(cookie)?.[1] ?? null;
+    return {
+      ip: '10.0.0.9',
+      userAgent: request.headers.get('user-agent') ?? null,
+      deviceType: 'mobile',
+      os: 'Android',
+      browser: 'Chrome',
+      deviceId: did,
+      client: 'web',
+      requestId: null,
+    };
+  },
+}));
+
 const { recordSessionRefusal, forgetRefusalLog } = await import('@/lib/session-registry');
 
 /** A request carrying a token whose payload names a session, plus a device cookie. */
