@@ -12,14 +12,19 @@ COMMENT ON COLUMN public.subject_videos.is_visible IS
   'v284: shown to students. A hidden video stays assigned to its lesson.';
 
 -- Defence in depth: the app already filters, and this keeps a hidden video out of a
--- student's reach even if a query forgets. Teachers keep seeing everything.
+-- student's reach even if a query forgets.
+--
+-- It has to be RESTRICTIVE: a permissive policy only adds rows to what the others
+-- allow, so a second permissive rule would change nothing. Restrictive policies AND
+-- with the rest, which is what "hidden means hidden" needs. The teacher of the
+-- subject still passes, because hiding must stay reversible from the course.
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Students see only visible videos' AND tablename = 'subject_videos') THEN
-    CREATE POLICY "Students see only visible videos" ON public.subject_videos
-      FOR SELECT USING (
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Hidden videos stay with their teacher' AND tablename = 'subject_videos') THEN
+    CREATE POLICY "Hidden videos stay with their teacher" ON public.subject_videos
+      AS RESTRICTIVE FOR SELECT USING (
         is_visible
-        AND subject_id IN (SELECT public.get_student_subject_ids(auth.uid()))
+        OR subject_id IN (SELECT public.get_teacher_subject_ids(auth.uid()))
       );
   END IF;
 END $$;
