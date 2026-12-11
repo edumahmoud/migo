@@ -1619,7 +1619,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
       {/* Stats row */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="sm:col-span-2 sm:row-span-2 lg:col-span-1 lg:row-span-2">
+        <div>
           <StatCard
             icon={<Users className="h-5 w-5" />}
             label={t('admin.statTotalUsers')}
