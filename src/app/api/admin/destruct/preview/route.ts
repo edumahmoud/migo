@@ -81,11 +81,15 @@ export async function GET(request: NextRequest) {
         'orders', 'payments', 'order_fees', 'fee_catalog', 'financial_ledger',
         'commission_rates', 'teacher_payouts', 'teacher_payout_ledger_entries',
         'teacher_payout_audit_log', 'teacher_payout_methods',
-        'teacher_payout_method_audit_log', 'payment_gateways',
-        'payment_gateway_audit_log', 'payment_methods', 'user_report_stats',
+        'teacher_payout_method_audit_log', 'payment_methods', 'user_report_stats',
+        'gateway_fee_actuals',
         'platform_expenses', 'storage_subscriptions', 'user_storage_upgrades',
         'user_section_unlocks', 'section_activation_requests',
       ],
+    },
+    gateways: {
+      label: 'بيانات بوابات الدفع',
+      tables: ['payment_gateways', 'payment_gateway_audit_log'],
     },
     communication: {
       label: 'البيانات التواصلية',

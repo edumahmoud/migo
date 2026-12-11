@@ -72,13 +72,16 @@ const CATEGORY_TABLES: Record<string, string[]> = {
     'teacher_payout_ledger_entries', 'teacher_payout_audit_log',
     'teacher_payout_method_audit_log', 'teacher_payout_methods',
     'teacher_payouts',
-    'payment_gateway_audit_log', 'payment_gateways',
     'order_fees', 'payments', 'orders',
     'financial_ledger', 'commission_rates', 'fee_catalog',
-    'payment_methods', 'user_report_stats',
+    'payment_methods', 'user_report_stats', 'gateway_fee_actuals',
     'platform_expenses', 'storage_subscriptions', 'user_storage_upgrades',
     'user_section_unlocks', 'section_activation_requests',
   ],
+  // Gateway configuration is its own choice: a financial wipe can keep the
+  // configured gateways and their credentials. Deleted last so the cascade from
+  // payment_gateways (payments.gateway_id) never surprises a financial wipe.
+  gateways: ['payment_gateway_audit_log', 'payment_gateways'],
   communication: [
     'report_messages', 'report_responses', 'reports',
     'teacher_supervisor_links',
