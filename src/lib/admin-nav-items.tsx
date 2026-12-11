@@ -40,7 +40,7 @@ export const adminNavItemDefs: AdminNavItemDef[] = [
   { id: 'sendNotification', labelKey: 'nav.sendNotification', icon: <Send className="h-5 w-5" /> },
   { id: 'legalPolicies', labelKey: 'nav.legalPolicies', icon: <FileText className="h-5 w-5" />, superadminOnly: true },
   { id: 'auditLog', labelKey: 'nav.auditLog', icon: <ClipboardList className="h-5 w-5" />, superadminOnly: true },
-  { id: 'sharedLabs', labelKey: 'nav.auditLog', icon: <Monitor className="h-5 w-5" />, superadminOnly: true },
+  { id: 'sharedLabs', labelKey: 'nav.sharedLabs', icon: <Monitor className="h-5 w-5" />, superadminOnly: true },
 ];
 
 /** The same list with labels resolved and the superadmin-only entries filtered. */
