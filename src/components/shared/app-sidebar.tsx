@@ -155,7 +155,7 @@ function NavItems({
               className={`flex w-full items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200 ${
                 collapsed
                   ? 'justify-center px-2 py-3'
-                  : isRTL ? 'flex-row-reverse px-4 py-3' : 'px-4 py-3'
+                  : 'px-4 py-3'
               } ${
                 isActive
                   ? 'bg-sidebar-accent text-sidebar-accent-foreground border border-sidebar-primary shadow-sm'
@@ -198,7 +198,7 @@ function NavItems({
               </span>
               {!collapsed && (
                 <>
-                  <span className={isRTL ? 'text-end flex-1' : ''}>{item.label || t(item.labelKey || '')}</span>
+                  <span className={isRTL ? 'text-start flex-1' : ''}>{item.label || t(item.labelKey || '')}</span>
                   {isActive && item.id !== 'chat' && (
                     <motion.div
                       layoutId="activeIndicator"
@@ -288,7 +288,7 @@ export default function AppSidebar({
         {/* The drawer gets its own height instead of inheriting it from the page it
             opens over: over the profile page the parent height collapsed and the
             panel painted as an empty column with only its last child visible. */}
-        <SheetContent side={isRTL ? 'right' : 'left'} className="flex h-dvh w-72 flex-col p-0 bg-sidebar border-sidebar-border">
+        <SheetContent side="left" className="flex h-dvh w-72 flex-col p-0 bg-sidebar border-sidebar-border">
           <SheetHeader className="sr-only">
             <SheetTitle>{t('nav.mainMenu')}</SheetTitle>
           </SheetHeader>
