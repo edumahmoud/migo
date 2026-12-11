@@ -288,7 +288,9 @@ export default function AppSidebar({
         {/* The drawer gets its own height instead of inheriting it from the page it
             opens over: over the profile page the parent height collapsed and the
             panel painted as an empty column with only its last child visible. */}
-        <SheetContent side="left" className="flex h-dvh w-72 flex-col p-0 bg-sidebar border-sidebar-border">
+        {/* The panel opens from the side the page reads from: the right in Arabic,
+            the left in English. It follows the language, it is not pinned to one side. */}
+        <SheetContent side={isRTL ? 'right' : 'left'} className="flex h-dvh w-72 flex-col p-0 bg-sidebar border-sidebar-border">
           <SheetHeader className="sr-only">
             <SheetTitle>{t('nav.mainMenu')}</SheetTitle>
           </SheetHeader>
