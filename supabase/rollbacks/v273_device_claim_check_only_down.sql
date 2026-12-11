@@ -2,7 +2,9 @@
 --
 -- This puts back the counter that moves on every session check and the owner_id flip in
 -- 'log' mode. Only run it if v273 has to be undone; the audit rows it wrote
--- (auth.device_account_switch) stay, because audit_events is append-only.
+-- (auth.device_account_switch) stay, because audit_events is append-only, and the two
+-- data steps (capped counters, restored owners) are not reversed here — both only moved
+-- the tables towards the values v161 already documents as correct.
 CREATE OR REPLACE FUNCTION public.device_claim(p_user uuid, p_device text, p_ip text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
