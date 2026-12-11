@@ -143,7 +143,7 @@ export async function GET(request: NextRequest) {
 
   // The plans a course really sells. The details card shows these instead of
   // inventing a price ladder; a course with none keeps its single price.
-  const plansBySubject = new Map<string, Array<{ id: string; label: string | null; periodType: string | null; durationDays: number | null; price: number; currency: string }>>();
+  const plansBySubject = new Map<string, Array<{ id: string; label: string | null; periodType: string | null; durationDays: number | null; price: number; currency: string; months: number | null; durationLabel: string; monthlyPrice: number | null }>>();
   if (courseIds.length > 0) {
     const { data: planRows } = await supabaseServer
       .from('subject_subscription_plans')

@@ -5097,7 +5097,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       )}
                       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                         <span className="text-sm font-bold text-foreground">
-                          {price > 0 ? `${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge')}
+                          {price > 0 ? `${t('student.priceFrom')} ${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge')}
                         </span>
                         {owned ? (
                           <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground">
@@ -5318,7 +5318,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                     <div>
                       <p className="text-[11px] text-muted-foreground">{t('student.courseMetaPrice')}</p>
                       <p className="mt-0.5 text-base font-bold text-foreground">
-                        {price > 0 ? `${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge')}
+                        {price > 0 ? `${t('student.priceFrom')} ${price.toFixed(2)} ${course.currency}` : t('subjectsSection.freeBadge')}
                       </p>
                     </div>
                     {plans.length > 1 && (
