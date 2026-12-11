@@ -48,7 +48,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     } else {
       return NextResponse.json({
         success: false,
-        error: 'لم يتم العثور على معلم بهذا البريد أو الرمز',
+        error: 'لم يتم العثور على مدرس بهذا البريد أو الرمز',
       }, { status: 404 });
     }
   }

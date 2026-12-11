@@ -56,7 +56,7 @@ export function guardianCredentialsEmail(input: GuardianEmailInput): GuardianEma
     '',
     `رابط المنصة: ${loginUrl}`,
     '',
-    'لأمان الحساب: لا تشارك هذه البيانات، وإذا لم تكن أنت من طلبها فأبلغ الطالب أو المعلم فورًا.',
+    'لأمان الحساب: لا تشارك هذه البيانات، وإذا لم تكن أنت من طلبها فأبلغ الطالب أو المدرس فورًا.',
     '',
     '— فريق AttenDo',
   ].filter((line) => line !== '').join('\n');

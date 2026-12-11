@@ -44,7 +44,7 @@ export async function GET(request: Request) {
 
     if (error) {
       console.error('[subject-teachers] Error fetching co-teachers:', error);
-      return NextResponse.json({ error: 'حدث خطأ أثناء جلب بيانات المعلمين' }, { status: 500 });
+      return NextResponse.json({ error: 'حدث خطأ أثناء جلب بيانات المدرسين' }, { status: 500 });
     }
 
     // Transform data to flatten user info
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
         role: ct.role,
         added_by: ct.added_by,
         created_at: ct.created_at,
-        teacher_name: user?.name as string || 'معلم',
+        teacher_name: user?.name as string || 'مدرس',
         teacher_avatar_url: user?.avatar_url as string | null || null,
         teacher_title_id: user?.title_id as string | null || null,
         teacher_gender: user?.gender as string | null || null,
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     }
 
     if (!teacherCode) {
-      return NextResponse.json({ error: 'رمز المعلم مطلوب' }, { status: 400 });
+      return NextResponse.json({ error: 'رمز المدرس مطلوب' }, { status: 400 });
     }
 
     // 1. Authenticate user
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
     }
 
     if (subject.teacher_id !== profile.id) {
-      return NextResponse.json({ error: 'فقط مالك المقرر يمكنه إضافة معلمين مشاركين' }, { status: 403 });
+      return NextResponse.json({ error: 'فقط مالك المقرر يمكنه إضافة مدرسين مشاركين' }, { status: 403 });
     }
 
     // 4. Find the teacher by teacher_code
@@ -133,16 +133,16 @@ export async function POST(request: Request) {
       .single();
 
     if (targetError || !targetTeacher) {
-      return NextResponse.json({ error: 'لم يتم العثور على معلم بهذا الرمز' }, { status: 404 });
+      return NextResponse.json({ error: 'لم يتم العثور على مدرس بهذا الرمز' }, { status: 404 });
     }
 
     if (targetTeacher.role !== 'teacher') {
-      return NextResponse.json({ error: 'الرمز المحدد لا ينتمي لمعلم' }, { status: 400 });
+      return NextResponse.json({ error: 'الرمز المحدد لا ينتمي لمدرس' }, { status: 400 });
     }
 
     // Can't add yourself
     if (targetTeacher.id === profile.id) {
-      return NextResponse.json({ error: 'لا يمكنك إضافة نفسك كمعلم مشارك' }, { status: 400 });
+      return NextResponse.json({ error: 'لا يمكنك إضافة نفسك كمدرس مشارك' }, { status: 400 });
     }
 
     // 5. Check if teacher is already added
@@ -160,9 +160,9 @@ export async function POST(request: Request) {
 
     if (existing) {
       if (existing.role === 'owner') {
-        return NextResponse.json({ error: 'هذا المعلم هو مالك المقرر بالفعل' }, { status: 400 });
+        return NextResponse.json({ error: 'هذا المدرس هو مالك المقرر بالفعل' }, { status: 400 });
       }
-      return NextResponse.json({ error: 'هذا المعلم مضاف بالفعل كمعلم مشارك' }, { status: 400 });
+      return NextResponse.json({ error: 'هذا المدرس مضاف بالفعل كمدرس مشارك' }, { status: 400 });
     }
 
     // 6. Add the co-teacher
@@ -179,14 +179,14 @@ export async function POST(request: Request) {
 
     if (insertError) {
       console.error('[subject-teachers] Error adding co-teacher:', insertError);
-      return NextResponse.json({ error: 'حدث خطأ أثناء إضافة المعلم المشارك' }, { status: 500 });
+      return NextResponse.json({ error: 'حدث خطأ أثناء إضافة المدرس المشارك' }, { status: 500 });
     }
 
     // 7. Send notification to the added teacher
     await notifyUser(
       targetTeacher.id,
       'enrollment',
-      'تمت إضافتك كمعلم مشارك',
+      'تمت إضافتك كمدرس مشارك',
       `تمت إضافتك كمعلم مشارك في مقرر "${subject.name}" بواسطة ${profile.name}`,
       `subject:${subjectId}:students`
     );
@@ -221,7 +221,7 @@ export async function DELETE(request: Request) {
     const { subjectId, teacherId, selfLeave } = body;
 
     if (!subjectId || !teacherId) {
-      return NextResponse.json({ error: 'معرف المقرر والمعلم مطلوبان' }, { status: 400 });
+      return NextResponse.json({ error: 'معرف المقرر والمدرس مطلوبان' }, { status: 400 });
     }
 
     // 1. Authenticate user
@@ -261,7 +261,7 @@ export async function DELETE(request: Request) {
 
     // Only owner or self-leaving co-teacher can remove
     if (!isOwner && !isSelfLeaving) {
-      return NextResponse.json({ error: 'فقط مالك المقرر أو المعلم المشارك نفسه يمكنه الإزالة' }, { status: 403 });
+      return NextResponse.json({ error: 'فقط مالك المقرر أو المدرس المشارك نفسه يمكنه الإزالة' }, { status: 403 });
     }
 
     // 4. Check the entry exists and is not the owner
@@ -273,7 +273,7 @@ export async function DELETE(request: Request) {
       .single();
 
     if (entryError || !entry) {
-      return NextResponse.json({ error: 'هذا المعلم غير مضاف لهذا المقرر' }, { status: 404 });
+      return NextResponse.json({ error: 'هذا المدرس غير مضاف لهذا المقرر' }, { status: 404 });
     }
 
     if (entry.role === 'owner') {
@@ -295,7 +295,7 @@ export async function DELETE(request: Request) {
 
     if (deleteError) {
       console.error('[subject-teachers] Error removing co-teacher:', deleteError);
-      return NextResponse.json({ error: 'حدث خطأ أثناء إزالة المعلم المشارك' }, { status: 500 });
+      return NextResponse.json({ error: 'حدث خطأ أثناء إزالة المدرس المشارك' }, { status: 500 });
     }
 
     // 7. Send notification
@@ -304,7 +304,7 @@ export async function DELETE(request: Request) {
       await notifyUser(
         subject.teacher_id,
         'system',
-        'غادر معلم مشارك المقرر',
+        'غادر مدرس مشارك المقرر',
         `غادر ${profile.name} مقرر "${subject.name}" كمعلم مشارك`,
         `subject:${subjectId}:students`
       );
@@ -323,7 +323,7 @@ export async function DELETE(request: Request) {
       success: true,
       message: isSelfLeaving
         ? `تمت مغادرة مقرر "${subject.name}" بنجاح`
-        : `تمت إزالة ${targetTeacher?.name || 'المعلم'} من المعلمين المشاركين`,
+        : `تمت إزالة ${targetTeacher?.name || 'المدرس'} من المعلمين المشاركين`,
     });
   } catch (err) {
     console.error('[subject-teachers] Unexpected error:', err);

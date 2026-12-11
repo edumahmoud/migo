@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
           studentIds,
           'assignment',
           'مهمة جديدة',
-          `أنشأ المعلم ${teacherName || 'المعلم'} مهمة "${assignmentTitle}"`,
+          `أنشأ المعلم ${teacherName || 'المدرس'} مهمة "${assignmentTitle}"`,
           `subject:${subjectId}:assignments`
         );
         return NextResponse.json({ success: true, notified: studentIds.length });
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
           studentId,
           'grade',
           'تم تقييم مهمة',
-          `قيّم المعلم ${teacherName || 'المعلم'} مهمتك "${assignmentTitle}"${scoreText}`,
+          `قيّم المعلم ${teacherName || 'المدرس'} مهمتك "${assignmentTitle}"${scoreText}`,
           gradedLink
         );
         return NextResponse.json({ success: true });
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
           studentIds,
           'attendance',
           'بدأت جلسة حضور',
-          `بدأ المعلم ${teacherName || 'المعلم'} جلسة حضور${lectureText} في مقرر "${subjectName || 'المقرر'}"`,
+          `بدأ المعلم ${teacherName || 'المدرس'} جلسة حضور${lectureText} في مقرر "${subjectName || 'المقرر'}"`,
           `subject:${subjectId}:lectures`
         );
         return NextResponse.json({ success: true, notified: studentIds.length });
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
           studentIds,
           'system',
           'ملاحظة جديدة',
-          `نشر المعلم ${teacherName || 'المعلم'} ملاحظة جديدة${previewText}`,
+          `نشر المعلم ${teacherName || 'المدرس'} ملاحظة جديدة${previewText}`,
           `subject:${subjectId}:notes`
         );
         return NextResponse.json({ success: true, notified: studentIds.length });
@@ -166,7 +166,7 @@ export async function POST(request: NextRequest) {
         }
 
         const notifTitle = 'محاضرة جديدة';
-        const notifMessage = `أنشأ المعلم ${teacherName || 'المعلم'} محاضرة${titleText}${dateTimeText}`;
+        const notifMessage = `أنشأ المعلم ${teacherName || 'المدرس'} محاضرة${titleText}${dateTimeText}`;
         const notifLink = `subject:${subjectId}:lectures`;
 
         await notifyUsers(studentIds, 'lecture', notifTitle, notifMessage, notifLink);
@@ -213,8 +213,8 @@ export async function POST(request: NextRequest) {
         await notifyUsers(
           teamStudentIds,
           'team_message',
-          'ملاحظة من المعلم',
-          `لديك رسالة من ${teamTeacher || 'المعلم'}`,
+          'ملاحظة من المدرس',
+          `لديك رسالة من ${teamTeacher || 'المدرس'}`,
           teamLink
         );
         return NextResponse.json({ success: true, notified: teamStudentIds.length });
@@ -229,7 +229,7 @@ export async function POST(request: NextRequest) {
 
         const pollStudentIds = await getStudentIds(pollSubjectId);
         const pollNotifTitle = 'استفتاء جديد';
-        const pollNotifMessage = `أنشأ المعلم ${pollTeacherName || 'المعلم'} استفتاء "${pollQuestion}"`;
+        const pollNotifMessage = `أنشأ المعلم ${pollTeacherName || 'المدرس'} استفتاء "${pollQuestion}"`;
         const pollNotifLink = `subject:${pollSubjectId}:polls`;
 
         await notifyUsers(pollStudentIds, 'poll', pollNotifTitle, pollNotifMessage, pollNotifLink);
@@ -284,7 +284,7 @@ export async function POST(request: NextRequest) {
 
         const subjectText = subjectName ? ` في مقرر "${subjectName}"` : '';
         const quizNotifTitle = 'اختبار جديد';
-        const quizNotifMessage = `أنشأ المعلم ${quizTeacherName || 'المعلم'} اختبار${titleText}${subjectText}${dateTimeText}`;
+        const quizNotifMessage = `أنشأ المعلم ${quizTeacherName || 'المدرس'} اختبار${titleText}${subjectText}${dateTimeText}`;
         // Use quiz deep link format so students can navigate directly to the quiz
         const quizNotifLink = quizId
           ? `quiz:${quizSubjectId}:${quizId}`

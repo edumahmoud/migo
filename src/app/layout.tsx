@@ -48,7 +48,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "AttenDo | أتيندو",
-  description: "Smart AI-powered educational platform for students and teachers | منصة تعليمية ذكية مدعومة بالذكاء الاصطناعي للطلاب والمعلمين",
+  description: "Smart AI-powered educational platform for students and teachers | منصة تعليمية ذكية مدعومة بالذكاء الاصطناعي للطلاب والمدرسين",
   manifest: "/api/manifest",
   icons: {
     icon: [

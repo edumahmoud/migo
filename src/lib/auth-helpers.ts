@@ -346,7 +346,7 @@ export async function requireTeacher(request: NextRequest): Promise<AuthResponse
   if (!role || (role !== 'teacher' && role !== 'admin' && role !== 'superadmin')) {
     return {
       success: false,
-      error: 'هذا الإجراء متاح للمعلمين فقط',
+      error: 'هذا الإجراء متاح للمدرسين فقط',
       status: 403,
     };
   }
@@ -424,7 +424,7 @@ export async function requireAgent(
   if (!sourceTeacherId) {
     return {
       success: false,
-      error: 'تعذر الوصول إلى بيانات المعلم المرتبط بحسابك',
+      error: 'تعذر الوصول إلى بيانات المدرس المرتبط بحسابك',
       status: 403,
     };
   }

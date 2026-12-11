@@ -51,18 +51,18 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (teacherErr) {
-    return NextResponse.json({ success: false, error: 'تعذّر البحث عن المعلم' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'تعذّر البحث عن المدرس' }, { status: 500 });
   }
 
   if (!teacher) {
-    return NextResponse.json({ success: false, error: 'رمز المعلم غير صحيح' }, { status: 404 });
+    return NextResponse.json({ success: false, error: 'رمز المدرس غير صحيح' }, { status: 404 });
   }
 
   const teacherRow = teacher as { id: string; name: string | null; email: string; role: string; teacher_code: string };
 
   if (teacherRow.role !== 'teacher') {
     return NextResponse.json(
-      { success: false, error: 'هذا الرمز لا ينتمي إلى معلم' },
+      { success: false, error: 'هذا الرمز لا ينتمي إلى مدرس' },
       { status: 400 }
     );
   }
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     const isExpired = banUntil && new Date(banUntil) <= new Date();
     if (isActive && !isExpired) {
       return NextResponse.json(
-        { success: false, error: 'هذا المعلم موقوف. تواصل مع الإدارة.' },
+        { success: false, error: 'هذا المدرس موقوف. تواصل مع الإدارة.' },
         { status: 403 }
       );
     }
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
 
     if (upsertErr) {
       return NextResponse.json(
-        { success: false, error: 'فشل البحث عن المعلم: ' + upsertErr.message },
+        { success: false, error: 'فشل البحث عن المدرس: ' + upsertErr.message },
         { status: 500 }
       );
     }

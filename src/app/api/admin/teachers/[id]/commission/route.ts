@@ -115,13 +115,13 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     .maybeSingle();
   if (tErr || !teacher) {
     return NextResponse.json(
-      { success: false, error: 'المعلم غير موجود' },
+      { success: false, error: 'المدرس غير موجود' },
       { status: 404 },
     );
   }
   if ((teacher as { role: string }).role !== 'teacher') {
     return NextResponse.json(
-      { success: false, error: 'المستخدم المحدد ليس معلم' },
+      { success: false, error: 'المستخدم المحدد ليس مدرس' },
       { status: 400 },
     );
   }
@@ -206,7 +206,7 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     commission_rate: roundedValue,
     effective_rate: effectiveRate,
     source,
-    historical_note: 'تم تحديث النسبة للمعلم. القيمة الجديدة تنطبق فقط على الطلبات الجديدة بعد الآن. المعاملات السابقة + لقطات order_fees محفوظة بسعرها الأصلي المسجّل وقت الدفع — لا يتم إعادة حسابها أو تعديلها.',
+    historical_note: 'تم تحديث النسبة للمدرس. القيمة الجديدة تنطبق فقط على الطلبات الجديدة بعد الآن. المعاملات السابقة + لقطات order_fees محفوظة بسعرها الأصلي المسجّل وقت الدفع — لا يتم إعادة حسابها أو تعديلها.',
     updated_at: nowIso,
   });
 }

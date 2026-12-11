@@ -35,7 +35,7 @@ export interface StatementPdfInput {
 const LABELS: Record<StatementPdfLang, Record<string, string>> = {
   ar: {
     title: 'كشف حساب شهري',
-    teacher: 'المعلم',
+    teacher: 'المدرس',
     month: 'الشهر',
     issued: 'تاريخ الإصدار',
     opening: 'رصيد افتتاحي',

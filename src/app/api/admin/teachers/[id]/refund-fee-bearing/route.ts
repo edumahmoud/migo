@@ -44,10 +44,10 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     .eq('id', teacherId)
     .maybeSingle();
   if (!teacher) {
-    return NextResponse.json({ success: false, error: 'المعلم غير موجود' }, { status: 404 });
+    return NextResponse.json({ success: false, error: 'المدرس غير موجود' }, { status: 404 });
   }
   if ((teacher as { role: string }).role !== 'teacher') {
-    return NextResponse.json({ success: false, error: 'المستخدم المحدد ليس معلم' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'المستخدم المحدد ليس مدرس' }, { status: 400 });
   }
   const old = Boolean((teacher as { bears_refund_gateway_fee?: boolean | null }).bears_refund_gateway_fee);
   if (old === value) {
