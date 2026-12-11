@@ -87,6 +87,7 @@ export default function AdminVisitsSection() {
   const [period, setPeriod] = useState<VisitPeriod>('day');
   const [data, setData] = useState<Payload | null>(null);
   const [failed, setFailed] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +105,7 @@ export default function AdminVisitsSection() {
           github: json.github ?? null,
         });
         setFailed(false);
+        setRefreshedAt(new Date());
       } else {
         setFailed(true);
       }
@@ -145,6 +147,18 @@ export default function AdminVisitsSection() {
             {p.label}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="ms-auto h-9 rounded-full border border-sky-200 bg-card px-4 text-sm font-medium text-sky-700 transition-colors hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-white/10"
+        >
+          {t('admin.visits.refresh')}
+        </button>
+        {refreshedAt && (
+          <span className="self-center text-xs text-muted-foreground">
+            {t('admin.visits.updatedAt')} {refreshedAt.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

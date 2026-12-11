@@ -2748,7 +2748,9 @@
       "periodYear": "This year",
       "realVisits": "Real visits",
       "downloadSiteVisits": "Download site visits",
-      "chartTitle": "Visits per day"
+      "chartTitle": "Visits per day",
+      "refresh": "Refresh",
+      "updatedAt": "Updated"
     },
     "guardians": {
       "title": "Guardians",
