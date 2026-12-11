@@ -110,7 +110,12 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [marginOpen, setMarginOpen] = useState(false);
   // Gateway fees, broken down by gateway and by period (this month / last month / this year).
   const [gatewayOpen, setGatewayOpen] = useState(false);
-  const [gatewayPeriod, setGatewayPeriod] = useState<'month' | 'last_month' | 'year'>('month');
+  // A month list and a year list, not fixed periods: the user picks the month and
+  // the year, or the whole year. The key doubles as the cache key.
+  const today0 = new Date();
+  const [gatewayYear, setGatewayYear] = useState<number>(today0.getFullYear());
+  const [gatewayMonth, setGatewayMonth] = useState<number | null>(today0.getMonth() + 1);
+  const gatewayKey = `${gatewayYear}-${gatewayMonth ?? 'all'}`;
   const [gatewayByPeriod, setGatewayByPeriod] = useState<Record<string, { byGateway: Array<{ name: string; count: number; refunded: number; gross: number; fees: number }>; total: number } | null>>({});
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
@@ -154,24 +159,31 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
 
   // Each period is fetched from the same server-side statement the cards use, so the dialog and the card agree.
   useEffect(() => {
-    if (!gatewayOpen || gatewayByPeriod[gatewayPeriod] !== undefined) return;
+    if (!gatewayOpen || gatewayByPeriod[gatewayKey] !== undefined) return;
     let cancelled = false;
     (async () => {
       try {
         const headers = await getCachedAuthHeaders();
-        const r = await fetch(`/api/admin/finance/overview?period=${gatewayPeriod}`, { headers }).then((x) => x.json());
+        const from = gatewayMonth === null
+          ? `${gatewayYear}-01-01`
+          : `${gatewayYear}-${String(gatewayMonth).padStart(2, '0')}-01`;
+        const lastDay = gatewayMonth === null ? 31 : new Date(gatewayYear, gatewayMonth, 0).getDate();
+        const to = gatewayMonth === null
+          ? `${gatewayYear}-12-31`
+          : `${gatewayYear}-${String(gatewayMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        const r = await fetch(`/api/admin/finance/overview?period=custom&from=${from}&to=${to}`, { headers }).then((x) => x.json());
         if (cancelled) return;
         const rows = r?.success ? (r.extras?.byGateway ?? []) : null;
         setGatewayByPeriod((prev) => ({
           ...prev,
-          [gatewayPeriod]: rows ? { byGateway: rows, total: r?.cards?.gatewayFees ?? 0 } : null,
+          [gatewayKey]: rows ? { byGateway: rows, total: r?.cards?.gatewayFees ?? 0 } : null,
         }));
       } catch {
-        if (!cancelled) setGatewayByPeriod((prev) => ({ ...prev, [gatewayPeriod]: null }));
+        if (!cancelled) setGatewayByPeriod((prev) => ({ ...prev, [gatewayKey]: null }));
       }
     })();
     return () => { cancelled = true; };
-  }, [gatewayOpen, gatewayPeriod, gatewayByPeriod]);
+  }, [gatewayOpen, gatewayKey, gatewayByPeriod, gatewayMonth, gatewayYear]);
 
   // Live stat cards: refetch silently when the money tables change.
   const rtRefetch = useCallback(() => { if (tab !== 'transactions') void load(true); }, [load, tab]);
@@ -820,27 +832,41 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <DialogHeader>
           <DialogTitle>{t('financeDash.c_fees')}</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-wrap gap-1.5">
-          {([['month', 'هذا الشهر'], ['last_month', 'الشهر الماضي'], ['year', 'هذه السنة']] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setGatewayPeriod(id)}
-              className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${gatewayPeriod === id ? 'border-teal-700 bg-teal-700 text-white' : 'bg-card hover:bg-muted'}`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={gatewayMonth ?? 'all'}
+            onChange={(e) => setGatewayMonth(e.target.value === 'all' ? null : Number(e.target.value))}
+            className="h-9 rounded-lg border bg-card px-2 text-xs"
+            aria-label="الشهر"
+          >
+            <option value="all">السنة كاملة</option>
+            {['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'].map((m, i) => (
+              <option key={m} value={i + 1}>{m}</option>
+            ))}
+          </select>
+          <select
+            value={gatewayYear}
+            onChange={(e) => setGatewayYear(Number(e.target.value))}
+            className="h-9 rounded-lg border bg-card px-2 text-xs"
+            aria-label="السنة"
+          >
+            {Array.from({ length: 5 }, (_, i) => today0.getFullYear() - i).map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+          <span className="text-[11px] text-muted-foreground">
+            {gatewayMonth === null ? `كل ${gatewayYear}` : `${gatewayYear}-${String(gatewayMonth).padStart(2, '0')}`}
+          </span>
         </div>
-        {gatewayByPeriod[gatewayPeriod] === undefined ? (
+        {gatewayByPeriod[gatewayKey] === undefined ? (
           <p className="py-6 text-center text-sm text-muted-foreground">…</p>
-        ) : gatewayByPeriod[gatewayPeriod] === null ? (
+        ) : gatewayByPeriod[gatewayKey] === null ? (
           <p className="py-6 text-center text-sm text-destructive">تعذّر تحميل بيانات البوابات</p>
-        ) : gatewayByPeriod[gatewayPeriod]!.byGateway.length === 0 ? (
+        ) : gatewayByPeriod[gatewayKey]!.byGateway.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t('financeDash.noData')}</p>
         ) : (
           <div className="space-y-2">
-            {gatewayByPeriod[gatewayPeriod]!.byGateway
+            {gatewayByPeriod[gatewayKey]!.byGateway
               .slice()
               .sort((a, b) => b.fees - a.fees)
               .map((g) => (
@@ -858,7 +884,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               ))}
             <div className="flex items-center justify-between border-t pt-2 text-sm">
               <span className="font-medium">الإجمالي</span>
-              <span className="font-semibold tabular-nums text-teal-800 dark:text-teal-300" dir="ltr">{mn(gatewayByPeriod[gatewayPeriod]!.total)}</span>
+              <span className="font-semibold tabular-nums text-teal-800 dark:text-teal-300" dir="ltr">{mn(gatewayByPeriod[gatewayKey]!.total)}</span>
             </div>
           </div>
         )}
