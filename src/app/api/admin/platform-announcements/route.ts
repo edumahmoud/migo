@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { invalidateCache } from '@/lib/platform-announcements-cache';
+import { normalizeAudience } from '@/lib/announcement-audience';
 
 // GET /api/admin/platform-announcements - list all platform announcements
 export async function GET(request: NextRequest) {
@@ -46,6 +47,7 @@ export async function POST(request: NextRequest) {
       icon,
       display_location,
       display_size,
+      audience,
       start_at,
       end_at,
       created_by,
@@ -71,6 +73,7 @@ export async function POST(request: NextRequest) {
         icon: icon || '🎉',
         display_location: display_location || 'everywhere',
         display_size: display_size || 'fullscreen',
+        audience: normalizeAudience(audience),
         start_at: start_at || new Date().toISOString(),
         end_at: end_at || null,
         created_by,
@@ -123,6 +126,7 @@ export async function PATCH(request: NextRequest) {
       icon,
       display_location,
       display_size,
+      audience,
       start_at,
       end_at,
       is_active,
@@ -145,6 +149,7 @@ export async function PATCH(request: NextRequest) {
     if (bg_color !== undefined) updates.bg_color = bg_color;
     if (icon !== undefined) updates.icon = icon;
     if (display_location !== undefined) updates.display_location = display_location;
+    if (audience !== undefined) updates.audience = normalizeAudience(audience);
     if (display_size !== undefined) updates.display_size = display_size;
     if (start_at !== undefined) updates.start_at = start_at;
     if (end_at !== undefined) updates.end_at = end_at;

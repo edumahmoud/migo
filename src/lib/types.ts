@@ -1,3 +1,5 @@
+import type { AnnouncementAudience } from '@/lib/announcement-audience';
+
 // =====================================================
 // AttenDo - TypeScript Type Definitions
 // =====================================================
@@ -578,6 +580,7 @@ export interface PlatformAnnouncement {
   icon: string;
   display_location: PlatformAnnouncementLocation;
   display_size: PlatformAnnouncementSize;
+  audience: AnnouncementAudience;
   start_at: string;
   end_at?: string | null;
   is_active: boolean;

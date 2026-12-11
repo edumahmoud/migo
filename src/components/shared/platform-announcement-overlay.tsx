@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, PartyPopper, Megaphone, AlertTriangle, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
 import type { PlatformAnnouncement, PlatformAnnouncementType, PlatformAnnouncementSize } from '@/lib/types';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
 
 // -------------------------------------------------------
 // Context: Share the active announcement with the login page
@@ -163,7 +164,9 @@ export default function PlatformAnnouncementOverlay({ children }: { children: Re
 
     async function doFetch() {
       try {
-        const res = await fetch('/api/platform-announcements', { cache: 'no-store' });
+        // The token lets the route work out who is asking; the audience filter runs there.
+        const headers = await getCachedAuthHeaders();
+        const res = await fetch('/api/platform-announcements', { cache: 'no-store', headers });
         if (!res.ok) return;
         const result = await res.json();
 
