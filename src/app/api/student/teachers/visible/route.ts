@@ -21,7 +21,24 @@ export async function GET(request: NextRequest) {
 
   const showAll = await getShowAllPublishedTeachers();
 
-  if (!showAll) {
+  // The teacher list depends on the switch. A student's own seats never do: the
+  // «مشترك فيها فقط» tab must list them whether the platform switch is on or off,
+  // so the seats are read below in every branch instead of only in the ON path.
+  let teacherIds: string[] = [];
+  if (showAll) {
+    const { data: published, error: subjectError } = await supabaseServer
+      .from('subjects')
+      .select('teacher_id')
+      .eq('is_paused', false)
+      .eq('subscription_open', true);
+    if (subjectError) {
+      console.error('[teachers/visible] subject lookup failed:', subjectError.message);
+      return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
+    }
+    teacherIds = [...new Set(((published ?? []) as Array<{ teacher_id: string | null }>)
+      .map((s) => s.teacher_id)
+      .filter((id): id is string => Boolean(id)))];
+  } else {
     const { data: links, error } = await supabaseServer
       .from('teacher_student_links')
       .select('teacher_id')
@@ -31,44 +48,16 @@ export async function GET(request: NextRequest) {
       console.error('[teachers/visible] link lookup failed:', error.message);
       return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
     }
-    const ids = ((links ?? []) as Array<{ teacher_id: string }>).map((l) => l.teacher_id);
-    if (ids.length === 0) {
-      return NextResponse.json({ success: true, show_all_published_teachers: false, teachers: [] });
-    }
-    const { data: teachers } = await supabaseServer
+    teacherIds = ((links ?? []) as Array<{ teacher_id: string }>).map((l) => l.teacher_id);
+  }
+
+  const { data: teachers, error: teacherError } = teacherIds.length === 0
+    ? { data: [] as Array<{ id: string; name: string | null; avatar_url: string | null; teacher_code: string | null }>, error: null }
+    : await supabaseServer
       .from('users')
       .select('id, name, avatar_url, teacher_code')
-      .in('id', ids);
-    return NextResponse.json({
-      success: true,
-      show_all_published_teachers: false,
-      teachers: teachers ?? [],
-    });
-  }
-
-  // Every teacher with at least one published course.
-  const { data: published, error: subjectError } = await supabaseServer
-    .from('subjects')
-    .select('teacher_id')
-    .eq('is_paused', false)
-    .eq('subscription_open', true);
-  if (subjectError) {
-    console.error('[teachers/visible] subject lookup failed:', subjectError.message);
-    return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
-  }
-  const teacherIds = [...new Set(((published ?? []) as Array<{ teacher_id: string | null }>)
-    .map((s) => s.teacher_id)
-    .filter((id): id is string => Boolean(id)))];
-
-  if (teacherIds.length === 0) {
-    return NextResponse.json({ success: true, show_all_published_teachers: true, teachers: [] });
-  }
-
-  const { data: teachers, error: teacherError } = await supabaseServer
-    .from('users')
-    .select('id, name, avatar_url, teacher_code')
-    .in('id', teacherIds)
-    .eq('role', 'teacher');
+      .in('id', teacherIds)
+      .eq('role', 'teacher');
   if (teacherError) {
     console.error('[teachers/visible] teacher lookup failed:', teacherError.message);
     return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
@@ -76,7 +65,7 @@ export async function GET(request: NextRequest) {
 
   // The «كل المعلمين» tab shows each teacher's own courses, so they ride along
   // with the teacher row instead of a second round-trip per teacher.
-  const { data: courseRows } = await supabaseServer
+  const { data: courseRows } = teacherIds.length === 0 ? { data: [] } : await supabaseServer
     .from('subjects')
     .select('id, name, price, currency, join_code, teacher_id, description, thumbnail_url, color, term_label, category_id')
     .in('teacher_id', teacherIds)
@@ -244,11 +233,11 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    show_all_published_teachers: true,
-    teachers: ((teachers ?? []) as Array<{ id: string }>).map((teacher) => ({
+    show_all_published_teachers: showAll,
+    teachers: showAll ? ((teachers ?? []) as Array<{ id: string }>).map((teacher) => ({
       ...teacher,
       courses: coursesByTeacher.get(teacher.id) ?? [],
-    })),
+    })) : [],
     my_courses: myCourses,
   });
 }
