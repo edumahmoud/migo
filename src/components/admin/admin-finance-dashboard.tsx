@@ -108,6 +108,10 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [tab, setTab] = useState<SubTab>('overview');
   const [refundSubTab, setRefundSubTab] = useState<'list' | 'requests'>('list');
   const [marginOpen, setMarginOpen] = useState(false);
+  // Gateway fees, broken down by gateway and by period (this month / last month / this year).
+  const [gatewayOpen, setGatewayOpen] = useState(false);
+  const [gatewayPeriod, setGatewayPeriod] = useState<'month' | 'last_month' | 'year'>('month');
+  const [gatewayByPeriod, setGatewayByPeriod] = useState<Record<string, { byGateway: Array<{ name: string; count: number; refunded: number; gross: number; fees: number }>; total: number } | null>>({});
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -147,6 +151,27 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   }, [period, from, to, compare]);
 
   useEffect(() => { if (tab !== 'transactions') void load(); }, [load, tab]);
+
+  // Each period is fetched from the same server-side statement the cards use, so the dialog and the card agree.
+  useEffect(() => {
+    if (!gatewayOpen || gatewayByPeriod[gatewayPeriod] !== undefined) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const headers = await getCachedAuthHeaders();
+        const r = await fetch(`/api/admin/finance/overview?period=${gatewayPeriod}`, { headers }).then((x) => x.json());
+        if (cancelled) return;
+        const rows = r?.success ? (r.extras?.byGateway ?? []) : null;
+        setGatewayByPeriod((prev) => ({
+          ...prev,
+          [gatewayPeriod]: rows ? { byGateway: rows, total: r?.cards?.gatewayFees ?? 0 } : null,
+        }));
+      } catch {
+        if (!cancelled) setGatewayByPeriod((prev) => ({ ...prev, [gatewayPeriod]: null }));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [gatewayOpen, gatewayPeriod, gatewayByPeriod]);
 
   // Live stat cards: refetch silently when the money tables change.
   const rtRefetch = useCallback(() => { if (tab !== 'transactions') void load(true); }, [load, tab]);
@@ -650,7 +675,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
             <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
             <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
-            <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+            <button
+              type="button"
+              onClick={() => setGatewayOpen(true)}
+              className="min-w-0 rounded-xl text-start transition-shadow hover:ring-2 hover:ring-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              aria-label={`${t('financeDash.c_fees')} — ${t('financeDash.byGateway')}`}
+            >
+              <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${money(c.avgPerSub)}`} subtitle={t('financeDash.c_fees_s')} />
+            </button>
             <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
             <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
             <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
@@ -782,6 +814,58 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     );
   };
 
+  const gatewayDialog = (
+    <Dialog open={gatewayOpen} onOpenChange={setGatewayOpen}>
+      <DialogContent className="max-w-lg" dir="rtl">
+        <DialogHeader>
+          <DialogTitle>{t('financeDash.c_fees')}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-wrap gap-1.5">
+          {([['month', 'هذا الشهر'], ['last_month', 'الشهر الماضي'], ['year', 'هذه السنة']] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setGatewayPeriod(id)}
+              className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${gatewayPeriod === id ? 'border-teal-700 bg-teal-700 text-white' : 'bg-card hover:bg-muted'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {gatewayByPeriod[gatewayPeriod] === undefined ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">…</p>
+        ) : gatewayByPeriod[gatewayPeriod] === null ? (
+          <p className="py-6 text-center text-sm text-destructive">تعذّر تحميل بيانات البوابات</p>
+        ) : gatewayByPeriod[gatewayPeriod]!.byGateway.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">{t('financeDash.noData')}</p>
+        ) : (
+          <div className="space-y-2">
+            {gatewayByPeriod[gatewayPeriod]!.byGateway
+              .slice()
+              .sort((a, b) => b.fees - a.fees)
+              .map((g) => (
+                <div key={g.name} className="rounded-lg border p-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-medium text-foreground">{g.name || t('financeDash.na')}</span>
+                    <span className="shrink-0 text-lg font-semibold tabular-nums text-teal-800 dark:text-teal-300" dir="ltr">{mn(g.fees)}</span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                    <span>{t('financeDash.t_gross')}: <span className="tabular-nums" dir="ltr">{mn(g.gross)}</span></span>
+                    <span>{t('financeDash.colRefunded')}: <span className="tabular-nums" dir="ltr">{num(g.refunded)}</span></span>
+                    <span>{t('financeDash.colOrders')}: <span className="tabular-nums">{num(g.count)}</span></span>
+                  </div>
+                </div>
+              ))}
+            <div className="flex items-center justify-between border-t pt-2 text-sm">
+              <span className="font-medium">الإجمالي</span>
+              <span className="font-semibold tabular-nums text-teal-800 dark:text-teal-300" dir="ltr">{mn(gatewayByPeriod[gatewayPeriod]!.total)}</span>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+
   const marginDialog = (
     <Dialog open={marginOpen} onOpenChange={setMarginOpen}>
         <DialogContent className="sm:max-w-2xl" dir="rtl">
@@ -805,5 +889,6 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     </Dialog>
   );
 
-  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}{confirmDialog}{marginDialog}</div>);
+  return (<div className="space-y-6" dir={direction}>{header}{tabsBar}{periodBar}{body()}{confirmDialog}{gatewayDialog}
+      {marginDialog}</div>);
 }
