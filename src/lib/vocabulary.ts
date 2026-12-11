@@ -84,14 +84,12 @@ export function usesLessonVocabulary(titleId: string | null | undefined): boolea
  * reads their own words, and this swaps them in the rendered string. Doing it here
  * means one place changes, not three hundred call sites.
  */
-const CANONICAL = {
-  unitOne: 'محاضرة',
-  unitMany: 'محاضرات',
-  sessionOne: 'جلسة',
-  sessionMany: 'جلسات',
-  containerOne: 'مقرر',
-  containerMany: 'مقررات',
-} as const;
+// The platform's own strings are not consistent: a course card counts «دروس» while a
+// lecture tab says «محاضرات», and the same split exists for the container. Both
+// wordings are canonical, so both are normalised to the title's words.
+const UNIT_WORDS = ['محاضرات', 'دروس', 'محاضرة', 'درس'] as const;
+const SESSION_WORDS = ['جلسات', 'جلسة'] as const;
+const CONTAINER_WORDS = ['مقررات', 'كورسات', 'مقرر', 'كورس'] as const;
 
 function swap(text: string, from: string, to: string): string {
   if (from === to || !text.includes(from)) return text;
@@ -102,11 +100,15 @@ function swap(text: string, from: string, to: string): string {
 /** Rewrite the canonical nouns of one string into the vocabulary of a title. */
 export function applyVocabulary(text: string, vocab: Vocabulary): string {
   let out = text;
-  out = swap(out, CANONICAL.unitMany, vocab.lesson.many);
-  out = swap(out, CANONICAL.unitOne, vocab.lesson.one);
-  out = swap(out, CANONICAL.sessionMany, vocab.session.many);
-  out = swap(out, CANONICAL.sessionOne, vocab.session.one);
-  out = swap(out, CANONICAL.containerMany, vocab.container.many);
-  out = swap(out, CANONICAL.containerOne, vocab.container.one);
+  // Longest word first, so «محاضرات» is not left as «محاضرة» + «ت».
+  for (const word of UNIT_WORDS) {
+    out = swap(out, word, word.endsWith('ات') || word.endsWith('وس') ? vocab.lesson.many : vocab.lesson.one);
+  }
+  for (const word of SESSION_WORDS) {
+    out = swap(out, word, word === 'جلسات' ? vocab.session.many : vocab.session.one);
+  }
+  for (const word of CONTAINER_WORDS) {
+    out = swap(out, word, word.endsWith('ات') ? vocab.container.many : vocab.container.one);
+  }
   return out;
 }

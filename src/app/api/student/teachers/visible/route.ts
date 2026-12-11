@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     ? { data: [] as Array<{ id: string; name: string | null; avatar_url: string | null; teacher_code: string | null }>, error: null }
     : await supabaseServer
       .from('users')
-      .select('id, name, avatar_url, teacher_code')
+      .select('id, name, avatar_url, teacher_code, title_id')
       .in('id', teacherIds)
       .eq('role', 'teacher');
   if (teacherError) {
@@ -216,19 +216,22 @@ export async function GET(request: NextRequest) {
   const myCourseRows = allRows.filter((row) => held.has(row.id));
   const myTeacherIds = [...new Set(myCourseRows.map((row) => row.teacher_id).filter((id): id is string => Boolean(id)))];
   const teacherNameById = new Map<string, string>();
+  const teacherTitleById = new Map<string, string | null>();
   if (myTeacherIds.length > 0) {
     const { data: myTeachers } = await supabaseServer
       .from('users')
-      .select('id, name')
+      .select('id, name, title_id')
       .in('id', myTeacherIds);
-    for (const teacher of ((myTeachers ?? []) as Array<{ id: string; name: string | null }>)) {
+    for (const teacher of ((myTeachers ?? []) as Array<{ id: string; name: string | null; title_id?: string | null }>)) {
       teacherNameById.set(teacher.id, teacher.name ?? '');
+      teacherTitleById.set(teacher.id, teacher.title_id ?? null);
     }
   }
   const myCourses = myCourseRows.map((row) => ({
     ...toCard(row),
     teacherId: row.teacher_id,
     teacherName: row.teacher_id ? (teacherNameById.get(row.teacher_id) ?? '') : '',
+    teacherTitleId: row.teacher_id ? (teacherTitleById.get(row.teacher_id) ?? null) : null,
   }));
 
   return NextResponse.json({
