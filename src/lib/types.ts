@@ -388,6 +388,14 @@ export interface SubjectVideo {
   duration?: number;
   view_count: number;
   comments_enabled: boolean;
+  /** The lesson this video is assigned to (v103 column). NULL = library video. */
+  lesson_id?: string | null;
+  /** The video's place among the parts of its lesson (v283). */
+  sort_order?: number;
+  /** When the video was assigned to its lesson (v283). NULL = library video. */
+  assigned_at?: string | null;
+  /** Hidden videos stay assigned but are not shown to students (v284). */
+  is_visible?: boolean;
   created_at: string;
   updated_at: string;
   uploader_name?: string;

@@ -212,11 +212,13 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   const fetchVideos = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-      const { data, error } = await supabase
+      // A hidden video stays assigned but is not for students to see.
+      let videosQuery = supabase
         .from('subject_videos')
         .select('*')
-        .eq('subject_id', subjectId)
-        .order('created_at', { ascending: false });
+        .eq('subject_id', subjectId);
+      if (role === 'student') videosQuery = videosQuery.eq('is_visible', true);
+      const { data, error } = await videosQuery.order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error fetching videos:', error);
@@ -705,6 +707,32 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   };
 
   // -------------------------------------------------------
+  // Show or hide a video inside the course (it stays assigned either way)
+  // -------------------------------------------------------
+  const handleToggleVisible = async (video: SubjectVideoWithUploader) => {
+    const next = video.is_visible === false;
+    setVideos((prev) => prev.map((v) => (v.id === video.id ? { ...v, is_visible: next } : v)));
+    try {
+      const headers = await getCachedAuthHeaders();
+      const res = await fetch('/api/videos/visibility', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ videoId: video.id, visible: next }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.error || 'failed');
+      toast.success(
+        next
+          ? (locale === 'en' ? 'Video is visible to students' : 'الفيديو ظاهر للطلبة')
+          : (locale === 'en' ? 'Video hidden from students' : 'الفيديو مخفي عن الطلبة'),
+      );
+    } catch {
+      setVideos((prev) => prev.map((v) => (v.id === video.id ? { ...v, is_visible: video.is_visible } : v)));
+      toast.error(locale === 'en' ? 'Could not change visibility' : 'تعذّر تغيير ظهور الفيديو');
+    }
+  };
+
+  // -------------------------------------------------------
   // Assign a video to a lesson of this course
   // -------------------------------------------------------
   const handleAssign = async () => {
@@ -1121,6 +1149,24 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     <p className="flex items-center gap-1 text-[11px] text-sky-800 dark:text-sky-300">
                       <BookOpen className="h-3 w-3" />
                       {lessonTitleById.get(video.lesson_id ?? '') ?? (locale === 'en' ? 'No lesson' : 'بدون درس')}
+                      {video.lesson_id && (role === 'teacher' || role === 'admin' || role === 'superadmin') && (
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={video.is_visible !== false}
+                          onClick={(e) => { e.stopPropagation(); handleToggleVisible(video); }}
+                          className={`ms-1 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
+                            video.is_visible === false
+                              ? 'border-rose-300 text-rose-700 dark:border-rose-800 dark:text-rose-300'
+                              : 'border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300'
+                          }`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${video.is_visible === false ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+                          {video.is_visible === false
+                            ? (locale === 'en' ? 'Hidden' : 'مخفي')
+                            : (locale === 'en' ? 'Visible' : 'ظاهر')}
+                        </button>
+                      )}
                       {!video.lesson_id && (role === 'teacher' || role === 'admin' || role === 'superadmin') && (
                         <button
                           type="button"
