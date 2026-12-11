@@ -338,7 +338,7 @@ export default function AdminPayoutsSection() {
                           consistency in both LTR + RTL layouts. */}
                       <SortableHead label={isRTL ? 'التاريخ' : 'Date'} active={sortKey === 'date'} dir={sortDir} onSort={(d) => onSort('date', d)} align="center" className="text-center w-[150px] sm:w-[170px]" />
                       <SortableHead label={isRTL ? 'المرجع' : 'Reference'} active={sortKey === 'reference'} dir={sortDir} onSort={(d) => onSort('reference', d)} align="center" className="text-center w-[140px] sm:w-[170px]" />
-                      <SortableHead label={isRTL ? 'المعلم' : 'Teacher'} active={sortKey === 'teacher'} dir={sortDir} onSort={(d) => onSort('teacher', d)} align="center" className="text-center w-[120px] sm:w-[140px]" />
+                      <SortableHead label={isRTL ? 'المدرس' : 'Teacher'} active={sortKey === 'teacher'} dir={sortDir} onSort={(d) => onSort('teacher', d)} align="center" className="text-center w-[120px] sm:w-[140px]" />
                       <TableHead className="text-center">{isRTL ? 'الوسيلة' : 'Method'}</TableHead>
                       <SortableHead label={isRTL ? 'المبلغ' : 'Amount'} active={sortKey === 'amount'} dir={sortDir} onSort={(d) => onSort('amount', d)} align="center" className="text-center w-[120px] sm:w-[140px]" />
                       <TableHead className="text-center w-[100px]">{isRTL ? 'الحالة' : 'Status'}</TableHead>

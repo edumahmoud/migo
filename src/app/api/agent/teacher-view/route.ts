@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'المعلم لم يمنحك صلاحية رؤية هذا القسم. تواصل معه للتفعيل.',
+        error: 'المدرس لم يمنحك صلاحية رؤية هذا القسم. تواصل معه للتفعيل.',
       },
       { status: 403 },
     );

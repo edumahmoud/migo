@@ -51,7 +51,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
   // The share stays pending until the refund window has passed.
   if (record.status === 'paid' && record.created_at > (await refundWindowCutoffIso())) {
-    return NextResponse.json({ success: false, error: 'هذه العملية ما زالت داخل مدة الاسترداد، وحصة المعلم معلّقة حتى انتهائها' }, { status: 409 });
+    return NextResponse.json({ success: false, error: 'هذه العملية ما زالت داخل مدة الاسترداد، وحصة المدرس معلّقة حتى انتهائها' }, { status: 409 });
   }
   // Only 'paid' records can be settled
   if (record.status !== 'paid') {

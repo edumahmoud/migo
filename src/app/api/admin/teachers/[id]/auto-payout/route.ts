@@ -62,10 +62,10 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     .eq('id', teacherId)
     .maybeSingle();
   if (tErr || !teacher) {
-    return NextResponse.json({ success: false, error: 'المعلم غير موجود' }, { status: 404 });
+    return NextResponse.json({ success: false, error: 'المدرس غير موجود' }, { status: 404 });
   }
   if ((teacher as { role: string }).role !== 'teacher') {
-    return NextResponse.json({ success: false, error: 'المستخدم المحدد ليس معلم' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'المستخدم المحدد ليس مدرس' }, { status: 400 });
   }
 
   // Update the flag
@@ -100,7 +100,7 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
     feature_globally_enabled: featureGloballyEnabled,
     paymob_configured: paymobConfigured,
     warning: enabled && (!featureGloballyEnabled || !paymobConfigured)
-      ? 'تم تفعيل الإعداد لهذا المعلم، لكن الميزة غير مفعّلة على مستوى المنصة (AUTO_PAYOUT_FEATURE_ENABLED أو مفاتيح Paymob Payouts غير مضبوطة). التسوية ستظل يدوية حتى تكتمل الإعدادات.'
+      ? 'تم تفعيل الإعداد لهذا المدرس، لكن الميزة غير مفعّلة على مستوى المنصة (AUTO_PAYOUT_FEATURE_ENABLED أو مفاتيح Paymob Payouts غير مضبوطة). التسوية ستظل يدوية حتى تكتمل الإعدادات.'
       : null,
   });
 }

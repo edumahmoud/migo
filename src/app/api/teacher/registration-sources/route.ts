@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
   if (auth.role !== 'teacher') {
     return NextResponse.json(
-      { success: false, error: 'يُسمح فقط بدور المعلم بإنشاء مصادر التسجيل' },
+      { success: false, error: 'يُسمح فقط بدور المدرس بإنشاء مصادر التسجيل' },
       { status: 403 }
     );
   }

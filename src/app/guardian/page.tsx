@@ -71,7 +71,7 @@ const T = {
     reasonSubject: (s: string, p: number) => `${s}: المؤشر ${p}%`,
     reasonInactivity: (d: number) => `لا يوجد نشاط منذ ${d} أيام`,
     langToggle: 'English',
-    note: 'هذه الصفحة للعرض فقط. للتجديد أو التعطيل يُرجى التواصل مع الطالب أو المعلم.',
+    note: 'هذه الصفحة للعرض فقط. للتجديد أو التعطيل يُرجى التواصل مع الطالب أو المدرس.',
   },
   en: {
     dir: 'ltr' as const,

@@ -11,7 +11,7 @@ export async function handleScormUpload(request: NextRequest, library: boolean) 
   const userId = auth.user.id;
   // The platform library is teacher-upload only; admins manage but do not upload.
   if (library && (await getUserRole(userId)) !== 'teacher') {
-    return NextResponse.json({ success: false, error: 'رفع الحزم إلى المكتبة متاح للمعلمين فقط' }, { status: 403 });
+    return NextResponse.json({ success: false, error: 'رفع الحزم إلى المكتبة متاح للمدرسين فقط' }, { status: 403 });
   }
   let ownedKey: string | undefined;
   try {

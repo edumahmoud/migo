@@ -1280,7 +1280,7 @@ export default function TeacherStudentTrackingSection({
               <div className="p-2.5 rounded-lg bg-violet-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-violet-200 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:border-border">
                 <p className="text-[11px] text-violet-800 dark:text-foreground leading-relaxed">
                   {locale === 'ar'
-                    ? 'ℹ الإجراء المقترح هو اقتراح استشاري للمعلم فقط — لا يُطبَّق تلقائياً على درجة الطالب أو سجله الأكاديمي.'
+                    ? 'ℹ الإجراء المقترح هو اقتراح استشاري للمدرس فقط — لا يُطبَّق تلقائياً على درجة الطالب أو سجله الأكاديمي.'
                     : 'ℹ The suggested action is advisory only for the teacher — never applied automatically to the student\'s grade or academic record.'}
                 </p>
               </div>
@@ -1346,7 +1346,7 @@ export default function TeacherStudentTrackingSection({
 
             {/* ── Teacher Action Tip ── */}
             <div className="p-3 rounded-lg bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border">
-              <p className="text-xs font-medium text-sky-700 dark:text-foreground mb-1">💡 {locale === 'ar' ? 'نصيحة للمعلم' : 'Teacher Tip'}</p>
+              <p className="text-xs font-medium text-sky-700 dark:text-foreground mb-1">💡 {locale === 'ar' ? 'نصيحة للمدرس' : 'Teacher Tip'}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {locale === 'ar'
                   ? 'استخدم التصفية حسب مستوى الخطورة لتحديد الطلاب الذين يحتاجون تدخلاً عاجلاً. الطلاب "في خطر" (≥ 6 نقاط) يجب التواصل معهم فوراً. راقب المقررات "في خطر" لكل طالب لمعرفة أين يحتاج الدعم. افتح نافذة تفاصيل الطالب لرؤية الإجراء التعليمي المقترح لكل سبب. لاحظ أن الطلاب الجدد يظهرون بتنبيه "بيانات غير كافية" — لا يعني ذلك أنهم في خطر، بل أن النظام بحاجة لمزيد من الوقت لتقييمهم.'

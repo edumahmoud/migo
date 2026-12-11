@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
     const role = await getUserRole(authResult.user.id);
     if (!role || (role !== 'teacher' && role !== 'admin' && role !== 'superadmin')) {
-      return NextResponse.json({ success: false, error: 'رفع الفيديوهات متاح للمعلمين والمشرفين فقط' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'رفع الفيديوهات متاح للمدرسين والمشرفين فقط' }, { status: 403 });
     }
 
     if (role === 'teacher') {

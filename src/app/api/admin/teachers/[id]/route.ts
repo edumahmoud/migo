@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   if (teacherErr || !teacher) {
     return NextResponse.json(
-      { success: false, error: 'المعلم غير موجود' },
+      { success: false, error: 'المدرس غير موجود' },
       { status: 404 },
     );
   }

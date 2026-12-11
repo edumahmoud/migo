@@ -22,13 +22,13 @@ interface UserRow { id: string; name: string; email: string; role: string }
 const TEXT = {
   ar: {
     title: 'إرسال إشعار', desc: 'أرسل إشعارًا (داخل التطبيق + إشعار على الهاتف) لكل المستخدمين أو لفئة محددة.',
-    audience: 'المستلمون', all: 'كل المستخدمين', teachers: 'المعلمون', students: 'الطلاب', admins: 'الأدمن',
+    audience: 'المستلمون', all: 'كل المستخدمين', teachers: 'المدرسون', students: 'الطلاب', admins: 'الأدمن',
     subject: 'طلاب مادة', users: 'مستخدمون محددون', pickSubject: 'اختر المادة', search: 'ابحث بالاسم أو الإيميل أو الرمز',
     ttl: 'العنوان', msg: 'الرسالة', recipients: 'عدد المستلمين', send: 'إرسال', confirm: 'تأكيد الإرسال', cancel: 'إلغاء',
     sentTo: 'تم الإرسال إلى', tabSend: 'إرسال', tabHistory: 'السجل', none: 'لا يوجد مستلمون', fill: 'اكتب العنوان والرسالة', fail: 'تعذر الإرسال',
     history: 'سجل الإشعارات المرسلة', noHistory: 'لا توجد إشعارات مرسلة بعد', resend: 'إعادة إرسال', by: 'بواسطة', resentTag: 'إعادة إرسال',
     resendConfirm: (n: number) => `سيتم إعادة إرسال هذا الإشعار إلى ${n} مستخدم حاليًا في نفس الفئة.`,
-    aud: { all: 'كل المستخدمين', teachers: 'المعلمون', students: 'الطلاب', admins: 'الأدمن', subject: 'طلاب مادة', users: 'مستخدمون محددون' } as Record<string, string>,
+    aud: { all: 'كل المستخدمين', teachers: 'المدرسون', students: 'الطلاب', admins: 'الأدمن', subject: 'طلاب مادة', users: 'مستخدمون محددون' } as Record<string, string>,
     confirmText: (n: number) => `سيتم إرسال الإشعار إلى ${n} مستخدم. لا يمكن التراجع بعد الإرسال.`,
   },
   en: {

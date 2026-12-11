@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
   const code = (request.nextUrl.searchParams.get('code') ?? '').trim().toUpperCase();
   if (!code) {
-    return NextResponse.json({ success: false, error: 'أدخل رمز المعلم' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'أدخل رمز المدرس' }, { status: 400 });
   }
 
   const { data: teacherRow, error: teacherErr } = await supabaseServer
@@ -30,11 +30,11 @@ export async function GET(request: NextRequest) {
 
   if (teacherErr) {
     console.error('[teachers/search] lookup failed:', teacherErr.message);
-    return NextResponse.json({ success: false, error: 'تعذّر البحث عن المعلم' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'تعذّر البحث عن المدرس' }, { status: 500 });
   }
   const teacher = teacherRow as { id: string; name: string | null; avatar_url: string | null; teacher_code: string; role: string } | null;
   if (!teacher || teacher.role !== 'teacher') {
-    return NextResponse.json({ success: false, error: 'لم يتم العثور على معلم بهذا الرمز' }, { status: 404 });
+    return NextResponse.json({ success: false, error: 'لم يتم العثور على مدرس بهذا الرمز' }, { status: 404 });
   }
 
   const { data: banned } = await supabaseServer
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     && banRow!.is_active !== false
     && (!banRow!.ban_until || new Date(banRow!.ban_until) > new Date());
   if (bannedNow) {
-    return NextResponse.json({ success: false, error: 'هذا المعلم موقوف. تواصل مع الإدارة.' }, { status: 403 });
+    return NextResponse.json({ success: false, error: 'هذا المدرس موقوف. تواصل مع الإدارة.' }, { status: 403 });
   }
 
   const { data: subjectRows } = await supabaseServer

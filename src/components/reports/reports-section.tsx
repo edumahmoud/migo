@@ -1362,7 +1362,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                               const txt = ar === 'reporter' ? tr('الشاكي', 'Reporter')
                                 : ar === 'reported' ? tr('المشكو منه', 'Reported person')
                                 : ar === 'student' ? tr('طالب', 'Student')
-                                : ar === 'teacher' ? tr('معلم', 'Teacher')
+                                : ar === 'teacher' ? tr('مدرس', 'Teacher')
                                 : ar === 'admin' ? tr('مشرف', 'Admin')
                                 : ar === 'superadmin' ? tr('مدير', 'Super admin') : null;
                               return txt ? <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">{txt}</span> : null;

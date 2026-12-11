@@ -109,7 +109,7 @@ export async function buildAutoPayoutPreview(teacherId: string): Promise<AutoPay
     .maybeSingle();
   const methodId = (m as { id: string } | null)?.id ?? null;
   if (!methodId) {
-    issues.push('لا توجد طريقة استلام افتراضية مفعّلة لهذا المعلم');
+    issues.push('لا توجد طريقة استلام افتراضية مفعّلة لهذا المدرس');
   } else {
     out.methodId = methodId;
     let resolved: Awaited<ReturnType<typeof resolvePayoutMethod>> = null;

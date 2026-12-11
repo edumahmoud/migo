@@ -147,7 +147,7 @@ export function FinancialCharts({
   // requires accepting possibly-undefined values.
   const tooltipFormatter = (value: unknown, name: unknown) => {
     const labels: Record<string, string> = {
-      teacher_share: t('financial.summary.teacherShare') || 'حصة المعلم',
+      teacher_share: t('financial.summary.teacherShare') || 'حصة المدرس',
       platform_share: t('adminFinancial.summary.platformShare') || 'حصة المنصة',
       gross_amount: t('financial.summary.totalGross') || 'الإجمالي',
     };
@@ -217,7 +217,7 @@ export function FinancialCharts({
               wrapperStyle={{ fontSize: 11 }}
               formatter={(value: unknown) => {
                 const labels: Record<string, string> = {
-                  teacher_share: t('financial.summary.teacherShare') || 'حصة المعلم',
+                  teacher_share: t('financial.summary.teacherShare') || 'حصة المدرس',
                   platform_share: t('adminFinancial.summary.platformShare') || 'حصة المنصة',
                   gross_amount: t('financial.summary.totalGross') || 'الإجمالي',
                 };
@@ -278,7 +278,7 @@ export function FinancialCharts({
               wrapperStyle={{ fontSize: 11 }}
               formatter={(value: unknown) => {
                 const labels: Record<string, string> = {
-                  teacher_share: t('financial.summary.teacherShare') || 'حصة المعلم',
+                  teacher_share: t('financial.summary.teacherShare') || 'حصة المدرس',
                   platform_share: t('adminFinancial.summary.platformShare') || 'حصة المنصة',
                   gross_amount: t('financial.summary.totalGross') || 'الإجمالي',
                 };

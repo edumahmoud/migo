@@ -54,7 +54,7 @@ const ACTION_EN: Record<string, string> = {
 // Nouns/entities here cover every audit_attach() table and every code path that writes audit_events.
 const NOUN: Record<string, [string, string]> = {
   user: ['مستخدم', 'User'], ban: ['حظر', 'Ban'], suspension: ['إيقاف طالب', 'Student suspension'], agent: ['مندوب تسجيل', 'Registration agent'],
-  subject: ['مادة', 'Subject'], subject_teacher: ['ربط معلم بمادة', 'Subject-teacher link'],
+  subject: ['مادة', 'Subject'], subject_teacher: ['ربط مدرس بمادة', 'Subject-teacher link'],
   order: ['طلب', 'Order'], order_force_activate: ['تفعيل طلب يدويًا', 'Forced order activation'], ledger: ['قيد مالي', 'Ledger entry'], ledger_entry: ['قيد مالي', 'Ledger entry'],
   payment: ['دفعة', 'Payment'], gateway: ['بوابة دفع', 'Payment gateway'], gateway_audit: ['سجل بوابة دفع', 'Gateway log'],
   payout: ['طلب سحب', 'Payout'], payout_method: ['وسيلة سحب', 'Payout method'], commission: ['عمولة', 'Commission'], fee: ['رسوم', 'Fee'],

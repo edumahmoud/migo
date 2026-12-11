@@ -511,7 +511,7 @@ export async function PATCH(
       const fwdRole = await getUserRole(forwarded_to);
       if (!fwdRole || fwdRole === 'student') {
         return NextResponse.json(
-          { success: false, error: 'يمكن التحويل إلى معلم أو مشرف فقط' },
+          { success: false, error: 'يمكن التحويل إلى مدرس أو مشرف فقط' },
           { status: 400 }
         );
       }

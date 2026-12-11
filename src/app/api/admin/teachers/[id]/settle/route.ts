@@ -140,7 +140,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // Filter out entries already linked to payouts
   const eligibleIds = (eligibleEntries ?? []).map((e: { id: string }) => e.id);
   if (eligibleIds.length === 0) {
-    return NextResponse.json({ success: false, error: 'لا توجد مبالغ متاحة للتسوية لهذا المعلم' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'لا توجد مبالغ متاحة للتسوية لهذا المدرس' }, { status: 400 });
   }
 
   const { data: linkedIds } = await supabaseServer

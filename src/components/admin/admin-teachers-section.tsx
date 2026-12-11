@@ -741,10 +741,10 @@ export default function AdminTeachersSection() {
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Users className="h-6 w-6 text-sky-600 dark:text-foreground" />
-          {t('admin.teacherAccounts') || 'حسابات المعلمين'}
+          {t('admin.teacherAccounts') || 'حسابات المدرسين'}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {t('admin.teacherAccountsDesc') || 'إدارة حسابات المعلمين وعرض المعلومات المالية'}
+          {t('admin.teacherAccountsDesc') || 'إدارة حسابات المدرسين وعرض المعلومات المالية'}
         </p>
       </div>
 
@@ -826,10 +826,10 @@ export default function AdminTeachersSection() {
       {/* Teachers list */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t('admin.teachersList') || 'قائمة المعلمين'}</CardTitle>
+          <CardTitle className="text-base">{t('admin.teachersList') || 'قائمة المدرسين'}</CardTitle>
           {pagination && (
             <CardDescription className="text-xs">
-              {pagination.total_count} {t('admin.teachersTotal') || 'معلم'} • {t('common.page')} {page} {t('common.of')} {pagination.total_pages || 1}
+              {pagination.total_count} {t('admin.teachersTotal') || 'مدرس'} • {t('common.page')} {page} {t('common.of')} {pagination.total_pages || 1}
             </CardDescription>
           )}
         </CardHeader>
@@ -846,7 +846,7 @@ export default function AdminTeachersSection() {
           ) : teachers.length === 0 ? (
             <div className="flex flex-col items-center py-16 gap-3">
               <Users className="h-8 w-8 text-muted-foreground opacity-30" />
-              <p className="text-sm text-muted-foreground">{t('admin.noTeachers') || 'لا يوجد معلمون'}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.noTeachers') || 'لا يوجد مدرسون'}</p>
             </div>
           ) : (
             <>

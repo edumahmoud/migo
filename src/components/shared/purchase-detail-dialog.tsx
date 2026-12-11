@@ -145,11 +145,11 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
                         </div>
                       </div>
                       <div className="mt-1 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                        <span>{tr('حصة المعلم', 'Teacher')}: {money(c.teacher_share, c.currency)}</span>
+                        <span>{tr('حصة المدرس', 'Teacher')}: {money(c.teacher_share, c.currency)}</span>
                         <span>{tr('حصة المنصة', 'Platform')}: {money(c.platform_share, c.currency)}</span>
                         <span>{tr('الرسوم', 'Fees')}: {money(c.gateway_fee, c.currency)}</span>
                       </div>
-                      {role === 'admin' && <p className="mt-1 text-xs text-muted-foreground">{tr('المعلم', 'Teacher')}: {c.teacher_name}</p>}
+                      {role === 'admin' && <p className="mt-1 text-xs text-muted-foreground">{tr('المدرس', 'Teacher')}: {c.teacher_name}</p>}
                       {c.refunds.length > 0 && (
                         <ul className="mt-2 space-y-1 text-xs">
                           {c.refunds.map((f, i) => (
@@ -168,7 +168,7 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
 
             <div className="grid grid-cols-4 gap-2 rounded-lg bg-muted/40 p-3 text-xs">
               <div><p className="text-muted-foreground">{tr('الإجمالي', 'Total')}</p><p className="font-semibold">{money(detail.totals.price, cur)}</p></div>
-              <div><p className="text-muted-foreground">{tr('حصة المعلم', 'Teacher')}</p><p className="font-semibold">{money(detail.totals.teacher_share, cur)}</p></div>
+              <div><p className="text-muted-foreground">{tr('حصة المدرس', 'Teacher')}</p><p className="font-semibold">{money(detail.totals.teacher_share, cur)}</p></div>
               <div><p className="text-muted-foreground">{tr('حصة المنصة', 'Platform')}</p><p className="font-semibold">{money(detail.totals.platform_share, cur)}</p></div>
               <div><p className="text-muted-foreground">{tr('الرسوم', 'Fees')}</p><p className="font-semibold">{money(detail.totals.gateway_fee, cur)}</p></div>
             </div>

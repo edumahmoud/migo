@@ -95,7 +95,7 @@ export async function GET() {
     : 'أتيندو';
   const description = institution.tagline
     ? `${displayName} - ${institution.tagline}`
-    : 'منصة تعليمية ذكية مدعومة بالذكاء الاصطناعي للطلاب والمعلمين';
+    : 'منصة تعليمية ذكية مدعومة بالذكاء الاصطناعي للطلاب والمدرسين';
 
   // v132d: cache-bust parameter for icon URLs. When the admin changes
   // the logo OR the name, the combined hash changes, which changes this

@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     await notifyAdmins(
       'enrollment',
       'طلب منحة جديد بانتظار موافقتك',
-      `${auth.user.email ?? 'معلم'} أضاف ${student.name ?? student.student_code ?? 'طالب'} إلى مقرر "${subject.name}" بدون دفع.`,
+      `${auth.user.email ?? 'مدرس'} أضاف ${student.name ?? student.student_code ?? 'طالب'} إلى مقرر "${subject.name}" بدون دفع.`,
       'admin:grants',
     );
   } catch (notifyError) {

@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
     if (!teacherId) {
       return NextResponse.json(
-        { error: 'معرف المعلم مطلوب' },
+        { error: 'معرف المدرس مطلوب' },
         { status: 400 }
       );
     }

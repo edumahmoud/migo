@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         updated_count: 0,
         skipped_count: explicitIds.length,
         summary: { total_in_scope: explicitIds.length, updated: 0, skipped: explicitIds.length },
-        message: 'لا يوجد معلمون صالحون في القائمة المحددة',
+        message: 'لا يوجد مدرسون صالحون في القائمة المحددة',
       });
     }
   } else {
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
         updated_count: 0,
         skipped_count: 0,
         summary: { total_in_scope: 0, updated: 0, skipped: 0 },
-        message: 'لا يوجد معلمون لهم مبالغ مستحقة',
+        message: 'لا يوجد مدرسون لهم مبالغ مستحقة',
       });
     }
     // Step 2: filter out teachers whose ledger entries are ALL already linked to a payout
@@ -140,7 +140,7 @@ export async function POST(request: NextRequest) {
         updated_count: 0,
         skipped_count: 0,
         summary: { total_in_scope: 0, updated: 0, skipped: 0 },
-        message: 'كل المعلمين تمت تسويتهم بالفعل — لا يوجد مستحقات قيد الانتظار',
+        message: 'كل المدرسين تمت تسويتهم بالفعل — لا يوجد مستحقات قيد الانتظار',
       });
     }
   }

@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     return NextResponse.json(
-      { success: false, error: 'تعذّر جلب قائمة المعلمين' },
+      { success: false, error: 'تعذّر جلب قائمة المدرسين' },
       { status: 500 },
     );
   }

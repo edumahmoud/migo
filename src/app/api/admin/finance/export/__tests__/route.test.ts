@@ -46,7 +46,7 @@ mock.module('@/lib/finance/on-top-fees', () => ({
 }));
 mock.module('@/lib/finance/refunds', () => ({
   listRefunds: async () => [
-    { id: 'r1', created_at: '2026-12-02T12:00:00Z', completed_at: null, status: 'completed', mode: 'gateway', amount: 100, currency: 'EGP', teacher_part: 70, platform_part: 20, gateway_fee: 10, teacher_was_settled: false, teacher_recovered: 0, teacher_remaining: 0, teacher_state: 'unpaid', reason: 'طلب الطالب', student_name: 'طالب', teacher_name: 'معلم', subject_name: 'مقرر', order_id: 'order-aaa', order_code: 'X1', error_message: null },
+    { id: 'r1', created_at: '2026-12-02T12:00:00Z', completed_at: null, status: 'completed', mode: 'gateway', amount: 100, currency: 'EGP', teacher_part: 70, platform_part: 20, gateway_fee: 10, teacher_was_settled: false, teacher_recovered: 0, teacher_remaining: 0, teacher_state: 'unpaid', reason: 'طلب الطالب', student_name: 'طالب', teacher_name: 'مدرس', subject_name: 'مقرر', order_id: 'order-aaa', order_code: 'X1', error_message: null },
   ],
 }));
 

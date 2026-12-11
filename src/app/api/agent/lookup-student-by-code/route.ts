@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'هذا الطالب غير مرتبط بمعلمك. لا يمكنك تسجيله في مقررات جديدة.',
+        error: 'هذا الطالب غير مرتبط بمدرسك. لا يمكنك تسجيله في مقررات جديدة.',
       },
       { status: 403 }
     );
