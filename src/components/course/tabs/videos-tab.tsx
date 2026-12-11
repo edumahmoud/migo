@@ -165,7 +165,8 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // The lesson the new videos belong to. Required: a video is a part of a lesson,
   // and one lesson takes as many parts as the teacher uploads.
   const [lessonId, setLessonId] = useState('');
-  const [lessons, setLessons] = useState<Array<{ id: string; title: string; order_index: number | null }>>([]);
+  const [lessons, setLessons] = useState<Array<{ id: string; title: string; order_index: number | null; unit_id?: string | null }>>([]);
+  const [units, setUnits] = useState<Array<{ id: string; title: string; order_index: number | null }>>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -315,12 +316,21 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from('lessons')
-        .select('id, title, order_index')
-        .eq('subject_id', subjectId)
-        .order('order_index', { ascending: true });
-      if (!cancelled) setLessons((data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
+      const [lessonsRes, unitsRes] = await Promise.all([
+        supabase
+          .from('lessons')
+          .select('id, title, order_index, unit_id')
+          .eq('subject_id', subjectId)
+          .order('order_index', { ascending: true }),
+        supabase
+          .from('lesson_units')
+          .select('id, title, order_index')
+          .eq('subject_id', subjectId)
+          .order('order_index', { ascending: true }),
+      ]);
+      if (cancelled) return;
+      setLessons((lessonsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null; unit_id?: string | null }>);
+      setUnits((unitsRes.data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
     })();
     return () => { cancelled = true; };
   }, [subjectId]);
@@ -618,6 +628,21 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // Go back to list view
   // -------------------------------------------------------
   const lessonTitleById = new Map(lessons.map((l) => [l.id, l.title]));
+
+  // The picker lists the course's units, each with the lessons inside it, because
+  // that is how the teacher thinks about where a video goes. Lessons that belong to
+  // no unit come last so nothing is hidden.
+  const lessonsByUnit = new Map<string, typeof lessons>();
+  const looseLessons: typeof lessons = [];
+  for (const lesson of lessons) {
+    if (lesson.unit_id) {
+      const list = lessonsByUnit.get(lesson.unit_id) ?? [];
+      list.push(lesson);
+      lessonsByUnit.set(lesson.unit_id, list);
+    } else {
+      looseLessons.push(lesson);
+    }
+  }
 
   const handleBackToList = () => {
     setSelectedVideo(null);
@@ -1498,9 +1523,24 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/40"
                   >
                     <option value="">{locale === 'en' ? 'Choose a lesson' : 'اختر الدرس'}</option>
-                    {lessons.map((lesson) => (
-                      <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
-                    ))}
+                    {units.map((unit) => {
+                      const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+                      if (unitLessons.length === 0) return null;
+                      return (
+                        <optgroup key={unit.id} label={unit.title}>
+                          {unitLessons.map((lesson) => (
+                            <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                    {looseLessons.length > 0 && (
+                      <optgroup label={locale === 'en' ? 'Lessons without a unit' : 'دروس بدون وحدة'}>
+                        {looseLessons.map((lesson) => (
+                          <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     {locale === 'en'
