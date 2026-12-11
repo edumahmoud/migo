@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   const period = normalizePeriod(new URL(request.url).searchParams.get('period'));
   const { start, end, previousStart } = periodWindow(period);
 
-  const [current, previous, series, github, downloadsNow, downloadsBefore] = await Promise.all([
+  const [current, previous, series, github, downloadsNow, downloadsBefore, downloadsAll] = await Promise.all([
     supabaseServer.rpc('visits_summary', { p_since: start.toISOString() }),
     // The previous window ends where the current one starts, or it would count the
     // current visits twice and every change would read 0%.
@@ -63,6 +63,8 @@ export async function GET(request: NextRequest) {
     getDownloadStats(),
     downloadCounts(start),
     downloadCounts(previousStart, start),
+    // Every tracked download, for the small line under the period number.
+    downloadCounts(null),
   ]);
 
   if (current.error) console.error('[admin/visits] current:', current.error.message);
@@ -83,7 +85,11 @@ export async function GET(request: NextRequest) {
     current: (current.data as Summary | null) ?? EMPTY,
     previous: prevSummary,
     series: (series.data as { day: string; visits: number }[] | null) ?? [],
-    downloads: { ...downloadsNow, last24: downloadsNow.total, previous_total: downloadsBefore.total },
+    // `total` is the selected period, not all time: the change beside it
+    // compares two windows of the same length, so the number and the
+    // percentage have to be about the same thing. `all_time` is the lifetime
+    // count, shown under the card.
+    downloads: { ...downloadsNow, last24: downloadsNow.total, previous_total: downloadsBefore.total, all_time: downloadsAll.total },
     github,
   });
 }

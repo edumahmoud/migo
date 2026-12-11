@@ -2750,7 +2750,9 @@
       "downloadSiteVisits": "Download site visits",
       "chartTitle": "Visits per day",
       "refresh": "Refresh",
-      "updatedAt": "Updated"
+      "updatedAt": "Updated",
+      "downloadsPeriod": "Downloads · {period}",
+      "downloadsAllTime": "All-time total: {total}"
     },
     "guardians": {
       "title": "Guardians",
