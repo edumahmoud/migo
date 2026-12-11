@@ -4,9 +4,11 @@
  * A title is stored on `users.title_id` and edited in Settings. It decides what the
  * platform calls things for that teacher:
  *
- *   teacher (مدرس)      → the unit is a درس, and an attendance session is a حصة
- *   instructor (مدرب)   → the unit is a درس, and an attendance session is a محاضرة
- *   anything else       → the unit is a محاضرة, and so is the session
+ *   teacher (مدرس)  → the unit is a درس, and an attendance session is a حصة
+ *   everything else → the unit is a محاضرة, and so is the session
+ *
+ * So exactly one title reads differently: مدرس. مدرب and every academic title speak
+ * of محاضرات, which is why there is no branch for them.
  *
  * «مدرب» already exists as the `instructor` title (titles.instructor), so no new
  * value is needed on the field.
@@ -51,12 +53,13 @@ const EN: Record<'lesson' | 'lecture' | 'session', { one: string; many: string }
  */
 export function vocabularyForTitle(titleId: string | null | undefined, locale: 'ar' | 'en' = 'ar'): Vocabulary {
   const words = locale === 'en' ? EN : AR;
-  const unit = titleId === 'teacher' || titleId === 'instructor' ? words.lesson : words.lecture;
-  const session = titleId === 'teacher' ? words.session : words.lecture;
+  const isTeacher = titleId === 'teacher';
+  const unit = isTeacher ? words.lesson : words.lecture;
+  const session = isTeacher ? words.session : words.lecture;
   return { lesson: { one: unit.one, many: unit.many }, session: { one: session.one, many: session.many } };
 }
 
 /** Does this title use the درس vocabulary (rather than محاضرة)? */
 export function usesLessonVocabulary(titleId: string | null | undefined): boolean {
-  return titleId === 'teacher' || titleId === 'instructor';
+  return titleId === 'teacher';
 }
