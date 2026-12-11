@@ -86,16 +86,22 @@ export default function AdminVisitsSection() {
         <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteToday')} value={data ? downloadSite : '—'} color="sky" />
         <StatCard
           icon={<Download className="h-5 w-5" />}
-          label={downloads?.latest_version ? t('admin.visits.downloadsWithVersion', { version: downloads.latest_version }) : t('admin.visits.downloads')}
+          label={t('admin.visits.downloadsApkTotal')}
           value={downloads ? downloads.total : '—'}
           color="amber"
         />
       </div>
 
       {downloads && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.downloadsNote', { latest: downloads.latest_downloads })}
-        </p>
+        <div className="space-y-0.5">
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            {t('admin.visits.downloadsLatest', {
+              version: downloads.latest_version ?? '—',
+              latest: downloads.latest_downloads,
+            })}
+          </p>
+          <p className="text-[11px] leading-snug text-muted-foreground">{t('admin.visits.downloadsNote')}</p>
+        </div>
       )}
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}

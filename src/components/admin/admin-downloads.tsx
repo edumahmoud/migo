@@ -162,10 +162,11 @@ export default function AdminDownloads() {
   ];
 
   return (
-    <div dir="rtl" className="space-y-5">
+    <div dir="rtl" className="space-y-5 pb-6">
       <div>
         <h2 className="text-2xl font-bold text-foreground">التنزيلات</h2>
         <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
+        <p className="mt-1 text-xs text-muted-foreground">الأرقام هنا هي التثبيتات المكتشفة على الأجهزة. أما مرات تنزيل ملف الـAPK من GitHub فلها كارت منفصل في قسم «الزيارات».</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -201,7 +202,11 @@ export default function AdminDownloads() {
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو المتصفح أو الجهاز" className="h-10 pe-9" />
             </div>
           </div>
-          {tab === 'all' && <p className="text-xs text-muted-foreground">إجراءات التحديث والإشعار والحظر متاحة في تبويب APK فقط.</p>}
+          {tab === 'all' && (
+            <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-900 dark:bg-white/10 dark:text-foreground">
+              إجراءات التحديث والإشعارات والحظر متاحة في تبويب APK فقط.
+            </p>
+          )}
 
           <Card className="hidden md:block">
             <CardHeader><CardTitle className="text-sm">{shown.length} صف</CardTitle></CardHeader>
