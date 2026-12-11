@@ -2725,8 +2725,8 @@
       "todayTotal": "Real visits today",
       "todayWeb": "From the site",
       "todayApp": "From the app",
-      "topCountries": "Top countries (7 days)",
-      "topCities": "Top cities (7 days)",
+      "topCountries": "Top countries",
+      "topCities": "Top cities",
       "noData": "No visits yet",
       "loadFailed": "Could not load the visit numbers",
       "note": "One visit per visitor per hour, with no IP stored. Bots, crawlers, link previews and datacenter visits are left out of the numbers.",
@@ -2739,7 +2739,13 @@
       "filterNote": "Raw total today: {raw} visits; {filtered} were automated or from a datacenter and left out.",
       "tabComplaints": "Complaints",
       "tabComments": "Comments",
-      "navComplaints": "Complaints & comments"
+      "navComplaints": "Complaints & comments",
+      "periodDay": "Today",
+      "periodMonth": "This month",
+      "periodYear": "This year",
+      "realVisits": "Real visits",
+      "downloadSiteVisits": "Download site visits",
+      "chartTitle": "Visits per day"
     },
     "guardians": {
       "title": "Guardians",

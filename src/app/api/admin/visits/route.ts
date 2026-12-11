@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
-import { cairoDayStart } from '@/lib/visits';
+
+import { normalizePeriod, periodWindow } from '@/lib/visit-periods';
 import { getDownloadStats } from '@/lib/github-downloads';
 
 /** The APK counter we own: one row per visitor per day per source. */
-async function downloadCounts(since: Date | null) {
+async function downloadCounts(since: Date | null, until: Date | null = null) {
   const base = () => {
     let q = supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk');
     if (since) q = q.gte('created_at', since.toISOString());
+    if (until) q = q.lt('created_at', until.toISOString());
     return q;
   };
   const one = async (source?: 'site' | 'app') => {
@@ -22,10 +24,10 @@ async function downloadCounts(since: Date | null) {
 /**
  * GET /api/admin/visits — the numbers behind the admin's visits card.
  *
- * `today` counts the Cairo day that is running now (what an admin means by
- * "today"); `week` is the trailing seven days used for the place lists. The
- * aggregation runs in Postgres (`visits_summary`), so the response stays small
- * however many visits there are.
+ * `?period=day|month|year` picks the window: today, this calendar month or this
+ * calendar year in Cairo. The window before it, of exactly the same length, comes
+ * back as `previous` so the cards can show a real change. `series` is one count
+ * per Cairo day for the chart.
  *
  * `downloads` is our own counter: every tracked APK download, split into the
  * download site and the app. `github` is the public release's own count, kept as
@@ -49,28 +51,37 @@ export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
 
-  const todayStart = cairoDayStart();
-  const weekStart = new Date(Date.now() - 7 * 24 * 3600_000);
+  const period = normalizePeriod(new URL(request.url).searchParams.get('period'));
+  const { start, end, previousStart } = periodWindow(period);
 
-  const [today, week, github, downloadsAll, downloads24] = await Promise.all([
-    supabaseServer.rpc('visits_summary', { p_since: todayStart.toISOString() }),
-    supabaseServer.rpc('visits_summary', { p_since: weekStart.toISOString() }),
+  const [current, previous, series, github, downloadsNow, downloadsBefore] = await Promise.all([
+    supabaseServer.rpc('visits_summary', { p_since: start.toISOString() }),
+    supabaseServer.rpc('visits_summary', { p_since: previousStart.toISOString() }),
+    supabaseServer.rpc('visits_series', { p_since: start.toISOString(), p_until: end.toISOString() }),
     getDownloadStats(),
-    downloadCounts(null),
-    downloadCounts(new Date(Date.now() - 24 * 3600_000)),
+    downloadCounts(start),
+    downloadCounts(previousStart, start),
   ]);
 
-  if (today.error) console.error('[admin/visits] today:', today.error.message);
-  if (week.error) console.error('[admin/visits] week:', week.error.message);
+  if (current.error) console.error('[admin/visits] current:', current.error.message);
+  if (previous.error) console.error('[admin/visits] previous:', previous.error.message);
+  if (series.error) console.error('[admin/visits] series:', series.error.message);
+
+  const prevSummary = (previous.data as Summary | null) ?? EMPTY;
 
   return NextResponse.json({
     success: true,
-    today_since: todayStart.toISOString(),
-    today: (today.data as Summary | null) ?? EMPTY,
-    week: (week.data as Summary | null) ?? EMPTY,
-    // Our own counter is the number Mahmoud reads; GitHub is only a reference
-    // line (null when GitHub could not be read).
-    downloads: { ...downloadsAll, last24: downloads24.total },
+    period,
+    since: start.toISOString(),
+    until: end.toISOString(),
+    previous_since: previousStart.toISOString(),
+    // `today` and `week` stay for the dashboard card that already reads them.
+    today: (current.data as Summary | null) ?? EMPTY,
+    week: (current.data as Summary | null) ?? EMPTY,
+    current: (current.data as Summary | null) ?? EMPTY,
+    previous: prevSummary,
+    series: (series.data as { day: string; visits: number }[] | null) ?? [],
+    downloads: { ...downloadsNow, last24: downloadsNow.total, previous_total: downloadsBefore.total },
     github,
   });
 }

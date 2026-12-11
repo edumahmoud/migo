@@ -1,21 +1,49 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Smartphone, MapPin, TrendingUp, Download, MonitorSmartphone } from 'lucide-react';
+import { Globe, Smartphone, MapPin, TrendingUp, Download, MonitorSmartphone, ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
+import { changePct, type Delta, type VisitPeriod } from '@/lib/visit-periods';
 
 interface Place { name: string; count: number }
-interface Summary { total: number; raw_total?: number; filtered_total?: number; by_platform: Record<string, number>; by_site: Record<string, number>; countries: Place[]; cities: Place[] }
-interface Downloads { total: number; site: number; app: number; last24: number }
-interface GithubRef { total: number; latest_version: string | null; latest_downloads: number; latest_published_at: string | null; checked_at: string }
-interface Payload { today: Summary; week: Summary; downloads: Downloads | null; github: GithubRef | null }
+interface Summary {
+  total: number; raw_total?: number; filtered_total?: number;
+  by_platform: Record<string, number>; by_site: Record<string, number>;
+  countries: Place[]; cities: Place[];
+}
+interface Downloads { total: number; site: number; app: number; last24: number; previous_total?: number }
+interface GithubRef { total: number; latest_version: string | null; latest_downloads: number }
+interface Payload {
+  period: VisitPeriod;
+  current: Summary;
+  previous: Summary;
+  series: { day: string; visits: number }[];
+  downloads: Downloads | null;
+  github: GithubRef | null;
+}
 
 const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
+
+/** A change badge: an arrow and a percentage, or a dash when there is nothing to compare. */
+function Change({ delta }: { delta: Delta }) {
+  if (delta.pct === null) {
+    return <span className="text-[11px] text-muted-foreground">—</span>;
+  }
+  const Icon = delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
+  const tone = delta.direction === 'up' ? 'text-emerald-600' : delta.direction === 'down' ? 'text-rose-600' : 'text-muted-foreground';
+  return (
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums ${tone}`}>
+      <Icon className="h-3 w-3" />
+      {Math.abs(delta.pct)}%
+    </span>
+  );
+}
 
 function PlaceList({ title, icon, rows, empty }: { title: string; icon: React.ReactNode; rows: Place[]; empty: string }) {
   return (
@@ -43,12 +71,13 @@ function PlaceList({ title, icon, rows, empty }: { title: string; icon: React.Re
 }
 
 /**
- * Admin card: how many visits the site and the app had today, and where they
- * came from over the last seven days. Numbers only — nothing here identifies a
- * visitor.
+ * Admin section: how many real people visited, from where, and how many downloaded
+ * the app — over a day, a month or a year. Every number here is a real-visit count:
+ * bots and datacenter traffic are left out upstream. Nothing identifies a visitor.
  */
 export default function AdminVisitsSection() {
   const { t } = useTranslations();
+  const [period, setPeriod] = useState<VisitPeriod>('day');
   const [data, setData] = useState<Payload | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -56,10 +85,17 @@ export default function AdminVisitsSection() {
     try {
       const authToken = await token();
       if (!authToken) return;
-      const res = await fetch('/api/admin/visits', { headers: { Authorization: `Bearer ${authToken}` } });
+      const res = await fetch(`/api/admin/visits?period=${period}`, { headers: { Authorization: `Bearer ${authToken}` } });
       const json = await res.json().catch(() => null);
       if (json?.success) {
-        setData({ today: json.today ?? EMPTY, week: json.week ?? EMPTY, downloads: json.downloads ?? null, github: json.github ?? null });
+        setData({
+          period: json.period ?? period,
+          current: json.current ?? EMPTY,
+          previous: json.previous ?? EMPTY,
+          series: json.series ?? [],
+          downloads: json.downloads ?? null,
+          github: json.github ?? null,
+        });
         setFailed(false);
       } else {
         setFailed(true);
@@ -67,74 +103,111 @@ export default function AdminVisitsSection() {
     } catch {
       setFailed(true);
     }
-  }, []);
+  }, [period]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const today = data?.today ?? EMPTY;
-  const week = data?.week ?? EMPTY;
-  const web = today.by_platform.web ?? 0;
-  const app = today.by_platform.app ?? 0;
-  const downloadSite = today.by_site.download ?? 0;
+  const current = data?.current ?? EMPTY;
+  const previous = data?.previous ?? EMPTY;
   const downloads = data?.downloads ?? null;
   const github = data?.github ?? null;
 
+  const web = current.by_platform.web ?? 0;
+  const app = current.by_platform.app ?? 0;
+  const downloadSite = current.by_site.download ?? 0;
+  const prevWeb = previous.by_platform.web ?? 0;
+  const prevApp = previous.by_platform.app ?? 0;
+  const prevDownloadSite = previous.by_site.download ?? 0;
+
+  const periods: { id: VisitPeriod; label: string }[] = [
+    { id: 'day', label: t('admin.visits.periodDay') },
+    { id: 'month', label: t('admin.visits.periodMonth') },
+    { id: 'year', label: t('admin.visits.periodYear') },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.todayTotal')} value={data ? today.total : '—'} color="ocean" />
-        <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" />
-        <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" />
-        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteToday')} value={data ? downloadSite : '—'} color="sky" />
-        <StatCard
-          icon={<Download className="h-5 w-5" />}
-          label={t('admin.visits.downloadsTotal')}
-          value={downloads ? downloads.total : '—'}
-          color="amber"
-        />
+      <div className="flex flex-wrap gap-2">
+        {periods.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPeriod(p.id)}
+            className={`h-9 rounded-full border px-4 text-sm font-medium transition-colors ${period === p.id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
 
-      {downloads && (
-        <div className="space-y-0.5">
-          <p className="text-[11px] leading-snug text-muted-foreground">
-            {t('admin.visits.downloadsBreakdown', {
-              site: downloads.site,
-              app: downloads.app,
-              last24: downloads.last24,
-            })}
-          </p>
-          {github && (
-            <p className="text-[11px] leading-snug text-muted-foreground">
-              {t('admin.visits.downloadsGithubRef', { total: github.total, latest: github.latest_downloads })}
-            </p>
-          )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="space-y-1">
+          <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" />
+          <Change delta={changePct(current.total, previous.total)} />
         </div>
-      )}
+        <div className="space-y-1">
+          <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" />
+          <Change delta={changePct(web, prevWeb)} />
+        </div>
+        <div className="space-y-1">
+          <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" />
+          <Change delta={changePct(app, prevApp)} />
+        </div>
+        <div className="space-y-1">
+          <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" />
+          <Change delta={changePct(downloadSite, prevDownloadSite)} />
+        </div>
+        <div className="space-y-1">
+          <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" />
+          <Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />
+        </div>
+      </div>
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
 
       {data && (
         <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.filterNote', {
-            raw: today.raw_total ?? today.total,
-            filtered: today.filtered_total ?? 0,
-          })}
+          {t('admin.visits.filterNote', { raw: current.raw_total ?? current.total, filtered: current.filtered_total ?? 0 })}
+        </p>
+      )}
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold">{t('admin.visits.chartTitle')}</CardTitle>
+        </CardHeader>
+        <CardContent className="h-56 pt-0" dir="ltr">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data?.series ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+              <defs>
+                <linearGradient id="visitsFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0284c7" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#0284c7" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
+              <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={(d: string) => d.slice(5)} />
+              <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+              <Tooltip />
+              <Area type="monotone" dataKey="visits" stroke="#0284c7" strokeWidth={2} fill="url(#visitsFill)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {downloads && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          {t('admin.visits.downloadsBreakdown', { site: downloads.site, app: downloads.app, last24: downloads.last24 })}
+        </p>
+      )}
+      {github && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          {t('admin.visits.downloadsGithubRef', { total: github.total, latest: github.latest_downloads })}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <PlaceList
-          title={t('admin.visits.topCountries')}
-          icon={<Globe className="h-4 w-4" />}
-          rows={week.countries}
-          empty={t('admin.visits.noData')}
-        />
-        <PlaceList
-          title={t('admin.visits.topCities')}
-          icon={<MapPin className="h-4 w-4" />}
-          rows={week.cities}
-          empty={t('admin.visits.noData')}
-        />
+        <PlaceList title={t('admin.visits.topCountries')} icon={<Globe className="h-4 w-4" />} rows={current.countries} empty={t('admin.visits.noData')} />
+        <PlaceList title={t('admin.visits.topCities')} icon={<MapPin className="h-4 w-4" />} rows={current.cities} empty={t('admin.visits.noData')} />
       </div>
 
       <p className="text-[11px] leading-snug text-muted-foreground">{t('admin.visits.note')}</p>
