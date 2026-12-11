@@ -139,8 +139,64 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   let providerRefundId: string | null = null;
   if (gatewayAdapter) {
     try {
+      // Kashier's refund endpoint addresses the order by the gateway's own
+      // order id, which its webhook delivered (payments.raw_payload holds the
+      // event metadata). The merchant order id we sent is only the fallback:
+      // a transaction reference there refunds nothing.
+      const [{ data: orderRow }, { data: paymentRow }] = await Promise.all([
+        supabaseServer
+          .from('orders')
+          .select('provider_order_ref')
+          .eq('id', ledger.order_id)
+          .maybeSingle(),
+        supabaseServer
+          .from('payments')
+          .select('raw_payload')
+          .eq('id', ledger.payment_id)
+          .maybeSingle(),
+      ]);
+      const providerOrderRef = (orderRow as { provider_order_ref: string | null } | null)?.provider_order_ref ?? null;
+      let gatewayOrderId =
+        (paymentRow as { raw_payload?: { kashierOrderId?: string } | null } | null)?.raw_payload?.kashierOrderId ?? null;
+      if (!gatewayOrderId && providerOrderRef) {
+        // No id was stored (an activation path that never saw the webhook). Ask
+        // the gateway about the session before falling back to a search.
+        // A gateway is not required to implement verifyPayment, and asserting
+        // that it does threw synchronously — outside the promise's .catch — so a
+        // refund on such a gateway failed with a TypeError instead of falling
+        // through to the search below.
+        try {
+          const verifyPayment = gatewayAdapter.adapter.verifyPayment;
+          const readBack = verifyPayment
+            ? await verifyPayment.call(
+                gatewayAdapter.adapter,
+                { paymentReference: providerOrderRef, providerOrderReference: providerOrderRef },
+                gatewayAdapter.gateway.credentials,
+                gatewayAdapter.gateway.configuration,
+              )
+            : null;
+          const fromReadBack = (readBack?.metadata as { kashierOrderId?: string } | undefined)?.kashierOrderId ?? null;
+          if (fromReadBack) gatewayOrderId = fromReadBack;
+        } catch {
+          // Best effort only: the search below is the fallback.
+        }
+      }
       const result = await gatewayAdapter.adapter.refundPayment!(
-        { paymentReference: txRef, amount, reason },
+        {
+          paymentReference: txRef,
+          amount,
+          reason,
+          ...(gatewayOrderId || providerOrderRef
+            ? {
+                metadata: {
+                  ...(gatewayOrderId ? { kashierOrderId: gatewayOrderId } : {}),
+                  // Our own merchant order id, used to look the gateway order up when
+                  // the webhook never delivered its id.
+                  ...(providerOrderRef ? { merchantOrderRef: providerOrderRef } : {}),
+                },
+              }
+            : {}),
+        },
         gatewayAdapter.gateway.credentials,
         gatewayAdapter.gateway.configuration,
       );

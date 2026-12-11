@@ -14,7 +14,7 @@ import type {
   KashierCredentials,
   KashierConfiguration,
   KashierSessionResponse,
-  KashierSessionPayment,
+  KashierSessionPaymentResponse,
   KashierOrderSearchResponse,
 } from './types';
 
@@ -125,13 +125,13 @@ export async function getPaymentSessionPayment(
   sessionId: string,
   credentials: KashierCredentials,
   configuration?: KashierConfiguration,
-): Promise<KashierSessionPayment> {
+): Promise<KashierSessionPaymentResponse> {
   return (await kashierFetch(
     `/v3/payment/sessions/${encodeURIComponent(sessionId)}/payment`,
     { method: 'GET' },
     credentials,
     configuration,
-  )) as KashierSessionPayment;
+  )) as KashierSessionPaymentResponse;
 }
 
 /**

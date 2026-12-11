@@ -89,6 +89,14 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: true, cleared: false, reason: 'gateway-not-paymob' });
   }
 
+  // The attempt row is kept and marked closed: dropping the session from the
+  // order must not erase the only pointer to it.
+  await supabaseServer
+    .from('order_payment_attempts')
+    .update({ state: 'closed', superseded_at: new Date().toISOString() })
+    .eq('order_id', orderId)
+    .eq('state', 'active');
+
   const { error: updateErr } = await supabaseServer
     .from('orders')
     .update({

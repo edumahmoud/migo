@@ -15,6 +15,17 @@
  */
 export const PAYMENT_ATTEMPT_REUSE_MS = 2 * 60_000;
 
+/**
+ * How long one request may hold the "creating a session" claim on an order.
+ *
+ * Longer than the gateway's own timeout (20 s) on purpose: while the first
+ * request is still talking to the gateway, a second tap must not open a second
+ * session. The claim is released as soon as the attempt is recorded or the call
+ * fails, so this is only the ceiling for a request that died mid-flight — not a
+ * wait the student is made to sit through.
+ */
+export const PAYMENT_CLAIM_WINDOW_MS = 60_000;
+
 export function shouldReuseAttempt(input: {
   checkoutUrl?: string | null;
   attemptAt?: string | null;

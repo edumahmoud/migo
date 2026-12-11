@@ -6,8 +6,8 @@ import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, parseKashierSessionUrl, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
-import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
-import { decideSessionAction, isKashierCheckoutUrl } from '@/lib/payment/session-guard';
+import { PAYMENT_CLAIM_WINDOW_MS, shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
+import { decideSessionAction, isKashierCheckoutUrl, type PreviousSessionStatus } from '@/lib/payment/session-guard';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   //    send the grand_total (subscriptions + fees) to Paymob.
   const { data: order, error: orderErr } = await supabaseServer
     .from('orders')
-    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, gateway_id, checkout_session_id, payment_checkout_url, payment_attempt_at, payment_attempt_method')
+    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, provider_session_id, gateway_id, checkout_session_id, payment_checkout_url, payment_attempt_at, payment_attempt_method')
     .eq('id', orderId)
     .maybeSingle();
 
@@ -115,6 +115,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     currency: string;
     status: string;
     provider_order_ref: string | null;
+  provider_session_id: string | null;
     gateway_id: string | null;
     checkout_session_id: string | null;
     payment_checkout_url: string | null;
@@ -289,20 +290,32 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   // that can be paid for the same order. `decideSessionAction` holds the rule;
   // the gateway is only asked when the stored reference is a session id it can
   // resolve. See src/lib/payment/session-guard.ts.
-  const previousStatus =
-    o.provider_order_ref && isKashierCheckoutUrl(o.payment_checkout_url)
-      ? (
-          await PaymentService.verifyPayment(
-            { paymentReference: o.provider_order_ref, providerOrderReference: o.provider_order_ref },
-            o.gateway_id ?? undefined,
-          ).catch(() => null)
-        )?.status ?? null
-      : null;
+  // Read the session back with the gateway's own session id. Rows created before
+  // v266 only carry it inside the checkout URL, so that stays as a fallback.
+  const storedSessionId =
+    o.provider_session_id ?? parseKashierSessionUrl(o.payment_checkout_url)?.sessionId ?? null;
+
+  let previousStatus: PreviousSessionStatus = null;
+  if (o.provider_order_ref && isKashierCheckoutUrl(o.payment_checkout_url)) {
+    const readBack = await PaymentService.verifyPayment(
+      {
+        paymentReference: storedSessionId ?? o.provider_order_ref,
+        providerOrderReference: o.provider_order_ref,
+      },
+      o.gateway_id ?? undefined,
+    ).catch(() => null);
+    // 'unknown' means we never got an answer; it must not look like a live
+    // session, or the student is parked on a session that may never complete.
+    previousStatus = (readBack?.metadata as { readbackFailed?: boolean } | undefined)?.readbackFailed
+      ? 'unknown'
+      : readBack?.status ?? 'unknown';
+  }
 
   const sessionAction = decideSessionAction({
     providerRef: o.provider_order_ref,
     checkoutUrl: o.payment_checkout_url,
     previousStatus,
+    attemptAgeMs: o.payment_attempt_at ? Date.now() - new Date(o.payment_attempt_at).getTime() : null,
   });
 
   if (sessionAction === 'refuse-paid') {
@@ -344,25 +357,51 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   try {
-    // Clear any previous payment attempt on this order so the student
-    // can retry without stale state. The old provider_order_ref from a
-    // previous Paymob/Fawry attempt is cleared — the new call will
-    // generate a fresh reference. This ensures "cancel saving payment
-    // operation until payment is completed" semantics: the order stays
-    // clean (pending, no provider_order_ref) until the student actually
-    // initiates a new payment.
-    await supabaseServer
-      .from('orders')
-      .update({
-        provider_order_ref: null,
-        gateway_id: null,
-        payment_checkout_url: null,
-        payment_attempt_at: null,
-        payment_attempt_method: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', o.id)
-      .eq('status', 'pending');
+    // The previous reference is NOT cleared here any more. Clearing it opened a
+    // window where the order pointed at nothing: a webhook arriving in that
+    // window could not find the order it was paying for, and the session it
+    // reports on was real money. The new attempt overwrites these columns when
+    // the gateway accepts it (saveAttempt); if creation fails, the old
+    // reference stays, which is exactly what a late webhook needs to settle.
+    // The attempt history keeps the old attempt too, superseded once the new one
+    // is written.
+
+    // Two taps on Pay used to race: the guard reads, then acts, so both requests
+    // could create a session. This conditional update is the claim — only the
+    // request that takes it gets to create one.
+    //
+    // The claim has its own column (v271) rather than reusing payment_attempt_at.
+    // payment_attempt_at is what the reuse window above measures, so a claim
+    // written into it made a failed creation look like a fresh attempt and the
+    // next tap was handed back the very page that had just failed.
+    //
+    // The window outlives the gateway's own timeout, so a second tap cannot open
+    // a second session while the first request is still waiting on the gateway.
+    // It is given back as soon as the attempt is recorded or the call fails (see
+    // releaseOrderClaim), so the student never waits it out.
+    const claimWindowStart = new Date(Date.now() - PAYMENT_CLAIM_WINDOW_MS).toISOString();
+    {
+      const { data: claimedRows, error: claimErr } = await supabaseServer
+        .from('orders')
+        .update({ payment_claim_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('id', o.id)
+        .eq('student_id', auth.user.id)
+        .eq('status', 'pending')
+        .or(`payment_claim_at.is.null,payment_claim_at.lt.${claimWindowStart}`)
+        .select('id');
+      if (claimErr) {
+        return NextResponse.json(
+          { success: false, error: 'تعذّر بدء محاولة الدفع، حاول تاني' },
+          { status: 500 },
+        );
+      }
+      if (!claimedRows || claimedRows.length === 0) {
+        return NextResponse.json(
+          { success: false, error: 'جاري إنشاء صفحة دفع بالفعل — استنى لحظة وجرّب تاني', category: 'ATTEMPT_IN_PROGRESS' },
+          { status: 409 },
+        );
+      }
+    }
 
     // Resolve the gateway to use:
     // - If method=fawry → find a Fawry-enabled gateway
@@ -404,6 +443,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         .maybeSingle();
 
       if (fawryErr || !fawryGateway) {
+        // A configuration problem is not a payment attempt: give the claim back
+        // so the student is not locked out for the claim window because of it.
+        await releaseOrderClaim(o.id);
         return NextResponse.json(
           { success: false, error: 'بوابة فوري غير مُفعّلة — تواصل مع الإدارة' },
           { status: 400 },
@@ -415,6 +457,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // v210: the fees on this order must come from the gateway that is about to be charged.
     const feeGatewayError = await checkOrderFeesMatchGateway([o.id], gatewayId);
     if (feeGatewayError) {
+      await releaseOrderClaim(o.id);
       return NextResponse.json({ success: false, error: feeGatewayError }, { status: 409 });
     }
 
@@ -436,10 +479,17 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       snapshot: string | null | undefined,
       checkoutUrlForReuse: string | null = null,
       attemptMethod: string | null = null,
+      sessionId: string | null = null,
+      providerName: string | null = null,
     ) => {
       const base = {
         provider_order_ref: ref,
+        provider_session_id: sessionId,
         gateway_id: snapshot ?? gatewayId ?? null,
+        // The attempt is recorded, so the claim is over. Clearing it here rather
+        // than on the next request keeps a student who retries immediately
+        // (force_new) from being told to wait.
+        payment_claim_at: null,
         updated_at: new Date().toISOString(),
       };
       const withAttempt = checkoutUrlForReuse
@@ -461,6 +511,72 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // The reference is what the webhook matches on: if the attempt columns are
       // not in the database yet, save the reference on its own rather than lose it.
       if (error && checkoutUrlForReuse) await write(base);
+
+      // Keep the attempt itself, whether or not it produced something payable.
+      // The order columns only remember the newest one, and a superseded attempt
+      // can still be payable at the gateway, so the history is what
+      // reconciliation reads when the order no longer points at anything. A
+      // failed attempt is recorded too: "we tried and the gateway refused" is
+      // exactly what someone investigating a stuck order needs to see.
+      await supabaseServer
+        .from('order_payment_attempts')
+        .update({ state: 'superseded', superseded_at: new Date().toISOString() })
+        .eq('order_id', o.id)
+        .eq('state', 'active');
+      const { error: attemptErr } = await supabaseServer.from('order_payment_attempts').insert({
+        order_id: o.id,
+        provider: providerName,
+        provider_order_ref: ref,
+        provider_session_id: sessionId,
+        checkout_url: checkoutUrlForReuse,
+        payment_method: attemptMethod,
+        state: checkoutUrlForReuse && !error ? 'active' : 'closed',
+      });
+      if (attemptErr) {
+        // 23505 = the partial unique index says another attempt is already
+        // active for this order (a concurrent tap). Point the order at that
+        // attempt instead of leaving two sessions in play.
+        if (attemptErr.code === '23505') {
+          const { data: active } = await supabaseServer
+            .from('order_payment_attempts')
+            .select('provider_order_ref, provider_session_id, checkout_url')
+            .eq('order_id', o.id)
+            .eq('state', 'active')
+            .maybeSingle();
+          const activeAttempt = active as { provider_order_ref: string | null; provider_session_id: string | null; checkout_url: string | null } | null;
+          if (activeAttempt) {
+            await supabaseServer
+              .from('orders')
+              .update({
+                provider_order_ref: activeAttempt.provider_order_ref,
+                provider_session_id: activeAttempt.provider_session_id,
+                payment_checkout_url: activeAttempt.checkout_url,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', o.id)
+              .eq('status', 'pending');
+          }
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'createPayment',
+            provider: providerName ?? undefined,
+            orderId: o.id,
+            success: true,
+            message: 'a concurrent attempt was already active — the order follows that one',
+            durationMs: 0,
+          });
+        } else {
+          logPaymentEvent({
+            level: 'warn',
+            operation: 'createPayment',
+            provider: providerName ?? undefined,
+            orderId: o.id,
+            success: false,
+            message: `attempt history not recorded: ${attemptErr.message}`,
+            durationMs: 0,
+          });
+        }
+      }
     };
 
     // v235 — wallet number typed in our own sheet. The gateway sends the
@@ -488,6 +604,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       );
 
       if (!walletResult.success) {
+        await releaseOrderClaim(o.id);
         return NextResponse.json(
           {
             success: false,
@@ -572,7 +689,14 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       // This ensures the transactions log shows the SAME Order ID the
       // user sees in the Paymob dashboard.
       const orderRef = result.providerOrderReference ?? paymentReference;
-      await saveAttempt(orderRef, result.gatewayId, checkoutUrl, requestedPaymentMethod);
+      await saveAttempt(
+        orderRef,
+        result.gatewayId,
+        checkoutUrl,
+        requestedPaymentMethod,
+        (md?.sessionId as string | undefined) ?? null,
+        servedProvider ?? null,
+      );
     } else {
       // PaymentService returned success=false without throwing — rare.
       // Treat as a generic Paymob API rejection.
@@ -584,6 +708,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         errorCode: 'PAYMENT_CREATION_FAILED',
         message: 'PaymentService.createPayment returned success=false without throwing',
       });
+      await releaseOrderClaim(o.id);
       return NextResponse.json(
         {
           success: false,
@@ -595,6 +720,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
     }
   } catch (err) {
+    // The gateway call failed: hand the claim back before answering, so the
+    // student can retry at once instead of being told a session is being made.
+    await releaseOrderClaim(o.id);
     // Categorize the error → safe Arabic message + appropriate HTTP status.
     // The raw error code is logged server-side; the client only sees the
     // category + the safe message.
@@ -659,6 +787,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       ? 'تم إنشاء رمز فوري — خذه لأقرب ماكينة'
       : 'تم إنشاء دفعة. سيتم تحويلك لبوابة الدفع.',
   });
+}
+
+/**
+ * Give the payment claim back.
+ *
+ * A claim is only held while a request is creating a gateway session; a request
+ * that fails must release it, or the student is locked out of their own order
+ * until the window expires.
+ */
+async function releaseOrderClaim(orderId: string): Promise<void> {
+  const { error } = await supabaseServer
+    .from('orders')
+    .update({ payment_claim_at: null })
+    .eq('id', orderId);
+  if (error) {
+    // Nothing to recover: the claim expires on its own.
+    logPaymentEvent({
+      level: 'warn',
+      operation: 'createPayment',
+      orderId,
+      success: false,
+      message: `payment claim not released: ${error.message}`,
+    });
+  }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';

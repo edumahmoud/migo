@@ -132,4 +132,18 @@ describe('kashier reverse lookup settles an order without its webhook', () => {
     expect(txs).toEqual([]);
     expect(calls).toHaveLength(0);
   });
+  test('no matching order is an empty result, never the newest order on the account', async () => {
+    // This used to fall back to orders[0]: a search for one merchant order id
+    // could return somebody else's order and its money.
+    respond = () => ({
+      status: 'SUCCESS',
+      data: [
+        { merchantOrderId: 'someone-else', orderId: 'k-2', status: 'CAPTURED', amount: '999.00', currency: 'EGP', transactions: [] },
+      ],
+    });
+
+    const txs = await new KashierAdapter().listTransactions(ORDER_REF, creds, testConfig);
+
+    expect(txs).toEqual([]);
+  });
 });

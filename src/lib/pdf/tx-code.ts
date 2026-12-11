@@ -1,4 +1,5 @@
 import { supabaseServer } from '@/lib/supabase-server';
+import { displayGatewayReference } from '@/lib/payment/display-reference';
 
 /**
  * Transaction number for a receipt: the real Paymob transaction id (numeric head of
@@ -23,9 +24,11 @@ export async function resolveTransactionCode(
     }
   }
   if (ledgerPaymentId) candidates.push(ledgerPaymentId.trim());
+  // Only a real gateway reference is printed. Our own ids (order_…, internal:…,
+  // timefallback_…) would look like a transaction number to whoever reads it.
   for (const c of candidates) {
-    const head = c.split(':')[0];
-    if (/^[0-9]{5,}$/.test(head)) return head;
+    const shown = displayGatewayReference(c);
+    if (shown) return shown;
   }
-  return candidates.find(Boolean) || (fallbackRef ?? '').trim() || '-';
+  return displayGatewayReference(fallbackRef) ?? '-';
 }

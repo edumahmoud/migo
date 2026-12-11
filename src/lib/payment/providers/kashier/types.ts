@@ -69,15 +69,55 @@ export interface KashierWebhookPayload {
  * GET /v3/payment/sessions/{sessionId}/payment — Kashier's own record of the
  * session's payment. This is the read-back the adapter used to say did not
  * exist, so an order no longer depends on the webhook arriving.
+ *
+ * Documented answer (developers.kashier.io, "Get payment session"):
+ *
+ *   {
+ *     "message": "success",
+ *     "data": {
+ *       "sessionId": "507f1f77bcf86cd799439012",
+ *       "status": "PENDING",
+ *       "merchantOrderId": "testOrder123",
+ *       "amount": "100.00",
+ *       "currency": "EGP",
+ *       "method": "card",
+ *       "orderId": "NA",
+ *       …
+ *     }
+ *   }
+ *
+ * Two things about it are load-bearing:
+ *  - the session document sits under `data`, not at the top level;
+ *  - `data.amount` is a decimal string in major units, and `data.orderId` is the
+ *    gateway's own order id — the string "NA" while the session has no payment.
+ *    "NA" is not an id and must never be stored as one.
  */
-export interface KashierSessionPayment {
-  _id?: string;
+export interface KashierSessionPaymentData {
+  sessionId?: string;
   status?: 'SUCCESS' | 'FAILURE' | 'PENDING' | (string & {});
-  transactionId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  merchantId?: string;
+  merchantOrderId?: string;
+  /** Decimal string in major units ("100.00"). */
   amount?: number | string;
   currency?: string;
-  order?: string;
-  merchantOrderId?: string;
+  method?: string;
+  /** The gateway's own order id, or the string "NA". */
+  orderId?: string;
+  paymentChannel?: string;
+  rfsDate?: string;
+  lastTransactionType?: string;
+  issuerAuthorizationCode?: string;
+  metaData?: Record<string, unknown>;
+  customer?: { email?: string; reference?: string; [key: string]: unknown };
+  history?: Array<{ status?: string; date?: string; [key: string]: unknown }>;
+  [key: string]: unknown;
+}
+
+export interface KashierSessionPaymentResponse {
+  message?: string;
+  data?: KashierSessionPaymentData;
   [key: string]: unknown;
 }
 
