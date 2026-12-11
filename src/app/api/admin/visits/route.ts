@@ -56,7 +56,9 @@ export async function GET(request: NextRequest) {
 
   const [current, previous, series, github, downloadsNow, downloadsBefore] = await Promise.all([
     supabaseServer.rpc('visits_summary', { p_since: start.toISOString() }),
-    supabaseServer.rpc('visits_summary', { p_since: previousStart.toISOString() }),
+    // The previous window ends where the current one starts, or it would count the
+    // current visits twice and every change would read 0%.
+    supabaseServer.rpc('visits_summary', { p_since: previousStart.toISOString(), p_until: start.toISOString() }),
     supabaseServer.rpc('visits_series', { p_since: start.toISOString(), p_until: end.toISOString() }),
     getDownloadStats(),
     downloadCounts(start),
