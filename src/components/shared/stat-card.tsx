@@ -15,6 +15,8 @@ interface StatCardProps {
   color: 'ocean' | 'amber' | 'rose' | 'teal' | 'violet' | 'sky';
   /** Optional line under the value, inside the card (a change badge, a breakdown). */
   footnote?: ReactNode;
+  /** Optional block at the far end of the card (a big change badge). */
+  trailing?: ReactNode;
 }
 
 // -------------------------------------------------------
@@ -86,7 +88,7 @@ const colorMap = {
 // -------------------------------------------------------
 // Component
 // -------------------------------------------------------
-export default function StatCard({ icon, label, value, color, footnote }: StatCardProps) {
+export default function StatCard({ icon, label, value, color, footnote, trailing }: StatCardProps) {
   const { direction } = useTranslations();
   const colors = colorMap[color];
 
@@ -110,13 +112,16 @@ export default function StatCard({ icon, label, value, color, footnote }: StatCa
           </div>
 
           {/* Label & Value */}
-          <div className="flex flex-col gap-0.5 text-start min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
             <span className={`text-xs sm:text-sm font-medium leading-snug break-words ${colors.labelText} dark:text-muted-foreground`}>{label}</span>
             <span className={`text-lg sm:text-xl font-bold leading-tight ${colors.valueText} dark:text-foreground`}>
               {value ?? 0}
             </span>
             {footnote && <div className="mt-1">{footnote}</div>}
           </div>
+
+          {/* Far end of the card (RTL: the left side), for a change badge. */}
+          {trailing && <div className="ms-auto shrink-0">{trailing}</div>}
         </CardContent>
       </Card>
     </motion.div>
