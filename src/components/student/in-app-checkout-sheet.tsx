@@ -42,8 +42,9 @@ import {
 const PIXEL_SCRIPT = (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() || pixelScriptPath();
 /** A WebView with a stalled connection never fires load or error — we must time out. */
 const PIXEL_LOAD_TIMEOUT_MS = 15000;
-/** A resolved mount that never draws a field is a failed load, not a ready form. */
-const FORM_RENDER_TIMEOUT_MS = 20000;
+/** Last-resort ceiling: a form that has not appeared by now is reported, never
+ *  remounted on a timer. The form itself is what tells us it is ready. */
+const FORM_RENDER_CEILING_MS = 40000;
 /** How long we wait for the dialog's own container to exist before giving up. */
 const CONTAINER_WAIT_MS = 2500;
 /**
@@ -216,10 +217,6 @@ export default function InAppCheckoutSheet({
   // is pressed, and releases itself if the iframe never responds.
   const [cardBusy, setCardBusy] = useState(false);
   const cardBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // One automatic hand-over to the hosted page per sheet, never a loop.
-  const hostedFallbackUsed = useRef(false);
-  // Silent remounts left before the student is told anything went wrong.
-  const silentRemounts = useRef(0);
 
   const containerId = 'paymob-elements-in-app';
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -402,47 +399,37 @@ export default function InAppCheckoutSheet({
         // leaving an empty sheet with a pay button that does nothing. Watch the
         // container once, and treat an empty one as a failed load so the sheet
         // offers the retry and the hosted way out.
-        // One look after a fixed delay was wrong on a phone: the SDK resolves
-        // long before Paymob's iframe reaches the DOM, so the check found an
-        // empty container while the form was still on its way, remounted it,
-        // and the third attempt gave up with «تعذر تحميل نموذج الدفع» (11 Dec).
-        // Watch the container instead of guessing at one moment.
-        const renderDeadline = Date.now() + FORM_RENDER_TIMEOUT_MS;
-        const renderPoll = window.setInterval(() => {
-          if (cancelled) { window.clearInterval(renderPoll); return; }
+        // The form is what tells us it is ready — not a stopwatch. A timer used
+        // to remount the sheet twice and then call the load failed, which killed
+        // a form that was still on its way (11 Dec: drawn at 0:19, remounted,
+        // «تعذر تحميل نموذج الدفع» at 0:36, then thrown to the hosted page).
+        // Now: watch the container, keep showing "loading" while it is empty,
+        // never remount on a clock, and only report a ceiling with a manual
+        // retry and a manual way to the gateway's own page.
+        const host0 = document.getElementById(containerId);
+        const isDrawn = () => {
           const host = document.getElementById(containerId);
-          const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
-          // A drawn form is a working form: whatever the SDK reported in the
-          // background, the student can type in it, so the failure card never
-          // covers it.
-          if (drawn) { window.clearInterval(renderPoll); return; }
-          if (Date.now() < renderDeadline) return;
-          window.clearInterval(renderPoll);
-          {
-            console.error('[in-app-checkout] payment form drew nothing');
-            // The SDK's first intention call can come back without CORS
-            // headers; remounting draws it. Do that quietly, twice, so the
-            // student never sees a failure for a form that just needed a
-            // second try.
-            if (silentRemounts.current < 2) {
-              silentRemounts.current += 1;
-              setPhase((p) => (p === 'failed' ? 'loading' : p));
-              setReloadKey((n) => n + 1);
-              return;
-            }
-            // The SDK can leave its own error text behind in the container; it
-            // is raw English for a developer, so it never stays on screen.
-            if (host) host.replaceChildren();
-            setFailure('form_not_rendered');
-            setPhase((p) => (p === 'ready' ? 'failed' : p));
-            // Same hand-over as an init failure: a form that never drew must not
-            // leave the student pressing retry on a session that will not draw.
-            if (!hostedFallbackUsed.current) {
-              hostedFallbackUsed.current = true;
-              window.setTimeout(() => onUseHostedCheckout(), 2500);
-            }
-          }
-        }, 1000);
+          return !!host && host.querySelectorAll('input, iframe, select').length > 0;
+        };
+        const stopWatching = () => {
+          observer?.disconnect();
+          if (ceiling) window.clearTimeout(ceiling);
+        };
+        const observer = host0 && typeof MutationObserver !== 'undefined'
+          ? new MutationObserver(() => {
+              if (cancelled) { stopWatching(); return; }
+              if (isDrawn()) { stopWatching(); setPhase((p) => (p === 'loading' ? 'ready' : p)); }
+            })
+          : null;
+        observer?.observe(host0 as Node, { childList: true, subtree: true });
+        const ceiling = window.setTimeout(() => {
+          if (cancelled) return;
+          if (isDrawn()) { stopWatching(); setPhase((p) => (p === 'loading' ? 'ready' : p)); return; }
+          stopWatching();
+          console.error('[in-app-checkout] payment form never appeared');
+          setFailure('form_not_rendered');
+          setPhase((p) => (p === 'loading' || p === 'ready' ? 'failed' : p));
+        }, FORM_RENDER_CEILING_MS);
       } catch (err) {
         if (cancelled) return;
         const reason = err instanceof Error && err.message ? err.message : 'init_failed';
@@ -459,20 +446,10 @@ export default function InAppCheckoutSheet({
           return;
         }
         host?.replaceChildren();
-        if (silentRemounts.current < 2) {
-          silentRemounts.current += 1;
-          setPhase('loading');
-          setReloadKey((n) => n + 1);
-          return;
-        }
+        // No automatic remount and no automatic hand-over to the hosted page:
+        // both used to take the decision away from the student mid-payment.
         setFailure(reason);
         setPhase('failed');
-        // A form that never drew must not leave the student pressing retry on
-        // the same dead session: hand them the gateway's own page once.
-        if (!hostedFallbackUsed.current) {
-          hostedFallbackUsed.current = true;
-          window.setTimeout(() => onUseHostedCheckout(), 2500);
-        }
       }
     })();
 
