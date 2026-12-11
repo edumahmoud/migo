@@ -425,7 +425,10 @@
     "autoVerifyFailed": "Automatic verification failed, go to the subscriptions log to see the status",
     "pendingEnrollments": "Grants & Activation",
     "studentSubjects": "My courses",
-    "studentTeachers": "Teachers & courses"
+    "studentTeachers": "Teachers & courses",
+    "auditLog": "Audit Log",
+    "sharedLabs": "Shared Labs",
+    "guardians": "Guardians"
   },
   "roles": {
     "student": "Student",

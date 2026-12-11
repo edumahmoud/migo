@@ -426,7 +426,9 @@
     "autoVerifyFailed": "تعذّر التحقق التلقائي — انتقل لسجل الاشتراكات لمعرفة الحالة",
     "pendingEnrollments": "المنح والتفعيل",
     "studentSubjects": "مقرراتي",
-    "studentTeachers": "المدرسين والمقررات"
+    "studentTeachers": "المدرسين والمقررات",
+    "auditLog": "سجل التدقيق",
+    "sharedLabs": "المعامل المشتركة"
   },
   "roles": {
     "student": "طالب",
