@@ -6,9 +6,11 @@
  * set from the «الأجهزة المشتركة» screen. What was missing is a rule at sign-in —
  * nothing read that record, so a second account on the same device went unnoticed.
  *
- * This calls the rule in the database (v272 `device_claim`). Like the session check it
- * records first: nothing is refused until `session_policy.enforcement` says so, and
- * every failure here is "no opinion" — never a reason to lock someone out.
+ * This calls the rule in the database (`device_claim`, v273). It is a check, not a
+ * counter: it reads the registry and compares, and the sign-in counter (`uses`) moves
+ * only in `device_register` at login. Like the session check it records first: nothing
+ * is refused until `session_policy.enforcement` says so, and every failure here is
+ * "no opinion" — never a reason to lock someone out.
  */
 
 import type { NextRequest } from 'next/server';
