@@ -5,11 +5,11 @@
  * Nothing here is stored: the verdict and a short reason go on the visit row, and
  * the user-agent and IP are thrown away with the request as before.
  *
- * The filter errs towards counting. Only a bot — a crawler, a link preview, a
- * script, a headless browser, or a request with no browser user-agent — is left
- * out. A visit from a datacenter network is counted and only marked, because a
- * real person on a VPN or a company network looks exactly like that. A visit it
- * cannot judge is marked `unverified` and counted.
+ * The filter errs towards counting. Two things are left out: a bot — a crawler,
+ * a link preview, a script, a headless browser, or a request with no browser
+ * user-agent — and a request from a datacenter network, which is where Vercel's
+ * own fetches, crawlers that hide their name and our test browser all come from.
+ * A visit it cannot judge is marked `unverified` and counted.
  */
 
 export type VisitorVerdict = {
@@ -108,9 +108,10 @@ export async function classifyVisitor(userAgent: string | null, ip: string | nul
 
   const lookup = await lookupHosting(ip);
   if (!lookup) return { filtered: false, reason: 'unverified' };
-  // A datacenter address alone is not a reason to drop a visit: a real person on a
-  // VPN or a company network looks exactly like this. The flag stays on the row as
-  // a note for the details, and the visit counts.
-  if (lookup.hosting) return { filtered: false, reason: 'datacenter' };
+  // A datacenter address is not a person looking at the site. Vercel's own
+  // fetches, our test browser and every crawler that hides its name come from
+  // one, and they were showing up as New York, San Jose and Seattle visits
+  // (11 Dec). They are left out of the count now, not just marked.
+  if (lookup.hosting) return { filtered: true, reason: 'datacenter' };
   return { filtered: false, reason: null };
 }
