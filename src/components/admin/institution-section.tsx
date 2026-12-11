@@ -28,6 +28,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { useInstitutionStore } from '@/stores/institution-store';
 import type { UserProfile } from '@/lib/types';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { fileServeUrl } from '@/lib/serve-url';
 
 // ─── Types ───
 
@@ -520,7 +521,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
               <div className="relative group">
                 {institution.logo_url ? (
                   <img loading="lazy" decoding="async"
-                    src={institution.logo_url}
+                    src={fileServeUrl(institution.logo_url)}
                     alt={t('admin.institutionLogo')}
                     className="h-28 w-28 rounded-2xl object-cover border-2 border-sky-200 dark:border-border shadow-sm"
                   />

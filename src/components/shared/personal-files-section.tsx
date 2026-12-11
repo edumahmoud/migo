@@ -4076,21 +4076,21 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
               {previewFile.file_type.toLowerCase().includes('image') ? (
                 <div className="flex items-center justify-center p-4 min-h-[300px]">
                   <img loading="lazy" decoding="async"
-                    src={previewFile.file_url}
+                    src={fileServeUrl(previewFile.file_url)}
                     alt={previewFile.file_name}
                     className="max-w-full max-h-[70vh] object-contain rounded-lg"
                   />
                 </div>
               ) : previewFile.file_type.toLowerCase().includes('pdf') ? (
                 <iframe
-                  src={previewFile.file_url}
+                  src={fileServeUrl(previewFile.file_url)}
                   className="w-full h-[70vh] border-0"
                   title={previewFile.file_name}
                 />
               ) : previewFile.file_type.toLowerCase().includes('video') ? (
                 <div className="flex items-center justify-center p-4 min-h-[300px] bg-black/5">
                   <video
-                    src={previewFile.file_url}
+                    src={fileServeUrl(previewFile.file_url)}
                     controls
                     className="max-w-full max-h-[70vh] rounded-lg"
                   >
@@ -4103,7 +4103,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                     <FileAudio className="h-16 w-16 mx-auto text-sky-600 dark:text-foreground dark:text-foreground" />
                     <p className="text-sm font-medium text-foreground truncate">{getFileNameWithoutExt(previewFile.file_name)}</p>
                     <audio
-                      src={previewFile.file_url}
+                      src={fileServeUrl(previewFile.file_url)}
                       controls
                       className="w-full"
                     >

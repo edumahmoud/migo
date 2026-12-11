@@ -1620,7 +1620,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 ? t('subjects.categoriesTitle')
                 : role === 'teacher'
                   ? t('subjects.allCourses')
-                  : t('nav.subjects')
+                  : t('nav.studentSubjects')
               }
             </h2>
           )}
