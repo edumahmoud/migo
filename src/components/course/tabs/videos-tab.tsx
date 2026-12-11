@@ -334,6 +334,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
     return () => { cancelled = true; };
   }, [subjectId]);
 
+  // The card's controls belong to whoever teaches the course. The prop is typed for
+  // teacher/student, so an admin viewing the course is matched by name.
+  const canManageVideos = (['teacher', 'admin', 'superadmin'] as string[]).includes(role as string);
+
   const lessonTitleById = new Map(lessons.map((l) => [l.id, l.title]));
   const lessonsByUnit = new Map<string, typeof lessons>();
   const looseLessons: typeof lessons = [];
@@ -1149,7 +1153,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     <p className="flex items-center gap-1 text-[11px] text-sky-800 dark:text-sky-300">
                       <BookOpen className="h-3 w-3" />
                       {lessonTitleById.get(video.lesson_id ?? '') ?? (locale === 'en' ? 'No lesson' : 'بدون درس')}
-                      {video.lesson_id && (role === 'teacher' || role === 'admin' || role === 'superadmin') && (
+                      {video.lesson_id && canManageVideos && (
                         <button
                           type="button"
                           role="switch"
@@ -1167,7 +1171,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                             : (locale === 'en' ? 'Visible' : 'ظاهر')}
                         </button>
                       )}
-                      {!video.lesson_id && (role === 'teacher' || role === 'admin' || role === 'superadmin') && (
+                      {!video.lesson_id && canManageVideos && (
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setAssignVideo(video); setAssignLessonId(''); }}
