@@ -25,6 +25,8 @@ interface StatCardProps {
    * accent and the only one at the larger size; everything else is secondary.
    */
   primary?: boolean;
+  /** A negative figure keeps its own colour so the sign is not lost. */
+  tone?: 'default' | 'negative';
 }
 
 // -------------------------------------------------------
@@ -36,7 +38,7 @@ interface StatCardProps {
  * hairline outline instead of a floating panel — a shadow is for what sits
  * above the page, not for a box that is part of it.
  */
-export default function StatCard({ icon, label, value, footnote, trailing, primary = false }: StatCardProps) {
+export default function StatCard({ icon, label, value, footnote, trailing, primary = false, tone = 'default' }: StatCardProps) {
   const { direction } = useTranslations();
 
   return (
@@ -62,7 +64,11 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
         <div className="flex items-end justify-between gap-2">
           <span
             className={`font-semibold leading-none tabular-nums ${
-              primary ? 'text-3xl text-white sm:text-4xl' : 'text-2xl text-teal-800 sm:text-3xl dark:text-teal-300'
+              primary
+                ? 'text-3xl text-white sm:text-4xl'
+                : tone === 'negative'
+                  ? 'text-2xl text-rose-600 sm:text-3xl dark:text-rose-400'
+                  : 'text-2xl text-teal-800 sm:text-3xl dark:text-teal-300'
             }`}
           >
             {value ?? 0}

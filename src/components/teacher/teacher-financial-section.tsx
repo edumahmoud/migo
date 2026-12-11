@@ -29,6 +29,7 @@ import RefundRequestsCard from '@/components/admin/refund-requests-card';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
+import StatCard from '@/components/shared/stat-card';
 import {
   DollarSign,
   TrendingUp,
@@ -994,33 +995,28 @@ export function SummaryCard({
   label,
   value,
   sub,
-  color,
-  iconBg,
+  primary,
+  negative,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   sub?: string;
-  color: string;
-  iconBg: string;
+  /** Kept so existing call sites compile; the colour per card is gone. */
+  color?: string;
+  iconBg?: string;
+  primary?: boolean;
+  negative?: boolean;
 }) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.03, y: -2 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`rounded-xl shadow-md ${color} border-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}
-    >
-      <div className="flex items-center gap-3 p-3 sm:p-4">
-        <div className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg ${iconBg} backdrop-blur-sm dark:bg-white/10 dark:text-foreground`}>
-          {icon}
-        </div>
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs sm:text-sm font-medium opacity-90 leading-tight dark:text-muted-foreground dark:opacity-100">{label}</span>
-          <span dir="ltr" className="text-base sm:text-lg font-bold leading-tight whitespace-nowrap dark:text-foreground">{value}</span>
-          {sub && <span className="text-[10px] sm:text-[11px] opacity-85 leading-tight dark:text-muted-foreground dark:opacity-100">{sub}</span>}
-        </div>
-      </div>
-    </motion.div>
+    <StatCard
+      icon={icon}
+      label={label}
+      value={<span dir="ltr">{value}</span>}
+      footnote={sub}
+      primary={primary}
+      tone={negative ? 'negative' : 'default'}
+    />
   );
 }
 

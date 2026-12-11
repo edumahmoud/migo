@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download as DownloadIcon, Search, Smartphone, Globe, Apple } from 'lucide-react';
+import { Download as DownloadIcon, Search, Smartphone, Globe, Apple, Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppDevicesView, MultiFilter, one, ago, type Device } from '@/components/admin/admin-app-devices';
 import { SortTh } from '@/components/ui/sort-th';
@@ -42,22 +43,6 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="cursor-pointer" onClick={onOpen}>
       <StatCard icon={<DownloadIcon className="h-5 w-5" />} label="التنزيلات" value={c ? c.apk.installs + c.pwa.total : '—'} color="ocean" />
-    </div>
-  );
-}
-
-const COUNTER_BG = { ocean: 'bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', teal: 'bg-teal-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', violet: 'bg-sky-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border', amber: 'bg-teal-800 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border' } as const;
-function Counter({ title, value, sub, icon, color }: { title: string; value: number; sub: string; icon: React.ReactNode; color: 'ocean' | 'teal' | 'violet' | 'amber' }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <div className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-white ${COUNTER_BG[color]}`}>
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20">{icon}</div>
-        <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium leading-snug break-words">{title}</div>
-          <div className="text-lg font-semibold leading-tight tabular-nums">{value}</div>
-        </div>
-      </div>
-      <p className="px-1 text-[11px] leading-snug text-muted-foreground">{sub}</p>
     </div>
   );
 }
@@ -164,16 +149,52 @@ export default function AdminDownloads() {
   return (
     <div dir="rtl" className="space-y-5 pb-6">
       <div>
-        <h2 className="text-2xl font-bold text-foreground">التنزيلات</h2>
-        <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) والتطبيق على الويب (PWA على أي نظام). جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.</p>
-        <p className="mt-1 text-xs text-muted-foreground">«تحميلات التطبيق» = كل تنزيل لملف الـAPK عدّاه زرار التحميل عندنا، من موقع التحميل أو من التطبيق. التحميلات المباشرة من GitHub مش داخلة فيه، ورقم GitHub المرجعي ظاهر في قسم «الزيارات».</p>
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-foreground">التنزيلات</h2>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="شرح طريقة حساب الأرقام"
+                className="text-muted-foreground transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+              >
+                <Info className="h-4 w-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs text-xs leading-relaxed">
+              «تحميلات التطبيق» = كل تنزيل لملف الـAPK عدّاه زرار التحميل عندنا، من الموقع أو من التطبيق. التحميلات المباشرة من GitHub لا تُحسب، ورقم GitHub المرجعي في قسم «الزيارات». جهاز آيفون يظهر كصف PWA نظامه iOS، ولا يُحسب مرتين.
+            </TooltipContent>
+          </Tooltip>
+        </div>
+        <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) وعلى الويب (PWA).</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Counter icon={<DownloadIcon className="h-5 w-5" />} color="ocean" title="تحميلات التطبيق (الموقع + التطبيق)" value={counters?.apk.clicks ?? 0} sub={`من الموقع: ${counters?.apk.bySource?.site ?? 0} · من التطبيق: ${counters?.apk.bySource?.app ?? 0} · آخر 24 ساعة: ${counters?.apk.clicks24 ?? 0}`} />
-        <Counter icon={<Smartphone className="h-5 w-5" />} color="teal" title="تطبيقات أندرويد مثبّتة" value={counters?.apk.installs ?? 0} sub={`فتحت آخر 24 ساعة: ${counters?.apk.installs24 ?? 0}`} />
-        <Counter icon={<Globe className="h-5 w-5" />} color="violet" title="PWA مثبّت (كل الأنظمة)" value={counters?.pwa.total ?? 0} sub={`فتح آخر 24 ساعة: ${counters?.pwa.active24 ?? 0}`} />
-        <Counter icon={<Apple className="h-5 w-5" />} color="amber" title="منهم على iOS" value={counters?.pwa.ios ?? 0} sub="جزء من PWA وليس إضافة عليه" />
+        <StatCard
+          primary
+          icon={<DownloadIcon className="h-5 w-5" />}
+          label="تحميلات التطبيق (الموقع + التطبيق)"
+          value={counters?.apk.clicks ?? 0}
+          footnote={`من الموقع ${counters?.apk.bySource?.site ?? 0} · من التطبيق ${counters?.apk.bySource?.app ?? 0} · آخر 24 ساعة ${counters?.apk.clicks24 ?? 0}`}
+        />
+        <StatCard
+          icon={<Smartphone className="h-5 w-5" />}
+          label="تطبيقات أندرويد مثبّتة"
+          value={counters?.apk.installs ?? 0}
+          footnote={`فتحت آخر 24 ساعة ${counters?.apk.installs24 ?? 0}`}
+        />
+        <StatCard
+          icon={<Globe className="h-5 w-5" />}
+          label="PWA مثبّت (كل الأنظمة)"
+          value={counters?.pwa.total ?? 0}
+          footnote={`فتح آخر 24 ساعة ${counters?.pwa.active24 ?? 0}`}
+        />
+        <StatCard
+          icon={<Apple className="h-5 w-5" />}
+          label="منهم على iOS"
+          value={counters?.pwa.ios ?? 0}
+          footnote="جزء من PWA وليس إضافة عليه"
+        />
       </div>
 
       <div className="flex flex-wrap gap-2">
