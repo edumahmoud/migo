@@ -2748,7 +2748,9 @@
       "periodYear": "السنة",
       "realVisits": "زيارات حقيقية",
       "downloadSiteVisits": "زيارات موقع التحميل",
-      "chartTitle": "الزيارات يوم بيوم"
+      "chartTitle": "الزيارات يوم بيوم",
+      "refresh": "تحديث",
+      "updatedAt": "آخر تحديث"
     },
     "guardians": {
       "title": "أولياء الأمور",
