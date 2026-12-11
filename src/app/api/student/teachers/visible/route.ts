@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { durationLabelFromDays, monthlyPrice, monthsFromDays } from '@/lib/subscriptions/duration';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { getShowAllPublishedTeachers } from '@/lib/platform/teacher-visibility';
 
@@ -159,6 +160,10 @@ export async function GET(request: NextRequest) {
         periodType: plan.period_type,
         durationDays: plan.duration_days,
         price: Number(plan.price),
+        // Days are the source of truth for length; months are derived (30 = 1 month).
+        months: monthsFromDays(plan.duration_days),
+        durationLabel: durationLabelFromDays(plan.duration_days),
+        monthlyPrice: monthlyPrice(Number(plan.price), plan.duration_days),
         currency: plan.currency,
       });
       plansBySubject.set(plan.subject_id, list);
