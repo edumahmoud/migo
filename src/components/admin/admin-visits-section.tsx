@@ -31,22 +31,22 @@ const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
 
 /**
- * A change badge: an arrow and a percentage on a soft chip, so it stays legible on
- * the card's colour and never sits against the edge. A dash when the previous
- * window had nothing to compare against.
+ * The change against the previous window, as a big chip at the far end of the card.
+ * A solid white chip keeps the arrow and the number readable on every card colour;
+ * a dash means the previous window had nothing to compare against.
  */
 function Change({ delta }: { delta: Delta }) {
   const Icon = delta.pct === null ? Minus : delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
   const tone = delta.pct === null
-    ? 'bg-black/10 text-white/90 dark:bg-white/10 dark:text-muted-foreground'
+    ? 'bg-white/20 text-white'
     : delta.direction === 'up'
-      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+      ? 'bg-white text-emerald-600'
       : delta.direction === 'down'
-        ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
-        : 'bg-black/10 text-white/90 dark:bg-white/10 dark:text-muted-foreground';
+        ? 'bg-white text-rose-600'
+        : 'bg-white/90 text-slate-500';
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${tone}`}>
-      <Icon className="h-3 w-3" />
+    <span className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-lg font-bold leading-none tabular-nums shadow-sm ${tone}`}>
+      <Icon className="h-5 w-5" />
       {delta.pct === null ? '—' : `${Math.abs(delta.pct)}%`}
     </span>
   );
@@ -148,11 +148,11 @@ export default function AdminVisitsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" footnote={<Change delta={changePct(current.total, previous.total)} />} />
-        <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" footnote={<Change delta={changePct(web, prevWeb)} />} />
-        <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" footnote={<Change delta={changePct(app, prevApp)} />} />
-        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" footnote={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />
-        <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" footnote={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
+        <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} color="ocean" trailing={<Change delta={changePct(current.total, previous.total)} />} />
+        <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" trailing={<Change delta={changePct(web, prevWeb)} />} />
+        <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" trailing={<Change delta={changePct(app, prevApp)} />} />
+        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" trailing={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />
+        <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsTotal')} value={downloads ? downloads.total : '—'} color="amber" trailing={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
       </div>
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
