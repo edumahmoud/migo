@@ -61,8 +61,8 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
 
         <div className="flex items-end justify-between gap-2">
           <span
-            className={`font-bold leading-none tabular-nums ${
-              primary ? 'text-4xl text-white sm:text-5xl' : 'text-2xl text-teal-800 sm:text-[28px] dark:text-teal-300'
+            className={`font-semibold leading-none tabular-nums ${
+              primary ? 'text-3xl text-white sm:text-4xl' : 'text-2xl text-teal-800 sm:text-3xl dark:text-teal-300'
             }`}
           >
             {value ?? 0}
