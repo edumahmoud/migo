@@ -1,17 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Smartphone, MapPin, TrendingUp } from 'lucide-react';
+import { Globe, Smartphone, MapPin, TrendingUp, Download, MonitorSmartphone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
 
 interface Place { name: string; count: number }
-interface Summary { total: number; by_platform: Record<string, number>; countries: Place[]; cities: Place[] }
-interface Payload { today: Summary; week: Summary }
+interface Summary { total: number; by_platform: Record<string, number>; by_site: Record<string, number>; countries: Place[]; cities: Place[] }
+interface Downloads { total: number; latest_version: string | null; latest_downloads: number; latest_published_at: string | null; checked_at: string }
+interface Payload { today: Summary; week: Summary; downloads: Downloads | null }
 
-const EMPTY: Summary = { total: 0, by_platform: {}, countries: [], cities: [] };
+const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
 
@@ -57,7 +58,7 @@ export default function AdminVisitsSection() {
       const res = await fetch('/api/admin/visits', { headers: { Authorization: `Bearer ${authToken}` } });
       const json = await res.json().catch(() => null);
       if (json?.success) {
-        setData({ today: json.today ?? EMPTY, week: json.week ?? EMPTY });
+        setData({ today: json.today ?? EMPTY, week: json.week ?? EMPTY, downloads: json.downloads ?? null });
         setFailed(false);
       } else {
         setFailed(true);
@@ -73,6 +74,8 @@ export default function AdminVisitsSection() {
   const week = data?.week ?? EMPTY;
   const web = today.by_platform.web ?? 0;
   const app = today.by_platform.app ?? 0;
+  const downloadSite = today.by_site.download ?? 0;
+  const downloads = data?.downloads ?? null;
 
   return (
     <div className="space-y-4">
@@ -80,7 +83,20 @@ export default function AdminVisitsSection() {
         <StatCard icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.todayTotal')} value={data ? today.total : '—'} color="ocean" />
         <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" />
         <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" />
+        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteToday')} value={data ? downloadSite : '—'} color="sky" />
+        <StatCard
+          icon={<Download className="h-5 w-5" />}
+          label={downloads?.latest_version ? t('admin.visits.downloadsWithVersion', { version: downloads.latest_version }) : t('admin.visits.downloads')}
+          value={downloads ? downloads.total : '—'}
+          color="amber"
+        />
       </div>
+
+      {downloads && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          {t('admin.visits.downloadsNote', { latest: downloads.latest_downloads })}
+        </p>
+      )}
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
 

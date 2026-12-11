@@ -15,6 +15,14 @@
 export const VISIT_PLATFORMS = ['web', 'app'] as const;
 export type VisitPlatform = (typeof VISIT_PLATFORMS)[number];
 
+/**
+ * Which of our two sites the visit came from: the platform itself, or the
+ * download site that carries the app's details and install steps. They are
+ * separate projects on separate origins, so the beacon has to say which one it is.
+ */
+export const VISIT_SITES = ['main', 'download'] as const;
+export type VisitSite = (typeof VISIT_SITES)[number];
+
 /** Shown when the request carried no usable country/city. */
 export const UNKNOWN_PLACE = 'غير معروف';
 
@@ -59,6 +67,12 @@ export function normalizePlace(value: unknown): string {
   return text || UNKNOWN_PLACE;
 }
 
+/** `main`, `download`, or anything else → null (the caller decides the default). */
+export function normalizeSite(value: unknown): VisitSite | null {
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return (VISIT_SITES as readonly string[]).includes(v) ? (v as VisitSite) : null;
+}
+
 /** The hour a visit belongs to, as `YYYY-MM-DDTHH` in UTC. */
 export function hourBucket(at: Date): string {
   return at.toISOString().slice(0, 13);
@@ -76,8 +90,11 @@ export function visitDedupeSource(input: {
   path: string;
   visitorHash: string;
   at: Date;
+  site?: VisitSite;
 }): string {
-  return [input.platform, input.path, input.visitorHash, hourBucket(input.at)].join('|');
+  // The site is part of the key: the same person opening `/` on the platform and
+  // `/` on the download site in the same hour is two visits, not one.
+  return [input.site ?? 'main', input.platform, input.path, input.visitorHash, hourBucket(input.at)].join('|');
 }
 
 /** How far a timezone is from UTC at a given instant, in minutes. */

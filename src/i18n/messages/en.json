@@ -2727,7 +2727,11 @@
       "topCities": "Top cities (7 days)",
       "noData": "No visits yet",
       "loadFailed": "Could not load the visit numbers",
-      "note": "One visit per visitor per hour, with no IP address stored."
+      "note": "One visit per visitor per hour, with no IP address stored.",
+      "downloadSiteToday": "Download site visits",
+      "downloads": "App downloads",
+      "downloadsWithVersion": "App downloads ({version})",
+      "downloadsNote": "GitHub counts downloads, not people: installing on two devices counts twice. The newest release was downloaded {latest} times."
     },
     "guardians": {
       "title": "Guardians",
