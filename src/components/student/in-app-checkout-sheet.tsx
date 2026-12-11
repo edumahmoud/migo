@@ -43,7 +43,7 @@ const PIXEL_SCRIPT = (process.env.NEXT_PUBLIC_PAYMOB_PIXEL_SCRIPT ?? '').trim() 
 /** A WebView with a stalled connection never fires load or error — we must time out. */
 const PIXEL_LOAD_TIMEOUT_MS = 15000;
 /** A resolved mount that never draws a field is a failed load, not a ready form. */
-const FORM_RENDER_TIMEOUT_MS = 6000;
+const FORM_RENDER_TIMEOUT_MS = 20000;
 /** How long we wait for the dialog's own container to exist before giving up. */
 const CONTAINER_WAIT_MS = 2500;
 /**
@@ -402,14 +402,23 @@ export default function InAppCheckoutSheet({
         // leaving an empty sheet with a pay button that does nothing. Watch the
         // container once, and treat an empty one as a failed load so the sheet
         // offers the retry and the hosted way out.
-        window.setTimeout(() => {
-          if (cancelled) return;
+        // One look after a fixed delay was wrong on a phone: the SDK resolves
+        // long before Paymob's iframe reaches the DOM, so the check found an
+        // empty container while the form was still on its way, remounted it,
+        // and the third attempt gave up with «تعذر تحميل نموذج الدفع» (11 Dec).
+        // Watch the container instead of guessing at one moment.
+        const renderDeadline = Date.now() + FORM_RENDER_TIMEOUT_MS;
+        const renderPoll = window.setInterval(() => {
+          if (cancelled) { window.clearInterval(renderPoll); return; }
           const host = document.getElementById(containerId);
           const drawn = host ? host.querySelectorAll('input, iframe, select').length : 0;
           // A drawn form is a working form: whatever the SDK reported in the
           // background, the student can type in it, so the failure card never
           // covers it.
-          if (!drawn) {
+          if (drawn) { window.clearInterval(renderPoll); return; }
+          if (Date.now() < renderDeadline) return;
+          window.clearInterval(renderPoll);
+          {
             console.error('[in-app-checkout] payment form drew nothing');
             // The SDK's first intention call can come back without CORS
             // headers; remounting draws it. Do that quietly, twice, so the
@@ -433,7 +442,7 @@ export default function InAppCheckoutSheet({
               window.setTimeout(() => onUseHostedCheckout(), 2500);
             }
           }
-        }, FORM_RENDER_TIMEOUT_MS);
+        }, 1000);
       } catch (err) {
         if (cancelled) return;
         const reason = err instanceof Error && err.message ? err.message : 'init_failed';
