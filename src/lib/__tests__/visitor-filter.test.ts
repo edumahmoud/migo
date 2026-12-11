@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'bun:test';
 import { botReason, clientAddress } from '../visitor-filter';
 
@@ -25,9 +26,12 @@ describe('botReason', () => {
 });
 
 describe('datacenter visits', () => {
-  it('are a note, not an exclusion: only bots are filtered', () => {
-    // classifyVisitor is the only place that can see an IP, and it returns
-    // filtered:false for a hosting address. This test pins the bot half.
+  it('are excluded, not just marked', () => {
+    // A browser user-agent is not enough: the network decides too. The verdict
+    // for a hosting address is filtered:true, so Vercel's fetches, crawlers
+    // that hide their name and the test browser stay out of the numbers.
+    const src = readFileSync('src/lib/visitor-filter.ts', 'utf8');
+    expect(src).toContain("if (lookup.hosting) return { filtered: true, reason: 'datacenter' }");
     expect(botReason(CHROME)).toBeNull();
   });
 });
