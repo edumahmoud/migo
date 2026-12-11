@@ -26,12 +26,25 @@ describe('a resumed session returns the payload its surface needs', () => {
   });
 });
 
-describe('an embedded form that draws nothing is a failure, not a ready sheet', () => {
+describe('the form says when it is ready, not a stopwatch', () => {
   const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
 
-  test('an empty container flips the sheet to failed so the way out shows', () => {
-    expect(SHEET).toContain('FORM_RENDER_TIMEOUT_MS');
+  test('a drawn field or iframe moves the sheet to ready', () => {
+    expect(SHEET).toContain('MutationObserver');
     expect(SHEET).toContain("querySelectorAll('input, iframe, select')");
+  });
+
+  test('nothing remounts the form on a timer', () => {
+    // The old code remounted twice on a 6s check and then declared the load
+    // failed, which killed a form that was still on its way (11 Dec).
+    expect(SHEET).not.toContain('silentRemounts');
+    expect(SHEET).not.toContain('FORM_RENDER_TIMEOUT_MS');
+  });
+
+  test('a form that never appears is reported, with a manual way out', () => {
+    expect(SHEET).toContain('FORM_RENDER_CEILING_MS');
     expect(SHEET).toContain("setFailure('form_not_rendered')");
+    // The hosted page is offered by its own button, never taken automatically.
+    expect(SHEET).not.toContain('hostedFallbackUsed');
   });
 });
