@@ -29,7 +29,7 @@
 //     horizontally scrollable.
 // =====================================================
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Fragment, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import StatCard from '@/components/shared/stat-card';
 import {
@@ -214,10 +214,10 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
   // Default: last 30 days
   const [filters, setFilters] = useState(() => {
     const today = new Date();
-    const thirtyAgo = new Date();
-    thirtyAgo.setDate(today.getDate() - 30);
+    // The ledger opens on the current month, not a rolling 30-day window.
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
     return {
-      from_date: thirtyAgo.toISOString().split('T')[0],
+      from_date: monthStart.toISOString().split('T')[0],
       to_date: today.toISOString().split('T')[0],
       teacher_id: 'all',
       subject_id: 'all',
@@ -581,6 +581,49 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
       } as LedgerRow;
     });
   }, [rows, searchQuery, periodFilter, sortDir]);
+  // Grouped by month: a header row carries the month and its totals, and the
+  // month buttons move the whole range one month at a time.
+  const monthGroups = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; rows: LedgerRow[]; gross: number; net: number }>();
+    for (const r of filteredAndSortedRows) {
+      const d = new Date(r.created_at);
+      if (Number.isNaN(d.getTime())) continue;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const g = map.get(key) ?? {
+        key,
+        label: d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }),
+        rows: [] as LedgerRow[],
+        gross: 0,
+        net: 0,
+      };
+      g.rows.push(r);
+      g.gross += Number(r.gross_amount ?? 0);
+      g.net += Number(r.net_amount ?? 0);
+      map.set(key, g);
+    }
+    return [...map.values()].sort((a, b) => (sortDir === 'asc' ? a.key.localeCompare(b.key) : b.key.localeCompare(a.key)));
+  }, [filteredAndSortedRows, sortDir]);
+
+  const viewedMonth = useMemo(() => new Date(`${appliedFilters.from_date}T00:00:00`), [appliedFilters.from_date]);
+  const viewedMonthLabel = Number.isNaN(viewedMonth.getTime())
+    ? ''
+    : viewedMonth.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+  const isCurrentMonth = !Number.isNaN(viewedMonth.getTime())
+    && viewedMonth.getFullYear() === new Date().getFullYear()
+    && viewedMonth.getMonth() === new Date().getMonth();
+
+  const shiftMonth = (delta: number) => {
+    const base = Number.isNaN(viewedMonth.getTime()) ? new Date() : viewedMonth;
+    const first = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    const now = new Date();
+    const to = lastDay > now ? now : lastDay;
+    const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const next = { ...filters, from_date: iso(first), to_date: iso(to), page: 1 };
+    setFilters(next);
+    setAppliedFilters(next);
+  };
+
 
   // Filtered subject options (when teacher is selected, show only that teacher's subjects)
   const filteredSubjects = useMemo(() => {
@@ -1031,6 +1074,19 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
             </div>
           )}
 
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <div className="flex items-center gap-1">
+              <Button variant="outline" size="sm" className="h-8 px-2" onClick={() => shiftMonth(-1)} aria-label="الشهر السابق">
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              <span className="min-w-[7.5rem] text-center text-sm font-semibold text-foreground">{viewedMonthLabel}</span>
+              <Button variant="outline" size="sm" className="h-8 px-2" onClick={() => shiftMonth(1)} disabled={isCurrentMonth} aria-label="الشهر التالي">
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </div>
+            <span className="text-xs text-muted-foreground">{filteredAndSortedRows.length} عملية في المدى المحدد</span>
+          </div>
+
           {!loading && filteredAndSortedRows.length > 0 && (
             <>
               <div className="overflow-x-auto">
@@ -1075,7 +1131,21 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredAndSortedRows.map((row) => (
+                    {monthGroups.map((g) => (
+                      <Fragment key={g.key}>
+                        <TableRow className="bg-muted/60 hover:bg-muted/60">
+                          <TableCell colSpan={14} className="py-2">
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+                              <span className="font-semibold text-foreground">{g.label}</span>
+                              <span className="flex flex-wrap items-center gap-x-3 text-muted-foreground">
+                                <span>{g.rows.length} عملية</span>
+                                <span>الإجمالي: <span className="tabular-nums" dir="ltr">{formatAmount(g.gross, g.rows[0]?.currency)}</span></span>
+                                <span>الصافي: <span className="tabular-nums" dir="ltr">{formatAmount(g.net, g.rows[0]?.currency)}</span></span>
+                              </span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                        {g.rows.map((row) => (
                       <TableRow key={row.id} className="cursor-pointer hover:bg-sky-50/50 dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border" onClick={() => setDetailTarget(row)}>
                         {/* v112: op code cell — short, monospace, copyable.
                             Click copies the SHORT code (1DD8E6E5),
@@ -1161,19 +1231,7 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                           </Badge>
                         </TableCell>
                         <TableCell className="text-center">
-                          {/* Refund button (G2) — only for paid/settled rows */}
-                          {(row._canRefund) ? (
-                            <div className="flex items-center gap-1 justify-center">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 gap-1 text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/15"
-                                onClick={(e) => { e.stopPropagation(); setDetailTarget(row); }}
-                                title={t('adminFinancial.refund.actionLabel')}
-                              >
-                                <RotateCcw className="h-3 w-3" />
-                                {t('adminFinancial.refund.actionLabel')}
-                              </Button>
+                          <div className="flex items-center gap-1 justify-center">
                               {/* G5 — download PDF receipt */}
                               <button
                                 type="button"
@@ -1184,12 +1242,11 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                                 <FileDown className="h-3 w-3" />
                                 PDF
                               </button>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
-                          )}
+                          </div>
                         </TableCell>
                       </TableRow>
+                        ))}
+                      </Fragment>
                     ))}
                   </TableBody>
                 </Table>
