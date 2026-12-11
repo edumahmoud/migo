@@ -23,8 +23,8 @@ export type UploadStatus = 'uploading' | 'paused' | 'saving' | 'done' | 'error' 
 export interface VideoUploadTask {
   id: string;            // unique task ID
   subjectId: string;
-  /** The lesson this video is a part of. Required: a video is never course-level. */
-  lessonId: string;
+  /** The lesson this upload is assigned to. Assignment is what puts a video in a course. */
+  lessonId?: string;
   file: File;
   title: string;
   description: string;
