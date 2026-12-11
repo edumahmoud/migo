@@ -465,7 +465,8 @@
     "lecturer": "Lecturer",
     "teachingAssistant": "TA",
     "doctor": "Dr.",
-    "instructor": "Instructor"
+    "instructor": "Instructor",
+    "teacher": "Teacher"
   },
   "features": {
     "ai": "AI Powered",

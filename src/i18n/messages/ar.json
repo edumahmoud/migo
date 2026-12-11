@@ -438,8 +438,8 @@
     },
     "teacher": "مدرس",
     "teacherWithGender": {
-      "male": "مدرس",
-      "female": "مدرسة"
+      "male": "معلم",
+      "female": "معلمة"
     },
     "admin": "مدير",
     "superadmin": "مدير المنصة",
@@ -465,7 +465,8 @@
     "lecturer": "م.م",
     "teachingAssistant": "م.ت",
     "doctor": "د",
-    "instructor": "مُدرب"
+    "instructor": "مُدرب",
+    "teacher": "معلم"
   },
   "features": {
     "ai": "ذكاء اصطناعي",
@@ -5393,8 +5394,8 @@
     "saving": "جارٍ الحفظ..."
   },
   "titles": {
-    "teacher": "مدرس",
-    "teacherFemale": "مدرسة",
+    "teacher": "معلم",
+    "teacherFemale": "معلمة",
     "dr": "دكتور",
     "drFemale": "دكتورة",
     "instructor": "مُدرب",
