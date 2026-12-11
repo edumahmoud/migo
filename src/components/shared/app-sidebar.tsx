@@ -285,17 +285,22 @@ export default function AppSidebar({
     return (
       <>
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side={isRTL ? 'right' : 'left'} className="w-72 p-0 bg-sidebar border-sidebar-border">
+        {/* The drawer gets its own height instead of inheriting it from the page it
+            opens over: over the profile page the parent height collapsed and the
+            panel painted as an empty column with only its last child visible. */}
+        <SheetContent side={isRTL ? 'right' : 'left'} className="flex h-dvh w-72 flex-col p-0 bg-sidebar border-sidebar-border">
           <SheetHeader className="sr-only">
             <SheetTitle>{t('nav.mainMenu')}</SheetTitle>
           </SheetHeader>
-          <div className="flex h-full flex-col overflow-hidden" dir={direction}>
+          <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden" dir={direction}>
             {/* Mobile: App branding inside mobile sidebar (desktop shows it in header) */}
             <div className="shrink-0 flex items-center gap-2.5 border-b border-sidebar-border px-3 h-14 md:h-16 md:hidden">
               <SidebarLogo />
               <SidebarTitle />
             </div>
-            <ScrollArea className="flex-1 min-h-0">
+            {/* A plain scroll container, not Radix ScrollArea: no measuring, so the
+                items are painted on the first frame of the slide. */}
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <nav className="px-3 py-4 text-sidebar-foreground">
                 <NavItems
                   navItems={navItems}
@@ -306,7 +311,7 @@ export default function AppSidebar({
                   role={role}
                 />
               </nav>
-            </ScrollArea>
+            </div>
 
             {/* Sticky Notes button - Mobile (centered) */}
             {user && (
