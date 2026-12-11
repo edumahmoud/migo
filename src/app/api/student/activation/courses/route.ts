@@ -93,16 +93,16 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (teacherErr) {
-      return NextResponse.json({ success: false, error: 'تعذّر البحث عن المعلم' }, { status: 500 });
+      return NextResponse.json({ success: false, error: 'تعذّر البحث عن المدرس' }, { status: 500 });
     }
     if (!teacherRow || (teacherRow as { role?: string }).role !== 'teacher') {
-      return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
+      return NextResponse.json({ success: false, error: 'لا يوجد مدرس بهذا الكود' }, { status: 404 });
     }
 
     const teacher = teacherRow as { id: string; name: string | null; teacher_code: string | null; avatar_url: string | null };
     const banned = await getBannedTeacherIds([teacher.id]);
     if (banned.has(teacher.id)) {
-      return NextResponse.json({ success: false, error: 'لا يوجد معلم بهذا الكود' }, { status: 404 });
+      return NextResponse.json({ success: false, error: 'لا يوجد مدرس بهذا الكود' }, { status: 404 });
     }
 
     const { data: subjectRows, error: subjectsErr } = await supabaseServer
@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false });
 
     if (subjectsErr) {
-      return NextResponse.json({ success: false, error: 'تعذّر تحميل مقررات المعلم' }, { status: 500 });
+      return NextResponse.json({ success: false, error: 'تعذّر تحميل مقررات المدرس' }, { status: 500 });
     }
 
     return NextResponse.json({

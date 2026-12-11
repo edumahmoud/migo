@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const role = await getUserRole(userId);
     if (!role || (role !== 'teacher' && role !== 'admin' && role !== 'superadmin')) {
       return NextResponse.json(
-        { error: 'هذا الإجراء متاح للمعلمين فقط' },
+        { error: 'هذا الإجراء متاح للمدرسين فقط' },
         { status: 403 }
       );
     }
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     if (session.teacher_id !== effectiveTeacherId) {
       // Admins/superadmins can register for any session they can see
       if (role !== 'admin' && role !== 'superadmin') {
-        return NextResponse.json({ error: 'غير مصرح بهذا الإجراء — أنت لست معلم هذه الجلسة' }, { status: 403 });
+        return NextResponse.json({ error: 'غير مصرح بهذا الإجراء — أنت لست مدرس هذه الجلسة' }, { status: 403 });
       }
     }
 

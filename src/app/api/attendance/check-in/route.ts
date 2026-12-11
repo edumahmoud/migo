@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       const messages: Record<string, string> = {
         SESSION_CLOSED: 'جلسة الحضور مغلقة', NOT_ENROLLED: 'غير مسجل في هذا المقرر',
         NOT_STUDENT: 'تسجيل الحضور متاح للطلاب فقط', GPS_UNAVAILABLE: 'GPS غير متاح لهذه الجلسة. استخدم QR أو التسجيل اليدوي.',
-        GPS_INVALID: 'دقة الموقع غير كافية. حاول مجدداً أو استخدم QR.', GPS_TOO_FAR: 'أنت خارج نطاق الحضور المسموح (20 متر). استخدم QR أو اطلب مراجعة المعلم.',
+        GPS_INVALID: 'دقة الموقع غير كافية. حاول مجدداً أو استخدم QR.', GPS_TOO_FAR: 'أنت خارج نطاق الحضور المسموح (20 متر). استخدم QR أو اطلب مراجعة المدرس.',
       };
       const code = Object.keys(messages).find(key => insertError.message.includes(key));
       return NextResponse.json({ error: code ? messages[code] : 'تعذر تسجيل الحضور. حاول مجدداً.' }, { status: code ? 409 : 500 });

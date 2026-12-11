@@ -388,6 +388,10 @@ export interface SubjectVideo {
   duration?: number;
   view_count: number;
   comments_enabled: boolean;
+  /** The lesson this video is a part of (v103 column, required by the upload form). */
+  lesson_id?: string | null;
+  /** The video's place among the parts of its lesson (v282). */
+  sort_order?: number;
   created_at: string;
   updated_at: string;
   uploader_name?: string;

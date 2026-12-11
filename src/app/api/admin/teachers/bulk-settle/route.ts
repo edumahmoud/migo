@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
 
       const eligibleIds = (eligibleEntries ?? []).map((e: { id: string }) => e.id);
       if (eligibleIds.length === 0) {
-        results.push({ teacher_id: teacherId, success: false, error: 'لا توجد مبالغ متاحة للتسوية لهذا المعلم' });
+        results.push({ teacher_id: teacherId, success: false, error: 'لا توجد مبالغ متاحة للتسوية لهذا المدرس' });
         failed++;
         continue;
       }

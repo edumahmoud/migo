@@ -23,6 +23,7 @@ import {
   Eye,
   Image as ImageIcon,
   Flag,
+  BookOpen,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
@@ -161,6 +162,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // ─── Upload state ───
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [videoFiles, setVideoFiles] = useState<File[]>([]);
+  // The lesson the new videos belong to. Required: a video is a part of a lesson,
+  // and one lesson takes as many parts as the teacher uploads.
+  const [lessonId, setLessonId] = useState('');
+  const [lessons, setLessons] = useState<Array<{ id: string; title: string; order_index: number | null }>>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -304,6 +309,20 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   useEffect(() => {
     fetchVideos();
      
+  }, [subjectId]);
+
+  // The lessons of this course, for the upload form and the lesson label on a card.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from('lessons')
+        .select('id, title, order_index')
+        .eq('subject_id', subjectId)
+        .order('order_index', { ascending: true });
+      if (!cancelled) setLessons((data ?? []) as Array<{ id: string; title: string; order_index: number | null }>);
+    })();
+    return () => { cancelled = true; };
   }, [subjectId]);
 
   // Sync selectedVideo to ref
@@ -598,6 +617,8 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   // Go back to list view
   // -------------------------------------------------------
+  const lessonTitleById = new Map(lessons.map((l) => [l.id, l.title]));
+
   const handleBackToList = () => {
     setSelectedVideo(null);
     setSelectedVideoId(null);
@@ -610,6 +631,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   const handleUpload = async () => {
     if (!videoFiles.length || !title.trim()) return;
+    if (!lessonId) {
+      toast.error(locale === 'en' ? 'Choose the lesson this video belongs to' : 'اختر الدرس الذي ينتمي إليه الفيديو');
+      return;
+    }
 
     const optimisticVideos: SubjectVideoWithUploader[] = [];
 
@@ -619,6 +644,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       const taskId = addTask({
         id: '', // will be assigned by addTask
         subjectId,
+        lessonId,
         file,
         title: videoTitle,
         description: description.trim(),
@@ -629,6 +655,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
       const optimisticVideo = {
         id: `optimistic-${taskId}`,
         subject_id: subjectId,
+        lesson_id: lessonId,
         uploaded_by: profile.id,
         title: videoTitle,
         description: description.trim() || null,
@@ -663,6 +690,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   const resetUploadForm = () => {
     setVideoFiles([]);
+    setLessonId('');
     setTitle('');
     setDescription('');
     setThumbnailFile(null);
@@ -1039,6 +1067,10 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
                     {video.description && (
                       <p className="text-xs text-muted-foreground line-clamp-1">{video.description}</p>
                     )}
+                    <p className="flex items-center gap-1 text-[11px] text-sky-800 dark:text-sky-300">
+                      <BookOpen className="h-3 w-3" />
+                      {lessonTitleById.get(video.lesson_id ?? '') ?? (locale === 'en' ? 'No lesson' : 'بدون درس')}
+                    </p>
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
                         <User className="h-3 w-3" />
@@ -1455,6 +1487,28 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
 
               {/* Body — scrollable */}
               <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+                {/* Lesson */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">
+                    {locale === 'en' ? 'Lesson' : 'الدرس'} <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={lessonId}
+                    onChange={(e) => setLessonId(e.target.value)}
+                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                  >
+                    <option value="">{locale === 'en' ? 'Choose a lesson' : 'اختر الدرس'}</option>
+                    {lessons.map((lesson) => (
+                      <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    {locale === 'en'
+                      ? 'Every video belongs to one lesson. A lesson can hold several videos, as parts.'
+                      : 'كل فيديو ينتمي لدرس واحد. الدرس الواحد يقبل أكثر من فيديو لو مقسّم أجزاء.'}
+                  </p>
+                </div>
+
                 {/* Title */}
                 <div>
                   <label className="text-sm font-medium text-foreground mb-1.5 block">

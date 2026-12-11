@@ -44,7 +44,7 @@ export default function TeacherVisibilityCard() {
         return;
       }
       setValue(next);
-      toast.success(next ? 'سيظهر كل المعلمين المنشورين للطلاب' : 'سيظهر للطالب المعلمون المرتبطون به فقط');
+      toast.success(next ? 'سيظهر كل المدرسين المنشورين للطلاب' : 'سيظهر للطالب المدرسون المرتبطون به فقط');
     } catch {
       toast.error('تعذّر حفظ الإعداد');
     } finally {

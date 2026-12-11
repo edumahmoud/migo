@@ -306,7 +306,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'تم إرسال طلب الانضمام بنجاح. في انتظار موافقة المعلم.',
+      message: 'تم إرسال طلب الانضمام بنجاح. في انتظار موافقة المدرس.',
       enrollment: newEnrollment,
       subject: {
         name: subject.name,

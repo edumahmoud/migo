@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
     if (!teacherId && !studentId) {
       return NextResponse.json(
-        { error: 'معرف المعلم أو الطالب مطلوب' },
+        { error: 'معرف المدرس أو الطالب مطلوب' },
         { status: 400 }
       );
     }
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       // Student unlinking from a teacher
       if (!teacherId) {
         return NextResponse.json(
-          { error: 'معرف المعلم مطلوب' },
+          { error: 'معرف المدرس مطلوب' },
           { status: 400 }
         );
       }

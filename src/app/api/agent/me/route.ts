@@ -16,7 +16,7 @@ import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-
  * can show the "teacher suspended" modal.
  *
  * Used by:
- *   - Agent portal header: "وكيل: <display_name> · المعلم: <teacher_name>"
+ *   - Agent portal header: "وكيل: <display_name> · المدرس: <teacher_name>"
  *   - Agent portal mount: shows a non-dismissible modal if teacher is banned
  *     so the agent knows they can't perform tasks until the ban is lifted.
  */
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
   const sourceTeacherId = agentData.teacher_id;
   if (!sourceTeacherId) {
     return NextResponse.json(
-      { success: false, error: 'تعذر الوصول إلى بيانات المعلم المرتبط بحسابك' },
+      { success: false, error: 'تعذر الوصول إلى بيانات المدرس المرتبط بحسابك' },
       { status: 403 }
     );
   }

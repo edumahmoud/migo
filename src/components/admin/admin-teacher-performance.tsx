@@ -127,8 +127,8 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi tone="teal" Icon={GraduationCap} title="المعلمون" value={String(total.teachers)} sub={`${total.active} عندهم مقرر`} />
-        <Kpi tone="sky" Icon={TrendingUp} title="متوسط نتائج الطلاب" value={total.score === null ? dash : pct(total.score)} sub="عبر كل المعلمين" />
+        <Kpi tone="teal" Icon={GraduationCap} title="المدرسون" value={String(total.teachers)} sub={`${total.active} عندهم مقرر`} />
+        <Kpi tone="sky" Icon={TrendingUp} title="متوسط نتائج الطلاب" value={total.score === null ? dash : pct(total.score)} sub="عبر كل المدرسين" />
         <Kpi tone="violet" Icon={CalendarCheck} title="متوسط حضور الطلاب" value={total.attendance === null ? dash : pct(total.attendance)} />
         <Kpi
           tone="emerald"
@@ -142,7 +142,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث باسم المعلم أو بريده" className="h-10 pe-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث باسم المدرس أو بريده" className="h-10 pe-9" />
         </div>
         <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-10 rounded-lg border border-sky-100/50 bg-background px-3 text-sm" aria-label="ترتيب">
           <option value="index">ترتيب: المؤشر العام</option>
@@ -156,7 +156,7 @@ export default function AdminTeacherPerformance({ teachers, subjects, quizzes, s
         <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-sky-50/60 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-xs text-sky-800 dark:text-foreground">
             <tr>
-              {['المعلم', 'المؤشر العام', 'مقررات', 'طلاب', 'نتائج الطلاب', 'الحضور', 'دروس (منشور)', 'اختبارات', 'تكليفات', 'نسبة التصحيح', 'متأخر', 'متوسط الرد'].map((h) => (
+              {['المدرس', 'المؤشر العام', 'مقررات', 'طلاب', 'نتائج الطلاب', 'الحضور', 'دروس (منشور)', 'اختبارات', 'تكليفات', 'نسبة التصحيح', 'متأخر', 'متوسط الرد'].map((h) => (
                 <th key={h} className="p-3 text-start font-medium">{h}</th>
               ))}
             </tr>

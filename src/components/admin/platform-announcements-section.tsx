@@ -520,7 +520,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
   const audienceOptions: { value: AnnouncementAudience; labelAr: string; labelEn: string }[] = [
     { value: 'all', labelAr: 'الكل', labelEn: 'Everyone' },
     { value: 'students', labelAr: 'الطلاب', labelEn: 'Students' },
-    { value: 'teachers', labelAr: 'المعلمين', labelEn: 'Teachers' },
+    { value: 'teachers', labelAr: 'المدرسين', labelEn: 'Teachers' },
     { value: 'supervisors', labelAr: 'المشرفين', labelEn: 'Supervisors' },
   ];
 

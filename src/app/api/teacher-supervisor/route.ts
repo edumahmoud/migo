@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     const role = await getUserRole(authResult.user.id);
     if (role !== 'admin' && role !== 'superadmin') {
       return NextResponse.json(
-        { success: false, error: 'فقط المشرف أو المدير يمكنه ربط المعلمين' },
+        { success: false, error: 'فقط المشرف أو المدير يمكنه ربط المدرسين' },
         { status: 403 }
       );
     }
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
 
     if (!teacher_id || !supervisor_id) {
       return NextResponse.json(
-        { success: false, error: 'معرف المعلم والمشرف مطلوبان' },
+        { success: false, error: 'معرف المدرس والمشرف مطلوبان' },
         { status: 400 }
       );
     }
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     if (!teacherProfile || teacherProfile.role !== 'teacher') {
       return NextResponse.json(
-        { success: false, error: 'المستخدم المحدد ليس معلماً' },
+        { success: false, error: 'المستخدم المحدد ليس مدرساً' },
         { status: 400 }
       );
     }

@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
       const uploaderRole = await getUserRole(authResult.user.id);
       if (!uploaderRole || (uploaderRole !== 'teacher' && uploaderRole !== 'admin' && uploaderRole !== 'superadmin')) {
         return NextResponse.json(
-          { success: false, error: 'رفع الملفات متاح للمعلمين والمشرفين فقط' },
+          { success: false, error: 'رفع الملفات متاح للمدرسين والمشرفين فقط' },
           { status: 403 }
         );
       }

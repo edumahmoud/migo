@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
 
   if (auth.role !== 'teacher') {
     return NextResponse.json(
-      { success: false, error: 'يُسمح فقط بدور المعلم بإنشاء الوكلاء' },
+      { success: false, error: 'يُسمح فقط بدور المدرس بإنشاء الوكلاء' },
       { status: 403 }
     );
   }

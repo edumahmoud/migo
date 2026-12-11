@@ -266,12 +266,12 @@ export async function POST(request: NextRequest) {
 
         if (enrollments && enrollments.length > 0) {
           const studentIds = [...new Set(enrollments.map(e => (e as { student_id: string }).student_id))];
-          const teacherName = userRecord.name || 'المعلم';
+          const teacherName = userRecord.name || 'المدرس';
           // One bulk call instead of one query per student (a teacher may have thousands).
           await notifyUsers(
             studentIds,
             'system',
-            'تم إيقاف المعلم',
+            'تم إيقاف المدرس',
             `تم إيقاف المعلم "${teacherName}" مؤقتاً من قِبل إدارة المنصة. ` +
             `للاستفسار، تواصل مع إدارة المنصة.`,
           );

@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
   // 2. Validate the subject belongs to the agent's teacher
   if (!o.subjects || o.subjects.teacher_id !== sourceTeacherId) {
     return NextResponse.json(
-      { success: false, error: 'غير مصرح — هذا المقرر لا ينتمي إلى معلمك' },
+      { success: false, error: 'غير مصرح — هذا المقرر لا ينتمي إلى مدرسك' },
       { status: 403 },
     );
   }

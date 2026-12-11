@@ -256,7 +256,7 @@ export async function POST(request: NextRequest) {
   const linkedTeachers = new Set((linkRows || []).map((r: { teacher_id: string }) => r.teacher_id));
   for (const teacherId of teacherIds) {
     if (!linkedTeachers.has(teacherId)) {
-      return NextResponse.json({ success: false, error: 'ابحث عن المعلم برمزه أولاً للاطلاع على مقرراته' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'ابحث عن المدرس برمزه أولاً للاطلاع على مقرراته' }, { status: 403 });
     }
   }
 
@@ -728,12 +728,12 @@ export async function POST(request: NextRequest) {
     // All were skipped — student already has pending orders for these subjects.
     const isAllFree = skippedOrders.every(o => o.amount === 0);
     message = isAllFree
-      ? 'لديك طلبات معلّقة بالفعل لهذه المقررات — تم حجزها بانتظار تفعيل الوكيل/المعلم. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.'
+      ? 'لديك طلبات معلّقة بالفعل لهذه المقررات — تم حجزها بانتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.'
       : 'لديك طلبات قيد الدفع بالفعل — يمكنك إتمام الدفع الآن أو إلغاؤها لإعادة المحاولة.';
   } else if (createdOrders.some(o => (o as { free?: boolean }).free)) {
-    message = 'تم حجز الطلبات المجانية بنجاح — في انتظار تفعيل الوكيل/المعلم. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.';
+    message = 'تم حجز الطلبات المجانية بنجاح — في انتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.';
   } else if (createdOrders.some(o => o.status === 'pending')) {
-    message = 'تم إنشاء الطلبات. سيتم تفعيل المقررات بعد موافقة الوكيل/المعلم أو بعد إتمام الدفع.';
+    message = 'تم إنشاء الطلبات. سيتم تفعيل المقررات بعد موافقة الوكيل/المدرس أو بعد إتمام الدفع.';
   } else {
     message = 'تم إنشاء الطلبات بنجاح.';
   }

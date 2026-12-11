@@ -512,7 +512,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
       lang: locale === 'ar' ? 'ar' : 'en',
       sheets: [
         { name: locale === 'ar' ? 'الطلاب' : 'Students', headers: studentHeaders, rows: studentRows },
-        { name: locale === 'ar' ? 'المعلمين' : 'Teachers', headers: teacherHeaders, rows: teacherRows },
+        { name: locale === 'ar' ? 'المدرسين' : 'Teachers', headers: teacherHeaders, rows: teacherRows },
         { name: locale === 'ar' ? 'المقررات' : 'Courses', headers: courseHeaders, rows: courseRows },
       ],
     });
@@ -561,7 +561,7 @@ export default function AdminPerformanceTrackingSection({ profile }: AdminPerfor
             { key: 'overview' as const, icon: LayoutDashboard, labelAr: 'نظرة عامة', labelEn: 'Overview' },
             { key: 'courses' as const, icon: BookOpen, labelAr: 'تحليل المقررات', labelEn: 'Courses Analytics' },
             { key: 'students' as const, icon: Users, labelAr: 'تحليل الطلاب', labelEn: 'Students Analytics' },
-            { key: 'teachers' as const, icon: GraduationCap, labelAr: 'أداء المعلمين', labelEn: 'Teacher Performance' },
+            { key: 'teachers' as const, icon: GraduationCap, labelAr: 'أداء المدرسين', labelEn: 'Teacher Performance' },
             { key: 'attendance' as const, icon: Clock, labelAr: 'الحضور والتفاعل', labelEn: 'Attendance & Engagement' },
             { key: 'risk' as const, icon: AlertOctagon, labelAr: 'المخاطر والرؤى', labelEn: 'Risk & Insights' },
           ] as const).map(tab => (

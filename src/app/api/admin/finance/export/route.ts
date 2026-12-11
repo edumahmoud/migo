@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
 
     // ── Sheet: سجل العمليات (filled first so refund rows can link to it) ──
     const sLog = wb.addWorksheet(SHEET_LOG);
-    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المعلم', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }, { header: 'رقم عملية البوابة', key: 'x', width: 18 }], { money: [4, 5, 6, 7], dates: [1] });
+    header(sLog, [{ header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الحالة', key: 's', width: 12 }, { header: 'المحصّل', key: 'g', width: 14 }, { header: 'نصيب المدرس', key: 't', width: 14 }, { header: 'نصيب المنصة', key: 'p', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 }, { header: 'نمط الرسوم', key: 'm', width: 18 }, { header: 'رقم عملية البوابة', key: 'x', width: 18 }], { money: [4, 5, 6, 7], dates: [1] });
     // order id (and op id) → worksheet row, so other sheets can deep-link to it.
     const logRowOf = new Map<string, number>();
     let logCount = 0;
@@ -181,8 +181,8 @@ export async function GET(request: NextRequest) {
     const sRef = wb.addWorksheet(SHEET_REFUNDS);
     header(sRef, [
       { header: 'التاريخ', key: 'd', width: 14 }, { header: 'رقم الطلب', key: 'o', width: 38 }, { header: 'الطالب', key: 'student', width: 20 },
-      { header: 'المعلم', key: 'teacher', width: 20 }, { header: 'المقرر', key: 'subject', width: 22 }, { header: 'المبلغ (ج.م)', key: 'amount', width: 14 },
-      { header: 'نصيب المعلم', key: 'tp', width: 14 }, { header: 'نصيب المنصة', key: 'pp', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 },
+      { header: 'المدرس', key: 'teacher', width: 20 }, { header: 'المقرر', key: 'subject', width: 22 }, { header: 'المبلغ (ج.م)', key: 'amount', width: 14 },
+      { header: 'نصيب المدرس', key: 'tp', width: 14 }, { header: 'نصيب المنصة', key: 'pp', width: 14 }, { header: 'رسوم البوابة', key: 'f', width: 14 },
       { header: 'الحالة', key: 's', width: 10 }, { header: 'النوع', key: 'mode', width: 12 }, { header: 'السبب', key: 'reason', width: 26 },
     ], { money: [6, 7, 8, 9], dates: [1] });
     let refCount = 0;
@@ -217,7 +217,7 @@ export async function GET(request: NextRequest) {
       ['(−) رسوم بوابات الدفع', st.gatewayFees],
       ['(−) المبالغ المستردة', st.refunds, SHEET_REFUNDS],
       ['(=) صافي المستلم', st.netReceived],
-      ['(−) نصيب المعلمين', st.teachersShare],
+      ['(−) نصيب المدرسين', st.teachersShare],
       ['(=) إجمالي دخل المنصة', st.platformGrossIncome],
       ['(−) رسوم على عمليات مرتجعة', st.refundFees ?? 0],
       ['(−) مصروفات المنصة', st.expenses, SHEET_EXPENSES],
@@ -247,8 +247,8 @@ export async function GET(request: NextRequest) {
     for (const g of ov.extras.byFeeMode) s1.addRow([MODE_AR[g.mode] ?? g.mode, g.count, g.refunded, g.gross, g.fees]);
     s1.addRow([]);
 
-    sectionTitle(s1, 'أعلى المعلمين');
-    const tHead = s1.addRow(['المعلم', 'الطلبات', 'الإيراد', 'نصيب المنصة']); tHead.font = { bold: true };
+    sectionTitle(s1, 'أعلى المدرسين');
+    const tHead = s1.addRow(['المدرس', 'الطلبات', 'الإيراد', 'نصيب المنصة']); tHead.font = { bold: true };
     for (const g of ov.extras.topTeachers) s1.addRow([g.name, g.count, g.revenue, g.platformShare]);
     s1.addRow([]);
 
@@ -258,7 +258,7 @@ export async function GET(request: NextRequest) {
     s1.addRow([]);
 
     sectionTitle(s1, 'الاتجاه الزمني');
-    const trHead = s1.addRow(['الفترة', 'المحصّل', 'المعلمون', 'المنصة', 'الرسوم', 'المستردات', 'رسوم على مرتجعة', 'المصروفات', 'صافي الربح']); trHead.font = { bold: true };
+    const trHead = s1.addRow(['الفترة', 'المحصّل', 'المدرسون', 'المنصة', 'الرسوم', 'المستردات', 'رسوم على مرتجعة', 'المصروفات', 'صافي الربح']); trHead.font = { bold: true };
     for (const r of ov.trend) s1.addRow([r.key, r.gross, r.teachers, r.platform, r.fees, r.refunds, r.refundFees, r.expenses, r.netProfit]);
 
     const buf = await wb.xlsx.writeBuffer();

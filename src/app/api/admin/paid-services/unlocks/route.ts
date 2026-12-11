@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
   }
   const { data: target } = await supabaseServer.from('users').select('role').eq('id', userId).maybeSingle();
   if (!target || (target.role !== 'student' && target.role !== 'teacher')) {
-    return NextResponse.json({ error: 'المستخدم غير موجود أو ليس طالباً/معلماً' }, { status: 400 });
+    return NextResponse.json({ error: 'المستخدم غير موجود أو ليس طالباً/مدرساً' }, { status: 400 });
   }
   // ─── Storage: the admin enters the FINAL TOTAL space for the user (MB). ───
   // The purchased part is total minus the user's base quota, so the user ends with exactly the total.

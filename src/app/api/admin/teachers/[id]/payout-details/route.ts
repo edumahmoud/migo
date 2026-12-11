@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({
       success: true,
       payout_methods: [],
-      message: 'لا توجد وسيلة استلام افتراضية لهذا المعلم — اطلب منه تحديد وسيلة افتراضية',
+      message: 'لا توجد وسيلة استلام افتراضية لهذا المدرس — اطلب منه تحديد وسيلة افتراضية',
     });
   }
 

@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
   const role = await getUserRole(auth.user.id);
   if (role !== 'student' && role !== 'teacher') {
-    return NextResponse.json({ error: 'هذه الميزة للطلاب والمعلمين فقط' }, { status: 403 });
+    return NextResponse.json({ error: 'هذه الميزة للطلاب والمدرسين فقط' }, { status: 403 });
   }
 
   let body: unknown;

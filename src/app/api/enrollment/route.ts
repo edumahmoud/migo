@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     }
 
     if (profile.role !== 'teacher') {
-      return NextResponse.json({ error: 'هذه الميزة متاحة للمعلمين فقط' }, { status: 403 });
+      return NextResponse.json({ error: 'هذه الميزة متاحة للمدرسين فقط' }, { status: 403 });
     }
 
     // Verify the teacher owns this subject and get subject name + price
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
     }
 
     const subjectName = subject.name;
-    const teacherName = profile.name || 'المعلم';
+    const teacherName = profile.name || 'المدرس';
 
     // 2. Perform the requested action
     if (action === 'approve') {

@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       ? await supabaseServer.from('subjects').select('name').eq('id', alert.subject_id).maybeSingle()
       : { data: null };
     const { data: me } = await supabaseServer.from('users').select('name').eq('id', auth.user.id).maybeSingle();
-    const teacherName = me?.name || 'معلم';
+    const teacherName = me?.name || 'مدرس';
     const kindLabels: Record<string, string> = {
       device_owner_mismatch: 'جهاز صاحبه مختلف عن الحساب المستخدم',
       device_shared_in_session: 'نفس الجهاز لحسابين في نفس الجلسة',
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
       }
     }
     const { data: recUsers } = await supabaseServer.from('users').select('name,role').in('id', recipients);
-    const roleAr: Record<string, string> = { superadmin: 'مدير المنصة', admin: 'مدير', supervisor: 'مشرف', registration_agent: 'وكيل', teacher: 'معلم' };
+    const roleAr: Record<string, string> = { superadmin: 'مدير المنصة', admin: 'مدير', supervisor: 'مشرف', registration_agent: 'وكيل', teacher: 'مدرس' };
     const toLabel = (recUsers || []).map((u: any) => `${u.name || ''} (${roleAr[u.role] || (kind === 'agent' ? 'وكيل' : 'مشرف')})`).join('، ');
     const prev = Array.isArray((alert.details as Record<string, unknown> | null)?.escalations) ? ((alert.details as Record<string, unknown>).escalations as unknown[]) : [];
     await supabaseServer.from('cheat_alerts').update({

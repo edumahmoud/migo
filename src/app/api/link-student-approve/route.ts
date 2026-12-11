@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
       if (existingLink) {
         if (existingLink.status === 'approved') {
-          return { success: true, message: 'أنت مرتبط بالفعل بهذا المعلم' };
+          return { success: true, message: 'أنت مرتبط بالفعل بهذا المدرس' };
         }
         // Update existing pending/rejected to approved
         const { error } = await supabaseServer
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
         'students',
       );
 
-      return { success: true, message: 'تم قبول المعلم بنجاح' };
+      return { success: true, message: 'تم قبول المدرس بنجاح' };
     }
 
     // Helper: reject a single teacher link request
@@ -143,7 +143,7 @@ export async function POST(request: Request) {
     if (action === 'approve') {
       if (!teacherId) {
         return NextResponse.json(
-          { error: 'معرف المعلم مطلوب' },
+          { error: 'معرف المدرس مطلوب' },
           { status: 400 }
         );
       }
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
     } else if (action === 'reject') {
       if (!teacherId) {
         return NextResponse.json(
-          { error: 'معرف المعلم مطلوب' },
+          { error: 'معرف المدرس مطلوب' },
           { status: 400 }
         );
       }
