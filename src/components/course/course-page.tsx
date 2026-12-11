@@ -46,6 +46,7 @@ import { toast } from 'sonner';
 import { formatNameWithTitle } from '@/components/shared/user-avatar';
 import type { UserProfile, Subject, SubjectTeacher, CourseTab, Category } from '@/lib/types';
 import { useTranslations } from '@/i18n/use-translations';
+import { VocabularyTitleProvider } from '@/lib/vocabulary-context';
 import SubscriptionPlansSection from '@/components/teacher/subscription-plans-section';
 import MascotLoader from '@/components/shared/mascot-loader';
 import { useRefundEligibility } from '@/hooks/use-refund-eligibility';
@@ -228,6 +229,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   const [subject, setSubject] = useState<Subject | null>(null);
   const [loading, setLoading] = useState(true);
   const [teacherName, setTeacherName] = useState<string>('');
+  // The owner's title decides the words this course speaks (v: vocabulary by title).
+  const [ownerTitleId, setOwnerTitleId] = useState<string | null | undefined>(undefined);
   const [teacherId, setTeacherId] = useState<string | null>(null);
   const [coTeachers, setCoTeachers] = useState<SubjectTeacher[]>([]);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -327,6 +330,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
               .then(({ data: teacher }) => {
                 if (teacher) {
                   const teacherData = teacher as { name: string; title_id?: string | null; gender?: string | null; role?: string | null };
+                  setOwnerTitleId(teacherData.title_id ?? null);
                   setTeacherName(formatNameWithTitle(teacherData.name, teacherData.role, teacherData.title_id, teacherData.gender, t));
                 }
               }, () => {});
@@ -810,833 +814,835 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   };
 
   return (
-    <motion.div
-      variants={pageVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-0"
-    >
-      {/* ============================================ */}
-      {/* GRADIENT BANNER HEADER                       */}
-      {/* ============================================ */}
-      <div
-        className="relative overflow-hidden rounded-2xl"
-        style={{
-          background: `linear-gradient(135deg, ${gradientFrom} 0%, ${gradientTo} 100%)`,
-          minHeight: '150px',
-        }}
+    <VocabularyTitleProvider titleId={role === 'student' ? ownerTitleId : undefined}>
+      <motion.div
+        variants={pageVariants}
+        initial="hidden"
+        animate="visible"
+        className="space-y-0"
       >
-        {/* Decorative dot pattern overlay */}
+        {/* ============================================ */}
+        {/* GRADIENT BANNER HEADER                       */}
+        {/* ============================================ */}
         <div
-          className="absolute inset-0 opacity-[0.08]"
+          className="relative overflow-hidden rounded-2xl"
           style={{
-            backgroundImage: `radial-gradient(circle, white 1px, transparent 1px)`,
-            backgroundSize: '24px 24px',
+            background: `linear-gradient(135deg, ${gradientFrom} 0%, ${gradientTo} 100%)`,
+            minHeight: '150px',
           }}
-        />
+        >
+          {/* Decorative dot pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-[0.08]"
+            style={{
+              backgroundImage: `radial-gradient(circle, white 1px, transparent 1px)`,
+              backgroundSize: '24px 24px',
+            }}
+          />
 
-        {/* Decorative large faded circle */}
-        <div
-          className="absolute -top-16 -start-16 h-64 w-64 rounded-full opacity-[0.07]"
-          style={{ backgroundColor: 'white' }}
-        />
-        <div
-          className="absolute -bottom-12 -end-12 h-48 w-48 rounded-full opacity-[0.05]"
-          style={{ backgroundColor: 'white' }}
-        />
+          {/* Decorative large faded circle */}
+          <div
+            className="absolute -top-16 -start-16 h-64 w-64 rounded-full opacity-[0.07]"
+            style={{ backgroundColor: 'white' }}
+          />
+          <div
+            className="absolute -bottom-12 -end-12 h-48 w-48 rounded-full opacity-[0.05]"
+            style={{ backgroundColor: 'white' }}
+          />
 
-        {/* Banner content */}
-        <div className="relative z-10 flex flex-col justify-between p-5 md:p-6" style={{ minHeight: '150px' }}>
-          {/* Top row: back button + breadcrumb + actions */}
-          <div className="flex items-start justify-between gap-3">
-            {/* Back button + breadcrumb */}
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                onClick={handleBack}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/15 backdrop-blur-sm text-white transition-all hover:bg-black/25 active:scale-95"
-                aria-label={t('course.backToSubjects')}
-              >
-                <ChevronLeft className={`h-5 w-5 ${direction === 'rtl' ? '' : 'rotate-180'}`} />
-              </button>
-              {/* Breadcrumb: Subjects » Category Name */}
-              <div className="flex items-center gap-1.5 min-w-0 text-white/70 text-xs truncate">
-                <button onClick={handleBack} className="hover:text-white transition-colors shrink-0">
-                  {t('nav.subjects')}
-                </button>
-                {subject.category_id && (() => {
-                  const cat = categories.find(c => c.id === subject.category_id);
-                  if (!cat) return null;
-                  return (
-                    <>
-                      <ChevronLeft className={`h-3 w-3 shrink-0 ${direction === 'rtl' ? '' : 'rotate-180'}`} />
-                      <span className="truncate">{getCategoryName(cat)}</span>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-
-            {/* Right side: action buttons + join code + teacher name */}
-            <div className="flex flex-col items-end gap-2">
-              {/* Teacher action buttons row — only for subject owner */}
-              {role === 'teacher' && isOwner && (
-                <div className="flex items-center gap-1.5">
-                  {/* Edit button */}
-                  <button
-                    onClick={handleOpenEditModal}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-black/15 backdrop-blur-sm text-white transition-all hover:bg-black/25 active:scale-95"
-                    title={t('course.editSubject')}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  {/* Delete button */}
-                  <button
-                    onClick={() => setDeleteConfirmOpen(true)}
-                    disabled={deletingSubject}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm text-white transition-all hover:bg-rose-400/40 active:scale-95"
-                    title={t('course.deleteSubject')}
-                  >
-                    {deletingSubject ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                  {/* Pause/Activate button */}
-                  <button
-                    onClick={handleTogglePause}
-                    disabled={togglingPause}
-                    className={`group relative flex items-center gap-2.5 rounded-full px-4 py-2 backdrop-blur-md text-white text-xs font-semibold transition-all duration-300 active:scale-95 overflow-hidden border ${
-                      subject?.is_paused
-                        ? 'bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30 hover:border-emerald-400/50 shadow-[0_0_24px_rgba(16,185,129,0.12)] dark:bg-white/10 dark:border dark:border-border'
-                        : 'bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30 hover:border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.12)] dark:bg-white/10 dark:border dark:border-border'
-                    }`}
-                    title={subject?.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}
-                  >
-                    {/* Shimmer effect on hover */}
-                    <span className={`absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ${
-                      subject?.is_paused
-                        ? 'bg-gradient-to-r from-transparent via-emerald-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
-                        : 'bg-gradient-to-r from-transparent via-amber-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
-                    }`} />
-                    {togglingPause ? (
-                      <Loader2 className="h-5 w-5 animate-spin shrink-0" />
-                    ) : subject?.is_paused ? (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
-                        <Play className="h-3 w-3 fill-white text-white ml-0.5" />
-                      </div>
-                    ) : (
-                      <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
-                        <Pause className="h-3 w-3 fill-white text-white" />
-                      </div>
-                    )}
-                    <span className="relative tracking-wide">{subject?.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Student: Leave course button (hidden for paused courses) */}
-              {role === 'student' && !subject.is_paused && (() => {
-                const refundState = refund.stateFor(subject.id);
-                if (refundState === 'can_request') {
-                  return (
-                    <button
-                      onClick={async () => {
-                        const r = await refund.requestRefund(subject.id);
-                        if (r.ok) toast.success(t('refundRequests.sent'));
-                        else toast.error(r.error || t('refundRequests.fail'));
-                      }}
-                      disabled={refund.busy === subject.id}
-                      className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-sky-500/40 hover:text-white transition-colors disabled:opacity-50"
-                      title={t('refundRequests.button')}
-                    >
-                      {refund.busy === subject.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
-                      {t('refundRequests.button')}
-                    </button>
-                  );
-                }
-                if (refundState !== 'closed') {
-                  return (
-                    <span className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90">
-                      {refundState === 'requested'
-                        ? t('refundRequests.pending')
-                        : refundState === 'approved'
-                          ? t('refundRequests.approved')
-                          : t('subscriptionHistory.statusRefunded')}
-                    </span>
-                  );
-                }
-                return (
-                  <button
-                    onClick={() => setLeaveConfirmOpen(true)}
-                    className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-rose-500/40 hover:text-white transition-colors"
-                    title={t('course.leaveSubject')}
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    {t('course.leave')}
-                  </button>
-                );
-              })()}
-
-              {/* Join code pill badge — teachers only */}
-              {role === 'teacher' && subject.join_code && (
+          {/* Banner content */}
+          <div className="relative z-10 flex flex-col justify-between p-5 md:p-6" style={{ minHeight: '150px' }}>
+            {/* Top row: back button + breadcrumb + actions */}
+            <div className="flex items-start justify-between gap-3">
+              {/* Back button + breadcrumb */}
+              <div className="flex items-center gap-2.5 min-w-0">
                 <button
-                  onClick={handleCopyCode}
-                  className="group flex items-center gap-1.5 rounded-full bg-black/15 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white transition-all hover:bg-black/25 active:scale-95"
+                  onClick={handleBack}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/15 backdrop-blur-sm text-white transition-all hover:bg-black/25 active:scale-95"
+                  aria-label={t('course.backToSubjects')}
                 >
-                  <Hash className="h-3 w-3 opacity-70" />
-                  <span className="font-mono tracking-wider text-xs font-semibold">{subject.join_code}</span>
-                  <span className="mx-1 h-3 w-px bg-white/30" />
-                  {copiedCode ? (
-                    <motion.span
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="flex items-center gap-1 text-xs"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      {t('course.copied')}
-                    </motion.span>
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 opacity-70 transition-opacity group-hover:opacity-100" />
-                  )}
+                  <ChevronLeft className={`h-5 w-5 ${direction === 'rtl' ? '' : 'rotate-180'}`} />
                 </button>
-              )}
-
-              {/* Teachers list (students only) — clickable to open profile */}
-              {role === 'student' && teacherName && teacherId && (
-                <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                  <User className="h-3.5 w-3.5 opacity-70 text-white/70 shrink-0" />
-                  <button
-                    type="button"
-                    onClick={() => openProfile(teacherId)}
-                    className="rounded-full bg-black/10 backdrop-blur-sm px-2.5 py-1 text-xs text-white/90 hover:bg-black/20 hover:text-white transition-colors"
-                  >
-                    {teacherName}
+                {/* Breadcrumb: Subjects » Category Name */}
+                <div className="flex items-center gap-1.5 min-w-0 text-white/70 text-xs truncate">
+                  <button onClick={handleBack} className="hover:text-white transition-colors shrink-0">
+                    {t('nav.subjects')}
                   </button>
-                  {coTeachers.map((ct) => {
-                    const ctName = formatNameWithTitle(
-                      ct.teacher_name || t('roles.teacher'),
-                      'teacher',
-                      ct.teacher_title_id,
-                      ct.teacher_gender,
-                      t
-                    );
-                    return (
-                      <button
-                        key={ct.id}
-                        type="button"
-                        onClick={() => openProfile(ct.teacher_id)}
-                        className="rounded-full bg-black/10 backdrop-blur-sm px-2.5 py-1 text-xs text-white/90 hover:bg-black/20 hover:text-white transition-colors"
-                      >
-                        {ctName}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Bottom row: subject info */}
-          <div className="mt-auto">
-            <div className="min-w-0">
-              <h1 className="text-2xl md:text-3xl font-bold text-white truncate leading-tight">
-                {subject.name}
-              </h1>
-              {subject.description && (
-                <p
-                  onClick={() => setDescExpanded(!descExpanded)}
-                  className={`mt-1 text-white/75 text-sm md:text-base max-w-lg md:max-w-xl cursor-pointer transition-all ${
-                    descExpanded ? 'whitespace-normal' : 'truncate'
-                  }`}
-                  title={descExpanded ? undefined : subject.description}
-                >
-                  {subject.description}
-                </p>
-              )}
-              {/* Level & Sub-level badges (+ v217 content term chip, always shown) */}
-              {(
-                <div className="mt-2 flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
-                    {subject.term_label?.trim() || t('course.termFallback')}
-                  </span>
                   {subject.category_id && (() => {
                     const cat = categories.find(c => c.id === subject.category_id);
                     if (!cat) return null;
-                    const catColor = cat.color || '#0369A1';
                     return (
-                      <span className="inline-flex items-center gap-1 rounded-full backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium" style={{ backgroundColor: `${catColor}40` }}>
-                        <Tag className="h-3 w-3" />
-                        {getCategoryName(cat)}
-                      </span>
+                      <>
+                        <ChevronLeft className={`h-3 w-3 shrink-0 ${direction === 'rtl' ? '' : 'rotate-180'}`} />
+                        <span className="truncate">{getCategoryName(cat)}</span>
+                      </>
                     );
                   })()}
-                  {subject.level && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
-                      <GraduationCap className="h-3 w-3" />
-                      {translateLevel(subject.level)}
-                    </span>
-                  )}
-                  {subject.sub_level && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
-                      <Calendar className="h-3 w-3" />
-                      {translateSubLevel(subject.sub_level)}
-                    </span>
-                  )}
-                  {subject.is_paused && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-border dark:bg-white/10 dark:border dark:border-border">
-                      <Pause className="h-3 w-3" />
-                      {t('course.paused')}
-                    </span>
-                  )}
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+              </div>
 
-      {/* ============================================ */}
-      {/* STICKY PILL TAB NAVIGATION                   */}
-      {/* ============================================ */}
-      <div className="sticky top-0 z-10 -mt-3 bg-background/95 backdrop-blur-md border-b border-border/60 shadow-sm">
-        <div className="relative flex items-center gap-1 md:gap-1.5 px-2 md:px-4 py-2 md:py-3 overflow-x-auto scrollbar-none lg:flex-wrap lg:overflow-x-visible">
-          {availableTabs.map((tab) => {
-            const isActive = courseTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setCourseTab(tab.id)}
-                title={t(tab.labelKey)}
-                className={`
-                  relative flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-95
-                  ${isActive ? 'px-3' : 'px-2.5 lg:px-3'}
-                  ${
-                    isActive
-                      ? 'text-white shadow-md'
-                      : 'text-muted-foreground border border-border/60 hover:text-foreground hover:border-foreground/20 hover:bg-muted/50'
+              {/* Right side: action buttons + join code + teacher name */}
+              <div className="flex flex-col items-end gap-2">
+                {/* Teacher action buttons row — only for subject owner */}
+                {role === 'teacher' && isOwner && (
+                  <div className="flex items-center gap-1.5">
+                    {/* Edit button */}
+                    <button
+                      onClick={handleOpenEditModal}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-black/15 backdrop-blur-sm text-white transition-all hover:bg-black/25 active:scale-95"
+                      title={t('course.editSubject')}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    {/* Delete button */}
+                    <button
+                      onClick={() => setDeleteConfirmOpen(true)}
+                      disabled={deletingSubject}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm text-white transition-all hover:bg-rose-400/40 active:scale-95"
+                      title={t('course.deleteSubject')}
+                    >
+                      {deletingSubject ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                    {/* Pause/Activate button */}
+                    <button
+                      onClick={handleTogglePause}
+                      disabled={togglingPause}
+                      className={`group relative flex items-center gap-2.5 rounded-full px-4 py-2 backdrop-blur-md text-white text-xs font-semibold transition-all duration-300 active:scale-95 overflow-hidden border ${
+                        subject?.is_paused
+                          ? 'bg-emerald-500/20 border-emerald-400/30 hover:bg-emerald-500/30 hover:border-emerald-400/50 shadow-[0_0_24px_rgba(16,185,129,0.12)] dark:bg-white/10 dark:border dark:border-border'
+                          : 'bg-amber-500/20 border-amber-400/30 hover:bg-amber-500/30 hover:border-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.12)] dark:bg-white/10 dark:border dark:border-border'
+                      }`}
+                      title={subject?.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}
+                    >
+                      {/* Shimmer effect on hover */}
+                      <span className={`absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ${
+                        subject?.is_paused
+                          ? 'bg-gradient-to-r from-transparent via-emerald-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
+                          : 'bg-gradient-to-r from-transparent via-amber-400/10 to-transparent dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border'
+                      }`} />
+                      {togglingPause ? (
+                        <Loader2 className="h-5 w-5 animate-spin shrink-0" />
+                      ) : subject?.is_paused ? (
+                        <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 shadow-md shadow-emerald-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
+                          <Play className="h-3 w-3 fill-white text-white ml-0.5" />
+                        </div>
+                      ) : (
+                        <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:scale-110 shrink-0 dark:shadow-md dark:shadow-black/20 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border">
+                          <Pause className="h-3 w-3 fill-white text-white" />
+                        </div>
+                      )}
+                      <span className="relative tracking-wide">{subject?.is_paused ? t('course.activateSubject') : t('course.pauseSubject')}</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Student: Leave course button (hidden for paused courses) */}
+                {role === 'student' && !subject.is_paused && (() => {
+                  const refundState = refund.stateFor(subject.id);
+                  if (refundState === 'can_request') {
+                    return (
+                      <button
+                        onClick={async () => {
+                          const r = await refund.requestRefund(subject.id);
+                          if (r.ok) toast.success(t('refundRequests.sent'));
+                          else toast.error(r.error || t('refundRequests.fail'));
+                        }}
+                        disabled={refund.busy === subject.id}
+                        className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-sky-500/40 hover:text-white transition-colors disabled:opacity-50"
+                        title={t('refundRequests.button')}
+                      >
+                        {refund.busy === subject.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
+                        {t('refundRequests.button')}
+                      </button>
+                    );
                   }
-                `}
-                style={
-                  isActive
-                    ? { backgroundColor: subjectColor, boxShadow: `0 2px 8px ${subjectColor}40` }
-                    : undefined
-                }
-              >
-                <span className={isActive ? 'text-white' : ''}>{tab.icon}</span>
-                {/* Show label on: active tab (all sizes), or non-active on large screens */}
-                <span className={`${isActive ? 'inline' : 'hidden lg:inline'}`}>{t(tab.labelKey)}</span>
-              </button>
-            );
-          })}
+                  if (refundState !== 'closed') {
+                    return (
+                      <span className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90">
+                        {refundState === 'requested'
+                          ? t('refundRequests.pending')
+                          : refundState === 'approved'
+                            ? t('refundRequests.approved')
+                            : t('subscriptionHistory.statusRefunded')}
+                      </span>
+                    );
+                  }
+                  return (
+                    <button
+                      onClick={() => setLeaveConfirmOpen(true)}
+                      className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90 hover:bg-rose-500/40 hover:text-white transition-colors"
+                      title={t('course.leaveSubject')}
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      {t('course.leave')}
+                    </button>
+                  );
+                })()}
+
+                {/* Join code pill badge — teachers only */}
+                {role === 'teacher' && subject.join_code && (
+                  <button
+                    onClick={handleCopyCode}
+                    className="group flex items-center gap-1.5 rounded-full bg-black/15 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white transition-all hover:bg-black/25 active:scale-95"
+                  >
+                    <Hash className="h-3 w-3 opacity-70" />
+                    <span className="font-mono tracking-wider text-xs font-semibold">{subject.join_code}</span>
+                    <span className="mx-1 h-3 w-px bg-white/30" />
+                    {copiedCode ? (
+                      <motion.span
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        className="flex items-center gap-1 text-xs"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        {t('course.copied')}
+                      </motion.span>
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 opacity-70 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </button>
+                )}
+
+                {/* Teachers list (students only) — clickable to open profile */}
+                {role === 'student' && teacherName && teacherId && (
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    <User className="h-3.5 w-3.5 opacity-70 text-white/70 shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => openProfile(teacherId)}
+                      className="rounded-full bg-black/10 backdrop-blur-sm px-2.5 py-1 text-xs text-white/90 hover:bg-black/20 hover:text-white transition-colors"
+                    >
+                      {teacherName}
+                    </button>
+                    {coTeachers.map((ct) => {
+                      const ctName = formatNameWithTitle(
+                        ct.teacher_name || t('roles.teacher'),
+                        'teacher',
+                        ct.teacher_title_id,
+                        ct.teacher_gender,
+                        t
+                      );
+                      return (
+                        <button
+                          key={ct.id}
+                          type="button"
+                          onClick={() => openProfile(ct.teacher_id)}
+                          className="rounded-full bg-black/10 backdrop-blur-sm px-2.5 py-1 text-xs text-white/90 hover:bg-black/20 hover:text-white transition-colors"
+                        >
+                          {ctName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom row: subject info */}
+            <div className="mt-auto">
+              <div className="min-w-0">
+                <h1 className="text-2xl md:text-3xl font-bold text-white truncate leading-tight">
+                  {subject.name}
+                </h1>
+                {subject.description && (
+                  <p
+                    onClick={() => setDescExpanded(!descExpanded)}
+                    className={`mt-1 text-white/75 text-sm md:text-base max-w-lg md:max-w-xl cursor-pointer transition-all ${
+                      descExpanded ? 'whitespace-normal' : 'truncate'
+                    }`}
+                    title={descExpanded ? undefined : subject.description}
+                  >
+                    {subject.description}
+                  </p>
+                )}
+                {/* Level & Sub-level badges (+ v217 content term chip, always shown) */}
+                {(
+                  <div className="mt-2 flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
+                      {subject.term_label?.trim() || t('course.termFallback')}
+                    </span>
+                    {subject.category_id && (() => {
+                      const cat = categories.find(c => c.id === subject.category_id);
+                      if (!cat) return null;
+                      const catColor = cat.color || '#0369A1';
+                      return (
+                        <span className="inline-flex items-center gap-1 rounded-full backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium" style={{ backgroundColor: `${catColor}40` }}>
+                          <Tag className="h-3 w-3" />
+                          {getCategoryName(cat)}
+                        </span>
+                      );
+                    })()}
+                    {subject.level && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
+                        <GraduationCap className="h-3 w-3" />
+                        {translateLevel(subject.level)}
+                      </span>
+                    )}
+                    {subject.sub_level && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 text-xs text-white font-medium">
+                        <Calendar className="h-3 w-3" />
+                        {translateSubLevel(subject.sub_level)}
+                      </span>
+                    )}
+                    {subject.is_paused && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/40 backdrop-blur-sm border border-amber-300/40 px-2.5 py-0.5 text-xs text-amber-100 font-semibold dark:border-border dark:bg-white/10 dark:border dark:border-border">
+                        <Pause className="h-3 w-3" />
+                        {t('course.paused')}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* ============================================ */}
-      {/* MOBILE ACTIVE TAB INDICATOR (small screens only) — REMOVED: tabs now show active label inline */}
-      {/* ============================================ */}
-
-      {/* ============================================ */}
-      {/* TAB CONTENT (no AnimatePresence for performance) */}
-      {/* ============================================ */}
-      <div className="mt-4 relative">
-        {/* Paused overlay for students — blocks all content access */}
-        {role === 'student' && subject.is_paused && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
-            <div className="text-center px-6 py-8 max-w-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-white/10">
-                <Pause className="h-8 w-8 text-amber-600 dark:text-foreground" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground mb-1">
-                {subject.name}
-              </h3>
-              <p className="text-sm font-semibold text-amber-700 dark:text-foreground mb-2">
-                {t('course.pausedOverlay')}
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {t('course.pausedOverlayDesc')}
-              </p>
-            </div>
+        {/* ============================================ */}
+        {/* STICKY PILL TAB NAVIGATION                   */}
+        {/* ============================================ */}
+        <div className="sticky top-0 z-10 -mt-3 bg-background/95 backdrop-blur-md border-b border-border/60 shadow-sm">
+          <div className="relative flex items-center gap-1 md:gap-1.5 px-2 md:px-4 py-2 md:py-3 overflow-x-auto scrollbar-none lg:flex-wrap lg:overflow-x-visible">
+            {availableTabs.map((tab) => {
+              const isActive = courseTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setCourseTab(tab.id)}
+                  title={t(tab.labelKey)}
+                  className={`
+                    relative flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-95
+                    ${isActive ? 'px-3' : 'px-2.5 lg:px-3'}
+                    ${
+                      isActive
+                        ? 'text-white shadow-md'
+                        : 'text-muted-foreground border border-border/60 hover:text-foreground hover:border-foreground/20 hover:bg-muted/50'
+                    }
+                  `}
+                  style={
+                    isActive
+                      ? { backgroundColor: subjectColor, boxShadow: `0 2px 8px ${subjectColor}40` }
+                      : undefined
+                  }
+                >
+                  <span className={isActive ? 'text-white' : ''}>{tab.icon}</span>
+                  {/* Show label on: active tab (all sizes), or non-active on large screens */}
+                  <span className={`${isActive ? 'inline' : 'hidden lg:inline'}`}>{t(tab.labelKey)}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
 
-        {/* v130: Student suspension overlay — blocks content when student
-            is suspended from THIS course by teacher/agent */}
-        {role === 'student' && studentSuspended && !subject.is_paused && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
-            <div className="text-center px-6 py-8 max-w-sm">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-500/15">
-                <Pause className="h-8 w-8 text-rose-600 dark:text-rose-300" />
+        {/* ============================================ */}
+        {/* MOBILE ACTIVE TAB INDICATOR (small screens only) — REMOVED: tabs now show active label inline */}
+        {/* ============================================ */}
+
+        {/* ============================================ */}
+        {/* TAB CONTENT (no AnimatePresence for performance) */}
+        {/* ============================================ */}
+        <div className="mt-4 relative">
+          {/* Paused overlay for students — blocks all content access */}
+          {role === 'student' && subject.is_paused && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
+              <div className="text-center px-6 py-8 max-w-sm">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-white/10">
+                  <Pause className="h-8 w-8 text-amber-600 dark:text-foreground" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground mb-1">
+                  {subject.name}
+                </h3>
+                <p className="text-sm font-semibold text-amber-700 dark:text-foreground mb-2">
+                  {t('course.pausedOverlay')}
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {t('course.pausedOverlayDesc')}
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-1">
-                {subject.name}
-              </h3>
-              <p className="text-sm font-semibold text-rose-700 dark:text-rose-300 mb-2">
-                {t('coursePage.suspendedFromSubject')}
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                {t('coursePage.suspendedNoAccess')}
-              </p>
-              {suspensionReason && (
-                <p className="text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2 mb-2">
-                  {t('coursePage.reasonLabel')}{suspensionReason}
-                </p>
-              )}
-              {suspensionExpiresAt && (
-                <p className="text-xs text-amber-600 dark:text-foreground">
-                  {t('coursePage.suspensionExpires')}{new Date(suspensionExpiresAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
-                </p>
-              )}
-              {!suspensionExpiresAt && (
-                <p className="text-xs text-muted-foreground">
-                  {t('coursePage.indefiniteSuspension')}
-                </p>
-              )}
             </div>
-          </div>
-        )}
-        {renderTabContent()}
-      </div>
+          )}
 
-      {/* ============================================ */}
-      {/* EDIT SUBJECT MODAL                           */}
-      {/* ============================================ */}
-      <AnimatePresence>
-        {editModalOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            variants={modalOverlayVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            {/* Backdrop */}
-            <motion.div
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => !savingSubject && setEditModalOpen(false)}
-            />
+          {/* v130: Student suspension overlay — blocks content when student
+              is suspended from THIS course by teacher/agent */}
+          {role === 'student' && studentSuspended && !subject.is_paused && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 backdrop-blur-md rounded-2xl">
+              <div className="text-center px-6 py-8 max-w-sm">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 dark:bg-rose-500/15">
+                  <Pause className="h-8 w-8 text-rose-600 dark:text-rose-300" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground mb-1">
+                  {subject.name}
+                </h3>
+                <p className="text-sm font-semibold text-rose-700 dark:text-rose-300 mb-2">
+                  {t('coursePage.suspendedFromSubject')}
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                  {t('coursePage.suspendedNoAccess')}
+                </p>
+                {suspensionReason && (
+                  <p className="text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2 mb-2">
+                    {t('coursePage.reasonLabel')}{suspensionReason}
+                  </p>
+                )}
+                {suspensionExpiresAt && (
+                  <p className="text-xs text-amber-600 dark:text-foreground">
+                    {t('coursePage.suspensionExpires')}{new Date(suspensionExpiresAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </p>
+                )}
+                {!suspensionExpiresAt && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('coursePage.indefiniteSuspension')}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+          {renderTabContent()}
+        </div>
 
-            {/* Modal content */}
+        {/* ============================================ */}
+        {/* EDIT SUBJECT MODAL                           */}
+        {/* ============================================ */}
+        <AnimatePresence>
+          {editModalOpen && (
             <motion.div
-              variants={modalContentVariants}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              variants={modalOverlayVariants}
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="relative w-full max-w-md max-h-[90vh] rounded-2xl border bg-background shadow-2xl overflow-hidden flex flex-col"
-              dir={direction}
             >
-              {/* Modal gradient header — sticky */}
-              <div
-                className="shrink-0 px-6 pt-6 pb-4 border-b"
-                style={{
-                  background: `linear-gradient(135deg, ${hexToRgba(editColor, 0.12)} 0%, transparent 100%)`,
-                }}
+              {/* Backdrop */}
+              <motion.div
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                onClick={() => !savingSubject && setEditModalOpen(false)}
+              />
+
+              {/* Modal content */}
+              <motion.div
+                variants={modalContentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="relative w-full max-w-md max-h-[90vh] rounded-2xl border bg-background shadow-2xl overflow-hidden flex flex-col"
+                dir={direction}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-white font-bold shadow-sm"
-                      style={{ backgroundColor: editColor }}
-                    >
-                      <Pencil className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-foreground">{t('course.editSubject')}</h3>
-                      <p className="text-xs text-muted-foreground">{t('course.editSubjectDesc')}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => !savingSubject && setEditModalOpen(false)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted transition-colors"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scrollable body */}
-              <div className="overflow-y-auto custom-scrollbar px-6 pb-6 pt-5 space-y-5">
-                {/* Subject name */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
-                    {t('course.subjectName')} <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    placeholder={t('course.subjectNamePlaceholder')}
-                    className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
-                    dir={direction}
-                    disabled={savingSubject}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !savingSubject) handleSaveSubject();
-                    }}
-                  />
-                </div>
-
-                {/* Content term (v217) */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
-                    {t('course.termLabel')}
-                  </label>
-                  <input
-                    type="text"
-                    value={editTerm}
-                    onChange={(e) => setEditTerm(e.target.value)}
-                    placeholder={t('course.termLabelPlaceholder')}
-                    className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
-                    dir={direction}
-                    disabled={savingSubject}
-                    maxLength={30}
-                  />
-                  <p className="text-[11px] text-muted-foreground">{t('course.termLabelHint')}</p>
-                </div>
-
-                {/* Description */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
-                    {t('course.description')}
-                  </label>
-                  <textarea
-                  value={editDesc}
-                    onChange={(e) => setEditDesc(e.target.value)}
-                    placeholder={t('course.subjectDescPlaceholder')}
-                    rows={3}
-                    className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all resize-none"
-                    dir={direction}
-                    disabled={savingSubject}
-                  />
-                </div>
-
-                {/* الفرقة (السنة الدراسية) & المستوى الدراسي */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">
-                      {t('course.academicYear')}
-                    </label>
-                    <select
-                      value={editLevel}
-                      onChange={(e) => setEditLevel(e.target.value)}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
-                      dir={direction}
-                      disabled={savingSubject}
-                    >
-                      <option value="">{t('course.noYear')}</option>
-                      {LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">
-                      {t('course.studyLevel')}
-                    </label>
-                    <select
-                      value={editSubLevel}
-                      onChange={(e) => setEditSubLevel(e.target.value)}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
-                      dir={direction}
-                      disabled={savingSubject}
-                    >
-                      <option value="">{t('course.noTerm')}</option>
-                      {SUB_LEVEL_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* v69/v70: course monthly subscription price (only teachers can edit) */}
-                {role === 'teacher' && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">
-                      {t('coursePage.monthlyFee')}
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={editPrice}
-                      onChange={(e) => setEditPrice(e.target.value)}
-                      placeholder={t('coursePage.freePlaceholder')}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
-                      dir="ltr"
-                      disabled={savingSubject}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      {t('coursePage.feeNote')}
-                    </p>
-                  </div>
-                )}
-
-                {/* v113: Subscription plans (monthly/term/yearly) */}
-                {role === 'teacher' && (
-                  <SubscriptionPlansSection
-                    subjectId={subject.id}
-                    subjectName={subject.name}
-                    defaultPrice={subject.price ?? 0}
-                    currency={subject.currency ?? 'EGP'}
-                  />
-                )}
-
-                {/* Category selector */}
-                {role === 'teacher' && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">
-                      {t('subjects.category')}
-                    </label>
-                    <select
-                      value={editCategory}
-                      onChange={(e) => setEditCategory(e.target.value)}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
-                      dir={direction}
-                      disabled={savingSubject}
-                    >
-                      <option value="">{t('subjects.withoutCategory')}</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>{getCategoryName(cat)}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {/* Color picker */}
-                <div className="space-y-2.5">
-                  <label className="text-sm font-semibold text-foreground">
-                      {t('course.subjectColor')}
-                  </label>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    {SUBJECT_COLORS.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => setEditColor(color)}
-                        disabled={savingSubject}
-                        className="relative flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 active:scale-95"
-                        style={{
-                          backgroundColor: color,
-                          boxShadow:
-                            editColor === color
-                              ? `0 0 0 3px ${hexToRgba(color, 0.3)}, 0 2px 8px ${hexToRgba(color, 0.3)}`
-                              : 'none',
-                        }}
-                      >
-                        {editColor === color && (
-                          <Check className="h-4 w-4 text-white" strokeWidth={3} />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Thumbnail picker */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">
-                    {t('course.coursePage')}
-                  </label>
-                  <input
-                    ref={editThumbRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      setEditThumb(file || null);
-                    }}
-                    className="w-full rounded-xl border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2.5 text-sm text-foreground file:me-3 file:rounded-lg file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-medium file:cursor-pointer file:transition-colors"
-                    disabled={savingSubject}
-                  />
-                  {/* Current or new thumbnail preview */}
-                  {(editThumb || subject?.thumbnail_url) && (
-                    <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        <img loading="lazy" decoding="async"
-                          src={editThumb ? URL.createObjectURL(editThumb) : fileServeUrl(subject!.thumbnail_url!)}
-                          alt={t('course.coursePage')}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        {editThumb ? (
-                          <>
-                            <p className="text-xs font-medium text-foreground truncate">{editThumb.name}</p>
-                            <p className="text-[11px] text-muted-foreground">{(editThumb.size / 1024).toFixed(1)} KB</p>
-                          </>
-                        ) : (
-                          <p className="text-xs text-muted-foreground">{t('course.currentImage')}</p>
-                        )}
-                      </div>
-                      {editThumb && (
-                        <button
-                          onClick={() => { setEditThumb(null); if (editThumbRef.current) editThumbRef.current.value = ''; }}
-                          className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
-                          disabled={savingSubject}
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Save button */}
-                <button
-                  onClick={handleSaveSubject}
-                  disabled={savingSubject || !editName.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98]"
+                {/* Modal gradient header — sticky */}
+                <div
+                  className="shrink-0 px-6 pt-6 pb-4 border-b"
                   style={{
-                    backgroundColor: editColor,
-                    boxShadow: `0 2px 12px ${hexToRgba(editColor, 0.35)}`,
+                    background: `linear-gradient(135deg, ${hexToRgba(editColor, 0.12)} 0%, transparent 100%)`,
                   }}
                 >
-                  {savingSubject ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      {t('common.saving')}
-                    </>
-                  ) : (
-                    <>
-                      <Check className="h-4 w-4" />
-                      {t('common.saveChanges')}
-                    </>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="flex h-10 w-10 items-center justify-center rounded-xl text-white font-bold shadow-sm"
+                        style={{ backgroundColor: editColor }}
+                      >
+                        <Pencil className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-foreground">{t('course.editSubject')}</h3>
+                        <p className="text-xs text-muted-foreground">{t('course.editSubjectDesc')}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => !savingSubject && setEditModalOpen(false)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Scrollable body */}
+                <div className="overflow-y-auto custom-scrollbar px-6 pb-6 pt-5 space-y-5">
+                  {/* Subject name */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">
+                      {t('course.subjectName')} <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder={t('course.subjectNamePlaceholder')}
+                      className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                      dir={direction}
+                      disabled={savingSubject}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !savingSubject) handleSaveSubject();
+                      }}
+                    />
+                  </div>
+
+                  {/* Content term (v217) */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">
+                      {t('course.termLabel')}
+                    </label>
+                    <input
+                      type="text"
+                      value={editTerm}
+                      onChange={(e) => setEditTerm(e.target.value)}
+                      placeholder={t('course.termLabelPlaceholder')}
+                      className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                      dir={direction}
+                      disabled={savingSubject}
+                      maxLength={30}
+                    />
+                    <p className="text-[11px] text-muted-foreground">{t('course.termLabelHint')}</p>
+                  </div>
+
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">
+                      {t('course.description')}
+                    </label>
+                    <textarea
+                    value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      placeholder={t('course.subjectDescPlaceholder')}
+                      rows={3}
+                      className="w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all resize-none"
+                      dir={direction}
+                      disabled={savingSubject}
+                    />
+                  </div>
+
+                  {/* الفرقة (السنة الدراسية) & المستوى الدراسي */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">
+                        {t('course.academicYear')}
+                      </label>
+                      <select
+                        value={editLevel}
+                        onChange={(e) => setEditLevel(e.target.value)}
+                        className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
+                        dir={direction}
+                        disabled={savingSubject}
+                      >
+                        <option value="">{t('course.noYear')}</option>
+                        {LEVEL_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">
+                        {t('course.studyLevel')}
+                      </label>
+                      <select
+                        value={editSubLevel}
+                        onChange={(e) => setEditSubLevel(e.target.value)}
+                        className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
+                        dir={direction}
+                        disabled={savingSubject}
+                      >
+                        <option value="">{t('course.noTerm')}</option>
+                        {SUB_LEVEL_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* v69/v70: course monthly subscription price (only teachers can edit) */}
+                  {role === 'teacher' && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">
+                        {t('coursePage.monthlyFee')}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={editPrice}
+                        onChange={(e) => setEditPrice(e.target.value)}
+                        placeholder={t('coursePage.freePlaceholder')}
+                        className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                        dir="ltr"
+                        disabled={savingSubject}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {t('coursePage.feeNote')}
+                      </p>
+                    </div>
                   )}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* ============================================ */}
-      {/* DELETE CONFIRM DIALOG                        */}
-      {/* ============================================ */}
-      <AnimatePresence>
-        {deleteConfirmOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            variants={modalOverlayVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            <motion.div
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => !deletingSubject && setDeleteConfirmOpen(false)}
-            />
-            <motion.div
-              variants={modalContentVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="relative w-full max-w-sm rounded-2xl border bg-background shadow-2xl p-6"
-              dir={direction}
-            >
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
-                  <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-2">{t('course.deleteSubject')}</h3>
-                <p className="text-sm text-muted-foreground mb-6">
-                  {t('course.deleteSubjectConfirm', { name: subject.name })}
-                </p>
-                <div className="flex items-center gap-3 w-full">
+                  {/* v113: Subscription plans (monthly/term/yearly) */}
+                  {role === 'teacher' && (
+                    <SubscriptionPlansSection
+                      subjectId={subject.id}
+                      subjectName={subject.name}
+                      defaultPrice={subject.price ?? 0}
+                      currency={subject.currency ?? 'EGP'}
+                    />
+                  )}
+
+                  {/* Category selector */}
+                  {role === 'teacher' && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">
+                        {t('subjects.category')}
+                      </label>
+                      <select
+                        value={editCategory}
+                        onChange={(e) => setEditCategory(e.target.value)}
+                        className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all appearance-none cursor-pointer"
+                        dir={direction}
+                        disabled={savingSubject}
+                      >
+                        <option value="">{t('subjects.withoutCategory')}</option>
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>{getCategoryName(cat)}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Color picker */}
+                  <div className="space-y-2.5">
+                    <label className="text-sm font-semibold text-foreground">
+                        {t('course.subjectColor')}
+                    </label>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      {SUBJECT_COLORS.map((color) => (
+                        <button
+                          key={color}
+                          type="button"
+                          onClick={() => setEditColor(color)}
+                          disabled={savingSubject}
+                          className="relative flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 active:scale-95"
+                          style={{
+                            backgroundColor: color,
+                            boxShadow:
+                              editColor === color
+                                ? `0 0 0 3px ${hexToRgba(color, 0.3)}, 0 2px 8px ${hexToRgba(color, 0.3)}`
+                                : 'none',
+                          }}
+                        >
+                          {editColor === color && (
+                            <Check className="h-4 w-4 text-white" strokeWidth={3} />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Thumbnail picker */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-foreground">
+                      {t('course.coursePage')}
+                    </label>
+                    <input
+                      ref={editThumbRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        setEditThumb(file || null);
+                      }}
+                      className="w-full rounded-xl border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2.5 text-sm text-foreground file:me-3 file:rounded-lg file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-medium file:cursor-pointer file:transition-colors"
+                      disabled={savingSubject}
+                    />
+                    {/* Current or new thumbnail preview */}
+                    {(editThumb || subject?.thumbnail_url) && (
+                      <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-2.5">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                          <img loading="lazy" decoding="async"
+                            src={editThumb ? URL.createObjectURL(editThumb) : fileServeUrl(subject!.thumbnail_url!)}
+                            alt={t('course.coursePage')}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          {editThumb ? (
+                            <>
+                              <p className="text-xs font-medium text-foreground truncate">{editThumb.name}</p>
+                              <p className="text-[11px] text-muted-foreground">{(editThumb.size / 1024).toFixed(1)} KB</p>
+                            </>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">{t('course.currentImage')}</p>
+                          )}
+                        </div>
+                        {editThumb && (
+                          <button
+                            onClick={() => { setEditThumb(null); if (editThumbRef.current) editThumbRef.current.value = ''; }}
+                            className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors dark:hover:text-rose-300"
+                            disabled={savingSubject}
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Save button */}
                   <button
-                    onClick={handleDeleteSubject}
-                    disabled={deletingSubject}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
+                    onClick={handleSaveSubject}
+                    disabled={savingSubject || !editName.trim()}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 active:scale-[0.98]"
+                    style={{
+                      backgroundColor: editColor,
+                      boxShadow: `0 2px 12px ${hexToRgba(editColor, 0.35)}`,
+                    }}
                   >
-                    {deletingSubject ? (
+                    {savingSubject ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        {t('common.deleting')}
+                        {t('common.saving')}
                       </>
                     ) : (
                       <>
-                        <Trash2 className="h-4 w-4" />
-                        {t('common.delete')}
+                        <Check className="h-4 w-4" />
+                        {t('common.saveChanges')}
                       </>
                     )}
                   </button>
-                  <button
-                    onClick={() => setDeleteConfirmOpen(false)}
-                    disabled={deletingSubject}
-                    className="flex-1 rounded-xl border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted disabled:opacity-60"
-                  >
-                    {t('common.cancel')}
-                  </button>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-      {/* ============================================ */}
-      {/* LEAVE COURSE CONFIRM DIALOG (student only)   */}
-      {/* ============================================ */}
-      <AnimatePresence>
-        {leaveConfirmOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            variants={modalOverlayVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
+        {/* ============================================ */}
+        {/* DELETE CONFIRM DIALOG                        */}
+        {/* ============================================ */}
+        <AnimatePresence>
+          {deleteConfirmOpen && (
             <motion.div
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => !leavingCourse && setLeaveConfirmOpen(false)}
-            />
-            <motion.div
-              variants={modalContentVariants}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              variants={modalOverlayVariants}
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="relative w-full max-w-sm rounded-2xl border bg-background shadow-2xl p-6"
-              dir={direction}
             >
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
-                  <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-300" />
+              <motion.div
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                onClick={() => !deletingSubject && setDeleteConfirmOpen(false)}
+              />
+              <motion.div
+                variants={modalContentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="relative w-full max-w-sm rounded-2xl border bg-background shadow-2xl p-6"
+                dir={direction}
+              >
+                <div className="flex flex-col items-center text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
+                    <Trash2 className="h-7 w-7 text-rose-600 dark:text-rose-300" />
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground mb-2">{t('course.deleteSubject')}</h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    {t('course.deleteSubjectConfirm', { name: subject.name })}
+                  </p>
+                  <div className="flex items-center gap-3 w-full">
+                    <button
+                      onClick={handleDeleteSubject}
+                      disabled={deletingSubject}
+                      className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
+                    >
+                      {deletingSubject ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {t('common.deleting')}
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="h-4 w-4" />
+                          {t('common.delete')}
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setDeleteConfirmOpen(false)}
+                      disabled={deletingSubject}
+                      className="flex-1 rounded-xl border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted disabled:opacity-60"
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-2">{t('course.leaveSubject')}</h3>
-                <p className="text-sm text-muted-foreground mb-2">
-                  {t('course.leaveSubjectConfirm', { name: subject.name })}
-                </p>
-                <p className="text-xs text-muted-foreground/70 mb-6">
-                  {t('course.leaveSubjectWarning')}
-                </p>
-                <div className="flex items-center gap-3 w-full">
-                  <button
-                    onClick={handleLeaveCourse}
-                    disabled={leavingCourse}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
-                  >
-                    {leavingCourse ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t('course.leaving')}
-                      </>
-                    ) : (
-                      <>
-                        <LogOut className="h-4 w-4" />
-                        {t('course.yesLeave')}
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => setLeaveConfirmOpen(false)}
-                    disabled={leavingCourse}
-                    className="flex-1 rounded-xl border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted disabled:opacity-60"
-                  >
-                    {t('common.cancel')}
-                  </button>
-                </div>
-              </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ============================================ */}
+        {/* LEAVE COURSE CONFIRM DIALOG (student only)   */}
+        {/* ============================================ */}
+        <AnimatePresence>
+          {leaveConfirmOpen && (
+            <motion.div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              variants={modalOverlayVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            >
+              <motion.div
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                onClick={() => !leavingCourse && setLeaveConfirmOpen(false)}
+              />
+              <motion.div
+                variants={modalContentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="relative w-full max-w-sm rounded-2xl border bg-background shadow-2xl p-6"
+                dir={direction}
+              >
+                <div className="flex flex-col items-center text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mb-4">
+                    <LogOut className="h-7 w-7 text-rose-600 dark:text-rose-300" />
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground mb-2">{t('course.leaveSubject')}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    {t('course.leaveSubjectConfirm', { name: subject.name })}
+                  </p>
+                  <p className="text-xs text-muted-foreground/70 mb-6">
+                    {t('course.leaveSubjectWarning')}
+                  </p>
+                  <div className="flex items-center gap-3 w-full">
+                    <button
+                      onClick={handleLeaveCourse}
+                      disabled={leavingCourse}
+                      className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300"
+                    >
+                      {leavingCourse ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {t('course.leaving')}
+                        </>
+                      ) : (
+                        <>
+                          <LogOut className="h-4 w-4" />
+                          {t('course.yesLeave')}
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setLeaveConfirmOpen(false)}
+                      disabled={leavingCourse}
+                      className="flex-1 rounded-xl border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted disabled:opacity-60"
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </VocabularyTitleProvider>
   );
 }
