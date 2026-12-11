@@ -5,6 +5,7 @@ import { useTranslations as useNextIntlTranslations } from 'next-intl';
 import { useLocaleStore } from './locale-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { applyVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
+import { useVocabularyTitle } from '@/lib/vocabulary-context';
 
 // Re-export useTranslations from next-intl with our enhancements
 export function useTranslations(namespace?: string) {
@@ -13,8 +14,13 @@ export function useTranslations(namespace?: string) {
   // A teacher's title decides what their own screens call things: دروس and حصص for
   // a مدرس, محاضرات for everyone else, كورسات for a مدرب. The swap happens on the
   // rendered string, so one wording lives in the translation files.
-  const titleId = useAuthStore((s) => s.user?.title_id ?? null);
+  const ownTitleId = useAuthStore((s) => s.user?.title_id ?? null);
   const role = useAuthStore((s) => s.user?.role ?? null);
+  // Inside a course the owner's title wins, whoever is looking; with no owner in
+  // context a teacher reads their own title and everyone else reads the canonical
+  // wording (a shared list of several courses has no single owner to follow).
+  const ownerTitleId = useVocabularyTitle();
+  const titleId = ownerTitleId !== undefined ? ownerTitleId : (role === 'teacher' ? ownTitleId : null);
   
   // Wrap the translation function to handle missing keys gracefully
   // In development: log a warning for missing keys
@@ -42,11 +48,11 @@ export function useTranslations(namespace?: string) {
       return '';
     }
 
-    if (role === 'teacher' && locale === 'ar') {
+    if (locale === 'ar' && titleId) {
       return applyVocabulary(result, vocabularyForTitle(titleId, 'ar'));
     }
     return result;
-  }, [rawT, namespace, locale, role, titleId]);
+  }, [rawT, namespace, locale, titleId]);
   
   return {
     t,

@@ -643,7 +643,6 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // -------------------------------------------------------
   // Go back to list view
   // -------------------------------------------------------
-  const lessonTitleById = new Map(lessons.map((l) => [l.id, l.title]));
 
   const handleBackToList = () => {
     setSelectedVideo(null);
