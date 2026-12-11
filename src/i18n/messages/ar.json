@@ -6231,7 +6231,8 @@
     "monthlyFee": "رسوم الاشتراك الشهري",
     "freeCourseJoin": "هذا المقرر مجاني — يمكنك الانضمام مباشرة",
     "creatingOrder": "جارٍ إنشاء الطلب...",
-    "subscribeAndPay": "اشترك وادفع"
+    "subscribeAndPay": "اشترك وادفع",
+    "freeActivated": "تم تفعيل اشتراكك في المقرر"
   },
   "suspendDialog": {
     "durHour": "ساعة",

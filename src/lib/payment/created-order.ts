@@ -20,6 +20,9 @@ export interface ResolvedOrder {
   grandTotal?: number;
   currency?: string;
   feesBreakdown?: unknown[];
+  /** A zero-price order activates on the spot, so there is nothing to pay. */
+  activated?: boolean;
+  periodDays?: number;
 }
 
 type OrderRow = Record<string, unknown> & { subject_id?: string; id?: string; order_id?: string };
@@ -52,5 +55,7 @@ export function resolveCreatedOrder(json: CreateOrderResponse, subjectId: string
     grandTotal: num(row.grand_total),
     currency: row.currency === undefined || row.currency === null ? undefined : String(row.currency),
     feesBreakdown: Array.isArray(row.fees_breakdown) ? (row.fees_breakdown as unknown[]) : undefined,
+    activated: row.activated === true,
+    periodDays: num(row.period_days),
   };
 }
