@@ -181,10 +181,17 @@ export async function GET(request: NextRequest) {
 
   const toCard = (row: CourseRow) => {
     const category = row.category_id ? categoryById.get(row.category_id) : undefined;
+    // A course that sells by plan carries its real price on the plan, not on the
+    // subject row (which often stays 0). Reading the subject price alone made a
+    // 500-EGP course look free and its chip read as the confirm-join fallback.
+    const plans = plansBySubject.get(row.id) ?? [];
+    const planPrice = plans.length ? Math.min(...plans.map((p) => p.price)) : 0;
+    const subjectPrice = Number(row.price);
+    const price = subjectPrice > 0 ? subjectPrice : planPrice;
     return {
       id: row.id,
       name: row.name,
-      price: Number(row.price),
+      price,
       currency: row.currency,
       code: row.join_code,
       owned: held.has(row.id),
