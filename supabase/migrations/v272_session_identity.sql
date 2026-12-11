@@ -1,3 +1,10 @@
+-- ⚠ SUPERSEDED IN PART BY v273 — do not replay this file on a database that has v273.
+--
+-- Section 4 below (device_claim) counts a device_accounts row on every session check and,
+-- in 'log' mode, moves device_registry.owner_id to the account that just signed in. Both
+-- were fixed in v273_device_claim_check_only.sql. Replaying this file after v273 restores
+-- the old function silently; run v273 again afterwards.
+--
 -- v272: a real session record per Supabase session, and one active session per account.
 --
 -- Why: nothing enforced anything. `user_sessions` was written by the client and
