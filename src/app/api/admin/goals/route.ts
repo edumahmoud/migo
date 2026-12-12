@@ -42,43 +42,44 @@ export async function GET(request: NextRequest) {
     // Keep the defaults; the screen will show «مش متاح» for the goal itself.
   }
 
-  // 2. Measured averages, each with its own denominator.
-  const [ledgerRes, ordersRes, teachersRes] = await Promise.all([
-    supabaseServer
-      .from('financial_ledger')
-      .select('platform_share, gross_amount')
-      .not('platform_share', 'is', null),
-    supabaseServer
-      .from('orders')
-      .select('student_id, teacher_id, gross_amount, status')
-      .eq('status', 'paid'),
-    supabaseServer.from('users').select('id').eq('role', 'teacher'),
-  ]);
+  // 2. Measured averages, all from the financial ledger: it carries the
+  //    student, the teacher, the gross amount and the platform share of every
+  //    sale, so each average is measured from the same rows the finance screen
+  //    reconciles.
+  const ledgerRes = await supabaseServer
+    .from('financial_ledger')
+    .select('platform_share, gross_amount, teacher_id, student_id, created_at')
+    .not('platform_share', 'is', null);
 
-  const ledger = (ledgerRes.data ?? []) as Array<{ platform_share: number | string | null; gross_amount: number | string | null }>;
-  const orders = (ordersRes.data ?? []) as Array<{ student_id: string | null; teacher_id: string | null; gross_amount: number | string | null }>;
-  const teacherIds = new Set(((teachersRes.data ?? []) as Array<{ id: string }>).map((t) => t.id));
+  const ledger = (ledgerRes.data ?? []) as Array<{
+    platform_share: number | string | null;
+    gross_amount: number | string | null;
+    teacher_id: string | null;
+    student_id: string | null;
+    created_at: string;
+  }>;
 
   const platformPerSale = ledger.length
     ? Math.round((ledger.reduce((s, r) => s + Number(r.platform_share ?? 0), 0) / ledger.length) * 100) / 100
     : null;
 
-  const paidOrders = orders.filter((o) => o.student_id);
-  const distinctStudents = new Set(paidOrders.map((o) => o.student_id as string)).size;
-  const coursesPerStudent = distinctStudents > 0 ? Math.round((paidOrders.length / distinctStudents) * 1000) / 1000 : null;
-
-  const coursePrice = paidOrders.length
-    ? Math.round((paidOrders.reduce((s, o) => s + Number(o.gross_amount ?? 0), 0) / paidOrders.length) * 100) / 100
+  const coursePrice = ledger.length
+    ? Math.round((ledger.reduce((s, r) => s + Number(r.gross_amount ?? 0), 0) / ledger.length) * 100) / 100
     : null;
 
-  // Students per teacher: count distinct students per teacher, then average
-  // over the teachers who actually carry students.
+  const studentsWithSales = new Set(ledger.map((r) => r.student_id).filter(Boolean) as string[]);
+  const coursesPerStudent = studentsWithSales.size > 0
+    ? Math.round((ledger.length / studentsWithSales.size) * 1000) / 1000
+    : null;
+
+  // Students per teacher: distinct students per teacher, averaged over the
+  // teachers who actually carry students.
   const perTeacher = new Map<string, Set<string>>();
-  for (const o of paidOrders) {
-    if (!o.teacher_id || !teacherIds.has(o.teacher_id)) continue;
-    const set = perTeacher.get(o.teacher_id) ?? new Set<string>();
-    set.add(o.student_id as string);
-    perTeacher.set(o.teacher_id, set);
+  for (const r of ledger) {
+    if (!r.teacher_id || !r.student_id) continue;
+    const set = perTeacher.get(r.teacher_id) ?? new Set<string>();
+    set.add(r.student_id);
+    perTeacher.set(r.teacher_id, set);
   }
   const studentsPerTeacher = perTeacher.size
     ? Math.round((Array.from(perTeacher.values()).reduce((s, set) => s + set.size, 0) / perTeacher.size) * 100) / 100
@@ -87,21 +88,10 @@ export async function GET(request: NextRequest) {
   const averages: GoalAverages = { platformPerSale, coursesPerStudent, studentsPerTeacher, coursePrice };
 
   // 3. This month so far
-  const monthLedger = ledger.length
-    ? ((await supabaseServer
-        .from('financial_ledger')
-        .select('platform_share, created_at, student_id')
-        .gte('created_at', monthStartIso)) as { data: Array<{ platform_share: number | string | null; student_id: string | null }> | null }).data ?? []
-    : [];
-  const monthOrders = ((await supabaseServer
-    .from('orders')
-    .select('student_id, created_at')
-    .eq('status', 'paid')
-    .gte('created_at', monthStartIso)) as { data: Array<{ student_id: string | null }> | null }).data ?? [];
-
-  const monthRevenue = Math.round(monthLedger.reduce((s, r) => s + Number(r.platform_share ?? 0), 0) * 100) / 100;
-  const monthSales = monthLedger.length;
-  const monthNewStudents = new Set(monthOrders.map((o) => o.student_id).filter(Boolean)).size;
+  const monthRows = ledger.filter((r) => r.created_at >= monthStartIso);
+  const monthRevenue = Math.round(monthRows.reduce((s, r) => s + Number(r.platform_share ?? 0), 0) * 100) / 100;
+  const monthSales = monthRows.length;
+  const monthNewStudents = new Set(monthRows.map((r) => r.student_id).filter(Boolean) as string[]).size;
 
   const target = mode === 'students' ? (targetStudents ?? 0) : (targetRevenue ?? 0);
   const achieved = mode === 'students' ? monthNewStudents : monthRevenue;
