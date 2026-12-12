@@ -2,6 +2,8 @@
   "common": {
     "appName": "AttenDo",
     "appDescription": "Smart AI-powered educational platform for students and teachers",
+    "downloadApp": "Get the app",
+    "downloadAppHint": "No app yet?",
     "loading": "Loading...",
     "retrying": "Attempting to reload...",
     "retry": "Retry",

@@ -128,7 +128,10 @@ export default function AdminVisitsSection() {
             key={p.id}
             type="button"
             onClick={() => setPeriod(p.id)}
-            className={`h-9 rounded-full border px-4 text-sm font-medium transition-colors ${period === p.id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+            // The active chip stays a filled sky pill in both themes: the old dark
+            // override painted near-white text on a near-white card, so the label
+            // vanished and the button read as an empty box.
+            className={`h-9 rounded-full border px-4 text-sm font-medium transition-colors ${period === p.id ? 'border-sky-600 bg-sky-600 text-white hover:bg-sky-700 dark:border-sky-600 dark:bg-sky-600 dark:text-white dark:hover:bg-sky-700' : 'border-border bg-card text-foreground hover:bg-sky-50 dark:hover:bg-white/10'}`}
           >
             {p.label}
           </button>

@@ -18,6 +18,7 @@ import { useI18n } from '@/lib/i18n/context';
 import SupabaseConfigError from '@/components/shared/supabase-config-error';
 import LoginForm from '@/components/auth/login-form';
 import AppVersionLabel from '@/components/auth/app-version-label';
+import AppDownloadLink from '@/components/auth/app-download-link';
 import LearningLoader from '@/components/shared/learning-loader';
 import CloudBackdrop from '@/components/shared/cloud-backdrop';
 import LoginLottie from '@/components/auth/login-lottie';
@@ -1578,6 +1579,7 @@ function AuthPageContent({
               </motion.div>
             )}
           </AnimatePresence>
+          <AppDownloadLink />
           <div className="mt-auto px-4 pt-4 lg:hidden"><AppVersionLabel /></div>
         </div>
         <div className="hidden w-full max-w-md mx-auto lg:mt-5 lg:block">

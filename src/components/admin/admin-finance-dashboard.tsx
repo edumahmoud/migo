@@ -4,6 +4,8 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import StatCardShared from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
@@ -61,16 +63,22 @@ const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 
 const FIN_RT_TABLES = ['financial_ledger', 'orders', 'payments', 'platform_expenses', 'subject_students'] as const;
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
 
-function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
+/**
+ * The finance cards use the shared stat card, so a number looks the same here as it
+ * does on the dashboard and the visits tab: one figure, one accent, and a trend line
+ * drawn from the same rows the figure comes from. `color` is accepted and ignored —
+ * the colour-per-number style was decoration, not information.
+ */
+function StatCard({ icon, title, value, avg, subtitle, sparkline }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color?: string; sparkline?: React.ReactNode }) {
+  const note = [avg, subtitle].filter(Boolean).join(' · ');
   return (
-    <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}>
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 dark:bg-white/15 dark:border dark:border-border dark:text-foreground">{icon}</div>
-        <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1 dark:text-muted-foreground">{title}</div>
-      </div>
-      <div className="text-base sm:text-lg font-semibold leading-tight break-words tabular-nums" dir="ltr">{value}</div>
-      {avg && <div className="text-[11px] sm:text-xs opacity-90 break-words dark:text-muted-foreground dark:opacity-100">{avg}</div>}
-    </div>
+    <StatCardShared
+      icon={icon}
+      label={title}
+      value={<span dir="ltr">{value}</span>}
+      footnote={note || undefined}
+      sparkline={sparkline}
+    />
   );
 }
 
