@@ -115,7 +115,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     phone: 'Phone',
     date: 'Date', txId: 'Transaction ID', payoutRef: 'Settlement reference', orderId: 'Order ID', status: 'Status',
     netAfterDeductions: 'Net after deductions', computedNote: 'The net is calculated from the amounts recorded above.',
-    settledAmount: 'Settled amount', deliveredAmount: 'Delivered amount',
+    settledAmount: 'Settled amount',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
@@ -132,7 +132,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     phone: 'رقم الهاتف',
     date: 'التاريخ', txId: 'رقم العملية', payoutRef: 'مرجع التسوية', orderId: 'رقم الطلب', status: 'الحالة',
     netAfterDeductions: 'الصافي بعد الخصومات', computedNote: 'الصافي محسوب من المبالغ المسجّلة أعلاه.',
-    settledAmount: 'المبلغ المسوَّى', deliveredAmount: 'المبلغ المسلَّم',
+    settledAmount: 'المبلغ المسوَّى',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المدرس', notes: 'ملاحظات:',
@@ -369,11 +369,14 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     await total(T.teacherNet, data.teacherShare, true);
   } else if (data.receiptType === 'teacher_payout') {
     // The payout amount is already net of the teacher's debt, so it is labelled
-    // as the settled amount rather than as a gross that never existed.
-    await total(T.settledAmount, data.grossAmount);
-    for (const d of data.deductions ?? []) await total(d.label, d.amount);
-    await total(data.deductions && data.deductions.length > 0 ? T.netAfterDeductions : T.deliveredAmount, data.teacherShare, true);
-    if (data.deductions && data.deductions.length > 0) {
+    // as the settled amount rather than as a gross that never existed. With no
+    // deductions there is nothing else to show, so it appears once; the money
+    // that actually left the account is not stored on the row and is not claimed.
+    const hasDeductions = Boolean(data.deductions && data.deductions.length > 0);
+    await total(T.settledAmount, data.grossAmount, !hasDeductions);
+    if (hasDeductions) {
+      for (const d of data.deductions ?? []) await total(d.label, d.amount);
+      await total(T.netAfterDeductions, data.teacherShare, true);
       gap(1);
       await block(T.computedNote, 7, false, SOFT);
     }
