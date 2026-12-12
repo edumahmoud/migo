@@ -19,10 +19,11 @@ const LEDGER_ROWS = [
 
 const state: {
   payouts: Array<{ id: string; idempotency_key: string; status: string; failure_reason?: string }>;
-  links: Array<{ payout_id: string; ledger_id: string }>;
+  links: Array<{ id?: string; payout_id: string; ledger_id: string }>;
   ledgerSettled: string[];
+  deletedPayouts: string[];
   failLinkOnce: boolean;
-} = { payouts: [], links: [], ledgerSettled: [], failLinkOnce: false };
+} = { payouts: [], links: [], ledgerSettled: [], deletedPayouts: [], failLinkOnce: false };
 
 function chain(table: string) {
   const api: Record<string, unknown> = {};
@@ -53,10 +54,12 @@ function chain(table: string) {
       const ledgerId = String(row.ledger_id);
       if (state.links.some((l) => l.ledger_id === ledgerId) || state.failLinkOnce) {
         state.failLinkOnce = false;
-        return Promise.resolve({ data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint' } });
+        const err = { code: '23505', message: 'duplicate key value violates unique constraint' };
+        return { select: () => ({ single: async () => ({ data: null, error: err }) }), then: (r: (v: unknown) => void) => r({ data: null, error: err }) };
       }
-      state.links.push({ payout_id: String(row.payout_id), ledger_id: ledgerId });
-      return Promise.resolve({ data: null, error: null });
+      const linkId = `link-${state.links.length + 1}`;
+      state.links.push({ id: linkId, payout_id: String(row.payout_id), ledger_id: ledgerId });
+      return { select: () => ({ single: async () => ({ data: { id: linkId }, error: null }) }), then: (r: (v: unknown) => void) => r({ data: null, error: null }) };
     }
     return Promise.resolve({ data: null, error: null });
   };
@@ -67,6 +70,20 @@ function chain(table: string) {
     if (table === 'teacher_payout_ledger_entries') return resolve({ data: [], error: null });
     return resolve({ data: [], error: null });
   };
+  api.delete = () => ({
+    in: async (_field: string, ids: string[]) => {
+      if (table === 'teacher_payout_ledger_entries') state.links = state.links.filter((l) => !ids.includes(l.id ?? ''));
+      return { data: null, error: null };
+    },
+    eq: async (field: string, value: string) => {
+      if (table === 'teacher_payouts' && field === 'id') {
+        const idx = state.payouts.findIndex((p) => p.id === value);
+        if (idx >= 0) state.payouts.splice(idx, 1);
+        state.deletedPayouts.push(value);
+      }
+      return { data: null, error: null };
+    },
+  });
   api.update = (row: Record<string, unknown>) => {
     let target: string | null = null;
     const builder: Record<string, unknown> = {};
@@ -134,6 +151,7 @@ beforeEach(() => {
   state.payouts = [];
   state.links = [];
   state.ledgerSettled = [];
+  state.deletedPayouts = [];
   state.failLinkOnce = false;
 });
 
@@ -146,25 +164,25 @@ describe('manual settlement duplicate protection', () => {
     expect(first.status).not.toBe(409);
   });
 
-  it('turns the payout into a failure instead of a phantom settlement when the rows were taken first', async () => {
+  it('rolls the whole settlement back when the rows were taken first', async () => {
     state.failLinkOnce = true;
     const res = await callSettle();
     expect(res.status).toBe(409);
-    // Inserted as completed, then corrected: the row must not stay a completed
-    // settlement with no ledger money behind it.
-    expect(state.payouts[0]?.status).toBe('failed');
-    expect(state.payouts[0]?.failure_reason).toBe('duplicate_settlement_race');
+    // All-or-nothing: no payout row left behind, no links, nothing settled.
+    expect(state.payouts.length).toBe(0);
     expect(state.links.length).toBe(0);
     expect(state.ledgerSettled).toEqual([]);
+    expect(state.deletedPayouts.length).toBe(1);
   });
 
-  it('stops at the first overlapping row: earlier links stay, later rows are untouched', async () => {
-    // The first row links fine, the second was already taken by another payout.
+  it('leaves no reservation behind on a partial overlap', async () => {
+    // The first row reserves fine, the second was already taken by another payout.
     state.links.push({ payout_id: 'other-payout', ledger_id: 'led-2' });
     const res = await callSettle();
     expect(res.status).toBe(409);
-    expect(state.links.filter((l) => l.payout_id === 'payout-1')).toEqual([{ payout_id: 'payout-1', ledger_id: 'led-1' }]);
-    expect(state.ledgerSettled).toEqual(['led-1']);
-    expect(state.payouts[0]?.status).toBe('failed');
+    // Only the other payout's reservation survives; ours is gone entirely.
+    expect(state.links.map((l) => ({ payout_id: l.payout_id, ledger_id: l.ledger_id }))).toEqual([{ payout_id: 'other-payout', ledger_id: 'led-2' }]);
+    expect(state.ledgerSettled).toEqual([]);
+    expect(state.payouts.length).toBe(0);
   });
 });

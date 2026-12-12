@@ -302,6 +302,39 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   const payoutId = (payout as { id: string }).id;
 
+  // 4b. Reserve every ledger row BEFORE any other side effect (expense, debit
+  //     clearing, ledger status, refunds, audit). The link table's
+  //     UNIQUE(ledger_id) is the reservation: if another settlement took a row
+  //     first, this one is rolled back completely — no half-settled payout, no
+  //     orphan expense, no ledger row marked settled.
+  const reservedLinkIds: string[] = [];
+  for (const entry of selectedEntries) {
+    const { data: linkRow, error: linkErr } = await supabaseServer
+      .from('teacher_payout_ledger_entries')
+      .insert({
+        payout_id: payoutId,
+        ledger_id: entry.id,
+        teacher_id: teacherId,
+        amount_settled: Number(entry.teacher_share),
+        currency: entry.currency,
+        settled_at: now,
+      })
+      .select('id')
+      .single();
+    if (linkErr) {
+      console.error('[settle] ledger reservation rejected — rolling the whole settlement back:', linkErr.message);
+      if (reservedLinkIds.length > 0) {
+        await supabaseServer.from('teacher_payout_ledger_entries').delete().in('id', reservedLinkIds);
+      }
+      await supabaseServer.from('teacher_payouts').delete().eq('id', payoutId);
+      return NextResponse.json({
+        success: false,
+        error: 'حصل تعارض مع تسوية تانية على نفس السجلات — اتلغت العملية دي بالكامل ومفيش أي أثر اتسجل. راجع سجل التسويات قبل أي تحويل.',
+      }, { status: 409 });
+    }
+    reservedLinkIds.push((linkRow as { id: string }).id);
+  }
+
   // The platform bore the transfer fee: book it as a platform expense so it
   // shows in the accounts. The teacher's share is untouched.
   if (transferFeeTotal > 0 && feeBearer === 'platform') {
@@ -347,37 +380,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
   }
 
-  // 5. Mark the settled ledger rows. The link insert can only succeed for a
-  //    payout that is still 'pending' (trigger check_payout_ledger_integrity),
-  //    and this route writes the payout as completed — so the ledger status is
-  //    the record of what a manual settlement consumed. The error is logged
-  //    instead of swallowed so a rejected link is never invisible.
+  // 5. Mark the reserved ledger rows as settled. Every row is already reserved
+  //    for this payout, so nothing here can be taken by another settlement.
   for (const entry of selectedEntries) {
-    const { error: linkErr } = await supabaseServer
-      .from('teacher_payout_ledger_entries')
-      .insert({
-        payout_id: payoutId,
-        ledger_id: entry.id,
-        teacher_id: teacherId,
-        amount_settled: Number(entry.teacher_share),
-        currency: entry.currency,
-        settled_at: now,
-      });
-    if (linkErr) {
-      // Another settlement took this row first: this payout is not backed by
-      // ledger money, so it must never look like a completed transfer.
-      console.error('[settle] ledger link rejected — marking the payout failed:', linkErr.message);
-      await supabaseServer
-        .from('teacher_payouts')
-        .update({ status: 'failed', failure_reason: 'duplicate_settlement_race', updated_at: new Date().toISOString() })
-        .eq('id', payoutId);
-      return NextResponse.json({
-        success: false,
-        error: 'حصل تعارض مع تسوية تانية على نفس السجلات — اتلغت العملية دي واتسجلت كفاشلة. راجع سجل التسويات قبل أي تحويل.',
-      }, { status: 409 });
-    }
-
-    // Mark as settled
     await supabaseServer
       .from('financial_ledger')
       .update({ status: 'settled', updated_at: now })
