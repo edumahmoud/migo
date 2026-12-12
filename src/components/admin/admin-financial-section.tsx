@@ -102,6 +102,8 @@ interface LedgerRow {
   platform_share: number;
   teacher_share: number;
   gateway_fee: number;
+  /** The provider's own fee (with its VAT) once the backfill has fetched it. */
+  gateway_fee_actual?: { fee: number | null; vat: number | null; currency: string | null; source: string; fetched_at: string } | null;
   net_amount: number;
   commission_rate: number;
   status: 'paid' | 'settled' | 'refunded' | 'reversed' | 'pending' | 'failed' | 'partial';
@@ -1219,7 +1221,19 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                           {formatAmount(row.teacher_share, row.currency)}
                         </TableCell>
                         <TableCell className="text-end text-muted-foreground whitespace-nowrap">
-                          {formatAmount(row.gateway_fee, row.currency)}
+                          {row.gateway_fee_actual && row.gateway_fee_actual.fee !== null ? (
+                            <div className="flex flex-col items-end leading-tight">
+                              <span className="font-medium text-foreground">{formatAmount(row.gateway_fee_actual.fee, row.gateway_fee_actual.currency ?? row.currency)}</span>
+                              <span className="text-[10px] opacity-70" title={`${t('adminFinancial.table.feeEstimate')}: ${formatAmount(row.gateway_fee, row.currency)}`}>
+                                {t('adminFinancial.table.feeActual')}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-end leading-tight">
+                              <span>{formatAmount(row.gateway_fee, row.currency)}</span>
+                              <span className="text-[10px] opacity-70">{t('adminFinancial.table.feeEstimate')}</span>
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="text-end whitespace-nowrap">
                           {formatAmount(row.net_amount, row.currency)}
