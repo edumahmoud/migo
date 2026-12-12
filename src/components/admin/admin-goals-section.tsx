@@ -29,8 +29,11 @@ interface GoalsPayload {
   target_yearly_students: number | null;
   averages: GoalAverages;
   breakdown: GoalBreakdown;
+  remaining_breakdown: GoalBreakdown;
+  sample_size: number;
   progress: PeriodProgress;
   yearly_breakdown: GoalBreakdown;
+  yearly_remaining_breakdown: GoalBreakdown;
   yearly_progress: PeriodProgress;
   this_month: { revenue: number; sales: number; new_students: number };
   this_year: { revenue: number; sales: number; new_students: number };
@@ -48,13 +51,38 @@ function ProgressBlock({
   mode,
   progress,
   breakdown,
+  remainingBreakdown,
+  sampleSize,
 }: {
   title: string;
   mode: GoalMode;
   progress?: PeriodProgress;
   breakdown?: GoalBreakdown;
+  remainingBreakdown?: GoalBreakdown;
+  sampleSize?: number;
 }) {
   const unit = (n: number | null | undefined) => (mode === 'students' ? count(n) : money(n));
+  const thinSample = typeof sampleSize === 'number' && sampleSize > 0 && sampleSize < 30;
+  const chain = (b?: GoalBreakdown, prefix?: string) => (
+    <p className="text-sm leading-7">
+      {prefix && <span className="text-muted-foreground">{prefix} </span>}
+      {mode === 'students' ? (
+        <>
+          <span className="font-mono font-bold">{count(b?.students ?? null)} طالب</span>
+          {' '}→ محتاج <span className="font-mono font-bold">{count(b?.sales ?? null)}</span> بيعة
+          {' '}→ <span className="font-mono font-bold">{count(b?.teachers ?? null)}</span> معلم
+        </>
+      ) : (
+        <>
+          <span className="font-mono font-bold">{money(b?.target ?? null)}</span>
+          {' '}→ محتاج <span className="font-mono font-bold">{count(b?.sales ?? null)}</span> بيعة
+          {' '}→ <span className="font-mono font-bold">{count(b?.students ?? null)}</span> طالب
+          {' '}→ <span className="font-mono font-bold">{count(b?.teachers ?? null)}</span> معلم
+        </>
+      )}
+    </p>
+  );
+
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold">{title}</p>
@@ -78,22 +106,20 @@ function ProgressBlock({
       ) : (
         <p className="text-xs text-muted-foreground">مفيش هدف محدد — اكتب الرقم فوق واحفظ.</p>
       )}
-      <p className="text-sm leading-7">
-        {mode === 'students' ? (
-          <>
-            عايز <span className="font-mono font-bold">{count(breakdown?.students ?? null)} طالب</span>
-            {' '}→ محتاج <span className="font-mono font-bold">{count(breakdown?.sales ?? null)}</span> بيعة
-            {' '}→ <span className="font-mono font-bold">{count(breakdown?.teachers ?? null)}</span> معلم
-          </>
-        ) : (
-          <>
-            عايز <span className="font-mono font-bold">{money(breakdown?.target ?? null)}</span>
-            {' '}→ محتاج <span className="font-mono font-bold">{count(breakdown?.sales ?? null)}</span> بيعة
-            {' '}→ <span className="font-mono font-bold">{count(breakdown?.students ?? null)}</span> طالب
-            {' '}→ <span className="font-mono font-bold">{count(breakdown?.teachers ?? null)}</span> معلم
-          </>
-        )}
-      </p>
+
+      {progress && progress.target > 0 && (
+        <div className="space-y-1 rounded-lg border bg-background/60 px-3 py-2">
+          {chain(breakdown, 'الهدف الكامل:')}
+          {progress.remaining > 0 && remainingBreakdown && chain(remainingBreakdown, 'الباقي منه:')}
+          <p className="text-[10px] leading-4 text-muted-foreground">
+            الأرقام دي مكافئات للهدف{progress.remaining > 0 ? ' وللمتبقي منه' : ''} — مش عدد بيوع حصل فعلاً.
+            {thinSample
+              ? ` والطلاب والمعلمين تقديرات سيناريو، لأن المتوسطات محسوبة على ${sampleSize} بيعة بس.`
+              : ' والطلاب والمعلمين تقديرات على متوسطاتك الحالية.'}
+          </p>
+        </div>
+      )}
+
       <p className="text-[11px] text-muted-foreground">
         الإيراد المتوقع من البيوع: <span className="font-mono">{money(breakdown?.expectedRevenue ?? null)}</span>
       </p>
@@ -257,7 +283,14 @@ export default function AdminGoalsSection() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 px-4">
-          <ProgressBlock title="هذا الشهر" mode={mode} progress={data?.progress} breakdown={data?.breakdown} />
+          <ProgressBlock
+            title="هذا الشهر"
+            mode={mode}
+            progress={data?.progress}
+            breakdown={data?.breakdown}
+            remainingBreakdown={data?.remaining_breakdown}
+            sampleSize={data?.sample_size}
+          />
           <p className="text-[11px] leading-5 text-muted-foreground border-t pt-2">{rhythmLine('إيقاع مبيعات الشهر', monthRhythm)}</p>
         </CardContent>
       </Card>
@@ -270,7 +303,14 @@ export default function AdminGoalsSection() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 px-4">
-          <ProgressBlock title="هذا العام" mode={mode} progress={data?.yearly_progress} breakdown={data?.yearly_breakdown} />
+          <ProgressBlock
+            title="هذا العام"
+            mode={mode}
+            progress={data?.yearly_progress}
+            breakdown={data?.yearly_breakdown}
+            remainingBreakdown={data?.yearly_remaining_breakdown}
+            sampleSize={data?.sample_size}
+          />
           <p className="text-[11px] leading-5 text-muted-foreground border-t pt-2">{rhythmLine('إيقاع مبيعات السنة', yearRhythm)}</p>
         </CardContent>
       </Card>
