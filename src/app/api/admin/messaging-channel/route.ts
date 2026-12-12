@@ -7,7 +7,7 @@ import { SmsProviderRegistry } from '@/lib/messaging/sms/provider';
 /**
  * The platform's messaging channel.
  *
- * GET  → { channel, provider, sender_name, providers }
+ * GET  → { channel, provider, sender_name, providers, whatsapp_configured }
  * PUT  → { channel } (and optionally provider / sender_name)
  *
  * Admin only. Switching to 'sms' does not activate any provider: the stub
@@ -42,6 +42,10 @@ export async function GET(request: NextRequest) {
       id: p.providerId,
       delivers_real_messages: p.deliversRealMessages,
     })),
+    // Whether WhatsApp can actually deliver today. The card needs this to say
+    // plainly that a code would still go to Telegram, instead of offering a
+    // choice that silently does nothing.
+    whatsapp_configured: Boolean(process.env.AUTHEVO_API_KEY),
   });
 }
 
