@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2, Percent, Save } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
-import { getCachedAuthHeaders } from '@/lib/auth-client';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
 
 export default function TransferFeeSettingsCard() {
