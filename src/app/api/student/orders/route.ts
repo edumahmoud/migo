@@ -373,8 +373,14 @@ export async function POST(request: NextRequest) {
 
     console.log('[student/orders] SUBJECT', subjectId, '→ subject.price:', subject.price, 'effectivePriceOverride:', effectivePriceOverride, 'subjectPlan:', subjectPlan ? `found (price=${subjectPlan.price})` : 'NOT FOUND');
 
-    if (subject.price === 0) {
-      // v113: FREE course — create 'pending' order, do NOT auto-activate.
+    // The price that matters is the one the student is buying: the chosen plan's
+    // price when there is a plan, otherwise the subject's own price. Reading the
+    // subject price alone made a 500-EGP plan look free and parked a zero order.
+    const effectivePrice = effectivePriceOverride !== null ? effectivePriceOverride : Number(subject.price);
+
+    if (effectivePrice === 0) {
+      // A zero-price order is a real grant, not a request: it activates here and
+      // now, with the plan's own number of days. No admin, no teacher, no queue.
       const orderRef = `free_${randomUUID()}`;
       // v116 FIX: try INSERT with plan_id/plan_duration_days first.
       // If the v116 migration hasn't been applied (columns don't exist),
@@ -430,8 +436,35 @@ export async function POST(request: NextRequest) {
       }
 
       if (freeOrder) {
-        console.log('[student/orders] ✅ FREE ORDER CREATED:', freeOrder.id, 'for subject', subjectId);
-        createdOrders.push({ subject_id: subjectId, subject_name: subject.name, amount: 0, status: 'pending', free: true, order_id: freeOrder.id });
+        // Activate now: mark the order paid and open the seat for the plan's days.
+        const periodDays = effectiveDurationDays ?? 30;
+        const { error: actErr } = await supabaseServer.rpc('activate_subscription_after_payment', {
+          p_order_id: freeOrder.id,
+          p_provider_payment_id: `free_${freeOrder.id}`,
+          p_amount: 0,
+          p_currency: subject.currency,
+          p_status: 'paid',
+          p_raw_payload: { free_activation: true, activated_at: new Date().toISOString(), plan_id: effectivePlanId },
+          p_confirmed_by: studentId,
+          p_period_days: periodDays,
+        });
+        if (actErr) {
+          console.error('[student/orders] ❌ FREE ACTIVATION FAILED:', actErr.message, 'order', freeOrder.id);
+          notAvailableSubjects.push({ subject_id: subjectId, reason: 'تعذّر تفعيل الاشتراك المجاني — حاول مرة أخرى' });
+          continue;
+        }
+        console.log('[student/orders] ✅ FREE ORDER ACTIVATED:', freeOrder.id, 'for subject', subjectId, 'days:', periodDays);
+        createdOrders.push({
+          subject_id: subjectId,
+          subject_name: subject.name,
+          amount: 0,
+          status: 'paid',
+          free: true,
+          activated: true,
+          period_days: periodDays,
+          plan_period_label: effectivePeriodLabel,
+          order_id: freeOrder.id,
+        });
       } else {
         console.error('[student/orders] ❌ FREE ORDER NOT CREATED — INSERT returned null for subject', subjectId);
         // v118: report the failure so the UI can show an error
@@ -440,78 +473,8 @@ export async function POST(request: NextRequest) {
           reason: 'تعذّر إنشاء الطلب المجاني — حاول مرة أخرى',
         });
       }
-    } else if (effectivePriceOverride === 0) {
-      // v116: PAID subject + FREE plan (e.g., scholarship plan with price=0).
-      const orderRef = `free_${randomUUID()}`;
-      // v120 FIX: include base_amount + fees_total + grand_total (all = 0
-      // for free-plan orders). Same reason as the subject.price===0 branch.
-      let freeOrder: { id: string } | null = null;
-      const insertData: Record<string, unknown> = {
-        student_id: studentId,
-        subject_id: subjectId,
-        amount: 0,
-        base_amount: 0,
-        fees_total: 0,
-        grand_total: 0,
-        currency: subject.currency,
-        provider: 'free',
-        provider_order_ref: orderRef,
-        status: 'pending',
-        plan_id: effectivePlanId,
-        plan_duration_days: effectiveDurationDays,
-      };
-      const { data: ins1, error: err1 } = await supabaseServer
-        .from('orders')
-        .insert(insertData)
-        .select('id')
-        .single();
-      if (err1) {
-        console.warn('[student/orders] free-plan INSERT with plan columns failed, retrying without:', err1.message);
-        const { data: ins2 } = await supabaseServer
-          .from('orders')
-          .insert({
-            student_id: studentId,
-            subject_id: subjectId,
-            amount: 0,
-            base_amount: 0,
-            fees_total: 0,
-            grand_total: 0,
-            currency: subject.currency,
-            provider: 'free',
-            provider_order_ref: orderRef,
-            status: 'pending',
-          })
-          .select('id')
-          .single();
-        freeOrder = ins2 as { id: string } | null;
-      } else {
-        freeOrder = ins1 as { id: string } | null;
-      }
-
-      if (freeOrder) {
-        console.log('[student/orders] ✅ FREE PLAN ORDER CREATED:', freeOrder.id, 'for subject', subjectId);
-        createdOrders.push({
-          subject_id: subjectId,
-          subject_name: subject.name,
-          amount: 0,
-          status: 'pending',
-          free: true,
-          free_plan: true,
-          plan_period_type: effectivePeriodType,
-          plan_period_label: effectivePeriodLabel,
-          order_id: (freeOrder as { id: string }).id,
-        });
-      } else {
-        console.error('[student/orders] ❌ FREE PLAN ORDER NOT CREATED — INSERT returned null for subject', subjectId);
-        // v118: report the failure so the UI can show an error
-        notAvailableSubjects.push({
-          subject_id: subjectId,
-          reason: 'تعذّر إنشاء الطلب للخطة المجانية — حاول مرة أخرى',
-        });
-      }
     } else {
-      // PAID course — this branch fires when subject.price > 0 AND
-      // effectivePriceOverride !== 0 (no free plan found).
+      // PAID: the student pays the plan's amount; the seat opens on the plan's days.
       console.log('[student/orders] ⚠️ PAID BRANCH for subject', subjectId, '→ subject.price:', subject.price, 'effectivePriceOverride:', effectivePriceOverride);
       // Paymob after a real successful payment). There is NO manual
       // approval path, NO proof submission, NO admin bypass.

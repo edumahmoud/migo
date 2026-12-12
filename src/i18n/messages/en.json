@@ -6231,7 +6231,8 @@
     "monthlyFee": "Monthly subscription fee",
     "freeCourseJoin": "This course is free, you can join directly",
     "creatingOrder": "Creating order...",
-    "subscribeAndPay": "Subscribe and pay"
+    "subscribeAndPay": "Subscribe and pay",
+    "freeActivated": "Your subscription is active"
   },
   "suspendDialog": {
     "durHour": "Hour",

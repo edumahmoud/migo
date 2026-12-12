@@ -2914,7 +2914,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         return;
       }
       if (created.amount === 0) {
-        toast.success(json.message || t('subjectsSection.freeOrderCreated'));
+        toast.success(created.activated
+          ? t('subjectsSection.freeActivated')
+          : (json.message || t('subjectsSection.freeOrderCreated')));
         setLinkTeacherOpen(false);
         setActiveSection('subjects');
         setTimeout(() => { fetchLinkedTeachers(); }, 800);
