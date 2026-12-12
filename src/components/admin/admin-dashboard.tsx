@@ -3,7 +3,7 @@
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import { downloadXlsx } from '@/lib/export/xlsx-download';
 import AnnouncementsBanner from '@/components/shared/announcements-banner';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 // recharts is imported at top level for now — consider lazy-loading the analytics tab component
 import { LogOut,
@@ -105,6 +105,8 @@ import AdminSharedLabsSection from '@/components/admin/admin-shared-labs-section
 import ReportsSection from '@/components/reports/reports-section';
 import NotificationsSection from '@/components/shared/notifications-section';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
+import { cumulativeByMonth } from '@/lib/series';
 import AdminDownloads, { DownloadsStatCard } from '@/components/admin/admin-downloads';
 import { adminNavItemDefs, buildAdminNavItems } from '@/lib/admin-nav-items';
 import UserAvatar, { formatNameWithTitle } from '@/components/shared/user-avatar';
@@ -536,6 +538,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [userTotals, setUserTotals] = useState<Record<string, number>>({ total: 0 });
   const [recentUsers, setRecentUsers] = useState<UserWithMeta[]>([]);
   const [userDates, setUserDates] = useState<string[]>([]);
+  const [roleDates, setRoleDates] = useState<Record<string, string[]>>({});
   const [pagedUsers, setPagedUsers] = useState<UserWithMeta[]>([]);
   const [pagedTotal, setPagedTotal] = useState(0);
   const [pagedLoading, setPagedLoading] = useState(false);
@@ -548,6 +551,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   const [totalSubmissions, setTotalSubmissions] = useState(0);
   const [totalVideos, setTotalVideos] = useState(0);
   const [totalLessons, setTotalLessons] = useState(0);
+  // Creation dates behind the lessons/videos counts, so each card can draw its own trend line.
+  const [videoDates, setVideoDates] = useState<string[]>([]);
+  const [lessonDates, setLessonDates] = useState<string[]>([]);
   const [flaggedComments, setFlaggedComments] = useState<any[]>([]);
   const [flaggedLoading, setFlaggedLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
@@ -741,6 +747,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         if (result.data.userTotals) setUserTotals(result.data.userTotals as Record<string, number>);
         if (result.data.recentUsers) setRecentUsers(result.data.recentUsers as UserWithMeta[]);
         if (result.data.userDates) setUserDates(result.data.userDates as string[]);
+        if (result.data.userRoleDates) setRoleDates(result.data.userRoleDates as Record<string, string[]>);
         setUsersTick((n) => n + 1);
         if (result.data.subjects) setAllSubjects(result.data.subjects as Subject[]);
         if (result.data.scores) setAllScores(result.data.scores as Score[]);
@@ -748,6 +755,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         if (result.data.quizCount !== undefined) setTotalQuizzes(result.data.quizCount as number);
         if (result.data.videoCount !== undefined) setTotalVideos(result.data.videoCount as number);
         if (result.data.lessonCount !== undefined) setTotalLessons(result.data.lessonCount as number);
+        if (Array.isArray(result.data.videoDates)) setVideoDates(result.data.videoDates as string[]);
+        if (Array.isArray(result.data.lessonDates)) setLessonDates(result.data.lessonDates as string[]);
         
         // Log warnings if any
         if (result.warnings && result.warnings.length > 0) {
@@ -1598,6 +1607,21 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     await authSignOut();
   };
 
+  // One trend line per stat card, built from the same rows the figure counts:
+  // cumulative totals over the last 12 months, so the last point equals the number above it.
+  const statSeries = useMemo(() => {
+    const of = (roles: string[]) => cumulativeByMonth(roles.flatMap((r) => roleDates[r] ?? []));
+    return {
+      users: cumulativeByMonth(userDates),
+      teachers: of(['teacher']),
+      students: of(['student']),
+      staff: of(['admin', 'superadmin', 'registration_agent']),
+      lessons: cumulativeByMonth(lessonDates),
+      videos: cumulativeByMonth(videoDates),
+      banned: cumulativeByMonth(bannedUsers.map((b) => (b as { created_at?: string }).created_at ?? null)),
+    };
+  }, [userDates, roleDates, lessonDates, videoDates, bannedUsers]);
+
   // -------------------------------------------------------
   // Render: Loading
   // -------------------------------------------------------
@@ -1626,6 +1650,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             label={t('admin.statTotalUsers')}
             value={userTotals.total}
             primary
+            sparkline={<Sparkline values={statSeries.users} tone="invert" />}
           />
         </div>
         <StatCard
@@ -1633,24 +1658,28 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           label={t('admin.statTeachers')}
           value={teacherCount}
           color="teal"
+          sparkline={<Sparkline values={statSeries.teachers} />}
         />
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label={t('admin.statStudents')}
           value={studentCount}
           color="amber"
+          sparkline={<Sparkline values={statSeries.students} />}
         />
         <StatCard
           icon={<BookOpen className="h-5 w-5" />}
           label={t('admin.statLessons')}
           value={totalLessons}
           color="teal"
+          sparkline={<Sparkline values={statSeries.lessons} />}
         />
         <StatCard
           icon={<Video className="h-5 w-5" />}
           label={t('admin.statVideos')}
           value={totalVideos}
           color="violet"
+          sparkline={<Sparkline values={statSeries.videos} />}
         />
         <StatCard
           icon={<ShieldCheck className="h-5 w-5" />}
@@ -1668,6 +1697,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             </span>
           )}
           color="sky"
+          sparkline={<Sparkline values={statSeries.staff} />}
         />
         <DownloadsStatCard onOpen={() => handleSectionChange('downloads')} />
         <div onClick={() => setActiveSection('banned')} className="cursor-pointer">
@@ -1676,6 +1706,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             label={t('admin.statBanned')}
             value={bannedUsers.filter(b => b.is_active !== false && (!b.ban_until || new Date(b.ban_until) > new Date())).length}
             color="rose"
+            sparkline={<Sparkline values={statSeries.banned} />}
           />
         </div>
       </motion.div>
