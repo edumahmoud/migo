@@ -87,9 +87,9 @@ export default function MessagingChannelCard() {
   };
 
   const options: { id: Channel; label: string; hint: string; icon: typeof Send }[] = [
-    { id: 'telegram', label: 'تليجرام', hint: 'الكود بيتبعت من بوت تليجرام (السلوك الحالي).', icon: Send },
-    { id: 'authevo', label: 'واتساب', hint: 'الكود بيتبعت على واتساب عن طريق Authevo، والرقم اللي مش على واتساب بيرجع لتليجرام.', icon: MessageCircle },
-    { id: 'sms', label: 'رسايل SMS', hint: 'الكود بيتبعت رسالة SMS على رقم الموبايل.', icon: MessageSquare },
+    { id: 'telegram', label: 'تليجرام', hint: 'يُرسَل رمز التحقق من بوت تليجرام (السلوك الحالي).', icon: Send },
+    { id: 'authevo', label: 'واتساب', hint: 'يُرسَل رمز التحقق عبر واتساب من خلال Authevo، والأرقام غير المسجّلة في واتساب يعود إرسالها إلى تليجرام.', icon: MessageCircle },
+    { id: 'sms', label: 'رسائل SMS', hint: 'يُرسَل رمز التحقق رسالة نصية SMS إلى رقم الهاتف.', icon: MessageSquare },
   ];
 
   return (
@@ -97,7 +97,7 @@ export default function MessagingChannelCard() {
       <CardHeader className="px-4 pb-0">
         <CardTitle className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold">
           <MessageSquare className="h-4 w-4 shrink-0 text-sky-700 dark:text-foreground" />
-          قناة الرسايل
+          قناة الرسائل
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 px-4">
@@ -130,15 +130,15 @@ export default function MessagingChannelCard() {
 
         {channel === 'sms' && (
           <div className={WARNING_CLASS}>
-            <span className="font-semibold">قناة SMS لسه مش مفعّلة: </span>
-            مفيش مزوّد رسايل متوصّل، فالكود بيروح تليجرام زي الأول. الاختيار بيتحفظ، لكن اللي بيوصل المستخدم دلوقتي هو رسالة تليجرام.
+            <span className="font-semibold">قناة SMS غير مفعّلة بعد: </span>
+            لا يوجد مزوّد رسائل موصول، لذلك يُرسَل رمز التحقق عبر تليجرام كما كان. يُحفظ الاختيار، لكن ما يصل المستخدم الآن هو رسالة تليجرام.
           </div>
         )}
 
         {channel === 'authevo' && !whatsappConfigured && (
           <div className={WARNING_CLASS}>
-            <span className="font-semibold">واتساب مش متظبّط على السيرفر: </span>
-            مفيش مفتاح Authevo، فالكود هيرجع يتبعت على تليجرام لحد ما المفتاح يتضاف.
+            <span className="font-semibold">واتساب غير مهيّأ على الخادم: </span>
+            لا يوجد مفتاح Authevo، لذلك يعود إرسال رمز التحقق إلى تليجرام حتى يُضاف المفتاح.
           </div>
         )}
 
@@ -156,7 +156,7 @@ export default function MessagingChannelCard() {
             </label>
             <p className="text-[11px] leading-5 text-muted-foreground">
               المزوّد الحالي: <span className="font-medium">{provider}</span>
-              {simulated ? ' (تجريبي: بيسجّل الرسايل ومش بيبعت حاجة)' : ''}
+              {simulated ? ' (تجريبي: يسجّل الرسائل ولا يرسل شيئًا)' : ''}
             </p>
           </div>
         )}
