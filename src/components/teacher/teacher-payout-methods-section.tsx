@@ -502,7 +502,7 @@ export default function TeacherPayoutMethodsSection() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Wallet className="h-6 w-6 text-emerald-600 dark:text-foreground" />
+            <Wallet className="h-6 w-6 text-emerald-600 dark:text-white" />
             {t('payoutMethods.title')}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">{t('payoutMethods.subtitle')}</p>
@@ -553,8 +553,8 @@ export default function TeacherPayoutMethodsSection() {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="rounded-full bg-emerald-100 dark:bg-white/10 p-2 shrink-0">
-                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-foreground" />
+                      <div className="rounded-full bg-emerald-100 dark:bg-emerald-600 p-2 shrink-0">
+                        <Smartphone className="h-4 w-4 text-emerald-600 dark:text-white" />
                       </div>
                       <div className="min-w-0">
                         <CardTitle className="text-base truncate">
@@ -567,13 +567,13 @@ export default function TeacherPayoutMethodsSection() {
                     </div>
                     <div className="flex items-center gap-1 flex-wrap justify-end">
                       {method.is_default && (
-                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-emerald-600 dark:text-white gap-1">
                           <Star className="h-3 w-3" />
                           {t('payoutMethods.badges.default')}
                         </Badge>
                       )}
                       {method.verified_at && (
-                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground gap-1">
+                        <Badge variant="secondary" className="bg-sky-100 text-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-white gap-1">
                           <ShieldCheck className="h-3 w-3" />
                           {t('payoutMethods.badges.verified')}
                         </Badge>
@@ -663,7 +663,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleDisable(method.id)}
                         variant="ghost"
                         size="sm"
-                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-foreground dark:hover:text-foreground"
+                        className="h-8 text-xs text-amber-600 hover:text-amber-700 dark:text-white dark:hover:text-foreground"
                       >
                         <PowerOff className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.disable')}
@@ -673,7 +673,7 @@ export default function TeacherPayoutMethodsSection() {
                         onClick={() => handleReenable(method.id)}
                         variant="default"
                         size="sm"
-                        className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white"
                       >
                         <Power className="h-3.5 w-3.5 me-1" />
                         {t('payoutMethods.actions.reenable')}
@@ -713,7 +713,7 @@ export default function TeacherPayoutMethodsSection() {
         <DialogContent showCloseButton={false} className="max-w-md max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-emerald-600 dark:text-foreground" />
+              <Wallet className="h-5 w-5 text-emerald-600 dark:text-white" />
               {editingMethod
                 ? t('payoutMethods.dialog.editTitle')
                 : t('payoutMethods.dialog.createTitle')}
@@ -783,7 +783,7 @@ export default function TeacherPayoutMethodsSection() {
                       </span>
                     )}
                     {field.alternativeGroup && (
-                      <span className="text-[10px] text-amber-600 dark:text-foreground ms-1">
+                      <span className="text-[10px] text-amber-600 dark:text-white ms-1">
                         ({t('payoutMethods.dialog.alternative')})
                       </span>
                     )}

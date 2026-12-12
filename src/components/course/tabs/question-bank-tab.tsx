@@ -558,11 +558,11 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                     >
                       <span className={`flex-shrink-0 h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200
                         ${showFeedback && showCorrectHighlight
-                          ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                          ? 'bg-emerald-500 text-white dark:bg-sky-700 dark:text-white'
                           : showFeedback && isSelected && !isCorrectOption
                             ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                             : isSelected
-                              ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                              ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                               : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -613,11 +613,11 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                     >
                       <span className={`flex-shrink-0 h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200
                         ${showFeedback && showCorrectHighlight
-                          ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                          ? 'bg-emerald-500 text-white dark:bg-sky-700 dark:text-white'
                           : showFeedback && isSelected && !isCorrectOption
                             ? 'bg-rose-500 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                             : isSelected
-                              ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                              ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                               : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -724,7 +724,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <Button
                   onClick={handlePracticeAnswer}
                   disabled={!selectedOption}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white"
                 >
                   <Play className="h-4 w-4 mr-2" />
                   {t('startPractice')}
@@ -732,7 +732,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
               ) : (
                 <Button
                   onClick={handleNextQuestion}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white"
                 >
                   {currentQuestionIndex < questions.length - 1 ? (
                     <>
@@ -819,7 +819,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
           </Button>
           <Button
             onClick={() => startPractice(selectedBankId!)}
-            className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white"
           >
             <Play className="h-4 w-4 mr-2" />
             {t('practiceRetry')}
@@ -883,7 +883,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                           {questionTypeLabel(question.type, t)}
                         </Badge>
                         {answer.isCorrect ? (
-                          <Badge className="bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border">
+                          <Badge className="bg-emerald-100 dark:bg-sky-700 text-emerald-700 dark:text-white border-emerald-200 dark:border-border">
                             <CheckCircle2 className="h-3 w-3 mr-1" /> {t('practiceCorrect')}
                           </Badge>
                         ) : (
@@ -902,7 +902,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                               <p className="text-rose-700 dark:text-rose-300">
                                 {locale === 'ar' ? 'إجابتك' : 'Your answer'}: {answer.selectedAnswer}
                               </p>
-                              <p className="text-emerald-700 dark:text-foreground">
+                              <p className="text-emerald-700 dark:text-white">
                                 {t('correctAnswer')}: {answer.correctAnswer}
                               </p>
                             </>
@@ -912,13 +912,13 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                               <p className="text-rose-700 dark:text-rose-300">
                                 {locale === 'ar' ? 'إجابتك' : 'Your answer'}: {formatBooleanAnswer(answer.selectedAnswer)}
                               </p>
-                              <p className="text-emerald-700 dark:text-foreground">
+                              <p className="text-emerald-700 dark:text-white">
                                 {t('correctAnswer')}: {formatBooleanAnswer(answer.correctAnswer)}
                               </p>
                             </>
                           )}
                           {(question.type === 'completion' || question.type === 'matching') && (
-                            <p className="text-emerald-700 dark:text-foreground">
+                            <p className="text-emerald-700 dark:text-white">
                               {t('correctAnswer')}: {answer.correctAnswer}
                             </p>
                           )}
@@ -933,7 +933,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
         </AnimatePresence>
 
         <div className="flex gap-3 mt-4">
-          <Button onClick={() => startPractice(selectedBankId!)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+          <Button onClick={() => startPractice(selectedBankId!)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white">
             <Play className="h-4 w-4 mr-2" />
             {t('practiceRetry')}
           </Button>
@@ -971,7 +971,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
             <BackIcon className="h-4 w-4" />
           </Button>
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-sky-800 dark:text-foreground">{selectedBank.name}</h3>
+            <h3 className="text-lg font-bold text-sky-800 dark:text-white">{selectedBank.name}</h3>
             {selectedBank.description && (
               <p className="text-sm text-muted-foreground mt-1">{selectedBank.description}</p>
             )}
@@ -980,22 +980,22 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
 
         {/* Stats Badges */}
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-foreground border-sky-200 dark:border-border">
+          <Badge variant="outline" className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-700 dark:text-white border-sky-200 dark:border-border">
             <ListChecks className="h-3 w-3 mr-1" />
             {questions.length} {t('bankQuestionsCount')}
           </Badge>
           {breakdown.easy > 0 && (
-            <Badge variant="outline" className="bg-emerald-100 dark:bg-white/10 text-emerald-700 dark:text-foreground border-emerald-200 dark:border-border">
+            <Badge variant="outline" className="bg-emerald-100 dark:bg-sky-700 text-emerald-700 dark:text-white border-emerald-200 dark:border-border">
               {t('difficultyEasy')}: {breakdown.easy}
             </Badge>
           )}
           {breakdown.medium > 0 && (
-            <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border">
+            <Badge variant="outline" className="bg-amber-100 dark:bg-sky-700 text-amber-700 dark:text-white border-amber-200 dark:border-border">
               {t('difficultyMedium')}: {breakdown.medium}
             </Badge>
           )}
           {breakdown.hard > 0 && (
-            <Badge variant="outline" className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground border-amber-200 dark:border-border">
+            <Badge variant="outline" className="bg-amber-100 dark:bg-sky-700 text-amber-700 dark:text-white border-amber-200 dark:border-border">
               {t('difficultyHard')}: {breakdown.hard}
             </Badge>
           )}
@@ -1248,7 +1248,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <Button
                   onClick={handleQuickCreateQuiz}
                   disabled={Object.values(quizTypeCounts).reduce((a, b) => a + b, 0) === 0}
-                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white"
                 >
                   <Zap className="h-4 w-4 mr-2" />
                   {t('createQuizBtn')}
@@ -1269,7 +1269,7 @@ export default function QuestionBankTab({ profile, role, subjectId, subject, tea
                 <h4 className="text-sm font-bold text-sky-800 dark:text-foreground">{t('practiceMode')}</h4>
                 <p className="text-xs text-muted-foreground">{t('practiceDesc')}</p>
               </div>
-              <Button onClick={() => startPractice(selectedBank.id)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+              <Button onClick={() => startPractice(selectedBank.id)} className="bg-sky-700 hover:bg-sky-800 text-white transition-colors duration-200 dark:bg-sky-700 dark:text-white">
                 <Play className="h-4 w-4 mr-2" />
                 {t('startPractice')}
               </Button>

@@ -273,7 +273,7 @@ export default function AdminFeeCatalogSection() {
           <Button
             size="sm"
             onClick={() => { resetForm(); setShowCreate(true); }}
-            className="bg-sky-600 hover:bg-sky-700 text-white gap-1 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="bg-sky-600 hover:bg-sky-700 text-white gap-1 dark:bg-sky-600 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('feeCatalog.addFee')}
@@ -479,7 +479,7 @@ export default function AdminFeeCatalogSection() {
                   submitting ||
                   (!editingId && (!form.code || !form.name_ar || !form.name_en || !form.value))
                 }
-                className="bg-sky-600 hover:bg-sky-700 text-white gap-1 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="bg-sky-600 hover:bg-sky-700 text-white gap-1 dark:bg-sky-600 dark:text-white"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {editingId ? t('feeCatalog.saveEdit') : t('feeCatalog.create')}

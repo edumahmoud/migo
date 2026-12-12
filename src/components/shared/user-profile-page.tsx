@@ -769,7 +769,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                 <Download className="h-4 w-4" />
                 {t('fileRequests')}
                 {fileRequests.length > 0 && (
-                  <Badge className="h-5 min-w-5 px-1.5 text-[10px] bg-sky-700 text-white border-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                  <Badge className="h-5 min-w-5 px-1.5 text-[10px] bg-sky-700 text-white border-0 dark:bg-sky-700 dark:text-white">
                     {fileRequests.length}
                   </Badge>
                 )}
@@ -953,7 +953,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                     <DialogTrigger asChild>
                                       <Button
                                         size="sm"
-                                        className="w-full gap-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs h-8 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                                        className="w-full gap-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs h-8 dark:bg-sky-700 dark:text-white"
                                         onClick={() => setRequestingFileId(file.id)}
                                       >
                                         <Send className="h-3.5 w-3.5" />
@@ -1012,7 +1012,7 @@ export default function UserProfilePage({ userId, currentUser, onBack }: UserPro
                                         <Button
                                           onClick={handleSendRequest}
                                           disabled={sendingRequest}
-                                          className="w-full gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                                          className="w-full gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
                                         >
                                           {sendingRequest ? (
                                             <>

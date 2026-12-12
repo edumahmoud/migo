@@ -1271,7 +1271,7 @@ export default function LectureModal({
                                     }
                                   }}
                                   disabled={uploadingFiles}
-                                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   {t('lecture.retry')}
@@ -1308,7 +1308,7 @@ export default function LectureModal({
                             <button
                               onClick={handleUploadFiles}
                               disabled={uploadingFiles || !pendingFiles.some((pf) => pf.status === 'pending' || pf.status === 'error')}
-                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                              className="w-full flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
                             >
                               {uploadingFiles ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                               {uploadingFiles ? t('lecture.uploading') : t('lecture.uploadFiles')}
@@ -1329,21 +1329,21 @@ export default function LectureModal({
                                 className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3"
                               >
                                 <div className="flex items-center gap-2 mb-1">
-                                  <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                                  <FileText className="h-4 w-4 text-sky-700 dark:text-white" />
                                   <span className="text-xs font-medium text-foreground">{note.author_name}</span>
                                   <span className="text-[10px] text-muted-foreground ms-auto">{formatTime(note.created_at, locale)}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-border px-3 py-2 text-sm font-medium text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors flex-1 text-end dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                                    className="flex items-center gap-2 rounded-lg bg-sky-700/10 border border-sky-200 dark:border-border px-3 py-2 text-sm font-medium text-sky-800 dark:text-white hover:bg-sky-100 transition-colors flex-1 text-end dark:hover:bg-sky-500/15 dark:bg-sky-700"
                                   >
                                     <Eye className="h-4 w-4 shrink-0" />
                                     <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                                   </button>
                                   <button
                                     onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-white hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15"
                                     title={t('lecture.download')}
                                   >
                                     <Download className="h-4 w-4" />
@@ -1368,7 +1368,7 @@ export default function LectureModal({
                   <div className="rounded-xl border overflow-hidden">
                     <div className="flex items-center bg-muted/50 px-4 py-3 border-b">
                       <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                        <FileText className="h-4 w-4 text-sky-700 dark:text-white" />
                         {t('lecture.lectureFiles')}
                       </h4>
                     </div>
@@ -1382,17 +1382,17 @@ export default function LectureModal({
                             className="rounded-lg border border-sky-200 dark:border-border bg-sky-50/50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3"
                           >
                             <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-sky-700 dark:text-foreground shrink-0" />
+                              <FileText className="h-4 w-4 text-sky-700 dark:text-white shrink-0" />
                               <button
                                 onClick={() => setPreviewFile({ url: fileRef.url, name: fileRef.name })}
-                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-foreground hover:text-sky-900 transition-colors min-w-0 dark:hover:text-foreground"
+                                className="flex items-center gap-2 flex-1 text-end text-sm font-medium text-sky-800 dark:text-white hover:text-sky-900 transition-colors min-w-0 dark:hover:text-foreground"
                               >
                                 <Eye className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{stripFileExtension(fileRef.name)}</span>
                               </button>
                               <button
                                 onClick={() => downloadWithCustomName(fileRef.url, fileRef.name)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-foreground hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 dark:border-border text-sky-800 dark:text-white hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/15"
                                 title={t('lecture.download')}
                               >
                                 <Download className="h-3.5 w-3.5" />
@@ -1409,7 +1409,7 @@ export default function LectureModal({
                 <div className="rounded-xl border overflow-hidden">
                   <div className="flex items-center justify-between bg-muted/50 px-4 py-3 border-b">
                     <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                      <StickyNote className="h-4 w-4 text-amber-600 dark:text-foreground" />
+                      <StickyNote className="h-4 w-4 text-amber-600 dark:text-white" />
                       {t('lecture.notes')}
                     </h4>
                   </div>
@@ -1659,7 +1659,7 @@ export default function LectureModal({
                         <button
                           onClick={() => handleManualRegister(student.id)}
                           disabled={manualRegistering === student.id}
-                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors shrink-0 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-60 transition-colors shrink-0 dark:bg-sky-700 dark:text-white"
                         >
                           {manualRegistering === student.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCheck className="h-3 w-3" />}
                           {t('lecture.register')}
@@ -1756,7 +1756,7 @@ export default function LectureModal({
                     <p className="text-sm text-muted-foreground mb-4">{t('lecture.cannotPreview')}</p>
                     <button
                       onClick={() => downloadWithCustomName(previewFile.url, previewFile.name)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors dark:bg-sky-700 dark:text-white"
                     >
                       <Download className="h-4 w-4" />
                       {t('lecture.downloadFile')}

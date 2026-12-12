@@ -46,7 +46,7 @@ export default function DeployRefresher() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="shrink-0 rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="shrink-0 rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-sky-600 dark:text-white"
         >
           تحديث الآن
         </button>

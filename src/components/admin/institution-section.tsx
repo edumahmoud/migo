@@ -937,7 +937,7 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             <Button
               onClick={handleSave}
               disabled={saving || !hasChanges}
-              className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-sky-700 dark:text-white"
             >
               {saving ? (
                 <span className="flex items-center gap-1.5">

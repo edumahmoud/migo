@@ -1599,7 +1599,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-sky-700 dark:text-white"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1668,7 +1668,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
             )}
             <Button
               onClick={onBack}
-              className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-sky-700 dark:text-white"
             >
               <ChevronRight className="h-4 w-4" />
               {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1742,7 +1742,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
           )}
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-sky-700 dark:text-white"
           >
             <ChevronRight className="h-4 w-4" />
             {reviewMode ? t('common.back') : t('common.returnToApp')}
@@ -1866,7 +1866,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         <motion.div variants={fadeInUp} className="flex justify-center">
           <Button
             onClick={onBack}
-            className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-sky-700 dark:text-white"
           >
             <ChevronRight className="h-4 w-4" />
             {t('common.back')}
@@ -2189,7 +2189,7 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
                     >
                       <Button
                         onClick={handleNext}
-                        className="gap-1.5 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="gap-1.5 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 text-xs sm:text-sm dark:bg-sky-700 dark:text-white"
                       >
                         {currentIdx < totalQuestions - 1 ? (
                           <>
@@ -2291,12 +2291,12 @@ function MCQQuestion({ question, answered, isCorrect, selectedOption, onAnswer, 
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                 showCorrectness && answered && isCorrectOption
-                  ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                   : showCorrectness && answered && isSelected && !isCorrect
                     ? 'bg-rose-600 text-white dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30 dark:text-rose-300'
                     : answered && isSelected
-                      ? 'bg-teal-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
-                      : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground'
+                      ? 'bg-teal-600 text-white dark:bg-sky-700 dark:text-white'
+                      : 'bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-white'
               }`}
             >
               {getOptionLabel(idx)}
@@ -2466,7 +2466,7 @@ function CompletionQuestion({
         <Button
           onClick={onCheck}
           disabled={evaluating || !inputValue.trim()}
-          className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 dark:bg-sky-700 dark:text-white"
         >
           {evaluating ? (
             <>
@@ -2641,11 +2641,11 @@ function MatchingQuestion({
                 <span className={`absolute -top-1.5 -end-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ${
                   answered
                     ? matchedPairs[key] === question.pairs?.find((p) => p.key === key)?.value
-                      ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border'
+                      ? 'bg-sky-600 dark:bg-sky-600'
                       : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                     : isMatched && color
                       ? color.badge
-                      : 'bg-sky-400 dark:bg-white/10 dark:border dark:border-border'
+                      : 'bg-sky-400 dark:bg-sky-600'
                 }`}>
                   {pairNum}
                 </span>
@@ -2733,8 +2733,8 @@ function MatchingQuestion({
                       ? (() => {
                           const correctKey = question.pairs?.find((p) => p.value === value)?.key;
                           const userKey = Object.entries(matchedPairs).find(([, v]) => v === value)?.[0];
-                          return userKey === correctKey ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
-                        })() : color ? color.badge : 'bg-teal-400' } dark:bg-white/10 dark:border dark:border-border`}>
+                          return userKey === correctKey ? 'bg-sky-600 dark:bg-sky-600' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30';
+                        })() : color ? color.badge : 'bg-teal-400' } dark:bg-sky-600`}>
                     {pairNum}
                   </span>
                 )}
@@ -2775,7 +2775,7 @@ function MatchingQuestion({
                   }`}
                 >
                   <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                    isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : isPairWrong ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : color.badge
+                    isPairCorrect ? 'bg-sky-600 dark:bg-sky-600' : isPairWrong ? 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30' : color.badge
                   }`}>
                     {pairNum}
                   </span>
@@ -2803,7 +2803,7 @@ function MatchingQuestion({
         <Button
           onClick={onCheck}
           disabled={!allPairsMatched}
-          className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="gap-2 bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-white hover:bg-sky-800 dark:hover:bg-sky-500 w-full sm:w-auto px-6 py-2.5 text-sm font-semibold dark:bg-sky-700 dark:text-white"
         >
           <ArrowLeftRight className="h-4 w-4" />
           {allPairsMatched ? t('common.confirm') : `${t('quiz.matchingLeft')} (${Object.keys(matchedPairs).length}/${question.pairs?.length || 0})`}
@@ -2910,7 +2910,7 @@ function ReviewQuestionCard({ question, index, userAnswer }: ReviewQuestionCardP
                           isPairCorrect ? 'bg-sky-50 border border-sky-200' : 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
                         }`}>
                           <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white ${
-                            isPairCorrect ? 'bg-sky-600 dark:bg-white/10 dark:border dark:border-border' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
+                            isPairCorrect ? 'bg-sky-600 dark:bg-sky-600' : 'bg-rose-500 dark:bg-rose-500/20 dark:backdrop-blur-md dark:border dark:border-rose-500/30'
                           }`}>
                             {idx + 1}
                           </span>

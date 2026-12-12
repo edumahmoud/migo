@@ -977,7 +977,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
         {role === 'teacher' && (
           <button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('addAssignment')}
@@ -993,7 +993,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
           onClick={() => setActiveTab('active')}
           className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
             activeTab === 'active'
-              ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+              ? 'bg-sky-700 text-white shadow-sm dark:bg-sky-700 dark:text-white'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
           }`}
         >
@@ -1036,7 +1036,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
               onClick={() => setSubmissionFilter(opt.key)}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
                 submissionFilter === opt.key
-                  ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white shadow-sm dark:bg-sky-700 dark:text-white'
                   : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
@@ -1370,7 +1370,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                           setGradeScore('');
                           setGradeFeedback('');
                         }}
-                        className="flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="flex items-center gap-1 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
                       >
                         <Award className="h-3 w-3" />
                         {t('evaluate')}
@@ -1437,7 +1437,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                         <button
                           onClick={() => handleSaveGrade(sub.id)}
                           disabled={savingGrade}
-                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                         >
                           {savingGrade ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -1748,7 +1748,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
             <button
               onClick={handleSubmit}
               disabled={submitting || (submitMode === 'text' && !submitContent.trim() && !submitFile) || (submitMode === 'upload' && !submitFile) || (submitMode === 'existing' && !selectedExistingFile)}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {t('submitBtn')}
@@ -1853,7 +1853,7 @@ export default function AssignmentsSection({ profile, role }: AssignmentsSection
                 </div>
               </div>
               <div className="flex items-center gap-3 border-t p-5">
-                <button onClick={onSubmit} disabled={isProcessing} className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+                <button onClick={onSubmit} disabled={isProcessing} className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white">
                   {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === 'create' ? <Plus className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                   {mode === 'create' ? t('createAssignmentBtn') : t('saveChangesBtn')}
                 </button>

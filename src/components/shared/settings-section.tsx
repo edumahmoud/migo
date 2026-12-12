@@ -1195,7 +1195,7 @@ export default function SettingsSection({
                 <Button
                   onClick={handleSave}
                   disabled={isSaving || !hasChanges}
-                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 min-w-[120px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 min-w-[120px] dark:bg-sky-700 dark:text-white"
                 >
                   {isSaving ? (
                     <span className="flex items-center gap-1.5">
@@ -1513,7 +1513,7 @@ export default function SettingsSection({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       locale === 'ar'
-                        ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                        ? 'bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -1526,7 +1526,7 @@ export default function SettingsSection({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       locale === 'en'
-                        ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                        ? 'bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -1631,7 +1631,7 @@ export default function SettingsSection({
               <Button
                 onClick={handleChangePassword}
                 disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword}
-                className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 text-xs dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-9 text-xs dark:bg-sky-700 dark:text-white"
               >
                 {isChangingPassword ? (
                   <span className="flex items-center gap-1.5">

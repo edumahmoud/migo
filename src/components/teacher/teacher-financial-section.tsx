@@ -969,7 +969,7 @@ export default function TeacherFinancialSection() {
               {t('financeDash.tabRefundsList')}
             </button>
             <button role="tab" aria-selected={refundSubTab === 'requests'} onClick={() => setRefundSubTab('requests')}
-              className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === 'requests' ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+              className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === 'requests' ? 'bg-sky-700 text-white shadow dark:bg-sky-700 dark:text-white' : 'text-muted-foreground hover:bg-background'}`}>
               {t('financeDash.tabRefundRequests')}
             </button>
           </div>

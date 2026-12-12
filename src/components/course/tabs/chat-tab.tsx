@@ -920,7 +920,7 @@ export default function ChatTab({ profile, role, subjectId, subject }: ChatTabPr
                 isDeleted
                   ? 'bg-muted/50 text-muted-foreground italic rounded-bl-md rounded-br-md'
                   : isOwn
-                    ? 'bg-sky-700 text-white rounded-bl-md dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white rounded-bl-md dark:bg-sky-700 dark:text-white'
                     : 'bg-muted text-foreground rounded-br-md'
               }`}
             >

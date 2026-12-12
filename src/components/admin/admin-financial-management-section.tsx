@@ -74,7 +74,7 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
               aria-selected={isActive}
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
-              className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : ''}`}
+              className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-sky-600 text-white dark:bg-sky-600 dark:text-white' : ''}`}
               onClick={() => {
                 setActiveTab(tab.id);
                 window.location.hash = `financial-${tab.id}`;

@@ -576,11 +576,11 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
       >
         {/* Top bar for public general notes */}
         {note.visibility === 'public' && isGeneral && (
-          <div className="h-1 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
+          <div className="h-1 bg-sky-600 dark:bg-sky-600" />
         )}
         {/* Top bar for sticky notes */}
         {note.visibility === 'sticky' && (
-          <div className="h-1 bg-amber-400 dark:bg-white/10 dark:bg-white/10 dark:border dark:border-border" />
+          <div className="h-1 bg-amber-400 dark:bg-sky-600 dark:bg-sky-600" />
         )}
 
         <div className="p-4">
@@ -591,7 +591,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               {note.visibility === 'sticky' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground"
+                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-sky-600 text-amber-700 dark:text-white"
                 >
                   <Pin className="h-2.5 w-2.5 me-1" />
                   {t('stickyNote')}
@@ -599,7 +599,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : note.visibility === 'public' ? (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-sky-300 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground"
+                  className="text-[10px] border-sky-300 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-white"
                 >
                   <Globe className="h-2.5 w-2.5 me-1" />
                   {isGeneral ? t('announcement') : t('publicNote')}
@@ -607,7 +607,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
               ) : (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground"
+                  className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-sky-600 text-amber-700 dark:text-white"
                 >
                   <Lock className="h-2.5 w-2.5 me-1" />
                   {t('draft')}
@@ -694,7 +694,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
         {role === 'teacher' && (
           <button
             onClick={() => { setShowCreateForm(true); setEditingNoteId(null); setNoteContent(''); setNoteVisibility('public'); setNoteLectureId(''); }}
-            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('newNote')}
@@ -715,7 +715,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
             <div className="rounded-xl border-2 border-sky-200 dark:border-border bg-sky-50/30 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <StickyNote className="h-4 w-4 text-sky-700 dark:text-foreground" />
+                  <StickyNote className="h-4 w-4 text-sky-700 dark:text-white" />
                   {editingNoteId ? t('editNoteTitle') : t('writeNewNote')}
                 </h4>
                 <button
@@ -807,7 +807,7 @@ export default function NotesTab({ profile, role, subjectId, teacherName }: Note
                 <button
                   onClick={handleSaveNote}
                   disabled={savingNote || !noteContent.trim()}
-                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                 >
                   {savingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : noteVisibility === 'sticky' ? <Pin className="h-3 w-3" /> : noteVisibility === 'public' ? <Send className="h-3 w-3" /> : <StickyNote className="h-3 w-3" />}
                   {editingNoteId ? t('updateBtn') : noteVisibility === 'sticky' ? t('showAsSticky') : noteVisibility === 'public' ? t('publishToStudents') : t('saveAsDraft')}

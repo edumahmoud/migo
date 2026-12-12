@@ -292,11 +292,11 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
   const renderStatusBadge = (status: string) => {
     switch (status) {
       case 'completed':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.completed') || 'Completed'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-emerald-600 dark:text-white dark:bg-emerald-600"><CheckCircle2 className="h-3 w-3" />{t('scorm.completed') || 'Completed'}</span>;
       case 'incomplete':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><Clock className="h-3 w-3" />{t('scorm.inProgress') || 'In Progress'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium dark:bg-emerald-600 dark:text-white dark:bg-emerald-600"><Clock className="h-3 w-3" />{t('scorm.inProgress') || 'In Progress'}</span>;
       case 'passed':
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border"><CheckCircle2 className="h-3 w-3" />{t('scorm.passed') || 'Passed'}</span>;
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-medium dark:bg-emerald-600 dark:text-white dark:bg-emerald-600"><CheckCircle2 className="h-3 w-3" />{t('scorm.passed') || 'Passed'}</span>;
       case 'failed':
         return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-medium dark:bg-red-500/15 dark:text-rose-300"><AlertCircle className="h-3 w-3" />{t('scorm.failed') || 'Failed'}</span>;
       default:
@@ -324,7 +324,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
           {/* Export button */}
           <button
             onClick={() => setExportModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors dark:bg-emerald-600 dark:text-white"
           >
             <Download className="h-4 w-4" />
             {t('scorm.exportScorm') || 'Export as SCORM'}
@@ -522,7 +522,7 @@ export default function ScormTab({ profile, role, subject }: ScormTabProps) {
                 <button
                   onClick={handleExport}
                   disabled={exporting || (exportContentType === 'questionBank' && selectedBankIds.length === 0)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 font-medium dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 font-medium dark:bg-emerald-600 dark:text-white"
                 >
                   {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                   {exporting ? (t('scorm.exporting') || 'Exporting...') : (t('scorm.exportButton') || 'Export SCORM Package')}
@@ -573,7 +573,7 @@ function ScormPackageCard({
       <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setExpanded(!expanded)}>
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="flex-shrink-0 p-2 rounded-lg bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm">
-            <Package className="h-5 w-5 text-sky-700 dark:text-foreground" />
+            <Package className="h-5 w-5 text-sky-700 dark:text-white" />
           </div>
           <div className="min-w-0">
             <h4 className="font-medium text-sm truncate">{pkg.title}</h4>
@@ -584,7 +584,7 @@ function ScormPackageCard({
               <span>•</span>
               <span>{sizeMB} MB</span>
               {pkg.status !== 'active' && (
-                <span className="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs dark:bg-white/10 dark:text-foreground dark:bg-white/10 dark:border dark:border-border">{pkg.status}</span>
+                <span className="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs dark:bg-emerald-600 dark:text-white dark:bg-emerald-600">{pkg.status}</span>
               )}
             </div>
           </div>
@@ -688,7 +688,7 @@ function ScormPackageCard({
                           {resource.type === 'sco' && !isFolder && (pkg.status === 'active' || role === 'teacher') && (
                             <button
                               onClick={() => onLaunch(pkg, resource)}
-                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 transition-colors dark:bg-sky-700 dark:text-white"
                             >
                               <Play className="h-3 w-3" />
                               {role === 'student' ? (t('scorm.launch') || 'Start') : (t('scorm.preview') || 'Preview')}

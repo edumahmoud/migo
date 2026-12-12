@@ -748,7 +748,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         <p className="text-sm text-muted-foreground mb-4">{t('course.subjectNotFoundDesc')}</p>
         <button
           onClick={handleBack}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
         >
           <ChevronLeft className="h-4 w-4" />
           {t('course.backToSubjects')}

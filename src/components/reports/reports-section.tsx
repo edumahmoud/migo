@@ -965,7 +965,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 onClick={() => setViewMode(mode.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                   viewMode === mode.id
-                    ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
               >
@@ -986,7 +986,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 key={mode.id}
                 onClick={() => setViewMode(mode.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  viewMode === mode.id ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-muted'
+                  viewMode === mode.id ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white' : 'text-muted-foreground hover:bg-muted'
                 }`}
               >
                 {mode.label}
@@ -1003,7 +1003,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               onClick={() => setStatusFilter(s.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 statusFilter === s.id
-                  ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                   : 'text-muted-foreground hover:bg-muted'
               }`}
             >
@@ -1034,7 +1034,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
           <button
             onClick={handleSearchByNumber}
             disabled={searching}
-            className="shrink-0 px-2 py-1 rounded-md bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="shrink-0 px-2 py-1 rounded-md bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
           >
             {searching ? <Loader2 className="h-3 w-3 animate-spin" /> : t('reports.search')}
           </button>
@@ -1515,7 +1515,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <p className="font-medium text-foreground mb-1">
               {selectedReport.status === 'resolved' ? t('reports.accusedStatusResolved') : selectedReport.status === 'dismissed' ? t('reports.accusedStatusDismissed') : selectedReport.status === 'in_progress' ? t('reports.accusedStatusInProgress') : t('reports.accusedStatusPending')}
             </p>
-            {messages.some((m: any) => m.message_type === 'warning') && <p className="mb-1 text-orange-700 dark:text-foreground">{t('reports.accusedWarned')}</p>}
+            {messages.some((m: any) => m.message_type === 'warning') && <p className="mb-1 text-orange-700 dark:text-white">{t('reports.accusedWarned')}</p>}
             <p>{t('reports.accusedViewNote')}</p>
           </div>
         )}
@@ -1539,7 +1539,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={submitObjection}
                   disabled={objectionSending || objectionText.trim().length < 5}
-                  className="px-4 py-2 rounded-lg bg-fuchsia-600 text-white text-sm font-medium hover:bg-fuchsia-700 disabled:opacity-50 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="px-4 py-2 rounded-lg bg-fuchsia-600 text-white text-sm font-medium hover:bg-fuchsia-700 disabled:opacity-50 dark:bg-sky-700 dark:text-white"
                 >
                   {objectionSending ? <Loader2 className="h-4 w-4 animate-spin" /> : tr('إرسال الاعتراض', 'Submit objection')}
                 </button>
@@ -1574,7 +1574,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <button
               onClick={() => handleAction('reply')}
               disabled={submitting || !replyText.trim()}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
             >
               <Send className="h-4 w-4" />
               {t('reports.reply')}
@@ -1603,7 +1603,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={() => handleAction('reply')}
                   disabled={submitting || !replyText.trim()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
                 >
                   <Send className="h-4 w-4" />
                   {t('reports.reply')}
@@ -1616,7 +1616,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               <button
                 onClick={() => handleAction('resolve')}
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors dark:bg-teal-600 dark:text-white"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {t('reports.resolve')}
@@ -1637,7 +1637,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={() => handleAction('warn')}
                   disabled={submitting}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
                 >
                   <AlertTriangle className="h-4 w-4" />
                   {t('reports.warn')}
@@ -1675,7 +1675,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                   <button
                     onClick={() => setConfirmAction('forward')}
                     disabled={submitting || !forwardToId}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors whitespace-nowrap dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors whitespace-nowrap dark:bg-sky-700 dark:text-white"
                   >
                     <ArrowRightLeft className="h-4 w-4" />
                     {t('reports.forward')}
@@ -1690,7 +1690,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
               <div className="space-y-2">
                 <button
                   onClick={() => { setShowMessageReporter(!showMessageReporter); setShowMessageReported(false); }}
-                  className="flex items-center gap-2 text-sm font-medium text-sky-700 dark:text-foreground hover:underline"
+                  className="flex items-center gap-2 text-sm font-medium text-sky-700 dark:text-white hover:underline"
                 >
                   <Mail className="h-4 w-4" />
                   {t('reports.sendMessageReporter')}
@@ -1714,7 +1714,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                         <button
                           onClick={() => handleAction('message_reporter')}
                           disabled={submitting || !messageToReporter.trim()}
-                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
                         >
                           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           {t('reports.sendToReporter')}
@@ -1781,7 +1781,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 <button
                   onClick={() => setConfirmAction('return')}
                   disabled={submitting}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 transition-colors dark:bg-sky-700 dark:text-white"
                 >
                   <RotateCcw className="h-4 w-4" />
                   {t('reports.returnToTeacher')}
@@ -1809,7 +1809,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
             <button
               onClick={() => handleArchiveAction(selectedReport.id, 'restore')}
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 transition-colors dark:bg-emerald-600 dark:text-white"
             >
               <RotateCcw className="h-4 w-4" />
               {tr('استعادة من الأرشيف', 'Restore from archive')}
@@ -1938,7 +1938,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
           <button
             key={k}
             onClick={() => setInboxFilter(k)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${inboxFilter === k ? 'bg-sky-600 text-white border-sky-600 dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'bg-card text-muted-foreground border-border hover:text-foreground'}`}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${inboxFilter === k ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-600 dark:text-white' : 'bg-card text-muted-foreground border-border hover:text-foreground'}`}
           >
             {label} ({n})
           </button>
@@ -2194,7 +2194,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                     <button
                       onClick={() => handleSendReply(msg.report_id, msg.id)}
                       disabled={replySending || (!replyContent.trim() && replyAttachments.length === 0)}
-                      className="ms-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-medium hover:bg-sky-700 disabled:opacity-50 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="ms-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-medium hover:bg-sky-700 disabled:opacity-50 transition-colors dark:bg-sky-600 dark:text-white"
                     >
                       {replySending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
                       {t('common.send')}
@@ -2443,7 +2443,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 onClick={() => setActiveTab('reports')}
                 className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeTab === 'reports'
-                    ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
               >
@@ -2454,7 +2454,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 onClick={() => setActiveTab('inbox')}
                 className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeTab === 'inbox'
-                    ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
               >
@@ -2465,7 +2465,7 @@ export default function ReportsSection({ profile, role }: ReportsSectionProps) {
                 onClick={() => setActiveTab('against')}
                 className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   activeTab === 'against'
-                    ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
               >

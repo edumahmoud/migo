@@ -832,11 +832,11 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
   const getStatusBadge = (status: 'submitted' | 'graded' | 'returned') => {
     switch (status) {
       case 'submitted':
-        return <Badge className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
+        return <Badge className="bg-amber-100 dark:bg-sky-700 text-amber-700 dark:text-white text-[10px]"><Clock className="h-2.5 w-2.5 me-1" />{t('submittedStatus')}</Badge>;
       case 'graded':
-        return <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-foreground text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 me-1" />{t('gradedStatus')}</Badge>;
+        return <Badge className="bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-sky-800 dark:text-white text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 me-1" />{t('gradedStatus')}</Badge>;
       case 'returned':
-        return <Badge className="bg-blue-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-blue-700 dark:text-foreground text-[10px]"><MessageSquare className="h-2.5 w-2.5 me-1" />{t('returnedStatus')}</Badge>;
+        return <Badge className="bg-blue-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm text-blue-700 dark:text-white text-[10px]"><MessageSquare className="h-2.5 w-2.5 me-1" />{t('returnedStatus')}</Badge>;
     }
   };
 
@@ -853,7 +853,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
         {role === 'teacher' && (
           <button
             onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('addAssignment')}
@@ -878,7 +878,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             {t('active')}
             <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
               activeTab === 'active'
-                ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                ? 'bg-sky-600 text-white dark:bg-sky-600 dark:text-white'
                 : 'bg-muted text-muted-foreground'
             }`}>
               {activeAssignments.length}
@@ -1022,7 +1022,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('expiredStatus')}
                           </Badge>
                         ) : (
-                          <Badge className="bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-foreground text-[10px]">
+                          <Badge className="bg-amber-100 dark:bg-sky-700 text-amber-700 dark:text-white text-[10px]">
                             <AlertCircle className="h-2.5 w-2.5 me-1" />{t('notSubmittedStatus')}
                           </Badge>
                         )
@@ -1061,7 +1061,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
               className="w-full max-w-sm rounded-2xl border bg-background shadow-xl p-6 text-center"
               dir={direction}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 dark:border dark:border-border mx-auto mb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 dark:bg-white/15 mx-auto mb-4">
                 <Trash2 className="h-6 w-6 text-rose-600 dark:text-rose-300" />
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t('deleteAssignmentTitle')}</h3>
@@ -1124,7 +1124,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
         </div>
         <button
           onClick={() => openEditModal(selectedAssignment!)}
-          className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-foreground hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+          className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium text-sky-700 dark:text-white hover:bg-sky-50 transition-colors dark:hover:bg-sky-500/15 dark:bg-sky-700"
         >
           <Pencil className="h-3 w-3" />
           {tc('edit')}
@@ -1162,7 +1162,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                   <div className="flex items-center gap-2">
                     {getStatusBadge(sub.status)}
                     {sub.score !== undefined && sub.score !== null && (
-                      <span className="text-sm font-bold text-sky-800 dark:text-foreground">{sub.score}/{selectedAssignment!.max_score}</span>
+                      <span className="text-sm font-bold text-sky-800 dark:text-white">{sub.score}/{selectedAssignment!.max_score}</span>
                     )}
                   </div>
                 </div>
@@ -1175,7 +1175,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                       const { data } = await supabase.from('user_files').select('file_url, file_name').eq('id', sub.file_id!).single();
                       if (data) window.open((data as { file_url: string }).file_url, '_blank');
                     }}
-                    className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border"
+                    className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-white bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-lg px-2.5 py-1.5 w-fit hover:bg-sky-100 transition-colors dark:hover:bg-sky-500/15 dark:bg-sky-700"
                   >
                     <FileText className="h-3 w-3" />
                     {t('filePreview')}
@@ -1184,7 +1184,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 {sub.status !== 'graded' && gradingId !== sub.id && (
                   <button
                     onClick={() => { setGradingId(sub.id); setGradeScore(''); setGradeFeedback(''); }}
-                    className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
                   >
                     <Award className="h-3 w-3" />
                     {t('evaluate')}
@@ -1216,7 +1216,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                       <button
                         onClick={() => handleSaveGrade(sub.id)}
                         disabled={savingGrade}
-                        className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                       >
                         {savingGrade ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
                         {tc('save')}
@@ -1486,7 +1486,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
             <button
               onClick={handleSubmit}
               disabled={submitting || (submitMode === 'text' && !submitContent.trim()) || (submitMode === 'upload' && !submitFile) || (submitMode === 'existing' && !selectedExistingFile)}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {t('submitBtn')}
@@ -1628,7 +1628,7 @@ export default function AssignmentsTab({ profile, role, subjectId }: Assignments
                 <button
                   onClick={onSubmit}
                   disabled={isProcessing}
-                  className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                 >
                   {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === 'create' ? <Plus className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                   {mode === 'create' ? t('createAssignmentBtn') : t('saveChangesBtn')}

@@ -581,7 +581,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
             setEditingId(null);
             setCreateModalOpen(true);
           }}
-          className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 dark:bg-sky-700 dark:text-white"
         >
           <Plus className="h-4 w-4" />
           {locale === 'en' ? 'Create New' : 'إنشاء جديد'}
@@ -1212,7 +1212,7 @@ export default function PlatformAnnouncementsSection({ profile }: PlatformAnnoun
                 <Button
                   onClick={editingId ? handleEdit : handleCreate}
                   disabled={creating || !form.title.trim() || !form.message.trim()}
-                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="bg-sky-700 hover:bg-sky-800 text-white gap-1.5 h-10 min-w-[140px] dark:bg-sky-700 dark:text-white"
                 >
                   {creating ? (
                     <span className="flex items-center gap-1.5">
