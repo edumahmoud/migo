@@ -19,6 +19,8 @@ import {
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
+import { cumulativeByMonth } from '@/lib/series';
 import UserAvatar, { getTitleLabel } from '@/components/shared/user-avatar';
 import UserLink from '@/components/shared/user-link';
 import { useAppStore } from '@/stores/app-store';
@@ -67,6 +69,10 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
     totalFiles: 0,
     totalAssignments: 0,
   });
+  // Creation dates behind the quick stats, so each card can draw its own line.
+  const [lectureDates, setLectureDates] = useState<string[]>([]);
+  const [studentDates, setStudentDates] = useState<string[]>([]);
+  const [fileDates, setFileDates] = useState<string[]>([]);
   const [recentLectures, setRecentLectures] = useState<Lecture[]>([]);
   const [recentFiles, setRecentFiles] = useState<SubjectFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,7 +128,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
       // Fetch all data in parallel for better performance
       const [lecturesResult, studentsResult, filesResult, assignmentsResult] = await Promise.all([
         supabase.from('lectures').select('*').eq('subject_id', subjectId).order('created_at', { ascending: false }),
-        supabase.from('subject_students').select('*', { count: 'exact', head: true }).eq('subject_id', subjectId),
+        supabase.from('subject_students').select('created_at').eq('subject_id', subjectId),
         supabase.from('subject_files').select('*').eq('subject_id', subjectId).order('created_at', { ascending: false }),
         supabase.from('assignments').select('*', { count: 'exact', head: true }).eq('subject_id', subjectId),
       ]);
@@ -132,10 +138,14 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
 
       const files = (filesResult.data as SubjectFile[]) || [];
       setRecentFiles(files.slice(0, 3));
+      setLectureDates(lectures.map((l) => l.created_at).filter(Boolean) as string[]);
+      setFileDates(files.map((f) => f.created_at).filter(Boolean) as string[]);
+      const studentRows = (studentsResult.data as { created_at: string }[] | null) || [];
+      setStudentDates(studentRows.map((r) => r.created_at).filter(Boolean));
 
       setStats({
         totalLectures: lectures.length,
-        totalStudents: studentsResult.count || 0,
+        totalStudents: studentRows.length,
         totalFiles: files.length,
         totalAssignments: assignmentsResult.count || 0,
       });
@@ -315,24 +325,28 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
           label={t('courseLectures')}
           value={stats.totalLectures}
           color="ocean"
+          sparkline={<Sparkline values={cumulativeByMonth(lectureDates)} />}
         />
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label={t('enrolledStudents')}
           value={stats.totalStudents}
           color="teal"
+          sparkline={<Sparkline values={cumulativeByMonth(studentDates)} />}
         />
         <StatCard
           icon={<File className="h-5 w-5" />}
           label={t('courseFiles')}
           value={stats.totalFiles}
           color="amber"
+          sparkline={<Sparkline values={cumulativeByMonth(fileDates)} />}
         />
         <StatCard
           icon={<BookOpen className="h-5 w-5" />}
           label={t('lessonsCount')}
           value={stats.totalLectures}
           color="rose"
+          sparkline={<Sparkline values={cumulativeByMonth(lectureDates)} />}
         />
       </motion.div>
 
