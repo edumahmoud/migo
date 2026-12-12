@@ -67,16 +67,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!isBotConfigured()) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'البوت غير مُعدّ. أضف TELEGRAM_BOT_TOKEN و TELEGRAM_BOT_USERNAME في متغيرات البيئة.',
-      },
-      { status: 500 }
-    );
-  }
-
   // Parse optional body (phone for update)
   let bodyPhone: string | undefined;
   let rawMode: string | undefined;
@@ -180,7 +170,15 @@ export async function POST(request: NextRequest) {
   // row keeps only the provider and its message id — no local code and no hash. When
   // WhatsApp is not available for this number, the Telegram link below still works.
   const channel = await getMessagingChannel();
+  // SMS is selectable in settings, but no SMS phone-OTP adapter is configured.
+  // Do not silently start Telegram for an explicitly selected SMS channel.
+  if (channel === 'sms') {
+    return NextResponse.json({ success: false, code: 'SMS_OTP_UNAVAILABLE', error: 'التحقق عبر الرسائل النصية غير متاح حاليًا.' }, { status: 503 });
+  }
   const otpProvider = channel === 'telegram' ? null : OtpProviderRegistry.get(channel);
+  if (channel === 'authevo' && !otpProvider?.generatesCode) {
+    return NextResponse.json({ success: false, code: 'WHATSAPP_OTP_UNAVAILABLE', error: 'التحقق عبر واتساب غير متاح حاليًا.' }, { status: 503 });
+  }
   if (otpProvider?.generatesCode) {
     const sent = await otpProvider.send({ phone: phoneToUse, language: 'ar' });
     const outcome = decideSendOutcome(sent);
@@ -234,6 +232,16 @@ export async function POST(request: NextRequest) {
     if (outcome.kind === 'fallback_telegram') {
       console.warn('[initiate-telegram-verification] otp provider fallback:', outcome.reason);
     }
+  }
+
+  if (!isBotConfigured()) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'البوت غير مُعدّ. أضف TELEGRAM_BOT_TOKEN و TELEGRAM_BOT_USERNAME في متغيرات البيئة.',
+      },
+      { status: 500 }
+    );
   }
 
   // 5. Expire any previous pending_start sessions for this user
@@ -312,6 +320,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     success: true,
     session_id: (session as { id: string }).id,
+    channel: 'telegram',
     deep_link: deepLink,
     bot_username: botUsername,
     verify_expires_at: verifyExpiresAt,

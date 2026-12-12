@@ -7,3 +7,13 @@ export function phoneVerificationHintKey(channel: unknown, smsProvider: unknown)
     default: return 'otp.verificationHintDefault';
   }
 }
+
+/** The action names the configured route, not a delivery outcome. */
+export function phoneUpdateButtonKey(channel: unknown): string {
+  switch (channel) {
+    case 'telegram': return 'settings.updatePhoneTelegram';
+    case 'authevo': return 'settings.updatePhoneWhatsApp';
+    case 'sms': return 'settings.updatePhoneSms';
+    default: return 'settings.updatePhoneAuto';
+  }
+}

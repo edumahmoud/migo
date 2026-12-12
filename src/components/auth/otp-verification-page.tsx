@@ -137,7 +137,7 @@ export default function OtpVerificationPage() {
         setErrorMessage(json.error || null);
       } else {
         setStatus('init_error');
-        setErrorMessage(json.error || t('otp.sessionStartFailed'));
+        setErrorMessage(json.code === 'SMS_OTP_UNAVAILABLE' ? t('otp.smsOtpUnavailable') : json.error || t('otp.sessionStartFailed'));
       }
     } catch {
       setStatus('init_error');

@@ -2003,7 +2003,10 @@
     "otpInvalid": "رمز التحقق غير صحيح",
     "otpVerifyFailed": "فشل التحقق من الرمز",
     "forLogin": "للدخول",
-    "updatePhoneAuto": "تحديث الرقم — تحويل تلقائي لتليجرام"
+    "updatePhoneAuto": "تحديث رقم الهاتف",
+    "updatePhoneTelegram": "تحديث الرقم عبر تليجرام",
+    "updatePhoneWhatsApp": "تحديث الرقم عبر واتساب",
+    "updatePhoneSms": "تحديث الرقم عبر الرسائل النصية (SMS)"
   },
   "chat": {
     "chat": "المحادثات",
@@ -5941,6 +5944,7 @@
     "verificationHintSmsStub": "الرسائل النصية (SMS) في الوضع التجريبي؛ لن تصلك رسالة نصية حقيقية.",
     "verificationHintDefault": "اتبع تعليمات التحقق من رقم الهاتف.",
     "verificationRequestReceived": "تم استلام طلب التحقق.",
+    "smsOtpUnavailable": "التحقق عبر الرسائل النصية غير متاح حاليًا.",
     "openTelegramDesc": "افتح Telegram واضغط Start لإرسال رمز التحقق إليك.",
     "editNumber": "تعديل الرقم",
     "enterCorrectNumber": "أدخل الرقم الصحيح",

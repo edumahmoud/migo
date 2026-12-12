@@ -72,7 +72,7 @@ import GuardianCard from '@/components/shared/guardian-card';
 import CollapsibleHeader from '@/components/shared/collapsible-header';
 import AppUpdateCard from '@/components/shared/app-update-card';
 import { SupportDataCard } from '@/components/shared/support-data-card';
-import { phoneVerificationHintKey } from '@/lib/messaging/phone-verification-copy';
+import { phoneUpdateButtonKey, phoneVerificationHintKey } from '@/lib/messaging/phone-verification-copy';
 import { useInstitutionStore } from '@/stores/institution-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { useLocaleStore } from '@/i18n/locale-store';
@@ -256,7 +256,7 @@ export default function SettingsSection({
           toast.success(json.channel === 'authevo' ? t('otp.codeSentTitleWhatsApp') : t('otp.verificationRequestReceived'));
         }
       } else {
-        toast.error(json.error || t('settings.otpSendFailed'));
+        toast.error(json.code === 'SMS_OTP_UNAVAILABLE' ? t('otp.smsOtpUnavailable') : json.error || t('settings.otpSendFailed'));
       }
     } catch { toast.error(t('settings.otpSendFailed')); }
     finally { setIsVerifyingPhone(false); }
@@ -1127,7 +1127,7 @@ export default function SettingsSection({
                   )}
                   {isVerifyingPhone
                     ? t('settings.verifyingPhone')
-                    : t('settings.updatePhoneAuto')}
+                    : t(phoneUpdateButtonKey(institution?.messaging_channel))}
                 </Button>
                 {phoneVerifyStep === 'otp' && (
                   <div className="space-y-1.5 mt-1.5">

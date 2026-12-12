@@ -2003,7 +2003,10 @@
     "otpInvalid": "Invalid verification code",
     "otpVerifyFailed": "Failed to verify the code",
     "forLogin": "For login",
-    "updatePhoneAuto": "Update number — auto-transfer via Telegram"
+    "updatePhoneAuto": "Update phone number",
+    "updatePhoneTelegram": "Update number via Telegram",
+    "updatePhoneWhatsApp": "Update number via WhatsApp",
+    "updatePhoneSms": "Update number via SMS"
   },
   "chat": {
     "chat": "Chat",
@@ -5941,6 +5944,7 @@
     "verificationHintSmsStub": "SMS is in test mode; no real text message will arrive.",
     "verificationHintDefault": "Follow the instructions to verify your phone number.",
     "verificationRequestReceived": "Your verification request was received.",
+    "smsOtpUnavailable": "Phone verification by SMS is not available yet.",
     "openTelegramDesc": "Open Telegram and press Start to receive the verification code.",
     "editNumber": "Edit number",
     "enterCorrectNumber": "Enter the correct number",

@@ -9,7 +9,7 @@
     "build:scorm-shim": "bun build src/lib/scorm-shim-entry.ts --target browser --minify --outfile public/scorm-shim.js",
     "lint": "eslint src next.config.ts scripts --no-warn-ignored",
     "test": "bun test --path-ignore-patterns '**/*.isolated.test.ts'",
-    "test:isolated": "bun test --isolate ./src/app/api/student/orders/__tests__",
+    "test:isolated": "bun test --isolate ./src/app/api/student/orders/__tests__ ./src/app/api/auth/initiate-telegram-verification/__tests__",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
