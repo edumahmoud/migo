@@ -38,6 +38,9 @@ export default function OtpVerificationPage() {
   const [deepLink, setDeepLink] = useState<string | null>(null);
   const [botUsername, setBotUsername] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Which channel the current session used. WhatsApp needs no Telegram step: the code
+  // is already on its way, so the screen goes straight to the input.
+  const [channel, setChannel] = useState<'telegram' | 'authevo'>('telegram');
   const [editingPhone, setEditingPhone] = useState(false);
   const [newPhone, setNewPhone] = useState('');
   const [savingPhone, setSavingPhone] = useState(false);
@@ -106,12 +109,27 @@ export default function OtpVerificationPage() {
         headers: { 'Content-Type': 'application/json', ...headers },
       });
       const json = await res.json();
-      if (json.success) {
+      if (json.success && json.channel === 'authevo') {
+        setChannel('authevo');
+        setStatus('otp_sent');
+        setCooldown(json.cooldown_seconds ?? 30);
+      } else if (json.success) {
+        setChannel('telegram');
         setDeepLink(json.deep_link);
         setBotUsername(json.bot_username);
         saveSessionLink(json.deep_link, json.bot_username ?? null);
         setStatus('pending_start');
         setCooldown(60);
+      } else if (json.code === 'OTP_ALREADY_PENDING') {
+        // A code is already on its way to WhatsApp: ask for it instead of sending another.
+        setChannel('authevo');
+        setStatus('otp_sent');
+        setCooldown(json.cooldown_seconds ?? 30);
+      } else if (json.code === 'RATE_LIMIT_EXCEEDED') {
+        setChannel('authevo');
+        setStatus('otp_sent');
+        setCooldown(json.retry_after_seconds ?? 30);
+        setErrorMessage(json.error || null);
       } else {
         setStatus('init_error');
         setErrorMessage(json.error || t('otp.sessionStartFailed'));
@@ -242,10 +260,18 @@ export default function OtpVerificationPage() {
         body: JSON.stringify({ phone: newPhone.trim() }),
       });
       const json = await res.json();
-      if (json.success) {
+      if (json.success && json.channel === 'authevo') {
         toast.success(t('otp.phoneUpdatedNewSession'));
         setEditingPhone(false);
         setNewPhone('');
+        setChannel('authevo');
+        setStatus('otp_sent');
+        setCooldown(json.cooldown_seconds ?? 30);
+      } else if (json.success) {
+        toast.success(t('otp.phoneUpdatedNewSession'));
+        setEditingPhone(false);
+        setNewPhone('');
+        setChannel('telegram');
         setDeepLink(json.deep_link);
         setBotUsername(json.bot_username);
         saveSessionLink(json.deep_link, json.bot_username ?? null);
@@ -299,7 +325,9 @@ export default function OtpVerificationPage() {
             <CardTitle className="text-xl font-bold">{t('otp.confirmPhoneTitle')}</CardTitle>
             <CardDescription className="text-sm mt-1">
               {status === 'otp_sent'
-                ? t('otp.codeSentDesc')
+                ? channel === 'authevo'
+                  ? t('otp.codeSentWhatsApp')
+                  : t('otp.codeSentDesc')
                 : t('otp.openTelegramDesc')}
             </CardDescription>
           </CardHeader>

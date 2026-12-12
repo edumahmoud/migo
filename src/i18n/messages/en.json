@@ -5928,6 +5928,7 @@
     "preparingSession": "Preparing the verification session...",
     "confirmPhoneTitle": "Confirm phone number",
     "codeSentDesc": "The verification code was sent to Telegram.",
+    "codeSentWhatsApp": "We sent a WhatsApp code to this number. Enter it below.",
     "openTelegramDesc": "Open Telegram and press Start to receive the verification code.",
     "editNumber": "Edit number",
     "enterCorrectNumber": "Enter the correct number",
