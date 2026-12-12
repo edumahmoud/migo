@@ -30,6 +30,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
 import StatCard from '@/components/shared/stat-card';
+import SalesSparkline from '@/components/teacher/sales-sparkline';
+import { buildSalesSeries, hasTrend } from '@/lib/finance/sales-series';
 import {
   DollarSign,
   TrendingUp,
@@ -88,6 +90,9 @@ interface TransactionRow {
   student_name: string;
   currency: string;
   gross_amount: number;
+  // The base price the total-sales card sums (falls back to gross_amount).
+  // Sent so the trend line is built from the same numbers as the figure.
+  subscription_total?: number;
   platform_share: number;
   teacher_share: number;
   gateway_fee: number;
@@ -401,6 +406,9 @@ export default function TeacherFinancialSection() {
 
   const summary = data?.summary;
   const transactions = data?.transactions ?? [];
+  // The trend line inside the total-sales card: the same rows the figure sums,
+  // one point per day. Nothing is derived that the ledger does not hold.
+  const salesSeries = useMemo(() => buildSalesSeries(data?.transactions), [data?.transactions]);
   const subjectOptions = data?.subjects ?? [];
 
   // v112: client-side search + sort + time filter on the already-loaded
@@ -549,6 +557,9 @@ export default function TeacherFinancialSection() {
                 <span dir="ltr">{formatNumber(summary.total_gross)}</span>{' '}
                 <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
               </span>
+            }
+            sparkline={
+              hasTrend(salesSeries) ? <SalesSparkline points={salesSeries} rtl={isRTL} className="h-6 w-full" /> : undefined
             }
             primary
             primaryValueClassName="text-4xl sm:text-6xl"
@@ -1023,6 +1034,7 @@ export function SummaryCard({
   className,
   primaryValueClassName,
   valueClassName,
+  sparkline,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -1039,6 +1051,8 @@ export function SummaryCard({
   primaryValueClassName?: string;
   /** Figure size override for a secondary card that carries a currency. */
   valueClassName?: string;
+  /** A shape under the figure — the primary card's trend line. */
+  sparkline?: React.ReactNode;
 }) {
   return (
     <StatCard
@@ -1049,6 +1063,7 @@ export function SummaryCard({
       primary={primary}
       primaryValueClassName={primaryValueClassName}
       valueClassName={valueClassName}
+      sparkline={sparkline}
       tone={negative ? 'negative' : 'default'}
       className={className}
     />
