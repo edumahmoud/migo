@@ -7245,7 +7245,11 @@
     "settleNet": "الصافي اللي هيوصل للمعلم",
     "confirmSettleDescFee": "تسجيل تسوية: {amount} EGP · رسوم {fee} + ضريبة {vat} · الصافي {net} EGP؟",
     "settleVat": "الضريبة",
-    "settleFeeTotal": "المجموع"
+    "settleFeeTotal": "المجموع",
+    "transferFeeSettingsTitle": "رسوم تحويل التسوية",
+    "transferFeePercent": "نسبة الرسوم من مبلغ التحويل %",
+    "transferVatPercent": "نسبة الضريبة على الرسوم %",
+    "transferFeeSettingsHint": "الرسوم نسبة من مبلغ التحويل، والضريبة نسبة من الرسوم نفسها. دي رسوم تحويل التسوية، مش رسوم البوابة على عملية الدفع."
   },
   "agentPortal": {
     "teacherFallback": "المدرس",
