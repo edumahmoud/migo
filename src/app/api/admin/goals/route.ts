@@ -128,9 +128,14 @@ export async function GET(request: NextRequest) {
     target_yearly_revenue: targetYearlyRevenue,
     target_yearly_students: targetYearlyStudents,
     averages,
+    // How many sales the averages are measured on. A handful of sales makes the
+    // students/teachers figures a scenario, not a forecast.
+    sample_size: ledger.length,
     breakdown: computeGoalBreakdown(mode, target, averages),
+    remaining_breakdown: computeGoalBreakdown(mode, Math.max(target - achieved, 0), averages),
     progress: computeMonthProgress(target, achieved, now),
     yearly_breakdown: computeGoalBreakdown(mode, yearlyTarget, averages),
+    yearly_remaining_breakdown: computeGoalBreakdown(mode, Math.max(yearlyTarget - yearlyAchieved, 0), averages),
     yearly_progress: computeYearProgress(yearlyTarget, yearlyAchieved, now),
     this_month: { revenue: monthRevenue, sales: monthSales, new_students: monthNewStudents },
     this_year: { revenue: yearRevenue, sales: yearSales, new_students: yearNewStudents },
