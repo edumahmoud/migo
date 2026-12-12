@@ -4,6 +4,8 @@
 // All numbers come from GET /api/admin/finance/overview (server-side, per-order cents), so cards match the statement.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import StatCardShared from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
@@ -50,6 +52,8 @@ interface Overview {
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
   trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number; platformGross?: number }>;
+  /** Counts per bucket, on the same keys as `trend`. */
+  countTrend?: Array<{ key: string; subscriptions: number; coursesSold: number; students: number }>;
   marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; profit: number; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
@@ -61,16 +65,22 @@ const PERIODS: Period[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 
 const FIN_RT_TABLES = ['financial_ledger', 'orders', 'payments', 'platform_expenses', 'subject_students'] as const;
 const CATS = ['hosting', 'domain', 'sms_otp', 'apis', 'marketing', 'salaries', 'other'];
 
-function StatCard({ icon, title, value, avg, color }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color: string }) {
+/**
+ * The finance cards now use the shared stat card, so a number looks the same here as it
+ * does on the dashboard and the visits tab: one figure, one accent, one trend line drawn
+ * from the same rows the figure comes from. `color` is still accepted and ignored — a
+ * colour per number was decoration, not information.
+ */
+function StatCard({ icon, title, value, avg, subtitle, sparkline }: { icon: React.ReactNode; title: string; value: string; avg?: string; subtitle?: string; color?: string; sparkline?: React.ReactNode }) {
+  const note = [avg, subtitle].filter(Boolean).join(' · ');
   return (
-    <div className={`rounded-xl ${color} px-3 py-2.5 flex flex-col gap-1 min-w-0 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border dark:shadow-none dark:text-foreground`}>
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 dark:bg-white/15 dark:border dark:border-border dark:text-foreground">{icon}</div>
-        <div className="text-xs sm:text-sm font-medium leading-snug break-words min-w-0 flex-1 dark:text-muted-foreground">{title}</div>
-      </div>
-      <div className="text-base sm:text-lg font-semibold leading-tight break-words tabular-nums" dir="ltr">{value}</div>
-      {avg && <div className="text-[11px] sm:text-xs opacity-90 break-words dark:text-muted-foreground dark:opacity-100">{avg}</div>}
-    </div>
+    <StatCardShared
+      icon={icon}
+      label={title}
+      value={<span dir="ltr">{value}</span>}
+      footnote={note || undefined}
+      sparkline={sparkline}
+    />
   );
 }
 
@@ -123,6 +133,33 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [exporting, setExporting] = useState(false);
   const [compare, setCompare] = useState<'prev' | Group>('prev');
   const [data, setData] = useState<Overview | null>(null);
+
+  // One trend line per money card, accumulated from the same per-bucket figures the card
+  // is built from (`trend`), so the last point equals the number printed above it. The
+  // counting cards (students, subscriptions, courses) have no per-bucket series in this
+  // payload yet, so they draw the quiet baseline rather than a line that would disagree.
+  const cardSeries = useMemo(() => {
+    const trend = data?.trend ?? [];
+    const acc = (pick: (p: (typeof trend)[number]) => number | undefined) => {
+      let run = 0;
+      return trend.map((p) => (run += pick(p) ?? 0));
+    };
+    const counts = data?.countTrend ?? [];
+    const accCount = (pick: (p: (typeof counts)[number]) => number) => {
+      let run = 0;
+      return counts.map((p) => (run += pick(p) ?? 0));
+    };
+    return {
+      gross: acc((p) => p.gross),
+      teachers: acc((p) => p.teachers),
+      platform: acc((p) => p.platformGross ?? p.platform),
+      fees: acc((p) => p.fees),
+      subscriptions: accCount((p) => p.subscriptions),
+      // Both already cumulative in the payload: distinct courses / students so far in the period.
+      courses: counts.map((p) => p.coursesSold),
+    };
+  }, [data?.trend, data?.countTrend]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -684,20 +721,20 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           </div>
           <div className="grid grid-cols-2 gap-3">
             <StatCard color="bg-sky-700 text-white" icon={<Banknote className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courseRevenue')} value={money(c.courseRevenue)} avg={`${t('financeDash.avg')}: ${money(c.avg.perOrder)} ${t('financeDash.avgPerOrder')}`} subtitle={t('financeDash.c_courseRevenue_s')} />
-            <StatCard color="bg-teal-700 text-white" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
-            <StatCard color="bg-sky-600 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
-            <StatCard color="bg-teal-600 text-white" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
+            <StatCard sparkline={<Sparkline values={cardSeries.gross} />} color="bg-teal-700 text-white" icon={<Wallet className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_gross')} value={money(c.grossCollected)} avg={`${t('financeDash.avg')}: ${money(c.avg.perSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_gross_s')} />
+            <StatCard sparkline={<Sparkline values={cardSeries.teachers} />} color="bg-sky-600 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_teachers')} value={money(c.teachersShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.teacherPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_teachers_s')} />
+            <StatCard sparkline={<Sparkline values={cardSeries.platform} />} color="bg-teal-600 text-white" icon={<TrendingUp className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_platform')} value={money(c.platformShare)} avg={`${t('financeDash.avg')}: ${money(c.avg.platformPerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_platform_s')} />
             <button
               type="button"
               onClick={() => setGatewayOpen(true)}
               className="min-w-0 rounded-xl text-start transition-shadow hover:ring-2 hover:ring-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               aria-label={`${t('financeDash.c_fees')} — ${t('financeDash.byGateway')}`}
             >
-              <StatCard color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
+              <StatCard sparkline={<Sparkline values={cardSeries.fees} />} color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
             </button>
             <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} sparkline={<Sparkline values={cardSeries.subscriptions} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} sparkline={<Sparkline values={cardSeries.courses} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
             <StatCard color="bg-teal-600 text-white" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
           </div>
