@@ -58,7 +58,7 @@ export async function PUT(request: NextRequest) {
   const payload = (body ?? {}) as { channel?: unknown; provider?: unknown; sender_name?: unknown };
 
   const channel = payload.channel as MessagingChannel;
-  if (channel !== 'telegram' && channel !== 'sms') {
+  if (channel !== 'telegram' && channel !== 'sms' && channel !== 'authevo') {
     return NextResponse.json({ success: false, error: 'قناة غير معروفة' }, { status: 400 });
   }
 

@@ -7,6 +7,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { getRateLimitHeaders } from '@/lib/api-security';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+import { verifyOtp } from '@/lib/messaging/authevo/client';
 
 /**
  * POST /api/auth/verify-otp
@@ -93,7 +94,7 @@ export async function POST(request: NextRequest) {
   // 3. Find the latest otp_sent session for this user
   const { data: session } = await supabaseServer
     .from('otp_codes')
-    .select('id, code_hash, code_salt, expires_at, attempts, max_attempts, status, phone')
+    .select('id, code_hash, code_salt, expires_at, attempts, max_attempts, status, phone, provider')
     .eq('user_id', p.id)
     .eq('status', 'otp_sent')
     .order('created_at', { ascending: false })
@@ -116,6 +117,7 @@ export async function POST(request: NextRequest) {
     max_attempts: number;
     status: string;
     phone: string | null;
+    provider: string | null;
   };
 
   // 4. Check expiry
@@ -151,16 +153,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 7. Verify OTP hash (constant-time)
-  if (!s.code_hash || !s.code_salt) {
-    return NextResponse.json({ success: false, error: 'الرمز غير متاح' }, { status: 400 });
-  }
-  const expectedHash = Buffer.from(s.code_hash, 'hex');
-  const actualHash = scryptSync(parsed.data.code, s.code_salt, 64);
-  const isMatch = expectedHash.length === actualHash.length && timingSafeEqual(expectedHash, actualHash);
+  // 7. Check the code. Authevo generated and holds the code for its own rows, so there
+  // is nothing local to hash-compare: we ask Authevo, and a wrong or expired code comes
+  // back as OTP_NOT_FOUND. Every other row keeps the local scrypt comparison.
+  if (s.provider === 'authevo') {
+    const phone = s.phone ?? p.phone;
+    if (!phone) {
+      return NextResponse.json({ success: false, error: 'لا يوجد رقم هاتف للتحقق' }, { status: 400 });
+    }
+    const checked = await verifyOtp(phone, parsed.data.code);
+    if (!checked.ok || !checked.verified) {
+      const expired = !checked.ok && checked.code === 'OTP_NOT_FOUND';
+      return NextResponse.json(
+        { success: false, error: expired ? 'الرمز غير صحيح أو انتهت صلاحيته' : 'تعذر التحقق من الرمز — حاول تاني' },
+        { status: 400 },
+      );
+    }
+  } else {
+    if (!s.code_hash || !s.code_salt) {
+      return NextResponse.json({ success: false, error: 'الرمز غير متاح' }, { status: 400 });
+    }
+    const expectedHash = Buffer.from(s.code_hash, 'hex');
+    const actualHash = scryptSync(parsed.data.code, s.code_salt, 64);
+    const isMatch = expectedHash.length === actualHash.length && timingSafeEqual(expectedHash, actualHash);
 
-  if (!isMatch) {
-    return NextResponse.json({ success: false, error: 'الرمز غير صحيح' }, { status: 400 });
+    if (!isMatch) {
+      return NextResponse.json({ success: false, error: 'الرمز غير صحيح' }, { status: 400 });
+    }
   }
 
   // 8. Success — atomic transition status='otp_sent' → 'verified'

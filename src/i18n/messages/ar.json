@@ -5930,6 +5930,7 @@
     "preparingSession": "جارٍ تجهيز جلسة التحقق...",
     "confirmPhoneTitle": "تأكيد رقم الهاتف",
     "codeSentDesc": "تم إرسال رمز التحقق إلى Telegram.",
+    "codeSentWhatsApp": "بعتنالك كود على واتساب على الرقم ده. اكتبه في الخانة اللي تحت.",
     "openTelegramDesc": "افتح Telegram واضغط Start لإرسال رمز التحقق إليك.",
     "editNumber": "تعديل الرقم",
     "enterCorrectNumber": "أدخل الرقم الصحيح",

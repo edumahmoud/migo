@@ -4,18 +4,21 @@ import { supabaseServer } from '@/lib/supabase-server';
  * The platform's messaging channel: how the platform reaches a user's phone.
  *
  *   'telegram' — today's behaviour: the Telegram bot sends the OTP.
+ *   'authevo'  — Authevo sends and checks a WhatsApp code instead.
  *   'sms'      — an SMS provider adapter sends it instead.
  *
  * The setting lives on the single institution_settings row. The default is
  * 'telegram' so an existing deployment keeps working unchanged until an admin
  * switches it.
  */
-export type MessagingChannel = 'telegram' | 'sms';
+export type MessagingChannel = 'telegram' | 'authevo' | 'sms';
 
 export const DEFAULT_MESSAGING_CHANNEL: MessagingChannel = 'telegram';
 
 export function parseMessagingChannel(value: unknown): MessagingChannel {
-  return value === 'sms' ? 'sms' : DEFAULT_MESSAGING_CHANNEL;
+  if (value === 'sms') return 'sms';
+  if (value === 'authevo') return 'authevo';
+  return DEFAULT_MESSAGING_CHANNEL;
 }
 
 export async function getMessagingChannel(): Promise<MessagingChannel> {
@@ -33,7 +36,7 @@ export async function getMessagingChannel(): Promise<MessagingChannel> {
 }
 
 export async function setMessagingChannel(channel: MessagingChannel): Promise<{ ok: boolean; error?: string }> {
-  if (channel !== 'telegram' && channel !== 'sms') {
+  if (channel !== 'telegram' && channel !== 'sms' && channel !== 'authevo') {
     return { ok: false, error: 'invalid_channel' };
   }
   try {

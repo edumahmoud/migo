@@ -8,6 +8,9 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { normalizePhoneToE164 } from '@/lib/phone-utils';
 import { isPhoneBlocked, BLOCKED_PHONE_MESSAGE } from '@/lib/blocked-phone';
 import { isBotConfigured, getBotUsername } from '@/lib/telegram-bot';
+import { getMessagingChannel } from '@/lib/messaging/channel';
+import { sendOtp } from '@/lib/messaging/authevo/client';
+import { decideSendOutcome } from '@/lib/messaging/authevo/outcome';
 
 /**
  * POST /api/auth/initiate-telegram-verification
@@ -169,6 +172,64 @@ export async function POST(request: NextRequest) {
       { success: false, error: 'تجاوزت الحد الأقصى من جلسات التحقق في هذه الساعة. حاول لاحقاً.' },
       { status: 429 }
     );
+  }
+
+  // 4b. WhatsApp (Authevo) path. Authevo generates and checks the code itself, so the
+  // row keeps only the provider and its message id — no local code and no hash. When
+  // WhatsApp is not available for this number, the Telegram link below still works.
+  if ((await getMessagingChannel()) === 'authevo') {
+    const sent = await sendOtp(phoneToUse, 'ar');
+    const outcome = decideSendOutcome(sent);
+
+    if (outcome.kind === 'sent' && sent.ok) {
+      const expiresAt = new Date(Date.now() + sent.expiresIn * 1000).toISOString();
+      const { data: waSession, error: waErr } = await supabaseServer
+        .from('otp_codes')
+        .insert({
+          user_id: p.id,
+          phone: phoneToUse,
+          status: 'otp_sent',
+          provider: 'authevo',
+          provider_message_id: sent.messageId,
+          expires_at: expiresAt,
+          max_attempts: 5,
+          used: false,
+        })
+        .select('id')
+        .single();
+
+      if (waErr) {
+        console.error('[initiate-telegram-verification] authevo insert failed:', waErr);
+        return NextResponse.json({ success: false, error: 'تعذر تجهيز جلسة التحقق. حاول تاني.' }, { status: 500 });
+      }
+
+      return NextResponse.json({
+        success: true,
+        channel: 'authevo',
+        session_id: (waSession as { id: string }).id,
+        message_id: sent.messageId,
+        expires_in: sent.expiresIn,
+        cooldown_seconds: sent.cooldownSeconds,
+        message: 'بعتنالك كود على واتساب. اكتبه هنا.',
+      });
+    }
+
+    if (outcome.kind === 'already_pending') {
+      return NextResponse.json({ success: false, code: 'OTP_ALREADY_PENDING', error: outcome.message }, { status: 409 });
+    }
+    if (outcome.kind === 'rate_limited') {
+      return NextResponse.json(
+        { success: false, code: 'RATE_LIMIT_EXCEEDED', retry_after_seconds: outcome.retryAfterSeconds, error: outcome.message },
+        { status: 429, headers: getRateLimitHeaders(0, outcome.retryAfterSeconds * 1000) },
+      );
+    }
+    if (outcome.kind === 'rejected') {
+      return NextResponse.json({ success: false, error: outcome.message }, { status: outcome.status });
+    }
+    // fallback_telegram: carry on to the Telegram session below, and tell the screen why.
+    if (outcome.kind === 'fallback_telegram') {
+      console.warn('[initiate-telegram-verification] authevo fallback:', outcome.reason);
+    }
   }
 
   // 5. Expire any previous pending_start sessions for this user
