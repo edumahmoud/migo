@@ -13,6 +13,7 @@ import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-pa
 import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
 import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
+import { buildSettlementIdempotencyKey } from '@/lib/finance/settlement-idempotency';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -271,7 +272,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       amount: transferAmount,
       currency,
       status: 'completed',
-      idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map(e=>e.id).sort().join(',')}_${Date.now()}`,
+      // Deterministic: a duplicate submission collides on the UNIQUE key instead of
+      // recording a second payout. Never add a timestamp here.
+      idempotency_key: buildSettlementIdempotencyKey(teacherId, transferAmount, selectedEntries.map((e) => e.id)),
       internal_reference: internalReference,
       provider_reference: transactionCode,
       transfer_fee: transferFee,
@@ -288,10 +291,49 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   if (payoutErr) {
     console.error('[settle] payout insert failed', payoutErr);
+    if (payoutErr.code === '23505') {
+      return NextResponse.json({
+        success: false,
+        error: 'التسوية دي اتسجلت بالفعل — متحولش تاني قبل ما تراجع سجل التسويات.',
+      }, { status: 409 });
+    }
     return NextResponse.json({ success: false, error: `فشل إنشاء سجل التسوية: ${payoutErr.message}` }, { status: 500 });
   }
 
   const payoutId = (payout as { id: string }).id;
+
+  // 4b. Reserve every ledger row BEFORE any other side effect (expense, debit
+  //     clearing, ledger status, refunds, audit). The link table's
+  //     UNIQUE(ledger_id) is the reservation: if another settlement took a row
+  //     first, this one is rolled back completely — no half-settled payout, no
+  //     orphan expense, no ledger row marked settled.
+  const reservedLinkIds: string[] = [];
+  for (const entry of selectedEntries) {
+    const { data: linkRow, error: linkErr } = await supabaseServer
+      .from('teacher_payout_ledger_entries')
+      .insert({
+        payout_id: payoutId,
+        ledger_id: entry.id,
+        teacher_id: teacherId,
+        amount_settled: Number(entry.teacher_share),
+        currency: entry.currency,
+        settled_at: now,
+      })
+      .select('id')
+      .single();
+    if (linkErr) {
+      console.error('[settle] ledger reservation rejected — rolling the whole settlement back:', linkErr.message);
+      if (reservedLinkIds.length > 0) {
+        await supabaseServer.from('teacher_payout_ledger_entries').delete().in('id', reservedLinkIds);
+      }
+      await supabaseServer.from('teacher_payouts').delete().eq('id', payoutId);
+      return NextResponse.json({
+        success: false,
+        error: 'حصل تعارض مع تسوية تانية على نفس السجلات — اتلغت العملية دي بالكامل ومفيش أي أثر اتسجل. راجع سجل التسويات قبل أي تحويل.',
+      }, { status: 409 });
+    }
+    reservedLinkIds.push((linkRow as { id: string }).id);
+  }
 
   // The platform bore the transfer fee: book it as a platform expense so it
   // shows in the accounts. The teacher's share is untouched.
@@ -338,27 +380,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     }
   }
 
-  // 5. Mark the settled ledger rows. The link insert can only succeed for a
-  //    payout that is still 'pending' (trigger check_payout_ledger_integrity),
-  //    and this route writes the payout as completed — so the ledger status is
-  //    the record of what a manual settlement consumed. The error is logged
-  //    instead of swallowed so a rejected link is never invisible.
+  // 5. Mark the reserved ledger rows as settled. Every row is already reserved
+  //    for this payout, so nothing here can be taken by another settlement.
   for (const entry of selectedEntries) {
-    const { error: linkErr } = await supabaseServer
-      .from('teacher_payout_ledger_entries')
-      .insert({
-        payout_id: payoutId,
-        ledger_id: entry.id,
-        teacher_id: teacherId,
-        amount_settled: Number(entry.teacher_share),
-        currency: entry.currency,
-        settled_at: now,
-      });
-    if (linkErr) {
-      console.warn('[settle] ledger link not written (payout is already completed):', linkErr.message);
-    }
-
-    // Mark as settled
     await supabaseServer
       .from('financial_ledger')
       .update({ status: 'settled', updated_at: now })
