@@ -30,10 +30,23 @@ export interface ActualFee {
 }
 
 export class GatewayFeeUnavailableError extends Error {
-  constructor(public readonly provider: string, public readonly reason: string) {
+  constructor(
+    public readonly provider: string,
+    public readonly reason: string,
+    /** What the provider actually answered, kept so a failure can be diagnosed. */
+    public readonly detail?: { status?: number; body?: string; kind?: 'provider_unavailable' | 'fee_components_missing' | 'provider_not_wired' },
+  ) {
     super(`${provider}: ${reason}`);
     this.name = 'GatewayFeeUnavailableError';
   }
+}
+
+/** Longest provider body we keep: enough to see the shape, never a whole payload. */
+const BODY_KEEP = 300;
+
+function truncateBody(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > BODY_KEEP ? `${flat.slice(0, BODY_KEEP)}…` : flat;
 }
 
 const num = (v: unknown): number | null => {
@@ -88,20 +101,39 @@ export async function fetchPaymobFee(txnId: string, creds: GatewayCredentialsLik
 
 export async function fetchKashierFee(txnId: string, creds: GatewayCredentialsLike): Promise<ActualFee> {
   const key = creds.secretKey ?? creds.apiKey;
-  if (!key) throw new GatewayFeeUnavailableError('kashier', 'missing secret key');
+  if (!key) throw new GatewayFeeUnavailableError('kashier', 'missing secret key', { kind: 'provider_unavailable' });
   const base = creds.apiBase || 'https://api.kashier.io';
   const r = await fetch(`${base}/v2/aggregator/transactions/${encodeURIComponent(txnId)}`, {
     headers: { Authorization: key },
   });
-  if (!r.ok) throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} not retrievable (${r.status})`);
+  if (!r.ok) {
+    // The status is the whole diagnosis: 404 says the path or the id is wrong,
+    // 401 says the key is, 5xx says the gateway is. Keep the body too.
+    const body = truncateBody(await r.text().catch(() => ''));
+    throw new GatewayFeeUnavailableError(
+      'kashier',
+      `transaction ${txnId} not retrievable (${r.status})`,
+      { status: r.status, body, kind: 'provider_unavailable' },
+    );
+  }
   const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
   const data = (j?.data ?? j) as Record<string, unknown> | null;
   const order = (data?.order ?? null) as Record<string, unknown> | null;
-  if (!order) throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} has no order block`);
+  if (!order) {
+    throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} has no order block`, {
+      status: r.status,
+      body: truncateBody(JSON.stringify(j ?? null)),
+      kind: 'fee_components_missing',
+    });
+  }
   const fee = num(order.feeTrxAmount);
   const vat = num(order.feeVatAmount);
   if (fee === null && vat === null) {
-    throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} carries no fee fields`);
+    throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} carries no fee fields`, {
+      status: r.status,
+      body: truncateBody(JSON.stringify({ order: { feeTrxAmount: order.feeTrxAmount ?? null, feeVatAmount: order.feeVatAmount ?? null, status: order.status ?? null } })),
+      kind: 'fee_components_missing',
+    });
   }
   const currency = typeof (data?.currency ?? data?.amountCurrency) === 'string'
     ? ((data?.currency ?? data?.amountCurrency) as string)

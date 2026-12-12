@@ -25,6 +25,8 @@ import { kashierActivationFee } from './gateway-fee-posting';
 import { fetchActualGatewayFee, type ActualFee, type GatewayCredentialsLike } from './gateway-fee-actuals';
 import { getGatewayById } from '@/lib/payment/repository';
 import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
+import { recordFeeLookupFailure } from './gateway-fee-job-reason';
+import { supabaseServer } from '@/lib/supabase-server';
 
 export interface ActivationFeeParams {
   p_actual_gateway_fee: number | null;
@@ -48,6 +50,20 @@ export interface ActivationFeeInput {
   credentials?: GatewayCredentialsLike;
   /** Injectable for tests. */
   fetchFee?: (provider: string, txnId: string, creds: GatewayCredentialsLike) => Promise<ActualFee>;
+  /**
+   * Called when the fee could not be established, with the reason the provider
+   * gave. The activation still proceeds on the configured figure - a paid
+   * student must not wait on a fee lookup - but the failure is no longer
+   * silent: the queue job records why.
+   */
+  onFailure?: (failure: FeeLookupFailure) => void;
+}
+
+export interface FeeLookupFailure {
+  provider: string;
+  transactionId: string | null;
+  kind: 'provider_unavailable' | 'fee_components_missing' | 'provider_not_wired' | 'no_transaction';
+  detail: string;
 }
 
 /** Minor units of a major-unit amount, or null when it is not a clean piastre value. */
@@ -58,6 +74,25 @@ function toMinor(amount: number): number | null {
 }
 
 export async function activationFeeParams(input: ActivationFeeInput): Promise<ActivationFeeParams> {
+  // Every caller records why a fee was not established; the queue job used to
+  // keep "not_checked" whether the provider 404'd or simply had no fee fields.
+  const report = input.onFailure ?? ((failure: FeeLookupFailure) => {
+    void recordFeeLookupFailure(input.gatewayId ?? null, failure);
+  });
+
+  // Keep the gateway's own reference on the order. Kashier charges fees against
+  // TX-..., not our uuid, and until now the reference only survived inside the
+  // queue job.
+  const keepReference = (ref: string | null | undefined) => {
+    const value = (ref ?? '').trim();
+    if (!value || !input.orderId) return;
+    void supabaseServer
+      .from('orders')
+      .update({ gateway_transaction_ref: value })
+      .eq('id', input.orderId)
+      .then(() => undefined, () => undefined);
+  };
+
   let provider = (input.provider ?? '').toLowerCase();
   let credentials: GatewayCredentialsLike = input.credentials ?? {};
   let transactionId = input.transactionId ?? null;
@@ -68,6 +103,7 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
       if (!gateway) return NONE;
       provider = (gateway.provider ?? '').toLowerCase();
       transactionId = gatewayTransactionRefFromReference(gateway.provider, input.transactionId ?? null);
+      keepReference(transactionId);
       // A sandbox gateway must be asked on the sandbox host; the live host
       // answers 401 to a test key.
       const sandbox = gateway.environment === 'sandbox'
@@ -91,12 +127,28 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
   let actual: ActualFee;
   try {
     actual = await (input.fetchFee ?? fetchActualGatewayFee)(provider, transactionId, credentials);
-  } catch {
+  } catch (err) {
+    const unavailable = err as { detail?: { status?: number; body?: string; kind?: FeeLookupFailure['kind'] }; reason?: string; message?: string };
+    report({
+      provider,
+      transactionId,
+      kind: unavailable?.detail?.kind ?? 'provider_unavailable',
+      detail: [unavailable?.message ?? 'lookup failed', unavailable?.detail?.status ? `status ${unavailable.detail.status}` : '', unavailable?.detail?.body ?? '']
+        .filter(Boolean).join(' | ').slice(0, 400),
+    });
     return NONE;
   }
 
   const decision = kashierActivationFee({ raw: actual.raw, grossMinor, currency: input.currency });
-  if (decision.kind !== 'post_actual') return NONE;
+  if (decision.kind !== 'post_actual') {
+    report({
+      provider,
+      transactionId,
+      kind: 'fee_components_missing',
+      detail: `decision ${decision.kind}${'reason' in decision ? `: ${decision.reason}` : ''}`.slice(0, 400),
+    });
+    return NONE;
+  }
 
   if (input.siblings.length === 1) {
     return { p_actual_gateway_fee: decision.totalMinor / 100, p_actual_fee_source: decision.source };
