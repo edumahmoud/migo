@@ -298,7 +298,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         .select('student_id, status, created_at')
         .in('subject_id', teacherSubjectIds);
       if (!ssErr && ssData) {
-        const rows = ssData as Array<{ student_id: string; status?: string }>;
+        const rows = ssData as Array<{ student_id: string; status?: string; created_at?: string }>;
         subjectStudentIds = [...new Set(rows.filter((s) => s.status === 'approved').map((s) => s.student_id))];
         rows.filter((s) => s.status === 'approved' && s.created_at).forEach((s) => {
           const cur = firstSeen.get(s.student_id);
