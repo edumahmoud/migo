@@ -55,7 +55,9 @@ export async function GET(request: NextRequest) {
   const { start, end, previousStart } = periodWindow(period);
 
   const [current, previous, series, seriesSplit, github, downloadsNow, downloadsBefore, downloadsAll] = await Promise.all([
-    supabaseServer.rpc('visits_summary', { p_since: start.toISOString() }),
+    // Both bounds: the country and city lists have to describe this window and nothing
+    // outside it, so their numbers reconcile with the period total on the same screen.
+    supabaseServer.rpc('visits_summary', { p_since: start.toISOString(), p_until: end.toISOString() }),
     // The previous window ends where the current one starts, or it would count the
     // current visits twice and every change would read 0%.
     supabaseServer.rpc('visits_summary', { p_since: previousStart.toISOString(), p_until: start.toISOString() }),

@@ -246,8 +246,9 @@ export default function AdminVisitsSection() {
       )}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <PlaceList title={t('admin.visits.topCountries')} icon={<Globe className="h-4 w-4" />} rows={current.countries} empty={t('admin.visits.noData')} />
-        <PlaceList title={t('admin.visits.topCities')} icon={<MapPin className="h-4 w-4" />} rows={current.cities} empty={t('admin.visits.noData')} />
+        {/* The period is part of the heading: without it the lists read as all-time. */}
+        <PlaceList title={`${t('admin.visits.topCountries')} · ${periods.find((p) => p.id === period)?.label ?? ''}`} icon={<Globe className="h-4 w-4" />} rows={current.countries} empty={t('admin.visits.noData')} />
+        <PlaceList title={`${t('admin.visits.topCities')} · ${periods.find((p) => p.id === period)?.label ?? ''}`} icon={<MapPin className="h-4 w-4" />} rows={current.cities} empty={t('admin.visits.noData')} />
       </div>
 
       <p className="text-[11px] leading-snug text-muted-foreground">{t('admin.visits.note')}</p>
