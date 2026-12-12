@@ -74,8 +74,18 @@ export async function POST(request: NextRequest) {
       const txnRef = gatewayTransactionRefFromReference(gateway.provider, row.provider_payment_id);
       if (!txnRef) { skipped.push({ ledger_id: row.id, reason: 'no provider transaction id' }); continue; }
 
+      // Ask the gateway on the host that matches the gateway's own mode. The
+      // inquiry used to always call the live host, so a sandbox Kashier gateway
+      // was asked with a test key and answered 401 (12 Dec).
+      const sandbox = gateway.environment === 'sandbox'
+        || (gateway.configuration as { mode?: string } | undefined)?.mode === 'test';
+      const apiBase = gateway.provider === 'kashier' && sandbox ? 'https://test-api.kashier.io' : undefined;
+
       try {
-        const actual = await fetchActualGatewayFee(gateway.provider, txnRef, gateway.credentials ?? {});
+        const actual = await fetchActualGatewayFee(gateway.provider, txnRef, {
+          ...(gateway.credentials ?? {}),
+          ...(apiBase ? { apiBase } : {}),
+        });
         const { error: insErr } = await supabaseServer.from('gateway_fee_actuals').insert({
           ledger_id: row.id,
           provider: gateway.provider,
