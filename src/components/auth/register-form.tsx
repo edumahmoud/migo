@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/card';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
+import { phoneVerificationHintKey } from '@/lib/messaging/phone-verification-copy';
 import { useInstitutionStore } from '@/stores/institution-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { normalizePhoneToE164, isParseablePhoneInput } from '@/lib/phone-utils';
@@ -300,7 +301,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   <Phone className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-muted-foreground" />
                 </div>
                 <p className="text-[10px] text-gray-400 max-sm:hidden dark:text-muted-foreground">
-                  {t('auth.phoneAutoConvertHint')}
+                  {t('auth.phoneAutoConvertHint')}{' '}{t(phoneVerificationHintKey(institution?.messaging_channel, institution?.sms_provider))}
                 </p>
               </motion.div>
 

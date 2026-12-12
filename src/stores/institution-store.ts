@@ -19,6 +19,8 @@ export interface InstitutionData {
   email?: string | null;
   website?: string | null;
   timezone?: string | null;
+  messaging_channel?: 'telegram' | 'authevo' | 'sms' | null;
+  sms_provider?: string | null;
   academic_year?: string | null;
   description?: string | null;
   created_at?: string;

@@ -12,6 +12,8 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAppStore } from '@/stores/app-store';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { phoneVerificationHintKey } from '@/lib/messaging/phone-verification-copy';
+import { useInstitutionStore } from '@/stores/institution-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { normalizePhoneToE164 } from '@/lib/phone-utils';
 
@@ -26,6 +28,8 @@ type SessionStatus =
 
 export default function OtpVerificationPage() {
   const { t } = useTranslations();
+  const { institution, loaded, fetchInstitution } = useInstitutionStore();
+  useEffect(() => { if (!loaded) void fetchInstitution(); }, [loaded, fetchInstitution]);
   const router = useRouter();
   const { signOut, user, setUser } = useAuthStore();
   const { reset: resetAppStore } = useAppStore();
@@ -329,7 +333,9 @@ export default function OtpVerificationPage() {
                 ? channel === 'authevo'
                   ? t('otp.codeSentWhatsApp')
                   : t('otp.codeSentDesc')
-                : t('otp.openTelegramDesc')}
+                : status === 'pending_start'
+                  ? t('otp.openTelegramDesc')
+                  : t(phoneVerificationHintKey(institution?.messaging_channel, institution?.sms_provider))}
             </CardDescription>
           </CardHeader>
 

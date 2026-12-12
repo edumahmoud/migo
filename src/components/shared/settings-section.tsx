@@ -72,6 +72,8 @@ import GuardianCard from '@/components/shared/guardian-card';
 import CollapsibleHeader from '@/components/shared/collapsible-header';
 import AppUpdateCard from '@/components/shared/app-update-card';
 import { SupportDataCard } from '@/components/shared/support-data-card';
+import { phoneVerificationHintKey } from '@/lib/messaging/phone-verification-copy';
+import { useInstitutionStore } from '@/stores/institution-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { useLocaleStore } from '@/i18n/locale-store';
 
@@ -203,6 +205,8 @@ export default function SettingsSection({
   onDeleteAccount,
 }: SettingsSectionProps) {
   const { t, isRTL, direction } = useTranslations();
+  const { institution, loaded, fetchInstitution } = useInstitutionStore();
+  useEffect(() => { if (!loaded) void fetchInstitution(); }, [loaded, fetchInstitution]);
   const { locale, setLocale } = useLocaleStore();
   const { refreshProfile, user: authUser, updateProfile } = useAuthStore();
 
@@ -249,7 +253,7 @@ export default function SettingsSection({
           window.open(json.deep_link, '_blank');
           toast.success(t('settings.telegramOpened'));
         } else {
-          toast.success(json.message || t('settings.otpSentTelegram'));
+          toast.success(json.channel === 'authevo' ? t('otp.codeSentTitleWhatsApp') : t('otp.verificationRequestReceived'));
         }
       } else {
         toast.error(json.error || t('settings.otpSendFailed'));
@@ -1148,7 +1152,7 @@ export default function SettingsSection({
                     </Button>
                   </div>
                 )}
-                <p className="text-[10px] text-muted-foreground">{t('settings.phoneTelegramHint')}</p>
+                <p className="text-[10px] text-muted-foreground">{t(phoneVerificationHintKey(institution?.messaging_channel, institution?.sms_provider))}</p>
               </div>
 
               {/* Academic title (teacher only - always shown, includes معلم/معلمة as default) */}
