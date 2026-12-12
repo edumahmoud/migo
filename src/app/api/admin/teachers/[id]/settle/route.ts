@@ -13,6 +13,7 @@ import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-pa
 import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
 import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
+import { netCompletedRefunds } from '@/lib/payment/payout-domain/repository';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -171,12 +172,20 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: false, error: 'كل المبالغ تمت تسويتها بالفعل' }, { status: 400 });
   }
 
+  // A sale keeps its full share in the ledger after a partial refund, so the
+  // refunded part is netted out here — the payout must not pay it back out.
+  // Same call the batch route and the teacher statement use.
+  const nettedEntries = await netCompletedRefunds(unlinkedEntries as Array<{ id: string; teacher_share: unknown; gross_amount?: unknown }>);
+  if (nettedEntries.length === 0) {
+    return NextResponse.json({ success: false, error: 'كل المبالغ المتاحة اتردت للطلاب بالفعل' }, { status: 400 });
+  }
+
   // 2. Select whole entries up to the requested (gross) amount. A row bigger
   //    than what is left is skipped, never part-settled: the row is marked
   //    settled as a whole, so a partial pick would delete the rest of its money
   //    from the teacher's balance.
   const { picked: selectedEntries } = pickWholeEntries(
-    (unlinkedEntries as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>),
+    (nettedEntries as unknown as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>),
     requestedCents,
   );
 
