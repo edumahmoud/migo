@@ -144,6 +144,10 @@ type CoursePlan = {
   label?: string | null;
   periodType?: string | null;
   durationDays?: number | null;
+  /** Derived from durationDays (30 = month), so the sheet never guesses. */
+  durationLabel?: string | null;
+  months?: number | null;
+  monthlyPrice?: number | null;
   price: number;
   currency: string;
 };
@@ -457,6 +461,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   const [teacherTab, setTeacherTab] = useState<'linked' | 'all'>('linked');
   // The course whose details dialog is open (teachers section, course search).
   const [selectedBrowseCourse, setSelectedBrowseCourse] = useState<BrowseCourse | null>(null);
+  // Which plan the student picked in the course sheet; null = the first plan.
+  const [browsePlanId, setBrowsePlanId] = useState<string | null>(null);
   const [courseGridCols, setCourseGridCols] = useState<number>(4);
   useEffect(() => {
     const stored = Number(localStorage.getItem(COURSE_GRID_STORAGE_KEY));
@@ -2880,7 +2886,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     }
   };
 
-  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }, teacherCode?: string | null) => {
+  const handleSubscribeCourse = async (course: { id: string; name: string; price: number; currency: string }, teacherCode?: string | null, planId?: string | null) => {
     // A tap that closes the payment sheet must not start a new purchase.
     if (Date.now() - lastPaymentCloseRef.current < 800) return;
     setSubscribingCourseId(course.id);
@@ -2900,7 +2906,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       const res = await fetch('/api/student/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ subjectIds: [course.id] }),
+        body: JSON.stringify({ subjectIds: [course.id], ...(planId ? { planId } : {}) }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -5129,7 +5135,14 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                             type="button"
                             onClick={(event) => {
                               event.stopPropagation();
-                              void handleSubscribeCourse(course, (course.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code);
+                              const coursePlans = course.plans ?? [];
+                              if (coursePlans.length > 1) {
+                                // More than one plan: pick one before paying.
+                                setBrowsePlanId(null);
+                                setSelectedBrowseCourse(course);
+                                return;
+                              }
+                              void handleSubscribeCourse(course, (course.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code, coursePlans[0]?.id ?? null);
                             }}
                             disabled={subscribingCourseId === course.id}
                             className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
@@ -5355,13 +5368,24 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                         {plans.map((plan) => {
                           const planPrice = Number(plan.price) || 0;
                           return (
-                            <li key={plan.id} className="flex items-center justify-between gap-2 bg-card px-3.5 py-2 text-xs">
-                              <span className="text-muted-foreground">
-                                {plan.label || (plan.durationDays ? `${plan.durationDays} ${t('student.planDaysUnit')}` : plan.periodType || '')}
-                              </span>
-                              <span className="font-bold text-foreground">
-                                {planPrice > 0 ? `${planPrice.toFixed(2)} ${plan.currency}` : t('subjectsSection.freeBadge')}
-                              </span>
+                            <li key={plan.id}>
+                              <button
+                                type="button"
+                                onClick={() => setBrowsePlanId(plan.id)}
+                                aria-pressed={(browsePlanId ?? plans[0]?.id) === plan.id}
+                                className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-xs transition-colors ${
+                                  (browsePlanId ?? plans[0]?.id) === plan.id
+                                    ? 'bg-teal-50 font-semibold text-teal-900 dark:bg-teal-900/30 dark:text-teal-100'
+                                    : 'bg-card text-foreground hover:bg-muted/60'
+                                }`}
+                              >
+                                <span className="text-muted-foreground">
+                                  {plan.durationLabel || plan.label || (plan.durationDays ? `${plan.durationDays} ${t('student.planDaysUnit')}` : plan.periodType || '')}
+                                </span>
+                                <span className="font-bold text-foreground">
+                                  {planPrice > 0 ? `${planPrice.toFixed(2)} ${plan.currency}` : t('subjectsSection.freeBadge')}
+                                </span>
+                              </button>
                             </li>
                           );
                         })}
@@ -5389,8 +5413,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       type="button"
                       onClick={() => {
                         const target = selectedBrowseCourse;
+                        const chosen = browsePlanId ?? (target.plans ?? [])[0]?.id ?? null;
                         setSelectedBrowseCourse(null);
-                        void handleSubscribeCourse(target, (target.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code)
+                        setBrowsePlanId(null);
+                        void handleSubscribeCourse(target, (target.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code, chosen)
                           .then(() => { if (selectedTeacher) void handleTeacherClick(selectedTeacher); });
                       }}
                       disabled={subscribingCourseId === course.id}
