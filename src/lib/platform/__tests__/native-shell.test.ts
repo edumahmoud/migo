@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { isNativeApp } from '../native-shell';
+import { isNativeApp, openExternal } from '../native-shell';
 
 type Win = { Capacitor?: { isNativePlatform?: () => boolean }; navigator: { userAgent: string } };
 
@@ -39,5 +39,46 @@ describe('isNativeApp', () => {
   it('survives a bridge that throws', () => {
     stubWindow({ isNativePlatform: () => { throw new Error('bridge'); } }, 'Mozilla/5.0 Chrome/120');
     expect(isNativeApp()).toBe(false);
+  });
+});
+
+describe('openExternal', () => {
+  it('refuses an empty url', () => {
+    stubWindow({ isNativePlatform: () => true }, 'AttenDoApp/2.3');
+    expect(openExternal('')).toBe(false);
+  });
+
+  it('navigates the page itself inside the app, so the payment never leaves the WebView', () => {
+    const opened: string[] = [];
+    const w = {
+      Capacitor: { isNativePlatform: () => true },
+      navigator: { userAgent: 'AttenDoApp/2.3' },
+      location: { href: 'https://lms-attendo.vercel.app/dashboard' },
+      open: (u: string) => { opened.push(u); return {}; },
+    };
+    g.window = w as unknown as Win;
+    expect(openExternal('https://accept.paymob.com/wallet/approve')).toBe(true);
+    expect(w.location.href).toBe('https://accept.paymob.com/wallet/approve');
+    // The system browser is never asked to take over from inside the app.
+    expect(opened).toEqual([]);
+  });
+
+  it('opens a new tab on the web and reports a blocked popup', () => {
+    const w = {
+      navigator: { userAgent: 'Mozilla/5.0 Chrome/120' },
+      location: { href: 'https://lms-attendo.vercel.app/dashboard' },
+      open: (_u: string) => ({}) as unknown,
+    };
+    g.window = w as unknown as Win;
+    expect(openExternal('https://accept.paymob.com/wallet/approve')).toBe(true);
+    expect(w.location.href).toBe('https://lms-attendo.vercel.app/dashboard');
+
+    const blocked = {
+      navigator: { userAgent: 'Mozilla/5.0 Chrome/120' },
+      location: { href: 'https://lms-attendo.vercel.app/dashboard' },
+      open: (_u: string) => null,
+    };
+    g.window = blocked as unknown as Win;
+    expect(openExternal('https://accept.paymob.com/wallet/approve')).toBe(false);
   });
 });
