@@ -499,6 +499,24 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // What each gateway actually charged, when we have asked it. The ledger's
+  // gateway_fee is our own estimate from the configured rules; the actuals are
+  // the provider's own figure, stored per ledger entry by the fee backfill.
+  const actualFeeMap = new Map<string, { fee: number | null; vat: number | null; currency: string | null; source: string; fetched_at: string }>();
+  const ledgerIdsForFees = rows.map((r) => r.id).filter(Boolean);
+  if (ledgerIdsForFees.length > 0) {
+    const { data: actuals } = await supabaseServer
+      .from('gateway_fee_actuals')
+      .select('ledger_id, fee, vat, currency, source, fetched_at')
+      .in('ledger_id', ledgerIdsForFees);
+    for (const a of (actuals ?? []) as Array<{ ledger_id: string; fee: number | string | null; vat: number | string | null; currency: string | null; source: string; fetched_at: string }>) {
+      const fee = a.fee === null ? null : Number(a.fee);
+      const vat = a.vat === null ? null : Number(a.vat);
+      const total = fee === null ? null : Math.round((fee + (vat ?? 0)) * 100) / 100;
+      actualFeeMap.set(a.ledger_id, { fee: total, vat, currency: a.currency, source: a.source, fetched_at: a.fetched_at });
+    }
+  }
+
   // ─── 5. Map rows to public shape (enriched with batch lookups) ───
   const data = rows.map((r) => ({
     id: r.id,
@@ -533,6 +551,9 @@ export async function GET(request: NextRequest) {
     platform_share: splitOf(r).platform_share,
     teacher_share: Number(r.teacher_share),
     gateway_fee: splitOf(r).gateway_fee,
+    // The provider's own fee (fee + its VAT) when the backfill has fetched it,
+    // null while the row still carries our estimate only.
+    gateway_fee_actual: actualFeeMap.get(r.id) ?? null,
     net_amount: Number(r.net_amount),
     commission_rate: Number(r.commission_rate),
     status: r.status,

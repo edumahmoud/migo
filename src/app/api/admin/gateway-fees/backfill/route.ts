@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { getGatewayById } from '@/lib/payment/repository';
 import { GatewayFeeUnavailableError, fetchActualGatewayFee } from '@/lib/finance/gateway-fee-actuals';
+import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
 
 /**
  * POST /api/admin/gateway-fees/backfill
@@ -31,11 +32,14 @@ export async function POST(request: NextRequest) {
   const limit = Math.min(Math.max(Number(body.limit) || 20, 1), MAX_PER_CALL);
 
   try {
-    // Ledger entries with a provider transaction id that have no actual fee yet.
+    // Ledger entries carrying a provider payment id that have no actual fee yet.
+    // financial_ledger stores the gateway reference in provider_payment_id
+    // (there is no gateway_txn_id column); the provider's own transaction id is
+    // derived from it below, per gateway.
     let q = supabaseServer
       .from('financial_ledger')
-      .select('id, gateway_id, gateway_txn_id, currency, gateway_fee, created_at')
-      .not('gateway_txn_id', 'is', null)
+      .select('id, gateway_id, provider_payment_id, currency, gateway_fee, created_at')
+      .not('provider_payment_id', 'is', null)
       .order('created_at', { ascending: false })
       .limit(limit);
     if (body.ledgerIds?.length) q = q.in('id', body.ledgerIds);
@@ -43,7 +47,7 @@ export async function POST(request: NextRequest) {
     if (error) throw new Error(error.message);
 
     const candidates = (rows ?? []) as Array<{
-      id: string; gateway_id: string | null; gateway_txn_id: string | null;
+      id: string; gateway_id: string | null; provider_payment_id: string | null;
       currency: string | null; gateway_fee: number | string | null; created_at: string;
     }>;
 
@@ -61,14 +65,17 @@ export async function POST(request: NextRequest) {
 
     for (const row of candidates) {
       if (already.has(row.id)) { skipped.push({ ledger_id: row.id, reason: 'already has an actual fee' }); continue; }
-      if (!row.gateway_txn_id) { skipped.push({ ledger_id: row.id, reason: 'no provider transaction id' }); continue; }
       if (!row.gateway_id) { skipped.push({ ledger_id: row.id, reason: 'no gateway on the entry' }); continue; }
 
       const gateway = await getGatewayById(row.gateway_id);
       if (!gateway) { skipped.push({ ledger_id: row.id, reason: 'gateway not found' }); continue; }
 
+      // The provider's own transaction id (Paymob digits, Kashier TX-…).
+      const txnRef = gatewayTransactionRefFromReference(gateway.provider, row.provider_payment_id);
+      if (!txnRef) { skipped.push({ ledger_id: row.id, reason: 'no provider transaction id' }); continue; }
+
       try {
-        const actual = await fetchActualGatewayFee(gateway.provider, row.gateway_txn_id, gateway.credentials ?? {});
+        const actual = await fetchActualGatewayFee(gateway.provider, txnRef, gateway.credentials ?? {});
         const { error: insErr } = await supabaseServer.from('gateway_fee_actuals').insert({
           ledger_id: row.id,
           provider: gateway.provider,
@@ -76,7 +83,7 @@ export async function POST(request: NextRequest) {
           vat: actual.vat,
           currency: actual.currency ?? row.currency ?? 'EGP',
           source: actual.source,
-          provider_txn_id: row.gateway_txn_id,
+          provider_txn_id: txnRef,
           raw: actual.raw as object,
         });
         if (insErr) { refused.push({ ledger_id: row.id, provider: gateway.provider, reason: insErr.message }); continue; }

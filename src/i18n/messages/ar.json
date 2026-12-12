@@ -3324,7 +3324,9 @@
       "opCode": "رقم المعاملة",
       "time": "الوقت",
       "totalFiltered": "إجمالي العملات (مصفى): {count}",
-      "action": "إجراء"
+      "action": "إجراء",
+      "feeActual": "فعلي من البوابة",
+      "feeEstimate": "تقديري"
     },
     "pagination": {
       "previous": "السابق",

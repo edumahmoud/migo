@@ -3324,7 +3324,9 @@
       "opCode": "Transaction ID",
       "time": "Time",
       "totalFiltered": "Total transactions (filtered): {count}",
-      "action": "Action"
+      "action": "Action",
+      "feeActual": "Actual",
+      "feeEstimate": "Estimated"
     },
     "pagination": {
       "previous": "Previous",
