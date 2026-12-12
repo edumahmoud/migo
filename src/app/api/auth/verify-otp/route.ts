@@ -7,7 +7,9 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { getRateLimitHeaders } from '@/lib/api-security';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
-import { verifyOtp } from '@/lib/messaging/authevo/client';
+import { OtpProviderRegistry } from '@/lib/messaging/otp/provider';
+// Registers the Authevo adapter with the registry.
+import '@/lib/messaging/authevo/adapter';
 
 /**
  * POST /api/auth/verify-otp
@@ -156,12 +158,13 @@ export async function POST(request: NextRequest) {
   // 7. Check the code. Authevo generated and holds the code for its own rows, so there
   // is nothing local to hash-compare: we ask Authevo, and a wrong or expired code comes
   // back as OTP_NOT_FOUND. Every other row keeps the local scrypt comparison.
-  if (s.provider === 'authevo') {
+  const provider = s.provider ? OtpProviderRegistry.get(s.provider) : null;
+  if (provider?.generatesCode && provider.verify) {
     const phone = s.phone ?? p.phone;
     if (!phone) {
       return NextResponse.json({ success: false, error: 'لا يوجد رقم هاتف للتحقق' }, { status: 400 });
     }
-    const checked = await verifyOtp(phone, parsed.data.code);
+    const checked = await provider.verify(phone, parsed.data.code);
     if (!checked.ok || !checked.verified) {
       const expired = !checked.ok && checked.code === 'OTP_NOT_FOUND';
       return NextResponse.json(

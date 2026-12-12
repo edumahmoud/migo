@@ -1,4 +1,4 @@
-import type { SendOtpResult } from './client';
+import type { OtpSendResult } from '../otp/provider';
 
 /**
  * What the send route should do with an Authevo answer.
@@ -14,7 +14,7 @@ export type SendOutcome =
   | { kind: 'fallback_telegram'; telegramBotUrl?: string; reason: string }
   | { kind: 'rejected'; status: number; message: string };
 
-export function decideSendOutcome(result: SendOtpResult): SendOutcome {
+export function decideSendOutcome(result: OtpSendResult): SendOutcome {
   if (result.ok) return { kind: 'sent' };
 
   switch (result.code) {

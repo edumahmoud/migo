@@ -9,8 +9,10 @@ import { normalizePhoneToE164 } from '@/lib/phone-utils';
 import { isPhoneBlocked, BLOCKED_PHONE_MESSAGE } from '@/lib/blocked-phone';
 import { isBotConfigured, getBotUsername } from '@/lib/telegram-bot';
 import { getMessagingChannel } from '@/lib/messaging/channel';
-import { sendOtp } from '@/lib/messaging/authevo/client';
+import { OtpProviderRegistry } from '@/lib/messaging/otp/provider';
 import { decideSendOutcome } from '@/lib/messaging/authevo/outcome';
+// Registers the Authevo adapter with the registry.
+import '@/lib/messaging/authevo/adapter';
 
 /**
  * POST /api/auth/initiate-telegram-verification
@@ -177,8 +179,10 @@ export async function POST(request: NextRequest) {
   // 4b. WhatsApp (Authevo) path. Authevo generates and checks the code itself, so the
   // row keeps only the provider and its message id — no local code and no hash. When
   // WhatsApp is not available for this number, the Telegram link below still works.
-  if ((await getMessagingChannel()) === 'authevo') {
-    const sent = await sendOtp(phoneToUse, 'ar');
+  const channel = await getMessagingChannel();
+  const otpProvider = channel === 'telegram' ? null : OtpProviderRegistry.get(channel);
+  if (otpProvider?.generatesCode) {
+    const sent = await otpProvider.send({ phone: phoneToUse, language: 'ar' });
     const outcome = decideSendOutcome(sent);
 
     if (outcome.kind === 'sent' && sent.ok) {
@@ -189,7 +193,7 @@ export async function POST(request: NextRequest) {
           user_id: p.id,
           phone: phoneToUse,
           status: 'otp_sent',
-          provider: 'authevo',
+          provider: otpProvider.providerId,
           provider_message_id: sent.messageId,
           expires_at: expiresAt,
           max_attempts: 5,
@@ -205,7 +209,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        channel: 'authevo',
+        channel: otpProvider.providerId,
         session_id: (waSession as { id: string }).id,
         message_id: sent.messageId,
         expires_in: sent.expiresIn,
@@ -228,7 +232,7 @@ export async function POST(request: NextRequest) {
     }
     // fallback_telegram: carry on to the Telegram session below, and tell the screen why.
     if (outcome.kind === 'fallback_telegram') {
-      console.warn('[initiate-telegram-verification] authevo fallback:', outcome.reason);
+      console.warn('[initiate-telegram-verification] otp provider fallback:', outcome.reason);
     }
   }
 
