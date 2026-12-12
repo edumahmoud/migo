@@ -206,27 +206,46 @@ export default function AdminTeachersSection() {
     }
   }, []);
 
-  // Prefill the settlement fee from the platform settings each time the card
-  // opens: the number comes from the admin's own rule, not from a guess.
+  // Ask the payment gateway for the transfer fee each time the card opens.
+  // The number comes from the gateway, never from a percentage typed by hand:
+  // Kashier quotes it before the transfer, Paymob returns it with the transfer
+  // itself. When no gateway is enabled the dialog says so instead of showing a
+  // misleading zero, and the settlement can still be recorded by hand.
+  const [feeQuote, setFeeQuote] = useState<{
+    available: boolean;
+    gateway: string | null;
+    fee: number;
+    vat: number;
+    total: number;
+    reason?: string;
+  } | null>(null);
+
   useEffect(() => {
     if (!selectedTeacherId) return;
     let cancelled = false;
+    const available = Number(teacherDetail?.financial_summary?.total_available ?? 0);
     (async () => {
       try {
-        const res = await fetch('/api/finance/transfer-fee', { headers: await getCachedAuthHeaders() });
+        const res = await fetch(`/api/finance/transfer-fee?amount=${available.toFixed(2)}`, {
+          headers: await getCachedAuthHeaders(),
+        });
         const json = await res.json();
         if (cancelled || !json?.success) return;
-        const pct = Number(json.fee_percent) || 0;
-        const vatPct = Number(json.vat_percent) || 0;
-        setFeeSettings({ fee_percent: pct, vat_percent: vatPct });
-        const available = Number(teacherDetail?.financial_summary?.total_available ?? 0);
-        const fee = Math.round(available * (pct / 100) * 100) / 100;
-        setSettleFee(fee.toFixed(2));
-        setSettleVat((Math.round(fee * (vatPct / 100) * 100) / 100).toFixed(2));
-      } catch { /* keep whatever is on screen */ }
+        setFeeQuote({
+          available: Boolean(json.available),
+          gateway: json.gateway ?? null,
+          fee: Number(json.fee ?? 0),
+          vat: Number(json.vat ?? 0),
+          total: Number(json.total ?? 0),
+          reason: json.reason,
+        });
+        setSettleFee(Number(json.fee ?? 0).toFixed(2));
+        setSettleVat(Number(json.vat ?? 0).toFixed(2));
+      } catch {
+        if (!cancelled) setFeeQuote({ available: false, gateway: null, fee: 0, vat: 0, total: 0, reason: 'gateway_error' });
+      }
     })();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTeacherId]);
 
   // ── Settlement handler (manual — admin records money sent outside system) ──
@@ -1296,34 +1315,24 @@ export default function AdminTeachersSection() {
                         {Number(teacherDetail.financial_summary?.total_available ?? 0).toFixed(2)}
                       </span>
                     </div>
-                    {/* One line: the fee, its VAT and their total — never three rows. */}
+                    {/* One line: the fee, its VAT and their total — read-only, from the gateway. */}
                     <div className="flex flex-wrap items-end gap-3">
-                      <label className="min-w-[7rem] flex-1">
+                      <div className="min-w-[9rem] flex-1">
                         <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleFee')}</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={settleFee}
-                          onChange={(e) => {
-                            const fee = Number(e.target.value) || 0;
-                            setSettleFee(e.target.value);
-                            const vatPct = feeSettings?.vat_percent ?? 0;
-                            setSettleVat((Math.round(fee * (vatPct / 100) * 100) / 100).toFixed(2));
-                          }}
-                          className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm tabular-nums"
-                        />
-                      </label>
+                        <p className="mt-1 rounded-md border bg-muted/30 px-2 py-1.5 text-sm font-mono tabular-nums">
+                          {feeQuote?.available ? Number(feeQuote.fee).toFixed(2) : (feeQuote ? 'غير متاح' : '…')}
+                        </p>
+                      </div>
                       <div className="min-w-[6rem]">
                         <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleVat')}</span>
                         <p className="mt-1 rounded-md border bg-muted/30 px-2 py-1.5 text-sm font-mono tabular-nums">
-                          {(Number(settleVat) || 0).toFixed(2)}
+                          {feeQuote?.available ? Number(feeQuote.vat).toFixed(2) : '—'}
                         </p>
                       </div>
                       <div className="min-w-[6rem]">
                         <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleFeeTotal')}</span>
                         <p className="mt-1 rounded-md border bg-muted/30 px-2 py-1.5 text-sm font-mono font-bold tabular-nums">
-                          {((Number(settleFee) || 0) + (Number(settleVat) || 0)).toFixed(2)}
+                          {feeQuote?.available ? Number(feeQuote.total).toFixed(2) : '—'}
                         </p>
                       </div>
                       <label className="min-w-[8rem]">
@@ -1331,13 +1340,19 @@ export default function AdminTeachersSection() {
                         <select
                           value={settleBearer}
                           onChange={(e) => setSettleBearer(e.target.value === 'teacher' ? 'teacher' : 'platform')}
-                          className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
+                          disabled={!feeQuote?.available}
+                          className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm disabled:opacity-60"
                         >
                           <option value="platform">{t('adminTeachers.settleBearerPlatform')}</option>
                           <option value="teacher">{t('adminTeachers.settleBearerTeacher')}</option>
                         </select>
                       </label>
                     </div>
+                    {!feeQuote?.available && (
+                      <p className="text-[11px] leading-5 text-amber-700 dark:text-amber-400">
+                        غير متاح — البوابة مش مفعّلة. التسوية هتتسجل كتسجيل يدوي من غير رقم رسوم.
+                      </p>
+                    )}
                     <p className="text-[10px] leading-4 text-muted-foreground">{t('adminTeachers.settleFeeHint')}</p>
                     <label className="block">
                       <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleReference')}</span>
@@ -1366,9 +1381,8 @@ export default function AdminTeachersSection() {
                             onClick={() => {
                               if (!selectedTeacherId) return;
                               void handleSettle(selectedTeacherId, available, {
-                                transferFee: fee,
-                                transferVat: vat,
-                                feeManual: true,
+                                ...(feeQuote?.available ? { transferFee: fee, transferVat: vat } : {}),
+                                feeManual: false,
                                 feeBearer: settleBearer,
                                 transferReference: settleReference.trim() || undefined,
                               });
