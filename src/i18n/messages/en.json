@@ -428,7 +428,8 @@
     "studentTeachers": "Teachers & courses",
     "auditLog": "Audit Log",
     "sharedLabs": "Shared Labs",
-    "guardians": "Guardians"
+    "guardians": "Guardians",
+    "goals": "Goals"
   },
   "roles": {
     "student": "Student",
