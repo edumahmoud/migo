@@ -7,6 +7,7 @@ import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
 import { getOpenDebitCents, toCents, fromCents } from '@/lib/finance/teacher-debits';
 import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
 import { previewRefundRecovery } from '@/lib/payment/payout-domain/refund-preview';
+import { netCompletedRefunds } from '@/lib/payment/payout-domain/repository';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -69,8 +70,11 @@ async function buildManualPreview(teacherId: string, request: NextRequest) {
     const taken = new Set(((linked ?? []) as Array<{ ledger_id: string }>).map((l) => l.ledger_id));
     unlinked = rows.filter((r) => !taken.has(r.id));
   }
+  // Same netting the settlement itself applies: a partial refund leaves the row
+  // `paid`, so the preview must not show money the payout will never pay.
+  const netted = await netCompletedRefunds(unlinked as Array<{ id: string; teacher_share: unknown; gross_amount?: unknown }>);
   const { picked } = pickWholeEntries(
-    unlinked as unknown as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>,
+    netted as unknown as Array<{ id: string; teacher_share: number; order_id: string; student_id: string; subject_id: string; currency: string; gross_amount: number; platform_share: number; gateway_fee: number; net_amount: number; commission_rate: number; gateway_id: string | null; provider_payment_id: string }>,
     toCents(requestedAmount),
   );
   const settled = picked.reduce((sum, e) => sum + Number(e.teacher_share), 0);
