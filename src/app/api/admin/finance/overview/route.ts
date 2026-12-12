@@ -108,6 +108,37 @@ export async function GET(request: NextRequest) {
       netProfit: fromCents(p.netProfitC), platformGross: fromCents(p.platformGrossC),
     }));
 
+    // ── counts per bucket ──
+    // The counting cards (subscriptions, courses sold, distinct students) need their own
+    // series, and the money trend cannot answer for them. Same rows, same buckets as the
+    // money trend, so the last point of each line equals the card above it.
+    const bucketOf = (iso: string) => (group === 'hour' ? cairoDayHour(iso) : groupKey(cairoDay(iso), group));
+    const perBucket = new Map<string, { subs: number; students: Set<string>; courses: Set<string> }>();
+    for (const r of cur) {
+      if (r.kind === 'pending' || r.kind === 'failed') continue;
+      const k = bucketOf(r.row.created_at);
+      const entry = perBucket.get(k) ?? { subs: 0, students: new Set<string>(), courses: new Set<string>() };
+      entry.subs += 1;
+      if (r.row.student_id) entry.students.add(r.row.student_id);
+      if (r.row.subject_id) entry.courses.add(r.row.subject_id);
+      perBucket.set(k, entry);
+    }
+    const seenStudents = new Set<string>();
+    const seenCourses = new Set<string>();
+    const countTrend = trend.map((p) => {
+      const entry = perBucket.get(p.key);
+      entry?.students.forEach((id) => seenStudents.add(id));
+      entry?.courses.forEach((id) => seenCourses.add(id));
+      return {
+        key: p.key,
+        subscriptions: entry?.subs ?? 0,
+        // Distinct so far in the period, not the sum of per-bucket distincts: the card
+        // counts distinct students and distinct courses, so the line has to as well.
+        coursesSold: seenCourses.size,
+        students: seenStudents.size,
+      };
+    });
+
     // ── margin events: one point per money movement (purchase / refund / expense) ──
     // A purchase adds platform+gross+fees at payment time; a refund removes them at
     // refund time (status flip → updated_at); an expense counts on its date. The
@@ -232,6 +263,7 @@ export async function GET(request: NextRequest) {
         subscriptions: { current: n, previous: P.paidCount, changePct: pctChange(n, P.paidCount) },
       },
       trend,
+      countTrend,
       marginEvents,
       expenses: {
         total: m(T.expensesC),

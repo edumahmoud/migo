@@ -52,6 +52,8 @@ interface Overview {
   };
   comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
   trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number; platformGross?: number }>;
+  /** Counts per bucket, on the same keys as `trend`. */
+  countTrend?: Array<{ key: string; subscriptions: number; coursesSold: number; students: number }>;
   marginEvents?: Array<{ t: string; kind: 'paid' | 'refund' | 'expense'; profit: number; margin: number | null }>;
   expenses: { total: number; byCategory: Array<{ category: string; amount: number }>; byGroup: Array<{ key: string; amount: number }> };
 }
@@ -142,13 +144,21 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       let run = 0;
       return trend.map((p) => (run += pick(p) ?? 0));
     };
+    const counts = data?.countTrend ?? [];
+    const accCount = (pick: (p: (typeof counts)[number]) => number) => {
+      let run = 0;
+      return counts.map((p) => (run += pick(p) ?? 0));
+    };
     return {
       gross: acc((p) => p.gross),
       teachers: acc((p) => p.teachers),
       platform: acc((p) => p.platformGross ?? p.platform),
       fees: acc((p) => p.fees),
+      subscriptions: accCount((p) => p.subscriptions),
+      // Both already cumulative in the payload: distinct courses / students so far in the period.
+      courses: counts.map((p) => p.coursesSold),
     };
-  }, [data?.trend]);
+  }, [data?.trend, data?.countTrend]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -723,8 +733,8 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               <StatCard sparkline={<Sparkline values={cardSeries.fees} />} color="bg-sky-800 text-white" icon={<Coins className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_fees')} value={money(c.gatewayFees)} avg={`${t('financeDash.avg')}: ${money(c.avg.feePerSubscription)} ${t('financeDash.avgPerSub')}`} subtitle={t('financeDash.c_fees_s')} />
             </button>
             <StatCard color="bg-teal-800 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_students')} value={num(c.registeredStudents)} subtitle={t('financeDash.c_students_s')} />
-            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
-            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
+            <StatCard color="bg-sky-700 text-white" icon={<Receipt className="h-4 w-4" strokeWidth={2.2} />} sparkline={<Sparkline values={cardSeries.subscriptions} />} title={t('financeDash.c_subs')} value={num(c.subscriptions)} avg={`${t('financeDash.avg')}: ${num(c.avg.subscriptionsPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_subs_s')} />
+            <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} sparkline={<Sparkline values={cardSeries.courses} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
             <StatCard color="bg-teal-600 text-white" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
           </div>
