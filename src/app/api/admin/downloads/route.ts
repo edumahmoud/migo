@@ -27,9 +27,20 @@ export async function GET(request: NextRequest) {
     cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site')),
     cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'app')),
   ]);
+  // Creation dates behind the four counters, so each card can draw its own trend line
+  // from the same rows the figure counts. Bounded like the counts themselves.
+  const dateRows = async (q: PromiseLike<{ data: Record<string, string>[] | null }>, col: string) =>
+    ((await q).data ?? []).map((r) => r[col]).filter(Boolean);
+  const [clickDates, installDates, pwaDates, pwaIosDates] = await Promise.all([
+    dateRows(supabaseServer.from('download_events').select('created_at').eq('kind', 'apk').order('created_at', { ascending: false }).limit(20000), 'created_at'),
+    dateRows(supabaseServer.from('app_devices').select('first_seen').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
+    dateRows(supabaseServer.from('web_installs').select('first_seen').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
+    dateRows(supabaseServer.from('web_installs').select('first_seen').eq('os', 'iOS').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
+  ]);
   const counters = {
     apk: { clicks, clicks24, installs, installs24, bySource: { site: siteClicks, app: appClicks } },
     pwa: { total: pwa, active24: pwa24, ios },
+    series: { clicks: clickDates, installs: installDates, pwa: pwaDates, pwaIos: pwaIosDates },
   };
   if (summary) return NextResponse.json({ success: true, ...counters });
 

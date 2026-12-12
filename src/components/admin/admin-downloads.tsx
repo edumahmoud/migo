@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download as DownloadIcon, Search, Smartphone, Globe, Apple, Info, Clock } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
+import { cumulativeByMonth } from '@/lib/series';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -15,6 +17,8 @@ import { sortRows, type SortDir } from '@/lib/ui/sort';
 interface Counters {
   apk: { clicks: number; clicks24: number; installs: number; installs24: number; bySource?: { site: number; app: number } };
   pwa: { total: number; active24: number; ios: number };
+  /** Creation dates behind each counter, for the trend line inside each card. */
+  series?: { clicks: string[]; installs: string[]; pwa: string[]; pwaIos: string[] };
 }
 interface PwaRow {
   install_id: string; first_seen: string; last_seen: string; launches: number; os: string | null; browser: string | null;
@@ -42,7 +46,13 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
   }, []);
   return (
     <div className="cursor-pointer" onClick={onOpen}>
-      <StatCard icon={<DownloadIcon className="h-5 w-5" />} label="التنزيلات" value={c ? c.apk.installs + c.pwa.total : '—'} color="ocean" />
+      <StatCard
+        icon={<DownloadIcon className="h-5 w-5" />}
+        label="التنزيلات"
+        value={c ? c.apk.installs + c.pwa.total : '—'}
+        color="ocean"
+        sparkline={<Sparkline values={c?.series ? cumulativeByMonth([...c.series.installs, ...c.series.pwa]) : []} />}
+      />
     </div>
   );
 }
@@ -175,24 +185,28 @@ export default function AdminDownloads() {
           icon={<DownloadIcon className="h-5 w-5" />}
           label="تحميلات التطبيق (الموقع + التطبيق)"
           value={counters?.apk.clicks ?? 0}
+          sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.clicks ?? [])} tone="invert" />}
           footnote={`من الموقع ${counters?.apk.bySource?.site ?? 0} · من التطبيق ${counters?.apk.bySource?.app ?? 0} · آخر 24 ساعة ${counters?.apk.clicks24 ?? 0}`}
         />
         <StatCard
           icon={<Smartphone className="h-5 w-5" />}
           label="تطبيقات أندرويد مثبّتة"
           value={counters?.apk.installs ?? 0}
+          sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.installs ?? [])} />}
           footnote={`فتحت آخر 24 ساعة ${counters?.apk.installs24 ?? 0}`}
         />
         <StatCard
           icon={<Globe className="h-5 w-5" />}
           label="PWA مثبّت (كل الأنظمة)"
           value={counters?.pwa.total ?? 0}
+          sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.pwa ?? [])} />}
           footnote={`فتح آخر 24 ساعة ${counters?.pwa.active24 ?? 0}`}
         />
         <StatCard
           icon={<Apple className="h-5 w-5" />}
           label="منهم على iOS"
           value={counters?.pwa.ios ?? 0}
+          sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.pwaIos ?? [])} />}
           footnote="جزء من PWA وليس إضافة عليه"
         />
       </div>
