@@ -248,6 +248,9 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   const [editThumb, setEditThumb] = useState<File | null>(null);
   const editThumbRef = useRef<HTMLInputElement>(null);
   const [editPrice, setEditPrice] = useState('0');
+  // The plans as the plans section just loaded them, so the price field can show
+  // the price that is actually in force instead of a rule sentence.
+  const [editorPlans, setEditorPlans] = useState<Array<{ id: string; price: number; duration_days: number; period_label?: string | null; period_type?: string | null; is_active: boolean }>>([]);
   const [savingSubject, setSavingSubject] = useState(false);
 
   // ─── Categories state ───
@@ -1367,6 +1370,34 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     <p className="text-xs text-muted-foreground">
                       {t('coursePage.feeNote')}
                     </p>
+                    {(() => {
+                      // The truth, read-only: what a student is charged today.
+                      const active = editorPlans.filter((p) => p.is_active !== false);
+                      if (editorPlans.length === 0) {
+                        return (
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {t('coursePage.effectivePriceNoPlans')}
+                          </p>
+                        );
+                      }
+                      if (active.length === 0) {
+                        return (
+                          <p className="text-xs font-medium text-amber-700 dark:text-foreground">
+                            {t('coursePage.effectivePriceNoActivePlan')}
+                          </p>
+                        );
+                      }
+                      const plan = active[0];
+                      const label = plan.period_label || t('subscriptionPlans.periodCustom');
+                      return (
+                        <p className="text-xs font-medium text-sky-800 dark:text-foreground">
+                          {t('coursePage.effectivePrice', {
+                            plan: `${label} — ${plan.duration_days} ${t('coursePage.days')}`,
+                            price: `${Number(plan.price).toFixed(2)} ${subject.currency ?? 'EGP'}`,
+                          })}
+                        </p>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -1377,6 +1408,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     subjectName={subject.name}
                     defaultPrice={subject.price ?? 0}
                     currency={subject.currency ?? 'EGP'}
+                    onPlansChange={setEditorPlans}
                   />
                 )}
 

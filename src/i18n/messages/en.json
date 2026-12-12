@@ -7591,7 +7591,11 @@
     "indefiniteSuspension": "Indefinite suspension — contact the teacher",
     "monthlyFee": "Default subscription price (EGP)",
     "freePlaceholder": "0 = free",
-    "feeNote": "This price applies only to a course with no subscription plans. When an active plan exists, the price and duration come from the plan itself and this field has no effect. 0 = free. The student cannot edit the price."
+    "feeNote": "This price applies only to a course with no subscription plans. When an active plan exists, the price and duration come from the plan itself and this field has no effect. 0 = free. The student cannot edit the price.",
+    "effectivePriceNoPlans": "This course has no subscription plans — the price in force is the field above.",
+    "effectivePriceNoActivePlan": "Every plan of this course is switched off — a student cannot buy it right now.",
+    "effectivePrice": "Price in force now: {plan} — {price}",
+    "days": "days"
   },
   "legal": {
     "terms": "Terms of Use",

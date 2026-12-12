@@ -60,6 +60,8 @@ interface OrderRow {
   amount: number;
   base_amount: number | null;
   plan_duration_days?: number | null;
+  plan_id?: string | null;
+  plan_label?: string | null;
   grand_total: number | null;
   currency: string;
   status: string;
@@ -109,7 +111,7 @@ export async function POST(request: NextRequest) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, base_amount, grand_total,
-      currency, status, checkout_session_id, gateway_id, created_at, plan_duration_days,
+      currency, status, checkout_session_id, gateway_id, created_at, plan_duration_days, plan_id,
       subjects:subject_id ( name, price )
     `)
     .in('id', orderIds)
@@ -246,6 +248,20 @@ export async function POST(request: NextRequest) {
   //    v116: include base_amount + subject_price so the dialog can show
   //    the ORIGINAL course catalog price next to the actual charged amount
   //    (which may differ if the student picked a non-default plan).
+  // The plan name the teacher wrote, so checkout shows it instead of inventing
+  // one. Orders snapshot the plan id and its days, not its label.
+  const planIds = [...new Set(orders.map((o) => o.plan_id).filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  const planLabels = new Map<string, string>();
+  if (planIds.length > 0) {
+    const { data: planRows } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('id, period_label')
+      .in('id', planIds);
+    for (const p of (planRows ?? []) as Array<{ id: string; period_label: string | null }>) {
+      if (p.period_label) planLabels.set(p.id, p.period_label);
+    }
+  }
+
   const items: SessionItem[] = orders.map((o) => ({
     order_id: o.id,
     subject_id: o.subject_id,
@@ -255,6 +271,7 @@ export async function POST(request: NextRequest) {
     base_amount: o.base_amount != null ? Number(o.base_amount) : undefined,
     subject_price: o.subjects?.price != null ? Number(o.subjects.price) : undefined,
     plan_duration_days: o.plan_duration_days != null ? Number(o.plan_duration_days) : undefined,
+    plan_label: o.plan_id ? planLabels.get(o.plan_id) : undefined,
   }));
 
   return NextResponse.json({

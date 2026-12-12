@@ -574,15 +574,18 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       const orderRef = result.providerOrderReference ?? paymentReference;
       await saveAttempt(orderRef, result.gatewayId, checkoutUrl, requestedPaymentMethod);
     } else {
-      // PaymentService returned success=false without throwing — rare.
-      // Treat as a generic Paymob API rejection.
+      // The gateway adapter failed without throwing. Its own code is the useful
+      // fact (KASHIER_NETWORK, KASHIER_4xx, NO_SESSION_URL, ...), so carry it
+      // into the audit row instead of a generic line that hides the cause.
+      const adapterCode = typeof result.metadata?.errorCode === 'string' ? result.metadata.errorCode : null;
+      const adapterMessage = typeof result.metadata?.message === 'string' ? result.metadata.message : null;
       logPaymentEvent({
         level: 'warn',
         operation: 'createPayment',
         orderId: o.id,
         success: false,
-        errorCode: 'PAYMENT_CREATION_FAILED',
-        message: 'PaymentService.createPayment returned success=false without throwing',
+        errorCode: adapterCode ?? 'PAYMENT_CREATION_FAILED',
+        message: adapterMessage ?? 'PaymentService.createPayment returned success=false without throwing',
       });
       return NextResponse.json(
         {

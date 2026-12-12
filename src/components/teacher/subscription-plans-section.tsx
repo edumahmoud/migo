@@ -13,7 +13,7 @@
  * Active plans appear during student checkout.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Plus, Trash2, Power, PowerOff, Loader2, RefreshCw, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +44,9 @@ interface Props {
   subjectName: string;
   defaultPrice: number;
   currency: string;
+  /** Reports the loaded plans upward so the editor can show the price that is
+   *  actually in force, next to the legacy price field. */
+  onPlansChange?: (plans: SubscriptionPlan[]) => void;
 }
 
 const PERIOD_KEYS: Record<string, string> = {
@@ -60,7 +63,7 @@ const PERIOD_DURATIONS: Record<string, number> = {
   custom: 30,
 };
 
-export default function SubscriptionPlansSection({ subjectId, subjectName, defaultPrice, currency }: Props) {
+export default function SubscriptionPlansSection({ subjectId, subjectName, defaultPrice, currency, onPlansChange }: Props) {
   const { t } = useTranslations();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,6 +77,11 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
   });
   const { confirmDialog, confirm } = useConfirmDialog();
 
+  // Held in a ref so a parent passing an inline callback cannot retrigger the
+  // fetch on every render.
+  const onPlansChangeRef = useRef(onPlansChange);
+  useEffect(() => { onPlansChangeRef.current = onPlansChange; }, [onPlansChange]);
+
   const fetchPlans = useCallback(async () => {
     setLoading(true);
     try {
@@ -82,7 +90,9 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
       });
       const json = await res.json();
       if (json.success) {
-        setPlans(json.data ?? []);
+        const loaded = (json.data ?? []) as SubscriptionPlan[];
+        setPlans(loaded);
+        onPlansChangeRef.current?.(loaded);
       } else {
         toast.error(json.error || t('subscriptionPlans.loadFailed'));
       }

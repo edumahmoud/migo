@@ -224,13 +224,18 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     );
 
     if (!result.success || !result.checkoutUrl) {
+      // Keep the adapter's own code in the audit row: KASHIER_NETWORK says the
+      // gateway was unreachable, KASHIER_4xx says it answered and refused, and
+      // the difference is the whole diagnosis.
+      const adapterCode = typeof result.metadata?.errorCode === 'string' ? result.metadata.errorCode : null;
+      const adapterMessage = typeof result.metadata?.message === 'string' ? result.metadata.message : null;
       logPaymentEvent({
         level: 'warn',
         operation: 'createPayment',
         orderId: sessionId,
         success: false,
-        errorCode: 'PAYMENT_CREATION_FAILED',
-        message: 'PaymentService.createPayment returned success=false without throwing',
+        errorCode: adapterCode ?? (result.success ? 'NO_CHECKOUT_URL' : 'PAYMENT_CREATION_FAILED'),
+        message: adapterMessage ?? (result.success ? 'Gateway returned success but no checkout URL' : 'PaymentService.createPayment returned success=false without throwing'),
       });
       return NextResponse.json(
         {

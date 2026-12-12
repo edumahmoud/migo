@@ -1469,6 +1469,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             feesTotal: Number(paid.fees_total ?? 0),
             grandTotal: Number(paid.grand_total ?? paid.amount),
             planDurationDays: Number((paid as { plan_duration_days?: number }).plan_duration_days ?? 0) || undefined,
+            planLabel: (paid as { plan_period_label?: string }).plan_period_label || undefined,
             feesBreakdown: paid.fees_breakdown ?? [],
           });
           setPaymentSummaryOpen(true);
@@ -3574,6 +3575,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                   grandTotal: Number(created.grand_total ?? subjectPreview.price),
                                   feesBreakdown: (created as { fees_breakdown?: Array<{ code: string; name_ar: string; name_en: string; fee_kind: string; value: number; base_amount: number; calculated_amount: number }> }).fees_breakdown ?? [],
                                   planDurationDays: Number((created as { plan_duration_days?: number }).plan_duration_days ?? 0) || undefined,
+                                  planLabel: (created as { plan_period_label?: string }).plan_period_label || undefined,
                                 });
                                 setPaymentSummaryOpen(true);
                                 setJoinCodeOpen(false);

@@ -11,6 +11,7 @@ import {
   coursePriceBadge,
   resolveCoursePrice,
   subscriptionLabel,
+  subscriptionLabelFor,
 } from '../course-price';
 
 const plan = (over: Partial<PlanPriceRow> = {}): PlanPriceRow => ({
@@ -93,5 +94,20 @@ describe('subscriptionLabel', () => {
   it('treats a missing duration as a custom term rather than guessing monthly', () => {
     expect(subscriptionLabel(null)).toEqual({ kind: 'custom', days: 0 });
     expect(subscriptionLabel(undefined)).toEqual({ kind: 'custom', days: 0 });
+  });
+});
+
+describe('subscriptionLabelFor', () => {
+  it('shows the name the teacher wrote', () => {
+    expect(subscriptionLabelFor('باقة الترم', 120)).toEqual({ kind: 'named', name: 'باقة الترم' });
+  });
+
+  it('ignores a blank name and falls back to the duration', () => {
+    expect(subscriptionLabelFor('   ', 120)).toEqual({ kind: 'custom', days: 120 });
+    expect(subscriptionLabelFor(null, 30)).toEqual({ kind: 'monthly' });
+  });
+
+  it('shows the days when the plan has no name', () => {
+    expect(subscriptionLabelFor(undefined, 120)).toEqual({ kind: 'custom', days: 120 });
   });
 });

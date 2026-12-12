@@ -96,9 +96,24 @@ export function coursePriceBadge(
  * custom 120-day plan must never be called a monthly subscription.
  */
 export type SubscriptionLabel =
+  | { kind: 'named'; name: string }
   | { kind: 'monthly' }
   | { kind: 'yearly' }
   | { kind: 'custom'; days: number };
+
+/**
+ * The label to show, in the order the teacher's own words deserve: a plan the
+ * teacher named is shown by that name; an unnamed plan is shown by its
+ * duration, so a 120-day plan reads as 120 days and never as monthly.
+ */
+export function subscriptionLabelFor(
+  planLabel: string | null | undefined,
+  durationDays: number | null | undefined,
+): SubscriptionLabel {
+  const name = (planLabel ?? '').trim();
+  if (name) return { kind: 'named', name };
+  return subscriptionLabel(durationDays);
+}
 
 export function subscriptionLabel(durationDays: number | null | undefined): SubscriptionLabel {
   const days = Math.round(amount(durationDays));
