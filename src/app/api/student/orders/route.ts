@@ -5,6 +5,7 @@ import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { isDuplicatePendingOrderError } from '@/lib/orders/pending-dedupe';
+import { freeActivationPayload, ordersMessage } from '@/lib/orders/free-plan';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
@@ -438,16 +439,16 @@ export async function POST(request: NextRequest) {
       if (freeOrder) {
         // Activate now: mark the order paid and open the seat for the plan's days.
         const periodDays = effectiveDurationDays ?? 30;
-        const { error: actErr } = await supabaseServer.rpc('activate_subscription_after_payment', {
-          p_order_id: freeOrder.id,
-          p_provider_payment_id: `free_${freeOrder.id}`,
-          p_amount: 0,
-          p_currency: subject.currency,
-          p_status: 'paid',
-          p_raw_payload: { free_activation: true, activated_at: new Date().toISOString(), plan_id: effectivePlanId },
-          p_confirmed_by: studentId,
-          p_period_days: periodDays,
-        });
+        const { error: actErr } = await supabaseServer.rpc(
+          'activate_subscription_after_payment',
+          freeActivationPayload({
+            orderId: freeOrder.id,
+            currency: subject.currency,
+            periodDays,
+            planId: effectivePlanId,
+            confirmedBy: studentId,
+          }),
+        );
         if (actErr) {
           console.error('[student/orders] ❌ FREE ACTIVATION FAILED:', actErr.message, 'order', freeOrder.id);
           notAvailableSubjects.push({ subject_id: subjectId, reason: 'تعذّر تفعيل الاشتراك المجاني — حاول مرة أخرى' });
@@ -686,20 +687,7 @@ export async function POST(request: NextRequest) {
   // v116 — distinguish free-plan reservations so the student understands
   // the order is now in pending state and they cannot re-book the same
   // plan while it's pending.
-  let message: string;
-  if (createdOrders.length === 0 && skippedOrders.length > 0) {
-    // All were skipped — student already has pending orders for these subjects.
-    const isAllFree = skippedOrders.every(o => o.amount === 0);
-    message = isAllFree
-      ? 'لديك طلبات معلّقة بالفعل لهذه المقررات — تم حجزها بانتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.'
-      : 'لديك طلبات قيد الدفع بالفعل — يمكنك إتمام الدفع الآن أو إلغاؤها لإعادة المحاولة.';
-  } else if (createdOrders.some(o => (o as { free?: boolean }).free)) {
-    message = 'تم حجز الطلبات المجانية بنجاح — في انتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.';
-  } else if (createdOrders.some(o => o.status === 'pending')) {
-    message = 'تم إنشاء الطلبات. سيتم تفعيل المقررات بعد موافقة الوكيل/المدرس أو بعد إتمام الدفع.';
-  } else {
-    message = 'تم إنشاء الطلبات بنجاح.';
-  }
+  const message = ordersMessage(createdOrders, skippedOrders);
 
   return NextResponse.json({
     success: true,
