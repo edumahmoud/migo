@@ -18,7 +18,7 @@ import { normalizePhoneToE164 } from '@/lib/phone-utils';
 type SessionStatus =
   | 'loading'           // initial load
   | 'pending_start'     // waiting for user to click Start in Telegram
-  | 'otp_sent'          // OTP sent to Telegram, user should enter it
+  | 'otp_sent'          // OTP sent, user should enter it
   | 'verified'          // success — phone verified
   | 'expired'           // session timed out
   | 'init_error'        // failed to create session
@@ -78,6 +78,7 @@ export default function OtpVerificationPage() {
         const stRes = await fetch('/api/auth/verification-status', { headers });
         const st = await stRes.json();
         if (st.status === 'otp_sent') {
+          setChannel(st.channel === 'authevo' ? 'authevo' : 'telegram');
           clearSessionLink();
           setStatus('otp_sent');
           return;

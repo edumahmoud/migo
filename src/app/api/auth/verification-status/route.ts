@@ -11,6 +11,7 @@ import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
  * Returns:
  *   status: 'no_session' | 'pending_start' | 'otp_sent' | 'verified' | 'expired'
  *   phone: string (current stored phone, for display)
+ *   channel: 'authevo' | 'telegram' (for an active code-entry session)
  *
  * The frontend uses this to know when to:
  *   - Show the OTP input (status='otp_sent')
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
   // 3. Fetch the latest verification session row
   const { data: session } = await supabaseServer
     .from('otp_codes')
-    .select('id, status, verify_expires_at, expires_at, phone')
+    .select('id, status, verify_expires_at, expires_at, phone, provider')
     .eq('user_id', p.id)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -61,6 +62,7 @@ export async function GET(request: NextRequest) {
   const s = session as {
     id: string;
     status: string;
+    provider: string | null;
     verify_expires_at: string | null;
     expires_at: string | null;
     phone: string;
@@ -91,7 +93,11 @@ export async function GET(request: NextRequest) {
         .eq('id', s.id);
       return NextResponse.json({ status: 'expired', phone: s.phone });
     }
-    return NextResponse.json({ status: 'otp_sent', phone: s.phone });
+  }
+
+  if (s.status === 'otp_sent') {
+    const channel = s.provider === 'authevo' ? 'authevo' : 'telegram';
+    return NextResponse.json({ status: 'otp_sent', phone: s.phone, channel });
   }
 
   // status is 'verified', 'expired', or 'otp_only'
