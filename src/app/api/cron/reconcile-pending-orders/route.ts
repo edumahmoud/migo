@@ -9,6 +9,7 @@ import { gatewayForOrder, listProviderTransactions } from '@/lib/payment/provide
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { paymentRefForOrder } from '@/lib/payment/redirect-binding';
 import { raiseOpsAlert } from '@/lib/ops-alert';
+import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 
 /**
  * GET /api/cron/reconcile-pending-orders
@@ -194,9 +195,18 @@ export async function GET(request: NextRequest) {
         // ── Step 5: Found a successful transaction → activate via the RPC ──
         const perOrderPaymentId = paymentRefForOrder(String(successfulTx.id), o.id, checkoutSessionId);
         const amountToPass = Number(o.grand_total ?? o.amount);
+        // v299: post the fee Kashier actually charged when it reports one.
+        const feeParams = await activationFeeParams({
+          gatewayId: o.gateway_id,
+          transactionId: perOrderPaymentId,
+          currency: o.currency,
+          orderId: o.id,
+          siblings: orderMinorUnits([{ id: o.id, amount: amountToPass }]) ?? [],
+        });
         const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
           'activate_subscription_after_payment',
           {
+            ...feeParams,
             p_order_id: o.id,
             p_provider_payment_id: perOrderPaymentId,
             p_amount: amountToPass,

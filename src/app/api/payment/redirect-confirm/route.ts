@@ -6,6 +6,7 @@ import { gatewayForOrder, providerRedirectOrderRef, verifyProviderRedirect } fro
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
+import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 
 /**
  * POST /api/payment/redirect-confirm   (no login required)
@@ -112,8 +113,18 @@ export async function POST(request: NextRequest) {
   }
 
   let activated = 0;
+  const siblingAmounts = orderMinorUnits(orders.map((s) => ({ id: s.id, amount: Number(s.grand_total ?? s.amount) })));
   for (const o of orders) {
+    // v299: post the fee Kashier actually charged, split across the session's orders.
+    const feeParams = await activationFeeParams({
+      gatewayId: o.gateway_id,
+      transactionId: orders.length > 1 ? `${txId}:${o.id}` : txId,
+      currency: o.currency,
+      orderId: o.id,
+      siblings: siblingAmounts ?? [],
+    });
     const { data: res, error } = await supabaseServer.rpc('activate_subscription_after_payment', {
+      ...feeParams,
       p_order_id: o.id,
       p_provider_payment_id: orders.length > 1 ? `${txId}:${o.id}` : txId,
       p_amount: Number(o.grand_total ?? o.amount),

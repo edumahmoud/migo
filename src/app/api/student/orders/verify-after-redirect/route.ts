@@ -1,3 +1,4 @@
+import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireStudent, authErrorResponse } from '@/lib/auth-helpers';
@@ -455,9 +456,18 @@ export async function POST(request: NextRequest) {
 
         for (const ord of ordersToActivate) {
           const perOrderPaymentId = paymentRefForOrder(basePaymobTxId, ord.id, ord.checkout_session_id);
+          // v299: post the fee Kashier actually charged, split across the session's orders.
+          const feeParams = await activationFeeParams({
+            gatewayId: ord.gateway_id,
+            transactionId: perOrderPaymentId,
+            currency: ord.currency,
+            orderId: ord.id,
+            siblings: orderMinorUnits(ordersToActivate.map((x) => ({ id: x.id, amount: Number(x.grand_total ?? x.amount) }))) ?? [],
+          });
           const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
             'activate_subscription_after_payment',
             {
+              ...feeParams,
               p_order_id: ord.id,
               p_provider_payment_id: perOrderPaymentId,
               // v110: pass grand_total (NOT amount) — the RPC checks against
@@ -951,11 +961,22 @@ export async function POST(request: NextRequest) {
           const now = new Date().toISOString();
           const fallbackPaymentId = `timefallback_${ord.id}`;
 
+          // v299: the fallback path still posts the provider's own fee when the
+          // transaction was verified, and the configured one when it was not.
+          const feeParams = await activationFeeParams({
+            gatewayId: ord.gateway_id,
+            transactionId: ord.provider_order_ref ?? fallbackPaymentId,
+            currency: ord.currency,
+            orderId: ord.id,
+            siblings: orderMinorUnits(verifiedOrdersToActivate.map((x) => ({ id: x.id, amount: Number(x.grand_total ?? x.amount) }))) ?? [],
+          });
+
           // v110: Try the RPC FIRST — it creates subject_students + orders + payments +
           // financial_ledger ALL in one atomic transaction. If it succeeds, we're done.
           const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
             'activate_subscription_after_payment',
             {
+              ...feeParams,
               p_order_id: ord.id,
               p_provider_payment_id: fallbackPaymentId,
               p_amount: Number(ord.grand_total ?? ord.amount),
@@ -1273,9 +1294,18 @@ async function activateOrder(
   // Activate via RPC
   const basePaymobTxId = String(tx.id);
   const perOrderPaymentId = paymentRefForOrder(basePaymobTxId, o.id, o.checkout_session_id);
+  // v299: post the fee Kashier actually charged for this transaction.
+  const feeParams = await activationFeeParams({
+    gatewayId: o.gateway_id,
+    transactionId: perOrderPaymentId,
+    currency: o.currency,
+    orderId: o.id,
+    siblings: orderMinorUnits([{ id: o.id, amount: Number(o.grand_total ?? o.amount) }]) ?? [],
+  });
   const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
     'activate_subscription_after_payment',
     {
+      ...feeParams,
       p_order_id: o.id,
       p_provider_payment_id: perOrderPaymentId,
       // v110: pass grand_total (NOT amount) — the RPC checks against

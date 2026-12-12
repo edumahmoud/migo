@@ -10,6 +10,7 @@ import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
+import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 
 /**
  * POST /api/payment/webhook?provider=paymob&gateway_id={gatewayId}
@@ -711,9 +712,18 @@ export async function POST(request: NextRequest) {
           }
 
           const perOrderPaymentId = `${basePaymobTxId}:${sessOrder.id}`;
+          // v299: post the fee Kashier actually charged, split across the session's orders.
+          const feeParams = await activationFeeParams({
+            gatewayId: sessOrder.gateway_id ?? resolvedGatewayId ?? null,
+            transactionId: perOrderPaymentId,
+            currency: sessOrder.currency,
+            orderId: sessOrder.id,
+            siblings: orderMinorUnits(sessOrders.map((s) => ({ id: s.id, amount: Number(s.grand_total ?? s.amount) }))) ?? [],
+          });
           const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
             'activate_subscription_after_payment',
             {
+              ...feeParams,
               p_order_id: sessOrder.id,
               p_provider_payment_id: perOrderPaymentId,
               // v88 — pass grand_total (= base + fees) to match what was sent to Paymob
@@ -871,9 +881,18 @@ export async function POST(request: NextRequest) {
         }
 
         const perOrderPaymentId = `${basePaymobTxId}:${sessOrder.id}`;
+        // v299: post the fee Kashier actually charged, split across the session's orders.
+        const feeParams = await activationFeeParams({
+          gatewayId: sessOrder.gateway_id ?? resolvedGatewayId ?? null,
+          transactionId: perOrderPaymentId,
+          currency: sessOrder.currency,
+          orderId: sessOrder.id,
+          siblings: orderMinorUnits(sessOrders.map((s) => ({ id: s.id, amount: Number(s.grand_total ?? s.amount) }))) ?? [],
+        });
         const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
           'activate_subscription_after_payment',
           {
+            ...feeParams,
             p_order_id: sessOrder.id,
             p_provider_payment_id: perOrderPaymentId,
             p_amount: Number(sessOrder.grand_total ?? sessOrder.amount),
@@ -1036,9 +1055,18 @@ export async function POST(request: NextRequest) {
     // Call the existing RPC — atomic + idempotent
     // v88 — pass grand_total as p_amount (= what Paymob charged the student).
     // The v89 RPC's amount_mismatch check compares against orders.grand_total.
+    // v299: post the fee Kashier actually charged for this transaction.
+    const feeParams = await activationFeeParams({
+      gatewayId: (o as { gateway_id?: string | null }).gateway_id ?? resolvedGatewayId ?? null,
+      transactionId: webhookResult.providerTransactionId ?? null,
+      currency: o.currency,
+      orderId: o.id,
+      siblings: orderMinorUnits([{ id: o.id, amount: Number(o.grand_total ?? o.amount) }]) ?? [],
+    });
     const { data: rpcResult, error: rpcErr } = await supabaseServer.rpc(
       'activate_subscription_after_payment',
       {
+        ...feeParams,
         p_order_id: o.id,
         p_provider_payment_id: webhookResult.providerTransactionId || `gateway_${randomUUID()}`,
         p_amount: Number(o.grand_total ?? o.amount),
