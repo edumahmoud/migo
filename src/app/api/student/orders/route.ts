@@ -687,7 +687,7 @@ export async function POST(request: NextRequest) {
   // v116 — distinguish free-plan reservations so the student understands
   // the order is now in pending state and they cannot re-book the same
   // plan while it's pending.
-  const message = ordersMessage(createdOrders, skippedOrders);
+  const message = ordersMessage(createdOrders, skippedOrders, notAvailableSubjects.length);
 
   return NextResponse.json({
     success: true,

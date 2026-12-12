@@ -28,10 +28,13 @@ export type FreeActivationPayload = {
   p_period_days: number;
 };
 
-/** The exact arguments the activation RPC receives for a free plan. */
+/**
+ * The exact arguments the activation RPC receives for a free plan.
+ *
+ * `periodDays` is passed through untouched: the route decides it with
+ * `effectiveDurationDays ?? 30`, and this module must not second-guess that.
+ */
 export function freeActivationPayload(input: FreeActivationInput): FreeActivationPayload {
-  const days = Number(input.periodDays);
-  const periodDays = Number.isFinite(days) && days > 0 ? Math.trunc(days) : 30;
   return {
     p_order_id: input.orderId,
     p_provider_payment_id: `free_${input.orderId}`,
@@ -44,7 +47,7 @@ export function freeActivationPayload(input: FreeActivationInput): FreeActivatio
       plan_id: input.planId ?? null,
     },
     p_confirmed_by: input.confirmedBy,
-    p_period_days: periodDays,
+    p_period_days: input.periodDays as number,
   };
 }
 
@@ -60,28 +63,30 @@ export type SkippedOrderSummary = { amount?: number | string | null };
 /**
  * The message returned with the order-creation response.
  *
- * A free order that was activated says so. The "waiting for activation" copy is
- * kept only for the case it still describes: a free order that exists but was
- * not activated.
+ * It reports each outcome that actually happened, so a mixed request never
+ * hides the payment step and never claims activation for something that was
+ * only queued or skipped.
  */
 export function ordersMessage(
   createdOrders: readonly CreatedOrderSummary[],
   skippedOrders: readonly SkippedOrderSummary[],
+  notAvailable = 0,
 ): string {
-  if (createdOrders.length === 0 && skippedOrders.length > 0) {
-    const isAllFree = skippedOrders.every((o) => Number(o.amount ?? 0) === 0);
-    return isAllFree
-      ? 'لديك طلبات معلّقة بالفعل لهذه المقررات — تم حجزها بانتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.'
-      : 'لديك طلبات قيد الدفع بالفعل — يمكنك إتمام الدفع الآن أو إلغاؤها لإعادة المحاولة.';
-  }
-  if (createdOrders.some((o) => o.free && o.activated)) {
-    return 'تم تفعيل المقررات المجانية فورًا — تقدر تفتحها من صفحة مقرراتك الآن.';
-  }
-  if (createdOrders.some((o) => o.free)) {
-    return 'تم حجز الطلبات المجانية بنجاح — في انتظار تفعيل الوكيل/المدرس. لا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.';
-  }
-  if (createdOrders.some((o) => o.status === 'pending')) {
-    return 'تم إنشاء الطلبات. سيتم تفعيل المقررات بعد موافقة الوكيل/المدرس أو بعد إتمام الدفع.';
-  }
+  const parts: string[] = [];
+
+  const activatedFree = createdOrders.filter((o) => o.free && o.activated).length;
+  const unactivatedFree = createdOrders.filter((o) => o.free && !o.activated).length;
+  const paidPending = createdOrders.filter((o) => !o.free && o.status === 'pending').length;
+  const skippedFree = skippedOrders.filter((o) => Number(o.amount ?? 0) === 0).length;
+  const skippedPaid = skippedOrders.length - skippedFree;
+
+  if (activatedFree > 0) parts.push('تم تفعيل المقررات المجانية فورًا، ويمكنك فتحها من صفحة مقرراتك الآن.');
+  if (unactivatedFree > 0) parts.push('وهناك طلبات مجانية في انتظار تفعيل الوكيل أو المدرس.');
+  if (paidPending > 0) parts.push('أما الطلبات المدفوعة فتحتاج إلى إتمام الدفع لتفعيل المقررات.');
+  if (skippedFree > 0) parts.push('ولديك طلبات مجانية معلّقة بالفعل في انتظار التفعيل، ولا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.');
+  if (skippedPaid > 0) parts.push('ولديك طلبات قيد الدفع بالفعل، يمكنك إتمام الدفع الآن أو إلغاؤها لإعادة المحاولة.');
+
+  if (parts.length > 0) return parts.join(' ');
+  if (notAvailable > 0) return 'تعذّر تفعيل المقررات المطلوبة، حاول مرة أخرى.';
   return 'تم إنشاء الطلبات بنجاح.';
 }
