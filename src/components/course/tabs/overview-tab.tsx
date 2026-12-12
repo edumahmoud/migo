@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
+  ClipboardList,
   Users,
   File,
   Calendar,
@@ -73,6 +74,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
   const [lectureDates, setLectureDates] = useState<string[]>([]);
   const [studentDates, setStudentDates] = useState<string[]>([]);
   const [fileDates, setFileDates] = useState<string[]>([]);
+  const [assignmentDates, setAssignmentDates] = useState<string[]>([]);
   const [recentLectures, setRecentLectures] = useState<Lecture[]>([]);
   const [recentFiles, setRecentFiles] = useState<SubjectFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,7 +132,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
         supabase.from('lectures').select('*').eq('subject_id', subjectId).order('created_at', { ascending: false }),
         supabase.from('subject_students').select('created_at').eq('subject_id', subjectId),
         supabase.from('subject_files').select('*').eq('subject_id', subjectId).order('created_at', { ascending: false }),
-        supabase.from('assignments').select('*', { count: 'exact', head: true }).eq('subject_id', subjectId),
+        supabase.from('assignments').select('created_at').eq('subject_id', subjectId),
       ]);
 
       const lectures = ((lecturesResult.data as Lecture[]) || []).filter(l => !l.title.startsWith('__'));
@@ -140,6 +142,8 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
       setRecentFiles(files.slice(0, 3));
       setLectureDates(lectures.map((l) => l.created_at).filter(Boolean) as string[]);
       setFileDates(files.map((f) => f.created_at).filter(Boolean) as string[]);
+      const assignmentRows = (assignmentsResult.data as { created_at: string }[] | null) || [];
+      setAssignmentDates(assignmentRows.map((r) => r.created_at).filter(Boolean));
       const studentRows = (studentsResult.data as { created_at: string }[] | null) || [];
       setStudentDates(studentRows.map((r) => r.created_at).filter(Boolean));
 
@@ -147,7 +151,7 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
         totalLectures: lectures.length,
         totalStudents: studentRows.length,
         totalFiles: files.length,
-        totalAssignments: assignmentsResult.count || 0,
+        totalAssignments: assignmentRows.length,
       });
     } catch (err) {
       console.error('Fetch overview data error:', err);
@@ -342,11 +346,11 @@ export default function OverviewTab({ profile, role, subjectId, subject }: Overv
           sparkline={<Sparkline values={cumulativeByMonth(fileDates)} />}
         />
         <StatCard
-          icon={<BookOpen className="h-5 w-5" />}
-          label={t('lessonsCount')}
-          value={stats.totalLectures}
+          icon={<ClipboardList className="h-5 w-5" />}
+          label={t('courseAssignments')}
+          value={stats.totalAssignments}
           color="rose"
-          sparkline={<Sparkline values={cumulativeByMonth(lectureDates)} />}
+          sparkline={<Sparkline values={cumulativeByMonth(assignmentDates)} />}
         />
       </motion.div>
 
