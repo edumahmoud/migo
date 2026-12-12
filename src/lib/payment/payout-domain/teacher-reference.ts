@@ -14,6 +14,7 @@ import { isGeneratedTransactionCode } from '@/lib/payment/utils';
 
 export function teacherPayoutReference(row: {
   id?: string | null;
+  status?: string | null;
   transfer_reference?: string | null;
   provider_reference?: string | null;
 }): string | null {
@@ -27,5 +28,8 @@ export function teacherPayoutReference(row: {
   // not return its own reference, so that value proves nothing about the
   // transfer and is not shown as one.
   if (row.id && provider === row.id) return null;
+  // A gateway reference belongs to a transfer that actually went through. While
+  // the payout is still pending or has failed there is no settlement reference.
+  if (row.status && row.status !== 'completed') return null;
   return provider;
 }

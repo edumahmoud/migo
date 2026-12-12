@@ -35,6 +35,21 @@ describe('teacherPayoutReference', () => {
     expect(teacherPayoutReference({ id, provider_reference: 'PMB-8874123' })).toBe('PMB-8874123');
   });
 
+  it('does not present a gateway reference while the payout is not completed', () => {
+    expect(teacherPayoutReference({ status: 'pending', provider_reference: 'PMB-8874123' })).toBeNull();
+    expect(teacherPayoutReference({ status: 'processing', provider_reference: 'PMB-8874123' })).toBeNull();
+    expect(teacherPayoutReference({ status: 'failed', provider_reference: 'PMB-8874123' })).toBeNull();
+    expect(teacherPayoutReference({ status: 'completed', provider_reference: 'PMB-8874123' })).toBe('PMB-8874123');
+  });
+
+  it('still shows the typed transfer number on a manual settlement', () => {
+    expect(teacherPayoutReference({ status: 'completed', transfer_reference: '10203040' })).toBe('10203040');
+  });
+
+  it('keeps leading zeros in the typed number', () => {
+    expect(teacherPayoutReference({ transfer_reference: '0010203040' })).toBe('0010203040');
+  });
+
   it('recognises the generator output as internal', () => {
     const code = generateTransactionCode();
     expect(isGeneratedTransactionCode(code)).toBe(true);

@@ -284,7 +284,7 @@ export default function TeacherPayoutsSection() {
                         visual alignment in both LTR + RTL layouts. */}
                     <TableRow>
                       <SortableHead label={isRTL ? 'التاريخ' : 'Date'} active={sortKey === 'date'} dir={sortDir} onSort={(d) => onSort('date', d)} align="center" className="text-center w-[140px] sm:w-[170px]" />
-                      <SortableHead label={isRTL ? 'المرجع' : 'Reference'} active={sortKey === 'reference'} dir={sortDir} onSort={(d) => onSort('reference', d)} align="center" className="text-center w-[120px] sm:w-[160px]" />
+                      <SortableHead label={isRTL ? 'مرجع التسوية' : 'Settlement reference'} active={sortKey === 'reference'} dir={sortDir} onSort={(d) => onSort('reference', d)} align="center" className="text-center w-[120px] sm:w-[160px]" />
                       <TableHead className="text-center">{isRTL ? 'الوسيلة' : 'Method'}</TableHead>
                       <SortableHead label={isRTL ? 'المبلغ' : 'Amount'} active={sortKey === 'amount'} dir={sortDir} onSort={(d) => onSort('amount', d)} align="center" className="text-center w-[110px] sm:w-[130px]" />
                       <TableHead className="text-center w-[90px] sm:w-[100px]">{isRTL ? 'الحالة' : 'Status'}</TableHead>
@@ -392,8 +392,8 @@ export default function TeacherPayoutsSection() {
                 </DialogDescription>
                 <p className="text-[11px] text-muted-foreground">
                   {teacherPayoutReference(selected)
-                    ? (isRTL ? 'الرقم أعلاه هو مرجع التحويل الذي يمكن مطابقته في كشف الحساب.' : 'The number above is the transfer reference you can match against your bank statement.')
-                    : (isRTL ? 'لا يوجد مرجع تحويل مسجَّل لهذه التسوية.' : 'This settlement has no transfer reference recorded.')}
+                    ? (isRTL ? 'الرقم أعلاه هو مرجع التسوية الذي يمكن مطابقته في كشف الحساب.' : 'The number above is the settlement reference you can match against your bank statement.')
+                    : (isRTL ? 'لا يوجد مرجع تسوية مسجَّل لهذه التسوية.' : 'This settlement has no settlement reference recorded.')}
                 </p>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
@@ -411,7 +411,7 @@ export default function TeacherPayoutsSection() {
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
                   <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
-                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع التحويل' : 'Transfer reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{teacherPayoutReference(selected) ?? '—'}</p></div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع التسوية' : 'Settlement reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{teacherPayoutReference(selected) ?? '—'}</p></div>
                 {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-rose-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (

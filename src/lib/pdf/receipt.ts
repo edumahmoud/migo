@@ -106,7 +106,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     teacher_payout: 'Payout Receipt — Teacher',
     admin_transaction: 'Transaction Receipt — Admin',
     phone: 'Phone',
-    date: 'Date', txId: 'Transaction ID', orderId: 'Order ID', status: 'Status',
+    date: 'Date', txId: 'Transaction ID', payoutRef: 'Settlement reference', orderId: 'Order ID', status: 'Status',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
@@ -121,7 +121,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     teacher_payout: 'إيصال تسوية - المدرس',
     admin_transaction: 'إيصال معاملة - الإدارة',
     phone: 'رقم الهاتف',
-    date: 'التاريخ', txId: 'رقم العملية', orderId: 'رقم الطلب', status: 'الحالة',
+    date: 'التاريخ', txId: 'رقم العملية', payoutRef: 'مرجع التسوية', orderId: 'رقم الطلب', status: 'الحالة',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المدرس', notes: 'ملاحظات:',
@@ -313,7 +313,7 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   // ── Metadata (stacked) ──
   // Pin Cairo time: the server runs in UTC, but every user-facing surface shows Africa/Cairo.
   await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' }));
-  await field(T.txId, data.transactionCode);
+  await field(data.receiptType === 'teacher_payout' ? T.payoutRef : T.txId, data.transactionCode);
   if (data.status) await field(T.status, T[data.status] ?? data.status);
 
   // ── Parties ──
