@@ -60,7 +60,7 @@ test('missing, nonpositive, gross-or-higher, mismatched or fractional settlement
 test('a lower net payout without a matching confirmed fee remains unattributed', () => {
   const gross = { currency: 'EGP', amountMinor: 10_000 };
   const settled = { ...gross, amountMinor: 9_000 };
-  const result = { kind: 'unattributed_deduction', deducted: { ...gross, amountMinor: 1_000 } };
+  const result = { kind: 'unattributed_deduction' as const, deducted: { ...gross, amountMinor: 1_000 } };
   expect(checkSettlementFee(gross, settled)).toEqual(result);
   expect(checkSettlementFee(gross, settled, { ...gross, amountMinor: 570 })).toEqual(result);
 });
