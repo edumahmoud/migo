@@ -563,7 +563,7 @@ export default function TeacherFinancialSection() {
             }
             primary
             primaryValueClassName="text-4xl sm:text-6xl"
-            className="col-span-2 lg:col-span-1 lg:row-span-2"
+            className="col-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />

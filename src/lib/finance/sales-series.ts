@@ -20,7 +20,18 @@ export type SalesSeriesPoint = { day: string; total: number };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** One point per calendar day (the date part of `created_at`), oldest first. */
+/** Longest span that gets empty days filled in; beyond it the days stand as they are. */
+const MAX_FILLED_DAYS = 120;
+
+const toUtc = (day: string) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
+const fromUtc = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/**
+ * One point per calendar day (the date part of `created_at`, the same boundary
+ * the server's date filter uses), oldest first. Days with no sale in the middle
+ * of the range are kept as zero: a line that skips them would draw two distant
+ * days as neighbours and claim a shape the ledger does not have.
+ */
 export function buildSalesSeries(rows: readonly SalesSeriesInput[] | null | undefined): SalesSeriesPoint[] {
   const byDay = new Map<string, number>();
   for (const row of rows ?? []) {
@@ -30,9 +41,24 @@ export function buildSalesSeries(rows: readonly SalesSeriesInput[] | null | unde
     const amount = Number(raw);
     byDay.set(day, (byDay.get(day) ?? 0) + (Number.isFinite(amount) ? amount : 0));
   }
-  return [...byDay.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([day, total]) => ({ day, total: Math.round(total * 100) / 100 }));
+  const days = [...byDay.keys()].sort();
+  if (days.length === 0) return [];
+
+  const first = toUtc(days[0]);
+  const last = toUtc(days[days.length - 1]);
+  const spanDays = Math.round((last - first) / 86_400_000) + 1;
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+
+  if (spanDays > MAX_FILLED_DAYS) {
+    return days.map((day) => ({ day, total: round2(byDay.get(day) ?? 0) }));
+  }
+
+  const out: SalesSeriesPoint[] = [];
+  for (let ms = first; ms <= last; ms += 86_400_000) {
+    const day = fromUtc(ms);
+    out.push({ day, total: round2(byDay.get(day) ?? 0) });
+  }
+  return out;
 }
 
 /** True when the line would say something: at least two days to draw between. */
