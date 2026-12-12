@@ -88,6 +88,7 @@ import AppSidebar from '@/components/shared/app-sidebar';
 import AppHeader from '@/components/shared/app-header';
 import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import SettingsSection from '@/components/shared/settings-section';
+import AdminGoalsSection from '@/components/admin/admin-goals-section';
 import ChatSection from '@/components/shared/chat-section';
 import InstitutionSection from '@/components/admin/institution-section';
 import TeacherVisibilityCard from '@/components/admin/teacher-visibility-card';
@@ -4372,6 +4373,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {activeSection === 'dashboard' && (
                 <motion.div key="dashboard" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
                   {renderDashboard()}
+                </motion.div>
+              )}
+              {activeSection === 'goals' && (
+                <motion.div key="goals" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminGoalsSection />
                 </motion.div>
               )}
               {activeSection === 'users' && (

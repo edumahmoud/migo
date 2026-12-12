@@ -428,7 +428,8 @@
     "studentSubjects": "مقرراتي",
     "studentTeachers": "المدرسين والمقررات",
     "auditLog": "سجل التدقيق",
-    "sharedLabs": "المعامل المشتركة"
+    "sharedLabs": "المعامل المشتركة",
+    "goals": "الأهداف"
   },
   "roles": {
     "student": "طالب",

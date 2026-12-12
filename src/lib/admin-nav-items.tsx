@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Activity, Ban, Bell, BookOpen, Building2, ClipboardList, Database, DollarSign, Download,
   Eye, FileText, LayoutDashboard, Megaphone, MessageCircle, Monitor, PartyPopper, Send,
-  Settings, ShieldAlert, TrendingUp, Users, Wallet,
+  Settings, ShieldAlert, Target, TrendingUp, Users, Wallet,
 } from 'lucide-react';
 
 export type AdminNavItemDef = {
@@ -29,6 +29,7 @@ export const adminNavItemDefs: AdminNavItemDef[] = [
   { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
   { id: 'reports', labelKey: 'nav.reports', icon: <TrendingUp className="h-5 w-5" /> },
   { id: 'notifications', labelKey: 'nav.notifications', icon: <Bell className="h-5 w-5" /> },
+  { id: 'goals', labelKey: 'nav.goals', icon: <Target className="h-5 w-5" /> },
   { id: 'chat', labelKey: 'nav.chat', icon: <MessageCircle className="h-5 w-5" /> },
   { id: 'settings', labelKey: 'nav.settings', icon: <Settings className="h-5 w-5" /> },
   { id: 'financialManagement', labelKey: 'nav.financialManagement', icon: <DollarSign className="h-5 w-5" /> },
