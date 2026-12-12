@@ -4561,6 +4561,9 @@
       "paymentSummaryDesc": "راجع تفاصيل الطلب قبل إتمام الدفع",
       "course": "المقرر",
       "monthlySubscription": "اشتراك شهري",
+      "yearlySubscription": "اشتراك سنوي",
+      "subscription": "اشتراك",
+      "customDuration": "اشتراك لمدة {days} يوماً",
       "subscriptionDuration": "مدة الاشتراك",
       "oneMonth": "شهر واحد (يتجدد شهرياً)",
       "amount": "المبلغ",
@@ -6198,6 +6201,7 @@
     "suspendedBadge": "مُوقَف",
     "freeBadge": "مجاني",
     "paidBadge": "مدفوع",
+    "unavailableBadge": "غير متاح",
     "grantedBadge": "ممنوح من الإدارة",
     "grantedBadgeTeacher": "ممنوح من المدرس",
     "grantUntil": "حتى {date}",
@@ -7585,9 +7589,9 @@
     "reasonLabel": "السبب: ",
     "suspensionExpires": "ينتهي الإيقاف: ",
     "indefiniteSuspension": "إيقاف غير محدد المدة — تواصل مع المدرس",
-    "monthlyFee": "رسوم الاشتراك الشهري (ج.م/شهر)",
+    "monthlyFee": "سعر الاشتراك الافتراضي (ج.م)",
     "freePlaceholder": "0 = مجاناً",
-    "feeNote": "الاشتراك شهري — يدفع الطالب كل شهر. 0 = مجاناً. لا يمكن للطالب تعديل السعر — يُقرأ من قاعدة البيانات."
+    "feeNote": "هذا السعر يُستخدم فقط للمقرر الذي ليس له خطط اشتراك. عند وجود خطة مفعّلة، السعر والمدة يُقرآن من الخطة نفسها، ولا قيمة لهذا الحقل. 0 = مجاناً. لا يمكن للطالب تعديل السعر."
   },
   "legal": {
     "terms": "شروط الاستخدام",

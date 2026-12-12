@@ -59,6 +59,7 @@ interface OrderRow {
   subject_id: string;
   amount: number;
   base_amount: number | null;
+  plan_duration_days?: number | null;
   grand_total: number | null;
   currency: string;
   status: string;
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, base_amount, grand_total,
-      currency, status, checkout_session_id, gateway_id, created_at,
+      currency, status, checkout_session_id, gateway_id, created_at, plan_duration_days,
       subjects:subject_id ( name, price )
     `)
     .in('id', orderIds)
@@ -253,6 +254,7 @@ export async function POST(request: NextRequest) {
     currency: o.currency,
     base_amount: o.base_amount != null ? Number(o.base_amount) : undefined,
     subject_price: o.subjects?.price != null ? Number(o.subjects.price) : undefined,
+    plan_duration_days: o.plan_duration_days != null ? Number(o.plan_duration_days) : undefined,
   }));
 
   return NextResponse.json({

@@ -113,6 +113,8 @@ export interface PaymentSummaryOrder {
   feesTotal?: number;
   /** v88 — grand total sent to Paymob (base + fees). For pre-v88 orders, equals amount. */
   grandTotal?: number;
+  /** The plan's duration in days, so checkout can name the subscription it is selling. */
+  planDurationDays?: number;
   /** v88 — per-fee breakdown for the invoice display. */
   feesBreakdown?: Array<{
     code: string;
@@ -376,6 +378,7 @@ export interface CheckoutSessionItem {
   // sessions (created before this fix shipped) won't have them.
   base_amount?: number;     // base price (plan.price OR subject.price)
   subject_price?: number;   // original catalog price (subject.price)
+  plan_duration_days?: number; // the plan's duration, for the subscription label
 }
 
 export interface CreateSessionResult {

@@ -23,6 +23,8 @@ export interface ResolvedOrder {
   /** A zero-price order activates on the spot, so there is nothing to pay. */
   activated?: boolean;
   periodDays?: number;
+  /** The plan's duration, so the payment dialog can name the subscription. */
+  planDurationDays?: number;
 }
 
 type OrderRow = Record<string, unknown> & { subject_id?: string; id?: string; order_id?: string };
@@ -57,5 +59,6 @@ export function resolveCreatedOrder(json: CreateOrderResponse, subjectId: string
     feesBreakdown: Array.isArray(row.fees_breakdown) ? (row.fees_breakdown as unknown[]) : undefined,
     activated: row.activated === true,
     periodDays: num(row.period_days),
+    planDurationDays: num(row.plan_duration_days),
   };
 }

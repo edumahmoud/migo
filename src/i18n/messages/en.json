@@ -6052,6 +6052,9 @@
     "choosePlan": "Choose the plan",
     "monthlySubscription": "Monthly subscription",
     "yearlySubscription": "Yearly subscription",
+    "subscription": "Subscription",
+    "customDuration": "Subscription for {days} days",
+    "yearlySubscription": "Yearly subscription",
     "requestFormTitle": "Activation request details",
     "requestFormDesc": "Your request will be sent to the platform administration. The support team will contact you to complete activation after payment confirmation.",
     "notesOptional": "Notes (optional)",
@@ -6198,6 +6201,7 @@
     "suspendedBadge": "Suspended",
     "freeBadge": "Free",
     "paidBadge": "Paid",
+    "unavailableBadge": "Unavailable",
     "grantedBadge": "Granted by admin",
     "grantedBadgeTeacher": "Granted by teacher",
     "grantUntil": "until {date}",
@@ -7585,9 +7589,9 @@
     "reasonLabel": "Reason: ",
     "suspensionExpires": "Suspension expires: ",
     "indefiniteSuspension": "Indefinite suspension — contact the teacher",
-    "monthlyFee": "Monthly subscription fee (EGP/month)",
+    "monthlyFee": "Default subscription price (EGP)",
     "freePlaceholder": "0 = free",
-    "feeNote": "Subscription is monthly — the student pays every month. 0 = free. The student cannot edit the price — it is read from the database."
+    "feeNote": "This price applies only to a course with no subscription plans. When an active plan exists, the price and duration come from the plan itself and this field has no effect. 0 = free. The student cannot edit the price."
   },
   "legal": {
     "terms": "Terms of Use",

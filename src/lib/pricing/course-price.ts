@@ -1,0 +1,108 @@
+/**
+ * One rule for what a course costs.
+ *
+ * The course list badge, the order creation and the checkout label all have to
+ * agree. They did not: a course with a 950 EGP custom plan showed a "مجاني"
+ * badge because the badge read the legacy `subjects.price` column, which is 0
+ * on every course that prices through plans.
+ *
+ * The rule:
+ *   - a course with no plan rows keeps the legacy `subjects.price` (old courses
+ *     still price that way, and a 0 there is a genuinely free course);
+ *   - a course with plan rows prices ONLY from its active plans — a 0 in the
+ *     legacy column cannot make it free;
+ *   - a course whose plans are all deactivated is not free and not for sale.
+ *     It is `unavailable`, never a 0-amount order.
+ */
+
+export interface PlanPriceRow {
+  id: string;
+  price: number | string | null;
+  is_active?: boolean | null;
+  period_type?: string | null;
+  duration_days?: number | null;
+  period_label?: string | null;
+}
+
+export type CoursePriceSource = 'plan' | 'legacy' | 'unavailable';
+
+export interface CoursePrice {
+  /** Where the number comes from: an active plan, the legacy column, or nowhere. */
+  source: CoursePriceSource;
+  /** The amount a student pays for the default plan. 0 when unavailable. */
+  price: number;
+  /** The plan the price came from, if any. */
+  plan: PlanPriceRow | null;
+}
+
+/** Coerce a numeric column that may arrive as a string from PostgREST. */
+function amount(v: number | string | null | undefined): number {
+  const n = Number(v ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** A plan row is active unless it says otherwise; a null flag means active. */
+function isActive(p: PlanPriceRow): boolean {
+  return p.is_active !== false;
+}
+
+/**
+ * Resolve what a course costs.
+ *
+ * `plans` should be every plan row of the course, in display order (sort_order).
+ * When several plans are active the first one is the default, which is the plan
+ * order creation picks for a student who did not choose one.
+ */
+export function resolveCoursePrice(
+  subjectPrice: number | string | null | undefined,
+  plans: PlanPriceRow[] | null | undefined,
+): CoursePrice {
+  const rows = plans ?? [];
+
+  if (rows.length === 0) {
+    return { source: 'legacy', price: amount(subjectPrice), plan: null };
+  }
+
+  const active = rows.filter(isActive);
+  if (active.length === 0) {
+    return { source: 'unavailable', price: 0, plan: null };
+  }
+
+  const chosen = active[0];
+  return { source: 'plan', price: amount(chosen.price), plan: chosen };
+}
+
+export type CoursePriceBadge = 'free' | 'paid' | 'unavailable';
+
+/**
+ * What the course card should say. `unavailable` covers the case the badge used
+ * to lie about: plans exist but every one is switched off, so the course cannot
+ * be bought at any price and is certainly not free.
+ */
+export function coursePriceBadge(
+  subjectPrice: number | string | null | undefined,
+  plans: PlanPriceRow[] | null | undefined,
+): CoursePriceBadge {
+  const resolved = resolveCoursePrice(subjectPrice, plans);
+  if (resolved.source === 'unavailable') return 'unavailable';
+  return resolved.price > 0 ? 'paid' : 'free';
+}
+
+/**
+ * How the checkout names the subscription the student is buying.
+ *
+ * Orders snapshot the plan's `plan_duration_days` but not its period label, so
+ * the label is derived from the duration the student is actually buying. A
+ * custom 120-day plan must never be called a monthly subscription.
+ */
+export type SubscriptionLabel =
+  | { kind: 'monthly' }
+  | { kind: 'yearly' }
+  | { kind: 'custom'; days: number };
+
+export function subscriptionLabel(durationDays: number | null | undefined): SubscriptionLabel {
+  const days = Math.round(amount(durationDays));
+  if (days === 30) return { kind: 'monthly' };
+  if (days === 365) return { kind: 'yearly' };
+  return { kind: 'custom', days };
+}

@@ -65,6 +65,7 @@ import { inAppCheckoutAllowedHere } from '@/lib/platform/native-shell';
 import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
 import HostedCheckoutSheet from '@/components/student/hosted-checkout-sheet';
 import type { IframeCheckout } from '@/lib/payment/in-app-checkout';
+import { subscriptionLabel } from '@/lib/pricing/course-price';
 import { toast } from 'sonner';
 import {
   abandonStoredSession,
@@ -184,7 +185,7 @@ export function PaymentSummaryDialog({
   // below (base + fees = grand_total). Showing grand_total per-item would
   // double-count the fees (the user would see X+fees per item, then base
   // + fees = grand total AGAIN at the bottom).
-  const items: Array<{ subjectName: string; amount: number; currency: string; subjectPrice?: number }> = isMultiMode
+  const items: Array<{ subjectName: string; amount: number; currency: string; subjectPrice?: number; planDurationDays?: number }> = isMultiMode
     ? (sessionItems as CheckoutSessionItem[]).map((it) => {
         const baseAmount = it.base_amount !== undefined ? Number(it.base_amount)
           : (it.subject_price !== undefined ? Number(it.subject_price) : Number(it.amount));
@@ -193,13 +194,14 @@ export function PaymentSummaryDialog({
           amount: baseAmount,
           currency: it.currency,
           subjectPrice: it.subject_price !== undefined ? Number(it.subject_price) : undefined,
+          planDurationDays: it.plan_duration_days !== undefined ? Number(it.plan_duration_days) : undefined,
         };
       })
     // v88+ — show the BASE price (subscription cost) as the item amount,
     // NOT the grand_total. The grand_total appears in the breakdown section
     // below (base + fees = grand_total). Showing grand_total here would
     // make it look like the total is being added ON TOP of the course price.
-    : (order ? [{ subjectName: order.subjectName, amount: Number(order.baseAmount ?? order.amount), currency: order.currency }] : []);
+    : (order ? [{ subjectName: order.subjectName, amount: Number(order.baseAmount ?? order.amount), currency: order.currency, planDurationDays: order.planDurationDays }] : []);
 
   // v88 — fees breakdown (single-order mode only for now)
   // These come from the caller's props — but if the caller didn't pass
@@ -712,7 +714,16 @@ export function PaymentSummaryDialog({
                     </div>
                   )}
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    {t('student.payment.monthlySubscription')}
+                    {(() => {
+                      // Name the subscription the student is actually buying. A
+                      // custom 120-day plan is not a monthly subscription.
+                      const label = subscriptionLabel(it.planDurationDays);
+                      if (label.kind === 'monthly') return t('student.payment.monthlySubscription');
+                      if (label.kind === 'yearly') return t('student.payment.yearlySubscription');
+                      return label.days > 0
+                        ? t('student.payment.customDuration', { days: label.days })
+                        : t('student.payment.subscription');
+                    })()}
                   </div>
                 </div>
                 <div className="text-end shrink-0 flex items-center gap-2">

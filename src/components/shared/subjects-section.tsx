@@ -1,6 +1,7 @@
 'use client';
 
 import { hasRepeatedStandardPlan, nextPlanType } from '@/lib/orders/plan-types';
+import { type PlanPriceRow, coursePriceBadge } from '@/lib/pricing/course-price';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import { fileServeUrl } from '@/lib/serve-url';
 import { dedupedGet } from '@/lib/dedupe-fetch';
@@ -39,6 +40,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Wallet,
+  PowerOff,
   Undo2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -230,6 +232,34 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loadingSubjects, setLoadingSubjects] = useState(true);
   const [teacherNames, setTeacherNames] = useState<Record<string, string>>({});
+  // Plan rows per course (active and inactive). The card's free/paid badge reads
+  // these, not the legacy subjects.price: a course priced by a custom plan has
+  // price = 0 in that column and used to be labelled free.
+  const [plansBySubject, setPlansBySubject] = useState<Record<string, PlanPriceRow[]>>({});
+
+  // One request for every listed course. The server reads the plans with the
+  // service role because RLS hides switched-off plans from the client, and a
+  // hidden plan is what made a 950-EGP course read as free.
+  useEffect(() => {
+    const ids = subjects.map((s) => s.id);
+    if (ids.length === 0) {
+      setPlansBySubject({});
+      return;
+    }
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/subjects/pricing?ids=${ids.join(',')}`, { cache: 'no-store' });
+        const body = await res.json() as { success?: boolean; data?: Record<string, PlanPriceRow[]> };
+        if (!alive || !body?.success || !body.data) return;
+        setPlansBySubject(body.data);
+      } catch {
+        // A failed pricing read leaves the badge on the legacy price rather than
+        // blocking the list; the checkout still prices from the plans.
+      }
+    })();
+    return () => { alive = false; };
+  }, [subjects]);
 
   // ─── Copy code state ───
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
@@ -1438,6 +1468,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             baseAmount: Number(paid.base_amount ?? paid.amount),
             feesTotal: Number(paid.fees_total ?? 0),
             grandTotal: Number(paid.grand_total ?? paid.amount),
+            planDurationDays: Number((paid as { plan_duration_days?: number }).plan_duration_days ?? 0) || undefined,
             feesBreakdown: paid.fees_breakdown ?? [],
           });
           setPaymentSummaryOpen(true);
@@ -2335,7 +2366,12 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           {/* Shows "مجاني" (free) OR "مدفوع" (paid) — NO price/شهر */}
                           {(() => {
                             const price = subject.price ?? 0;
-                            const isFree = !price || price === 0;
+                            // The badge prices the course the way checkout does: a
+                            // course that has plans is priced by its plans, so a 0 in
+                            // the legacy price column cannot label it free.
+                            const priceState = coursePriceBadge(price, plansBySubject[subject.id]);
+                            const isFree = priceState === 'free';
+                            const isUnavailable = priceState === 'unavailable';
                             // A grant is neither free nor paid: say what it is, and say who
                             // granted it. Both an administrator's grant and a teacher's
                             // hand-add count, because both are seats nobody paid for.
@@ -2352,6 +2388,11 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                     {subscriptions[subject.id]?.grant_expires_at
                                       ? ` · ${t('subjectsSection.grantUntil', { date: new Date(subscriptions[subject.id].grant_expires_at as string).toLocaleDateString('ar-EG') })}`
                                       : ''}
+                                  </span>
+                                ) : isUnavailable ? (
+                                  <span className="bg-muted border border-border text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                                    <PowerOff className="h-3 w-3 shrink-0" />
+                                    {t('subjectsSection.unavailableBadge')}
                                   </span>
                                 ) : isFree ? (
                                   <span className="bg-emerald-50 dark:bg-white/10 border border-emerald-200 dark:border-border text-emerald-700 dark:text-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
@@ -3532,6 +3573,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                   feesTotal: Number(created.fees_total ?? 0),
                                   grandTotal: Number(created.grand_total ?? subjectPreview.price),
                                   feesBreakdown: (created as { fees_breakdown?: Array<{ code: string; name_ar: string; name_en: string; fee_kind: string; value: number; base_amount: number; calculated_amount: number }> }).fees_breakdown ?? [],
+                                  planDurationDays: Number((created as { plan_duration_days?: number }).plan_duration_days ?? 0) || undefined,
                                 });
                                 setPaymentSummaryOpen(true);
                                 setJoinCodeOpen(false);

@@ -9,6 +9,7 @@ import { freeActivationPayload, ordersMessage } from '@/lib/orders/free-plan';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
+import { type PlanPriceRow, resolveCoursePrice } from '@/lib/pricing/course-price';
 
 /**
  * POST /api/student/orders
@@ -150,29 +151,41 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // v116 FIX: if NO plans were explicitly selected (allPlanIdsToFetch is
-  // empty), auto-fetch each subject's DEFAULT plan.
-  if (allPlanIdsToFetch.size === 0 && requestedSubjectIds.length > 0) {
-    console.log('[student/orders] AUTO-FETCH: no planId sent, fetching default plans for subjects:', requestedSubjectIds);
-    const { data: defaultPlans } = await supabaseServer
+  // Every plan row of the requested subjects — the inactive ones included.
+  // Pricing a course needs to see them: a course whose plans are all switched
+  // off must be refused, never quietly repriced from the legacy subject price
+  // (which is 0 on every course that prices through plans, so the fallback
+  // handed out free seats).
+  const plansBySubject = new Map<string, PlanPriceRow[]>();
+  if (requestedSubjectIds.length > 0) {
+    const { data: allPlanRows } = await supabaseServer
       .from('subject_subscription_plans')
       .select('id, subject_id, period_type, period_label, duration_days, price, is_active')
       .in('subject_id', requestedSubjectIds)
-      .eq('is_active', true)
       .order('sort_order', { ascending: true });
 
-    for (const p of (defaultPlans ?? []) as Array<{
-      id: string; subject_id: string; period_type: string;
-      period_label: string; duration_days: number; price: number; is_active: boolean;
-    }>) {
-      if (!plansBySubjectId.has(p.subject_id)) {
-        console.log('[student/orders] AUTO-FETCH: found plan for subject', p.subject_id, '→ price:', p.price, 'type:', p.period_type);
-        plansBySubjectId.set(p.subject_id, {
-          id: p.id,
-          price: Number(p.price),
-          duration_days: p.duration_days,
-          period_type: p.period_type,
-          period_label: p.period_label,
+    for (const p of (allPlanRows ?? []) as Array<PlanPriceRow & { subject_id: string }>) {
+      const list = plansBySubject.get(p.subject_id) ?? [];
+      list.push(p);
+      plansBySubject.set(p.subject_id, list);
+    }
+  }
+
+  // v116 FIX: if NO plans were explicitly selected (allPlanIdsToFetch is
+  // empty), auto-pick each subject's DEFAULT plan — the first active one in
+  // display order. Subjects with no active plan get no entry, and the order
+  // loop refuses them instead of falling back to the legacy price.
+  if (allPlanIdsToFetch.size === 0) {
+    for (const [sid, rows] of plansBySubject.entries()) {
+      const resolved = resolveCoursePrice(0, rows);
+      if (resolved.source === 'plan' && resolved.plan) {
+        console.log('[student/orders] AUTO-FETCH: found plan for subject', sid, '→ price:', resolved.price, 'type:', resolved.plan.period_type);
+        plansBySubjectId.set(sid, {
+          id: resolved.plan.id,
+          price: resolved.price,
+          duration_days: Number(resolved.plan.duration_days ?? 0),
+          period_type: String(resolved.plan.period_type ?? ''),
+          period_label: String(resolved.plan.period_label ?? ''),
         });
       }
     }
@@ -293,7 +306,7 @@ export async function POST(request: NextRequest) {
   // (Stale ones are left untouched here; they are cancelled by the v186 data cleanup.)
 
   // Map: subject_id → existing pending order (full row)
-  const existingBySubject = new Map<string, { id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }>(
+  const existingBySubject = new Map<string, { id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string; plan_duration_days?: number | null }>(
     (currentPending as unknown as Array<{ id: string; subject_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }>)
       .map((o) => [o.subject_id, o])
   );
@@ -335,7 +348,7 @@ export async function POST(request: NextRequest) {
   }
   const feeRowsForAll = activeFees.data;
   const createdOrders: Array<Record<string, unknown>> = [];
-  const skippedOrders: Array<{ subject_id: string; order_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string }> = [];
+  const skippedOrders: Array<{ subject_id: string; order_id: string; amount: number; base_amount: number | null; fees_total: number | null; grand_total: number | null; currency: string; plan_duration_days?: number | null }> = [];
   for (const subjectId of requestedSubjectIds) {
     if (alreadySubscribed.has(subjectId)) {
       notAvailableSubjects.push({ subject_id: subjectId, reason: 'أنت مشترك بالفعل في هذا المقرر' });
@@ -359,6 +372,18 @@ export async function POST(request: NextRequest) {
     }
     const subject = subjectsMap.get(subjectId);
     if (!subject) continue;
+
+    // The course's plans decide its price. A course with plans and no active
+    // one has nothing for sale — refusing it here is what stops the legacy 0
+    // from becoming a free activation.
+    const coursePrice = resolveCoursePrice(subject.price, plansBySubject.get(subjectId) ?? []);
+    if (coursePrice.source === 'unavailable') {
+      notAvailableSubjects.push({
+        subject_id: subjectId,
+        reason: 'الاشتراك غير متاح في هذا المقرر حالياً — لا توجد خطة مفعّلة',
+      });
+      continue;
+    }
 
     // v116: resolve the per-subject plan (from planIds map) OR fall back
     // to the legacy single planId (applied to all subjects). This ensures
@@ -552,7 +577,7 @@ export async function POST(request: NextRequest) {
       if (isDuplicatePendingOrderError(insertError)) {
         const { data: existingPending } = await supabaseServer
           .from('orders')
-          .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency')
+          .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, plan_duration_days')
           .eq('student_id', studentId)
           .eq('subject_id', subjectId)
           .eq('status', 'pending')
@@ -600,7 +625,7 @@ export async function POST(request: NextRequest) {
         if (isDuplicatePendingOrderError(retryErr)) {
           const { data: existingPending2 } = await supabaseServer
             .from('orders')
-            .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency')
+            .select('id, subject_id, amount, base_amount, fees_total, grand_total, currency, plan_duration_days')
             .eq('student_id', studentId)
             .eq('subject_id', subjectId)
             .eq('status', 'pending')
@@ -617,6 +642,7 @@ export async function POST(request: NextRequest) {
               fees_total: ex2.fees_total,
               grand_total: ex2.grand_total,
               currency: ex2.currency,
+              plan_duration_days: (ex2 as { plan_duration_days?: number | null }).plan_duration_days ?? null,
             });
             continue;
           }
@@ -678,6 +704,9 @@ export async function POST(request: NextRequest) {
           fees_breakdown: breakdownToJsonb(breakdown),
           // v113: include plan info in the response so the UI can display it
           ...(planPeriodType ? { plan_period_type: planPeriodType, plan_period_label: planPeriodLabel } : {}),
+          // The plan's own duration, so checkout names the subscription the
+          // student is buying instead of calling every plan monthly.
+          plan_duration_days: effectiveDurationDays,
         });
       }
     }
