@@ -114,6 +114,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     admin_transaction: 'Transaction Receipt — Admin',
     phone: 'Phone',
     date: 'Date', txId: 'Transaction ID', payoutRef: 'Settlement reference', orderId: 'Order ID', status: 'Status',
+    netAfterDeductions: 'Net after deductions', computedNote: 'The net is calculated from the amounts recorded above.',
     paid: 'Paid', settled: 'Paid (settled)',
     payer: 'Payer', payee: 'Payee', description: 'Description', amount: 'Amount',
     total: 'Total', gross: 'Gross amount', platform: 'Platform share', teacher: 'Teacher share', notes: 'Notes:',
@@ -129,6 +130,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     admin_transaction: 'إيصال معاملة - الإدارة',
     phone: 'رقم الهاتف',
     date: 'التاريخ', txId: 'رقم العملية', payoutRef: 'مرجع التسوية', orderId: 'رقم الطلب', status: 'الحالة',
+    netAfterDeductions: 'الصافي بعد الخصومات', computedNote: 'الصافي محسوب من المبالغ المسجّلة أعلاه.',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
     payer: 'الدافع', payee: 'المستفيد', description: 'الوصف', amount: 'المبلغ',
     total: 'الإجمالي', gross: 'المبلغ الإجمالي', platform: 'حصة المنصة', teacher: 'حصة المدرس', notes: 'ملاحظات:',
@@ -364,9 +366,13 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     await total(T.platformNet, data.platformShare);
     await total(T.teacherNet, data.teacherShare, true);
   } else if (data.deductions && data.deductions.length > 0) {
+    // Every line is a stored amount; the net is their subtraction, so it is
+    // labelled as calculated rather than as an executed figure.
     await total(T.gross, data.grossAmount);
     for (const d of data.deductions) await total(d.label, d.amount);
-    await total(T.teacherNet, data.teacherShare, true);
+    await total(T.netAfterDeductions, data.teacherShare, true);
+    gap(1);
+    await block(T.computedNote, 7, false, SOFT);
   } else {
     await total(T.gross, data.grossAmount);
     await total(T.platform, data.platformShare);
