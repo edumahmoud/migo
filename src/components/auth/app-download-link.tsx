@@ -1,7 +1,14 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { Download } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
+import { isNativeApp } from '@/lib/platform/native-shell';
+
+// The host surface is fixed for the lifetime of the page. Keep the link off
+// the server markup so it cannot flash inside the APK during hydration.
+const subscribeToHost = () => () => {};
+const hideUntilHydrated = () => true;
 
 /**
  * The way in for someone who has not installed the app yet.
@@ -13,6 +20,9 @@ import { useTranslations } from '@/i18n/use-translations';
  */
 export default function AppDownloadLink() {
   const { t } = useTranslations('common');
+  const hideDownloadLink = useSyncExternalStore(subscribeToHost, isNativeApp, hideUntilHydrated);
+
+  if (hideDownloadLink) return null;
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
