@@ -7231,7 +7231,19 @@
     "refundFeeOnToast": "الآن يتحمل المدرس رسوم بوابة الاسترجاع",
     "refundFeeOffToast": "الآن تتحمل المنصة رسوم بوابة الاسترجاع",
     "exCoverTitle": "بيانات المدرس",
-    "exCoverAllTitle": "قائمة المدرسين"
+    "exCoverAllTitle": "قائمة المدرسين",
+    "settleInModalTitle": "تسجيل تسوية",
+    "settleInModalHint": "التسوية بتتسجل هنا، والتحويل البنكي أو المحفظة بتعمله إنت بنفسك بعدها وتحط مرجعه.",
+    "settleOutstanding": "المستحق الآن (نصيب المعلم)",
+    "settleFee": "رسوم تحويل التسوية",
+    "settleFeeHint": "رسوم البنك أو المحفظة لتحويل الفلوس. مش رسوم البوابة على عملية الدفع — دي اتخصمت وقت الدفع.",
+    "settleBearer": "مين يتحمل الرسوم",
+    "settleBearerPlatform": "المنصة تتحملها",
+    "settleBearerTeacher": "المعلم يتحملها",
+    "settleReference": "مرجع التحويل البنكي / المحفظة",
+    "settleReferenceHint": "رقم العملية في البنك أو المحفظة بعد ما تحوّل",
+    "settleNet": "الصافي اللي هيوصل للمعلم",
+    "confirmSettleDescFee": "تسجيل تسوية: {amount} EGP · رسوم تحويل {fee} · الصافي {net} EGP؟"
   },
   "agentPortal": {
     "teacherFallback": "المدرس",

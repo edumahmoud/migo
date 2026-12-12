@@ -60,6 +60,10 @@ interface PayoutItem {
   status: string;
   internal_reference: string;
   provider_reference: string | null;
+  /** Settlement transfer fee (bank/wallet), separate from the payment gateway fee. */
+  transfer_fee?: string | null;
+  fee_bearer?: 'platform' | 'teacher' | null;
+  transfer_reference?: string | null;
   failure_reason: string | null;
   initiated_at: string;
   executed_at: string | null;
@@ -390,8 +394,26 @@ export default function AdminPayoutsSection() {
                         </TableCell>
                         {/* v112: amount — centered, LTR for stable numeric format */}
                         <TableCell className="text-center font-semibold whitespace-nowrap" dir="ltr">
-                          {Number(p.amount).toFixed(2)}
-                          <span className="text-[10px] text-muted-foreground ms-1">{p.currency}</span>
+                          <div className="flex flex-col items-center leading-tight">
+                            <span>
+                              {Number(p.amount).toFixed(2)}
+                              <span className="text-[10px] text-muted-foreground ms-1">{p.currency}</span>
+                            </span>
+                            {Number(p.transfer_fee ?? 0) > 0 && (
+                              <span className="text-[10px] font-normal text-muted-foreground">
+                                {isRTL ? 'رسوم تحويل التسوية' : 'Transfer fee'} {Number(p.transfer_fee).toFixed(2)}
+                                {' · '}
+                                {p.fee_bearer === 'teacher'
+                                  ? (isRTL ? 'على المعلم' : 'teacher')
+                                  : (isRTL ? 'على المنصة' : 'platform')}
+                              </span>
+                            )}
+                            {p.transfer_reference && (
+                              <span className="font-mono text-[10px] font-normal text-muted-foreground break-all" dir="ltr">
+                                {p.transfer_reference}
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center">
                           <Badge variant="secondary" className={`whitespace-nowrap ${STATUS_COLOR[p.status] ?? ''}`}>

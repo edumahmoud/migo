@@ -7231,7 +7231,19 @@
     "refundFeeOnToast": "This teacher now bears the refund gateway fee",
     "refundFeeOffToast": "The platform now bears the refund gateway fee",
     "exCoverTitle": "Teacher details",
-    "exCoverAllTitle": "Teachers list"
+    "exCoverAllTitle": "Teachers list",
+    "settleInModalTitle": "Record a settlement",
+    "settleInModalHint": "The settlement is recorded here; you make the bank or wallet transfer yourself and put its reference in.",
+    "settleOutstanding": "Available now (teacher share)",
+    "settleFee": "Settlement transfer fee",
+    "settleFeeHint": "What the bank or wallet charged to move the money. Not the payment gateway fee on the student payment — that one was taken at payment time.",
+    "settleBearer": "Who bears the fee",
+    "settleBearerPlatform": "Platform bears it",
+    "settleBearerTeacher": "Teacher bears it",
+    "settleReference": "Bank / wallet transfer reference",
+    "settleReferenceHint": "The transfer reference after you make it",
+    "settleNet": "What the teacher receives",
+    "confirmSettleDescFee": "Record a settlement: {amount} EGP · transfer fee {fee} · net {net} EGP?"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",
