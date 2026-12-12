@@ -6187,7 +6187,7 @@
     "planRequired": "At least one subscription plan is required",
     "planInvalidPrice": "Invalid price for plan {period}",
     "planInvalidDuration": "Invalid duration for plan {period} (1-3650 days)",
-    "planDuplicateType": "Plan types cannot be duplicated (monthly/term/yearly/custom), each type only once",
+    "planDuplicateType": "Each course can have one monthly plan, one term plan, and one yearly plan. You can add multiple custom plans.",
     "plansPartialFail": "Course created, but adding some plans failed. You can add them manually from the course settings.",
     "subscribeNewCourses": "Subscribe to new courses",
     "newCoursesShort": "New courses",

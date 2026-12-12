@@ -76,6 +76,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .select('*')
     .single();
   if (insertErr) {
+    if (insertErr.code === '23505' && period_type !== 'custom') {
+      return NextResponse.json({ success: false, code: 'DUPLICATE_STANDARD_PLAN' }, { status: 409 });
+    }
     return NextResponse.json({ success: false, error: insertErr.message }, { status: 500 });
   }
   return NextResponse.json({ success: true, data });

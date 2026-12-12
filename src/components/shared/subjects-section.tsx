@@ -1,5 +1,6 @@
 'use client';
 
+import { hasRepeatedStandardPlan, nextPlanType } from '@/lib/orders/plan-types';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import { fileServeUrl } from '@/lib/serve-url';
 import { dedupedGet } from '@/lib/dedupe-fetch';
@@ -1010,9 +1011,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         return;
       }
     }
-    // Each period_type must be unique (UNIQUE constraint in DB).
-    const types = newSubjectPlans.map(p => p.period_type);
-    if (new Set(types).size !== types.length) {
+    if (hasRepeatedStandardPlan(newSubjectPlans)) {
       toast.error(t('subjectsSection.planDuplicateType'));
       return;
     }
@@ -2900,13 +2899,13 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     <button
                       type="button"
                       onClick={() => {
-                        if (newSubjectPlans.length >= 4) return;
-                        const usedTypes = new Set(newSubjectPlans.map(p => p.period_type));
-                        const nextType = (['monthly', 'term', 'yearly', 'custom'] as const).find(t => !usedTypes.has(t)) ?? 'custom';
-                        const defaultDuration = nextType === 'monthly' ? 30 : nextType === 'term' ? 120 : nextType === 'yearly' ? 365 : 30;
-                        setNewSubjectPlans(prev => [...prev, { period_type: nextType, period_label: '', duration_days: defaultDuration, price: '0' }]);
+                        setNewSubjectPlans(prev => {
+                          const nextType = nextPlanType(prev);
+                          const defaultDuration = nextType === 'term' ? 120 : nextType === 'yearly' ? 365 : 30;
+                          return [...prev, { period_type: nextType, period_label: '', duration_days: defaultDuration, price: '0' }];
+                        });
                       }}
-                      disabled={creatingSubject || newSubjectPlans.length >= 4}
+                      disabled={creatingSubject}
                       className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground font-medium transition-colors disabled:opacity-50"
                     >
                       <Plus className="h-3 w-3" />

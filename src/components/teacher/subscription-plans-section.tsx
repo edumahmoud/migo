@@ -108,7 +108,9 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
         setShowAddForm(false);
         await fetchPlans();
       } else {
-        toast.error(json.error || t('subscriptionPlans.addFailed'));
+        toast.error(json.code === 'DUPLICATE_STANDARD_PLAN'
+          ? t('subjectsSection.planDuplicateType')
+          : json.error || t('subscriptionPlans.addFailed'));
       }
     } catch {
       toast.error(t('common.unexpectedError'));
