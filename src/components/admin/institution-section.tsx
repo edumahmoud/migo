@@ -28,6 +28,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { useInstitutionStore } from '@/stores/institution-store';
 import type { UserProfile } from '@/lib/types';
 import MascotLoader from '@/components/shared/mascot-loader';
+import MessagingChannelCard from '@/components/admin/messaging-channel-card';
 import { fileServeUrl } from '@/lib/serve-url';
 
 // ─── Types ───
@@ -952,6 +953,10 @@ export default function InstitutionSection({ profile }: InstitutionSectionProps)
             </Button>
           </div>
         </div>
+      </div>
+
+      <div className="mt-4">
+        <MessagingChannelCard />
       </div>
     </motion.div>
   );
