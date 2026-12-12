@@ -87,14 +87,16 @@ export function usesLessonVocabulary(titleId: string | null | undefined): boolea
 // Match a whole lexical token, allowing common attached Arabic particles
 // (والدرس، بالدرس، للدرس) and possessives (دروسك). This must never match
 // a substring of another noun such as «المدرس» or «المحاضر».
-const CONTENT_NOUN = /^(?<prefix>[وف]?(?:[بكل]?ال|لل|[بكل])?)(?<noun>محاضرات|دروس|محاضرة|درس|جلسات|جلسة|مقررات|كورسات|مقرر|كورس)(?<suffix>هم|هن|هما|ها|كم|كن|كما|نا|ه|ك|ي)?$/u;
+// Numbered groups (not named ones) because tsconfig targets ES2017, where
+// named capturing groups are a type error.
+const CONTENT_NOUN = /^([وف]?(?:[بكل]?ال|لل|[بكل])?)(محاضرات|دروس|محاضرة|درس|جلسات|جلسة|مقررات|كورسات|مقرر|كورس)(هم|هن|هما|ها|كم|كن|كما|نا|ه|ك|ي)?$/u;
 
 /** Rewrite canonical content nouns once, without rewriting the resulting word. */
 export function applyVocabulary(text: string, vocab: Vocabulary): string {
   return text.replace(/[\p{L}\p{M}\p{N}\p{Pc}]+/gu, (token) => {
-    const groups = CONTENT_NOUN.exec(token)?.groups;
-    if (!groups) return token;
-    const { prefix, noun, suffix = '' } = groups;
+    const match = CONTENT_NOUN.exec(token);
+    if (!match) return token;
+    const [, prefix, noun, suffix = ''] = match;
     let replacement: string;
     switch (noun) {
       case 'درس': case 'محاضرة': replacement = vocab.lesson.one; break;
