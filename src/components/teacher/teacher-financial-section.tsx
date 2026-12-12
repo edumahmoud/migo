@@ -304,15 +304,15 @@ export default function TeacherFinancialSection() {
   };
 
   // ─── Format helpers ───
-  const formatAmount = (val: string | number, currency = 'EGP') => {
+  const formatNumber = (val: string | number) => {
     const n = Number(val) || 0;
     // Format with 2 decimals and thousands separator.
-    const formatted = n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
+    return n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    return `${formatted} ${t('financial.currency')}`;
   };
+  const formatAmount = (val: string | number, currency = 'EGP') => `${formatNumber(val)} ${t('financial.currency')}`;
 
   const formatDate = (iso: string) => {
     try {
@@ -537,13 +537,22 @@ export default function TeacherFinancialSection() {
 
       {/* v112: Conditional render — cards (default) or charts */}
       {summaryView === 'cards' && summary && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 auto-rows-fr gap-3 sm:gap-4 lg:auto-rows-auto lg:grid-cols-4">
           <SummaryCard
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('financial.summary.totalGross')}
-            value={formatAmount(summary.total_gross)}
+            // The figure and its currency stay on one line at every width: the
+            // card spans the phone width, so the number is never cut by the card
+            // edge and the currency never drops to a line of its own.
+            value={
+              <span className="whitespace-nowrap">
+                <span dir="ltr">{formatNumber(summary.total_gross)}</span>{' '}
+                <span className="text-[0.45em] align-baseline">{t('financial.currency')}</span>
+              </span>
+            }
             primary
-            className="row-span-2"
+            primaryValueClassName="text-4xl sm:text-6xl"
+            className="col-span-2 lg:col-span-1 lg:row-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />
@@ -1000,10 +1009,12 @@ export function SummaryCard({
   primary,
   negative,
   className,
+  primaryValueClassName,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  /** A string, or a node when the figure and its currency must stay on one line. */
+  value: React.ReactNode;
   sub?: string;
   /** Kept so existing call sites compile; the colour per card is gone. */
   color?: string;
@@ -1011,6 +1022,8 @@ export function SummaryCard({
   primary?: boolean;
   negative?: boolean;
   className?: string;
+  /** Figure size override for the primary card (phone width). */
+  primaryValueClassName?: string;
 }) {
   return (
     <StatCard
@@ -1019,6 +1032,7 @@ export function SummaryCard({
       value={<span dir="ltr">{value}</span>}
       footnote={sub}
       primary={primary}
+      primaryValueClassName={primaryValueClassName}
       tone={negative ? 'negative' : 'default'}
       className={className}
     />

@@ -36,6 +36,11 @@ interface StatCardProps {
   sparkline?: ReactNode;
   /** How loud the figure is. 'lg' is for screens where the number is the point. */
   valueSize?: 'md' | 'lg';
+  /**
+   * Overrides the primary card's figure size. The default stays for every other
+   * screen; a card that spans the phone width can use a smaller step there.
+   */
+  primaryValueClassName?: string;
 }
 
 // -------------------------------------------------------
@@ -58,6 +63,7 @@ export default function StatCard({
   className,
   sparkline,
   valueSize = 'md',
+  primaryValueClassName,
 }: StatCardProps) {
   const { direction } = useTranslations();
 
@@ -85,7 +91,7 @@ export default function StatCard({
           <span
             className={`font-semibold leading-none tabular-nums ${
               primary
-                ? 'text-5xl text-white sm:text-6xl'
+                ? `text-white ${primaryValueClassName ?? 'text-5xl sm:text-6xl'}`
                 : tone === 'negative'
                   ? `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-rose-600 dark:text-rose-400`
                   : `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-teal-800 dark:text-teal-300`
