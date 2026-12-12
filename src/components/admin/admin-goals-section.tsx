@@ -1,12 +1,15 @@
 'use client';
 
 /**
- * الأهداف — the monthly goal, and the arithmetic that turns it into sales,
- * students and teachers.
+ * الأهداف — a monthly target and a yearly target, each with its own progress.
  *
  * Every average on this screen is measured from real rows. When there is not
  * enough data to measure one, the screen says «مش متاح» rather than showing a
  * number nobody can defend.
+ *
+ * There is deliberately no "you must sell X per day": subscriptions are
+ * monthly, so a whole month of sales can land on one day. What the screen shows
+ * instead is how the sales actually landed so far, labelled as an average.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -16,16 +19,22 @@ import { Input } from '@/components/ui/input';
 import { Loader2, Save, Target, TrendingUp } from 'lucide-react';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
-import type { GoalAverages, GoalBreakdown, GoalMode, MonthProgress } from '@/lib/goals/compute';
+import type { GoalAverages, GoalBreakdown, GoalMode, PeriodProgress, SalesRhythm } from '@/lib/goals/compute';
 
 interface GoalsPayload {
   mode: GoalMode;
   target_revenue: number | null;
   target_students: number | null;
+  target_yearly_revenue: number | null;
+  target_yearly_students: number | null;
   averages: GoalAverages;
   breakdown: GoalBreakdown;
-  progress: MonthProgress;
+  progress: PeriodProgress;
+  yearly_breakdown: GoalBreakdown;
+  yearly_progress: PeriodProgress;
   this_month: { revenue: number; sales: number; new_students: number };
+  this_year: { revenue: number; sales: number; new_students: number };
+  rhythm: { month: SalesRhythm; year: SalesRhythm };
 }
 
 const NA = 'مش متاح';
@@ -34,6 +43,64 @@ const money = (n: number | null | undefined) =>
 const count = (n: number | null | undefined) =>
   n === null || n === undefined || !Number.isFinite(n) ? NA : n.toLocaleString('en-US');
 
+function ProgressBlock({
+  title,
+  mode,
+  progress,
+  breakdown,
+}: {
+  title: string;
+  mode: GoalMode;
+  progress?: PeriodProgress;
+  breakdown?: GoalBreakdown;
+}) {
+  const unit = (n: number | null | undefined) => (mode === 'students' ? count(n) : money(n));
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-semibold">{title}</p>
+      {progress && progress.target > 0 ? (
+        <>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${Math.min(progress.percent, 100)}%` }} />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              تحقق <span className="font-mono font-bold text-foreground">{unit(progress.achieved)}</span>
+              {' '}من <span className="font-mono">{unit(progress.target)}</span>
+              {' '}(<span className="font-mono">{progress.percent}%</span>)
+            </span>
+            <span>
+              الباقي <span className="font-mono font-bold text-foreground">{unit(progress.remaining)}</span>
+              {' '}— فاضل <span className="font-mono">{progress.daysLeft}</span> يوم
+            </span>
+          </div>
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">مفيش هدف محدد — اكتب الرقم فوق واحفظ.</p>
+      )}
+      <p className="text-sm leading-7">
+        {mode === 'students' ? (
+          <>
+            عايز <span className="font-mono font-bold">{count(breakdown?.students ?? null)} طالب</span>
+            {' '}→ محتاج <span className="font-mono font-bold">{count(breakdown?.sales ?? null)}</span> بيعة
+            {' '}→ <span className="font-mono font-bold">{count(breakdown?.teachers ?? null)}</span> معلم
+          </>
+        ) : (
+          <>
+            عايز <span className="font-mono font-bold">{money(breakdown?.target ?? null)}</span>
+            {' '}→ محتاج <span className="font-mono font-bold">{count(breakdown?.sales ?? null)}</span> بيعة
+            {' '}→ <span className="font-mono font-bold">{count(breakdown?.students ?? null)}</span> طالب
+            {' '}→ <span className="font-mono font-bold">{count(breakdown?.teachers ?? null)}</span> معلم
+          </>
+        )}
+      </p>
+      <p className="text-[11px] text-muted-foreground">
+        الإيراد المتوقع من البيوع: <span className="font-mono">{money(breakdown?.expectedRevenue ?? null)}</span>
+      </p>
+    </div>
+  );
+}
+
 export default function AdminGoalsSection() {
   const [data, setData] = useState<GoalsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,6 +108,8 @@ export default function AdminGoalsSection() {
   const [mode, setMode] = useState<GoalMode>('revenue');
   const [revenue, setRevenue] = useState('');
   const [students, setStudents] = useState('');
+  const [yearlyRevenue, setYearlyRevenue] = useState('');
+  const [yearlyStudents, setYearlyStudents] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -51,6 +120,8 @@ export default function AdminGoalsSection() {
       setMode(d.mode === 'students' ? 'students' : 'revenue');
       setRevenue(d.target_revenue != null ? String(d.target_revenue) : '');
       setStudents(d.target_students != null ? String(d.target_students) : '');
+      setYearlyRevenue(d.target_yearly_revenue != null ? String(d.target_yearly_revenue) : '');
+      setYearlyStudents(d.target_yearly_students != null ? String(d.target_yearly_students) : '');
     } catch {
       // Leave the empty state on screen.
     } finally {
@@ -68,24 +139,33 @@ export default function AdminGoalsSection() {
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
         body: JSON.stringify({
           mode,
-          revenue: mode === 'revenue' ? Number(revenue) || 0 : data?.target_revenue ?? null,
-          students: mode === 'students' ? Number(students) || 0 : data?.target_students ?? null,
+          revenue: revenue === '' ? null : Number(revenue),
+          students: students === '' ? null : Number(students),
+          yearly_revenue: yearlyRevenue === '' ? null : Number(yearlyRevenue),
+          yearly_students: yearlyStudents === '' ? null : Number(yearlyStudents),
         }),
       });
       const d = await res.json();
       if (!d?.success) throw new Error(d?.error || 'save_failed');
-      toast.success('تم حفظ الهدف');
+      toast.success('تم حفظ الأهداف');
       await load();
     } catch {
-      toast.error('تعذر حفظ الهدف');
+      toast.error('تعذر حفظ الأهداف');
     } finally {
       setSaving(false);
     }
   };
 
-  const breakdown = data?.breakdown;
-  const progress = data?.progress;
   const averages = data?.averages;
+  const monthRhythm = data?.rhythm?.month;
+  const yearRhythm = data?.rhythm?.year;
+
+  const rhythmLine = (label: string, r?: SalesRhythm) => {
+    if (!r || r.sales === 0) return `${label}: مفيش مبيعات مسجلة بعد.`;
+    const base = `${label}: ${r.sales} بيعة في ${r.activeDays} يوم من ${r.elapsedDays} يوم فاتوا`;
+    if (r.thinData) return `${base} — البيانات لسه قليلة، فمفيش معدل معتمد.`;
+    return `${base} — متوسط حوالي ${r.perWeek} بيعة في الأسبوع (متوسط فعلي من بياناتك، مش التزام يومي).`;
+  };
 
   return (
     <div className="space-y-4" dir="rtl">
@@ -95,20 +175,19 @@ export default function AdminGoalsSection() {
           الأهداف
         </h2>
         <p className="text-xs text-muted-foreground mt-1">
-          حدّد هدف الشهر، والشاشة تحوّله لعدد بيوع وطلاب ومعلمين من أرقامك الحقيقية.
+          هدف شهري وهدف سنوي، وكل واحد بتقدمه لوحده — والتحويل لبيوع وطلاب ومعلمين من أرقامك الحقيقية.
         </p>
       </div>
 
-      {/* Goal mode + target */}
       <Card className="gap-3 py-4">
         <CardHeader className="px-4 pb-0">
-          <CardTitle className="text-sm font-semibold">هدف الشهر</CardTitle>
+          <CardTitle className="text-sm font-semibold">نوع الهدف</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 px-4">
           <div className="flex flex-wrap gap-2">
             {([
-              { id: 'revenue' as GoalMode, label: 'هدف مبلغ شهري (ج.م)' },
-              { id: 'students' as GoalMode, label: 'هدف عدد طلاب شهري' },
+              { id: 'revenue' as GoalMode, label: 'هدف مبلغ (ج.م)' },
+              { id: 'students' as GoalMode, label: 'هدف عدد طلاب' },
             ]).map((opt) => (
               <button
                 key={opt.id}
@@ -125,36 +204,37 @@ export default function AdminGoalsSection() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-end gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {mode === 'revenue' ? (
-              <label className="min-w-[10rem] flex-1 max-w-[16rem]">
-                <span className="text-[10px] font-medium text-muted-foreground">المبلغ المستهدف (ج.م)</span>
-                <Input
-                  type="number"
-                  min={0}
-                  step="100"
-                  dir="ltr"
-                  value={revenue}
-                  onChange={(e) => setRevenue(e.target.value)}
-                  className="mt-1 h-9 text-sm"
-                  disabled={saving || loading}
-                />
-              </label>
+              <>
+                <label className="min-w-0">
+                  <span className="text-[10px] font-medium text-muted-foreground">الهدف الشهري (ج.م)</span>
+                  <Input type="number" min={0} step="100" dir="ltr" value={revenue}
+                    onChange={(e) => setRevenue(e.target.value)} className="mt-1 h-9 text-sm" disabled={saving || loading} />
+                </label>
+                <label className="min-w-0">
+                  <span className="text-[10px] font-medium text-muted-foreground">الهدف السنوي (ج.م)</span>
+                  <Input type="number" min={0} step="1000" dir="ltr" value={yearlyRevenue}
+                    onChange={(e) => setYearlyRevenue(e.target.value)} className="mt-1 h-9 text-sm" disabled={saving || loading} />
+                </label>
+              </>
             ) : (
-              <label className="min-w-[10rem] flex-1 max-w-[16rem]">
-                <span className="text-[10px] font-medium text-muted-foreground">عدد الطلاب المستهدف</span>
-                <Input
-                  type="number"
-                  min={0}
-                  step="1"
-                  dir="ltr"
-                  value={students}
-                  onChange={(e) => setStudents(e.target.value)}
-                  className="mt-1 h-9 text-sm"
-                  disabled={saving || loading}
-                />
-              </label>
+              <>
+                <label className="min-w-0">
+                  <span className="text-[10px] font-medium text-muted-foreground">الهدف الشهري (طلاب)</span>
+                  <Input type="number" min={0} step="1" dir="ltr" value={students}
+                    onChange={(e) => setStudents(e.target.value)} className="mt-1 h-9 text-sm" disabled={saving || loading} />
+                </label>
+                <label className="min-w-0">
+                  <span className="text-[10px] font-medium text-muted-foreground">الهدف السنوي (طلاب)</span>
+                  <Input type="number" min={0} step="1" dir="ltr" value={yearlyStudents}
+                    onChange={(e) => setYearlyStudents(e.target.value)} className="mt-1 h-9 text-sm" disabled={saving || loading} />
+                </label>
+              </>
             )}
+          </div>
+
+          <div>
             <Button
               type="button"
               size="sm"
@@ -169,63 +249,32 @@ export default function AdminGoalsSection() {
         </CardContent>
       </Card>
 
-      {/* Progress */}
-      {progress && progress.target > 0 && (
-        <Card className="gap-3 py-4">
-          <CardHeader className="px-4 pb-0">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-foreground" />
-              تقدم الشهر
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 px-4">
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-emerald-600 transition-all"
-                style={{ width: `${Math.min(progress.percent, 100)}%` }}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>
-                تحقق <span className="font-mono font-bold text-foreground">{mode === 'students' ? count(progress.achieved) : money(progress.achieved)}</span>
-                {' '}من <span className="font-mono">{mode === 'students' ? count(progress.target) : money(progress.target)}</span>
-                {' '}(<span className="font-mono">{progress.percent}%</span>)
-              </span>
-              <span>
-                الباقي <span className="font-mono font-bold text-foreground">{mode === 'students' ? count(progress.remaining) : money(progress.remaining)}</span>
-                {' '}— فاضل <span className="font-mono">{progress.daysLeft}</span> يوم
-                {progress.perDay !== null && (
-                  <> — محتاج <span className="font-mono font-bold text-foreground">{mode === 'students' ? count(progress.perDay) : money(progress.perDay)}</span> في اليوم</>
-                )}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Breakdown */}
       <Card className="gap-3 py-4">
         <CardHeader className="px-4 pb-0">
-          <CardTitle className="text-sm font-semibold">الحساب بالتفصيل</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-foreground" />
+            تقدم الهدف الشهري
+          </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 px-4">
-          <p className="text-sm leading-7">
-            عايز{' '}
-            <span className="font-mono font-bold">
-              {mode === 'students' ? `${count(breakdown?.students ?? null)} طالب` : money(breakdown?.target ?? null)}
-            </span>
-            {' '}→ محتاج{' '}
-            <span className="font-mono font-bold">{count(breakdown?.sales ?? null)}</span> بيعة
-            {' '}→ <span className="font-mono font-bold">{count(breakdown?.students ?? null)}</span> طالب
-            {' '}→ <span className="font-mono font-bold">{count(breakdown?.teachers ?? null)}</span> معلم
-          </p>
-          <p className="text-xs text-muted-foreground">
-            الإيراد المتوقع من البيوع: <span className="font-mono">{money(breakdown?.expectedRevenue ?? null)}</span>
-          </p>
+        <CardContent className="space-y-3 px-4">
+          <ProgressBlock title="هذا الشهر" mode={mode} progress={data?.progress} breakdown={data?.breakdown} />
+          <p className="text-[11px] leading-5 text-muted-foreground border-t pt-2">{rhythmLine('إيقاع مبيعات الشهر', monthRhythm)}</p>
         </CardContent>
       </Card>
 
-      {/* The averages behind it */}
+      <Card className="gap-3 py-4">
+        <CardHeader className="px-4 pb-0">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-sky-600 dark:text-foreground" />
+            تقدم الهدف السنوي
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 px-4">
+          <ProgressBlock title="هذا العام" mode={mode} progress={data?.yearly_progress} breakdown={data?.yearly_breakdown} />
+          <p className="text-[11px] leading-5 text-muted-foreground border-t pt-2">{rhythmLine('إيقاع مبيعات السنة', yearRhythm)}</p>
+        </CardContent>
+      </Card>
+
       <Card className="gap-3 py-4">
         <CardHeader className="px-4 pb-0">
           <CardTitle className="text-sm font-semibold">المتوسطات المستخدمة</CardTitle>
