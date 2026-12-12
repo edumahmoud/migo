@@ -4,17 +4,26 @@ import { readFileSync } from 'node:fs';
 const ROUTE = readFileSync('src/app/api/student/orders/[id]/pay/route.ts', 'utf8');
 const DIALOG = readFileSync('src/components/student/payment-summary-dialog.tsx', 'utf8');
 
-describe('a resumed session returns the payload its surface needs', () => {
-  test('the embedded payload is rebuilt from the stored checkout URL', () => {
-    expect(ROUTE).toContain('paymobEmbeddedFromCheckoutUrl');
-    expect(ROUTE).toContain("parsed.searchParams.get('publicKey')");
-    expect(ROUTE).toContain("parsed.searchParams.get('clientSecret')");
-    expect(ROUTE).toContain('in_app: reusedInApp');
+describe('every press starts a fresh session', () => {
+  test('the route never hands a stored session back', () => {
+    // The old behaviour returned the stored checkout_url with reused: true.
+    // That is what put a student on a page reading "Session expired, please
+    // restart the checkout again" fifty-five minutes after the session began.
+    expect(ROUTE).not.toContain("sessionAction === 'reuse'");
+    expect(ROUTE).not.toContain('reused: true');
+    expect(ROUTE).not.toContain('shouldReuseAttempt');
   });
 
-  test('a resumed session with no embedded form is marked hosted', () => {
-    expect(ROUTE).toContain('checkout_mode: embedded ? \'embedded\' : \'hosted\'');
-    expect(ROUTE).toContain("hosted_redirect: embedded ? null : { reason: 'session-reused' }");
+  test('the only stored-session rule left is refusing an already-paid order', () => {
+    expect(ROUTE).toContain("sessionAction === 'refuse-paid'");
+    expect(ROUTE).toContain('decideSessionAction');
+  });
+
+  test('the dialog clears the stored session when the form is closed', () => {
+    expect(DIALOG).toContain('/close-checkout');
+    const close = DIALOG.indexOf('const handleOpenChange');
+    const call = DIALOG.indexOf('/close-checkout', close);
+    expect(call).toBeGreaterThan(close);
   });
 
   test('the dialog drops the previous surface before the next attempt', () => {

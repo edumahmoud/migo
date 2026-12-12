@@ -621,9 +621,17 @@ export function PaymentSummaryDialog({
       setInAppCheckout(null);
       setIframeCheckout(null);
       setFawryPollCount(0);
+      // The gateway session dies with the form. Drop the stored session so the
+      // next press of «ادفع» starts clean instead of resuming a dead page.
+      const closedOrderId = order?.orderId;
+      if (closedOrderId) {
+        void getCachedAuthHeaders()
+          .then((headers) => fetch(`/api/student/orders/${closedOrderId}/close-checkout`, { method: 'POST', headers }))
+          .catch(() => { /* best effort: the pay route starts fresh anyway */ });
+      }
     }
     onOpenChange(next);
-  }, [state, onOpenChange]);
+  }, [state, onOpenChange, order]);
 
   // ─── Remove item from multi-session (Fix 2) ───
   // Calls removeCheckoutSessionItem(sessionId, orderId) → server

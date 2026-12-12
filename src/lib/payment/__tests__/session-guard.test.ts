@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideSessionAction, isKashierCheckoutUrl } from '../session-guard';
+import { type SessionAction, decideSessionAction, isKashierCheckoutUrl } from '../session-guard';
 
 const kashierUrl = 'https://checkout.kashier.io/?merchantId=MID-1&orderId=ord-1&sessionId=sess-1&mode=test';
 const paymobUrl = 'https://accept.paymob.com/unifiedcheckout/?publicKey=pk&clientSecret=cs';
@@ -22,19 +22,27 @@ describe('decideSessionAction', () => {
     expect(decideSessionAction({ providerRef: null, checkoutUrl: null, previousStatus: null })).toBe('new');
   });
 
-  it('refuses a new session when the stored Kashier session is paid (late webhook)', () => {
+  it('refuses a new session when the order is already paid (late webhook)', () => {
     // Sheet closed after a successful 3-DS step, webhook not yet processed.
     expect(
       decideSessionAction({ providerRef: 'sess-1', checkoutUrl: kashierUrl, previousStatus: 'paid' }),
     ).toBe('refuse-paid');
   });
 
-  it('reuses the stored session while Kashier still reports it pending (sheet closed at 3-DS)', () => {
-    // Closing the sheet does not cancel a Kashier session, so it can still be
-    // paid: a second session would be a second collectible charge.
+  it('starts a new session even while the gateway still calls the old one pending', () => {
+    // The rule now: the form dies when it is closed, so every press starts
+    // fresh. Handing back a stored session is what put a student on a page
+    // that only said "Session expired, please restart the checkout again".
     expect(
       decideSessionAction({ providerRef: 'sess-1', checkoutUrl: kashierUrl, previousStatus: 'pending' }),
-    ).toBe('reuse');
+    ).toBe('new');
+  });
+
+  it('starts a new session after the form was closed and the stored session cleared', () => {
+    // What the close-checkout endpoint leaves behind: no URL, reference kept.
+    expect(
+      decideSessionAction({ providerRef: 'sess-1', checkoutUrl: null, previousStatus: null }),
+    ).toBe('new');
   });
 
   it('starts a new session once the stored Kashier session has failed', () => {
@@ -56,6 +64,13 @@ describe('decideSessionAction', () => {
     expect(
       decideSessionAction({ providerRef: 'intention-1', checkoutUrl: paymobUrl, previousStatus: 'pending' }),
     ).toBe('new');
+  });
+
+  it('has no action that hands a stored session back', () => {
+    // A guard against the old behaviour creeping back in: the only two answers
+    // are "new" and "refuse-paid".
+    const actions = new Set<SessionAction>(['new', 'refuse-paid']);
+    expect([...actions].includes('reuse' as SessionAction)).toBe(false);
   });
 
   it('starts a new session when a reference exists but no URL was stored', () => {

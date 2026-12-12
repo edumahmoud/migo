@@ -17,9 +17,7 @@ import type { PaymentStatus } from './types';
 export type SessionAction =
   /** The stored session is already paid: do not create anything. */
   | 'refuse-paid'
-  /** The stored session is still payable: hand the same one back. */
-  | 'reuse'
-  /** Nothing payable is stored: a fresh session is safe. */
+  /** A fresh session every time. A stored session is never handed back. */
   | 'new';
 
 /** Kashier's hosted session page; its URL carries the session id. */
@@ -52,8 +50,9 @@ export function decideSessionAction(input: SessionDecisionInput): SessionAction 
   // cannot resolve, and an intention is single-use, so it is not guarded here.
   if (!isKashierCheckoutUrl(checkoutUrl)) return 'new';
 
+  // The one rule worth keeping: an order that is already paid must never be
+  // charged a second time, whatever the sheet or the student does next.
   if (previousStatus === 'paid') return 'refuse-paid';
-  if (previousStatus === 'pending') return 'reuse';
 
   // failed, refunded, or the gateway could not be asked: the stored session
   // cannot be paid again, so a fresh one is safe.

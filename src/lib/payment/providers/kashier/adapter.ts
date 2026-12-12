@@ -38,6 +38,7 @@ import { PaymentVerificationFailedError } from '../../errors';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
 import { matchesKashierSignature, verifyKashierSignature } from './hmac';
 import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, refundOrder, KashierApiError } from './client';
+import { GATEWAY_SESSION_TTL_MS } from '../../session-ttl';
 import { appendGatewayIdToUrl } from '../../utils';
 import { logPaymentEvent } from '../../logger';
 
@@ -166,7 +167,7 @@ export class KashierAdapter implements PaymentGateway {
     }
 
     const body: Record<string, unknown> = {
-      expireAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      expireAt: new Date(Date.now() + GATEWAY_SESSION_TTL_MS).toISOString(),
       maxFailureAttempts: 3,
       paymentType: 'credit',
       // Major units, as a string: 350.00 EGP is "350.00". Sending 35000 makes
