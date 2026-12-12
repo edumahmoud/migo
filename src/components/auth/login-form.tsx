@@ -437,7 +437,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 disabled={isLoading}
                 className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground disabled:opacity-50"
               >
-                {tr('نسيت كلمة المرور؟ ادخل برمز عبر تليجرام', 'Forgot your password? Log in with a Telegram code')}
+                {tr('نسيت كلمة المرور؟ ادخل برمز OTP', 'Forgot your password? Log in with an OTP code')}
               </button>
             )}
 
