@@ -31,7 +31,7 @@ import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
 import StatCard from '@/components/shared/stat-card';
 import SalesSparkline from '@/components/teacher/sales-sparkline';
-import { buildSalesSeries, hasTrend } from '@/lib/finance/sales-series';
+import { buildSalesSeries, hasTrend, reconcilesWithTotal } from '@/lib/finance/sales-series';
 import {
   DollarSign,
   TrendingUp,
@@ -559,11 +559,13 @@ export default function TeacherFinancialSection() {
               </span>
             }
             sparkline={
-              hasTrend(salesSeries) ? <SalesSparkline points={salesSeries} rtl={isRTL} className="h-6 w-full" /> : undefined
+              hasTrend(salesSeries) && reconcilesWithTotal(salesSeries, summary.total_gross) ? (
+                <SalesSparkline points={salesSeries} rtl={isRTL} className="h-6 w-full" />
+              ) : undefined
             }
             primary
-            primaryValueClassName="text-4xl sm:text-6xl"
-            className="col-span-2"
+            primaryValueClassName="text-[clamp(2.25rem,3.1vw,3.75rem)]"
+            className="col-span-2 lg:col-span-1 lg:row-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />
