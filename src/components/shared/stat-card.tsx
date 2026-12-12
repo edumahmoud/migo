@@ -29,6 +29,13 @@ interface StatCardProps {
   tone?: 'default' | 'negative';
   /** Grid placement for the card itself, e.g. a row span in a fixed column grid. */
   className?: string;
+  /**
+   * A trend line drawn inside the card, under the number. The numbers come from
+   * the same period as the value, so the shape and the figure always agree.
+   */
+  sparkline?: ReactNode;
+  /** How loud the figure is. 'lg' is for screens where the number is the point. */
+  valueSize?: 'md' | 'lg';
 }
 
 // -------------------------------------------------------
@@ -40,7 +47,18 @@ interface StatCardProps {
  * hairline outline instead of a floating panel — a shadow is for what sits
  * above the page, not for a box that is part of it.
  */
-export default function StatCard({ icon, label, value, footnote, trailing, primary = false, tone = 'default', className }: StatCardProps) {
+export default function StatCard({
+  icon,
+  label,
+  value,
+  footnote,
+  trailing,
+  primary = false,
+  tone = 'default',
+  className,
+  sparkline,
+  valueSize = 'md',
+}: StatCardProps) {
   const { direction } = useTranslations();
 
   return (
@@ -67,16 +85,22 @@ export default function StatCard({ icon, label, value, footnote, trailing, prima
           <span
             className={`font-semibold leading-none tabular-nums ${
               primary
-                ? 'text-4xl text-white sm:text-5xl'
+                ? 'text-5xl text-white sm:text-6xl'
                 : tone === 'negative'
-                  ? 'text-2xl text-rose-600 sm:text-3xl dark:text-rose-400'
-                  : 'text-2xl text-teal-800 sm:text-3xl dark:text-teal-300'
+                  ? `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-rose-600 dark:text-rose-400`
+                  : `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-teal-800 dark:text-teal-300`
             }`}
           >
             {value ?? 0}
           </span>
           {trailing && <div className="shrink-0 pb-0.5">{trailing}</div>}
         </div>
+
+        {sparkline && (
+          <div className={`-mb-0.5 ${primary ? 'text-teal-50' : 'text-muted-foreground'}`} aria-hidden="true">
+            {sparkline}
+          </div>
+        )}
 
         {footnote && (
           <div className={`text-[11px] leading-snug ${primary ? 'text-teal-50' : 'text-muted-foreground'}`}>{footnote}</div>
