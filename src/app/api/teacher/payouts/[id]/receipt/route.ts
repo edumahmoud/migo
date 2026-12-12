@@ -69,6 +69,12 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     initiated_at: string;
     executed_at: string | null;
     created_at: string;
+    // Stored deduction columns, all NOT NULL with a default (v213 / v289 / v290).
+    // They are selected above; the receipt reads them and never recomputes them.
+    refund_deduction: number | string;
+    transfer_fee: number | string;
+    transfer_vat: number | string;
+    fee_bearer: 'platform' | 'teacher';
   };
 
   const isOwner = p.teacher_id === callerId;
