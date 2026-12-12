@@ -5933,6 +5933,8 @@
     "confirmPhoneTitle": "Confirm phone number",
     "codeSentDesc": "The verification code was sent to Telegram.",
     "codeSentWhatsApp": "We sent a WhatsApp code to this number. Enter it below.",
+    "codeSentTitleWhatsApp": "✅ Code sent on WhatsApp",
+    "codeSentDescWhatsApp": "Check your WhatsApp chats on the number above.",
     "openTelegramDesc": "Open Telegram and press Start to receive the verification code.",
     "editNumber": "Edit number",
     "enterCorrectNumber": "Enter the correct number",

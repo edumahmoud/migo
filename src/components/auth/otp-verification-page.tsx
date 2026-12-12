@@ -425,8 +425,12 @@ export default function OtpVerificationPage() {
             {status === 'otp_sent' && (
               <div className="space-y-3">
                 <div className="rounded-lg bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-teal-200 dark:border-border p-3 text-sm text-teal-700 dark:text-foreground space-y-1">
-                  <div className="font-semibold">{t('otp.codeSentTitle')}</div>
-                  <div className="text-xs opacity-80">{t('otp.enterCodeFromBot')}</div>
+                  <div className="font-semibold">
+                    {channel === 'authevo' ? t('otp.codeSentTitleWhatsApp') : t('otp.codeSentTitle')}
+                  </div>
+                  <div className="text-xs opacity-80">
+                    {channel === 'authevo' ? t('otp.codeSentDescWhatsApp') : t('otp.enterCodeFromBot')}
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="otp-input" className="text-sm font-medium text-center block">

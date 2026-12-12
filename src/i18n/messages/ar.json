@@ -5933,6 +5933,8 @@
     "confirmPhoneTitle": "تأكيد رقم الهاتف",
     "codeSentDesc": "تم إرسال رمز التحقق إلى Telegram.",
     "codeSentWhatsApp": "بعتنالك كود على واتساب على الرقم ده. اكتبه في الخانة اللي تحت.",
+    "codeSentTitleWhatsApp": "✅ تم إرسال الرمز على واتساب",
+    "codeSentDescWhatsApp": "بص في محادثات واتساب على الرقم اللي فوق.",
     "openTelegramDesc": "افتح Telegram واضغط Start لإرسال رمز التحقق إليك.",
     "editNumber": "تعديل الرقم",
     "enterCorrectNumber": "أدخل الرقم الصحيح",
