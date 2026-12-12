@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Smartphone, MapPin, TrendingUp, Download, MonitorSmartphone, ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { Globe, Smartphone, MapPin, TrendingUp, Download, MonitorSmartphone } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslations } from '@/i18n/use-translations';
-import { changePct, type Delta, type VisitPeriod } from '@/lib/visit-periods';
+import type { VisitPeriod } from '@/lib/visit-periods';
 
 interface Place { name: string; count: number }
 interface Summary {
@@ -22,6 +23,8 @@ interface Payload {
   current: Summary;
   previous: Summary;
   series: { day: string; visits: number }[];
+  series_split: { day: string; visits: number; web: number; app: number; download_site: number }[];
+  downloads_series: { day: string; downloads: number }[];
   downloads: Downloads | null;
   github: GithubRef | null;
 }
@@ -29,28 +32,6 @@ interface Payload {
 const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
-
-/**
- * The change against the previous window, as a big chip at the far end of the card.
- * A solid white chip keeps the arrow and the number readable on every card colour;
- * a dash means the previous window had nothing to compare against.
- */
-function Change({ delta }: { delta: Delta }) {
-  const Icon = delta.pct === null ? Minus : delta.direction === 'up' ? ArrowUp : delta.direction === 'down' ? ArrowDown : Minus;
-  const tone = delta.pct === null
-    ? 'text-muted-foreground'
-    : delta.direction === 'up'
-      ? 'text-emerald-700 dark:text-emerald-400'
-      : delta.direction === 'down'
-        ? 'text-rose-600 dark:text-rose-400'
-        : 'text-muted-foreground';
-  return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium leading-none tabular-nums ${tone}`}>
-      <Icon className="h-3 w-3" />
-      {delta.pct === null ? '—' : `${Math.abs(delta.pct)}%`}
-    </span>
-  );
-}
 
 function PlaceList({ title, icon, rows, empty }: { title: string; icon: React.ReactNode; rows: Place[]; empty: string }) {
   return (
@@ -101,6 +82,8 @@ export default function AdminVisitsSection() {
           current: json.current ?? EMPTY,
           previous: json.previous ?? EMPTY,
           series: json.series ?? [],
+          series_split: json.series_split ?? [],
+          downloads_series: json.downloads_series ?? [],
           downloads: json.downloads ?? null,
           github: json.github ?? null,
         });
@@ -120,6 +103,9 @@ export default function AdminVisitsSection() {
   const previous = data?.previous ?? EMPTY;
   const downloads = data?.downloads ?? null;
   const github = data?.github ?? null;
+
+  const split = data?.series_split ?? [];
+  const seriesFor = (key: 'visits' | 'web' | 'app' | 'download_site') => split.map((row) => Number(row[key] ?? 0));
 
   const web = current.by_platform.web ?? 0;
   const app = current.by_platform.app ?? 0;
@@ -162,12 +148,44 @@ export default function AdminVisitsSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard className="sm:row-span-2" icon={<TrendingUp className="h-5 w-5" />} label={t('admin.visits.realVisits')} value={data ? current.total : '—'} primary trailing={<Change delta={changePct(current.total, previous.total)} />} />
-        <StatCard icon={<Globe className="h-5 w-5" />} label={t('admin.visits.todayWeb')} value={data ? web : '—'} color="teal" trailing={<Change delta={changePct(web, prevWeb)} />} />
-        <StatCard icon={<Smartphone className="h-5 w-5" />} label={t('admin.visits.todayApp')} value={data ? app : '—'} color="violet" trailing={<Change delta={changePct(app, prevApp)} />} />
-        <StatCard icon={<MonitorSmartphone className="h-5 w-5" />} label={t('admin.visits.downloadSiteVisits')} value={data ? downloadSite : '—'} color="sky" trailing={<Change delta={changePct(downloadSite, prevDownloadSite)} />} />
+        <StatCard
+          className="sm:row-span-2"
+          icon={<TrendingUp className="h-5 w-5" />}
+          label={t('admin.visits.realVisits')}
+          value={data ? current.total : '—'}
+          primary
+          valueSize="lg"
+          sparkline={<Sparkline values={seriesFor('visits')} tone="invert" height={44} />}
+        />
+        <StatCard
+          icon={<Globe className="h-5 w-5" />}
+          label={t('admin.visits.todayWeb')}
+          value={data ? web : '—'}
+          valueSize="lg"
+          sparkline={<Sparkline values={seriesFor('web')} />}
+        />
+        <StatCard
+          icon={<Smartphone className="h-5 w-5" />}
+          label={t('admin.visits.todayApp')}
+          value={data ? app : '—'}
+          valueSize="lg"
+          sparkline={<Sparkline values={seriesFor('app')} />}
+        />
+        <StatCard
+          icon={<MonitorSmartphone className="h-5 w-5" />}
+          label={t('admin.visits.downloadSiteVisits')}
+          value={data ? downloadSite : '—'}
+          valueSize="lg"
+          sparkline={<Sparkline values={seriesFor('download_site')} />}
+        />
         <div className="space-y-1">
-          <StatCard icon={<Download className="h-5 w-5" />} label={t('admin.visits.downloadsPeriod', { period: periods.find((p) => p.id === period)?.label ?? '' })} value={downloads ? downloads.total : '—'} color="amber" trailing={<Change delta={changePct(downloads?.total ?? 0, downloads?.previous_total ?? 0)} />} />
+          <StatCard
+            icon={<Download className="h-5 w-5" />}
+            label={t('admin.visits.downloadsPeriod', { period: periods.find((p) => p.id === period)?.label ?? '' })}
+            value={downloads ? downloads.total : '—'}
+            valueSize="lg"
+            sparkline={<Sparkline values={(data?.downloads_series ?? []).map((row) => Number(row.downloads ?? 0))} />}
+          />
           {downloads?.all_time !== undefined && (
             <p className="px-1 text-[11px] leading-snug text-muted-foreground">
               {t('admin.visits.downloadsAllTime', { total: downloads.all_time })}

@@ -54,12 +54,13 @@ export async function GET(request: NextRequest) {
   const period = normalizePeriod(new URL(request.url).searchParams.get('period'));
   const { start, end, previousStart } = periodWindow(period);
 
-  const [current, previous, series, github, downloadsNow, downloadsBefore, downloadsAll] = await Promise.all([
+  const [current, previous, series, seriesSplit, github, downloadsNow, downloadsBefore, downloadsAll] = await Promise.all([
     supabaseServer.rpc('visits_summary', { p_since: start.toISOString() }),
     // The previous window ends where the current one starts, or it would count the
     // current visits twice and every change would read 0%.
     supabaseServer.rpc('visits_summary', { p_since: previousStart.toISOString(), p_until: start.toISOString() }),
     supabaseServer.rpc('visits_series', { p_since: start.toISOString(), p_until: end.toISOString() }),
+    supabaseServer.rpc('visits_series_split', { p_since: start.toISOString(), p_until: end.toISOString() }),
     getDownloadStats(),
     downloadCounts(start),
     downloadCounts(previousStart, start),
@@ -67,9 +68,29 @@ export async function GET(request: NextRequest) {
     downloadCounts(null),
   ]);
 
+  // Downloads per Cairo day, for the card's own sparkline.
+  const { data: downloadRows } = await supabaseServer
+    .from('download_events')
+    .select('created_at')
+    .eq('kind', 'apk')
+    .gte('created_at', start.toISOString())
+    .lt('created_at', end.toISOString());
+  const dayKey = (iso: string) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+  const downloadDays = new Map<string, number>();
+  for (const row of (downloadRows ?? []) as Array<{ created_at: string }>) {
+    const key = dayKey(row.created_at);
+    downloadDays.set(key, (downloadDays.get(key) ?? 0) + 1);
+  }
+  const downloadsSeries = ((seriesSplit.data as Array<{ day: string }> | null) ?? []).map((row) => ({
+    day: row.day,
+    downloads: downloadDays.get(String(row.day).slice(0, 10)) ?? 0,
+  }));
+
   if (current.error) console.error('[admin/visits] current:', current.error.message);
   if (previous.error) console.error('[admin/visits] previous:', previous.error.message);
   if (series.error) console.error('[admin/visits] series:', series.error.message);
+  if (seriesSplit.error) console.error('[admin/visits] series split:', seriesSplit.error.message);
 
   const prevSummary = (previous.data as Summary | null) ?? EMPTY;
 
@@ -85,6 +106,9 @@ export async function GET(request: NextRequest) {
     current: (current.data as Summary | null) ?? EMPTY,
     previous: prevSummary,
     series: (series.data as { day: string; visits: number }[] | null) ?? [],
+    // One series per card, so each card can draw its own sparkline.
+    series_split: (seriesSplit.data as { day: string; visits: number; web: number; app: number; download_site: number }[] | null) ?? [],
+    downloads_series: downloadsSeries,
     // `total` is the selected period, not all time: the change beside it
     // compares two windows of the same length, so the number and the
     // percentage have to be about the same thing. `all_time` is the lifetime
