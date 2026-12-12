@@ -387,14 +387,9 @@ export default function TeacherPayoutsSection() {
             <>
               <DialogHeader>
                 <DialogTitle>{isRTL ? 'تفاصيل التسوية' : 'Settlement details'}</DialogTitle>
-                <DialogDescription className="font-mono text-xs break-all" dir="ltr">
-                  {teacherPayoutReference(selected) ?? '—'}
+                <DialogDescription className="text-xs">
+                  {isRTL ? 'بيانات التسوية ومرجعها' : 'Settlement details and reference'}
                 </DialogDescription>
-                <p className="text-[11px] text-muted-foreground">
-                  {teacherPayoutReference(selected)
-                    ? (isRTL ? 'الرقم أعلاه هو مرجع التسوية الذي يمكن مطابقته في كشف الحساب.' : 'The number above is the settlement reference you can match against your bank statement.')
-                    : (isRTL ? 'لا يوجد مرجع تسوية مسجَّل لهذه التسوية.' : 'This settlement has no settlement reference recorded.')}
-                </p>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
                 <div><p className="text-xs text-muted-foreground">{isRTL ? 'المبلغ' : 'Amount'}</p><p className="font-semibold" dir="ltr">{Number(selected.amount).toFixed(2)} {selected.currency}</p></div>
@@ -411,7 +406,15 @@ export default function TeacherPayoutsSection() {
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
                   <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
-                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع التسوية' : 'Settlement reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{teacherPayoutReference(selected) ?? '—'}</p></div>
+                <div className="col-span-2">
+                  <p className="text-xs text-muted-foreground">{isRTL ? 'مرجع التسوية' : 'Settlement reference'}</p>
+                  <p className="font-mono text-xs break-all" dir="ltr">{teacherPayoutReference(selected) ?? '—'}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {teacherPayoutReference(selected)
+                      ? (isRTL ? 'يمكن مطابقته في كشف الحساب.' : 'You can match this in your bank statement.')
+                      : (isRTL ? 'لم يُسجَّل مرجع لهذه التسوية.' : 'No reference was recorded for this settlement.')}
+                  </p>
+                </div>
                 {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-rose-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (
