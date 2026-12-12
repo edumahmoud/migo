@@ -300,7 +300,8 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
       if (!ssErr && ssData) {
         const rows = ssData as Array<{ student_id: string; status?: string; created_at?: string }>;
         subjectStudentIds = [...new Set(rows.filter((s) => s.status === 'approved').map((s) => s.student_id))];
-        rows.filter((s) => s.status === 'approved' && s.created_at).forEach((s) => {
+        rows.forEach((s) => {
+          if (s.status !== 'approved' || !s.created_at) return;
           const cur = firstSeen.get(s.student_id);
           if (!cur || s.created_at < cur) firstSeen.set(s.student_id, s.created_at);
         });
