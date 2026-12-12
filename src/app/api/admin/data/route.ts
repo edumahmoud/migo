@@ -106,13 +106,18 @@ export async function GET(request: NextRequest) {
         const [roleCounts, recent, dates] = await Promise.all([
           Promise.all(roles.map((r) => supabaseServer.from('users').select('id', { count: 'exact', head: true }).eq('role', r))),
           supabaseServer.from('users').select('id, name, email, role, avatar_url, gender, title_id, created_at').order('created_at', { ascending: false }).limit(8),
-          supabaseServer.from('users').select('created_at').order('created_at', { ascending: false }).limit(20000),
+          supabaseServer.from('users').select('role, created_at').order('created_at', { ascending: false }).limit(20000),
         ]);
         const totals: Record<string, number> = { total: 0 };
         roles.forEach((r, i) => { totals[r] = roleCounts[i].count ?? 0; totals.total += totals[r]; });
         results.userTotals = totals;
         results.recentUsers = recent.data || [];
-        results.userDates = (dates.data || []).map((d: { created_at: string }) => d.created_at);
+        const dateRows = (dates.data || []) as { role: string | null; created_at: string }[];
+        results.userDates = dateRows.map((d) => d.created_at);
+        // The same rows split by role, so each card's trend line counts only its own accounts.
+        const datesByRole: Record<string, string[]> = {};
+        dateRows.forEach((d) => { const r = d.role || 'unknown'; (datesByRole[r] ||= []).push(d.created_at); });
+        results.userRoleDates = datesByRole;
       }
     }
 
@@ -164,28 +169,37 @@ export async function GET(request: NextRequest) {
     }
 
     if (type === 'all' || type === 'videos') {
-      const { count: videoCount, error: videoError } = await supabaseServer
-        .from('subject_videos')
-        .select('*', { count: 'exact', head: true });
+      // Count plus creation dates, so the card can draw a trend line from the same rows.
+      const [videoCountRes, videoDatesRes] = await Promise.all([
+        supabaseServer.from('subject_videos').select('*', { count: 'exact', head: true }),
+        supabaseServer.from('subject_videos').select('created_at').order('created_at', { ascending: false }).limit(20000),
+      ]);
 
-      if (videoError) {
-        console.error('Error fetching video count:', videoError);
-        errors.push(`videos: ${videoError.message}`);
+      if (videoCountRes.error) {
+        console.error('Error fetching video count:', videoCountRes.error);
+        errors.push(`videos: ${videoCountRes.error.message}`);
       } else {
-        results.videoCount = videoCount ?? 0;
+        results.videoCount = videoCountRes.count ?? 0;
+      }
+      if (!videoDatesRes.error) {
+        results.videoDates = (videoDatesRes.data || []).map((d: { created_at: string }) => d.created_at);
       }
     }
 
     if (type === 'all' || type === 'lessons') {
-      const { count: lessonCount, error: lessonError } = await supabaseServer
-        .from('lectures')
-        .select('*', { count: 'exact', head: true });
+      const [lessonCountRes, lessonDatesRes] = await Promise.all([
+        supabaseServer.from('lectures').select('*', { count: 'exact', head: true }),
+        supabaseServer.from('lectures').select('created_at').order('created_at', { ascending: false }).limit(20000),
+      ]);
 
-      if (lessonError) {
-        console.error('Error fetching lesson count:', lessonError);
-        errors.push(`lessons: ${lessonError.message}`);
+      if (lessonCountRes.error) {
+        console.error('Error fetching lesson count:', lessonCountRes.error);
+        errors.push(`lessons: ${lessonCountRes.error.message}`);
       } else {
-        results.lessonCount = lessonCount ?? 0;
+        results.lessonCount = lessonCountRes.count ?? 0;
+      }
+      if (!lessonDatesRes.error) {
+        results.lessonDates = (lessonDatesRes.data || []).map((d: { created_at: string }) => d.created_at);
       }
     }
 
