@@ -122,6 +122,12 @@ export default function AdminVisitsSection() {
 
   return (
     <div className="space-y-4">
+      {/* The exclusion is a setting, not a rule in this screen: say it so the numbers
+          are not read as the whole truth. */}
+      <p className="text-[11px] leading-5 text-muted-foreground">
+        {t('admin.visits.hiddenCountriesNote')}
+      </p>
+
       <div className="flex flex-wrap gap-2">
         {periods.map((p) => (
           <button

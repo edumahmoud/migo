@@ -2734,6 +2734,7 @@
       "todayWeb": "From the site",
       "todayApp": "From the app",
       "topCountries": "Top countries",
+    "hiddenCountriesNote": "US visitors are temporarily excluded from every number on this page — lists, cards and lines. Setting: visits_hidden_countries.",
       "topCities": "Top cities",
       "noData": "No visits yet",
       "loadFailed": "Could not load the visit numbers",
