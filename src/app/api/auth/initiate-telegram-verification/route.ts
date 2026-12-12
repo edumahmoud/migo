@@ -227,7 +227,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: outcome.message }, { status: outcome.status });
     }
     // fallback_telegram: carry on to the Telegram session below, and tell the screen why.
-    console.warn('[initiate-telegram-verification] authevo fallback:', outcome.reason);
+    if (outcome.kind === 'fallback_telegram') {
+      console.warn('[initiate-telegram-verification] authevo fallback:', outcome.reason);
+    }
   }
 
   // 5. Expire any previous pending_start sessions for this user

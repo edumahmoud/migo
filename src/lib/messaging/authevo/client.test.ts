@@ -4,7 +4,7 @@ import { sendOtp, verifyOtp } from './client';
 const realFetch = globalThis.fetch;
 
 function mockFetch(status: number, body: unknown) {
-  globalThis.fetch = (async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch;
 }
 
 beforeEach(() => {
@@ -68,7 +68,7 @@ describe('sendOtp', () => {
   });
 
   test('a dead network is a retryable network error, not a crash', async () => {
-    globalThis.fetch = (async () => { throw new Error('timeout'); }) as unknown as typeof fetch;
+    globalThis.fetch = (async () => { throw new Error('timeout'); }) as unknown as unknown as typeof fetch;
     const r = await sendOtp('+201555614624');
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -80,7 +80,7 @@ describe('sendOtp', () => {
   test('without a key nothing is sent', async () => {
     delete process.env.AUTHEVO_API_KEY;
     let called = false;
-    globalThis.fetch = (async () => { called = true; return new Response('{}'); }) as typeof fetch;
+    globalThis.fetch = (async () => { called = true; return new Response('{}'); }) as unknown as typeof fetch;
     const r = await sendOtp('+201555614624');
     expect(called).toBe(false);
     expect(r.ok).toBe(false);
