@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, getUserRole, authErrorResponse } from '@/lib/auth-helpers';
-import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
+import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
 
 /**
  * GET /api/finance/purchase-detail?txn=<gatewayTxnId>   or   ?ledger=<ledgerId>
@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
   }
   const sp = request.nextUrl.searchParams;
-  const txn = paymobTransactionIdFromReference(sp.get('txn'));
+  // Accept any gateway's transaction reference (Paymob digits, Kashier 'TX-…').
+  const txn = gatewayTransactionRefFromReference(null, sp.get('txn'));
   const ledgerId = sp.get('ledger');
   if (!txn && !(ledgerId && /^[0-9a-f-]{36}$/i.test(ledgerId))) {
     return NextResponse.json({ success: false, error: 'طلب غير صالح' }, { status: 400 });
@@ -47,11 +48,16 @@ export async function GET(request: NextRequest) {
 
   const subjectIds = [...new Set(rows.map((r) => r.subject_id))];
   const userIds = [...new Set(rows.flatMap((r) => [r.student_id, r.teacher_id]))];
-  const [{ data: subs }, { data: users }, { data: refs }] = await Promise.all([
+  const gatewayIds = [...new Set(rows.map((r) => r.gateway_id).filter((g): g is string => !!g))];
+  const [{ data: subs }, { data: users }, { data: refs }, { data: gateways }] = await Promise.all([
     supabaseServer.from('subjects').select('id, name').in('id', subjectIds),
     supabaseServer.from('users').select('id, name').in('id', userIds),
     supabaseServer.from('refunds').select('id, ledger_id, amount, mode, status, created_at, reason').in('ledger_id', all.map((r) => r.id)).order('created_at', { ascending: true }),
+    gatewayIds.length > 0
+      ? supabaseServer.from('payment_gateways').select('id, provider').in('id', gatewayIds)
+      : Promise.resolve({ data: [] as { id: string; provider: string | null }[] }),
   ]);
+  const gatewayProvider = new Map(((gateways ?? []) as { id: string; provider: string | null }[]).map((g) => [g.id, g.provider]));
   const subjectName = new Map(((subs ?? []) as { id: string; name: string }[]).map((s) => [s.id, s.name]));
   const userName = new Map(((users ?? []) as { id: string; name: string }[]).map((u) => [u.id, u.name]));
   const refunds = (refs ?? []) as { id: string; ledger_id: string; amount: number; mode: string; status: string; created_at: string; reason: string | null }[];
@@ -76,13 +82,17 @@ export async function GET(request: NextRequest) {
   const paidTotal = money(all.reduce((s, r) => s + Number(r.gross_amount), 0));
   const refundedTotal = money(refunds.filter((f) => live(f.status)).reduce((s, f) => s + Number(f.amount), 0));
   const first = rows[0];
+  const firstTxnRef = gatewayTransactionRefFromReference(
+    first.gateway_id ? (gatewayProvider.get(first.gateway_id) ?? null) : null,
+    first.provider_payment_id,
+  );
   return NextResponse.json({
     success: true,
-    gateway_txn_id: paymobTransactionIdFromReference(first.provider_payment_id),
+    gateway_txn_id: firstTxnRef,
     created_at: first.created_at,
     currency: first.currency,
     student_name: courses[0].student_name,
-    manual: !first.gateway_id || !paymobTransactionIdFromReference(first.provider_payment_id),
+    manual: !first.gateway_id || !firstTxnRef,
     // purchase totals (whole purchase) and the viewer's own courses
     paid_total: paidTotal,
     refunded_total: refundedTotal,

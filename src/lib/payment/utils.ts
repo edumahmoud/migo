@@ -138,3 +138,29 @@ export function paymobTransactionIdFromReference(ref: string | null | undefined)
   const n = Number(m[1]);
   return Number.isSafeInteger(n) && n > 0 ? String(n) : null;
 }
+
+/** Our own ids in provider_payment_id — never a gateway transaction. */
+const NON_GATEWAY_REF_PREFIX = /^(manual_|free_|force_|gateway_|verify_|timefallback_|order_|refund_)/i;
+
+/**
+ * The gateway's own transaction reference from a stored provider_payment_id,
+ * for ANY gateway — not just Paymob.
+ *
+ *   Paymob  "587497310" or "587497310:<orderUuid>"  -> "587497310"
+ *   Kashier "TX-1234567-…"                          -> "TX-1234567-…"
+ *
+ * Our placeholders (manual_…, free_…, force_…, gateway_…, verify_…,
+ * timefallback_…, order_…) are not gateway transactions and return null, so
+ * the ledger shows "—" instead of an internal id. A Paymob reference that is
+ * not a real numeric transaction also returns null.
+ */
+export function gatewayTransactionRefFromReference(
+  provider: string | null | undefined,
+  ref: string | null | undefined,
+): string | null {
+  const raw = (ref ?? '').trim();
+  if (!raw || NON_GATEWAY_REF_PREFIX.test(raw)) return null;
+  if ((provider ?? '').trim().toLowerCase() === 'paymob') return paymobTransactionIdFromReference(raw);
+  const [head] = raw.split(':');
+  return head ? head : null;
+}

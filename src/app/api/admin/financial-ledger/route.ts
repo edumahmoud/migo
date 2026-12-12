@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo, pageLedgerRows } from '@/lib/finance/ledger-summary';
@@ -461,15 +462,17 @@ export async function GET(request: NextRequest) {
 
   // Batch query payment_gateways
   const gatewayDisplayNameMap = new Map<string, string>();
+  const gatewayProviderMap = new Map<string, string>();
   const gatewayIdsArray = [...gatewayIdsSet];
   if (gatewayIdsArray.length > 0) {
     const { data: gateways, error: gatewaysErr } = await supabaseServer
       .from('payment_gateways')
-      .select('id, display_name')
+      .select('id, display_name, provider')
       .in('id', gatewayIdsArray);
     if (!gatewaysErr && gateways) {
       for (const g of gateways as any[]) {
         gatewayDisplayNameMap.set(g.id, g.display_name ?? '—');
+        if (g.provider) gatewayProviderMap.set(g.id, g.provider);
       }
     }
   }
@@ -517,11 +520,14 @@ export async function GET(request: NextRequest) {
     // or internal placeholders (order_<UUID>, free_<UUID>, etc.).
     // The UI filters out placeholders before displaying.
     payment_order_id: r.order_id ? (paymentOrderIdMap.get(r.order_id) ?? null) : null,
-    // Paymob transaction id only (digits). provider_payment_id itself is never returned;
-    // cart payments store '<txId>:<orderId>' and fallback/manual rows are not numeric -> null.
-    gateway_txn_id: typeof r.provider_payment_id === 'string' && /^\d+(:.*)?$/.test(r.provider_payment_id)
-      ? r.provider_payment_id.split(':')[0]
-      : null,
+    // The gateway's own transaction reference, for every gateway — Paymob's
+    // numeric id (cart payments store '<txId>:<orderUuid>') and Kashier's
+    // 'TX-…'. provider_payment_id itself is never returned; manual and
+    // fallback ids are not gateway transactions -> null.
+    gateway_txn_id: gatewayTransactionRefFromReference(
+      r.gateway_id ? (gatewayProviderMap.get(r.gateway_id) ?? null) : null,
+      typeof r.provider_payment_id === 'string' ? r.provider_payment_id : null,
+    ),
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
     platform_share: splitOf(r).platform_share,
