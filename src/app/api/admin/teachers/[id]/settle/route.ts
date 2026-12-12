@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
-import { computeTransferFee, getTransferFeeSettings } from '@/lib/finance/transfer-fee';
+import { getKashierTransferConfig } from '@/lib/payment/payout-domain/adapters/kashier-transfer-config';
+import { kashierTransferAdapter } from '@/lib/payment/payout-domain/adapters/kashier-transfer-adapter';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
@@ -82,7 +83,6 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const { amount: requestedAmountRaw, payout_method_id, notes } = parsed.data;
-  const settings = await getTransferFeeSettings();
   let transferFee = Math.round((parsed.data.transfer_fee ?? 0) * 100) / 100;
   let transferVat = Math.round((parsed.data.transfer_vat ?? 0) * 100) / 100;
   const feeManual = parsed.data.fee_manual === true;
@@ -196,19 +196,28 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const withheldCents = split.withheldCents;
   const transferAmount = debitFromCents(split.transferCents);
   // What actually leaves the platform's account to the teacher.
-  // No fee sent: take the platform's own rule (percentage of the payout, VAT on
-  // the fee). The client sends one only when the admin typed it by hand.
+  // The fee comes from the payment gateway, never from a percentage typed by
+  // hand. Kashier quotes it before the transfer (fee-inquiry); Paymob returns
+  // it with the transfer itself, so when no quote is possible we record no fee
+  // rather than a made-up one.
   if (parsed.data.transfer_fee === undefined && parsed.data.transfer_vat === undefined) {
-    const computed = computeTransferFee(transferAmount, settings);
-    transferFee = computed.fee;
-    transferVat = computed.vat;
+    if (getKashierTransferConfig()) {
+      try {
+        const quote = await kashierTransferAdapter.inquireFee(transferAmount, 'wallet');
+        transferFee = quote.feeAmount;
+        transferVat = quote.vatAmount;
+      } catch {
+        transferFee = 0;
+        transferVat = 0;
+      }
+    }
   }
   const transferFeeTotal = Math.round((transferFee + transferVat) * 100) / 100;
   const netTransferAmount = Math.round((transferAmount - (feeBearer === 'teacher' ? transferFeeTotal : 0)) * 100) / 100;
   if (netTransferAmount <= 0) {
     return NextResponse.json({
       success: false,
-      error: 'رسوم التحويل أكبر من أو تساوي المبلغ المستحق — عدّل الرسوم أو خلّي المنصة تتحملها.',
+      error: 'رسوم التحويل أكبر من أو تساوي المبلغ المستحق — خلّي المنصة تتحمل الرسوم.',
     }, { status: 400 });
   }
   const currency = selectedEntries[0].currency;
