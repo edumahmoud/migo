@@ -89,6 +89,15 @@ export function generateInternalReference(): string {
   return `STL-${ymd}-${suffix}`;
 }
 
+/**
+ * True when a reference is one of our own generated transaction codes
+ * (TX-YYYYMMDD-XXXX) rather than a gateway's or a bank's reference.
+ * Kept next to the generator so the two can never drift apart.
+ */
+export function isGeneratedTransactionCode(ref: string | null | undefined): boolean {
+  return /^TX-\d{8}-[A-Z0-9]{4}$/.test((ref ?? '').trim());
+}
+
 export function generateTransactionCode(): string {
   const now = new Date();
   const yyyy = now.getFullYear();

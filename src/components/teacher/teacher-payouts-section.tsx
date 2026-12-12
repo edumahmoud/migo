@@ -30,6 +30,7 @@ import {
   ChevronLeft, ChevronRight, Search,
 } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
+import { teacherPayoutReference } from '@/lib/payment/payout-domain/teacher-reference';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -71,6 +72,8 @@ interface PayoutItem {
   status: string;
   internal_reference: string;
   provider_reference: string | null;
+  /** The bank/wallet transfer number the admin typed for a manual settlement. */
+  transfer_reference?: string | null;
   failure_reason: string | null;
   initiated_at: string;
   executed_at: string | null;
@@ -116,7 +119,7 @@ export default function TeacherPayoutsSection() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return payouts;
     return payouts.filter((p) => {
-      const ref = (p.provider_reference || p.internal_reference || '').toLowerCase();
+      const ref = (teacherPayoutReference(p) || '').toLowerCase();
       const method = (p.payout_method_type || '').toLowerCase();
       const masked = (p.payout_method_masked || '').toLowerCase();
       const label = (p.payout_method_display_label || '').toLowerCase();
@@ -143,7 +146,7 @@ export default function TeacherPayoutsSection() {
       ? new Date(p.created_at).getTime()
       : sortKey === 'amount'
         ? Number(p.amount ?? 0)
-        : (p.provider_reference || p.internal_reference || '')),
+        : (teacherPayoutReference(p) || '')),
   }), [filteredPayouts, sortKey, sortDir]);
 
   const onSort = (key: 'date' | 'amount' | 'reference', next: SortDir) => {
@@ -295,24 +298,23 @@ export default function TeacherPayoutsSection() {
                           {formatDateTime(p.created_at)}
                         </TableCell>
                         <TableCell className="text-center">
-                          {/* The reference column carries the provider's own reference only.
-                              Our generated code is the settlement number, and it sits below. */}
-                          {p.provider_reference ? (
+                          {/* The reference column carries what the teacher can match
+                              against their bank statement: the transfer number the admin
+                              typed for a manual settlement, or the gateway's reference for
+                              an automatic one. Our generated codes stay internal. */}
+                          {teacherPayoutReference(p) ? (
                             <button
                               type="button"
-                              onClick={(e) => { e.stopPropagation(); copyRef(p.provider_reference!); }}
+                              onClick={(e) => { e.stopPropagation(); copyRef(teacherPayoutReference(p)!); }}
                               className="font-mono text-xs text-sky-700 dark:text-foreground hover:underline text-center break-all inline-block max-w-full"
-                              title={p.provider_reference}
+                              title={teacherPayoutReference(p)!}
                               dir="ltr"
                             >
-                              {p.provider_reference}
+                              {teacherPayoutReference(p)}
                             </button>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
                           )}
-                          <p className="mt-0.5 text-[10px] text-muted-foreground">
-                            {isRTL ? 'رقم التسوية' : 'Settlement no.'} <span className="font-mono" dir="ltr">{p.internal_reference}</span>
-                          </p>
                         </TableCell>
                         {/* v112: method cell — wraps gracefully with
                             min-w-0 + break-words so long masked strings
@@ -386,12 +388,12 @@ export default function TeacherPayoutsSection() {
               <DialogHeader>
                 <DialogTitle>{isRTL ? 'تفاصيل التسوية' : 'Settlement details'}</DialogTitle>
                 <DialogDescription className="font-mono text-xs break-all" dir="ltr">
-                  {selected.provider_reference || selected.internal_reference}
+                  {teacherPayoutReference(selected) ?? '—'}
                 </DialogDescription>
                 <p className="text-[11px] text-muted-foreground">
-                  {selected.provider_reference
-                    ? (isRTL ? 'الرقم أعلاه هو مرجع مزوّد الدفع. رقم التسوية الداخلي بالأسفل.' : 'The number above is the provider reference. The internal settlement number is below.')
-                    : (isRTL ? 'لا يوجد مرجع من مزوّد الدفع لهذه التسوية. الرقم أعلاه هو رقم التسوية الداخلي.' : 'This settlement has no provider reference. The number above is the internal settlement number.')}
+                  {teacherPayoutReference(selected)
+                    ? (isRTL ? 'الرقم أعلاه هو مرجع التحويل الذي يمكن مطابقته في كشف الحساب.' : 'The number above is the transfer reference you can match against your bank statement.')
+                    : (isRTL ? 'لا يوجد مرجع تحويل مسجَّل لهذه التسوية.' : 'This settlement has no transfer reference recorded.')}
                 </p>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm">
@@ -409,8 +411,7 @@ export default function TeacherPayoutsSection() {
                 <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'الوسيلة' : 'Method'}</p>
                   <p className="text-xs break-words">{selected.payout_method_display_label || selected.payout_method_type}</p>
                   {selected.payout_method_masked && <p className="font-mono text-[10px] text-muted-foreground break-all" dir="ltr">{selected.payout_method_masked}</p>}</div>
-                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'رقم التسوية' : 'Settlement no.'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.internal_reference}</p></div>
-                {selected.provider_reference && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع المزوّد' : 'Provider reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{selected.provider_reference}</p></div>}
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'مرجع التحويل' : 'Transfer reference'}</p><p className="font-mono text-xs break-all" dir="ltr">{teacherPayoutReference(selected) ?? '—'}</p></div>
                 {selected.failure_reason && <div className="col-span-2"><p className="text-xs text-muted-foreground">{isRTL ? 'سبب الفشل' : 'Failure reason'}</p><p className="text-xs text-red-600 dark:text-rose-300">{selected.failure_reason}</p></div>}
               </div>
               {selected.status === 'completed' && (

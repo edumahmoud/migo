@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { teacherPayoutReference } from '@/lib/payment/payout-domain/teacher-reference';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     .select(`
       id, teacher_id, amount, currency, status,
       payout_method_type, payout_method_display_label, payout_method_masked,
-      internal_reference, provider_reference,
+      internal_reference, provider_reference, transfer_reference,
       initiated_at, executed_at, created_at
     `)
     .eq('id', payoutId)
@@ -136,7 +137,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     receiptType: 'teacher_payout',
     lang,
     receiptId: p.id,
-    transactionCode: p.provider_reference ?? p.internal_reference,
+    // What the teacher can match in their bank statement: the transfer number the
+    // admin typed for a manual settlement, or the gateway's reference for an
+    // automatic one. Our generated codes stay internal, and a blank row stays blank.
+    transactionCode: teacherPayoutReference(p) ?? '—',
     issuedAt: p.executed_at ?? p.created_at,
     currency: p.currency,
     payer: {
