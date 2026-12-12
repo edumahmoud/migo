@@ -79,7 +79,7 @@ export default function AdminDownloads() {
         fetch('/api/admin/downloads', { headers: h }).then((r) => r.json()),
       ]);
       if (a?.success) setApk({ total: a.total, active24h: a.active24h, devices: a.devices });
-      if (d?.success) { setCounters({ apk: d.apk, pwa: d.pwa }); setPwa(d.pwaRows ?? []); }
+      if (d?.success) { setCounters({ apk: d.apk, pwa: d.pwa, series: d.series }); setPwa(d.pwaRows ?? []); }
     } catch { /* keep what we have */ }
   }, []);
   useEffect(() => { load(); }, [load]);
