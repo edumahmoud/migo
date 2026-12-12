@@ -41,6 +41,11 @@ interface StatCardProps {
    * screen; a card that spans the phone width can use a smaller step there.
    */
   primaryValueClassName?: string;
+  /**
+   * Overrides a secondary card's figure size. Used where the figure carries a
+   * currency that must stay on the same line at phone widths.
+   */
+  valueClassName?: string;
 }
 
 // -------------------------------------------------------
@@ -64,6 +69,7 @@ export default function StatCard({
   sparkline,
   valueSize = 'md',
   primaryValueClassName,
+  valueClassName,
 }: StatCardProps) {
   const { direction } = useTranslations();
 
@@ -93,8 +99,8 @@ export default function StatCard({
               primary
                 ? `text-white ${primaryValueClassName ?? 'text-5xl sm:text-6xl'}`
                 : tone === 'negative'
-                  ? `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-rose-600 dark:text-rose-400`
-                  : `${valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} text-teal-800 dark:text-teal-300`
+                  ? `${valueClassName ?? (valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl')} text-rose-600 dark:text-rose-400`
+                  : `${valueClassName ?? (valueSize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl')} text-teal-800 dark:text-teal-300`
             }`}
           >
             {value ?? 0}

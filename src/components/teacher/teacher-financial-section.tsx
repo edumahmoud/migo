@@ -545,9 +545,9 @@ export default function TeacherFinancialSection() {
             // card spans the phone width, so the number is never cut by the card
             // edge and the currency never drops to a line of its own.
             value={
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap sm:whitespace-normal">
                 <span dir="ltr">{formatNumber(summary.total_gross)}</span>{' '}
-                <span className="text-[0.45em] align-baseline">{t('financial.currency')}</span>
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
               </span>
             }
             primary
@@ -588,14 +588,26 @@ export default function TeacherFinancialSection() {
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgStudentRevenue')}
-            value={formatAmount(Number(summary.avg_net_per_student ?? summary.avg_net_income))}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(Number(summary.avg_net_per_student ?? summary.avg_net_income))}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            valueClassName="text-xl sm:text-3xl"
             color="bg-gradient-to-br from-teal-500 to-teal-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgTransactionValue')}
-            value={formatAmount(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            valueClassName="text-xl sm:text-3xl"
             color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white"
             iconBg="bg-white/25"
           />
@@ -1010,6 +1022,7 @@ export function SummaryCard({
   negative,
   className,
   primaryValueClassName,
+  valueClassName,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -1024,6 +1037,8 @@ export function SummaryCard({
   className?: string;
   /** Figure size override for the primary card (phone width). */
   primaryValueClassName?: string;
+  /** Figure size override for a secondary card that carries a currency. */
+  valueClassName?: string;
 }) {
   return (
     <StatCard
@@ -1033,6 +1048,7 @@ export function SummaryCard({
       footnote={sub}
       primary={primary}
       primaryValueClassName={primaryValueClassName}
+      valueClassName={valueClassName}
       tone={negative ? 'negative' : 'default'}
       className={className}
     />
