@@ -13,6 +13,7 @@ import { isAutoPayoutLive } from '@/lib/payment/payout-domain/adapters/paymob-pa
 import { runAutoPayout } from '@/lib/payment/payout-domain/auto-payout-run';
 import { getOpenDebitCents, applyDebitsFromPayout, toCents as debitToCents, fromCents as debitFromCents } from '@/lib/finance/teacher-debits';
 import { pickWholeEntries, splitSettlement } from '@/lib/finance/settlement-plan';
+import { buildSettlementIdempotencyKey } from '@/lib/finance/settlement-idempotency';
 
 /**
  * POST /api/admin/teachers/[id]/settle
@@ -271,7 +272,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       amount: transferAmount,
       currency,
       status: 'completed',
-      idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map(e=>e.id).sort().join(',')}_${Date.now()}`,
+      // Deterministic: a duplicate submission collides on the UNIQUE key instead of
+      // recording a second payout. Never add a timestamp here.
+      idempotency_key: buildSettlementIdempotencyKey(teacherId, transferAmount, selectedEntries.map((e) => e.id)),
       internal_reference: internalReference,
       provider_reference: transactionCode,
       transfer_fee: transferFee,
@@ -288,6 +291,12 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   if (payoutErr) {
     console.error('[settle] payout insert failed', payoutErr);
+    if (payoutErr.code === '23505') {
+      return NextResponse.json({
+        success: false,
+        error: 'التسوية دي اتسجلت بالفعل — متحولش تاني قبل ما تراجع سجل التسويات.',
+      }, { status: 409 });
+    }
     return NextResponse.json({ success: false, error: `فشل إنشاء سجل التسوية: ${payoutErr.message}` }, { status: 500 });
   }
 
@@ -355,7 +364,17 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         settled_at: now,
       });
     if (linkErr) {
-      console.warn('[settle] ledger link not written (payout is already completed):', linkErr.message);
+      // Another settlement took this row first: this payout is not backed by
+      // ledger money, so it must never look like a completed transfer.
+      console.error('[settle] ledger link rejected — marking the payout failed:', linkErr.message);
+      await supabaseServer
+        .from('teacher_payouts')
+        .update({ status: 'failed', failure_reason: 'duplicate_settlement_race', updated_at: new Date().toISOString() })
+        .eq('id', payoutId);
+      return NextResponse.json({
+        success: false,
+        error: 'حصل تعارض مع تسوية تانية على نفس السجلات — اتلغت العملية دي واتسجلت كفاشلة. راجع سجل التسويات قبل أي تحويل.',
+      }, { status: 409 });
     }
 
     // Mark as settled

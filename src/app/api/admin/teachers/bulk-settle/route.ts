@@ -1,4 +1,5 @@
 import { refundWindowCutoffIso } from '@/lib/finance/refund-window';
+import { buildSettlementIdempotencyKey } from '@/lib/finance/settlement-idempotency';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -218,7 +219,7 @@ export async function POST(request: NextRequest) {
           currency,
           status: 'completed',
           withheld_amount: debitFromCents(withheldCents),
-          idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map((e) => e.id).sort().join(',')}_${Date.now()}`,
+          idempotency_key: buildSettlementIdempotencyKey(teacherId, transferAmount, selectedEntries.map((e) => e.id)),
           internal_reference: internalReference,
           provider_reference: transactionCode,
           initiated_by: adminId,
