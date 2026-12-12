@@ -7236,14 +7236,20 @@
     "settleInModalHint": "The settlement is recorded here; you make the bank or wallet transfer yourself and put its reference in.",
     "settleOutstanding": "Available now (teacher share)",
     "settleFee": "Settlement transfer fee",
-    "settleFeeHint": "What the bank or wallet charged to move the money. Not the payment gateway fee on the student payment — that one was taken at payment time.",
+    "settleFeeHint": "The fee is a percentage of the payout and the VAT a percentage of the fee — both from the transfer-fee settings. Editing the fee by hand is recorded as manual.",
     "settleBearer": "Who bears the fee",
     "settleBearerPlatform": "Platform bears it",
     "settleBearerTeacher": "Teacher bears it",
     "settleReference": "Bank / wallet transfer reference",
     "settleReferenceHint": "The transfer reference after you make it",
     "settleNet": "What the teacher receives",
-    "confirmSettleDescFee": "Record a settlement: {amount} EGP · transfer fee {fee} · net {net} EGP?"
+    "confirmSettleDescFee": "Record a settlement: {amount} EGP · fee {fee} + VAT {vat} · net {net} EGP?",
+    "settleVat": "VAT",
+    "settleFeeTotal": "Total",
+    "transferFeeSettingsTitle": "Settlement transfer fee",
+    "transferFeePercent": "Fee % of the payout",
+    "transferVatPercent": "VAT % on the fee",
+    "transferFeeSettingsHint": "The fee is a percentage of the payout and the VAT a percentage of the fee. This is the settlement transfer fee, not the gateway fee on the student payment."
   },
   "agentPortal": {
     "teacherFallback": "Teacher",

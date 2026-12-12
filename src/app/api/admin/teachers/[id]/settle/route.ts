@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
+import { computeTransferFee, getTransferFeeSettings } from '@/lib/finance/transfer-fee';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
@@ -40,6 +41,9 @@ const BodySchema = z.object({
   // The settlement's own transfer fee (bank/wallet). Never the payment gateway
   // fee: that one is already inside teacher_share at payment time.
   transfer_fee: z.number().min(0).max(100000).optional(),
+  transfer_vat: z.number().min(0).max(100000).optional(),
+  // True when the admin typed the fee instead of taking it from the settings.
+  fee_manual: z.boolean().optional(),
   fee_bearer: z.enum(['platform', 'teacher']).optional(),
   // The bank/wallet reference the admin fills in after making the transfer.
   transfer_reference: z.string().max(120).optional(),
@@ -78,7 +82,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const { amount: requestedAmountRaw, payout_method_id, notes } = parsed.data;
-  const transferFee = Math.round((parsed.data.transfer_fee ?? 0) * 100) / 100;
+  const settings = await getTransferFeeSettings();
+  let transferFee = Math.round((parsed.data.transfer_fee ?? 0) * 100) / 100;
+  let transferVat = Math.round((parsed.data.transfer_vat ?? 0) * 100) / 100;
+  const feeManual = parsed.data.fee_manual === true;
   const feeBearer: 'platform' | 'teacher' = parsed.data.fee_bearer ?? 'platform';
   const transferReference = (parsed.data.transfer_reference ?? '').trim() || null;
   // The admin asks for a GROSS amount out of the ledger. What the teacher still
@@ -189,7 +196,15 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const withheldCents = split.withheldCents;
   const transferAmount = debitFromCents(split.transferCents);
   // What actually leaves the platform's account to the teacher.
-  const netTransferAmount = Math.round((transferAmount - (feeBearer === 'teacher' ? transferFee : 0)) * 100) / 100;
+  // No fee sent: take the platform's own rule (percentage of the payout, VAT on
+  // the fee). The client sends one only when the admin typed it by hand.
+  if (parsed.data.transfer_fee === undefined && parsed.data.transfer_vat === undefined) {
+    const computed = computeTransferFee(transferAmount, settings);
+    transferFee = computed.fee;
+    transferVat = computed.vat;
+  }
+  const transferFeeTotal = Math.round((transferFee + transferVat) * 100) / 100;
+  const netTransferAmount = Math.round((transferAmount - (feeBearer === 'teacher' ? transferFeeTotal : 0)) * 100) / 100;
   if (netTransferAmount <= 0) {
     return NextResponse.json({
       success: false,
@@ -251,6 +266,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       internal_reference: internalReference,
       provider_reference: transactionCode,
       transfer_fee: transferFee,
+      transfer_vat: transferVat,
+      transfer_fee_manual: feeManual,
       fee_bearer: feeBearer,
       transfer_reference: transferReference,
       initiated_by: adminId,
@@ -269,7 +286,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
   // The platform bore the transfer fee: book it as a platform expense so it
   // shows in the accounts. The teacher's share is untouched.
-  if (transferFee > 0 && feeBearer === 'platform') {
+  if (transferFeeTotal > 0 && feeBearer === 'platform') {
     try {
       const { data: teacherRow } = await supabaseServer
         .from('users')
@@ -282,10 +299,10 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
         .insert({
           title: `رسوم تحويل تسوية — ${teacherName}`.slice(0, 120),
           category: 'other',
-          amount: transferFee,
+          amount: transferFeeTotal,
           expense_date: new Date().toISOString().slice(0, 10),
           recurrence: 'none',
-          note: `رسوم تحويل التسوية ${transactionCode} (وليست رسوم بوابة على عملية دفع).`.slice(0, 500),
+          note: `رسوم تحويل التسوية ${transferFee.toFixed(2)} + ضريبة ${transferVat.toFixed(2)} — ${transactionCode} (وليست رسوم بوابة على عملية دفع).`.slice(0, 500),
           created_by: adminId,
         })
         .select('id')
@@ -399,6 +416,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     refund_deduction: Number(refundDeduction.toFixed(2)),
     net_transfer: Number(netTransfer.toFixed(2)),
     transfer_fee: transferFee,
+    transfer_vat: transferVat,
+    transfer_fee_total: transferFeeTotal,
+    fee_manual: feeManual,
     fee_bearer: feeBearer,
     transfer_reference: transferReference,
     net_transfer_after_fee: netTransferAmount,
