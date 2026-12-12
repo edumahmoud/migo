@@ -16,6 +16,8 @@
 import { PayoutProviderRegistry } from './provider-registry';
 import { paymobDisbursementAdapter } from './adapters/paymob-disbursement-adapter';
 import { isAutoPayoutLive } from './adapters/paymob-payout-config';
+import { kashierTransferAdapter } from './adapters/kashier-transfer-adapter';
+import { isKashierTransfersConfigured } from './adapters/kashier-transfer-config';
 import { devStubPayoutAdapter } from './adapters/dev-stub-adapter';
 
 /**
@@ -50,6 +52,16 @@ export function ensurePayoutProviders(): void {
   if (isAutoPayoutLive()) PayoutProviderRegistry.unregister('dev-stub');
   if (!isAutoPayoutLive() && PayoutProviderRegistry.getProvider(paymobDisbursementAdapter.providerId)) {
     PayoutProviderRegistry.unregister(paymobDisbursementAdapter.providerId);
+  }
+
+  // Kashier Transfers is registered as soon as its own credentials exist
+  // (test keys included). Nothing is sent until a settlement explicitly
+  // picks this provider, and the payout service still asks for a live gate.
+  if (isKashierTransfersConfigured() && !PayoutProviderRegistry.getProvider(kashierTransferAdapter.providerId)) {
+    PayoutProviderRegistry.register(kashierTransferAdapter);
+  }
+  if (!isKashierTransfersConfigured() && PayoutProviderRegistry.getProvider(kashierTransferAdapter.providerId)) {
+    PayoutProviderRegistry.unregister(kashierTransferAdapter.providerId);
   }
 }
 
