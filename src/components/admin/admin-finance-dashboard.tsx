@@ -131,6 +131,25 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
   const [exporting, setExporting] = useState(false);
   const [compare, setCompare] = useState<'prev' | Group>('prev');
   const [data, setData] = useState<Overview | null>(null);
+
+  // One trend line per money card, accumulated from the same per-bucket figures the card
+  // is built from (`trend`), so the last point equals the number printed above it. The
+  // counting cards (students, subscriptions, courses) have no per-bucket series in this
+  // payload yet, so they draw the quiet baseline rather than a line that would disagree.
+  const cardSeries = useMemo(() => {
+    const trend = data?.trend ?? [];
+    const acc = (pick: (p: (typeof trend)[number]) => number | undefined) => {
+      let run = 0;
+      return trend.map((p) => (run += pick(p) ?? 0));
+    };
+    return {
+      gross: acc((p) => p.gross),
+      teachers: acc((p) => p.teachers),
+      platform: acc((p) => p.platformGross ?? p.platform),
+      fees: acc((p) => p.fees),
+    };
+  }, [data?.trend]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -529,24 +548,6 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       </div>
     );
   }
-
-  // One trend line per money card, accumulated from the same per-bucket figures the card
-  // is built from (`trend`), so the last point equals the number printed above it. The
-  // counting cards (students, subscriptions, courses) have no per-bucket series in this
-  // payload yet, so they draw the quiet baseline rather than a line that would disagree.
-  const cardSeries = useMemo(() => {
-    const trend = data?.trend ?? [];
-    const acc = (pick: (p: (typeof trend)[number]) => number | undefined) => {
-      let run = 0;
-      return trend.map((p) => (run += pick(p) ?? 0));
-    };
-    return {
-      gross: acc((p) => p.gross),
-      teachers: acc((p) => p.teachers),
-      platform: acc((p) => p.platformGross ?? p.platform),
-      fees: acc((p) => p.fees),
-    };
-  }, [data?.trend]);
 
   const body = () => {
     if (loading && !data) return <div className="text-sm text-muted-foreground py-10 text-center">{t('financeDash.loading')}</div>;
