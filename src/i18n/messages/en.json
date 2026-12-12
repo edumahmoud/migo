@@ -6710,7 +6710,31 @@
     "verifyFailed": "Verification failed",
     "enterPasswordTitle": "Enter deletion password",
     "passwordLabel": "Deletion password",
-    "unlockButton": "Unlock section"
+    "unlockButton": "Unlock section",
+    "storage": {
+      "title": "Storage files",
+      "subtitle": "Files sit in storage separately from database rows. Deleting rows leaves the files behind, still counted against the space. Here you can see every bucket and every file with its size, and clear them.",
+      "usedSpace": "Used space: {size} in {count} files",
+      "empty": "No files",
+      "refresh": "Refresh",
+      "loadFailed": "Could not load storage",
+      "fileCount": "{count} files",
+      "deleteBucket": "Delete this bucket's files",
+      "deleteAll": "Delete all storage files",
+      "deleteAllTitle": "Delete all storage files",
+      "deleteAllDesc": "Every file in every bucket will be deleted: {size} in {count} files. Database rows are not affected, and this cannot be undone.",
+      "deleteBucketTitle": "Delete files in {bucket}",
+      "deleteBucketDesc": "{size} in {count} files will be deleted from {bucket}. This cannot be undone.",
+      "delete": "Delete",
+      "passwordLabel": "Deletion password",
+      "passwordRequired": "Enter the deletion password first",
+      "deleted": "{count} files deleted, {size} freed",
+      "deleteFailed": "Deleting the files failed",
+      "truncated": "Showing the first {count} files only",
+      "publicBucket": "public",
+      "privateBucket": "private",
+      "filesOnlyNote": "Deleting files does not delete database rows."
+    }
   },
   "paymentGateways": {
     "loadFailed": "Could not load payment gateways",

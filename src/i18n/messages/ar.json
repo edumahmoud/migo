@@ -6710,7 +6710,31 @@
     "verifyFailed": "فشل التحقق",
     "enterPasswordTitle": "إدخال كلمة مرور الحذف",
     "passwordLabel": "كلمة مرور الحذف",
-    "unlockButton": "فتح القسم"
+    "unlockButton": "فتح القسم",
+    "storage": {
+      "title": "ملفات التخزين",
+      "subtitle": "الملفات محفوظة في التخزين منفصلة عن صفوف قاعدة البيانات. حذف الصفوف لا يحذف الملفات، فتبقى محتسبة على المساحة. من هنا تشوف كل باكِت وكل ملف بحجمه وتمسحهم.",
+      "usedSpace": "المساحة المستخدمة: {size} في {count} ملف",
+      "empty": "لا توجد ملفات",
+      "refresh": "تحديث",
+      "loadFailed": "تعذّر تحميل بيانات التخزين",
+      "fileCount": "{count} ملف",
+      "deleteBucket": "حذف ملفات الباكِت",
+      "deleteAll": "حذف كل ملفات التخزين",
+      "deleteAllTitle": "حذف كل ملفات التخزين",
+      "deleteAllDesc": "سيتم حذف كل الملفات في كل الباكِتات: {size} في {count} ملف. صفوف قاعدة البيانات لا تتأثر، ولا يمكن التراجع.",
+      "deleteBucketTitle": "حذف ملفات {bucket}",
+      "deleteBucketDesc": "سيتم حذف {size} في {count} ملف من {bucket}. لا يمكن التراجع.",
+      "delete": "حذف",
+      "passwordLabel": "كلمة مرور الحذف",
+      "passwordRequired": "أدخل كلمة مرور الحذف أولاً",
+      "deleted": "تم حذف {count} ملف وتحرير {size}",
+      "deleteFailed": "فشل حذف الملفات",
+      "truncated": "يتم عرض أول {count} ملف فقط",
+      "publicBucket": "عام",
+      "privateBucket": "خاص",
+      "filesOnlyNote": "حذف الملفات لا يحذف صفوف قاعدة البيانات."
+    }
   },
   "paymentGateways": {
     "loadFailed": "تعذّر تحميل بوابات الدفع",

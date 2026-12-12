@@ -36,6 +36,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
+import AdminStorageCleanupCard from '@/components/admin/admin-storage-cleanup-card';
 
 type Phase = 'loading' | 'setPassword' | 'locked' | 'unlocked';
 
@@ -333,6 +334,10 @@ export default function AdminDataManagementSection() {
               </CardContent>
             </Card>
           ) : null}
+
+          {/* Files live in storage separately from the rows above: wiping rows
+              leaves them behind, so they get their own card and their own delete. */}
+          <AdminStorageCleanupCard token={token ?? ''} />
         </>
       )}
     </div>
