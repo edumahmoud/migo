@@ -106,10 +106,10 @@ export default function RefundWindowCard({ mode = 'hold' }: { mode?: WindowMode 
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className="gap-3 py-4">
+      <CardHeader className="px-4 pb-0">
         <CardTitle className="flex items-center justify-between gap-2 text-sm font-semibold">
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2 whitespace-nowrap">
             <Clock className="h-4 w-4 text-sky-700 dark:text-foreground" />
             {label}
           </span>
@@ -126,8 +126,8 @@ export default function RefundWindowCard({ mode = 'hold' }: { mode?: WindowMode 
           </Button>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="space-y-1.5 max-w-xs">
+      <CardContent className="space-y-2 px-4">
+        <div className="space-y-1.5 max-w-[12rem]">
           <Input
             id={inputId}
             type="number"
@@ -137,7 +137,7 @@ export default function RefundWindowCard({ mode = 'hold' }: { mode?: WindowMode 
             dir="ltr"
             value={Number.isFinite(value) ? value : ''}
             onChange={(e) => setValue(Number(e.target.value))}
-            className="h-10 text-sm"
+            className="h-9 text-sm"
             disabled={!editing || saving || loading}
           />
           <p className="text-[10px] text-muted-foreground">{hint}</p>
