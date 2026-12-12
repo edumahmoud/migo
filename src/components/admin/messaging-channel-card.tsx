@@ -1,29 +1,33 @@
 'use client';
 
 /**
- * The platform's messaging channel: Telegram bot or an SMS provider.
+ * The platform's messaging channel: Telegram, WhatsApp (Authevo) or SMS.
  *
- * The default is Telegram, exactly as before. Switching to SMS only changes
- * which channel the platform uses — it does not sign a contract or activate a
- * provider. Until a real provider is configured, the stub records every
- * message it would have sent (visible in the delivery log) and sends nothing.
+ * The default is Telegram, exactly as before. Switching the channel only
+ * changes which channel the platform uses — it does not sign a contract or
+ * activate a provider. Two of the three choices can be saved while they still
+ * cannot deliver, so the card says plainly what the user will actually
+ * receive today instead of leaving the admin to guess.
  */
 
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, MessageSquare, Save, Send } from 'lucide-react';
+import { Loader2, MessageCircle, MessageSquare, Save, Send } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
 
-type Channel = 'telegram' | 'sms';
+type Channel = 'telegram' | 'authevo' | 'sms';
 
 interface ProviderInfo {
   id: string;
   delivers_real_messages: boolean;
 }
+
+const WARNING_CLASS =
+  'rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200';
 
 export default function MessagingChannelCard() {
   const { t } = useTranslations();
@@ -32,6 +36,7 @@ export default function MessagingChannelCard() {
   const [provider, setProvider] = useState('stub');
   const [senderName, setSenderName] = useState('');
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [whatsappConfigured, setWhatsappConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -42,11 +47,13 @@ export default function MessagingChannelCard() {
         const res = await fetch('/api/admin/messaging-channel', { headers: await getCachedAuthHeaders() });
         const d = await res.json();
         if (!alive || !d?.success) return;
-        setChannel(d.channel === 'sms' ? 'sms' : 'telegram');
-        setSavedChannel(d.channel === 'sms' ? 'sms' : 'telegram');
+        const saved: Channel = d.channel === 'sms' ? 'sms' : d.channel === 'authevo' ? 'authevo' : 'telegram';
+        setChannel(saved);
+        setSavedChannel(saved);
         setProvider(d.provider ?? 'stub');
         setSenderName(d.sender_name ?? '');
         setProviders(Array.isArray(d.providers) ? d.providers : []);
+        setWhatsappConfigured(d.whatsapp_configured === true);
       } catch {
         // Keep the defaults on screen.
       } finally {
@@ -81,7 +88,8 @@ export default function MessagingChannelCard() {
 
   const options: { id: Channel; label: string; hint: string; icon: typeof Send }[] = [
     { id: 'telegram', label: 'تليجرام', hint: 'الكود بيتبعت من بوت تليجرام (السلوك الحالي).', icon: Send },
-    { id: 'sms', label: 'سيرفر رسايل (SMS)', hint: 'الكود بيتبعت رسالة SMS على رقم الموبايل.', icon: MessageSquare },
+    { id: 'authevo', label: 'واتساب', hint: 'الكود بيتبعت على واتساب عن طريق Authevo، والرقم اللي مش على واتساب بيرجع لتليجرام.', icon: MessageCircle },
+    { id: 'sms', label: 'رسايل SMS', hint: 'الكود بيتبعت رسالة SMS على رقم الموبايل.', icon: MessageSquare },
   ];
 
   return (
@@ -116,14 +124,28 @@ export default function MessagingChannelCard() {
             );
           })}
         </div>
-        <p className="text-[10px] leading-4 text-muted-foreground">
+        <p className="text-[11px] leading-5 text-muted-foreground">
           {options.find((o) => o.id === channel)?.hint}
         </p>
 
         {channel === 'sms' && (
+          <div className={WARNING_CLASS}>
+            <span className="font-semibold">قناة SMS لسه مش مفعّلة: </span>
+            مفيش مزوّد رسايل متوصّل، فالكود بيروح تليجرام زي الأول. الاختيار بيتحفظ، لكن اللي بيوصل المستخدم دلوقتي هو رسالة تليجرام.
+          </div>
+        )}
+
+        {channel === 'authevo' && !whatsappConfigured && (
+          <div className={WARNING_CLASS}>
+            <span className="font-semibold">واتساب مش متظبّط على السيرفر: </span>
+            مفيش مفتاح Authevo، فالكود هيرجع يتبعت على تليجرام لحد ما المفتاح يتضاف.
+          </div>
+        )}
+
+        {channel === 'sms' && (
           <div className="flex flex-wrap items-end gap-2">
             <label className="min-w-[8rem] flex-1">
-              <span className="text-[10px] font-medium text-muted-foreground">اسم المرسل</span>
+              <span className="text-[11px] font-medium text-muted-foreground">اسم المرسل</span>
               <Input
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
@@ -132,9 +154,9 @@ export default function MessagingChannelCard() {
                 disabled={loading || saving}
               />
             </label>
-            <p className="text-[10px] leading-4 text-muted-foreground">
+            <p className="text-[11px] leading-5 text-muted-foreground">
               المزوّد الحالي: <span className="font-medium">{provider}</span>
-              {simulated ? ' — تجريبي: الرسايل بتتسجل ومش بتتبعت لحد ما يتم تفعيل مزوّد حقيقي.' : ''}
+              {simulated ? ' (تجريبي: بيسجّل الرسايل ومش بيبعت حاجة)' : ''}
             </p>
           </div>
         )}
