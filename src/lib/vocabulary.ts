@@ -84,31 +84,27 @@ export function usesLessonVocabulary(titleId: string | null | undefined): boolea
  * reads their own words, and this swaps them in the rendered string. Doing it here
  * means one place changes, not three hundred call sites.
  */
-// The platform's own strings are not consistent: a course card counts «دروس» while a
-// lecture tab says «محاضرات», and the same split exists for the container. Both
-// wordings are canonical, so both are normalised to the title's words.
-const UNIT_WORDS = ['محاضرات', 'دروس', 'محاضرة', 'درس'] as const;
-const SESSION_WORDS = ['جلسات', 'جلسة'] as const;
-const CONTAINER_WORDS = ['مقررات', 'كورسات', 'مقرر', 'كورس'] as const;
+// Match a whole lexical token, allowing common attached Arabic particles
+// (والدرس، بالدرس، للدرس) and possessives (دروسك). This must never match
+// a substring of another noun such as «المدرس» or «المحاضر».
+const CONTENT_NOUN = /^(?<prefix>[وف]?(?:[بكل]?ال|لل|[بكل])?)(?<noun>محاضرات|دروس|محاضرة|درس|جلسات|جلسة|مقررات|كورسات|مقرر|كورس)(?<suffix>هم|هن|هما|ها|كم|كن|كما|نا|ه|ك|ي)?$/u;
 
-function swap(text: string, from: string, to: string): string {
-  if (from === to || !text.includes(from)) return text;
-  // Arabic attaches the article and the conjunction to the word: «المحاضرة», «والمحاضرات».
-  return text.split(from).join(to);
-}
-
-/** Rewrite the canonical nouns of one string into the vocabulary of a title. */
+/** Rewrite canonical content nouns once, without rewriting the resulting word. */
 export function applyVocabulary(text: string, vocab: Vocabulary): string {
-  let out = text;
-  // Longest word first, so «محاضرات» is not left as «محاضرة» + «ت».
-  for (const word of UNIT_WORDS) {
-    out = swap(out, word, word.endsWith('ات') || word.endsWith('وس') ? vocab.lesson.many : vocab.lesson.one);
-  }
-  for (const word of SESSION_WORDS) {
-    out = swap(out, word, word === 'جلسات' ? vocab.session.many : vocab.session.one);
-  }
-  for (const word of CONTAINER_WORDS) {
-    out = swap(out, word, word.endsWith('ات') ? vocab.container.many : vocab.container.one);
-  }
-  return out;
+  return text.replace(/[\p{L}\p{M}\p{N}\p{Pc}]+/gu, (token) => {
+    const groups = CONTENT_NOUN.exec(token)?.groups;
+    if (!groups) return token;
+    const { prefix, noun, suffix = '' } = groups;
+    let replacement: string;
+    switch (noun) {
+      case 'درس': case 'محاضرة': replacement = vocab.lesson.one; break;
+      case 'دروس': case 'محاضرات': replacement = vocab.lesson.many; break;
+      case 'جلسة': replacement = vocab.session.one; break;
+      case 'جلسات': replacement = vocab.session.many; break;
+      case 'مقرر': case 'كورس': replacement = vocab.container.one; break;
+      default: replacement = vocab.container.many;
+    }
+    if (suffix && replacement.endsWith('ة')) replacement = `${replacement.slice(0, -1)}ت`;
+    return `${prefix}${replacement}${suffix}`;
+  });
 }
