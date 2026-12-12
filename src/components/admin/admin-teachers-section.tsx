@@ -123,6 +123,11 @@ export default function AdminTeachersSection() {
   const [detailLoading, setDetailLoading] = useState(false);
   // Settlement + delivery + transactions state
   const [settlingTeacherId, setSettlingTeacherId] = useState<string | null>(null);
+  // The settlement's own transfer fee (bank/wallet) — never the payment gateway
+  // fee, which was already taken out of the teacher's share at payment time.
+  const [settleFee, setSettleFee] = useState('0');
+  const [settleBearer, setSettleBearer] = useState<'platform' | 'teacher'>('platform');
+  const [settleReference, setSettleReference] = useState('');
   const [deliveringTeacherId, setDeliveringTeacherId] = useState<string | null>(null);
   const [transactionsModal, setTransactionsModal] = useState<{ open: boolean; teacherId: string | null; teacherName: string | null }>({ open: false, teacherId: null, teacherName: null });
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -199,7 +204,11 @@ export default function AdminTeachersSection() {
   }, []);
 
   // ── Settlement handler (manual — admin records money sent outside system) ──
-  const handleSettle = async (teacherId: string, amount: number) => {
+  const handleSettle = async (
+    teacherId: string,
+    amount: number,
+    extra?: { transferFee?: number; feeBearer?: 'platform' | 'teacher'; transferReference?: string },
+  ) => {
     if (settlingTeacherId) return;
     // Auto-payout teachers send immediately (safety is on the verified payout method).
     let isAuto = false;
@@ -209,7 +218,16 @@ export default function AdminTeachersSection() {
       isAuto = !!(pj?.success && pj.auto_payout);
     } catch { /* fall back to the manual flow */ }
     if (!isAuto) {
-      const okSettle = await confirm({ title: t('adminTeachers.confirmSettleTitle'), description: t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }), confirmLabel: t('adminTeachers.settleLabel'), cancelLabel: t('adminTeachers.cancelLabel') });
+      const fee = extra?.transferFee ?? 0;
+      const net = extra?.feeBearer === 'teacher' ? amount - fee : amount;
+      const okSettle = await confirm({
+        title: t('adminTeachers.confirmSettleTitle'),
+        description: fee > 0
+          ? t('adminTeachers.confirmSettleDescFee', { amount: amount.toFixed(2), fee: fee.toFixed(2), net: net.toFixed(2) })
+          : t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }),
+        confirmLabel: t('adminTeachers.settleLabel'),
+        cancelLabel: t('adminTeachers.cancelLabel'),
+      });
       if (!okSettle) return;
     }
     setSettlingTeacherId(teacherId);
@@ -217,13 +235,20 @@ export default function AdminTeachersSection() {
       const res = await fetch(`/api/admin/teachers/${teacherId}/settle`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ amount }),
+        body: JSON.stringify({
+          amount,
+          ...(extra?.transferFee ? { transfer_fee: extra.transferFee } : {}),
+          ...(extra?.feeBearer ? { fee_bearer: extra.feeBearer } : {}),
+          ...(extra?.transferReference ? { transfer_reference: extra.transferReference } : {}),
+        }),
       });
       const json = await res.json();
       if (json.success) {
         toast.success(json.message || t('adminTeachers.settleSuccess'));
         await fetchTeachers(); // refresh list
         if (selectedTeacherId === teacherId) await fetchTeacherDetail(teacherId);
+        setSettleFee('0');
+        setSettleReference('');
       } else {
         toast.error(json.error || t('adminTeachers.settleFailed'));
       }
@@ -1053,27 +1078,6 @@ export default function AdminTeachersSection() {
                             >
                               {t('common.view') || 'عرض'}
                             </Button>
-                            {/* تسوية — settle (manual) */}
-                            {Number(teacher.payable ?? teacher.total_available ?? 0) > 0 && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-7 text-xs gap-1 border-emerald-300 text-emerald-700 dark:text-foreground hover:bg-emerald-50 dark:hover:bg-emerald-900/30 dark:border-emerald-500/30"
-                                disabled={settlingTeacherId === teacher.id}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSettle(teacher.id, Number(teacher.payable ?? teacher.total_available ?? 0));
-                                }}
-                                title={t('adminTeachers.settleManualTitle')}
-                              >
-                                {settlingTeacherId === teacher.id ? (
-                                  <Loader2 className="h-3 w-3 animate-spin" />
-                                ) : (
-                                  <HandCoins className="h-3 w-3" />
-                                )}
-                                {t('adminTeachers.settleLabel')}
-                              </Button>
-                            )}
                             {/* سجل المعاملات */}
                             <Button
                               size="sm"
@@ -1244,6 +1248,91 @@ export default function AdminTeachersSection() {
                     <div className="text-xs text-muted-foreground text-center pt-1">
                       {teacherDetail.financial_summary?.transaction_count ?? 0} {t('admin.transactions') || 'معاملة'}
                     </div>
+                  </div>
+
+                  {/* Settlement — the transfer is made by hand; this records it.
+                      The transfer fee here is the bank/wallet charge for moving
+                      the money, NOT the payment gateway fee on the student's
+                      payment (that one left the teacher's share at payment time). */}
+                  <div className="rounded-lg border p-4 space-y-3">
+                    <h3 className="text-sm font-semibold flex items-center gap-2">
+                      <HandCoins className="h-4 w-4 text-emerald-600 dark:text-foreground" />
+                      {t('adminTeachers.settleInModalTitle')}
+                    </h3>
+                    <p className="text-[11px] leading-5 text-muted-foreground">{t('adminTeachers.settleInModalHint')}</p>
+                    <div className="rounded-lg border bg-background/60 p-3 flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleOutstanding')}</span>
+                      <span className="font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-foreground">
+                        {Number(teacherDetail.financial_summary?.total_available ?? 0).toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleFee')}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={settleFee}
+                          onChange={(e) => setSettleFee(e.target.value)}
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums"
+                        />
+                        <span className="mt-1 block text-[10px] leading-4 text-muted-foreground">{t('adminTeachers.settleFeeHint')}</span>
+                      </label>
+                      <label className="block">
+                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleBearer')}</span>
+                        <select
+                          value={settleBearer}
+                          onChange={(e) => setSettleBearer(e.target.value === 'teacher' ? 'teacher' : 'platform')}
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        >
+                          <option value="platform">{t('adminTeachers.settleBearerPlatform')}</option>
+                          <option value="teacher">{t('adminTeachers.settleBearerTeacher')}</option>
+                        </select>
+                      </label>
+                      <label className="block sm:col-span-2">
+                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleReference')}</span>
+                        <input
+                          type="text"
+                          value={settleReference}
+                          onChange={(e) => setSettleReference(e.target.value)}
+                          placeholder={t('adminTeachers.settleReferenceHint')}
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        />
+                      </label>
+                    </div>
+                    {(() => {
+                      const available = Number(teacherDetail.financial_summary?.total_available ?? 0);
+                      const fee = Number(settleFee) || 0;
+                      const net = Math.round((available - (settleBearer === 'teacher' ? fee : 0)) * 100) / 100;
+                      return (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs text-muted-foreground">
+                            {t('adminTeachers.settleNet')}: <span className="font-mono font-bold tabular-nums text-foreground">{net.toFixed(2)}</span>
+                          </p>
+                          <Button
+                            size="sm"
+                            className="gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
+                            disabled={available <= 0 || net <= 0 || settlingTeacherId === selectedTeacherId}
+                            onClick={() => {
+                              if (!selectedTeacherId) return;
+                              void handleSettle(selectedTeacherId, available, {
+                                transferFee: fee,
+                                feeBearer: settleBearer,
+                                transferReference: settleReference.trim() || undefined,
+                              });
+                            }}
+                          >
+                            {settlingTeacherId === selectedTeacherId ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <HandCoins className="h-3 w-3" />
+                            )}
+                            {t('adminTeachers.settleLabel')}
+                          </Button>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Payout methods (masked by default + "show details" for admin) */}

@@ -68,6 +68,10 @@ export interface PayoutMethodSnapshot {
 
 // ─── Payout Record (DB row shape) ───
 export interface PayoutRecord {
+  /** Settlement transfer fee (bank/wallet), never the gateway fee on the payment. */
+  transfer_fee?: number | string | null;
+  fee_bearer?: 'platform' | 'teacher' | null;
+  transfer_reference?: string | null;
   id: string;
   refund_deduction?: number | string | null;
   teacher_id: string;
@@ -93,6 +97,10 @@ export interface PayoutRecord {
 
 // ─── Payout Metadata (safe for API response) ───
 export interface PayoutMetadata {
+  /** Settlement transfer fee (bank/wallet), never the gateway fee on the payment. */
+  transfer_fee?: number | string | null;
+  fee_bearer?: 'platform' | 'teacher' | null;
+  transfer_reference?: string | null;
   id: string;
   refund_deduction: string;
   teacher_id: string;
@@ -121,6 +129,10 @@ export function toPayoutMetadata(row: PayoutRecord, ledgerEntryCount: number = 0
     payout_method_masked: row.payout_method_masked,
     amount: Number(row.amount).toFixed(2),
     refund_deduction: Number(row.refund_deduction ?? 0).toFixed(2),
+    // The settlement's own transfer fee — not the gateway fee on the payment.
+    transfer_fee: Number(row.transfer_fee ?? 0).toFixed(2),
+    fee_bearer: row.fee_bearer ?? 'platform',
+    transfer_reference: row.transfer_reference ?? null,
     currency: row.currency,
     status: row.status,
     internal_reference: row.internal_reference,
