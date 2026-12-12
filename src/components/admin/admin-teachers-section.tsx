@@ -131,6 +131,11 @@ export default function AdminTeachersSection() {
   const [feeSettings, setFeeSettings] = useState<{ fee_percent: number; vat_percent: number } | null>(null);
   const [settleBearer, setSettleBearer] = useState<'platform' | 'teacher'>('platform');
   const [settleReference, setSettleReference] = useState('');
+  // The refund deduction the settlement will apply, fetched before the admin
+  // transfers anything. Keyed on the teacher and the amount it was computed
+  // for, so a stale preview can never look current.
+  const [refundPreview, setRefundPreview] = useState<{ key: string | null; loading: boolean; refund: number; error: string | null }>({ key: null, loading: false, refund: 0, error: null });
+  const settleAvailable = Number(teacherDetail?.financial_summary?.total_available ?? 0);
   const [deliveringTeacherId, setDeliveringTeacherId] = useState<string | null>(null);
   const [transactionsModal, setTransactionsModal] = useState<{ open: boolean; teacherId: string | null; teacherName: string | null }>({ open: false, teacherId: null, teacherName: null });
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -221,9 +226,31 @@ export default function AdminTeachersSection() {
   } | null>(null);
 
   useEffect(() => {
+    if (!selectedTeacherId || settleAvailable <= 0) {
+      setRefundPreview({ key: null, loading: false, refund: 0, error: null });
+      return;
+    }
+    const key = `${selectedTeacherId}:${settleAvailable.toFixed(2)}`;
+    let cancelled = false;
+    setRefundPreview((prev) => ({ ...prev, loading: true, error: null }));
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/teachers/${selectedTeacherId}/payout-preview?amount=${settleAvailable.toFixed(2)}`, { headers: await getCachedAuthHeaders() });
+        const json = await res.json();
+        if (cancelled) return;
+        if (!json?.success || !json.manual_preview) throw new Error('preview_failed');
+        setRefundPreview({ key, loading: false, refund: Number(json.manual_preview.refund_deduction ?? 0), error: null });
+      } catch {
+        if (!cancelled) setRefundPreview({ key, loading: false, refund: 0, error: 'preview_failed' });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedTeacherId, settleAvailable]);
+
+  useEffect(() => {
     if (!selectedTeacherId) return;
     let cancelled = false;
-    const available = Number(teacherDetail?.financial_summary?.total_available ?? 0);
+    const available = settleAvailable;
     (async () => {
       try {
         const res = await fetch(`/api/finance/transfer-fee?amount=${available.toFixed(2)}`, {
@@ -246,13 +273,13 @@ export default function AdminTeachersSection() {
       }
     })();
     return () => { cancelled = true; };
-  }, [selectedTeacherId]);
+  }, [selectedTeacherId, settleAvailable]);
 
   // ── Settlement handler (manual — admin records money sent outside system) ──
   const handleSettle = async (
     teacherId: string,
     amount: number,
-    extra?: { transferFee?: number; transferVat?: number; feeManual?: boolean; feeBearer?: 'platform' | 'teacher'; transferReference?: string },
+    extra?: { transferFee?: number; transferVat?: number; feeManual?: boolean; feeBearer?: 'platform' | 'teacher'; refundDeduction?: number; transferReference?: string },
   ) => {
     if (settlingTeacherId) return;
     // Auto-payout teachers send immediately (safety is on the verified payout method).
@@ -265,10 +292,13 @@ export default function AdminTeachersSection() {
     if (!isAuto) {
       const fee = extra?.transferFee ?? 0;
       const vat = extra?.transferVat ?? 0;
-      const net = extra?.feeBearer === 'teacher' ? amount - fee - vat : amount;
+      const refund = extra?.refundDeduction ?? 0;
+      const net = Math.round((amount - refund - (extra?.feeBearer === 'teacher' ? fee + vat : 0)) * 100) / 100;
       const okSettle = await confirm({
         title: t('adminTeachers.confirmSettleTitle'),
-        description: fee > 0
+        description: refund > 0
+          ? t('adminTeachers.confirmSettleDescRefund', { amount: amount.toFixed(2), refund: refund.toFixed(2), net: net.toFixed(2) })
+          : fee > 0
           ? t('adminTeachers.confirmSettleDescFee', { amount: amount.toFixed(2), fee: fee.toFixed(2), vat: vat.toFixed(2), net: net.toFixed(2) })
           : t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }),
         confirmLabel: t('adminTeachers.settleLabel'),
@@ -1365,11 +1395,26 @@ export default function AdminTeachersSection() {
                       />
                     </label>
                     {(() => {
-                      const available = Number(teacherDetail.financial_summary?.total_available ?? 0);
+                      const available = settleAvailable;
                       const fee = Number(settleFee) || 0;
                       const vat = Number(settleVat) || 0;
-                      const net = Math.round((available - (settleBearer === 'teacher' ? fee + vat : 0)) * 100) / 100;
+                      const previewKey = `${selectedTeacherId}:${available.toFixed(2)}`;
+                      const previewReady = !refundPreview.loading && !refundPreview.error && refundPreview.key === previewKey;
+                      const refund = previewReady ? refundPreview.refund : 0;
+                      const net = Math.round((available - refund - (settleBearer === 'teacher' ? fee + vat : 0)) * 100) / 100;
                       return (
+                        <div className="space-y-1">
+                          {refundPreview.loading && (
+                            <p className="text-[11px] text-muted-foreground">{t('adminTeachers.settleRefundLoading')}</p>
+                          )}
+                          {refundPreview.error && (
+                            <p className="text-[11px] text-red-600 dark:text-rose-300">{t('adminTeachers.settleRefundFailed')}</p>
+                          )}
+                          {previewReady && refund > 0 && (
+                            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                              {t('adminTeachers.settleRefundLine')}: <span className="font-mono tabular-nums">{refund.toFixed(2)}</span>
+                            </p>
+                          )}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs text-muted-foreground">
                             {t('adminTeachers.settleNet')}: <span className="font-mono font-bold tabular-nums text-foreground">{net.toFixed(2)}</span>
@@ -1377,13 +1422,14 @@ export default function AdminTeachersSection() {
                           <Button
                             size="sm"
                             className="gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
-                            disabled={available <= 0 || net <= 0 || settlingTeacherId === selectedTeacherId}
+                            disabled={available <= 0 || net <= 0 || !previewReady || settlingTeacherId === selectedTeacherId}
                             onClick={() => {
-                              if (!selectedTeacherId) return;
+                              if (!selectedTeacherId || !previewReady) return;
                               void handleSettle(selectedTeacherId, available, {
                                 ...(feeQuote?.available ? { transferFee: fee, transferVat: vat } : {}),
                                 feeManual: false,
                                 feeBearer: settleBearer,
+                                refundDeduction: refund,
                                 transferReference: settleReference.trim() || undefined,
                               });
                             }}
@@ -1395,6 +1441,7 @@ export default function AdminTeachersSection() {
                             )}
                             {t('adminTeachers.settleLabel')}
                           </Button>
+                        </div>
                         </div>
                       );
                     })()}
