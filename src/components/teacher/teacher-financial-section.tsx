@@ -30,6 +30,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import { motion } from 'framer-motion';
 import StatCard from '@/components/shared/stat-card';
+import SalesSparkline from '@/components/teacher/sales-sparkline';
+import { buildSalesSeries, hasTrend, reconcilesWithTotal } from '@/lib/finance/sales-series';
 import {
   DollarSign,
   TrendingUp,
@@ -88,6 +90,9 @@ interface TransactionRow {
   student_name: string;
   currency: string;
   gross_amount: number;
+  // The base price the total-sales card sums (falls back to gross_amount).
+  // Sent so the trend line is built from the same numbers as the figure.
+  subscription_total?: number;
   platform_share: number;
   teacher_share: number;
   gateway_fee: number;
@@ -304,15 +309,15 @@ export default function TeacherFinancialSection() {
   };
 
   // ─── Format helpers ───
-  const formatAmount = (val: string | number, currency = 'EGP') => {
+  const formatNumber = (val: string | number) => {
     const n = Number(val) || 0;
     // Format with 2 decimals and thousands separator.
-    const formatted = n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
+    return n.toLocaleString(isRTL ? 'ar-EG-u-nu-latn' : 'en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    return `${formatted} ${t('financial.currency')}`;
   };
+  const formatAmount = (val: string | number, currency = 'EGP') => `${formatNumber(val)} ${t('financial.currency')}`;
 
   const formatDate = (iso: string) => {
     try {
@@ -401,6 +406,9 @@ export default function TeacherFinancialSection() {
 
   const summary = data?.summary;
   const transactions = data?.transactions ?? [];
+  // The trend line inside the total-sales card: the same rows the figure sums,
+  // one point per day. Nothing is derived that the ledger does not hold.
+  const salesSeries = useMemo(() => buildSalesSeries(data?.transactions), [data?.transactions]);
   const subjectOptions = data?.subjects ?? [];
 
   // v112: client-side search + sort + time filter on the already-loaded
@@ -537,13 +545,27 @@ export default function TeacherFinancialSection() {
 
       {/* v112: Conditional render — cards (default) or charts */}
       {summaryView === 'cards' && summary && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 auto-rows-fr gap-3 sm:gap-4 lg:auto-rows-auto lg:grid-cols-4">
           <SummaryCard
             icon={<TrendingUp className="h-5 w-5" />}
             label={t('financial.summary.totalGross')}
-            value={formatAmount(summary.total_gross)}
+            // The figure and its currency stay on one line at every width: the
+            // card spans the phone width, so the number is never cut by the card
+            // edge and the currency never drops to a line of its own.
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(summary.total_gross)}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            sparkline={
+              hasTrend(salesSeries) && reconcilesWithTotal(salesSeries, summary.total_gross) ? (
+                <SalesSparkline points={salesSeries} rtl={isRTL} className="h-6 w-full" />
+              ) : undefined
+            }
             primary
-            className="row-span-2"
+            primaryValueClassName="text-[clamp(2.25rem,3.1vw,3.75rem)]"
+            className="col-span-2 lg:col-span-1 lg:row-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
             iconBg="bg-white/25"
           />
@@ -579,14 +601,26 @@ export default function TeacherFinancialSection() {
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgStudentRevenue')}
-            value={formatAmount(Number(summary.avg_net_per_student ?? summary.avg_net_income))}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(Number(summary.avg_net_per_student ?? summary.avg_net_income))}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            valueClassName="text-xl sm:text-3xl"
             color="bg-gradient-to-br from-teal-500 to-teal-600 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard
             icon={<Calculator className="h-5 w-5" />}
             label={t('financial.summary.avgTransactionValue')}
-            value={formatAmount(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(Number(summary.avg_sale_price ?? summary.avg_transaction_value))}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            valueClassName="text-xl sm:text-3xl"
             color="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white"
             iconBg="bg-white/25"
           />
@@ -1000,10 +1034,14 @@ export function SummaryCard({
   primary,
   negative,
   className,
+  primaryValueClassName,
+  valueClassName,
+  sparkline,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  /** A string, or a node when the figure and its currency must stay on one line. */
+  value: React.ReactNode;
   sub?: string;
   /** Kept so existing call sites compile; the colour per card is gone. */
   color?: string;
@@ -1011,6 +1049,12 @@ export function SummaryCard({
   primary?: boolean;
   negative?: boolean;
   className?: string;
+  /** Figure size override for the primary card (phone width). */
+  primaryValueClassName?: string;
+  /** Figure size override for a secondary card that carries a currency. */
+  valueClassName?: string;
+  /** A shape under the figure — the primary card's trend line. */
+  sparkline?: React.ReactNode;
 }) {
   return (
     <StatCard
@@ -1019,6 +1063,9 @@ export function SummaryCard({
       value={<span dir="ltr">{value}</span>}
       footnote={sub}
       primary={primary}
+      primaryValueClassName={primaryValueClassName}
+      valueClassName={valueClassName}
+      sparkline={sparkline}
       tone={negative ? 'negative' : 'default'}
       className={className}
     />

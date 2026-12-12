@@ -320,6 +320,9 @@ export async function GET(request: NextRequest) {
     gateway_txn_id: paymobTransactionIdFromReference(r.provider_payment_id),
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
+    // The field total_gross sums. Sent so the card's trend line can be built
+    // from exactly the rows the figure is built from.
+    subscription_total: Number(r.subscription_total ?? r.gross_amount),
     platform_share: splitLedgerRowForDisplay(r, onTopMap).platform_share,
     teacher_share: Number(r.teacher_share),
     gateway_fee: splitLedgerRowForDisplay(r, onTopMap).gateway_fee,
