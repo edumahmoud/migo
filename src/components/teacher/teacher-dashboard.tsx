@@ -70,6 +70,8 @@ import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import SettingsSection from '@/components/shared/settings-section';
 import ChatSection from '@/components/shared/chat-section';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
+import { cumulativeByMonth } from '@/lib/series';
 import SubjectsSection from '@/components/shared/subjects-section';
 import PersonalFilesSection from '@/components/shared/personal-files-section';
 import { SectionErrorBoundary } from '@/components/shared/section-error-boundary';
@@ -249,6 +251,9 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
   // ─── Teacher subjects ───
   const [teacherSubjects, setTeacherSubjects] = useState<Subject[]>([]);
   const [teacherFilesCount, setTeacherFilesCount] = useState(0);
+  // Creation dates behind the dashboard figures, so each card can draw its own line.
+  const [teacherFileDates, setTeacherFileDates] = useState<string[]>([]);
+  const [studentDates, setStudentDates] = useState<string[]>([]);
 
   // -------------------------------------------------------
   // Data fetching
@@ -266,7 +271,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
     // 1. Fetch from teacher_student_links
     const { data: allLinks, error: linksError } = await supabase
       .from('teacher_student_links')
-      .select('student_id, status')
+      .select('student_id, status, created_at')
       .eq('teacher_id', profile.id);
 
     if (linksError) {
@@ -285,14 +290,20 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
 
     let subjectStudentIds: string[] = [];
     let nonEnrolledIds: string[] = [];
+    // First date each student became this teacher's student, for the students card's line.
+    const firstSeen = new Map<string, string>();
     if (teacherSubjectIds.length > 0) {
       const { data: ssData, error: ssErr } = await supabase
         .from('subject_students')
-        .select('student_id, status')
+        .select('student_id, status, created_at')
         .in('subject_id', teacherSubjectIds);
       if (!ssErr && ssData) {
         const rows = ssData as Array<{ student_id: string; status?: string }>;
         subjectStudentIds = [...new Set(rows.filter((s) => s.status === 'approved').map((s) => s.student_id))];
+        rows.filter((s) => s.status === 'approved' && s.created_at).forEach((s) => {
+          const cur = firstSeen.get(s.student_id);
+          if (!cur || s.created_at < cur) firstSeen.set(s.student_id, s.created_at);
+        });
         // A student whose enrollment here is not approved (refunded, rejected)
         // is not one of the teacher's students, even while the link stays approved.
         nonEnrolledIds = [...new Set(rows.filter((s) => s.status !== 'approved').map((s) => s.student_id))];
@@ -302,6 +313,11 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
     // 3. Merge: combine student IDs from both sources.
     //    A 'prospect' row only records that a student looked a teacher up by code;
     //    it grants nothing and must never show up in the teacher's student list or count.
+    (allLinks ?? []).forEach((l: { student_id: string; status?: string; created_at?: string }) => {
+      if (l.status === 'prospect' || !l.created_at) return;
+      const cur = firstSeen.get(l.student_id);
+      if (!cur || l.created_at < cur) firstSeen.set(l.student_id, l.created_at);
+    });
     const linkStudentIds = (allLinks ?? [])
       .filter((l: { status?: string }) => l.status !== 'prospect')
       .map((l: { student_id: string }) => l.student_id);
@@ -336,6 +352,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           const approvedIds = [...new Set([...approvedLinkIds, ...subjectStudentIds])]
             .filter((id) => !notEnrolled.has(id));
           setStudents(approvedIds.map(id => userMap.get(id)).filter(Boolean) as UserProfile[]);
+          setStudentDates(approvedIds.map((id) => firstSeen.get(id)).filter(Boolean) as string[]);
           setPendingStudents(pendingLinkIds.map(id => userMap.get(id)).filter(Boolean) as UserProfile[]);
         }
       } catch {
@@ -421,12 +438,16 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
   }, [profile.id]);
 
   const fetchTeacherFilesCount = useCallback(async () => {
-    const { count, error } = await supabase
+    // Count and creation dates in one pass: the card draws its line from the same rows it counts.
+    const { data, error } = await supabase
       .from('user_files')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', profile.id);
-    if (!error && count !== null) {
-      setTeacherFilesCount(count);
+      .select('created_at')
+      .eq('user_id', profile.id)
+      .order('created_at', { ascending: false })
+      .limit(20000);
+    if (!error && data) {
+      setTeacherFilesCount(data.length);
+      setTeacherFileDates(data.map((r: { created_at: string }) => r.created_at).filter(Boolean));
     }
   }, [profile.id]);
 
@@ -722,6 +743,47 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
     const total = allStudentMetrics.reduce((sum, { metrics }) => sum + metrics.overallPerformance, 0);
     return Math.round(total / allStudentMetrics.length);
   }, [allStudentMetrics]);
+
+  // The performance figure is an average of each student's weighted mix, so its line is that
+  // same average measured at each of the last twelve month-ends, using only the rows that
+  // existed by then. Attendance keeps the current record; this shape carries no dates for it.
+  const performanceSeries = useMemo(() => {
+    if (students.length === 0) return [];
+    const now = new Date();
+    const cuts: string[] = [];
+    for (let i = 11; i >= 0; i -= 1) cuts.push(new Date(now.getFullYear(), now.getMonth() - i + 1, 1).toISOString());
+    return cuts.map((cut) => {
+      const perStudent = students.map((student) => computeAllMetrics({
+        scores: scores
+          .filter((s) => !s.completed_at || s.completed_at < cut)
+          .map((s) => ({ score: s.score, total: s.total, completed_at: s.completed_at, student_id: s.student_id })),
+        attendanceSessions: teacherAttendanceSessions.map((s) => ({ id: s.id })),
+        attendanceRecords: teacherAttendanceRecords.map((r) => ({
+          session_id: r.session_id,
+          student_id: r.student_id,
+          attendance_status: r.attendance_status,
+        })),
+        submissions: teacherSubmissions
+          .filter((s) => !s.submitted_at || s.submitted_at < cut)
+          .map((s) => ({
+            assignment_id: s.assignment_id,
+            student_id: s.student_id,
+            score: s.score,
+            status: s.status,
+            submitted_at: s.submitted_at || cut,
+          })),
+        assignments: teacherAssignments.map((a) => ({ id: a.id, max_score: a.max_score, due_date: a.due_date })),
+        studentId: student.id,
+      }).overallPerformance);
+      return Math.round(perStudent.reduce((sum, v) => sum + v, 0) / perStudent.length);
+    });
+  }, [students, scores, teacherAttendanceSessions, teacherAttendanceRecords, teacherSubmissions, teacherAssignments]);
+
+  const teacherSeries = useMemo(() => ({
+    students: cumulativeByMonth(studentDates),
+    files: cumulativeByMonth(teacherFileDates),
+    subjects: cumulativeByMonth(teacherSubjects.map((x) => x.created_at)),
+  }), [studentDates, teacherFileDates, teacherSubjects]);
 
   // Derived: aggregate stats for dashboard overview (all students combined)
   const aggregateStats = useMemo(() => {
@@ -1356,6 +1418,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
             label={t('teacher.statTotalStudents')}
             value={students.length}
             color="sky"
+            sparkline={<Sparkline values={teacherSeries.students} />}
           />
           {pendingStudents.length > 0 && (
             <button
@@ -1372,18 +1435,21 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           label={t('teacher.statFiles')}
           value={teacherFilesCount}
           color="teal"
+          sparkline={<Sparkline values={teacherSeries.files} />}
         />
         <StatCard
           icon={<TrendingUp className="h-5 w-5" />}
           label={t('teacher.statAvgPerformance')}
           value={`${avgPerformance}%`}
           color="amber"
+          sparkline={<Sparkline values={performanceSeries} />}
         />
         <StatCard
           icon={<BookOpen className="h-5 w-5" />}
           label={t('teacher.statSubjects')}
           value={teacherSubjects.length}
           color="rose"
+          sparkline={<Sparkline values={teacherSeries.subjects} />}
         />
       </motion.div>
 
