@@ -80,6 +80,21 @@ export async function GET(request: NextRequest) {
     .select('subject_id, grant_expires_at, current_period_end')
     .eq('student_id', auth.user.id)
     .eq('status', 'approved');
+  // An order that still owes money is a state of the course, not a hidden row:
+  // the card has to show «استكمال الدفع» instead of offering a second purchase.
+  // A zero-amount order owes nothing and is ignored here.
+  const { data: pendingRows } = await supabaseServer
+    .from('orders')
+    .select('subject_id, amount')
+    .eq('student_id', auth.user.id)
+    .eq('status', 'pending')
+    .gt('amount', 0);
+  const pendingIds = new Set(
+    ((pendingRows ?? []) as Array<{ subject_id: string | null; amount: number | string | null }>)
+      .filter((o) => o.subject_id && Number(o.amount ?? 0) > 0)
+      .map((o) => o.subject_id as string),
+  );
+
   const held = new Map<string, string | null>();
   const nowMs = Date.now();
   const expiredIds = new Set<string>();
@@ -200,6 +215,7 @@ export async function GET(request: NextRequest) {
       currency: row.currency,
       code: row.join_code,
       owned: held.has(row.id),
+      pending: pendingIds.has(row.id),
       expired: expiredIds.has(row.id),
       description: row.description,
       thumbnailUrl: row.thumbnail_url,
