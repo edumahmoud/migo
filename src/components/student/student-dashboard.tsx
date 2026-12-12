@@ -49,6 +49,8 @@ import AppSidebar from '@/components/shared/app-sidebar';
 import AppHeader from '@/components/shared/app-header';
 import MobileBottomNav from '@/components/shared/mobile-bottom-nav';
 import StatCard from '@/components/shared/stat-card';
+import Sparkline from '@/components/shared/sparkline';
+import { cumulativeByMonth } from '@/lib/series';
 import { DifficultySelector, DEFAULT_MIX_COUNTS, mixTotal, type DifficultyMode, type DifficultyMixCounts, type ContentScope } from '@/components/shared/difficulty-selector';
 import {
   AlertDialog,
@@ -476,6 +478,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   // «المعلمون والمقررات» searches two ways: by teacher, or by course.
   const [teacherSearchMode, setTeacherSearchMode] = useState<'teacher' | 'course'>('teacher');
   const [fileCount, setFileCount] = useState(0);
+  const [fileDates, setFileDates] = useState<string[]>([]);
   const [loadingData, setLoadingData] = useState(true);
 
   // ─── New summary modal ───
@@ -1098,12 +1101,16 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
   }, [activeSection, fetchLinkedTeachers, fetchIncomingLinkRequests]);
 
   const fetchFileCount = useCallback(async () => {
-    const { count, error } = await supabase
+    // Count and creation dates in one pass: the card draws its line from the same rows it counts.
+    const { data, error } = await supabase
       .from('user_files')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', profile.id);
-    if (!error && count !== null) {
-      setFileCount(count);
+      .select('created_at')
+      .eq('user_id', profile.id)
+      .order('created_at', { ascending: false })
+      .limit(20000);
+    if (!error && data) {
+      setFileCount(data.length);
+      setFileDates(data.map((r: { created_at: string }) => r.created_at).filter(Boolean));
     }
   }, [profile.id]);
 
@@ -3355,6 +3362,42 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
     return Number(metrics.overallPerformance.toFixed(2));
   }, [scores, attendanceSessions, attendanceRecords, perfSubmissions, perfAssignments, profile.id]);
 
+  // The performance figure is a weighted mix, so its line is the same mix measured at each
+  // of the last twelve month-ends. Scores and submissions are cut at each month-end; attendance
+  // keeps the current record because this shape carries no dates for it.
+  const performanceSeries = useMemo(() => {
+    const now = new Date();
+    const cuts: string[] = [];
+    for (let i = 11; i >= 0; i -= 1) {
+      cuts.push(new Date(now.getFullYear(), now.getMonth() - i + 1, 1).toISOString());
+    }
+    return cuts.map((cut) => {
+      const metrics = computeAllMetrics({
+        scores: scores
+          .filter((s) => !s.completed_at || s.completed_at < cut)
+          .map((s) => ({ score: s.score, total: s.total, completed_at: s.completed_at, student_id: s.student_id })),
+        attendanceSessions: attendanceSessions.map((s) => ({ id: s.id })),
+        attendanceRecords: attendanceRecords.map((r) => ({
+          session_id: r.session_id,
+          student_id: r.student_id,
+          attendance_status: r.attendance_status,
+        })),
+        submissions: perfSubmissions
+          .filter((s) => !s.submitted_at || s.submitted_at < cut)
+          .map((s) => ({
+            assignment_id: s.assignment_id,
+            student_id: s.student_id,
+            score: s.score ?? null,
+            status: s.status,
+            submitted_at: s.submitted_at,
+          })),
+        assignments: perfAssignments.map((a) => ({ id: a.id, max_score: a.max_score, due_date: a.due_date })),
+        studentId: profile.id,
+      });
+      return Number(metrics.overallPerformance.toFixed(2));
+    });
+  }, [scores, attendanceSessions, attendanceRecords, perfSubmissions, perfAssignments, profile.id]);
+
   // -------------------------------------------------------
   // Render: Dashboard Section
   // -------------------------------------------------------
@@ -3373,18 +3416,21 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           label={t('student.statSummaries')}
           value={summaries.length}
           primary
+          sparkline={<Sparkline values={cumulativeByMonth(summaries.map((x) => x.created_at))} tone="invert" />}
         />
         <StatCard
           icon={<Folder className="h-5 w-5" />}
           label={t('student.statFiles')}
           value={fileCount}
           color="teal"
+          sparkline={<Sparkline values={cumulativeByMonth(fileDates)} />}
         />
         <StatCard
           icon={<TrendingUp className="h-5 w-5" />}
           label={t('student.statAvgPerformance')}
           value={`${avgPerformance}%`}
           color="amber"
+          sparkline={<Sparkline values={performanceSeries} />}
         />
       </motion.div>
 
