@@ -78,7 +78,7 @@ export default function TransferFeeSettingsCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex flex-wrap items-end gap-3 max-w-md">
+        <div className="flex flex-wrap items-start gap-3 max-w-md">
           <label className="flex-1 min-w-[8rem]">
             <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.transferFeePercent')}</span>
             <Input type="number" min={0} max={100} step="0.01" dir="ltr" value={fee}
@@ -89,15 +89,23 @@ export default function TransferFeeSettingsCard() {
             <Input type="number" min={0} max={100} step="0.01" dir="ltr" value={vat}
               onChange={(e) => setVat(e.target.value)} className="mt-1 h-10 text-sm" disabled={loading || saving} />
           </label>
-          <Button type="button" size="sm" className="h-10 gap-1.5" onClick={save} disabled={!changed || loading || saving}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {t('common.save')}
-          </Button>
         </div>
         <p className="text-[10px] leading-4 text-muted-foreground">{t('adminTeachers.transferFeeSettingsHint')}</p>
         <p className="text-[11px] text-muted-foreground" dir="ltr">
           100 → {exampleFee.toFixed(2)} + {exampleVat.toFixed(2)} = {(exampleFee + exampleVat).toFixed(2)}
         </p>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            className="h-9 gap-1.5 bg-sky-600 text-white hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            onClick={save}
+            disabled={!changed || loading || saving}
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {t('common.save')}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
