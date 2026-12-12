@@ -1189,7 +1189,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
         </div>
         <button
           onClick={() => setNewSummaryOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
         >
           <Plus className="h-4 w-4" />
           {tc('new')}
@@ -1247,7 +1247,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
           <p className="text-sm text-muted-foreground mb-4 text-center">{t('startByTranscribing')}</p>
           <button
             onClick={() => setNewSummaryOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('createSummary')}
@@ -1629,9 +1629,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                   onClick={handleCreateSummary}
                   disabled={creatingSummary || (summaryInputMode === 'existing' && !selectedExistingFile)}
                   className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' :
-                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700 dark:bg-white/10 dark:border dark:border-border' : 'bg-sky-600 hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border') :
-                    'bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border'
+                    summaryInputMode === 'transcribe' ? 'bg-teal-600 hover:bg-teal-700 dark:bg-teal-600' :
+                    summaryInputMode === 'existing' ? (existingFileTranscribe ? 'bg-teal-600 hover:bg-teal-700 dark:bg-teal-600' : 'bg-sky-600 hover:bg-sky-700 dark:bg-teal-600') :
+                    'bg-sky-700 hover:bg-sky-800 dark:bg-teal-600'
                   }`}
                 >
                   {summaryInputMode === 'transcribe' ? <BookOpen className="h-4 w-4" /> :

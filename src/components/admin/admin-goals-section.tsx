@@ -264,7 +264,7 @@ export default function AdminGoalsSection() {
             <Button
               type="button"
               size="sm"
-              className="h-9 gap-1.5 bg-sky-600 text-white hover:bg-sky-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="h-9 gap-1.5 bg-sky-600 text-white hover:bg-sky-700 dark:bg-sky-600 dark:text-white"
               onClick={save}
               disabled={saving || loading}
             >

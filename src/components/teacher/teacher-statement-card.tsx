@@ -277,7 +277,7 @@ export default function TeacherStatementCard({
                 aria-pressed={filter === f}
                 className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   filter === f
-                    ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-600 text-white dark:bg-sky-600 dark:text-white'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

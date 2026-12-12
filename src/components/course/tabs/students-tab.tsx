@@ -949,7 +949,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
               type="button"
               onClick={() => { if (addSelectedId) handleAdd(addSelectedId); }}
               disabled={!addSelectedId || !!addingId}
-              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
             >
               {addingId ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
               {t('studentsTab.addConfirm')}
@@ -1006,7 +1006,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                 onClick={toggleSelectAll}
                 className={`flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${
                   selectedStudentIds.size === filteredStudents.length && filteredStudents.length > 0
-                    ? 'bg-sky-700 border-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 border-sky-700 text-white dark:bg-sky-700 dark:text-white'
                     : 'border-muted-foreground/30 hover:border-sky-600'
                 }`}
               >
@@ -1031,7 +1031,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                     onClick={() => toggleStudentSelection(student.id)}
                     className={`flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${
                       selectedStudentIds.has(student.id)
-                        ? 'bg-sky-700 border-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                        ? 'bg-sky-700 border-sky-700 text-white dark:bg-sky-700 dark:text-white'
                         : 'border-muted-foreground/30 hover:border-sky-600'
                     }`}
                   >
@@ -1420,7 +1420,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                     <button
                       onClick={() => setAcceptAllConfirmOpen(true)}
                       disabled={bulkProcessing}
-                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20 dark:bg-sky-700 dark:text-white"
                     >
                       {bulkProcessing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                       {t('studentsTab.acceptAllLabel', { count: pendingRequests.length })}
@@ -1494,7 +1494,7 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
                           <button
                             onClick={() => handleApproveRequest(student.id)}
                             disabled={processingId === student.id}
-                            className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-sky-700/90 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none transition-all duration-200 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                            className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-sky-700/90 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none transition-all duration-200 dark:shadow-md dark:shadow-black/20 dark:bg-sky-700 dark:text-white"
                           >
                             {processingId === student.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserCheck className="h-4 w-4" />}
                             {t('common.accept')}

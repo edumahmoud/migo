@@ -231,7 +231,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
               {error.retry && (
                 <button
                   onClick={() => setAttempt((a) => a + 1)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-sky-600 dark:text-white"
                 >
                   <RotateCcw className="h-4 w-4" />
                   {tr('حاول مرة أخرى', 'Try again')}
@@ -256,7 +256,7 @@ export function FaceCapture({ mode, onDone }: { mode: 'enroll' | 'verify'; onDon
             {phase === 'error' && error?.retry && (
               <button
                 onClick={() => setAttempt((a) => a + 1)}
-                className="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-sky-700 active:scale-[0.97] dark:bg-sky-600 dark:text-white"
               >
                 {tr('إعادة المحاولة', 'Retry')}
               </button>

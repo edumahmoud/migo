@@ -550,7 +550,7 @@ export default function AllVideosSection({ profile, role }: AllVideosSectionProp
                   onClick={() => setSelectedSubjectId(null)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     !selectedSubjectId
-                      ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                      ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
                   }`}
                 >

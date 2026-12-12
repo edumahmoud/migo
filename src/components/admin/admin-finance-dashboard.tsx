@@ -525,7 +525,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-muted p-1" role="tablist">
       {subTabs.map((s) => (
         <button key={s.id} role="tab" aria-selected={tab === s.id} onClick={() => setTab(s.id)}
-          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-lg px-2 py-2.5 text-xs sm:text-sm font-semibold text-center break-words transition-colors ${tab === s.id ? 'bg-sky-700 text-white shadow dark:bg-sky-700 dark:text-white' : 'text-muted-foreground hover:bg-background'}`}>
           {tabIcons[s.id]}<span className="min-w-0">{s.label}</span>
         </button>
       ))}
@@ -548,7 +548,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
           <div className="flex gap-1 rounded-xl bg-muted p-1 w-fit" role="tablist">
             {refundSubs.map((s) => (
               <button key={s.id} role="tab" aria-selected={refundSubTab === s.id} onClick={() => setRefundSubTab(s.id)}
-                className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === s.id ? 'bg-sky-700 text-white shadow dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'text-muted-foreground hover:bg-background'}`}>
+                className={`rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ${refundSubTab === s.id ? 'bg-sky-700 text-white shadow dark:bg-sky-700 dark:text-white' : 'text-muted-foreground hover:bg-background'}`}>
                 {s.label}
               </button>
             ))}
@@ -593,7 +593,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         <div className={`space-y-6 ${cur}`}>
           <Section title={t('financeDash.e_list')} subtitle={t('financeDash.e_listSub')}>
             {!showForm && (
-              <Button className="w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground" onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
+              <Button className="w-full sm:w-auto bg-sky-700 text-white hover:bg-sky-800 dark:bg-sky-700 dark:text-white" onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); setFormMsg(''); }}>
                 <Plus className="h-4 w-4 me-1" />{t('financeDash.e_add')}
               </Button>
             )}
@@ -709,7 +709,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
         </aside>
         <div className="space-y-8 min-w-0">
         <Section title={t('financeDash.secCards')} subtitle={t('financeDash.secCardsSub')}>
-          <div className="rounded-xl bg-sky-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-4 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+          <div className="rounded-xl bg-sky-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-4 dark:bg-sky-700 dark:text-white">
             <div className="min-w-0 flex-1 basis-48"><div className="text-sm sm:text-base font-semibold">{t('financeDash.s_profit')}</div><div className="text-2xl sm:text-3xl font-bold tabular-nums break-words">{money(s.netProfit)}</div></div>
             <button type="button" onClick={() => setMarginOpen(true)} title={t('financeDash.m_marginTrend')} aria-label={`${t('financeDash.s_margin')}: ${pct(s.marginPct)}. ${t('financeDash.m_open')}`} className="flex flex-1 sm:flex-initial items-center justify-end gap-3 self-stretch rounded-lg px-3 py-2 text-start hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 transition-colors cursor-pointer">
               <svg viewBox="0 0 72 72" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">

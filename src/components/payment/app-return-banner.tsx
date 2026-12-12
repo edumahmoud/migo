@@ -67,7 +67,7 @@ export default function AppReturnBanner() {
         </div>
         <a
           href={href}
-          className="shrink-0 rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="shrink-0 rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
         >
           {t('student.payment.openApp')}
         </a>

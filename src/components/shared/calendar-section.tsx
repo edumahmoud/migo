@@ -868,7 +868,7 @@ export default function CalendarSection({ profile }: { profile: UserProfile }) {
               <div className="flex items-center gap-2">
                 <span className={`text-sm font-semibold ${isToday ? 'text-sky-700 dark:text-foreground' : 'text-foreground'}`}>{day.dayName}</span>
                 <span className={`text-xs ${isToday ? 'text-sky-600 dark:text-foreground font-medium' : 'text-muted-foreground'}`}>{day.date}</span>
-                {isToday && <span className="rounded-full bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">{t('calendar.today')}</span>}
+                {isToday && <span className="rounded-full bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-sky-600 dark:text-white">{t('calendar.today')}</span>}
               </div>
               {dayEvents.length > 0 && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{dayEvents.length}</span>}
             </div>

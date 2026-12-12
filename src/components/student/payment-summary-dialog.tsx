@@ -809,7 +809,7 @@ export function PaymentSummaryDialog({
               ))
             ) : null}
             {/* Grand total */}
-            <div className="border-t border-sky-200 dark:border-border pt-1 mt-1 flex justify-between font-semibold text-teal-800 dark:text-foreground">
+            <div className="border-t border-sky-200 dark:border-border pt-1 mt-1 flex justify-between font-semibold text-teal-800 dark:text-white">
               <span>{t('paymentSummary.grandTotal')}</span>
               <span className="font-mono">{grandTotal.toFixed(2)} {currency}</span>
             </div>
@@ -817,10 +817,10 @@ export function PaymentSummaryDialog({
 
           {/* Total — prominent */}
           <div className="flex items-center justify-between bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm rounded-md p-3 border border-teal-200 dark:border-border">
-            <span className="text-sm font-semibold text-teal-800 dark:text-foreground">
+            <span className="text-sm font-semibold text-teal-800 dark:text-white">
               {t('student.payment.total')}
             </span>
-            <span className="text-xl font-bold text-teal-700 dark:text-foreground font-mono">
+            <span className="text-xl font-bold text-teal-700 dark:text-white font-mono">
               {totalAmount.toFixed(2)} {currency}
             </span>
           </div>
@@ -831,7 +831,7 @@ export function PaymentSummaryDialog({
 
           {/* State label */}
           {state !== 'ready' && state !== 'error' && (
-            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-foreground bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
+            <div className="flex items-center justify-center gap-2 text-xs text-sky-700 dark:text-white bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm border border-sky-200 dark:border-border rounded-md p-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{stateLabel}</span>
             </div>
@@ -848,16 +848,16 @@ export function PaymentSummaryDialog({
 
           {/* v88+ — Fawry Code display */}
           {state === 'fawry_pending' && fawryReferenceCode && (
-            <div className="space-y-3 border-2 border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 rounded-lg p-4">
+            <div className="space-y-3 border-2 border-amber-300 dark:border-border bg-amber-50 dark:bg-teal-600 rounded-lg p-4">
               <div className="text-center">
-                <h4 className="text-sm font-semibold text-amber-800 dark:text-foreground mb-1">
+                <h4 className="text-sm font-semibold text-amber-800 dark:text-white mb-1">
                   {t('paymentSummary.fawryCodeTitle')}
                 </h4>
-                <p className="text-xs text-amber-700 dark:text-foreground mb-3">
+                <p className="text-xs text-amber-700 dark:text-white mb-3">
                   {t('paymentSummary.fawryCodeDesc')}
                 </p>
                 <div className="bg-white dark:bg-amber-950/40 rounded-md py-4 px-2 border-2 border-dashed border-amber-400 dark:border-border">
-                  <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-foreground select-all" dir="ltr">
+                  <code className="text-3xl font-bold font-mono tracking-[0.15em] text-amber-900 dark:text-white select-all" dir="ltr">
                     {fawryReferenceCode}
                   </code>
                 </div>
@@ -875,15 +875,15 @@ export function PaymentSummaryDialog({
               </div>
 
               <div className="text-xs space-y-1 border-t border-amber-200 dark:border-border pt-2">
-                <div className="flex justify-between text-amber-800 dark:text-foreground">
+                <div className="flex justify-between text-amber-800 dark:text-white">
                   <span>{t('paymentSummary.amountDue')}:</span>
                   <span className="font-mono font-bold">{totalAmount.toFixed(2)} {currency}</span>
                 </div>
-                <div className="flex justify-between text-amber-700 dark:text-foreground">
+                <div className="flex justify-between text-amber-700 dark:text-white">
                   <span>{t('paymentSummary.status')}:</span>
                   <span>{t('paymentSummary.waitingPaymentAutoActivate')}</span>
                 </div>
-                <div className="flex justify-between text-amber-600 dark:text-foreground">
+                <div className="flex justify-between text-amber-600 dark:text-white">
                   <span>{t('paymentSummary.verifyAttempts')}:</span>
                   <span>{fawryPollCount}</span>
                 </div>
@@ -896,7 +896,7 @@ export function PaymentSummaryDialog({
           <Button
             onClick={() => void handlePayNow()}
             disabled={state === 'preparing' || state === 'redirecting'}
-            className="bg-teal-600 hover:bg-teal-700 text-white flex-1 sm:flex-none dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="bg-teal-600 hover:bg-teal-700 text-white flex-1 sm:flex-none dark:bg-teal-600 dark:text-white"
           >
             {state === 'preparing' ? (
               <>

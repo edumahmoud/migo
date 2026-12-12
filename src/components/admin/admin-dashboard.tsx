@@ -433,7 +433,7 @@ const SupervisorLinksManager = React.memo(function SupervisorLinksManager({ teac
   return (
     <div className="rounded-lg border border-border bg-muted/30 p-3">
       <div className="flex items-center gap-2 mb-2">
-        <ShieldAlert className="h-4 w-4 text-sky-600 dark:text-foreground" />
+        <ShieldAlert className="h-4 w-4 text-sky-600 dark:text-white" />
         <span className="text-sm font-semibold text-foreground">{t('admin.linkedSupervisors')}</span>
       </div>
       <p className="text-xs text-muted-foreground mb-2">{t('admin.supervisorsForTeacher', { name: teacherName })}</p>
@@ -449,14 +449,14 @@ const SupervisorLinksManager = React.memo(function SupervisorLinksManager({ teac
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{link.supervisor?.name || t('admin.unknown')}</span>
                 {link.is_primary && (
-                  <span className="text-[10px] font-medium text-amber-600 dark:text-foreground bg-amber-50 dark:bg-white/10 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-border">{t('admin.primary')}</span>
+                  <span className="text-[10px] font-medium text-amber-600 dark:text-white bg-amber-50 dark:bg-sky-700 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-border">{t('admin.primary')}</span>
                 )}
               </div>
               <div className="flex items-center gap-1">
                 {!link.is_primary && (
                   <button
                     onClick={() => handleSetPrimary(link.id, link.supervisor_id)}
-                    className="text-[10px] text-sky-600 hover:underline dark:text-foreground"
+                    className="text-[10px] text-sky-600 hover:underline dark:text-white"
                   >
                     {t('admin.setPrimary')}
                   </button>
@@ -490,7 +490,7 @@ const SupervisorLinksManager = React.memo(function SupervisorLinksManager({ teac
         <button
           onClick={handleAddLink}
           disabled={adding || !selectedAdmin}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors whitespace-nowrap dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-medium hover:bg-sky-800 disabled:opacity-50 transition-colors whitespace-nowrap dark:bg-sky-700 dark:text-white"
         >
           {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
           {t('admin.link')}
@@ -1979,7 +1979,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   onClick={() => setUserPage(item)}
                   className={`flex items-center justify-center h-8 w-8 rounded-lg border text-xs font-medium transition-colors ${
                     userPage === item
-                      ? 'bg-sky-700 text-white border-sky-700 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                      ? 'bg-sky-700 text-white border-sky-700 dark:bg-sky-700 dark:text-white'
                       : 'hover:bg-muted/50 text-muted-foreground'
                   }`}
                 >
@@ -2425,13 +2425,13 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                           </span>
                         </div>
                         {userBan.reason && (
-                          <p className="text-xs text-amber-700 dark:text-foreground">{t('admin.reason')}: {userBan.reason}</p>
+                          <p className="text-xs text-amber-700 dark:text-white">{t('admin.reason')}: {userBan.reason}</p>
                         )}
                         {userBan.ban_until && (
-                          <p className="text-xs text-amber-700 dark:text-foreground">{t('admin.expiresAt')}: {formatDate(userBan.ban_until)}</p>
+                          <p className="text-xs text-amber-700 dark:text-white">{t('admin.expiresAt')}: {formatDate(userBan.ban_until)}</p>
                         )}
                         {userBan.banned_by_name && (
-                          <p className="text-xs text-amber-600 dark:text-foreground">{t('admin.bannedBy')}: {userBan.banned_by_name}</p>
+                          <p className="text-xs text-amber-600 dark:text-white">{t('admin.bannedBy')}: {userBan.banned_by_name}</p>
                         )}
                       </div>
                     )}
@@ -2446,7 +2446,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <button
                         onClick={() => void handleSignOutAllDevices(selectedUser.id, selectedUser.name || selectedUser.email)}
                         disabled={signingOutAllId === selectedUser.id}
-                        className="flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800 hover:bg-sky-100 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800 hover:bg-sky-100 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                       >
                         {signingOutAllId === selectedUser.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2459,7 +2459,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         <button
                           onClick={() => handleUnbanUser(selectedUser.email, userBan?.id)}
                           disabled={unbanningEmail === selectedUser.email}
-                          className="flex items-center gap-2 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="flex items-center gap-2 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                         >
                           {unbanningEmail === selectedUser.email ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2477,7 +2477,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                             setBanCustomDate('');
                           }}
                           disabled={banningUserId === selectedUser.id}
-                          className="flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                         >
                           {banningUserId === selectedUser.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2506,12 +2506,12 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
 
                 {/* Self-action notice */}
                 {isSelf(selectedUser.id) && (
-                  <div className="rounded-lg border border-amber-200 dark:border-border bg-amber-50/50 dark:bg-white/10 p-4">
+                  <div className="rounded-lg border border-amber-200 dark:border-border bg-amber-50/50 dark:bg-sky-700 p-4">
                     <div className="flex items-center gap-2">
                       <Shield className="h-4 w-4 text-amber-500" />
-                      <span className="text-sm font-semibold text-amber-700 dark:text-foreground">{t('admin.cannotActionOwnAccount')}</span>
+                      <span className="text-sm font-semibold text-amber-700 dark:text-white">{t('admin.cannotActionOwnAccount')}</span>
                     </div>
-                    <p className="text-xs text-amber-600 dark:text-foreground mt-1">
+                    <p className="text-xs text-amber-600 dark:text-white mt-1">
                       {t('admin.cannotActionOwnAccountDesc')}
                     </p>
                   </div>
@@ -2544,8 +2544,8 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {/* Header */}
               <div className="flex items-center justify-between border-b p-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15 dark:border dark:border-border">
-                    <Gavel className="h-5 w-5 text-amber-600 dark:text-foreground" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-white/15">
+                    <Gavel className="h-5 w-5 text-amber-600 dark:text-white" />
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-foreground">{t('admin.banUser')}</h3>
@@ -3360,7 +3360,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       <button
                         onClick={() => handleUnbanUser(banned.email, banned.id)}
                         disabled={unbanningEmail === banned.email}
-                        className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                       >
                         {unbanningEmail === banned.email ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -3416,7 +3416,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
           </div>
           <button
             onClick={() => setCreateAnnouncementOpen(true)}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('admin.newAnnouncement')}
@@ -3435,7 +3435,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
             <p className="text-sm text-muted-foreground mb-4">{t('admin.noAnnouncementsDesc')}</p>
             <button
               onClick={() => setCreateAnnouncementOpen(true)}
-              className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
             >
               <Plus className="h-4 w-4" />
               {t('admin.createAnnouncementBtn')}
@@ -3588,7 +3588,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                   <button
                     onClick={handleCreateAnnouncement}
                     disabled={creatingAnnouncement || !newAnnTitle.trim() || !newAnnContent.trim()}
-                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
                   >
                     {creatingAnnouncement ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -3628,7 +3628,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={handleExportReport}
-            className="flex items-center gap-1.5 sm:gap-2 rounded-lg bg-sky-700 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 whitespace-nowrap dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-1.5 sm:gap-2 rounded-lg bg-sky-700 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 whitespace-nowrap dark:bg-sky-700 dark:text-white"
           >
             <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             {t('admin.exportReport')}
@@ -3641,21 +3641,21 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         {/* Active Lectures */}
         <motion.div {...cardHover}>
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 start-0 w-full h-1 bg-sky-700 dark:bg-white/10 dark:border dark:border-border" />
+            <div className="absolute top-0 start-0 w-full h-1 bg-sky-700 dark:bg-sky-700" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                <Radio className="h-4 w-4 sm:h-5 sm:w-5 text-sky-700 dark:text-foreground" />
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-white/15">
+                <Radio className="h-4 w-4 sm:h-5 sm:w-5 text-sky-700 dark:text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1.5">
                   {t('admin.activeLectures')}
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-white/10 dark:border dark:border-border" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-600 dark:bg-white/10 dark:border dark:border-border" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 dark:bg-sky-700" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-600 dark:bg-sky-700" />
                   </span>
                 </p>
                 <p className="text-lg sm:text-2xl font-bold text-foreground">
-                  {loadingUsageStats ? <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-sky-700 dark:text-foreground inline" /> : (usageStats?.activeLectures ?? 0)}
+                  {loadingUsageStats ? <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-sky-700 dark:text-white inline" /> : (usageStats?.activeLectures ?? 0)}
                 </p>
               </div>
             </div>
@@ -3665,16 +3665,16 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         {/* Active Users */}
         <motion.div {...cardHover}>
           <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 start-0 w-full h-1 bg-teal-600 dark:bg-white/10 dark:border dark:border-border" />
+            <div className="absolute top-0 start-0 w-full h-1 bg-teal-600 dark:bg-sky-700" />
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-white/15 dark:border dark:border-border">
-                <Activity className="h-4 w-4 sm:h-5 sm:w-5 text-teal-600 dark:text-foreground" />
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-white/15">
+                <Activity className="h-4 w-4 sm:h-5 sm:w-5 text-teal-600 dark:text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] sm:text-xs text-muted-foreground">{t('admin.activeUsers')} ({getPeriodLabel(usagePeriod)})</p>
                 <div className="flex items-center gap-1 sm:gap-2">
                   <p className="text-lg sm:text-2xl font-bold text-foreground">
-                    {loadingUsageStats ? <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-foreground inline" /> : (usageStats?.activeUsers ?? 0)}
+                    {loadingUsageStats ? <Loader2 className="h-5 w-5 animate-spin text-teal-600 dark:text-white inline" /> : (usageStats?.activeUsers ?? 0)}
                   </p>
                   {usageStats && usageStats.changes && (
                     <span className={`inline-flex items-center gap-0.5 text-xs font-bold ${usageStats.changes.activeUsers >= 0 ? 'text-sky-700 dark:text-foreground' : 'text-rose-600 dark:text-rose-300'}`}>
@@ -4455,7 +4455,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         key={id}
                         type="button"
                         onClick={() => { setVisitsTab(id); storeSetAdminSection('visits'); }}
-                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${visitsTab === id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${visitsTab === id ? 'border-sky-600 bg-sky-600 text-white dark:bg-sky-600 dark:text-white' : 'bg-card text-foreground hover:bg-sky-50'}`}
                       >
                         {t(key)}
                       </button>
@@ -4472,7 +4472,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                         key={id}
                         type="button"
                         onClick={() => { setFeedbackTab(id); storeSetAdminSection('complaints'); }}
-                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${feedbackTab === id ? 'border-sky-600 bg-sky-600 text-white dark:border dark:border-border dark:bg-white/10 dark:text-foreground' : 'bg-card text-foreground hover:bg-sky-50'}`}
+                        className={`h-10 rounded-full border px-5 text-sm font-medium transition-colors ${feedbackTab === id ? 'border-sky-600 bg-sky-600 text-white dark:bg-sky-600 dark:text-white' : 'bg-card text-foreground hover:bg-sky-50'}`}
                       >
                         {t(key)}
                       </button>

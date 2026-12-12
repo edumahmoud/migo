@@ -527,7 +527,7 @@ export default function NotificationBell() {
                       <button
                         onClick={handleAcceptLinkRequest}
                         disabled={processingAction}
-                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2 dark:bg-sky-700 dark:text-white"
                       >
                         {processingAction ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                         {t('notifications.acceptBtn')}

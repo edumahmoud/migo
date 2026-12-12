@@ -357,7 +357,7 @@ export default function ExportGoogleFormModal({
       ) : (
         <Button
           onClick={startIncrementalAuth}
-          className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
         >
           <GoogleIcon className="h-4 w-4" />
           {t('questionBank.googleFormsAuthorize') || 'Authorize Google Forms'}
@@ -779,7 +779,7 @@ export default function ExportGoogleFormModal({
         {authStatus?.needsIncrementalAuth && (
           <Button
             onClick={startIncrementalAuth}
-            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
           >
             <GoogleIcon className="h-4 w-4" />
             {t('questionBank.googleFormsAuthorize') || 'Authorize Google Forms'}
@@ -852,7 +852,7 @@ export default function ExportGoogleFormModal({
           <Button
             onClick={handleExport}
             disabled={!formTitle.trim() || isExporting || enabledQuestionTypes.length === 0 || (formMode === 'appendToExisting' && !existingFormId)}
-            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
           >
             <GoogleIcon className="h-4 w-4" />
             {t('questionBank.googleFormsExportBtn') || 'Export to Google Forms'}

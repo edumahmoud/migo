@@ -841,7 +841,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
           <Button
             onClick={handleCreate}
             disabled={creating || !newQuestion.trim()}
-            className="bg-sky-700 hover:bg-sky-800 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
           >
             {creating ? (
               <>
@@ -1099,7 +1099,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleVote(poll.id)}
         disabled={submitting || !selectedOptionId}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-sky-700 dark:text-white"
       >
         {submitting ? (
           <>
@@ -1149,7 +1149,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleRate(poll.id)}
         disabled={submitting || ratingValue < 1}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-sky-700 dark:text-white"
       >
         {submitting ? (
           <>
@@ -1184,7 +1184,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
       <Button
         onClick={() => handleOpenResponse(poll.id)}
         disabled={submitting || !responseText.trim()}
-        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+        className="bg-sky-700 hover:bg-sky-800 text-white w-full sm:w-auto dark:bg-sky-700 dark:text-white"
       >
         {submitting ? (
           <>
@@ -1372,7 +1372,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
               {/* Already responded indicator */}
               {poll.user_has_responded && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-sky-700 dark:text-white">
                   <CheckCircle className="h-2.5 w-2.5" />
                   {t('responded') || 'Responded'}
                 </span>
@@ -1380,7 +1380,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
 
               {/* Results hidden indicator */}
               {poll.hide_results && !isCreator && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-violet-100 text-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-violet-100 text-violet-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm dark:text-white">
                   <EyeOff className="h-2.5 w-2.5" />
                   {t('resultsHidden') || 'النتائج مخفية'}
                 </span>
@@ -1455,7 +1455,7 @@ export default function PollsSection({ profile, role, subjectId, subject }: Poll
               resetCreateForm();
               setCreateOpen(true);
             }}
-            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 active:scale-[0.98] dark:bg-sky-700 dark:text-white"
           >
             <Plus className="h-4 w-4" />
             {t('create')}

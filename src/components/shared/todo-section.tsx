@@ -1514,7 +1514,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               <button
                 onClick={handleAdd}
                 disabled={adding || !newTitle.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-sky-700 dark:text-white"
               >
                 {adding ? (
                   <>
@@ -1587,7 +1587,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
               <button
                 onClick={handleEdit}
                 disabled={saving || !editTitle.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-sky-700 dark:text-white"
               >
                 {saving ? (
                   <>
@@ -1627,7 +1627,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
       </p>
       <button
         onClick={() => setAddModalOpen(true)}
-        className="mt-4 flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+        className="mt-4 flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
       >
         <Plus className="h-4 w-4" />
         {t('todos.addTodo')}
@@ -1649,7 +1649,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
           <div>
             <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
               {t('todos.title')}
-              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+              <span className="inline-flex items-center justify-center rounded-full bg-sky-700 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-white dark:bg-sky-700 dark:text-white">
                 {pendingCount}
               </span>
             </h2>
@@ -1661,7 +1661,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
 
         <button
           onClick={() => setAddModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
         >
           <Plus className="h-4 w-4" />
           {t('todos.addTodo')}
@@ -1684,7 +1684,7 @@ export default function TodoSection({ profile }: { profile: UserProfile }) {
                 onClick={() => setStatusFilter(opt.key)}
                 className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
                   statusFilter === opt.key
-                    ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white shadow-sm dark:bg-sky-700 dark:text-white'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >

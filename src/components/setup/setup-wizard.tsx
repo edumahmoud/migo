@@ -70,9 +70,9 @@ function StepIndicator({ currentStep, showMigration }: { currentStep: WizardStep
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-all duration-300 ${
                   isDone
-                    ? 'bg-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-600 text-white dark:bg-sky-600 dark:text-white'
                     : isActive
-                    ? 'bg-sky-700 text-white shadow-lg shadow-sky-500/30 dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                    ? 'bg-sky-700 text-white shadow-lg shadow-sky-500/30 dark:shadow-md dark:shadow-black/20 dark:bg-sky-600 dark:text-white'
                     : 'bg-white/20 text-white/60'
                 }`}
               >

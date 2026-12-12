@@ -541,7 +541,7 @@ export default function StudentActivationPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
-        <div className="flex items-center gap-2 text-sky-700 dark:text-foreground">
+        <div className="flex items-center gap-2 text-sky-700 dark:text-white">
           <Loader2 className="h-5 w-5 animate-spin" /><span>{t('activation.loadingPage')}</span>
         </div>
       </div>
@@ -598,13 +598,13 @@ export default function StudentActivationPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-background p-3 sm:p-6">
       {/* Subtle refresh indicator — shows a thin bar when silently refreshing */}
       {silentRefreshing && (
-        <div className="fixed top-0 left-0 right-0 h-0.5 bg-sky-500 z-50 animate-pulse dark:bg-white/10 dark:border dark:border-border" />
+        <div className="fixed top-0 left-0 right-0 h-0.5 bg-sky-500 z-50 animate-pulse dark:bg-teal-700" />
       )}
       <div className="max-w-3xl mx-auto space-y-4">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-teal-700 flex items-center justify-center dark:bg-card/60 dark:border dark:border-border">
+            <div className="h-10 w-10 rounded-lg bg-teal-700 flex items-center justify-center dark:bg-card/60">
               <KeyRound className="h-5 w-5 text-white" />
             </div>
             <div>
@@ -618,10 +618,10 @@ export default function StudentActivationPage() {
         </motion.div>
 
         {/* Pending notice */}
-        <Card className="border-amber-300 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-500/15 dark:bg-white/10 dark:border dark:border-border">
+        <Card className="border-amber-300 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-500/15 dark:bg-teal-700">
           <CardContent className="p-4 flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5 dark:text-foreground" />
-            <div className="text-sm text-amber-900 dark:text-foreground">
+            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5 dark:text-white" />
+            <div className="text-sm text-amber-900 dark:text-white">
               <p className="font-semibold mb-1">{t('activation.pendingTitle')}</p>
               <p className="text-xs">{t('activation.pendingDesc')}</p>
             </div>
@@ -629,9 +629,9 @@ export default function StudentActivationPage() {
         </Card>
 
         {/* Student Code */}
-        <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+        <Card className="border-sky-200 bg-sky-50/40 dark:border-border dark:bg-sky-500/15 dark:bg-teal-700">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2"><KeyRound className="h-4 w-4 text-sky-600 dark:text-foreground" />{t('activation.studentCode')}</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><KeyRound className="h-4 w-4 text-sky-600 dark:text-white" />{t('activation.studentCode')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -644,7 +644,7 @@ export default function StudentActivationPage() {
         {/* Teacher linking */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2"><LinkIcon className="h-4 w-4 text-sky-600 dark:text-foreground" />{t('activation.linkWithTeacher')}</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><LinkIcon className="h-4 w-4 text-sky-600 dark:text-white" />{t('activation.linkWithTeacher')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {/* Two search modes: teacher code, or course code (which links the teacher too) */}
@@ -713,7 +713,7 @@ export default function StudentActivationPage() {
                   <Button
                     size="sm"
                     onClick={() => setShowTeacherCourses((v) => !v)}
-                    className="w-full shrink-0 bg-sky-700 text-white hover:bg-sky-800 sm:w-auto dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="w-full shrink-0 bg-sky-700 text-white hover:bg-sky-800 sm:w-auto dark:bg-sky-700 dark:text-white"
                   >
                     {showTeacherCourses ? t('activation.hideTeacherCourses') : t('activation.showTeacherCourses')}
                   </Button>
@@ -724,8 +724,8 @@ export default function StudentActivationPage() {
             {approvedTeachers.length > 0 && (
               <div className="space-y-1">
                 {approvedTeachers.map((lt, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1.5 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:bg-white/10 dark:border dark:border-border">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 dark:text-foreground" />
+                  <div key={i} className="flex items-center gap-2 text-sm bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1.5 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:bg-sky-700">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 dark:text-white" />
                     <span className="font-medium">{lt.teacher?.name ?? '—'}</span>
                   </div>
                 ))}
@@ -741,7 +741,7 @@ export default function StudentActivationPage() {
         <Card>
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base flex items-center gap-2"><BookOpen className="h-4 w-4 text-sky-600 dark:text-foreground" />{searchMode === 'course' ? t('activation.courseSearchResultTitle') : t('activation.availableCourses')}</CardTitle>
+              <CardTitle className="text-base flex items-center gap-2"><BookOpen className="h-4 w-4 text-sky-600 dark:text-white" />{searchMode === 'course' ? t('activation.courseSearchResultTitle') : t('activation.availableCourses')}</CardTitle>
               <CardDescription className="text-xs">{searchMode === 'course' ? t('activation.courseSearchResultDesc') : t('activation.availableCoursesDesc')}</CardDescription>
             </div>
             <Button variant="ghost" size="icon" onClick={load} title={t('common.refresh')}><RefreshCw className="h-4 w-4" /></Button>
@@ -772,7 +772,7 @@ export default function StudentActivationPage() {
                     <div key={c.id}
                       className={`flex items-start gap-3 border rounded-md p-3 cursor-pointer transition-colors ${isSelected ? 'border-sky-400 bg-sky-50/40' : 'hover:bg-muted/30'}`}
                       onClick={() => toggleCourse(c.id)}>
-                      <div className={`flex h-5 w-5 items-center justify-center rounded border shrink-0 mt-0.5 ${isSelected ? 'bg-sky-600 border-sky-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground' : 'border-muted-foreground/40'}`}>
+                      <div className={`flex h-5 w-5 items-center justify-center rounded border shrink-0 mt-0.5 ${isSelected ? 'bg-sky-600 border-sky-600 text-white dark:bg-sky-600 dark:text-white' : 'border-muted-foreground/40'}`}>
                         {isSelected && <Check className="h-3.5 w-3.5" />}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -894,7 +894,7 @@ export default function StudentActivationPage() {
                 const anyPaymentInitiated = orders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
                   <div key={sessionId} className="mb-2 rounded-md border border-teal-200 dark:border-border bg-teal-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
-                    <div className="text-sm font-medium text-teal-800 dark:text-foreground">
+                    <div className="text-sm font-medium text-teal-800 dark:text-white">
                       {t('student.payment.pendingGroupTitle', { count: orders.length })}
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -912,13 +912,13 @@ export default function StudentActivationPage() {
                     <div className="flex items-center justify-between pt-1 border-t border-teal-200 dark:border-border">
                       <div className="text-sm">
                         <span className="text-muted-foreground">{t('student.payment.total')}: </span>
-                        <span className="font-bold text-teal-700 dark:text-foreground font-mono">
+                        <span className="font-bold text-teal-700 dark:text-white font-mono">
                           {total.toFixed(2)} {currency}
                         </span>
                       </div>
                       {anyPaymentInitiated ? (
                         // Payment was initiated → show "تم الدفع — جارٍ التفعيل"
-                        <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
+                        <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-white dark:bg-emerald-500/15 dark:bg-teal-600">
                           <Loader2 className="h-3 w-3 me-1 animate-spin" />
                           {t('activation.paidActivating')}
                         </Badge>
@@ -926,7 +926,7 @@ export default function StudentActivationPage() {
                         // Payment NOT initiated → show "Complete Payment for All"
                         <Button
                           size="sm"
-                          className="h-8 text-xs bg-teal-600 hover:bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="h-8 text-xs bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-600 dark:text-white"
                           onClick={async () => {
                             try {
                               const items = orders.map((o) => ({
@@ -968,7 +968,7 @@ export default function StudentActivationPage() {
                 const anyPaymentInitiated = standalonePendingOrders.some(o => !!o.provider_order_ref && o.provider_order_ref.length > 5 && !o.provider_order_ref.startsWith('order_') && !o.provider_order_ref.startsWith('free_'));
                 return (
                   <div className="mb-2 rounded-md border border-sky-200 dark:border-border bg-sky-50 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm p-3 space-y-2">
-                    <div className="text-sm font-medium text-sky-800 dark:text-foreground">
+                    <div className="text-sm font-medium text-sky-800 dark:text-white">
                       {t('student.payment.pendingGroupTitle', { count: standalonePendingOrders.length })}
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -984,19 +984,19 @@ export default function StudentActivationPage() {
                     <div className="flex items-center justify-between pt-1 border-t border-sky-200 dark:border-border">
                       <div className="text-sm">
                         <span className="text-muted-foreground">{t('student.payment.total')}: </span>
-                        <span className="font-bold text-sky-700 dark:text-foreground font-mono">
+                        <span className="font-bold text-sky-700 dark:text-white font-mono">
                           {total.toFixed(2)} {currency}
                         </span>
                       </div>
                       {anyPaymentInitiated ? (
-                        <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
+                        <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-white dark:bg-emerald-500/15 dark:bg-teal-600">
                           <Loader2 className="h-3 w-3 me-1 animate-spin" />
                           {t('activation.paidActivating')}
                         </Badge>
                       ) : (
                         <Button
                           size="sm"
-                          className="h-8 text-xs bg-teal-600 hover:bg-teal-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                          className="h-8 text-xs bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-600 dark:text-white"
                           onClick={async () => {
                             const orderIds = standalonePendingOrders.map((o) => o.id);
                             try {
@@ -1058,7 +1058,7 @@ export default function StudentActivationPage() {
                     {isFreeOrder ? (
                       // v126: Free order — show "مجاني (duration)" badge + "بانتظار تفعيل"
                       <>
-                        <Badge variant="outline" className="text-xs border-sky-300 text-sky-700 bg-sky-50 dark:border-border dark:text-foreground dark:bg-sky-500/15 dark:bg-white/10 dark:border dark:border-border">
+                        <Badge variant="outline" className="text-xs border-sky-300 text-sky-700 bg-sky-50 dark:border-border dark:text-white dark:bg-sky-500/15 dark:bg-teal-600">
                           <Gift className="h-3 w-3 me-1" />
                           {t('activation.freeWithDuration', { duration: durationLabel })}
                         </Badge>
@@ -1075,7 +1075,7 @@ export default function StudentActivationPage() {
                           // verify-after-redirect is firing automatically.
                           // Show "تم الدفع — جارٍ التفعيل" with a spinner
                           // (NOT "بانتظار التأكيد" which implies uncertainty).
-                          <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-foreground dark:bg-emerald-500/15 dark:bg-white/10 dark:border dark:border-border">
+                          <Badge variant="outline" className="text-xs border-emerald-400 text-emerald-700 bg-emerald-50 dark:text-white dark:bg-emerald-500/15 dark:bg-teal-600">
                             <Loader2 className="h-3 w-3 me-1 animate-spin" />
                             {t('activation.paidActivating')}
                           </Badge>

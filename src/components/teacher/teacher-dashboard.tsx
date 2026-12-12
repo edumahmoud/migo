@@ -1873,7 +1873,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
               onClick={() => setStudentViewMode('table')}
               className={`flex items-center justify-center h-8 w-8 rounded-md transition-all ${
                 studentViewMode === 'table'
-                  ? 'bg-sky-700 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                  ? 'bg-sky-700 text-white shadow-sm dark:bg-sky-700 dark:text-white'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
               title={t('teacher.tableView')}
@@ -1883,7 +1883,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
           </div>
           <button
             onClick={handleExportSummaries}
-            className="flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 whitespace-nowrap dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+            className="flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 whitespace-nowrap dark:bg-sky-700 dark:text-white"
           >
             <Download className="h-4 w-4" />
             {t('teacher.exportSummaries')}
@@ -1955,7 +1955,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                     <button
                       onClick={() => setConfirmAcceptAllOpen(true)}
                       disabled={processingBulk}
-                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="flex items-center gap-2 rounded-xl bg-sky-700/90 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-sky-200/50 hover:bg-sky-700 hover:shadow-md hover:shadow-sky-200/60 transition-all duration-200 disabled:opacity-50 disabled:shadow-none dark:shadow-md dark:shadow-black/20 dark:bg-sky-700 dark:text-white"
                     >
                       {processingBulk ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                       {t('common.acceptAll')} ({pendingStudents.length})
@@ -2065,7 +2065,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                   <button
                     onClick={handleAcceptAll}
                     disabled={processingBulk}
-                    className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
                   >
                     {processingBulk ? <Loader2 className="h-4 w-4 animate-spin inline-block" /> : `${t('common.acceptAll')} (${pendingStudents.length})`}
                   </button>
@@ -2198,7 +2198,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                   <button
                     onClick={handleSearchStudent}
                     disabled={searchingStudent || !studentEmailInput.trim()}
-                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
                   >
                     {searchingStudent ? (
                       <>
@@ -2233,7 +2233,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                     <button
                       onClick={handleConfirmSendRequest}
                       disabled={sendingRequest}
-                      className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-800 disabled:opacity-60 transition-colors dark:bg-sky-700 dark:text-white"
                     >
                       {sendingRequest ? (
                         <>
@@ -2404,7 +2404,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         </div>
         <button
           onClick={handleExportAllData}
-          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-sky-800 dark:bg-sky-700 dark:text-white"
         >
           <Download className="h-4 w-4" />
           {t('teacher.exportAllData')}

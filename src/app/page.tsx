@@ -1036,7 +1036,7 @@ function HomeContent() {
               : 'This page opened in the browser, so there is no signed-in session here. Open the AttenDo app to follow your subscription status.'}
           </p>
           {isAndroid && (
-            <a href={appLink} className="block rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+            <a href={appLink} className="block rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white dark:bg-sky-600 dark:text-white">
               {isRTL ? 'فتح تطبيق AttenDo' : 'Open the AttenDo app'}
             </a>
           )}

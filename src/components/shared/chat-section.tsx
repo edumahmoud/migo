@@ -1716,7 +1716,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                   isDeleted
                     ? 'bg-muted/50 text-muted-foreground italic'
                     : isOwn
-                      ? 'bg-sky-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                      ? 'bg-sky-700 text-white dark:bg-sky-700 dark:text-white'
                       : 'bg-muted text-foreground'
                 }`}
               >
@@ -1851,8 +1851,8 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
           <div className="shrink-0 p-4 border-b bg-card">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15 dark:border dark:border-border">
-                  <MessageCircle className="h-4 w-4 text-sky-800 dark:text-foreground" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 dark:bg-white/15">
+                  <MessageCircle className="h-4 w-4 text-sky-800 dark:text-white" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">{t('chat.title')}</h2>
               </div>
@@ -1865,7 +1865,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     : t('chat.disconnected')
                 }>
                   {status === 'connected' || status === 'realtime' ? (
-                    <Wifi className="h-3 w-3 text-sky-600 dark:text-foreground" />
+                    <Wifi className="h-3 w-3 text-sky-600 dark:text-white" />
                   ) : status === 'connecting' ? (
                     <RefreshCw className="h-3 w-3 text-amber-500 animate-spin" />
                   ) : (
@@ -1890,7 +1890,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 {/* New DM button */}
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/15 dark:border dark:border-border dark:border dark:border-border dark:text-foreground"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-700 text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/15 dark:text-white"
                   title={t('chat.newConversation')}
                 >
                   <Plus className="h-4 w-4" />
@@ -1930,7 +1930,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 <p className="text-xs text-muted-foreground mb-3">{convFetchError}</p>
                 <button
                   onClick={() => { setConvFetchError(null); fetchConversations(); }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-sky-700 dark:text-white"
                 >
                   <RefreshCw className="h-3 w-3" />
                   {t('common.retry')}
@@ -1938,7 +1938,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               </div>
             ) : setupInfo ? (
               <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3 dark:bg-amber-500/15 dark:border-amber-500/30 dark:bg-white/10 dark:border dark:border-border">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 mb-3 dark:bg-amber-500/15 dark:border-amber-500/30 dark:bg-sky-700">
                   <MessageCircle className="h-7 w-7 text-amber-500" />
                 </div>
                 <p className="text-sm font-semibold text-foreground mb-1">{t('chat.chatTablesNotExist')}</p>
@@ -1955,14 +1955,14 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     href={setupInfo.sqlEditorUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors mb-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-medium text-white hover:bg-amber-700 transition-colors mb-2 dark:bg-sky-700 dark:text-white"
                   >
                     {t('chat.openSqlEditor')}
                   </a>
                 )}
                 <button
                   onClick={() => { setSetupInfo(null); fetchConversations(); }}
-                  className="text-xs text-sky-700 dark:text-foreground hover:text-sky-800 dark:hover:text-foreground font-medium transition-colors"
+                  className="text-xs text-sky-700 dark:text-white hover:text-sky-800 dark:hover:text-foreground font-medium transition-colors"
                 >
                   {t('chat.retrySetup')}
                 </button>
@@ -1976,7 +1976,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 <p className="text-xs text-muted-foreground mb-4">{t('chat.startNewConversationDesc')}</p>
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-medium text-white hover:bg-sky-800 transition-colors dark:bg-sky-700 dark:text-white"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {t('chat.newConversation')}
@@ -2452,7 +2452,7 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                 </p>
                 <button
                   onClick={() => setShowNewDM(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-sky-800 transition-colors shadow-sm dark:bg-sky-700 dark:text-white"
                 >
                   <Plus className="h-4 w-4" />
                   {t('chat.newConversation')}

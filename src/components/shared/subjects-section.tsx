@@ -1642,7 +1642,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                 setNewSubjectCategory(filterCategory || '');
                 setCreateSubjectOpen(true);
               }}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-xl bg-sky-700 px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-sky-200 transition-all hover:bg-sky-800 hover:shadow-md hover:shadow-sky-200 active:scale-[0.97] dark:shadow-md dark:shadow-black/20 dark:bg-sky-700 dark:text-white"
             >
               <Plus className="h-4 w-4" />
               <span className="sm:hidden">{t('subjects.createSubject')}</span>
@@ -1875,7 +1875,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
               <p className="text-sm text-muted-foreground mb-6">{t('subjects.noCategoriesDesc')}</p>
               <button
                 onClick={openNewCategory}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97] dark:bg-emerald-600 dark:text-white"
               >
                 <Plus className="h-4 w-4" />
                 {t('subjects.newCategory')}
@@ -2076,7 +2076,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             {role === 'teacher' && (
               <button
                 onClick={() => setCreateSubjectOpen(true)}
-                className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-sky-700 dark:text-white"
               >
                 <Plus className="h-4 w-4" />
                 {t('dashboard.createSubject')}
@@ -2447,7 +2447,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
 
                           {/* Co-teacher badge */}
                           {role === 'teacher' && subject.is_co_teacher && (
-                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs text-teal-700 dark:bg-white/10 dark:border-border dark:text-foreground dark:bg-white/10 dark:border dark:border-border">
+                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs text-teal-700 dark:bg-sky-700 dark:border-border dark:text-white dark:bg-sky-700">
                               <Shield className="h-3 w-3 shrink-0" />
                               <span className="font-medium">{t('roles.teacher')}</span>
                             </div>
@@ -2478,7 +2478,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                         else toast.error(r.error || t('refundRequests.fail'));
                                       }}
                                       disabled={refund.busy === subject.id}
-                                      className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[11px] text-sky-700 hover:bg-sky-100 transition-colors disabled:opacity-50 dark:bg-white/10 dark:border-border dark:text-foreground"
+                                      className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[11px] text-sky-700 hover:bg-sky-100 transition-colors disabled:opacity-50 dark:bg-sky-700 dark:border-border dark:text-white"
                                       title={t('refundRequests.button')}
                                     >
                                       {refund.busy === subject.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Undo2 className="h-3 w-3" />}
@@ -2523,10 +2523,10 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
             {!loadingSubjects && role === 'teacher' && approvedSubjects.length === 0 && filterCategory && subjects.length > 0 && !categoriesView && (
               <motion.div
                 variants={cardVariants}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-border bg-gradient-to-b from-emerald-50/50 to-transparent py-16 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 dark:border-border bg-gradient-to-b from-emerald-50/50 to-transparent py-16 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-white/10 mb-4">
-                  <FolderTree className="h-8 w-8 text-emerald-700 dark:text-foreground" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-sky-700 mb-4">
+                  <FolderTree className="h-8 w-8 text-emerald-700 dark:text-white" />
                 </div>
                 <p className="text-lg font-bold text-foreground mb-1">{t('subjects.emptyCategory')}</p>
                 <p className="text-sm text-muted-foreground mb-5">{t('subjects.emptyCategoryDesc')}</p>
@@ -2535,7 +2535,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     setNewSubjectCategory(filterCategory === '__none__' ? '' : filterCategory);
                     setCreateSubjectOpen(true);
                   }}
-                  className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-sky-700 dark:text-white"
                 >
                   <Plus className="h-4 w-4" />
                   {t('subjects.addCourseToCategory')}
@@ -3408,7 +3408,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     <button
                       onClick={handleSearchSubject}
                       disabled={searchingSubject || joiningSubject || !joinCodeInput.trim()}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-teal-600 dark:text-white"
                       style={{
                         boxShadow: `0 2px 12px ${hexToRgba('#14b8a6', 0.35)}`,
                       }}
@@ -3464,16 +3464,16 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                       )}
                       {/* Price display */}
                       {subjectPreview.price !== undefined && subjectPreview.price > 0 && (
-                        <div className="flex items-center justify-between rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 dark:bg-white/10 dark:border-border dark:bg-white/10 dark:border dark:border-border">
-                          <span className="text-xs text-emerald-700 font-medium dark:text-foreground">{t('subjectsSection.monthlyFee')}</span>
-                          <span className="font-bold text-emerald-700 dark:text-foreground">
+                        <div className="flex items-center justify-between rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 dark:bg-teal-600 dark:border-border dark:bg-teal-600">
+                          <span className="text-xs text-emerald-700 font-medium dark:text-white">{t('subjectsSection.monthlyFee')}</span>
+                          <span className="font-bold text-emerald-700 dark:text-white">
                             {Number(subjectPreview.price).toFixed(2)} {subjectPreview.currency ?? 'EGP'}/{t('subjectsSection.periodMonth')}
                           </span>
                         </div>
                       )}
                       {subjectPreview.price === 0 && (
-                        <div className="flex items-center gap-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 dark:bg-white/10 dark:border-border dark:bg-white/10 dark:border dark:border-border">
-                          <span className="text-xs text-sky-700 font-medium dark:text-foreground">{t('subjectsSection.freeCourseJoin')}</span>
+                        <div className="flex items-center gap-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 dark:bg-teal-600 dark:border-border dark:bg-teal-600">
+                          <span className="text-xs text-sky-700 font-medium dark:text-white">{t('subjectsSection.freeCourseJoin')}</span>
                         </div>
                       )}
                       <div
@@ -3482,8 +3482,8 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                           backgroundColor: hexToRgba('#14b8a6', 0.08),
                         }}
                       >
-                        <Clock className="h-4 w-4 text-teal-600 shrink-0 dark:text-foreground" />
-                        <span className="text-xs text-teal-700 dark:text-foreground font-medium">{t('subjects.joinRequestPending')}</span>
+                        <Clock className="h-4 w-4 text-teal-600 shrink-0 dark:text-white" />
+                        <span className="text-xs text-teal-700 dark:text-white font-medium">{t('subjects.joinRequestPending')}</span>
                       </div>
                       <button
                         onClick={() => {
@@ -3585,7 +3585,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                         }
                       }}
                       disabled={joiningSubject || searchingSubject}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-700 active:scale-[0.98] dark:bg-teal-600 dark:text-white"
                       style={{
                         boxShadow: `0 2px 12px ${hexToRgba('#14b8a6', 0.35)}`,
                       }}

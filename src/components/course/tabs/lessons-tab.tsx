@@ -1153,8 +1153,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             }}
             className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.97] ${
               isLessonCompleted(viewingLesson.id)
-                ? 'bg-amber-600 hover:bg-amber-700 dark:bg-white/10 dark:border dark:border-border'
-                : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-white/10 dark:border dark:border-border'
+                ? 'bg-amber-600 hover:bg-amber-700 dark:bg-emerald-600'
+                : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600'
             }`}
           >
             {isLessonCompleted(viewingLesson.id) ? (
@@ -1478,7 +1478,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
               return (
                 <button
                   onClick={() => handleViewLesson(lastLesson)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors ms-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors ms-2 dark:bg-emerald-600 dark:text-white"
                   title={t('resumeLastLesson') || 'استئناف من آخر درس'}
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -1558,10 +1558,10 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
         /* v99: improved empty state — when no units AND no lessons, ONLY offer to create a unit */
         <motion.div
           variants={itemVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 dark:border-border bg-gradient-to-b from-sky-50/40 to-transparent py-16 px-4 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md"
         >
           <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-100 dark:bg-none dark:bg-card/60 dark:backdrop-blur-sm mb-5 ring-4 ring-sky-50 dark:ring-sky-900/30 dark:ring-white/10">
-            <BookOpen className="h-10 w-10 text-sky-700 dark:text-foreground" />
+            <BookOpen className="h-10 w-10 text-sky-700 dark:text-white" />
           </div>
           <p className="text-lg font-bold text-foreground mb-1">
             {t('noLessonsYet') || 'لا يوجد محتوى بعد'}
@@ -1574,7 +1574,7 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
           {role === 'teacher' && (
             <button
               onClick={() => setShowUnitsManager(true)}
-              className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="flex items-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-sky-800 active:scale-[0.97] dark:bg-sky-700 dark:text-white"
             >
               <Layers className="h-4 w-4" />
               {t('createFirstUnit') || 'إنشاء وحدة أولى'}
@@ -1584,14 +1584,14 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
       ) : units.length === 0 && visibleLessons.length > 0 && role === 'teacher' ? (
         /* v99: hint banner — lessons exist but no units, encourage organizing */
         <motion.div variants={itemVariants} className="space-y-4">
-          <div className="rounded-xl border border-amber-200 dark:border-border bg-amber-50/50 dark:bg-white/10 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-foreground">
+          <div className="rounded-xl border border-amber-200 dark:border-border bg-amber-50/50 dark:bg-sky-700 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-white">
               <span className="text-lg">💡</span>
               <span>{t('organizeLessonsHint') || 'نظّم دروسك في وحدات لتحسين تجربة الطالب. كل وحدة تظهر كقسم منفصل في المحتوى.'}</span>
             </div>
             <button
               onClick={() => setShowUnitsManager(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-sky-700 dark:text-white"
             >
               <Layers className="h-3.5 w-3.5" />
               {t('createUnit') || 'إنشاء وحدة'}

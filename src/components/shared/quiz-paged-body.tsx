@@ -117,7 +117,7 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
                   aria-current={current ? 'true' : undefined}
                   className={`aspect-square min-h-9 rounded-xl text-sm font-bold tabular-nums transition-colors border-2 ${
                     done
-                      ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                      ? 'bg-emerald-600 border-emerald-600 text-white dark:bg-emerald-600 dark:text-white'
                       : 'bg-white dark:bg-transparent border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
                   } ${current ? 'ring-2 ring-inset ring-sky-600 border-sky-600 dark:ring-white/10' : ''}`}
                 >
@@ -223,11 +223,11 @@ export default function QuizPagedBody({ quiz, order, perPage, page, setPage, ans
         )}
         <span className="text-xs text-muted-foreground mx-2">{page + 1} / {pages}</span>
         {!isLast ? (
-          <Button type="button" onClick={() => go(page + 1)} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+          <Button type="button" onClick={() => go(page + 1)} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-sky-700 dark:text-white">
             {t('common.next')} <ArrowRight className="h-4 w-4" />
           </Button>
         ) : (
-          <Button type="button" onClick={onSubmit} disabled={submitting} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border dark:text-foreground">
+          <Button type="button" onClick={onSubmit} disabled={submitting} className="me-auto gap-1.5 bg-sky-700 text-white hover:bg-sky-800 dark:bg-sky-700 dark:text-white">
             {t('quiz.submitQuiz')} <Trophy className="h-4 w-4" />
             {unanswered > 0 && <span className="text-xs opacity-80">({unanswered})</span>}
           </Button>

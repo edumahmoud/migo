@@ -293,7 +293,7 @@ export default function AppHeader({
                           onClick={() => { setLocale('ar'); updateProfile({ locale: 'ar' }); }}
                           className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
                             locale === 'ar'
-                              ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                              ? 'bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white'
                               : 'bg-muted text-muted-foreground hover:bg-muted/80'
                           }`}
                         >
@@ -303,7 +303,7 @@ export default function AppHeader({
                           onClick={() => { setLocale('en'); updateProfile({ locale: 'en' }); }}
                           className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
                             locale === 'en'
-                              ? 'bg-sky-600 text-white shadow-sm dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
+                              ? 'bg-sky-600 text-white shadow-sm dark:bg-sky-600 dark:text-white'
                               : 'bg-muted text-muted-foreground hover:bg-muted/80'
                           }`}
                         >

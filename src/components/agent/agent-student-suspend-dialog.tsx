@@ -303,7 +303,7 @@ export default function AgentStudentSuspendDialog({
                       <button
                         onClick={() => handleLift(s.subject_id, s.subject_name ?? '—')}
                         disabled={submitting}
-                        className="shrink-0 inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-[10px] text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+                        className="shrink-0 inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-1 text-[10px] text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-600 dark:text-white"
                       >
                         <Power className="h-3 w-3" />
                         {t('agentSuspendDialog.lift')}

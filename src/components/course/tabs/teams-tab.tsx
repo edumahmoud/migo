@@ -598,7 +598,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             <Button variant="outline" onClick={() => { setCreateOpen(false); setEditTeam(null); }}>
               {tc('cancel')}
             </Button>
-            <Button onClick={isEdit ? handleUpdateTeam : handleCreateTeam} disabled={saving || !formName.trim()} className="bg-sky-700 hover:bg-sky-800 dark:bg-white/10 dark:border dark:border-border">
+            <Button onClick={isEdit ? handleUpdateTeam : handleCreateTeam} disabled={saving || !formName.trim()} className="bg-sky-700 hover:bg-sky-800 dark:bg-sky-700">
               {saving ? <Loader2 className="h-4 w-4 animate-spin me-2" /> : null}
               {isEdit ? t('saveChanges') : tc('create')}
             </Button>
@@ -1064,7 +1064,7 @@ export default function TeamsTab({ subjectId, profile }: TeamsTabProps) {
             <Button
               onClick={handleSendGroupMessage}
               disabled={msgSending || !msgText.trim()}
-              className="bg-teal-600 hover:bg-teal-700 text-white gap-2 dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+              className="bg-teal-600 hover:bg-teal-700 text-white gap-2 dark:bg-teal-600 dark:text-white"
             >
               {msgSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {tc('submit')}

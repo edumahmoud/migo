@@ -861,7 +861,7 @@ export default function AdminTeachersSection() {
         {selectMode && <Button
           size="sm"
           variant="default"
-          className="h-9 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground"
+          className="h-9 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white"
           onClick={handleBulkSettle}
           disabled={bulkSettling || selectedTeacherIds.size === 0}
           title={t('adminTeachers.settleSelectedTitle')}
