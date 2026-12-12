@@ -7236,14 +7236,16 @@
     "settleInModalHint": "التسوية بتتسجل هنا، والتحويل البنكي أو المحفظة بتعمله إنت بنفسك بعدها وتحط مرجعه.",
     "settleOutstanding": "المستحق الآن (نصيب المعلم)",
     "settleFee": "رسوم تحويل التسوية",
-    "settleFeeHint": "رسوم البنك أو المحفظة لتحويل الفلوس. مش رسوم البوابة على عملية الدفع — دي اتخصمت وقت الدفع.",
+    "settleFeeHint": "الرسوم نسبة من مبلغ التحويل، والضريبة نسبة من الرسوم — الاتنين من إعدادات «رسوم التحويل». تعديلك للرسوم يدوي وبيتسجل كده.",
     "settleBearer": "مين يتحمل الرسوم",
     "settleBearerPlatform": "المنصة تتحملها",
     "settleBearerTeacher": "المعلم يتحملها",
     "settleReference": "مرجع التحويل البنكي / المحفظة",
     "settleReferenceHint": "رقم العملية في البنك أو المحفظة بعد ما تحوّل",
     "settleNet": "الصافي اللي هيوصل للمعلم",
-    "confirmSettleDescFee": "تسجيل تسوية: {amount} EGP · رسوم تحويل {fee} · الصافي {net} EGP؟"
+    "confirmSettleDescFee": "تسجيل تسوية: {amount} EGP · رسوم {fee} + ضريبة {vat} · الصافي {net} EGP؟",
+    "settleVat": "الضريبة",
+    "settleFeeTotal": "المجموع"
   },
   "agentPortal": {
     "teacherFallback": "المدرس",

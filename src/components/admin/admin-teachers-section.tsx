@@ -126,6 +126,9 @@ export default function AdminTeachersSection() {
   // The settlement's own transfer fee (bank/wallet) — never the payment gateway
   // fee, which was already taken out of the teacher's share at payment time.
   const [settleFee, setSettleFee] = useState('0');
+  const [settleVat, setSettleVat] = useState('0');
+  // The platform's own rule: fee % of the payout, VAT % of the fee.
+  const [feeSettings, setFeeSettings] = useState<{ fee_percent: number; vat_percent: number } | null>(null);
   const [settleBearer, setSettleBearer] = useState<'platform' | 'teacher'>('platform');
   const [settleReference, setSettleReference] = useState('');
   const [deliveringTeacherId, setDeliveringTeacherId] = useState<string | null>(null);
@@ -203,11 +206,34 @@ export default function AdminTeachersSection() {
     }
   }, []);
 
+  // Prefill the settlement fee from the platform settings each time the card
+  // opens: the number comes from the admin's own rule, not from a guess.
+  useEffect(() => {
+    if (!selectedTeacherId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/finance/transfer-fee', { headers: await getCachedAuthHeaders() });
+        const json = await res.json();
+        if (cancelled || !json?.success) return;
+        const pct = Number(json.fee_percent) || 0;
+        const vatPct = Number(json.vat_percent) || 0;
+        setFeeSettings({ fee_percent: pct, vat_percent: vatPct });
+        const available = Number(teacherDetail?.financial_summary?.total_available ?? 0);
+        const fee = Math.round(available * (pct / 100) * 100) / 100;
+        setSettleFee(fee.toFixed(2));
+        setSettleVat((Math.round(fee * (vatPct / 100) * 100) / 100).toFixed(2));
+      } catch { /* keep whatever is on screen */ }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTeacherId]);
+
   // ── Settlement handler (manual — admin records money sent outside system) ──
   const handleSettle = async (
     teacherId: string,
     amount: number,
-    extra?: { transferFee?: number; feeBearer?: 'platform' | 'teacher'; transferReference?: string },
+    extra?: { transferFee?: number; transferVat?: number; feeManual?: boolean; feeBearer?: 'platform' | 'teacher'; transferReference?: string },
   ) => {
     if (settlingTeacherId) return;
     // Auto-payout teachers send immediately (safety is on the verified payout method).
@@ -219,11 +245,12 @@ export default function AdminTeachersSection() {
     } catch { /* fall back to the manual flow */ }
     if (!isAuto) {
       const fee = extra?.transferFee ?? 0;
-      const net = extra?.feeBearer === 'teacher' ? amount - fee : amount;
+      const vat = extra?.transferVat ?? 0;
+      const net = extra?.feeBearer === 'teacher' ? amount - fee - vat : amount;
       const okSettle = await confirm({
         title: t('adminTeachers.confirmSettleTitle'),
         description: fee > 0
-          ? t('adminTeachers.confirmSettleDescFee', { amount: amount.toFixed(2), fee: fee.toFixed(2), net: net.toFixed(2) })
+          ? t('adminTeachers.confirmSettleDescFee', { amount: amount.toFixed(2), fee: fee.toFixed(2), vat: vat.toFixed(2), net: net.toFixed(2) })
           : t('adminTeachers.confirmSettleDesc', { amount: amount.toFixed(2) }),
         confirmLabel: t('adminTeachers.settleLabel'),
         cancelLabel: t('adminTeachers.cancelLabel'),
@@ -237,7 +264,9 @@ export default function AdminTeachersSection() {
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
         body: JSON.stringify({
           amount,
-          ...(extra?.transferFee ? { transfer_fee: extra.transferFee } : {}),
+          ...(extra?.transferFee !== undefined ? { transfer_fee: extra.transferFee } : {}),
+          ...(extra?.transferVat !== undefined ? { transfer_vat: extra.transferVat } : {}),
+          ...(extra?.feeManual ? { fee_manual: true } : {}),
           ...(extra?.feeBearer ? { fee_bearer: extra.feeBearer } : {}),
           ...(extra?.transferReference ? { transfer_reference: extra.transferReference } : {}),
         }),
@@ -248,6 +277,7 @@ export default function AdminTeachersSection() {
         await fetchTeachers(); // refresh list
         if (selectedTeacherId === teacherId) await fetchTeacherDetail(teacherId);
         setSettleFee('0');
+        setSettleVat('0');
         setSettleReference('');
       } else {
         toast.error(json.error || t('adminTeachers.settleFailed'));
@@ -1266,45 +1296,64 @@ export default function AdminTeachersSection() {
                         {Number(teacherDetail.financial_summary?.total_available ?? 0).toFixed(2)}
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleFee')}</span>
+                    {/* One line: the fee, its VAT and their total — never three rows. */}
+                    <div className="flex flex-wrap items-end gap-3">
+                      <label className="min-w-[7rem] flex-1">
+                        <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleFee')}</span>
                         <input
                           type="number"
                           min="0"
                           step="0.01"
                           value={settleFee}
-                          onChange={(e) => setSettleFee(e.target.value)}
-                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums"
+                          onChange={(e) => {
+                            const fee = Number(e.target.value) || 0;
+                            setSettleFee(e.target.value);
+                            const vatPct = feeSettings?.vat_percent ?? 0;
+                            setSettleVat((Math.round(fee * (vatPct / 100) * 100) / 100).toFixed(2));
+                          }}
+                          className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm tabular-nums"
                         />
-                        <span className="mt-1 block text-[10px] leading-4 text-muted-foreground">{t('adminTeachers.settleFeeHint')}</span>
                       </label>
-                      <label className="block">
-                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleBearer')}</span>
+                      <div className="min-w-[6rem]">
+                        <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleVat')}</span>
+                        <p className="mt-1 rounded-md border bg-muted/30 px-2 py-1.5 text-sm font-mono tabular-nums">
+                          {(Number(settleVat) || 0).toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="min-w-[6rem]">
+                        <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleFeeTotal')}</span>
+                        <p className="mt-1 rounded-md border bg-muted/30 px-2 py-1.5 text-sm font-mono font-bold tabular-nums">
+                          {((Number(settleFee) || 0) + (Number(settleVat) || 0)).toFixed(2)}
+                        </p>
+                      </div>
+                      <label className="min-w-[8rem]">
+                        <span className="text-[10px] font-medium text-muted-foreground">{t('adminTeachers.settleBearer')}</span>
                         <select
                           value={settleBearer}
                           onChange={(e) => setSettleBearer(e.target.value === 'teacher' ? 'teacher' : 'platform')}
-                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
                         >
                           <option value="platform">{t('adminTeachers.settleBearerPlatform')}</option>
                           <option value="teacher">{t('adminTeachers.settleBearerTeacher')}</option>
                         </select>
                       </label>
-                      <label className="block sm:col-span-2">
-                        <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleReference')}</span>
-                        <input
-                          type="text"
-                          value={settleReference}
-                          onChange={(e) => setSettleReference(e.target.value)}
-                          placeholder={t('adminTeachers.settleReferenceHint')}
-                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
-                        />
-                      </label>
                     </div>
+                    <p className="text-[10px] leading-4 text-muted-foreground">{t('adminTeachers.settleFeeHint')}</p>
+                    <label className="block">
+                      <span className="text-xs font-medium text-muted-foreground">{t('adminTeachers.settleReference')}</span>
+                      <input
+                        type="text"
+                        value={settleReference}
+                        onChange={(e) => setSettleReference(e.target.value)}
+                        placeholder={t('adminTeachers.settleReferenceHint')}
+                        className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                      />
+                    </label>
                     {(() => {
                       const available = Number(teacherDetail.financial_summary?.total_available ?? 0);
                       const fee = Number(settleFee) || 0;
-                      const net = Math.round((available - (settleBearer === 'teacher' ? fee : 0)) * 100) / 100;
+                      const vat = Number(settleVat) || 0;
+                      const net = Math.round((available - (settleBearer === 'teacher' ? fee + vat : 0)) * 100) / 100;
                       return (
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-xs text-muted-foreground">
@@ -1318,6 +1367,8 @@ export default function AdminTeachersSection() {
                               if (!selectedTeacherId) return;
                               void handleSettle(selectedTeacherId, available, {
                                 transferFee: fee,
+                                transferVat: vat,
+                                feeManual: true,
                                 feeBearer: settleBearer,
                                 transferReference: settleReference.trim() || undefined,
                               });
