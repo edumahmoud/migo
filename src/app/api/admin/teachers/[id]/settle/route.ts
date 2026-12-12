@@ -37,6 +37,12 @@ const BodySchema = z.object({
   amount: z.number().positive(),
   payout_method_id: z.string().uuid().optional(),
   notes: z.string().max(500).optional(),
+  // The settlement's own transfer fee (bank/wallet). Never the payment gateway
+  // fee: that one is already inside teacher_share at payment time.
+  transfer_fee: z.number().min(0).max(100000).optional(),
+  fee_bearer: z.enum(['platform', 'teacher']).optional(),
+  // The bank/wallet reference the admin fills in after making the transfer.
+  transfer_reference: z.string().max(120).optional(),
 });
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
@@ -72,6 +78,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const { amount: requestedAmountRaw, payout_method_id, notes } = parsed.data;
+  const transferFee = Math.round((parsed.data.transfer_fee ?? 0) * 100) / 100;
+  const feeBearer: 'platform' | 'teacher' = parsed.data.fee_bearer ?? 'platform';
+  const transferReference = (parsed.data.transfer_reference ?? '').trim() || null;
   // The admin asks for a GROSS amount out of the ledger. What the teacher still
   // owes us (a refund of an already-settled share, or a gateway fee he bore)
   // comes off the transfer only — see settlement-plan.ts for why the ledger has
@@ -179,6 +188,14 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
   const withheldCents = split.withheldCents;
   const transferAmount = debitFromCents(split.transferCents);
+  // What actually leaves the platform's account to the teacher.
+  const netTransferAmount = Math.round((transferAmount - (feeBearer === 'teacher' ? transferFee : 0)) * 100) / 100;
+  if (netTransferAmount <= 0) {
+    return NextResponse.json({
+      success: false,
+      error: 'رسوم التحويل أكبر من أو تساوي المبلغ المستحق — عدّل الرسوم أو خلّي المنصة تتحملها.',
+    }, { status: 400 });
+  }
   const currency = selectedEntries[0].currency;
   const transactionCode = generateTransactionCode();
   const internalReference = generateInternalReference();
@@ -233,6 +250,9 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       idempotency_key: `settle_${teacherId}_${transferAmount.toFixed(2)}_${selectedEntries.map(e=>e.id).sort().join(',')}_${Date.now()}`,
       internal_reference: internalReference,
       provider_reference: transactionCode,
+      transfer_fee: transferFee,
+      fee_bearer: feeBearer,
+      transfer_reference: transferReference,
       initiated_by: adminId,
       initiated_at: now,
       executed_at: now,
@@ -246,6 +266,41 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   }
 
   const payoutId = (payout as { id: string }).id;
+
+  // The platform bore the transfer fee: book it as a platform expense so it
+  // shows in the accounts. The teacher's share is untouched.
+  if (transferFee > 0 && feeBearer === 'platform') {
+    try {
+      const { data: teacherRow } = await supabaseServer
+        .from('users')
+        .select('name')
+        .eq('id', teacherId)
+        .maybeSingle();
+      const teacherName = (teacherRow as { name?: string } | null)?.name ?? 'معلم';
+      const { data: expense } = await supabaseServer
+        .from('platform_expenses')
+        .insert({
+          title: `رسوم تحويل تسوية — ${teacherName}`.slice(0, 120),
+          category: 'other',
+          amount: transferFee,
+          expense_date: new Date().toISOString().slice(0, 10),
+          recurrence: 'none',
+          note: `رسوم تحويل التسوية ${transactionCode} (وليست رسوم بوابة على عملية دفع).`.slice(0, 500),
+          created_by: adminId,
+        })
+        .select('id')
+        .single();
+      const expenseId = (expense as { id?: string } | null)?.id;
+      if (expenseId) {
+        await supabaseServer
+          .from('teacher_payouts')
+          .update({ fee_expense_id: expenseId })
+          .eq('id', payoutId);
+      }
+    } catch (e) {
+      console.warn('[settle] transfer fee expense failed (non-fatal)', e instanceof Error ? e.message : e);
+    }
+  }
 
   // The withheld part clears the open debits, oldest first — same call the
   // auto-payout completion uses, so both paths leave the same balance.
@@ -323,8 +378,8 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   notifyUser(
     teacherId,
     'payout',
-    'تمت تسوية دفعتك',
-    `تمت تسوية مبلغ ${settledAmount.toFixed(2)} ${currency} لصالحك. رمز العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
+    'تم تسجيل تسوية دفعتك',
+    `تم تسجيل تسوية ${settledAmount.toFixed(2)} ${currency} لصالحك، والتحويل بيتم من المنصة. رمز العملية: ${transactionCode}. عدد العمليات: ${selectedEntries.length}.` +
     (withheldCents > 0 ? ` خُصم ${debitFromCents(withheldCents).toFixed(2)} ${currency} مديونية مستردات.` : '') +
     (refundDeduction > 0 ? ` خُصم ${refundDeduction.toFixed(2)} ${currency} مستردات، والصافي المحوَّل ${netTransfer.toFixed(2)} ${currency}.` : ''),
     'financialManagement:history',
@@ -343,7 +398,11 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     ledger_count: selectedEntries.length,
     refund_deduction: Number(refundDeduction.toFixed(2)),
     net_transfer: Number(netTransfer.toFixed(2)),
-    message: `تمت التسوية بنجاح — ${settledAmount.toFixed(2)} ${currency} (${selectedEntries.length} عملية)` +
+    transfer_fee: transferFee,
+    fee_bearer: feeBearer,
+    transfer_reference: transferReference,
+    net_transfer_after_fee: netTransferAmount,
+    message: `تم تسجيل التسوية — التحويل يدوي: ${netTransferAmount.toFixed(2)} ${currency} (${selectedEntries.length} عملية)` +
       (withheldCents > 0 ? ` · خُصم ${debitFromCents(withheldCents).toFixed(2)} مديونية` : '') +
       (refundDeduction > 0 ? ` · خُصم ${refundDeduction.toFixed(2)} مستردات، الصافي ${netTransfer.toFixed(2)}` : ''),
   });
