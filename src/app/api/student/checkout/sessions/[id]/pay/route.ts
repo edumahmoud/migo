@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { type PlanPriceRow, checkOrderPayable } from '@/lib/pricing/course-price';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .from('orders')
     .select(`
       id, student_id, subject_id, amount, currency, status,
-      provider_order_ref, gateway_id, checkout_session_id,
+      provider_order_ref, gateway_id, checkout_session_id, plan_id,
       subjects:subject_id (name)
     `)
     .eq('checkout_session_id', sessionId)
@@ -200,6 +201,29 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   const feeGatewayError = await checkOrderFeesMatchGateway(orders.map((o) => o.id), undefined);
   if (feeGatewayError) {
     return NextResponse.json({ success: false, error: feeGatewayError }, { status: 409 });
+  }
+
+  // One switched-off plan stops the whole session: the student is paying for
+  // these orders together, and a withdrawn price must not be charged. Checked
+  // before the gateway is called, so no session is created at the provider.
+  const sessionPlanIds = [...new Set((orders as Array<{ plan_id?: string | null }>)
+    .map((o) => o.plan_id)
+    .filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  if (sessionPlanIds.length > 0) {
+    const { data: planRows } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('id, price, is_active, period_type, duration_days, period_label')
+      .in('id', sessionPlanIds);
+    const byId = new Map((planRows ?? []).map((p) => [(p as { id: string }).id, p as PlanPriceRow]));
+    for (const id of sessionPlanIds) {
+      const payable = checkOrderPayable(byId.get(id) ?? null);
+      if (!payable.payable) {
+        return NextResponse.json(
+          { success: false, error: payable.message, category: 'PLAN_INACTIVE' },
+          { status: 409 },
+        );
+      }
+    }
   }
 
   try {

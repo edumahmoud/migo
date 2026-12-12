@@ -7,7 +7,9 @@
  */
 import { describe, expect, it } from 'bun:test';
 import {
+  PLAN_INACTIVE_MESSAGE,
   type PlanPriceRow,
+  checkOrderPayable,
   coursePriceBadge,
   resolveCoursePrice,
   subscriptionLabel,
@@ -109,5 +111,22 @@ describe('subscriptionLabelFor', () => {
 
   it('shows the days when the plan has no name', () => {
     expect(subscriptionLabelFor(undefined, 120)).toEqual({ kind: 'custom', days: 120 });
+  });
+});
+
+describe('checkOrderPayable (option B: a switched-off plan stops a sale in flight)', () => {
+  it('blocks a pending order whose plan was switched off, without cancelling it', () => {
+    const result = checkOrderPayable(plan({ is_active: false }));
+    expect(result).toEqual({ payable: false, reason: 'plan_inactive', message: PLAN_INACTIVE_MESSAGE });
+    expect(PLAN_INACTIVE_MESSAGE).toContain('لم يتم خصم أي مبلغ');
+  });
+
+  it('lets the same order be paid once the teacher switches the plan back on', () => {
+    expect(checkOrderPayable(plan({ is_active: true }))).toEqual({ payable: true });
+  });
+
+  it('lets a legacy order with no plan snapshot be paid as before', () => {
+    expect(checkOrderPayable(null)).toEqual({ payable: true });
+    expect(checkOrderPayable(undefined)).toEqual({ payable: true });
   });
 });

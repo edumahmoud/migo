@@ -121,3 +121,26 @@ export function subscriptionLabel(durationDays: number | null | undefined): Subs
   if (days === 365) return { kind: 'yearly' };
   return { kind: 'custom', days };
 }
+
+/**
+ * Can an existing pending order still be paid?
+ *
+ * The teacher's off-switch stops new sales. It also stops a sale in flight:
+ * paying a pending order whose plan has since been switched off would charge a
+ * price the teacher has withdrawn. The order stays pending and visible to both
+ * sides, so nothing is silently cancelled and nothing is charged.
+ */
+export type OrderPayable =
+  | { payable: true }
+  | { payable: false; reason: 'plan_inactive'; message: string };
+
+export const PLAN_INACTIVE_MESSAGE =
+  'الخطة التي اخترتها لم تعد متاحة — لم يتم خصم أي مبلغ. تواصل مع المدرس لتفعيلها أو اختر خطة أخرى.';
+
+export function checkOrderPayable(plan: PlanPriceRow | null | undefined): OrderPayable {
+  // No plan snapshot (a legacy priced course, or an order created before plans
+  // existed): nothing to check, the order is payable as it always was.
+  if (!plan) return { payable: true };
+  if (isActive(plan)) return { payable: true };
+  return { payable: false, reason: 'plan_inactive', message: PLAN_INACTIVE_MESSAGE };
+}

@@ -228,6 +228,18 @@ export class KashierAdapter implements PaymentGateway {
       };
     } catch (error) {
       const apiError = error instanceof KashierApiError ? error : null;
+      // undici's "fetch failed" says nothing on its own: the socket-level reason
+      // lives in error.cause (ECONNRESET, UND_ERR_SOCKET, a TLS code, ...). Keep
+      // it, so the next failure can be handed to the gateway's support as fact.
+      const cause = (error as { cause?: unknown } | null)?.cause;
+      const causeCode = cause && typeof cause === 'object' && 'code' in cause
+        ? String((cause as { code?: unknown }).code ?? '')
+        : '';
+      const causeMessage = cause instanceof Error
+        ? cause.message
+        : (typeof cause === 'string' ? cause : '');
+      const causeDetail = [causeCode, causeMessage].filter(Boolean).join(': ');
+      const reason = `${error instanceof Error ? error.message : 'unknown'}${causeDetail ? ` (${causeDetail})` : ''}`;
       logPaymentEvent({
         level: 'error',
         operation: 'createPayment',
@@ -235,7 +247,7 @@ export class KashierAdapter implements PaymentGateway {
         orderId: input.orderId,
         success: false,
         errorCode: apiError ? `KASHIER_${apiError.status}` : 'KASHIER_NETWORK',
-        message: `Kashier session failed: ${error instanceof Error ? error.message : 'unknown'}`,
+        message: `Kashier session failed: ${reason}`,
         durationMs: Date.now() - startedAt,
       });
       return {
@@ -244,6 +256,7 @@ export class KashierAdapter implements PaymentGateway {
         metadata: {
           errorCode: apiError ? `KASHIER_${apiError.status}` : 'KASHIER_NETWORK',
           message: `فشل إنشاء جلسة دفع كاشير: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`,
+          cause: causeDetail || undefined,
         },
       };
     }

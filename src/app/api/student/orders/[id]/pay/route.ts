@@ -4,6 +4,7 @@ import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { type PlanPriceRow, checkOrderPayable } from '@/lib/pricing/course-price';
 import { buildIframeCheckout, buildInAppCheckout, isInAppCheckoutEnabled, normalizeWalletMsisdn, parseKashierSessionUrl, publicKeyFromResult, type IframeCheckout, type InAppCheckout } from '@/lib/payment/in-app-checkout';
 import { resolveEmbeddedCheckout } from '@/lib/payment/embedded-checkout';
 import { shouldReuseAttempt } from '@/lib/payment/attempt-reuse';
@@ -96,12 +97,30 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
   //    send the grand_total (subscriptions + fees) to Paymob.
   const { data: order, error: orderErr } = await supabaseServer
     .from('orders')
-    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, gateway_id, checkout_session_id, payment_checkout_url, payment_attempt_at, payment_attempt_method')
+    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, provider_order_ref, gateway_id, checkout_session_id, payment_checkout_url, payment_attempt_at, payment_attempt_method, plan_id')
     .eq('id', orderId)
     .maybeSingle();
 
   if (orderErr || !order) {
     return NextResponse.json({ success: false, error: 'الطلب غير موجود' }, { status: 404 });
+  }
+
+  // The teacher's off-switch stops a sale in flight: an order whose plan has
+  // since been switched off is not payable. The order stays pending and visible
+  // to both sides, so nothing is cancelled and nothing is charged.
+  if (typeof (order as { plan_id?: string | null }).plan_id === 'string') {
+    const { data: planRow } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('id, price, is_active, period_type, duration_days, period_label')
+      .eq('id', (order as { plan_id: string }).plan_id)
+      .maybeSingle();
+    const payable = checkOrderPayable(planRow as PlanPriceRow | null);
+    if (!payable.payable) {
+      return NextResponse.json(
+        { success: false, error: payable.message, category: 'PLAN_INACTIVE' },
+        { status: 409 },
+      );
+    }
   }
 
   const o = order as {
