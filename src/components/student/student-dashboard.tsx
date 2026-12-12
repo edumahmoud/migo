@@ -156,6 +156,8 @@ type BrowseCourse = {
   code?: string | null;
   owned?: boolean;
   expired?: boolean;
+  /** An order for this course is waiting for payment. */
+  pending?: boolean;
   description?: string | null;
   thumbnailUrl?: string | null;
   color?: string | null;
@@ -3199,7 +3201,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           .neq('status', 'rejected'), // a refunded (closed) course is not "enrolled"
         supabase
           .from('orders')
-          .select('subject_id')
+          .select('subject_id, amount')
           .eq('student_id', profile.id)
           .eq('status', 'pending'),
       ]);
@@ -3215,7 +3217,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       // subscription yet, and showing «مشترك» for it tells the student they
       // already own something they have not paid for.
       if (pendingOrdersRes.data) {
-        for (const o of pendingOrdersRes.data as Array<{ subject_id: string }>) stateMap[o.subject_id] = 'pending';
+        for (const o of pendingOrdersRes.data as Array<{ subject_id: string; amount?: number | string | null }>) {
+          // A zero-amount order owes nothing, so there is no payment to complete:
+          // it must never turn the course into «استكمال الدفع».
+          if (Number(o.amount ?? 0) > 0) stateMap[o.subject_id] = 'pending';
+        }
       }
 
       // The card already carries this teacher's published courses from the API,
@@ -5106,6 +5112,18 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                             <CheckCircle2 className="h-3 w-3" />
                             {t('student.courseOwned')}
                           </span>
+                        ) : course.pending ? (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void handleResumePendingPayment(course);
+                            }}
+                            disabled={resumingPaymentId === course.id}
+                            className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition-colors hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-foreground"
+                          >
+                            {resumingPaymentId === course.id ? t('common.loading') : t('student.payment.completePayment')}
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -5372,7 +5390,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                       onClick={() => {
                         const target = selectedBrowseCourse;
                         setSelectedBrowseCourse(null);
-                        void handleSubscribeCourse(target, (target.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code);
+                        void handleSubscribeCourse(target, (target.teacher as (UserProfile & { teacher_code?: string | null }) | undefined)?.teacher_code)
+                          .then(() => { if (selectedTeacher) void handleTeacherClick(selectedTeacher); });
                       }}
                       disabled={subscribingCourseId === course.id}
                       className={`w-full rounded-lg px-3 py-2.5 text-sm font-bold text-white transition-colors disabled:opacity-60 ${course.expired ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}
@@ -5487,7 +5506,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                                 name: subject.name,
                                 price: Number((subject as Subject & { price?: number }).price ?? 0),
                                 currency: (subject as Subject & { currency?: string }).currency ?? 'EGP',
-                              })}
+                              }).then(() => { if (selectedTeacher) void handleTeacherClick(selectedTeacher); })}
                               disabled={resumingPaymentId === subject.id}
                               className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 transition-colors hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-foreground"
                             >
