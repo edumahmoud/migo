@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { teacherPayoutReference } from '@/lib/payment/payout-domain/teacher-reference';
+import { payoutReceiptDeductions } from '@/lib/payment/payout-domain/receipt-deductions';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
@@ -41,6 +42,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       id, teacher_id, amount, currency, status,
       payout_method_type, payout_method_display_label, payout_method_masked,
       internal_reference, provider_reference, transfer_reference,
+      refund_deduction, transfer_fee, transfer_vat, fee_bearer,
       initiated_at, executed_at, created_at
     `)
     .eq('id', payoutId)
@@ -131,7 +133,12 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     };
   });
 
-  // 6. Build the PDF
+  // 6. Deductions actually taken from the teacher, from stored fields only.
+  const deductions = payoutReceiptDeductions(p, lang);
+  const deductedTotal = Math.round(deductions.reduce((sum, d) => sum + d.amount, 0) * 100) / 100;
+  const grossAmount = Math.round(Number(p.amount) * 100) / 100;
+
+  // 7. Build the PDF
   const pdfBytes = await buildReceiptPdf({
     logo: await getReceiptLogo(),
     receiptType: 'teacher_payout',
@@ -156,13 +163,15 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     lineItems: lineItems.length > 0 ? lineItems : [
       { description: lang === 'ar' ? `تحويل عبر ${p.payout_method_display_label} (${p.payout_method_masked})` : `Payout via ${p.payout_method_display_label} (${p.payout_method_masked})`, amount: Number(p.amount) },
     ],
-    grossAmount: Number(p.amount),
+    grossAmount,
     platformShare: 0, // Platform's share was already deducted before the payout
-    teacherShare: Number(p.amount),
+    // The net the teacher received: the stored gross minus the stored deductions.
+    teacherShare: Math.round((grossAmount - deductedTotal) * 100) / 100,
+    ...(deductions.length > 0 ? { deductions } : {}),
     notes: lang === 'ar' ? `الطريقة: ${p.payout_method_display_label} (${p.payout_method_masked})` : `Method: ${p.payout_method_display_label} (${p.payout_method_masked}) • Initiated: ${p.initiated_at}`,
   });
 
-  // 7. Return as PDF
+  // 8. Return as PDF
   const buf = Buffer.from(pdfBytes);
   const filename = `payout_receipt_${p.id.slice(0, 8)}.pdf`;
 

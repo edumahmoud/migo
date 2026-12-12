@@ -82,6 +82,13 @@ export interface ReceiptData {
   /** The platform's commission (percentage + fixed) before its fee share is netted out. */
   platformCommission?: number;
 
+  /**
+   * Amounts actually deducted from the payee, each from a stored field
+   * (refund deduction, transfer fee and VAT the teacher bore). When present the
+   * totals show gross, every deduction, then the net — no figure is invented.
+   */
+  deductions?: { label: string; amount: number }[];
+
   // ── Optional notes ──
   notes?: string;
 
@@ -355,6 +362,10 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
     await total(T.feePlatform, data.gatewayFee.platform);
     if (data.platformCommission !== undefined) await total(T.commission, data.platformCommission);
     await total(T.platformNet, data.platformShare);
+    await total(T.teacherNet, data.teacherShare, true);
+  } else if (data.deductions && data.deductions.length > 0) {
+    await total(T.gross, data.grossAmount);
+    for (const d of data.deductions) await total(d.label, d.amount);
     await total(T.teacherNet, data.teacherShare, true);
   } else {
     await total(T.gross, data.grossAmount);
