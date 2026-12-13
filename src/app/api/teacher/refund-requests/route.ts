@@ -11,6 +11,10 @@ import { enrichRefundRequests, type RefundRequestBase } from '@/lib/finance/refu
  * number the student sees on their receipt, the course and student codes, the
  * amount, the payment method, the payment and activation dates and the plan
  * length. No card data is read.
+ *
+ * Open means pending, or approved with the refund still to be run: an approved
+ * request whose gateway call was refused stays in the teacher's list so the
+ * refusal and the retry are in one place.
  */
 export async function GET(request: NextRequest) {
   const auth = await requireTeacher(request);
@@ -19,7 +23,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabaseServer
     .from('refund_requests')
     .select('id, order_id, student_id, subject_id, teacher_id, ledger_id, reason, status, created_at, reviewed_at, review_note, execution_status, execution_error, last_execution_at')
-    .eq('status', 'pending')
+    .in('status', ['pending', 'approved'])
     .eq('teacher_id', auth.user.id)
     .order('created_at', { ascending: true })
     .limit(100);

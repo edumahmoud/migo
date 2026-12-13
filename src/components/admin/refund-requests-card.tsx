@@ -78,6 +78,7 @@ const LABELS = {
     reasonPlaceholder: 'مثال: موافقة على طلب الطالب',
     execute: 'تنفيذ الاسترداد',
     stApprovedFailed: 'تمت الموافقة — تعذّر تنفيذ الاسترداد',
+    stApprovedAwaiting: 'تمت الموافقة — بانتظار تنفيذ الاسترداد',
     executionError: 'سبب التعذّر',
     executing: 'جارٍ التنفيذ…',
     close: 'إغلاق',
@@ -114,6 +115,7 @@ const LABELS = {
     reasonPlaceholder: 'e.g. student request approved',
     execute: 'Execute refund',
     stApprovedFailed: 'Approved — refund refused',
+    stApprovedAwaiting: 'Approved — refund not executed yet',
     executionError: 'Refusal',
     executing: 'Executing…',
     close: 'Close',
@@ -162,7 +164,7 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
   /** The request status in the app's own words, never the raw DB value. */
   const statusLabel = (status: string, executionStatus?: string | null): string =>
     status === 'approved'
-      ? (executionStatus === 'failed' ? L.stApprovedFailed : L.stApproved)
+      ? (executionStatus === 'failed' ? L.stApprovedFailed : L.stApprovedAwaiting)
       : status === 'rejected' ? L.stRejected
         : status === 'refunded' ? L.stRefunded
           : L.stPending;
@@ -356,23 +358,41 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
                 ) : null}
 
                 <div className="mt-3 flex items-center gap-1.5">
-                  <Button
-                    size="sm"
-                    className="h-8 bg-emerald-600 text-white hover:bg-emerald-700 text-xs"
-                    onClick={() => review(row, 'approve')}
-                    disabled={busyId === row.id}
-                  >
-                    {t('admin.refundRequestApprove')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    className="h-8 text-xs"
-                    onClick={() => review(row, 'reject')}
-                    disabled={busyId === row.id}
-                  >
-                    {t('admin.refundRequestReject')}
-                  </Button>
+                  {row.status === 'approved' ? (
+                    // Already decided: the only thing left is the money, and this is
+                    // where a refused attempt is retried.
+                    <Button
+                      size="sm"
+                      className="h-8 bg-emerald-600 text-white hover:bg-emerald-700 text-xs"
+                      onClick={() => {
+                        setRefundManual(false);
+                        setRefundReason('');
+                        setRefundTarget(row);
+                      }}
+                    >
+                      {L.execute}
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        size="sm"
+                        className="h-8 bg-emerald-600 text-white hover:bg-emerald-700 text-xs"
+                        onClick={() => review(row, 'approve')}
+                        disabled={busyId === row.id}
+                      >
+                        {t('admin.refundRequestApprove')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="h-8 text-xs"
+                        onClick={() => review(row, 'reject')}
+                        disabled={busyId === row.id}
+                      >
+                        {t('admin.refundRequestReject')}
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
