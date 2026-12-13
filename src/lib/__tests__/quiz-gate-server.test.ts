@@ -29,13 +29,20 @@ mock.module('@/lib/supabase-server', () => {
     chain.limit = self;
     chain.is = self;
     chain.insert = () => chain;
+    chain.upsert = () => chain;
     chain.maybeSingle = async () => {
       if (table === 'subjects') return { data: subjectRow, error: null };
       if (table === 'subject_students') return { data: { status: 'approved' }, error: null };
+      if (table === 'lessons') {
+        const row = lessons.find((r) => r.id === q.filters.id) ?? null;
+        return { data: row, error: null };
+      }
+      if (table === 'subjects') return { data: subjectRow, error: null };
       if (table === 'teacher_student_links') return { data: { id: 'link-1' }, error: null };
       return { data: null, error: null };
     };
     chain.single = async () => {
+      if (table === 'lesson_progress') return { data: { lesson_id: q.filters.id ?? 'l1', status: 'completed' }, error: null };
       if (table === 'quizzes') {
         const row = quizzes.find((r) => r.id === q.filters.id) ?? null;
         return { data: row, error: row ? null : { message: 'not found' } };
@@ -79,6 +86,7 @@ mock.module('@/lib/api-security', async () => {
 
 import { GET as getLessons } from '@/app/api/lessons/route';
 import { POST as takeQuiz } from '@/app/api/quizzes/take/route';
+import { POST as markProgressRoute } from '@/app/api/lessons/[id]/progress/route';
 
 const listLessons = async () => {
   const res = await getLessons({ url: 'https://app/api/lessons?subject_id=subj-1', headers: new Headers() } as unknown as Parameters<typeof getLessons>[0]);
@@ -87,6 +95,14 @@ const listLessons = async () => {
 
 const take = async (quizId: string) => {
   const res = await takeQuiz({ json: async () => ({ quizId }), url: 'https://app/api/quizzes/take', headers: new Headers() } as unknown as Parameters<typeof takeQuiz>[0]);
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+};
+
+const markProgress = async (body: Record<string, unknown>, lessonId: string) => {
+  const res = await markProgressRoute(
+    { json: async () => body, url: 'https://app/api/lessons/' + lessonId + '/progress', headers: new Headers() } as unknown as Parameters<typeof markProgressRoute>[0],
+    { params: Promise.resolve({ id: lessonId }) } as unknown as Parameters<typeof markProgressRoute>[1],
+  );
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 };
 
@@ -180,5 +196,22 @@ describe('the gate holds when the API is called directly', () => {
     progress = [{ lesson_id: 'l1', student_id: 'student-1', subject_id: 'subj-1', status: 'completed' }];
     const done = await listLessons();
     expect((done.body.lessons ?? []).find((r) => r.id === 'l2')?.locked).toBe(false);
+  });
+});
+
+describe('completion rules', () => {
+  beforeEach(base);
+
+  it('refuses to mark a held lesson complete from the student side', async () => {
+    quizzes = [{ id: 'q-nl', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60 }];
+    const res = await markProgress({ action: 'complete' }, 'l2');
+    expect(res.status).toBe(403);
+    expect((res.body as Record<string, unknown>).code).toBe('lesson_locked');
+  });
+
+  it('lets the student mark an open lesson complete', async () => {
+    const res = await markProgress({ action: 'complete' }, 'l1');
+    expect(res.status).toBe(200);
+    expect((res.body as Record<string, unknown>).success).not.toBe(false);
   });
 });

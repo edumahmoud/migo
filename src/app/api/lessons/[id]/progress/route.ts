@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
+import { loadStudentLocks, lessonLockReason, lockMessage } from '@/lib/quiz-gate-server';
 
 // =====================================================
 // POST /api/lessons/[id]/progress
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Lesson ID is required' }, { status: 400 });
     }
 
-    let body: { action?: string };
+    let body: { action?: string; student_id?: string };
     try {
       body = await request.json();
     } catch {
@@ -77,6 +78,28 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       }
     }
 
+    // A teacher may mark a lesson complete for one of their students; that is the override, so it
+    // skips the locks below. Everybody else writes their own row and only for a lesson they may open.
+    const targetStudentId = typeof body.student_id === 'string' && body.student_id ? body.student_id : userId;
+    const isOverride = targetStudentId !== userId && (isTeacher || isAdmin);
+
+    if (!isAdmin && !isTeacher && action !== 'reset') {
+      const locks = await loadStudentLocks(supabaseServer, { studentId: userId, subjectId: lesson.subject_id });
+      const reason = lessonLockReason(locks, { id: lesson.id, unit_id: lesson.unit_id ?? null });
+      if (reason) {
+        return NextResponse.json({ success: false, code: 'lesson_locked', error: lockMessage(reason) }, { status: 403 });
+      }
+    }
+
+    if (isOverride && isTeacher) {
+      // The teacher must actually teach this subject.
+      const { data: taught } = await supabaseServer
+        .from('subjects').select('teacher_id').eq('id', lesson.subject_id).maybeSingle();
+      if ((taught as { teacher_id?: string } | null)?.teacher_id !== userId) {
+        return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
+      }
+    }
+
     // Determine the new status based on action
     let newStatus: string;
     let completedAt: string | null = null;
@@ -92,7 +115,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // Upsert into lesson_progress (UNIQUE student_id + lesson_id ensures no duplicates)
     const upsertPayload = {
-      student_id: userId,
+      student_id: targetStudentId,
       lesson_id: lessonId,
       subject_id: lesson.subject_id,
       unit_id: lesson.unit_id || null,

@@ -123,6 +123,23 @@ export async function POST(request: NextRequest) {
         .eq('id', attemptId);
     }
 
+    // Finishing the quiz that belongs to a lesson completes that lesson for the student, when the
+    // mark reaches the quiz's own pass threshold. A teacher marking it by hand stays available too.
+    if (quiz.lesson_id && quiz.subject_id) {
+      const pct = questions.length > 0 ? (score / questions.length) * 100 : 0;
+      const bar = typeof quiz.pass_threshold === 'number' ? quiz.pass_threshold : 60;
+      if (pct >= bar) {
+        await supabaseServer.from('lesson_progress').upsert({
+          student_id: uid,
+          lesson_id: quiz.lesson_id,
+          subject_id: quiz.subject_id,
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+          last_accessed_at: new Date().toISOString(),
+        }, { onConflict: 'student_id,lesson_id' });
+      }
+    }
+
     return NextResponse.json({ success: true, score, total: questions.length, userAnswers, scoreId: row?.id });
   } catch (e) {
     console.error('[quizzes/submit]', e);
