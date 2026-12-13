@@ -6,6 +6,18 @@ mock.module('@/lib/auth-helpers', () => ({
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' }, role: 'admin' }),
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: { status: number }) => new Response('x', { status: a.status }),
+  authenticateRequest: async () => ({ success: true, user: { id: 'test-user' } }),
+  requireSuperAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireTeacher: async () => ({ success: true, user: { id: 'test-user' }, role: 'teacher' }),
+  requireStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireActiveStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requirePendingStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireEligibleStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireAgent: async () => ({ success: true, user: { id: 'test-user' } }),
+  getUserRole: async () => 'superadmin',
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
 }));
 
 mock.module('@/lib/finance/refund-request-details', () => ({

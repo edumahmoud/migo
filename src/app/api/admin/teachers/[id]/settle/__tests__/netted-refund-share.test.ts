@@ -43,6 +43,18 @@ mock.module('@/lib/auth-helpers', () => ({
   // the settle route now asks for the payouts.execute capability
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin' }),
   authErrorResponse: () => new Response('no', { status: 401 }),
+  authenticateRequest: async () => ({ success: true, user: { id: 'test-user' } }),
+  requireSuperAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireTeacher: async () => ({ success: true, user: { id: 'test-user' }, role: 'teacher' }),
+  requireStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireActiveStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requirePendingStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireEligibleStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireAgent: async () => ({ success: true, user: { id: 'test-user' } }),
+  getUserRole: async () => 'superadmin',
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
 }));
 mock.module('@/lib/finance/refund-window', () => ({ refundWindowCutoffIso: async () => '2030-01-01T00:00:00.000Z' }));
 mock.module('@/lib/finance/teacher-debits', () => ({ getOpenDebitCents: async () => 0, applyDebitsFromPayout: async () => {}, toCents: (n: number) => Math.round(n * 100), fromCents: (c: number) => c / 100 }));
@@ -52,7 +64,18 @@ mock.module('@/lib/payment/payout-domain/auto-payout-run', () => ({ runAutoPayou
 mock.module('@/lib/notifications-service', () => ({ notifyUser: async () => {} }));
 mock.module('@/lib/payment/logger', () => ({ logPaymentEvent: () => {} }));
 
-beforeEach(() => { state.payoutAmount = null; state.linkAmount = null; });
+// bun's mock.module is process-wide: another file loaded later in the same run can replace
+// these modules. The route is imported inside the test, so re-register ours first.
+const installMocks = () => {
+  mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient({ supabaseServer: { from: (t: string) => chain(t), rpc: async () => ({ data: 0, error: null }) } }));
+  mock.module('@/lib/auth-helpers', () => ({
+    requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
+    requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin' }),
+    authErrorResponse: () => new Response('no', { status: 401 }),
+  }));
+};
+
+beforeEach(() => { state.payoutAmount = null; state.linkAmount = null; installMocks(); });
 
 describe('settlement of a partially refunded sale', () => {
   it('records only the netted share, not the full one', async () => {

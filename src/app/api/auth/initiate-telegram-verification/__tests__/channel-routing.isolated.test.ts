@@ -9,6 +9,19 @@ const state = {
 mock.module('@/lib/auth-helpers', () => ({
   authenticateRequest: async () => state.authenticated ? { success: true, user: { id: 'fixture-user' } } : { success: false },
   authErrorResponse: () => new Response(null, { status: 401 }),
+  requireAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireSuperAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireCapability: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin', capabilities: [] }),
+  requireTeacher: async () => ({ success: true, user: { id: 'test-user' }, role: 'teacher' }),
+  requireStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireActiveStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requirePendingStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireEligibleStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireAgent: async () => ({ success: true, user: { id: 'test-user' } }),
+  getUserRole: async () => 'superadmin',
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
 }));
 mock.module('@/lib/rate-limit-server', () => ({ checkRateLimitDistributed: async () => ({ allowed: state.rateAllowed, remaining: 0, retryAfterMs: 1000 }) }));
 mock.module('@/lib/blocked-phone', () => ({ isPhoneBlocked: async () => false, BLOCKED_PHONE_MESSAGE: 'blocked' }));

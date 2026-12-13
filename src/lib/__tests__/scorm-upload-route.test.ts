@@ -12,6 +12,15 @@ mock.module('@/lib/auth-helpers', () => ({
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: any) => Response.json({ success: false, error: a.error }, { status: a.status }),
   getUserRole: async () => role,
+  requireSuperAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireActiveStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requirePendingStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireEligibleStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireAgent: async () => ({ success: true, user: { id: 'test-user' } }),
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
 }));
 mock.module('@/lib/scorm-access', () => ({ UUID_REGEX: /^[a-f0-9-]{36}$/i, isSubjectTeacher: async () => owns }));
 mock.module('@/lib/scorm-ingest', () => ({
