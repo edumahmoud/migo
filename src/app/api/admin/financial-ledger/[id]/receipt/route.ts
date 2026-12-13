@@ -4,6 +4,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
 import { resolveTransactionCode } from '@/lib/pdf/tx-code';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
+import { adminReceiptTotals } from '@/lib/finance/receipt-totals';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       id, order_id, student_id, subject_id, teacher_id,
       provider_payment_id, currency,
       gross_amount, platform_share, teacher_share,
-      gateway_fee, gateway_fee_teacher, gateway_fee_platform,
+      gateway_fee, gateway_fee_mode, gateway_fee_teacher, gateway_fee_platform,
       commission_rate, status, created_at
     `)
     .eq('id', ledgerId)
@@ -62,6 +63,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     platform_share: number | string;
     teacher_share: number | string;
     gateway_fee: number | string | null;
+    gateway_fee_mode: string | null;
     gateway_fee_teacher: number | string | null;
     gateway_fee_platform: number | string | null;
     commission_rate: number | string;
@@ -119,23 +121,10 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
         amount: Number(l.gross_amount),
       },
     ],
-    grossAmount: Number(l.gross_amount),
-    platformShare: Number(l.platform_share),
-    teacherShare: Number(l.teacher_share),
-    // Deducted-mode rows carry the per-side fee split; show the full breakdown only
-    // then, so legacy on_top rows (all zeros) keep the simple 3-line totals.
-    ...(Number(l.gateway_fee_teacher ?? 0) + Number(l.gateway_fee_platform ?? 0) > 0
-      ? {
-          gatewayFee: {
-            total: Number(l.gateway_fee ?? 0),
-            teacher: Number(l.gateway_fee_teacher ?? 0),
-            platform: Number(l.gateway_fee_platform ?? 0),
-          },
-          // platform_share is stored net of the platform's fee share; add it back to
-          // show the commission (percentage + fixed) the platform charged.
-          platformCommission: Number(l.platform_share) + Number(l.gateway_fee_platform ?? 0),
-        }
-      : {}),
+    // Every line is the money each side actually keeps, plus the gateway fee on its
+    // own line: a deducted fee posted after the row was priced is still inside the
+    // stored platform share, so it is taken out here instead of being added back.
+    ...adminReceiptTotals(l),
     notes: undefined,
   });
 
