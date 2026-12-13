@@ -3420,8 +3420,7 @@
       "reasonNotWired": "Provider not wired",
       "reasonAllocation": "Fee allocation mismatch",
       "reasonNotChecked": "Not checked yet"
-    },
-    "gatewayOrder": "Provider order id"
+    }
   },
   "setup": {
     "setup": "Setup",

@@ -3420,8 +3420,7 @@
       "reasonNotWired": "البوابة غير موصولة",
       "reasonAllocation": "توزيع الرسوم لا يطابق الدفعة",
       "reasonNotChecked": "لم يُفحص بعد"
-    },
-    "gatewayOrder": "رقم الطلب لدى البوابة"
+    }
   },
   "setup": {
     "setup": "الإعداد",

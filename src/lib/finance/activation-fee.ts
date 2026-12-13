@@ -158,17 +158,6 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
     return { ...NONE, p_fee_reason: jobReasonFor(failure) };
   }
 
-  // The provider's own order id, kept next to the payment for anyone reading the
-  // ledger or calling support. Never overwrites a value that is already there.
-  if (actual.gatewayOrderId && input.orderId) {
-    void supabaseServer
-      .from('financial_ledger')
-      .update({ gateway_order_id: actual.gatewayOrderId })
-      .eq('order_id', input.orderId)
-      .is('gateway_order_id', null)
-      .then(() => undefined, () => undefined);
-  }
-
   const decision = provider === 'paymob'
     ? paymobActivationFee({
         fee: actual.fee,
