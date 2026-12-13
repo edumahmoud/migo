@@ -25,7 +25,6 @@ import { downloadXlsx } from '@/lib/export/xlsx-download';
 import type { SheetSpec } from '@/lib/export/xlsx-spec';
 import { TeacherFixedFeeCell } from '@/components/admin/teacher-fixed-fee-cell';
 import { TeacherGatewayShareCell } from '@/components/admin/teacher-gateway-share-cell';
-import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -83,7 +82,6 @@ interface TeacherRow {
   // v209: share (%) of the gateway fee this teacher bears when the fee is deducted (null = fee default).
   gateway_fee_teacher_share?: number | null;
   // v235: does this teacher bear the gateway fee on refunds of their sales?
-  bears_refund_gateway_fee?: boolean | null;
 }
 
 interface Pagination {
@@ -1102,13 +1100,6 @@ export default function AdminTeachersSection() {
                             teacherName={teacher.name}
                             value={teacher.gateway_fee_teacher_share}
                             onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, gateway_fee_teacher_share: v } : x))}
-                          />
-                        </td>
-                        <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
-                          <TeacherRefundFeeCell
-                            teacherId={teacher.id}
-                            value={teacher.bears_refund_gateway_fee}
-                            onSaved={(v) => setTeachers((prev) => prev.map((x) => x.id === teacher.id ? { ...x, bears_refund_gateway_fee: v } : x))}
                           />
                         </td>
                         <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>

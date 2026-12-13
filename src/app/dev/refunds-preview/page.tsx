@@ -18,7 +18,6 @@ import TeacherStatementCard from '@/components/teacher/teacher-statement-card';
 import RefundsList from '@/components/shared/refunds-list';
 import TeacherFinanceFilters from '@/components/teacher/teacher-finance-filters';
 import { SummaryCard, teacherShareTile } from '@/components/teacher/teacher-financial-section';
-import { TeacherRefundFeeCell } from '@/components/admin/teacher-refund-fee-cell';
 import TeacherFinancialSection from '@/components/teacher/teacher-financial-section';
 import { DollarSign } from 'lucide-react';
 import { useLocaleStore } from '@/i18n/locale-store';
@@ -204,8 +203,6 @@ export default function RefundsPreviewPage() {
           <div className="rounded-lg border bg-card p-4">
             <p className="mb-3 text-xs text-muted-foreground">عمود «رسوم البوابة عند الاسترجاع» في جدول حسابات المعلمين</p>
             <div className="flex items-center justify-around gap-6">
-              <TeacherRefundFeeCell teacherId="t1" value={true} onSaved={() => undefined} />
-              <TeacherRefundFeeCell teacherId="t2" value={false} onSaved={() => undefined} />
             </div>
           </div>
         )}

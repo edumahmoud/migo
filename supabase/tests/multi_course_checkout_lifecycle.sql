@@ -64,12 +64,12 @@ SET session_replication_role = default;
 -- 1. Seed: one teacher, one student, two courses, one gateway
 -- -------------------------------------------------------------
 INSERT INTO public.users (id, email, name, username, role, student_code, account_status,
-                          commission_rate, bears_refund_gateway_fee, created_at, updated_at)
+                          commission_rate, created_at, updated_at)
 VALUES
   ('11111111-1111-1111-1111-111111111111', 'teacher@multicourse.test', 'Teacher', 'mc-teacher', 'teacher',
-   'T-MC-1', 'active', 30, false, now() - interval '90 days', now()),
+   'T-MC-1', 'active', 30, now() - interval '90 days', now()),
   ('22222222-2222-2222-2222-222222222222', 'student@multicourse.test', 'Student', 'mc-student', 'student',
-   'S-MC-1', 'active', NULL, false, now() - interval '90 days', now());
+   'S-MC-1', 'active', NULL, now() - interval '90 days', now());
 
 INSERT INTO public.payment_gateways (id, provider, display_name, environment, is_enabled, is_default)
 VALUES ('44444444-4444-4444-4444-444444444444', 'paymob', 'Paymob', 'sandbox', true, true);
