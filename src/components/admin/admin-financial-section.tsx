@@ -29,6 +29,7 @@
 //     horizontally scrollable.
 // =====================================================
 
+import { GatewayFeeQueueCard } from '@/components/admin/gateway-fee-queue-card';
 import { Fragment, useState, useEffect, useCallback, useMemo } from 'react';
 import { useRealtimeRefresh } from '@/lib/use-realtime-refresh';
 import StatCard from '@/components/shared/stat-card';
@@ -967,6 +968,8 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
 
         {/* ─── Tab 2: Transactions (سجل العمليات) ─── */}
         <TabsContent value="transactions" className="space-y-6">
+
+      <GatewayFeeQueueCard />
 
       {/* ─── Ledger Table ─── */}
       <Card>
