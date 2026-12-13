@@ -94,6 +94,11 @@ export interface Quiz {
   lesson_id?: string | null;      // Optional link to a specific lesson
   unit_id?: string | null;        // Optional link to a specific unit
   is_gate?: boolean;              // When true, this quiz gates progression
+  gate_mode?: 'warn' | 'next_lesson' | 'next_unit' | null; // What a gate blocks; default warn
+  hide_key_on_retake?: boolean | null;      // Do not send the answer key while a retake is open
+  enforce_duration?: boolean | null;        // Refuse a submit after the duration, timed on the server
+  strict_completion?: boolean | null;       // Exact-match grading for completion answers
+  allow_edit_with_attempts?: boolean | null; // Allow changing questions after attempts exist
   // v136: difficulty strategy metadata (informational — question-level difficulty lives on each question)
   difficulty_mode?: QuizDifficultyMode | null; // level used for generation, or 'mixed'
   content_scope?: QuizContentScope | null;     // 'file_only' | 'beyond_file' (beyond allowed at every level, anchored to the content's topic)

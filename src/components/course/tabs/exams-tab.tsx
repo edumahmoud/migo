@@ -23,6 +23,7 @@ import {
   Plus,
   X,
   CheckCircle2,
+  PenLine,
   GripVertical,
   Minus,
   Download,
@@ -280,6 +281,13 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
   const [quizShowReview, setQuizShowReview] = useState(true);
   const [quizPassThreshold, setQuizPassThreshold] = useState('');
   const [quizIsGate, setQuizIsGate] = useState(false);
+  // What a gate blocks, and the four controls the teacher sets. Every one of them defaults to
+  // today's behaviour, so an untouched quiz behaves exactly as it did before these existed.
+  const [quizGateMode, setQuizGateMode] = useState<'warn' | 'next_lesson' | 'next_unit'>('warn');
+  const [quizHideKeyOnRetake, setQuizHideKeyOnRetake] = useState(true);
+  const [quizEnforceDuration, setQuizEnforceDuration] = useState(false);
+  const [quizStrictCompletion, setQuizStrictCompletion] = useState(true);
+  const [quizAllowEditWithAttempts, setQuizAllowEditWithAttempts] = useState(false);
   const [quizAllowRetake, setQuizAllowRetake] = useState(true);
   const [quizRequireFace, setQuizRequireFace] = useState(false);
   const [quizRequireBio, setQuizRequireBio] = useState(false);
@@ -544,6 +552,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
     setQuizShowReview(true);
     setQuizPassThreshold('');
     setQuizIsGate(false);
+    setQuizGateMode('warn');
+    setQuizHideKeyOnRetake(true);
+    setQuizEnforceDuration(false);
+    setQuizStrictCompletion(true);
+    setQuizAllowEditWithAttempts(false);
     setQuizAllowRetake(true);
     setQuizRequireFace(false);
     setQuizRequireBio(false);
@@ -676,6 +689,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         title: quizTitle.trim(),
         questions: quizQuestions,
         show_results: quizShowResults,
+        gate_mode: quizGateMode,
+        hide_key_on_retake: quizHideKeyOnRetake,
+        enforce_duration: quizEnforceDuration,
+        strict_completion: quizStrictCompletion,
+        allow_edit_with_attempts: quizAllowEditWithAttempts,
         show_review: quizShowReview,
         allow_retake: quizAllowRetake,
         require_face: quizRequireFace,
@@ -839,6 +857,11 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
     setQuizShowReview(quiz.show_review ?? true);
     setQuizPassThreshold(quiz.pass_threshold != null ? String(quiz.pass_threshold) : '');
     setQuizIsGate(quiz.is_gate ?? false);
+    setQuizGateMode((quiz.gate_mode as 'warn' | 'next_lesson' | 'next_unit') ?? 'warn');
+    setQuizHideKeyOnRetake(quiz.hide_key_on_retake !== false);
+    setQuizEnforceDuration(quiz.enforce_duration === true);
+    setQuizStrictCompletion(quiz.strict_completion === true);
+    setQuizAllowEditWithAttempts(quiz.allow_edit_with_attempts === true);
     setQuizAllowRetake(quiz.allow_retake ?? true);
     setQuizRequireFace(quiz.require_face ?? false);
     setQuizRequireBio(quiz.require_bio ?? false);
@@ -1891,6 +1914,10 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                     { key: 'face', icon: <span className="text-sm">🙂</span>, label: tr('التحقق بالكاميرا (الوجه)', 'Camera check (face)'), desc: tr('يجب أن يتحقق الطالب من وجهه قبل فتح الاختبار وعند التسليم. بدون التحقق لا يمكن الدخول، ولا استثناء.', 'Students must verify their face before opening the quiz and when submitting. No check, no entry, no exceptions.'), checked: quizRequireFace, set: setQuizRequireFace },
                     { key: 'bio', icon: <span className="text-sm">🔐</span>, label: tr('التأكيد بالبصمة', 'Fingerprint confirmation'), desc: tr('يؤكّد الطالب على التطبيق ببصمته عند البدء وعند التسليم. إذا لم توجد بصمة يُسجَّل الدخول كغير مؤكَّد ولا يُمنع.', 'Students on the app confirm with their fingerprint at start and submit. Without a fingerprint it is recorded as unconfirmed and not blocked.'), checked: quizRequireBio, set: setQuizRequireBio },
                     { key: 'shuffle', icon: <Shuffle className="h-4 w-4" />, label: t('quiz.shuffleQuestions'), desc: t('quiz.shuffleOptions'), checked: quizShuffleQuestions, set: setQuizShuffleQuestions },
+                    { key: 'hideKey', icon: <Eye className="h-4 w-4" />, label: tr('إخفاء الإجابات مع إعادة المحاولة', 'Hide the answers while a retake is open'), desc: tr('لا تُعرض الإجابة الصحيحة ما دام الطالب يستطيع إعادة المحاولة.', 'The correct answer is not shown while the student can still retake.'), checked: quizHideKeyOnRetake, set: setQuizHideKeyOnRetake },
+                    { key: 'duration', icon: <Clock className="h-4 w-4" />, label: tr('احتساب المدة على الخادم', 'Enforce the duration on the server'), desc: tr('يُرفض التسليم بعد انتهاء المدة، والعدّ يبدأ من فتح الطالب للاختبار.', 'A submit after the duration is refused, timed from the moment the student opened the quiz.'), checked: quizEnforceDuration, set: setQuizEnforceDuration },
+                    { key: 'strict', icon: <CheckCircle2 className="h-4 w-4" />, label: tr('تصحيح صارم للإكمال', 'Strict grading for fill-in answers'), desc: tr('مطابقة تامة بعد التطبيع، بلا تقدير آلي. إيقافه يعيد التصحيح المرن القديم.', 'Exact match after normalisation, no AI estimate. Turning it off restores the old lenient grading.'), checked: quizStrictCompletion, set: setQuizStrictCompletion },
+                    { key: 'editAfter', icon: <PenLine className="h-4 w-4" />, label: tr('السماح بتعديل الأسئلة بعد أداء الطلاب', 'Allow editing questions after attempts'), desc: tr('بدون هذا الخيار يُمنع تغيير أسئلة اختبار أدّاه طلاب، لأن ذلك يغيّر معنى إجاباتهم المحفوظة.', 'Without this, a quiz that students already took cannot have its questions changed, because that rewrites what their stored answers mean.'), checked: quizAllowEditWithAttempts, set: setQuizAllowEditWithAttempts },
                   ] as Array<{ key: string; icon: ReactNode; label: string; desc: string; checked: boolean; set: (v: boolean) => void }>).map((row) => (
                     <div key={row.key} className="flex items-start gap-3 rounded-lg border p-3" dir={direction}>
                       <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-white/15 dark:border dark:border-border text-teal-700 dark:text-foreground">{row.icon}</span>
@@ -1902,6 +1929,30 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
                     </div>
                   ))}
                 </div>
+
+                {quizIsGate && (
+                  <div className="rounded-lg border p-3" dir={direction}>
+                    <p className="text-sm font-medium text-foreground leading-snug">
+                      {tr('ماذا يمنع اختبار البوابة؟', 'What does the gate quiz block?')}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {([
+                        { id: 'warn', label: tr('تنبيه فقط', 'Warning only') },
+                        { id: 'next_lesson', label: tr('الدرس التالي', 'The next lesson') },
+                        { id: 'next_unit', label: tr('الوحدة التالية', 'The next unit') },
+                      ] as Array<{ id: 'warn' | 'next_lesson' | 'next_unit'; label: string }>).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setQuizGateMode(opt.id)}
+                          className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${quizGateMode === opt.id ? 'border-sky-600 bg-sky-600 text-white' : 'border-border bg-card text-foreground hover:bg-sky-50 dark:hover:bg-white/10'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* v145: split into pages. Always shown: AI/bank quizzes have no questions yet at this point. */}
