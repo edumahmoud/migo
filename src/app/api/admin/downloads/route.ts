@@ -13,6 +13,11 @@ export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
   const summary = new URL(request.url).searchParams.get('summary') === '1';
+  // Every figure the section shows follows the chosen period. days=0 means "since the start",
+  // which is the only way an all-time number is asked for, so it can never be mixed into a period.
+  const daysRaw = new URL(request.url).searchParams.get('days');
+  const days = daysRaw === null ? 30 : Math.max(0, Math.min(3650, parseInt(daysRaw, 10) || 0));
+  const periodStart = days > 0 ? new Date(Date.now() - days * 24 * 3600_000).toISOString() : null;
   const since24 = new Date(Date.now() - 24 * 3600_000).toISOString();
   const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
 
@@ -37,10 +42,29 @@ export async function GET(request: NextRequest) {
     dateRows(supabaseServer.from('web_installs').select('first_seen').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
     dateRows(supabaseServer.from('web_installs').select('first_seen').eq('os', 'iOS').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
   ]);
+  // The period the caller asked for, counted the same way as the all-time numbers above.
+  const [pClicks, pSite, pApp, pDevicesOpened, pPwa, pIos] = periodStart
+    ? await Promise.all([
+        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').gte('created_at', periodStart)),
+        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').gte('created_at', periodStart)),
+        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'app').gte('created_at', periodStart)),
+        cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true }).gte('last_seen', periodStart)),
+        cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).gte('first_seen', periodStart)),
+        cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).eq('os', 'iOS').gte('first_seen', periodStart)),
+      ])
+    : [clicks, siteClicks, appClicks, installs, pwa, ios];
   const counters = {
     apk: { clicks, clicks24, installs, installs24, bySource: { site: siteClicks, app: appClicks } },
     pwa: { total: pwa, active24: pwa24, ios },
     series: { clicks: clickDates, installs: installDates, pwa: pwaDates, pwaIos: pwaIosDates },
+    days,
+    period: {
+      apkClicks: pClicks,
+      apkBySource: { site: pSite, app: pApp },
+      devicesOpened: pDevicesOpened,
+      pwaInstalls: pPwa,
+      pwaIos: pIos,
+    },
   };
   if (summary) return NextResponse.json({ success: true, ...counters });
 
