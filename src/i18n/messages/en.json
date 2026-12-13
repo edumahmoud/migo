@@ -3323,7 +3323,7 @@
       "subject": "Subject",
       "gateway": "Gateway",
       "gross": "Gross",
-      "platform": "Platform",
+      "platform": "Platform (before fees)",
       "teacherShare": "Teacher Share",
       "gatewayFee": "Gateway Fee",
       "net": "Net",
