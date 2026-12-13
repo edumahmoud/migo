@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { lockedByGate } from '@/lib/quiz-gate';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen,
@@ -177,6 +178,10 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
 
   // v63: Units state
   const [units, setUnits] = useState<LessonUnit[]>([]);
+  // What the subject's gate quizzes lock for this student. Empty for a teacher, and empty until
+  // the gate endpoint answers, so nothing is ever locked by a request that has not come back.
+  const [gateLockedUnits, setGateLockedUnits] = useState<Set<string>>(new Set());
+  const [gateLockedLessons, setGateLockedLessons] = useState<Set<string>>(new Set());
   const [showUnitsManager, setShowUnitsManager] = useState(false);
   const [showUnitsView, setShowUnitsView] = useState(false);
   const [collapsedUnits, setCollapsedUnits] = useState<Record<string, boolean>>({});
@@ -448,6 +453,25 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
       }
       const data = await res.json();
       setLessons(data.lessons || []);
+
+      // A student's open units and lessons depend on the gate quizzes of this subject. A teacher
+      // never sees a gate lock, so this is asked for students only.
+      if (role === 'student') {
+        try {
+          const gRes = await fetch(`/api/quizzes/gates?subject_id=${subject.id}`, { headers });
+          const gJson = await gRes.json().catch(() => null);
+          if (gJson?.success && Array.isArray(gJson.gates)) {
+            const locks = lockedByGate({
+              units: (data.units ?? []).map((u: { id: string }) => ({ id: u.id })),
+              lessons: (data.lessons ?? []).map((l: { id: string; unit_id?: string | null }) => ({ id: l.id, unit_id: l.unit_id })),
+              quizzes: gJson.gates,
+              scores: Array.isArray(gJson.scores) ? gJson.scores : [],
+            });
+            setGateLockedUnits(locks.units);
+            setGateLockedLessons(locks.lessons);
+          }
+        } catch { /* no gate answer means nothing is locked by a gate */ }
+      }
     } catch (err) {
       console.error('Error fetching lessons:', err);
       setLessons([]);
@@ -879,6 +903,12 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
   // Open student view for a lesson
   // -------------------------------------------------------
   const handleViewLesson = useCallback((lesson: Lesson) => {
+    // A lesson behind an unpassed gate does not open, and progress is not recorded for it either:
+    // a blocked click must not look like a view.
+    if (role === 'student' && gateLockedLessons.has(lesson.id)) {
+      toast.error(t('quizGateLockedLesson') || 'أكمل اختبار البوابة أولًا لفتح هذا الدرس');
+      return;
+    }
     setViewingLesson(lesson);
     // v135e: fall back to content_html (lessons assigned from summaries store HTML only) —
     // TipTap accepts an HTML string in `content`, so the read-only viewer renders it fine.
@@ -1658,7 +1688,8 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
             //   - is_published === false (teacher marked as draft — was invisible before v110;
             //     now visible-but-locked per user request)
             // Teachers/admins never see the lock — they can always open lessons.
-            const isUnitLocked = role !== 'teacher' && (unit.is_enabled === false || unit.is_published === false);
+            const isUnitLocked = role !== 'teacher'
+              && (unit.is_enabled === false || unit.is_published === false || gateLockedUnits.has(unit.id));
             // v110: ALWAYS show all units to students — even unpublished ones
             // (visible but locked with a lock icon) and even if they have 0
             // published lessons (empty units show "no published lessons yet").

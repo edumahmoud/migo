@@ -6242,8 +6242,8 @@
     "verifyAttempts": "عدد مرات التحقق"
   },
   "subjectsSection": {
-      "freeCourseWarning": "الكورس ده هيظهر مجاني — متأكد؟",
-      "freeCourseWarningWhy": "كل الخطط بسعر صفر، فالطالب هيشوفه مجاني ومش هيتحصّل أي مبلغ.",
+    "freeCourseWarning": "الكورس ده هيظهر مجاني — متأكد؟",
+    "freeCourseWarningWhy": "كل الخطط بسعر صفر، فالطالب هيشوفه مجاني ومش هيتحصّل أي مبلغ.",
     "planRequired": "يجب إضافة خطة اشتراك واحدة على الأقل",
     "planInvalidPrice": "سعر غير صالح لخطة {period}",
     "planInvalidDuration": "مدة غير صالحة لخطة {period} (1-3650 يوم)",
@@ -6477,9 +6477,9 @@
     "grantExpires": "صالحة حتى"
   },
   "subscriptionPlans": {
-      "defaultBadge": "الخطة الأساسية",
-      "makeDefault": "اجعلها الأساسية",
-      "defaultSet": "تم تعيين الخطة الأساسية",
+    "defaultBadge": "الخطة الأساسية",
+    "makeDefault": "اجعلها الأساسية",
+    "defaultSet": "تم تعيين الخطة الأساسية",
     "periodMonthly": "شهري",
     "periodTerm": "ترم",
     "periodYearly": "سنوي",
@@ -7640,7 +7640,7 @@
     "suspendNote2": "يبقى منفصلاً عن أي إيقاف على مستوى المقرر قد يكون مفروضاً من المدرس."
   },
   "coursePage": {
-      "legacyPriceUnused": "سعر الكورس الأساسي بيستخدم بس للكورسات اللي ملهاش خطط — السعر الحالي بيتحدد من الخطط فوق.",
+    "legacyPriceUnused": "سعر الكورس الأساسي بيستخدم بس للكورسات اللي ملهاش خطط — السعر الحالي بيتحدد من الخطط فوق.",
     "suspendedFromSubject": "تم إيقافك من هذا المقرر",
     "suspendedNoAccess": "لا يمكنك الوصول إلى محتوى هذا المقرر حتى يتم رفع الإيقاف.",
     "reasonLabel": "السبب: ",
@@ -8021,5 +8021,7 @@
       "studentNotFound": "لا يوجد طالب بهذا الكود",
       "courseNotFound": "لا يوجد مقرر بهذا الكود"
     }
-  }
+  },
+  "quizGateLockedLesson": "أكمل اختبار البوابة أولًا لفتح هذا الدرس",
+  "quizGateLockedUnit": "أكمل اختبار البوابة أولًا لفتح هذه الوحدة"
 }

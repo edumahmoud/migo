@@ -6241,8 +6241,8 @@
     "verifyAttempts": "Verification attempts"
   },
   "subjectsSection": {
-      "freeCourseWarning": "This course will show as free — are you sure?",
-      "freeCourseWarningWhy": "Every plan is priced at zero, so students see it as free and nothing is collected.",
+    "freeCourseWarning": "This course will show as free — are you sure?",
+    "freeCourseWarningWhy": "Every plan is priced at zero, so students see it as free and nothing is collected.",
     "planRequired": "At least one subscription plan is required",
     "planInvalidPrice": "Invalid price for plan {period}",
     "planInvalidDuration": "Invalid duration for plan {period} (1-3650 days)",
@@ -6476,9 +6476,9 @@
     "grantExpires": "Valid until"
   },
   "subscriptionPlans": {
-      "defaultBadge": "Default plan",
-      "makeDefault": "Make default",
-      "defaultSet": "Default plan set",
+    "defaultBadge": "Default plan",
+    "makeDefault": "Make default",
+    "defaultSet": "Default plan set",
     "periodMonthly": "Monthly",
     "periodTerm": "Term",
     "periodYearly": "Yearly",
@@ -7639,7 +7639,7 @@
     "suspendNote2": "stays separate from any course-level suspension a teacher may have imposed."
   },
   "coursePage": {
-      "legacyPriceUnused": "The base course price is only used for courses with no plans — the current price comes from the plans above.",
+    "legacyPriceUnused": "The base course price is only used for courses with no plans — the current price comes from the plans above.",
     "suspendedFromSubject": "You are suspended from this subject",
     "suspendedNoAccess": "You cannot access this subject content until the suspension is lifted.",
     "reasonLabel": "Reason: ",
@@ -8020,5 +8020,7 @@
       "studentNotFound": "No student with that code",
       "courseNotFound": "No course with that code"
     }
-  }
+  },
+  "quizGateLockedLesson": "Pass the gate quiz first to open this lesson",
+  "quizGateLockedUnit": "Pass the gate quiz first to open this unit"
 }
