@@ -12,6 +12,11 @@ import type { FeeLookupFailure } from './activation-fee';
  *
  * Nothing here can fail an activation: it runs after the grant and swallows its
  * own errors.
+ *
+ * v302: the activation now carries the reason itself (p_fee_reason) and the queue
+ * row is created with it, because this UPDATE ran before the row existed and
+ * matched nothing. The UPDATE is kept for the case it does cover: a job that is
+ * already there from an earlier attempt, still unlabelled.
  */
 export type JobReason = 'provider_unavailable' | 'fee_components_missing' | 'provider_not_wired';
 

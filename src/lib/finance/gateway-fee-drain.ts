@@ -20,7 +20,13 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { fetchActualGatewayFee, type ActualFee, type GatewayCredentialsLike } from './gateway-fee-actuals';
 import { getGatewayById } from '@/lib/payment/repository';
 
-export const MAX_FEE_JOB_ATTEMPTS = 5;
+/**
+ * Attempts per job. The drain runs once a day (Vercel Hobby allows one cron run
+ * a day), so this is a month of daily retries rather than five attempts in a day:
+ * a key that lost a permission gets fixed, and the queue picks the job back up
+ * instead of giving up on it after five days.
+ */
+export const MAX_FEE_JOB_ATTEMPTS = 30;
 const RETRY_DELAY_MS = 6 * 60 * 60_000;
 
 export interface DrainJobRow {
