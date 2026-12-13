@@ -202,6 +202,11 @@ export default function AdminDataManagementSection() {
         </CardContent>
       </Card>
 
+      {/* The governed purge has its own confirmation, its own backup and its own record,
+          so it does not sit behind the destruct password: it is the first thing in this
+          section, not something to unlock. */}
+      <AdminPurgeCard />
+
       {/* ─── Phase: Set Password ─── */}
       {phase === 'setPassword' && (
         <SetPasswordForm onSuccess={() => setPhase('locked')} />
@@ -338,7 +343,6 @@ export default function AdminDataManagementSection() {
 
           {/* Files live in storage separately from the rows above: wiping rows
               leaves them behind, so they get their own card and their own delete. */}
-          <AdminPurgeCard />
           <AdminStorageCleanupCard token={token ?? ''} />
         </>
       )}
