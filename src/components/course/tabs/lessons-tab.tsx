@@ -130,6 +130,8 @@ interface LessonsTabProps {
   profile: UserProfile;
   role: 'teacher' | 'student';
   subject: Subject;
+  /** Asks the course page to open the quiz editor for this lesson or unit. */
+  onRequestQuiz?: (target: { lesson_id?: string; unit_id?: string; label?: string }) => void;
 }
 
 // -------------------------------------------------------
@@ -156,7 +158,7 @@ const editorVariants = {
 // -------------------------------------------------------
 // Main Component
 // -------------------------------------------------------
-export default function LessonsTab({ profile, role, subject }: LessonsTabProps) {
+export default function LessonsTab({ profile, role, subject, onRequestQuiz }: LessonsTabProps) {
   const { t, direction, isRTL } = useTranslations('lessons');
   const { t: tc } = useTranslations('common');
   const { t: tCourse } = useTranslations('course');
@@ -1754,6 +1756,16 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                           {t('unitDisabled') || 'متوقفة'}
                         </Badge>
                       )}
+                      {role === 'teacher' && onRequestQuiz && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); onRequestQuiz({ unit_id: unit.id, label: unit.title }); }}
+                          className="ms-auto inline-flex h-7 items-center gap-1 rounded-full border border-sky-200 bg-card px-2.5 text-[11px] font-medium text-sky-700 transition-colors hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-white/10"
+                        >
+                          <Plus className="h-3 w-3" />
+                          {t('quizCreateForUnit') || 'إنشاء اختبار الوحدة'}
+                        </button>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground flex-wrap">
                       <span className="flex items-center gap-1">
@@ -1822,6 +1834,16 @@ export default function LessonsTab({ profile, role, subject }: LessonsTabProps) 
                                   <h4 className={`text-sm font-semibold line-clamp-1 ${isLessonCompleted(lesson.id) ? 'text-emerald-700 dark:text-foreground' : 'text-foreground'}`}>
                                     {lesson.title}
                                   </h4>
+                                  {role === 'teacher' && onRequestQuiz && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => { e.stopPropagation(); onRequestQuiz({ lesson_id: lesson.id, unit_id: lesson.unit_id ?? undefined, label: lesson.title }); }}
+                                      className="inline-flex h-6 items-center gap-1 rounded-full border border-sky-200 bg-card px-2 text-[10px] font-medium text-sky-700 transition-colors hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-white/10"
+                                    >
+                                      <Plus className="h-2.5 w-2.5" />
+                                      {t('quizCreateForLesson') || 'إنشاء اختبار الدرس'}
+                                    </button>
+                                  )}
                                   {lesson.status === 'draft' ? (
                                     <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground">
                                       {t('draft') || 'مسودة'}

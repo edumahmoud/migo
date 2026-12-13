@@ -185,6 +185,9 @@ const modalContentVariants = {
 export default function CoursePage({ profile, role }: CoursePageProps) {
   const { t, direction, locale } = useTranslations();
   const { selectedSubjectId, courseTab, setSelectedSubjectId, setCourseTab, openProfile } = useAppStore();
+  // «إنشاء اختبار الدرس» / «إنشاء اختبار الوحدة»: the lessons tab asks for the editor and says
+  // which lesson or unit the quiz belongs to; the exams tab opens pre-filled with it, once.
+  const [quizPrefill, setQuizPrefill] = useState<{ lesson_id?: string; unit_id?: string; label?: string } | null>(null);
 
   // Translation-derived level values (locale-aware)
   const t_level1 = t('course.level1');
@@ -781,7 +784,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         {courseTab === 'videos' && <VideosTab {...commonProps} />}
         {courseTab === 'exams' && (
           <SectionErrorBoundary name={t('course.exams')}>
-            <ExamsTab {...commonProps} />
+            <ExamsTab {...commonProps} prefill={quizPrefill} onPrefillUsed={() => setQuizPrefill(null)} />
           </SectionErrorBoundary>
         )}
         {courseTab === 'questionBank' && (
@@ -800,7 +803,15 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
         {courseTab === 'polls' && <PollsTab profile={profile} role={role} subjectId={subject.id} subject={subject} />}
         {courseTab === 'lessons' && (
           <SectionErrorBoundary name={t('course.tabLessons') || 'Lessons'}>
-            <LessonsTab profile={profile} role={role} subject={subject} />
+            <LessonsTab
+              profile={profile}
+              role={role}
+              subject={subject}
+              onRequestQuiz={(target) => {
+                setQuizPrefill(target);
+                setCourseTab('exams');
+              }}
+            />
           </SectionErrorBoundary>
         )}
         {courseTab === 'scorm' && (

@@ -1,4 +1,13 @@
-import { describe, expect, it, mock, beforeEach } from 'bun:test';
+import { describe, expect, it, mock, beforeEach, afterAll } from 'bun:test';
+
+// Bun keeps module mocks for the whole run, so these are put back when the file ends;
+// otherwise the fake Supabase client leaks into every later route test.
+const realSupabaseModule = await import('@/lib/supabase-server');
+const realAuthHelpersModule = await import('@/lib/auth-helpers');
+afterAll(() => {
+  mock.module('@/lib/supabase-server', () => realSupabaseModule);
+  mock.module('@/lib/auth-helpers', () => realAuthHelpersModule);
+});
 
 type Query = { table: string; filters: Record<string, unknown>; in?: { col: string; values: unknown[] } };
 let queries: Query[] = [];

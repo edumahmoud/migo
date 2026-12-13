@@ -8023,5 +8023,14 @@
     }
   },
   "quizGateLockedLesson": "أكمل اختبار البوابة أولًا لفتح هذا الدرس",
-  "quizGateLockedUnit": "أكمل اختبار البوابة أولًا لفتح هذه الوحدة"
+  "quizGateLockedUnit": "أكمل اختبار البوابة أولًا لفتح هذه الوحدة",
+  "quizCreateForLesson": "إنشاء اختبار الدرس",
+  "quizCreateForUnit": "إنشاء اختبار الوحدة",
+  "quizPrefillAttached": "مرتبط بـ: {label}",
+  "quizDeleteResultsIntro": "لهذا الاختبار {count} نتيجة محفوظة. اختر ماذا يحدث لها:",
+  "quizDeleteNoResults": "لا توجد نتائج محفوظة لهذا الاختبار.",
+  "quizDeleteKeepResults": "الاحتفاظ بالنتائج في السجل",
+  "quizDeleteKeepResultsHint": "تبقى النتائج في سجل الطلاب بعد حذف الاختبار.",
+  "quizDeleteEraseResults": "حذف النتائج نهائيًا",
+  "quizDeleteEraseResultsHint": "تُحذف النتائج من سجلات الطلاب ولا يمكن استرجاعها."
 }

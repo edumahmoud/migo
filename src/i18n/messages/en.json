@@ -8022,5 +8022,14 @@
     }
   },
   "quizGateLockedLesson": "Pass the gate quiz first to open this lesson",
-  "quizGateLockedUnit": "Pass the gate quiz first to open this unit"
+  "quizGateLockedUnit": "Pass the gate quiz first to open this unit",
+  "quizCreateForLesson": "Create lesson quiz",
+  "quizCreateForUnit": "Create unit quiz",
+  "quizPrefillAttached": "Attached to: {label}",
+  "quizDeleteResultsIntro": "This quiz has {count} saved results. Choose what happens to them:",
+  "quizDeleteNoResults": "This quiz has no saved results.",
+  "quizDeleteKeepResults": "Keep results in the history",
+  "quizDeleteKeepResultsHint": "Results stay in the students' history after the quiz is deleted.",
+  "quizDeleteEraseResults": "Delete the results permanently",
+  "quizDeleteEraseResultsHint": "Results are removed from the students' records and cannot be restored."
 }

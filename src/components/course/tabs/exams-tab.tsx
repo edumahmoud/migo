@@ -66,6 +66,9 @@ import MascotLoader from '@/components/shared/mascot-loader';
 // Props
 // -------------------------------------------------------
 interface ExamsTabProps {
+  /** Set by the course page when the teacher pressed «إنشاء اختبار الدرس/الوحدة» elsewhere. */
+  prefill?: { lesson_id?: string; unit_id?: string; label?: string } | null;
+  onPrefillUsed?: () => void;
   profile: UserProfile;
   role: 'teacher' | 'student';
   subjectId: string;
@@ -237,7 +240,7 @@ function isQuizExpired(quiz: Quiz): boolean {
 // -------------------------------------------------------
 // Main Component
 // -------------------------------------------------------
-export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTabProps) {
+export default function ExamsTab({ profile, role, subjectId, subject, prefill, onPrefillUsed }: ExamsTabProps) {
   const { setViewingQuizId, justCompletedQuizIds, addJustCompletedQuiz } = useAppStore();
   const { t, direction, locale } = useTranslations();
 
@@ -263,6 +266,10 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
   const [editingQuiz, setEditingQuiz] = useState<Quiz | null>(null);
   const [quizInputMode, setQuizInputMode] = useState<'manual' | 'ai-file' | 'bank'>('manual');
   const [quizTitle, setQuizTitle] = useState('');
+  // «إنشاء اختبار الدرس/الوحدة» pre-fills the quiz with the lesson or unit it belongs to.
+  const [quizLessonId, setQuizLessonId] = useState<string | null>(null);
+  const [quizUnitId, setQuizUnitId] = useState<string | null>(null);
+  const [quizPrefillLabel, setQuizPrefillLabel] = useState<string | null>(null);
   const [quizDuration, setQuizDuration] = useState('');
   const [quizDate, setQuizDate] = useState('');
   const [quizTime, setQuizTime] = useState('');
@@ -323,6 +330,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
   // ─── Delete quiz ───
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteQuizConfirmId, setDeleteQuizConfirmId] = useState<string | null>(null);
+  const [deleteResultsMode, setDeleteResultsMode] = useState<'keep' | 'erase'>('keep');
 
   // ─── Duplicate quiz ───
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
@@ -533,6 +541,9 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
 
   const resetQuizForm = () => {
     setQuizTitle('');
+    setQuizLessonId(null);
+    setQuizUnitId(null);
+    setQuizPrefillLabel(null);
     setQuizDuration('');
     setQuizDate('');
     setQuizTime('');
@@ -775,6 +786,8 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
         }
       } else {
         // Create new quiz
+        if (quizLessonId) quizData.lesson_id = quizLessonId;
+        if (quizUnitId) quizData.unit_id = quizUnitId;
         quizData.user_id = profile.id;
         quizData.subject_id = subjectId;
         quizData.is_finished = false; // Explicitly set to ensure it appears in active tab
@@ -881,6 +894,18 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
     resetQuizForm();
     setQuizModalOpen(true);
   };
+
+  // The lessons tab asked for a quiz on a specific lesson or unit: open the editor
+  // already attached to it, then tell the course page the request was consumed.
+  useEffect(() => {
+    if (!prefill || role !== 'teacher') return;
+    resetQuizForm();
+    setQuizLessonId(prefill.lesson_id ?? null);
+    setQuizUnitId(prefill.unit_id ?? null);
+    setQuizPrefillLabel(prefill.label ?? null);
+    setQuizModalOpen(true);
+    onPrefillUsed?.();
+  }, [prefill]);
 
   // -------------------------------------------------------
   // Load course files for AI quiz generation
@@ -1154,21 +1179,34 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
   // Delete quiz
   // -------------------------------------------------------
   const handleDelete = async (quizId: string) => {
-    // Optimistic: remove from local state immediately
+    // Results belong to the students' history: the teacher picks keep or erase in the
+    // dialog, and the API does that and then deletes the quiz.
     const previousQuizzes = quizzes;
+    const previousScores = scores;
     setQuizzes(prev => prev.filter(q => q.id !== quizId));
+    if (deleteResultsMode === 'erase') {
+      setScores(prev => prev.filter(s => s.quiz_id !== quizId));
+    }
     setDeletingId(quizId);
     try {
-      const { error } = await supabase.from('quizzes').delete().eq('id', quizId);
-      if (error) {
+      const res = await fetch('/api/quizzes', {
+        method: 'DELETE',
+        headers: await getCachedAuthHeaders(),
+        body: JSON.stringify({ quizId, deleteResults: deleteResultsMode }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || payload?.success === false) {
         toast.error(t('exams.toastQuizDeleteFailed'));
         setQuizzes(previousQuizzes); // Revert on failure
+        setScores(previousScores);
       } else {
         toast.success(t('exams.toastQuizDeleted'));
+        fetchData();
       }
     } catch {
       toast.error(t('common.unexpectedError'));
       setQuizzes(previousQuizzes); // Revert on failure
+      setScores(previousScores);
     } finally {
       setDeletingId(null);
     }
@@ -1829,6 +1867,14 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
 
             {/* Body */}
             <div className="p-4 sm:p-5 space-y-5">
+              {/* Which lesson / unit this quiz was created for */}
+              {!editingQuiz && quizPrefillLabel && (
+                <div className="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50/60 px-3 py-2 text-xs text-sky-800 dark:border-border dark:bg-white/10 dark:text-foreground">
+                  <Link2 className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t('quizPrefillAttached', { label: quizPrefillLabel }) || `مرتبط بـ: ${quizPrefillLabel}`}</span>
+                </div>
+              )}
+
               {/* Title */}
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">{t('exams.quizTitle')}</label>
@@ -2839,7 +2885,7 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
       </AlertDialog>
 
       {/* Delete Quiz Confirmation Dialog */}
-      <AlertDialog open={!!deleteQuizConfirmId} onOpenChange={(open) => { if (!open) setDeleteQuizConfirmId(null); }}>
+      <AlertDialog open={!!deleteQuizConfirmId} onOpenChange={(open) => { if (!open) setDeleteQuizConfirmId(null); else setDeleteResultsMode('keep'); }}>
         <AlertDialogContent dir={direction}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('exams.deleteQuiz')}</AlertDialogTitle>
@@ -2847,6 +2893,50 @@ export default function ExamsTab({ profile, role, subjectId, subject }: ExamsTab
               {t('exams.deleteQuizConfirm')}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {(() => {
+            const attempts = deleteQuizConfirmId
+              ? scores.filter(s => s.quiz_id === deleteQuizConfirmId).length
+              : 0;
+            if (!attempts) {
+              return (
+                <p className="text-xs text-muted-foreground">
+                  {t('quizDeleteNoResults') || 'لا توجد نتائج محفوظة لهذا الاختبار.'}
+                </p>
+              );
+            }
+            return (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-foreground">
+                  {t('quizDeleteResultsIntro', { count: attempts }) || `لهذا الاختبار ${attempts} نتيجة محفوظة. اختر ماذا يحدث لها:`}
+                </p>
+                {([
+                  { mode: 'keep' as const, label: t('quizDeleteKeepResults'), hint: t('quizDeleteKeepResultsHint') },
+                  { mode: 'erase' as const, label: t('quizDeleteEraseResults'), hint: t('quizDeleteEraseResultsHint') },
+                ]).map(opt => (
+                  <label
+                    key={opt.mode}
+                    className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-xs transition-colors ${
+                      deleteResultsMode === opt.mode
+                        ? 'border-sky-500 bg-sky-50/60 dark:bg-white/10'
+                        : 'border-border hover:bg-muted/50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="delete-results-mode"
+                      className="mt-0.5 accent-sky-600"
+                      checked={deleteResultsMode === opt.mode}
+                      onChange={() => setDeleteResultsMode(opt.mode)}
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-medium text-foreground">{opt.label}</span>
+                      <span className="block text-muted-foreground">{opt.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            );
+          })()}
           <AlertDialogFooter className="flex-row gap-2 justify-end">
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
