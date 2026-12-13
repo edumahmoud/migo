@@ -13,13 +13,14 @@ const IPV6 = /^[0-9a-f:]+(\/\d{1,3})?$/i;
 const str = (v: unknown, max: number): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const validIp = (s: string) => (IPV4.test(s) && s.split('/')[0].split('.').every((n) => Number(n) <= 255)) || (s.includes(':') && IPV6.test(s));
 
-async function logLab(request: NextRequest, actor: { id: string; email?: string }, action: string, targetId: string | null, label: string | null, after: unknown) {
-  const d = describeRequestDevice(request);
-  await supabaseServer.from('audit_events').insert({
-    category: 'security', action, severity: 'notice', actor_id: actor.id, actor_email: actor.email ?? null,
-    target_type: 'shared_lab', target_id: targetId, target_label: label, after_data: after ?? null,
-    ip_address: d.ip, user_agent: d.userAgent, device_type: d.deviceType, os_name: d.os, browser_name: d.browser,
-    device_id: d.deviceId, client_type: d.client, request_id: d.requestId, source: 'api',
+async function logLab(request: NextRequest, actor: { id: string; email?: string; role?: string | null }, action: string, targetId: string | null, label: string | null, after: unknown) {
+  await recordAuditEvent({
+    request,
+    category: 'config',
+    action,
+    actor: { id: actor.id, email: actor.email ?? null, role: actor.role ?? null },
+    target: { type: 'shared_lab', id: targetId, label },
+    after: after ?? undefined,
   });
 }
 
@@ -119,4 +120,5 @@ export async function DELETE(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as PUT, apiNotFound as OPTIONS };

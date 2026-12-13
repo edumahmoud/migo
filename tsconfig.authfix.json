@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["src/app/api/auth/register/route.ts","src/app/api/auth/delete-account/route.ts","src/app/auth/confirm/page.tsx"] }

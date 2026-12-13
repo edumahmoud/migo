@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+import { describeAuthEmailError, type AuthEmailFailure } from '@/lib/email/auth-email-errors';
 import { raiseOpsAlert } from '@/lib/ops-alert';
 
 export const dynamic = 'force-dynamic';
@@ -220,6 +221,7 @@ export async function POST(request: NextRequest) {
     // (works with public signup disabled; the user must confirm before
     // logging in because "Confirm email" is ON).
     let emailSent = false;
+    let emailFailure: AuthEmailFailure | null = null;
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -229,13 +231,22 @@ export async function POST(request: NextRequest) {
         });
         const { error: resendErr } = await anonClient.auth.resend({ type: 'signup', email });
         emailSent = !resendErr;
-        if (resendErr) console.warn('[register] confirmation resend failed:', resendErr.message);
+        if (resendErr) {
+          emailFailure = describeAuthEmailError(resendErr);
+          console.warn('[register] confirmation resend failed:', resendErr.message);
+        }
       }
     } catch (e) {
       console.warn('[register] confirmation resend exception:', e instanceof Error ? e.message : e);
     }
 
-    return NextResponse.json({ success: true, needsConfirmation: true, emailSent });
+    return NextResponse.json({
+      success: true,
+      needsConfirmation: true,
+      emailSent,
+      emailMessage: emailFailure?.message ?? null,
+      retryAfterSeconds: emailFailure?.retryAfterSeconds ?? null,
+    });
   } catch (e) {
     console.error('[register] unexpected error:', e instanceof Error ? e.message : e);
     return err('حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.', 500);

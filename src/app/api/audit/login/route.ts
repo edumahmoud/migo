@@ -36,27 +36,17 @@ export async function POST(request: NextRequest) {
       if (regError) console.error('[audit] device register failed:', regError.message);
     }
 
-    const { error } = await supabaseServer.from('audit_events').insert({
+    const wrote = await recordAuditEvent({
+      request,
       category: 'auth',
       action: 'auth.login_success',
       outcome: 'success',
       severity: newDevice ? 'notice' : 'info',
-      actor_id: user.id,
-      actor_email: user.email ?? null,
-      target_type: 'user',
-      target_id: user.id,
-      target_label: user.email ?? null,
+      actor: { id: user.id, email: user.email ?? null },
+      target: { type: 'user', id: user.id, label: user.email ?? null },
       metadata: { method, new_device: newDevice },
-      ip_address: d.ip,
-      user_agent: d.userAgent,
-      device_type: d.deviceType,
-      os_name: d.os,
-      browser_name: d.browser,
-      device_id: d.deviceId,
-      client_type: d.client,
-      request_id: d.requestId,
-      source: 'api',
     });
+    const error = wrote ? null : { message: 'audit write failed' };
     if (error) {
       console.error('[audit] login success insert failed:', error.message);
       return NextResponse.json({ success: false }, { status: 500 });
@@ -69,4 +59,5 @@ export async function POST(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

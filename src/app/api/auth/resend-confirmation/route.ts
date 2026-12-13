@@ -2,14 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
+import { describeAuthEmailError, type AuthEmailFailure } from '@/lib/email/auth-email-errors';
 
 /**
  * POST /api/auth/resend-confirmation
  *
- * Re-sends the signup confirmation email. Needed because the built-in
- * Supabase SMTP caps at a few emails/hour, so the confirmation sent during
- * register can silently fail (register returns emailSent:false and the UI
- * offers this button).
+ * Re-sends the signup confirmation email. The project sends through its own SMTP
+ * (his Gmail), and Supabase refuses a second send to the same address inside a
+ * short interval, so a resend can legitimately come back empty-handed: register
+ * returns emailSent:false and the UI offers this button. Whatever Supabase
+ * answers is passed back, including the seconds it asks us to wait.
  *
  * Never reveals whether the email exists: any failure returns
  * success:true with emailSent:false, and the UI tells the user to try
@@ -55,6 +57,7 @@ export async function POST(request: NextRequest) {
     }
 
     let emailSent = false;
+    let failure: AuthEmailFailure | null = null;
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -64,13 +67,22 @@ export async function POST(request: NextRequest) {
         });
         const { error: resendErr } = await anonClient.auth.resend({ type: 'signup', email });
         emailSent = !resendErr;
-        if (resendErr) console.warn('[resend-confirmation] failed:', resendErr.message);
+        if (resendErr) {
+          failure = describeAuthEmailError(resendErr);
+          console.warn('[resend-confirmation] failed:', resendErr.message);
+        }
       }
     } catch (e) {
       console.warn('[resend-confirmation] exception:', e instanceof Error ? e.message : e);
     }
 
-    return NextResponse.json({ success: true, emailSent });
+    return NextResponse.json({
+      success: true,
+      emailSent,
+      message: failure?.message ?? null,
+      retryAfterSeconds: failure?.retryAfterSeconds ?? null,
+      code: failure?.code ?? null,
+    });
   } catch (e) {
     console.error('[resend-confirmation] unexpected error:', e instanceof Error ? e.message : e);
     return err('حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.', 500);

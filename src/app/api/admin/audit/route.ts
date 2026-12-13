@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { describeRequestDevice } from '@/lib/audit-context';
+import { AUDIT_CATEGORIES, CATEGORY_ACTION_PATTERNS, categoryForAction, eventCategory, isAuditCategory, type AuditCategory } from '@/lib/audit/categories';
 
 // Super-admin only. Lists, filters, exports and integrity-checks the audit log.
 // Nothing here can change or delete an event: the table is append-only in the database.
@@ -20,12 +21,47 @@ function csvCell(v: unknown): string {
 }
 
 async function recordAdminAction(request: NextRequest, actor: { id: string; email?: string }, action: string, metadata: Record<string, unknown>) {
-  const d = describeRequestDevice(request);
-  await supabaseServer.from('audit_events').insert({
-    category: 'system', action, severity: 'notice', actor_id: actor.id, actor_email: actor.email ?? null,
-    target_type: 'audit_events', metadata, ip_address: d.ip, user_agent: d.userAgent, device_type: d.deviceType,
-    os_name: d.os, browser_name: d.browser, device_id: d.deviceId, client_type: d.client, request_id: d.requestId, source: 'api',
+  await recordAuditEvent({
+    request,
+    category: 'system',
+    action,
+    actor: { id: actor.id, email: actor.email ?? null },
+    target: { type: 'audit_events' },
+    metadata,
   });
+}
+
+// A category matches the stored value, or an action code that belongs to it. Rows written before
+// v313 carry a domain category, so filtering by "permissions" has to reach them too.
+function applyCategoryFilter<T>(q: T, category: AuditCategory): T {
+  const patterns = CATEGORY_ACTION_PATTERNS[category];
+  const parts = [`category.eq.${category}`];
+  for (const p of patterns) {
+    parts.push(p.includes('%') ? `action.ilike.${p}` : `action.eq.${p}`);
+  }
+  return (q as unknown as { or: (expr: string) => T }).or(parts.join(','));
+}
+
+// The actor box takes a name, a login code or an email. Names and codes live on users, so they are
+// resolved to ids first; the log itself only keeps the actor's id and the email as it was then.
+async function actorIdMatches(value: string): Promise<string[]> {
+  const term = value.replace(/[%_]/g, '');
+  if (!term) return [];
+  const { data } = await supabaseServer
+    .from('users')
+    .select('id')
+    .or(`name.ilike.%${term}%,student_code.ilike.%${term}%,email.ilike.%${term}%`)
+    .limit(50);
+  return ((data ?? []) as { id: string }[]).map((r) => r.id);
+}
+
+/** The filter expression for the actor box: id, resolved ids, or the recorded email. */
+async function actorFilter(value: string): Promise<string> {
+  const parts = [`actor_email.ilike.%${value}%`];
+  if (isUuid(value)) parts.push(`actor_id.eq.${value}`);
+  const ids = await actorIdMatches(value);
+  if (ids.length > 0) parts.push(`actor_id.in.(${ids.join(',')})`);
+  return parts.join(',');
 }
 
 export async function GET(request: NextRequest) {
@@ -60,6 +96,44 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    // ── counts per category, under the same filters the list uses ──
+    if (sp.get('categories') === '1') {
+      const filters = {
+        outcome: clean(sp.get('outcome'), 20),
+        severity: clean(sp.get('severity'), 20),
+        action: clean(sp.get('action'), 60),
+        actor: clean(sp.get('actor'), 120),
+        target: clean(sp.get('target'), 120),
+        ip: clean(sp.get('ip'), 64),
+        deviceId: clean(sp.get('deviceId'), 80),
+        text: clean(sp.get('q'), 120),
+        from: sp.get('from'),
+        to: sp.get('to'),
+      };
+      const base = async () => {
+        let b = supabaseServer.from('audit_events').select('id', { count: 'exact', head: true });
+        if (filters.outcome) b = b.eq('outcome', filters.outcome);
+        if (filters.severity) b = b.eq('severity', filters.severity);
+        if (filters.action) b = b.ilike('action', `%${filters.action}%`);
+        if (filters.actor) b = b.or(await actorFilter(filters.actor));
+        if (filters.target) b = b.or(`target_label.ilike.%${filters.target}%,target_id.ilike.%${filters.target}%`);
+        if (filters.ip) b = b.ilike('ip_address', `${filters.ip}%`);
+        if (filters.deviceId) b = b.eq('device_id', filters.deviceId);
+        if (filters.text) b = b.or(`target_label.ilike.%${filters.text}%,action.ilike.%${filters.text}%,target_id.ilike.%${filters.text}%`);
+        if (filters.from && !Number.isNaN(Date.parse(filters.from))) b = b.gte('occurred_at', new Date(filters.from).toISOString());
+        if (filters.to && !Number.isNaN(Date.parse(filters.to))) b = b.lte('occurred_at', new Date(filters.to).toISOString());
+        return b;
+      };
+      const results = await Promise.all(
+        AUDIT_CATEGORIES.map(async (c) => {
+          const { count } = await applyCategoryFilter(await base(), c.key);
+          return { category: c.key, count: count ?? 0 };
+        }),
+      );
+      const total = results.reduce((sum, r) => sum + r.count, 0);
+      return NextResponse.json({ success: true, categories: results, total });
+    }
+
     // ── list / export ──
     const isCsv = sp.get('format') === 'csv';
     const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
@@ -71,16 +145,19 @@ export async function GET(request: NextRequest) {
     const severity = clean(sp.get('severity'), 20);
     const action = clean(sp.get('action'), 60);
     const actor = clean(sp.get('actor'), 120);
+    const target = clean(sp.get('target'), 120);
     const ip = clean(sp.get('ip'), 64);
     const deviceId = clean(sp.get('deviceId'), 80);
     const text = clean(sp.get('q'), 120);
     const from = sp.get('from');
     const to = sp.get('to');
-    if (category) q = q.eq('category', category);
+    if (category && isAuditCategory(category)) q = applyCategoryFilter(q, category);
+    else if (category) q = q.eq('category', category);
     if (outcome) q = q.eq('outcome', outcome);
     if (severity) q = q.eq('severity', severity);
     if (action) q = q.ilike('action', `%${action}%`);
-    if (actor) q = isUuid(actor) ? q.eq('actor_id', actor) : q.ilike('actor_email', `%${actor}%`);
+    if (actor) q = q.or(await actorFilter(actor));
+    if (target) q = q.or(`target_label.ilike.%${target}%,target_id.ilike.%${target}%`);
     if (ip) q = q.ilike('ip_address', `${ip}%`);
     if (deviceId) q = q.eq('device_id', deviceId);
     if (text) q = q.or(`target_label.ilike.%${text}%,action.ilike.%${text}%,target_id.ilike.%${text}%`);
@@ -106,7 +183,8 @@ export async function GET(request: NextRequest) {
     if (isCsv) {
       await recordAdminAction(request, auth.user, 'audit.exported', { rows: rows.length, filters: { category, outcome, severity, action, actor, ip, deviceId, text, from, to } });
       const cols = ['seq', 'occurred_at', 'severity', 'outcome', 'category', 'action', 'actor_id', 'actor_email', 'target_type', 'target_id', 'target_label', 'reason', 'ip_address', 'device_type', 'os_name', 'browser_name', 'device_id', 'client_type', 'mac_address', 'user_agent', 'changed_fields', 'before_data', 'after_data', 'metadata', 'row_hash'];
-      const lines = [cols.join(',')].concat(rows.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(',')));
+      const csvRows = rows.map((r) => ({ ...r, category: categoryForAction(r.action, r.category) }));
+      const lines = [cols.join(',')].concat(csvRows.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(',')));
       return new NextResponse('\uFEFF' + lines.join('\r\n'), {
         headers: {
           'Content-Type': 'text/csv; charset=utf-8',
@@ -118,7 +196,13 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      events: rows.map((r) => ({ ...r, actor_name: r.actor_id ? actors[r.actor_id]?.name ?? null : null, actor_current_role: r.actor_id ? actors[r.actor_id]?.role ?? null : null })),
+      events: rows.map((r) => ({
+        ...r,
+        category: eventCategory({ action: r.action, category: r.category }),
+        stored_category: r.category,
+        actor_name: r.actor_id ? actors[r.actor_id]?.name ?? null : null,
+        actor_current_role: r.actor_id ? actors[r.actor_id]?.role ?? null : null,
+      })),
       total: count ?? 0,
       page,
       pageSize,
@@ -130,4 +214,5 @@ export async function GET(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

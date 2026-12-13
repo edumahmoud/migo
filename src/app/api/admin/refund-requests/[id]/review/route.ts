@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
+import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -53,6 +54,21 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     .eq('status', 'pending'); // never overwrite a decision made a moment earlier
 
   if (error) return NextResponse.json({ success: false, error: 'تعذر حفظ القرار' }, { status: 500 });
+
+  // One entry per decision through the shared helper: who decided, on which request, and the note
+  // that came with it. The category is the decision itself, so the log filters by it directly.
+  await recordAuditEvent({
+    request,
+    category: status === 'approved' ? 'approval' : 'rejection',
+    action: status === 'approved' ? 'refund_request.approved' : 'refund_request.rejected',
+    actor: await resolveAuditActor(auth),
+    target: { type: 'refund_request', id: row.id, label: row.subject_id ?? row.order_id },
+    before: { status: row.status },
+    after: { status },
+    changedFields: ['status'],
+    reason: note,
+    metadata: { order_id: row.order_id, student_id: row.student_id, subject_id: row.subject_id },
+  });
 
   try {
     const { data: subj } = row.subject_id

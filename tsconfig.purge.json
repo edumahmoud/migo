@@ -1,0 +1,2 @@
+{ "extends": "./tsconfig.json",
+  "include": ["src/components/admin/admin-purge-card.tsx","src/components/admin/admin-data-management-section.tsx","src/app/api/admin/data-management/purge/route.ts","src/app/api/admin/data-management/purge/backup/[id]/route.ts"] }
