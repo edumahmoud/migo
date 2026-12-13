@@ -440,12 +440,12 @@
       "male": "طالب",
       "female": "طالبة"
     },
-    "teacher": "معلم",
+    "teacher": "مدرس",
     "teacherWithGender": {
       "male": "معلم",
       "female": "معلمة"
     },
-    "admin": "مشرف",
+    "admin": "مدير",
     "superadmin": "مدير المنصة",
     "supervisor": "مشرف",
     "registration_agent": "وكيل",
@@ -456,10 +456,10 @@
     "doctorFemale": "دكتورة",
     "professorFemale": "أستاذة",
     "associateProfessorFemale": "أستاذة مشاركة",
-    "adminFemale": "مشرفة",
+    "adminFemale": "مديرة",
     "studentFemale": "طالبة",
     "superadminFemale": "مديرة المنصة",
-    "teacherFemale": "معلمة",
+    "teacherFemale": "مدرسة",
     "registration_agentFemale": "وكيلة"
   },
   "academicTitles": {
