@@ -130,7 +130,6 @@ export default function AdminVisitsSection() {
   const previous = data?.previous ?? EMPTY;
   const downloads = data?.downloads ?? null;
   const github = data?.github ?? null;
-  const channels = data?.channels ?? null;
 
   const split = data?.series_split ?? [];
   const seriesFor = (key: 'visits' | 'web' | 'app' | 'download_site') => split.map((row) => Number(row[key] ?? 0));
@@ -264,76 +263,6 @@ export default function AdminVisitsSection() {
       </div>
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
-
-      {channels && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">{t('admin.visits.channelsTitle')}</CardTitle>
-            {rangeLabel && <p className="text-[11px] text-muted-foreground">{rangeLabel}</p>}
-          </CardHeader>
-          <CardContent className="overflow-x-auto pt-0">
-            <table className="w-full text-xs">
-              <thead className="text-[11px] text-muted-foreground">
-                <tr>
-                  <th className="p-2 text-start font-semibold">{t('admin.visits.chChannel')}</th>
-                  <th className="p-2 text-start font-semibold">{t('admin.visits.chDownloads')}</th>
-                  <th className="p-2 text-start font-semibold">{t('admin.visits.chOpens')}</th>
-                  <th className="p-2 text-start font-semibold">{t('admin.visits.chSinceStart')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t align-top">
-                  <td className="p-2 font-medium">{t('admin.visits.chApk')}</td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.apk.downloads}</span>
-                    <span className="block text-[10px] text-muted-foreground">
-                      {t('admin.visits.chSiteApp', { site: channels.apk.downloads_site, app: channels.apk.downloads_app })}
-                    </span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.apk.devices_opened}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chDevicesOpenedShort')}</span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.apk.devices_all_time}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chDevicesShort')}</span>
-                  </td>
-                </tr>
-                <tr className="border-t align-top">
-                  <td className="p-2 font-medium">{t('admin.visits.chIos')}</td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.pwa.ios_installs}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chSubsetShort')}</span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">—</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chIosNoApp')}</span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.pwa.ios_installs_all_time}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chSubsetShort')}</span>
-                  </td>
-                </tr>
-                <tr className="border-t align-top">
-                  <td className="p-2 font-medium">{t('admin.visits.chPwa')}</td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.pwa.installs}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chInstallsShort')}</span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">—</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chNotRecordedShort')}</span>
-                  </td>
-                  <td className="p-2">
-                    <span className="block text-base font-semibold">{channels.pwa.installs_all_time}</span>
-                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chInstallsShort')}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
-      )}
 
       <Card>
         <CardHeader className="pb-2">
