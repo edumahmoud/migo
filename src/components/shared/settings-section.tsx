@@ -57,6 +57,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { keepOnlyCurrentKeySubscription } from '@/lib/push-resubscribe';
 import { isConfirmTextValid } from '@/lib/confirm-text';
 import { supabase } from '@/lib/supabase';
 import { AdminMfaSettings } from '@/components/auth/admin-mfa';
@@ -814,7 +815,10 @@ export default function SettingsSection({
             const rawData = window.atob(base64);
             const outputArray = new Uint8Array(rawData.length);
             for (let i = 0; i < rawData.length; ++i) { outputArray[i] = rawData.charCodeAt(i); }
-            const subscription = await registration.pushManager.subscribe({
+            // Replace a subscription created with an older VAPID key instead of
+            // reusing it; browsers reject pushes signed with a different key.
+            const existing = await keepOnlyCurrentKeySubscription(registration, outputArray);
+            const subscription = existing || await registration.pushManager.subscribe({
               userVisibleOnly: true,
               applicationServerKey: outputArray,
             });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { keepOnlyCurrentKeySubscription } from '@/lib/push-resubscribe';
 
 /**
  * ServiceWorkerRegistration
@@ -159,10 +160,12 @@ async function subscribeToPush(
   }
 
   try {
-    // Check if already subscribed
-    const existingSubscription = await registration.pushManager.getSubscription();
+    // Reuse a subscription only when it was created with the VAPID key the
+    // site publishes now; after a key rotation the old one must be replaced.
+    const currentKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+    const existingSubscription = await keepOnlyCurrentKeySubscription(registration, currentKey);
     if (existingSubscription) {
-      // Already subscribed — sync with server
+      // Already subscribed with the current key — sync with server
       await syncSubscriptionToServer(existingSubscription, userId);
       return true;
     }
@@ -179,7 +182,7 @@ async function subscribeToPush(
     // Subscribe to push
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+      applicationServerKey: currentKey as unknown as BufferSource,
     });
 
     // Sync subscription to server

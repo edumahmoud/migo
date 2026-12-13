@@ -5,6 +5,7 @@ import { Bell, BellOff, BellRing } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
 import { useTranslations } from '@/i18n/use-translations';
+import { keepOnlyCurrentKeySubscription } from '@/lib/push-resubscribe';
 
 // VAPID public key hardcoded as fallback (must match web-push.ts FALLBACK_VAPID_PUBLIC_KEY)
 // Public keys are safe to include in client-side code. The private key is never bundled.
@@ -85,10 +86,14 @@ export default function NotificationPermission() {
 
       if (registration?.pushManager) {
         try {
-          // Subscribe to push
-          const subscription = await registration.pushManager.subscribe({
+          // A subscription made with an older VAPID key must be replaced, not
+          // reused: browsers bind it to the key and reject pushes sent with a
+          // different one.
+          const currentKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+          const existing = await keepOnlyCurrentKeySubscription(registration, currentKey);
+          const subscription = existing || await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+            applicationServerKey: currentKey as unknown as BufferSource,
           });
 
           // Send subscription to server
