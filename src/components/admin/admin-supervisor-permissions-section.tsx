@@ -24,6 +24,7 @@ interface SupervisorRow {
   name: string | null;
   email: string | null;
   account_status: string | null;
+  student_code: string | null;
   capabilities: string[];
 }
 
@@ -37,6 +38,13 @@ const L = {
     pick: 'اختر المشرف',
     count: 'صلاحية',
     pick_hint: 'اختر مشرفًا لعرض صلاحياته',
+    list_title: 'المشرفون وصلاحياتهم',
+    col_supervisor: 'المشرف',
+    col_caps: 'الصلاحيات الممنوحة',
+    col_edit: 'تعديل',
+    edit: 'تعديل الصلاحيات',
+    none_granted: 'لا شيء ممنوح',
+    code: 'كود الدخول',
   },
   en: {
     title: 'Supervisor permissions',
@@ -47,6 +55,13 @@ const L = {
     pick: 'Choose a supervisor',
     count: 'granted',
     pick_hint: 'Choose a supervisor to see their permissions',
+    list_title: 'Supervisors and what each holds',
+    col_supervisor: 'Supervisor',
+    col_caps: 'Granted capabilities',
+    col_edit: 'Edit',
+    edit: 'Edit permissions',
+    none_granted: 'Nothing granted',
+    code: 'Login code',
   },
 } as const;
 
@@ -137,19 +152,56 @@ export default function AdminSupervisorPermissionsSection() {
           <p className="text-xs text-muted-foreground">{l.none}</p>
         ) : (
           <>
-            <div className="flex flex-wrap gap-1.5">
-              {rows.map((r) => (
-                <Button
-                  key={r.id}
-                  size="sm"
-                  variant={r.id === selectedId ? 'default' : 'outline'}
-                  className="h-8 text-xs"
-                  onClick={() => pick(r)}
-                >
-                  {r.name ?? r.email ?? r.id}
-                  <Badge variant="secondary" className="ms-1.5 text-[10px]">{r.capabilities.length} {l.count}</Badge>
-                </Button>
-              ))}
+            <div className="overflow-x-auto rounded-md border">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/40 text-[11px] text-muted-foreground">
+                  <tr>
+                    <th className="p-2 text-start font-semibold">{l.col_supervisor}</th>
+                    <th className="p-2 text-start font-semibold">{l.col_caps}</th>
+                    <th className="p-2 text-start font-semibold">{l.col_edit}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const held = CAPABILITIES.filter((c) => r.capabilities.includes(c.key));
+                    return (
+                      <tr key={r.id} className={`border-t align-top ${r.id === selectedId ? 'bg-sky-50/60 dark:bg-muted/20' : ''}`}>
+                        <td className="p-2">
+                          <span className="block font-medium">{r.name ?? r.email ?? r.id}</span>
+                          <span className="block text-[10px] text-muted-foreground">{r.email}</span>
+                          {r.student_code ? (
+                            <span className="block text-[10px] text-muted-foreground">{l.code}: {r.student_code}</span>
+                          ) : null}
+                        </td>
+                        <td className="p-2">
+                          {held.length === 0 ? (
+                            <span className="text-[11px] text-muted-foreground">{l.none_granted}</span>
+                          ) : (
+                            <span className="flex flex-wrap gap-1">
+                              {held.map((c) => (
+                                <Badge key={c.key} variant="secondary" className="text-[10px]">
+                                  {locale === 'ar' ? c.labelAr : c.labelEn}
+                                </Badge>
+                              ))}
+                              <span className="text-[10px] text-muted-foreground">({held.length} {l.count})</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-2">
+                          <Button
+                            size="sm"
+                            variant={r.id === selectedId ? 'default' : 'outline'}
+                            className="h-7 text-[11px]"
+                            onClick={() => pick(r)}
+                          >
+                            {l.edit}
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
             {current && (
