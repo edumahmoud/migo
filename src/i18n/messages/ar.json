@@ -2762,7 +2762,15 @@
       "refresh": "تحديث",
       "updatedAt": "آخر تحديث",
       "downloadsPeriod": "تحميلات {period}",
-      "downloadsAllTime": "الإجمالي الكلي منذ البداية: {total}"
+      "downloadsAllTime": "الإجمالي الكلي منذ البداية: {total}",
+      "period7d": "٧ أيام",
+      "period30d": "٣٠ يومًا",
+      "periodCustom": "مخصص",
+      "customFrom": "من تاريخ",
+      "customTo": "إلى تاريخ",
+      "customApply": "تطبيق",
+      "rangeShowing": "المعروض: من {from} إلى {to}",
+      "customInvalid": "اختر تاريخين، والأول قبل الثاني. أقصى مدى سنة."
     },
     "guardians": {
       "title": "أولياء الأمور",

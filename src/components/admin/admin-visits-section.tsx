@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import Sparkline from '@/components/shared/sparkline';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTranslations } from '@/i18n/use-translations';
 import type { VisitPeriod } from '@/lib/visit-periods';
 
@@ -27,6 +29,15 @@ interface Payload {
   downloads_series: { day: string; downloads: number }[];
   downloads: Downloads | null;
   github: GithubRef | null;
+  range_from?: string;
+  range_to?: string;
+}
+
+/** A Cairo calendar date `days` ago as YYYY-MM-DD, for the custom range's first value. */
+function isoDaysAgo(days: number): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(Date.now() - days * 86_400_000));
 }
 
 const EMPTY: Summary = { total: 0, by_platform: {}, by_site: {}, countries: [], cities: [] };
@@ -66,6 +77,11 @@ function PlaceList({ title, icon, rows, empty }: { title: string; icon: React.Re
 export default function AdminVisitsSection() {
   const { t } = useTranslations();
   const [period, setPeriod] = useState<VisitPeriod>('day');
+  // The custom range starts on the last seven days, so switching to «مخصص» shows
+  // something real before the admin touches a date field.
+  const [from, setFrom] = useState<string>(() => isoDaysAgo(6));
+  const [to, setTo] = useState<string>(() => isoDaysAgo(0));
+  const [applied, setApplied] = useState<{ from: string; to: string }>({ from: isoDaysAgo(6), to: isoDaysAgo(0) });
   const [data, setData] = useState<Payload | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
@@ -74,7 +90,10 @@ export default function AdminVisitsSection() {
     try {
       const authToken = await token();
       if (!authToken) return;
-      const res = await fetch(`/api/admin/visits?period=${period}`, { headers: { Authorization: `Bearer ${authToken}` } });
+      const query = period === 'custom'
+        ? `period=custom&from=${encodeURIComponent(applied.from)}&to=${encodeURIComponent(applied.to)}`
+        : `period=${period}`;
+      const res = await fetch(`/api/admin/visits?${query}`, { headers: { Authorization: `Bearer ${authToken}` } });
       const json = await res.json().catch(() => null);
       if (json?.success) {
         setData({
@@ -86,6 +105,8 @@ export default function AdminVisitsSection() {
           downloads_series: json.downloads_series ?? [],
           downloads: json.downloads ?? null,
           github: json.github ?? null,
+          range_from: json.range_from,
+          range_to: json.range_to,
         });
         setFailed(false);
         setRefreshedAt(new Date());
@@ -95,7 +116,7 @@ export default function AdminVisitsSection() {
     } catch {
       setFailed(true);
     }
-  }, [period]);
+  }, [period, applied]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -115,10 +136,17 @@ export default function AdminVisitsSection() {
   const prevDownloadSite = previous.by_site.download ?? 0;
 
   const periods: { id: VisitPeriod; label: string }[] = [
+    { id: '7d', label: t('admin.visits.period7d') },
+    { id: '30d', label: t('admin.visits.period30d') },
     { id: 'day', label: t('admin.visits.periodDay') },
     { id: 'month', label: t('admin.visits.periodMonth') },
     { id: 'year', label: t('admin.visits.periodYear') },
+    { id: 'custom', label: t('admin.visits.periodCustom') },
   ];
+
+  const rangeLabel = data?.range_from && data?.range_to
+    ? t('admin.visits.rangeShowing', { from: data.range_from, to: data.range_to })
+    : null;
 
   return (
     <div className="space-y-4">
@@ -142,6 +170,26 @@ export default function AdminVisitsSection() {
             {p.label}
           </button>
         ))}
+        {period === 'custom' && (
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-[11px] text-muted-foreground">
+              <span className="mb-1 block">{t('admin.visits.customFrom')}</span>
+              <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="h-9 w-36 text-xs" />
+            </label>
+            <label className="text-[11px] text-muted-foreground">
+              <span className="mb-1 block">{t('admin.visits.customTo')}</span>
+              <Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="h-9 w-36 text-xs" />
+            </label>
+            <Button
+              size="sm"
+              className="h-9"
+              onClick={() => setApplied({ from, to })}
+              disabled={!from || !to || from > to}
+            >
+              {t('admin.visits.customApply')}
+            </Button>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => void load()}
@@ -214,6 +262,7 @@ export default function AdminVisitsSection() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">{t('admin.visits.chartTitle')}</CardTitle>
+          {rangeLabel && <p className="text-[11px] text-muted-foreground">{rangeLabel}</p>}
         </CardHeader>
         <CardContent className="h-64 w-full min-w-0 pt-0 pb-2" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">

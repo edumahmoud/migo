@@ -2762,7 +2762,15 @@
       "refresh": "Refresh",
       "updatedAt": "Updated",
       "downloadsPeriod": "Downloads · {period}",
-      "downloadsAllTime": "All-time total: {total}"
+      "downloadsAllTime": "All-time total: {total}",
+      "period7d": "7 days",
+      "period30d": "30 days",
+      "periodCustom": "Custom",
+      "customFrom": "From",
+      "customTo": "To",
+      "customApply": "Apply",
+      "rangeShowing": "Showing {from} to {to}",
+      "customInvalid": "Pick two dates, the first before the second. A year at most."
     },
     "guardians": {
       "title": "Guardians",

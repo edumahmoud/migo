@@ -51,8 +51,14 @@ export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.success) return authErrorResponse(auth);
 
-  const period = normalizePeriod(new URL(request.url).searchParams.get('period'));
-  const { start, end, previousStart } = periodWindow(period);
+  const params = new URL(request.url).searchParams;
+  const period = normalizePeriod(params.get('period'));
+  // A custom range arrives as two Cairo dates; anything unusable falls back to the
+  // last seven days inside periodWindow, so the screen never goes blank on a typo.
+  const { start, end, previousStart } = periodWindow(period, new Date(), {
+    from: params.get('from'),
+    to: params.get('to'),
+  });
 
   const [current, previous, series, seriesSplit, github, downloadsNow, downloadsBefore, downloadsAll] = await Promise.all([
     // Both bounds: the country and city lists have to describe this window and nothing
@@ -101,6 +107,9 @@ export async function GET(request: NextRequest) {
     period,
     since: start.toISOString(),
     until: end.toISOString(),
+    // The Cairo dates the window covers, so the screen can say which range it is showing.
+    range_from: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(start.getTime() + 12 * 3_600_000)),
+    range_to: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(end.getTime() - 12 * 3_600_000)),
     previous_since: previousStart.toISOString(),
     // `today` and `week` stay for the dashboard card that already reads them.
     today: (current.data as Summary | null) ?? EMPTY,

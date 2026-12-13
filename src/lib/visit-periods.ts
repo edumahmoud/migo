@@ -1,12 +1,16 @@
 /**
- * The three windows the visits section can show, and the window each one is
- * compared against.
+ * The windows the visits section can show, and the window each one is compared
+ * against.
  *
- * A window starts at a Cairo calendar boundary (today, this month, this year) and
- * the previous window is the same number of milliseconds immediately before it,
- * so a change percentage never compares ten days against thirty-one.
+ * A window starts at a Cairo calendar boundary (today, the last seven or thirty
+ * days, this month, this year, or a range the admin picks) and the previous window
+ * is the same number of milliseconds immediately before it, so a change percentage
+ * never compares ten days against thirty-one.
+ *
+ * Days are Cairo days throughout: the chart draws one point per Cairo day, so a
+ * visit never lands on the wrong side of midnight.
  */
-export const VISIT_PERIODS = ['day', 'month', 'year'] as const;
+export const VISIT_PERIODS = ['day', '7d', '30d', 'month', 'year', 'custom'] as const;
 export type VisitPeriod = (typeof VISIT_PERIODS)[number];
 
 export function normalizePeriod(value: unknown): VisitPeriod {
@@ -14,7 +18,11 @@ export function normalizePeriod(value: unknown): VisitPeriod {
   return (VISIT_PERIODS as readonly string[]).includes(v) ? (v as VisitPeriod) : 'day';
 }
 
+/** The longest custom range we accept, so one request cannot ask for the whole history. */
+export const MAX_CUSTOM_DAYS = 366;
+
 const CAIRO = 'Africa/Cairo';
+const DAY_MS = 86_400_000;
 
 /** Midnight in Cairo on the given day, as a UTC instant. */
 export function cairoStart(date: Date): Date {
@@ -40,8 +48,67 @@ function cairoOffsetMinutes(date: Date): number {
 
 export type Window = { start: Date; end: Date; previousStart: Date };
 
-/** The window a period covers right now, and the equal-length window before it. */
-export function periodWindow(period: VisitPeriod, now: Date = new Date()): Window {
+export type CustomRange = { from?: string | null; to?: string | null };
+
+/**
+ * The Cairo midnight that starts a `YYYY-MM-DD`, or null when the value is not a
+ * date at all. Noon is used as the instant, so a timezone offset can never move the
+ * answer onto the day before.
+ */
+export function parseCairoDate(value: unknown): Date | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  const noon = new Date(`${trimmed}T12:00:00Z`);
+  if (Number.isNaN(noon.getTime())) return null;
+  return cairoStart(noon);
+}
+
+/** The Cairo midnight `days` whole days before the one `now` falls in. */
+function cairoDayStartBack(now: Date, days: number): Date {
+  return cairoStart(new Date(cairoStart(now).getTime() + DAY_MS / 2 - days * DAY_MS));
+}
+
+/**
+ * The window a period covers right now, and the equal-length window before it.
+ *
+ * `custom` takes two `YYYY-MM-DD` dates in Cairo and includes the second day whole.
+ * An unusable range falls back to the last seven days rather than throwing, because
+ * a mistyped date must never blank the screen; a range longer than
+ * MAX_CUSTOM_DAYS is clamped to its most recent MAX_CUSTOM_DAYS days.
+ */
+export function periodWindow(period: VisitPeriod, now: Date = new Date(), custom?: CustomRange): Window {
+  const customWindow = (): Window | null => {
+    const from = parseCairoDate(custom?.from);
+    const to = parseCairoDate(custom?.to);
+    if (!from || !to) return null;
+    let start = from;
+    const end = new Date(to.getTime() + DAY_MS);
+    if (end.getTime() <= start.getTime()) return null;
+    const cap = MAX_CUSTOM_DAYS * DAY_MS;
+    if (end.getTime() - start.getTime() > cap) start = new Date(end.getTime() - cap);
+    return { start, end, previousStart: new Date(start.getTime() - (end.getTime() - start.getTime())) };
+  };
+
+  if (period === 'custom') {
+    const window = customWindow();
+    if (window) return window;
+  }
+
+  if (period === '7d' || (period === 'custom' && !customWindow())) {
+    const start = cairoDayStartBack(now, 6);
+    const end = now;
+    const length = end.getTime() - start.getTime();
+    return { start, end, previousStart: new Date(start.getTime() - length) };
+  }
+
+  if (period === '30d') {
+    const start = cairoDayStartBack(now, 29);
+    const end = now;
+    const length = end.getTime() - start.getTime();
+    return { start, end, previousStart: new Date(start.getTime() - length) };
+  }
+
   const start = (() => {
     if (period === 'day') return cairoStart(now);
     if (period === 'month') {
