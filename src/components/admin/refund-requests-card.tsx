@@ -46,6 +46,8 @@ interface RefundRequestRow {
   ledger_id?: string | null;
   reason: string | null;
   status: string;
+  execution_status?: string | null;
+  execution_error?: string | null;
   created_at: string;
 }
 
@@ -75,6 +77,8 @@ const LABELS = {
     reasonLabel: 'سبب الاسترداد (اختياري)',
     reasonPlaceholder: 'مثال: موافقة على طلب الطالب',
     execute: 'تنفيذ الاسترداد',
+    stApprovedFailed: 'تمت الموافقة — تعذّر تنفيذ الاسترداد',
+    executionError: 'سبب التعذّر',
     executing: 'جارٍ التنفيذ…',
     close: 'إغلاق',
     done: 'تم استرداد المبلغ وإغلاق الطلب',
@@ -109,6 +113,8 @@ const LABELS = {
     reasonLabel: 'Refund reason (optional)',
     reasonPlaceholder: 'e.g. student request approved',
     execute: 'Execute refund',
+    stApprovedFailed: 'Approved — refund refused',
+    executionError: 'Refusal',
     executing: 'Executing…',
     close: 'Close',
     done: 'Refunded and the request is closed',
@@ -154,8 +160,9 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
     n === null ? L.none : `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur ?? ''}`.trim();
 
   /** The request status in the app's own words, never the raw DB value. */
-  const statusLabel = (status: string): string =>
-    status === 'approved' ? L.stApproved
+  const statusLabel = (status: string, executionStatus?: string | null): string =>
+    status === 'approved'
+      ? (executionStatus === 'failed' ? L.stApprovedFailed : L.stApproved)
       : status === 'rejected' ? L.stRejected
         : status === 'refunded' ? L.stRefunded
           : L.stPending;
@@ -324,7 +331,14 @@ export default function RefundRequestsCard({ role = 'admin' }: { role?: 'admin' 
                     {row.amount !== null && (
                       <span className="text-sm font-bold tabular-nums" dir="ltr">{money(row.amount, row.currency)}</span>
                     )}
-                    <Badge variant="secondary" className="text-[10px]">{statusLabel(row.status)}</Badge>
+                    <Badge variant={row.status === 'approved' && row.execution_status === 'failed' ? 'destructive' : 'secondary'} className="text-[10px]">
+                      {statusLabel(row.status, row.execution_status)}
+                    </Badge>
+                    {row.status === 'approved' && row.execution_status === 'failed' && row.execution_error ? (
+                      <p className="text-[10px] text-rose-600 dark:text-rose-300 mt-1" dir="auto">
+                        {L.executionError}: {row.execution_error}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 

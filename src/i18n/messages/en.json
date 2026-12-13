@@ -7901,10 +7901,11 @@
     "confirmLabel": "Send request",
     "sent": "Refund request sent",
     "pending": "Refund request under review",
-    "approved": "Refund request approved",
+    "approved": "Approved — refund not executed yet",
     "rejected": "Refund request rejected",
     "refunded": "Refund completed",
-    "fail": "Could not send the request"
+    "fail": "Could not send the request",
+    "approvedFailed": "Approved, but the refund could not be executed"
   },
   "excelCover": {
     "generated": "Generated: {stamp}"

@@ -54,7 +54,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'paid' | 'cancelled' | 'failed'>('all');
   // Student refund requests: one per purchase, status shown on the row.
-  const [refundRequests, setRefundRequests] = useState<Record<string, { id: string; status: string }>>({});
+  const [refundRequests, setRefundRequests] = useState<Record<string, { id: string; status: string; executionStatus?: string | null }>>({});
   const [requestWindowHours, setRequestWindowHours] = useState(48);
   const [requestingId, setRequestingId] = useState<string | null>(null);
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -90,9 +90,9 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
         const rRes = await fetch('/api/student/refund-requests', { headers });
         const rJson = await rRes.json();
         if (rJson.success) {
-          const map: Record<string, { id: string; status: string }> = {};
-          for (const r of (rJson.requests ?? []) as Array<{ id: string; order_id: string; status: string }>) {
-            map[r.order_id] = { id: r.id, status: r.status };
+          const map: Record<string, { id: string; status: string; executionStatus?: string | null }> = {};
+          for (const r of (rJson.requests ?? []) as Array<{ id: string; order_id: string; status: string; execution_status?: string | null }>) {
+            map[r.order_id] = { id: r.id, status: r.status, executionStatus: r.execution_status ?? null };
           }
           setRefundRequests(map);
           const w = Number(rJson.window_hours);
@@ -384,7 +384,7 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                               refundRequests[o.id].status === 'refunded'
                                 ? 'default'
                                 : refundRequests[o.id].status === 'approved'
-                                  ? 'secondary'
+                                  ? (refundRequests[o.id].executionStatus === 'failed' ? 'destructive' : 'secondary')
                                   : refundRequests[o.id].status === 'rejected'
                                     ? 'outline'
                                     : 'secondary'
@@ -394,7 +394,9 @@ export default function StudentSubscriptionHistorySection({ profile }: StudentSu
                             {refundRequests[o.id].status === 'refunded'
                               ? t('refundRequests.refunded')
                               : refundRequests[o.id].status === 'approved'
-                                ? t('refundRequests.approved')
+                                ? (refundRequests[o.id].executionStatus === 'failed'
+                                    ? t('refundRequests.approvedFailed')
+                                    : t('refundRequests.approved'))
                                 : refundRequests[o.id].status === 'rejected'
                                   ? t('refundRequests.rejected')
                                   : t('refundRequests.pending')}
