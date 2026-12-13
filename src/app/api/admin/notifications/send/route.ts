@@ -164,6 +164,16 @@ export async function POST(request: NextRequest) {
       resent_from: resentFrom,
     });
     if (logErr) console.error('[admin/notifications/send] log insert failed:', logErr.message);
+    // A send to a whole audience is a privileged action: record who sent what to whom.
+    await recordAuditEvent({
+      request,
+      category: 'content',
+      action: resentFrom ? 'announcement.resent' : 'announcement.sent',
+      actor: await resolveAuditActor(auth),
+      target: { type: 'audience', id: audience, label: title },
+      after: { title, audience, recipients: sent, resent_from: resentFrom },
+      metadata: { link, message_preview: message.slice(0, 120) },
+    });
     return NextResponse.json({ success: true, count: sent, requested: recipients.length });
   } catch (err) {
     console.error('[admin/notifications/send] failed:', err);
@@ -172,4 +182,5 @@ export async function POST(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

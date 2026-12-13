@@ -24,6 +24,7 @@ BEGIN
     WHEN NEW.action ~* 'capabilit|permission|role_changed' THEN 'permissions'
     WHEN NEW.action ~* 'reject|refus|declin|cancel' THEN 'rejection'
     WHEN NEW.action ~* 'approv|accept' THEN 'approval'
+    WHEN NEW.action ~* 'execut|settle|payout|payment|refund|ledger|fee|invoice' THEN 'finance'
     WHEN NEW.action ~* 'created|insert|added|registered' THEN 'creation'
     WHEN NEW.action ~* 'deleted|removed|purge' THEN 'deletion'
     WHEN NEW.action ~* 'updated|changed|enabled|disabled|activated|deactivated|banned|unbanned|status' THEN 'edit'

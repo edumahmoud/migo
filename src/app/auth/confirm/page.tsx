@@ -89,17 +89,19 @@ function ConfirmInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: clean }),
       });
-      const json = (await res.json().catch(() => null)) as { success?: boolean; emailSent?: boolean; error?: string } | null;
+      const json = (await res.json().catch(() => null)) as { success?: boolean; emailSent?: boolean; error?: string; message?: string | null } | null;
       if (!res.ok || !json?.success) {
         setResendState('failed');
         setResendMessage(json?.error || 'تعذّر إرسال الرابط. حاول بعد قليل.');
         return;
       }
-      setResendState('sent');
+      // What Supabase said, not a blanket "sending limit": usually the previous email went out
+      // and it is only asking us to wait a few seconds.
+      setResendState(json.emailSent ? 'sent' : 'failed');
       setResendMessage(
         json.emailSent
           ? 'أرسلنا رابط تأكيد جديد. افتحه من بريدك لإكمال التفعيل.'
-          : 'لم نتمكن من إرسال البريد الآن (حد الإرسال). حاول بعد قليل.',
+          : (json.message || 'تعذّر إرسال البريد الآن. حاول بعد قليل.'),
       );
     } catch {
       setResendState('failed');
@@ -228,6 +230,9 @@ function ConfirmInner() {
                   {resendState === 'sending' ? 'جارٍ الإرسال...' : 'إرسال'}
                 </button>
               </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                كل رابط تأكيد جديد يُلغي الرابط السابق، افتح أحدث رسالة فقط.
+              </p>
               {resendMessage && (
                 <p className={`mt-2 text-[11px] ${resendState === 'sent' ? 'text-teal-700 dark:text-teal-300' : 'text-rose-600 dark:text-rose-300'}`}>
                   {resendMessage}

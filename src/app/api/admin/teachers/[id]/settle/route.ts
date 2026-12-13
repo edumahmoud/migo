@@ -404,6 +404,28 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
       },
     });
 
+  // The payout audit table above is the payout's own trail; this is the platform-wide log entry,
+  // in the same shape as every other privileged action.
+  await recordAuditEvent({
+    request,
+    category: 'finance',
+    action: 'teacher_payout.settled',
+    severity: 'notice',
+    actor: { id: adminId, email: auth.user.email ?? null, role: auth.role ?? null },
+    target: { type: 'teacher', id: teacherId, label: transactionCode },
+    after: {
+      payout_id: payoutId,
+      settled_gross: settledAmount,
+      withheld_debit: debitFromCents(withheldCents),
+      refund_deduction: refundDeduction,
+      transfer_amount: transferAmount,
+      net_transfer: netTransfer,
+      currency,
+      ledger_count: selectedEntries.length,
+    },
+    metadata: { transaction_code: transactionCode, notes: notes ?? null },
+  });
+
   console.info('[settle] settlement complete', {
     teacherId, payoutId, settledAmount, ledgerCount: selectedEntries.length, transactionCode,
   });
@@ -447,4 +469,5 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

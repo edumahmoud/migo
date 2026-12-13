@@ -21,11 +21,13 @@ function csvCell(v: unknown): string {
 }
 
 async function recordAdminAction(request: NextRequest, actor: { id: string; email?: string }, action: string, metadata: Record<string, unknown>) {
-  const d = describeRequestDevice(request);
-  await supabaseServer.from('audit_events').insert({
-    category: 'system', action, severity: 'notice', actor_id: actor.id, actor_email: actor.email ?? null,
-    target_type: 'audit_events', metadata, ip_address: d.ip, user_agent: d.userAgent, device_type: d.deviceType,
-    os_name: d.os, browser_name: d.browser, device_id: d.deviceId, client_type: d.client, request_id: d.requestId, source: 'api',
+  await recordAuditEvent({
+    request,
+    category: 'system',
+    action,
+    actor: { id: actor.id, email: actor.email ?? null },
+    target: { type: 'audit_events' },
+    metadata,
   });
 }
 
@@ -38,6 +40,28 @@ function applyCategoryFilter<T extends { eq: unknown }>(q: T, category: AuditCat
     parts.push(p.includes('%') ? `action.ilike.${p}` : `action.eq.${p}`);
   }
   return (q as unknown as { or: (expr: string) => T }).or(parts.join(','));
+}
+
+// The actor box takes a name, a login code or an email. Names and codes live on users, so they are
+// resolved to ids first; the log itself only keeps the actor's id and the email as it was then.
+async function actorIdMatches(value: string): Promise<string[]> {
+  const term = value.replace(/[%_]/g, '');
+  if (!term) return [];
+  const { data } = await supabaseServer
+    .from('users')
+    .select('id')
+    .or(`name.ilike.%${term}%,student_code.ilike.%${term}%,email.ilike.%${term}%`)
+    .limit(50);
+  return ((data ?? []) as { id: string }[]).map((r) => r.id);
+}
+
+/** The filter expression for the actor box: id, resolved ids, or the recorded email. */
+async function actorFilter(value: string): Promise<string> {
+  const parts = [`actor_email.ilike.%${value}%`];
+  if (isUuid(value)) parts.push(`actor_id.eq.${value}`);
+  const ids = await actorIdMatches(value);
+  if (ids.length > 0) parts.push(`actor_id.in.(${ids.join(',')})`);
+  return parts.join(',');
 }
 
 export async function GET(request: NextRequest) {
@@ -91,7 +115,7 @@ export async function GET(request: NextRequest) {
         if (filters.outcome) b = b.eq('outcome', filters.outcome);
         if (filters.severity) b = b.eq('severity', filters.severity);
         if (filters.action) b = b.ilike('action', `%${filters.action}%`);
-        if (filters.actor) b = isUuid(filters.actor) ? b.eq('actor_id', filters.actor) : b.ilike('actor_email', `%${filters.actor}%`);
+        if (filters.actor) b = b.or(await actorFilter(filters.actor));
         if (filters.target) b = b.or(`target_label.ilike.%${filters.target}%,target_id.ilike.%${filters.target}%`);
         if (filters.ip) b = b.ilike('ip_address', `${filters.ip}%`);
         if (filters.deviceId) b = b.eq('device_id', filters.deviceId);
@@ -132,7 +156,7 @@ export async function GET(request: NextRequest) {
     if (outcome) q = q.eq('outcome', outcome);
     if (severity) q = q.eq('severity', severity);
     if (action) q = q.ilike('action', `%${action}%`);
-    if (actor) q = isUuid(actor) ? q.eq('actor_id', actor) : q.ilike('actor_email', `%${actor}%`);
+    if (actor) q = q.or(await actorFilter(actor));
     if (target) q = q.or(`target_label.ilike.%${target}%,target_id.ilike.%${target}%`);
     if (ip) q = q.ilike('ip_address', `${ip}%`);
     if (deviceId) q = q.eq('device_id', deviceId);
@@ -190,4 +214,5 @@ export async function GET(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

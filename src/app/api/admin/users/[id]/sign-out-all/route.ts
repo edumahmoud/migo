@@ -59,17 +59,13 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   forgetUserAuthCache(id);
 
   try {
-    await supabaseServer.from('audit_events').insert({
-      category: 'users',
+    await recordAuditEvent({
+      request,
+      category: 'security',
       action: 'admin_sign_out_all',
-      severity: 'notice',
-      actor_id: auth.user.id,
-      actor_email: auth.user.email ?? null,
-      target_type: 'user',
-      target_id: id,
-      target_label: `${target.name ?? target.email ?? id}`,
-      after_data: { sessions_revoked_at: revokedAt, role: target.role },
-      source: 'api',
+      actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+      target: { type: 'user', id, label: target.name ?? target.email ?? id },
+      after: { sessions_revoked_at: revokedAt, role: target.role },
     });
   } catch (auditError) {
     // The revocation stands even if the audit write fails; log loudly instead.
@@ -80,4 +76,5 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

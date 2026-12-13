@@ -99,7 +99,7 @@ const TEXT = {
   ar: {
     title: 'سجل التدقيق', desc: 'سجل لا يمكن تعديله أو حذفه لكل الأحداث الحساسة، محفوظ 12 شهرًا. للسوبر أدمن فقط.',
     total: 'إجمالي الأحداث', last24: 'آخر 24 ساعة', crit: 'حرجة (24 ساعة)', failed: 'محاولات دخول فاشلة (24 ساعة)', newDev: 'دخول من جهاز جديد (24 ساعة)',
-    category: 'الفئة', outcome: 'النتيجة', severity: 'الخطورة', all: 'الكل', search: 'بحث', actor: 'المستخدم (إيميل أو ID)', targetFilter: 'الهدف (مستخدم أو طلب)', cat: 'الفئة', ip: 'IP', device: 'معرّف الجهاز', from: 'من', to: 'إلى',
+    category: 'الفئة', outcome: 'النتيجة', severity: 'الخطورة', all: 'الكل', search: 'بحث', actor: 'المستخدم (اسم أو كود أو إيميل)', targetFilter: 'الهدف (مستخدم أو طلب)', cat: 'الفئة', ip: 'IP', device: 'معرّف الجهاز', from: 'من', to: 'إلى',
     apply: 'تطبيق', reset: 'مسح', verify: 'فحص سلامة السجل', export: 'تصدير CSV', refresh: 'تحديث',
     time: 'الوقت', who: 'المستخدم', action: 'الحدث', target: 'الهدف', dev: 'الجهاز', none: 'لا توجد أحداث', prev: 'السابق', next: 'التالي', page: 'صفحة',
     ok: 'السجل سليم: لم يتم العبث بأي حدث', bad: 'تحذير: تم اكتشاف خلل في سلسلة السجل', checked: 'حدث تم فحصه',
@@ -112,7 +112,7 @@ const TEXT = {
   en: {
     title: 'Audit log', desc: 'Tamper-proof record (append-only, hash-chained) of sensitive events, kept 12 months. Super admin only.',
     total: 'Total events', last24: 'Last 24 hours', crit: 'Critical (24h)', failed: 'Failed logins (24h)', newDev: 'New-device logins (24h)',
-    category: 'Category', outcome: 'Outcome', severity: 'Severity', all: 'All', search: 'Search', actor: 'User (email or ID)', targetFilter: 'Target (user or request)', cat: 'Category', ip: 'IP', device: 'Device ID', from: 'From', to: 'To',
+    category: 'Category', outcome: 'Outcome', severity: 'Severity', all: 'All', search: 'Search', actor: 'User (name, code or email)', targetFilter: 'Target (user or request)', cat: 'Category', ip: 'IP', device: 'Device ID', from: 'From', to: 'To',
     apply: 'Apply', reset: 'Clear', verify: 'Verify integrity', export: 'Export CSV', refresh: 'Refresh',
     time: 'Time', who: 'User', action: 'Event', target: 'Target', dev: 'Device', none: 'No events', prev: 'Previous', next: 'Next', page: 'Page',
     ok: 'Log is intact: no event has been altered', bad: 'Warning: the log chain is broken', checked: 'events checked',

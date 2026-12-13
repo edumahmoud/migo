@@ -4,6 +4,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
 import { ADMIN_GRANT_METHOD, ADMIN_GRANT_NOTE, ADMIN_GRANT_ROW, normalizeCode } from '@/lib/enrollment/admin-grant';
 import { classifyExistingEnrollment, grantExpiryFor, parseGrantDuration } from '@/lib/enrollment/grant-lifecycle';
+import { recordAuditEvent } from '@/lib/audit/record';
 
 /**
  * GET  /api/admin/enrollments/grant?student_code=...  → the student
@@ -199,32 +200,24 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
-    try {
-      await supabaseServer.from('audit_events').insert({
-        category: 'enrollment',
-        action: 'admin_grant_enrollment',
-        severity: 'notice',
-        actor_id: auth.user.id,
-        actor_email: auth.user.email ?? null,
-        target_type: 'subject_student',
-        target_id: `${subject.id}:${student.id}`,
-        target_label: `${student.name ?? student.email ?? student.id} → ${subject.name}`,
-        after_data: {
-          method: ADMIN_GRANT_METHOD,
-          subject_id: subject.id,
-          subject_name: subject.name,
-          student_id: student.id,
-          student_code: student.student_code,
-          course_code: courseCode,
-          granted_at: grantedAt.toISOString(),
-          grant_expires_at: expiresAt,
-        },
-        source: 'api',
-      });
-    } catch (auditError) {
-      // The grant stands even if the audit write fails; log loudly instead.
-      console.error('[admin/enrollments/grant] audit write failed:', auditError);
-    }
+    // One entry per granted seat, through the shared helper (it never throws).
+    await recordAuditEvent({
+      request,
+      category: 'approval',
+      action: 'admin_grant_enrollment',
+      actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+      target: { type: 'subject_student', id: `${subject.id}:${student.id}`, label: `${student.name ?? student.email ?? student.id} → ${subject.name}` },
+      after: {
+        method: ADMIN_GRANT_METHOD,
+        subject_id: subject.id,
+        subject_name: subject.name,
+        student_id: student.id,
+        student_code: student.student_code,
+        course_code: courseCode,
+        granted_at: grantedAt.toISOString(),
+        grant_expires_at: expiresAt,
+      },
+    });
 
     try {
       await notifyUser(

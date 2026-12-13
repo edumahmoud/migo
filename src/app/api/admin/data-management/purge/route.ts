@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 
 /**
  * The governed purge: emptying the financial chain from the admin screen instead of by hand.
@@ -117,6 +118,21 @@ export async function POST(request: NextRequest) {
     // The function is one transaction: nothing was deleted and every trigger is back on.
     return NextResponse.json({ success: false, error: `فشل الحذف ولم يتغيّر شيء: ${runErr.message}`, backup_id: backupId }, { status: 500 });
   }
+
+  // A purge is the most destructive action in the product: it gets an entry like everything else,
+  // naming the admin, the tables and the row count, and pointing at the backup it took first.
+  await recordAuditEvent({
+    request,
+    category: 'deletion',
+    action: 'data_purge.executed',
+    severity: 'critical',
+    actor: await resolveAuditActor(auth),
+    target: { type: 'data_purge', id: backupId, label: tables.join(', ') },
+    before: { tables, expected_total: expected_total ?? null },
+    after: { result: run, backup_bytes: byteSize },
+    changedFields: tables,
+    reason: 'governed purge from data management',
+  });
 
   return NextResponse.json({ success: true, result: run, backup_id: backupId, backup_bytes: byteSize });
 }

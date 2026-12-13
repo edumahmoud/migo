@@ -118,19 +118,16 @@ export async function POST(request: Request) {
       // A paid course simply forfeits the remaining period; a granted course loses the
       // grant. Both stay visible to the administration in audit_events.
       try {
-        await supabaseServer.from('audit_events').insert({
-          category: 'enrollment',
+        await recordAuditEvent({
+          request,
+          category: 'edit',
           action: 'student_left_subject',
-          severity: 'notice',
-          actor_id: profile.id,
-          actor_email: authUser.email ?? null,
-          target_type: 'subject',
-          target_id: subjectId,
-          after_data: {
+          actor: { id: profile.id, email: authUser.email ?? null, name: profile.name ?? null, role: 'student', code: profile.student_code ?? null },
+          target: { type: 'subject', id: subjectId },
+          after: {
             enrollment_method: (enrollment as { enrollment_method?: string | null }).enrollment_method ?? null,
             money_moved: false,
           },
-          source: 'api',
         });
       } catch (auditError) {
         console.error('[leave-subject] audit write failed:', auditError);
@@ -147,4 +144,5 @@ export async function POST(request: Request) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

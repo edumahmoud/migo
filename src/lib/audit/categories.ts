@@ -73,6 +73,7 @@ const RULES: Array<[RegExp, AuditCategory]> = [
   [/capabilit|permission|role_changed|supervisor_created|granted|revoked/i, 'permissions'],
   [/reject|refus|declin|cancel/i, 'rejection'],
   [/approv|accept/i, 'approval'],
+  [/execut|settle|payout|payment|refund|ledger|fee|invoice/i, 'finance'],
   [/created|insert|added|registered/i, 'creation'],
   [/deleted|removed|purge|dropped/i, 'deletion'],
   [/updated|edit|changed|enabled|disabled|activated|deactivated|banned|unbanned|suspended|status|verified|set_default|default_changed/i, 'edit'],
