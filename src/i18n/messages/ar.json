@@ -431,7 +431,8 @@
     "studentTeachers": "المدرسين والمقررات",
     "auditLog": "سجل التدقيق",
     "sharedLabs": "المعامل المشتركة",
-    "goals": "الأهداف"
+    "goals": "الأهداف",
+    "supervisorPermissions": "صلاحيات المشرفين"
   },
   "roles": {
     "student": "طالب",

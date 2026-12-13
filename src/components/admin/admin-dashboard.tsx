@@ -101,6 +101,7 @@ import AdminPendingEnrollmentsSection from '@/components/admin/admin-pending-enr
 import AdminLegalPoliciesSection from '@/components/admin/admin-legal-policies-section';
 import AdminSendNotificationSection from '@/components/admin/admin-send-notification-section';
 import AdminAuditLogSection from '@/components/admin/admin-audit-log-section';
+import AdminSupervisorPermissionsSection from '@/components/admin/admin-supervisor-permissions-section';
 import AdminSharedLabsSection from '@/components/admin/admin-shared-labs-section';
 import ReportsSection from '@/components/reports/reports-section';
 import NotificationsSection from '@/components/shared/notifications-section';
@@ -518,6 +519,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
   // ─── Navigation ───
   const [visitsTab, setVisitsTab] = useState<'visits' | 'downloads'>('visits');
   const [feedbackTab, setFeedbackTab] = useState<'complaints' | 'comments'>('complaints');
+  // What this account may do. A supervisor gets only what the platform admin granted;
+  // the sidebar follows it, and every route checks the same names again.
+  const [capabilities, setCapabilities] = useState<string[] | null>(null);
   const [activeSection, setActiveSection] = useState<AdminSection>(
     storedAdminSection && storedAdminSection !== 'scormLibrary' ? storedAdminSection : 'dashboard',
   );
@@ -708,6 +712,22 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       return null;
     }
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        const res = await fetch('/api/admin/my-permissions', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const json = await res.json().catch(() => null);
+        if (alive && json?.success) setCapabilities((json.capabilities ?? []) as string[]);
+      } catch { /* the sidebar simply stays as it is */ }
+    })();
+    return () => { alive = false; };
+  }, [getAuthToken]);
+
 
   const fetchAllData = useCallback(async (silent = false) => {
     if (!silent) setLoadingData(true);
@@ -4387,7 +4407,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
         role={profile.role as 'student' | 'teacher' | 'admin'}
         activeSection={activeSection}
         onSectionChange={handleSectionChange}
-        customNavItems={buildAdminNavItems(t as unknown as (key: string) => string, profile.role)}
+        customNavItems={buildAdminNavItems(t as unknown as (key: string) => string, profile.role, capabilities)}
       />
 
       {/* Main content - dynamic offset for collapsible sidebar */}
@@ -4549,6 +4569,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
               {activeSection === 'auditLog' && profile.role === 'superadmin' && (
                 <motion.div key="auditLog" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
                   <AdminAuditLogSection />
+                </motion.div>
+              )}
+              {activeSection === 'supervisorPermissions' && profile.role === 'superadmin' && (
+                <motion.div key="supervisorPermissions" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminSupervisorPermissionsSection />
                 </motion.div>
               )}
               {activeSection === 'sharedLabs' && profile.role === 'superadmin' && (

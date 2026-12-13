@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { normalizePhoneToE164 } from '@/lib/phone-utils';
-import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
+import { requireCapability, authErrorResponse } from '@/lib/auth-helpers';
 
 export async function POST(request: NextRequest) {
   try {
-    const authResult = await authenticateRequest(request);
+    const authResult = await requireCapability(request, 'users.delete');
     if (!authResult.success) return authErrorResponse(authResult);
 
     const authUserId = authResult.user.id;
-    const authRole = await getUserRole(authUserId);
-
-    if (!authRole || (authRole !== 'admin' && authRole !== 'superadmin')) {
-      return NextResponse.json({ success: false, error: 'غير مصرح بهذا الإجراء' }, { status: 403 });
-    }
+    const authRole = authResult.role;
 
     const body = await request.json();
     const { userId } = body;

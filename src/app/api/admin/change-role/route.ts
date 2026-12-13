@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 // =====================================================
 // POST /api/admin/change-role
@@ -29,7 +29,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 export async function POST(request: NextRequest) {
   try {
     // ─── Auth: Require admin or superadmin ───
-    const adminResult = await requireAdmin(request);
+    const adminResult = await requireCapability(request, 'roles.change');
     if (!adminResult.success) {
       return authErrorResponse(adminResult);
     }

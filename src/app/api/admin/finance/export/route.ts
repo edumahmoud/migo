@@ -2,7 +2,7 @@ import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
 import { NextRequest, NextResponse } from 'next/server';
 import ExcelJS from 'exceljs';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { cairoDay } from '@/lib/finance/statement';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 import { listRefunds } from '@/lib/finance/refunds';
@@ -85,7 +85,7 @@ function linkCell(text: string, sheet: string, target: string): ExcelJS.CellValu
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'financials.read');
   if (!auth.success) return authErrorResponse(auth);
   try {
     const res = await overviewGET(request);

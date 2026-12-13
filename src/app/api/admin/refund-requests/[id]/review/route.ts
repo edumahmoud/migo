@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser } from '@/lib/notifications-service';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -11,7 +11,7 @@ interface RouteContext { params: Promise<{ id: string }> }
  * tells the student, and the refund itself still runs from the ledger row.
  */
 export async function POST(request: NextRequest, ctx: RouteContext) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'refunds.approve');
   if (!auth.success) return authErrorResponse(auth);
   const { id } = await ctx.params;
 

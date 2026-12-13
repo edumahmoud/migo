@@ -166,7 +166,7 @@ async function checkAndPromoteFirstUser(userId: string): Promise<UserProfile | n
 
 // --- Fallback Profile Helper ---
 
-type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin';
+type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor';
 
 /**
  * Override the profile's role from app_metadata if the user is a superadmin.

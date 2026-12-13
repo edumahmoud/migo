@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { executeApprovedRefundRequest } from '@/lib/finance/refund-request-execute';
 
 interface RouteContext { params: Promise<{ id: string }> }
@@ -10,7 +10,7 @@ interface RouteContext { params: Promise<{ id: string }> }
  * close the request as refunded. Same logic as the ledger refund screen.
  */
 export async function POST(request: NextRequest, ctx: RouteContext) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'refunds.execute');
   if (!auth.success) return authErrorResponse(auth);
   const { id } = await ctx.params;
 

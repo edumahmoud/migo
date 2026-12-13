@@ -298,6 +298,75 @@ export async function requireAdmin(request: NextRequest): Promise<AuthResponse &
 }
 
 /**
+ * The capabilities granted to one user, as stored in supervisor_capabilities.
+ *
+ * Only a supervisor has rows there; a superadmin holds every capability by role and a
+ * plain admin is deliberately unchanged for now, so neither needs a lookup.
+ */
+export async function getUserCapabilities(userId: string): Promise<string[]> {
+  try {
+    const { data, error } = await supabaseServer
+      .from('supervisor_capabilities')
+      .select('capability')
+      .eq('user_id', userId);
+    if (error) {
+      console.error('[Auth] getUserCapabilities DB error:', error.message);
+      return [];
+    }
+    return ((data ?? []) as { capability: string }[]).map((r) => r.capability);
+  } catch (err) {
+    console.error('[Auth] getUserCapabilities exception:', err);
+    return [];
+  }
+}
+
+/**
+ * Authenticate + verify the caller may perform one named capability.
+ *
+ * superadmin: everything. admin: everything, unchanged for now. supervisor: only what is
+ * written in supervisor_capabilities for that person — no row means 403. Anyone else: 403.
+ *
+ * This is the server-side half of the supervisor model. Hiding a button is a courtesy;
+ * this is what actually stops a supervisor who calls the route directly.
+ */
+export async function requireCapability(
+  request: NextRequest,
+  capability: string,
+): Promise<AuthResponse & { role?: UserRole; capabilities?: string[] }> {
+  const authResult = await authenticateRequest(request);
+  if (!authResult.success) return authResult;
+
+  const role = await getUserRole(authResult.user.id);
+  const appRole = authResult.user.app_metadata?.role as UserRole | undefined;
+
+  if (role === 'superadmin' || (role !== 'admin' && role !== 'supervisor' && appRole === 'superadmin')) {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
+    return { ...authResult, role: 'superadmin' };
+  }
+
+  if (role === 'admin') {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
+    return { ...authResult, role };
+  }
+
+  if (role === 'supervisor') {
+    const mfa = await checkAdminMfa(request, authResult.user.id);
+    if (mfa) return mfa;
+    const capabilities = await getUserCapabilities(authResult.user.id);
+    if (capabilities.includes(capability)) return { ...authResult, role, capabilities };
+    return {
+      success: false,
+      error: 'هذه الصلاحية غير ممنوحة لك. اطلب من مدير المنصة منحها.',
+      status: 403,
+    };
+  }
+
+  return { success: false, error: 'غير مصرح بالوصول', status: 403 };
+}
+
+/**
  * Authenticate + verify the user is a superadmin only.
  * Checks the DB role first (primary source of truth).
  * If DB says not superadmin, also checks app_metadata.role as a fallback.

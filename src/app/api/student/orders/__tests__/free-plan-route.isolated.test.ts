@@ -72,8 +72,24 @@ mock.module('@/lib/supabase-server', () => ({
   },
 }));
 
+// A partial mock is process-wide in bun: every export another route imports has to be
+// here too, or that route fails to load with "Export named … not found".
+const okAuth = async () => ({ success: true, user: { id: 'student-1' } });
 mock.module('@/lib/auth-helpers', () => ({
-  requireEligibleStudent: async () => ({ success: true, user: { id: 'student-1' } }),
+  authenticateRequest: okAuth,
+  requireAdmin: okAuth,
+  requireSuperAdmin: okAuth,
+  requireCapability: okAuth,
+  requireTeacher: okAuth,
+  requireStudent: okAuth,
+  requireActiveStudent: okAuth,
+  requirePendingStudent: okAuth,
+  requireEligibleStudent: okAuth,
+  requireAgent: okAuth,
+  getUserRole: async () => 'student',
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
   authErrorResponse: () => new Response('{}', { status: 401 }),
 }));
 

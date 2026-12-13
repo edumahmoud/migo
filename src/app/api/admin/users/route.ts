@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
 
 // This API route handles admin user management
 // It uses the Supabase service role key to bypass RLS
 
 export async function GET(request: NextRequest) {
-  const authResult = await requireAdmin(request);
+  const authResult = await requireCapability(request, 'users.read');
   if (!authResult.success) return authErrorResponse(authResult);
 
   // Fetch all users using service role
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const authResult = await requireAdmin(request);
+  const authResult = await requireCapability(request, 'users.read');
   if (!authResult.success) return authErrorResponse(authResult);
 
   const { userId } = await request.json();

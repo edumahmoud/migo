@@ -4,7 +4,7 @@ import type { AnnouncementAudience } from '@/lib/announcement-audience';
 // AttenDo - TypeScript Type Definitions
 // =====================================================
 
-export type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'registration_agent';
+export type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor' | 'registration_agent';
 
 export type UserStatus = 'online' | 'away' | 'busy' | 'offline' | 'invisible';
 
@@ -618,7 +618,7 @@ export type AppPage =
 
 export type StudentSection = 'dashboard' | 'subjects' | 'summaries' | 'quizzes' | 'files' | 'assignments' | 'attendance' | 'teachers' | 'chat' | 'settings' | 'notifications' | 'tracking' | 'videos' | 'reports' | 'todos' | 'calendar' | 'subscriptionHistory' | 'grades';
 export type TeacherSection = 'dashboard' | 'subjects' | 'summaries' | 'students' | 'files' | 'assignments' | 'attendance' | 'analytics' | 'chat' | 'settings' | 'notifications' | 'tracking' | 'questionBank' | 'videos' | 'reports' | 'todos' | 'calendar' | 'scormLibrary' | 'registration' | 'pendingOrders' | 'financialManagement' | 'cheatAlerts';
-export type AdminSection = 'scormLibrary' | 'dashboard' | 'goals' | 'visits' | 'users' | 'subjects' | 'reports' | 'announcements' | 'platformAnnouncements' | 'banned' | 'institution' | 'chat' | 'settings' | 'comments' | 'complaints' | 'notifications' | 'performanceTracking' | 'financialManagement' | 'dataManagement' | 'paidServices' | 'pendingEnrollments' | 'legalPolicies' | 'sendNotification' | 'downloads' | 'auditLog' | 'sharedLabs' | 'guardians';
+export type AdminSection = 'scormLibrary' | 'dashboard' | 'goals' | 'visits' | 'users' | 'subjects' | 'reports' | 'announcements' | 'platformAnnouncements' | 'banned' | 'institution' | 'chat' | 'settings' | 'comments' | 'complaints' | 'notifications' | 'performanceTracking' | 'financialManagement' | 'dataManagement' | 'paidServices' | 'pendingEnrollments' | 'legalPolicies' | 'sendNotification' | 'downloads' | 'auditLog' | 'sharedLabs' | 'guardians' | 'supervisorPermissions';
 
 // -------------------------------------------------------
 // Todo List

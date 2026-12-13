@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { listAllPayouts } from '@/lib/payment/payout-domain/repository';
 import { initiatePayout } from '@/lib/payment/payout-domain/service';
 import { toPayoutMetadata } from '@/lib/payment/payout-domain/types';
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'payouts.read');
   if (!auth.success) return authErrorResponse(auth);
 
   const { searchParams } = new URL(request.url);
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'payouts.read');
   if (!auth.success) return authErrorResponse(auth);
 
   let body: Record<string, unknown>;

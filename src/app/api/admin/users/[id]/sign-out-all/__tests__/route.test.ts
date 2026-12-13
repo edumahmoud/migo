@@ -12,8 +12,19 @@ const db: {
 mock.module('@/lib/auth-helpers', () => ({
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1', email: 'a@x' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', email: 'a@x' } }),
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: () => new Response('x', { status: 401 }),
-
+  requireSuperAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),
+  requireTeacher: async () => ({ success: true, user: { id: 'test-user' }, role: 'teacher' }),
+  requireStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireActiveStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requirePendingStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireEligibleStudent: async () => ({ success: true, user: { id: 'test-user' }, role: 'student' }),
+  requireAgent: async () => ({ success: true, user: { id: 'test-user' } }),
+  getUserRole: async () => 'superadmin',
+  getUserCapabilities: async () => [],
+  isSessionRevoked: async () => false,
+  verifyOwnership: () => null,
 }));
 mock.module('@/lib/auth-session-cache', () => ({
   forgetUserAuthCache: (id: string) => { db.forgotten.push(id); },
