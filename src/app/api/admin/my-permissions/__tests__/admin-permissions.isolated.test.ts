@@ -41,37 +41,18 @@ async function call() {
 describe('my-permissions', () => {
   beforeEach(() => { grants = []; });
 
-  it('gives a superadmin everything and says it is not a narrowed set', async () => {
+  it('gives a superadmin everything', async () => {
     dbRole = 'superadmin';
     const { status, body } = await call();
     expect(status).toBe(200);
-    expect(body.full_access).toBe(true);
     expect((body.capabilities as string[]).length).toBeGreaterThan(0);
   });
 
-  it('gives an admin with no rows everything: full access is the default', async () => {
+  it('gives an admin everything today, unchanged by tonight\'s reverts', async () => {
     dbRole = 'admin';
-    grants = [];
     const { status, body } = await call();
     expect(status).toBe(200);
-    expect(body.full_access).toBe(true);
     expect((body.capabilities as string[]).length).toBeGreaterThan(0);
-  });
-
-  it('gives a narrowed admin exactly the rows they hold, and nothing else', async () => {
-    dbRole = 'admin';
-    grants = ['dashboard.read', 'reports.read'];
-    const { status, body } = await call();
-    expect(status).toBe(200);
-    expect(body.full_access).toBe(false);
-    expect(body.capabilities).toEqual(['dashboard.read', 'reports.read']);
-  });
-
-  it('ignores a capability name that does not exist, so a typo grants nothing', async () => {
-    dbRole = 'admin';
-    grants = ['dashboard.read', 'not.a.real.capability'];
-    const { body } = await call();
-    expect(body.capabilities).toEqual(['dashboard.read']);
   });
 
   it('refuses a student or teacher', async () => {

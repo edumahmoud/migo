@@ -77,11 +77,11 @@ export const CAPABILITIES: CapabilityDef[] = [
 export const CAPABILITY_KEYS: string[] = CAPABILITIES.map((c) => c.key);
 
 /**
- * The set the screen offers as a starting point when the superadmin narrows an admin. It is no
- * longer what a new admin gets: an admin with no rows at all holds every capability (see
- * resolveAdminCapabilities), so narrowing is always a deliberate act.
+ * What a brand-new supervisor can do: look, and nothing else. Complaints and cheat alerts
+ * are readable because that is the job; replying, escalating, editing and every money or
+ * configuration capability have to be granted on purpose.
  */
-export const DEFAULT_ADMIN_CAPABILITIES: string[] = [
+export const DEFAULT_SUPERVISOR_CAPABILITIES: string[] = [
   'dashboard.read',
   'reports.read',
   'complaints.read',
@@ -103,19 +103,3 @@ export const GROUP_LABELS: Record<CapabilityGroup, { ar: string; en: string }> =
 
 /** True when the key is one we know. An unknown key is never granted. */
 export const isKnownCapability = (key: string): boolean => CAPABILITY_KEYS.includes(key);
-
-/**
- * What an admin actually holds.
- *
- * A «مشرف» is an admin, so an admin is not restricted by default: with no rows at all they hold
- * every capability, exactly as they did before this screen existed. The moment the superadmin
- * saves a set, those rows are the whole answer — an admin is never handed a capability they were
- * not granted. Unknown names in the rows are ignored rather than trusted.
- */
-export const resolveAdminCapabilities = (
-  rows: readonly string[] | null | undefined,
-): { capabilities: string[]; full_access: boolean } => {
-  const granted = (rows ?? []).filter(isKnownCapability);
-  if (granted.length === 0) return { capabilities: CAPABILITY_KEYS, full_access: true };
-  return { capabilities: CAPABILITY_KEYS.filter((key) => granted.includes(key)), full_access: false };
-};

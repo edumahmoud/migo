@@ -11,8 +11,6 @@ import type { UserRole } from '@/lib/types';
 import { checkAdminMfa, checkSecondFactor } from '@/lib/mfa-server';
 import { rememberVerifiedActor } from '@/lib/audit-context';
 import { shouldBlockPendingVerification } from '@/lib/pending-verification-guard';
-import { CAPABILITY_KEYS } from '@/lib/permissions/capabilities';
-import { readAdminCapabilities } from '@/lib/permissions/admin-capabilities';
 import { checkRequestSession, recordSessionRefusal } from '@/lib/session-registry';
 import { SESSION_CONFLICT_MESSAGE, readAccessToken, readTokenClaims } from '@/lib/session-identity';
 
@@ -372,21 +370,7 @@ export async function requireCapability(
   if (role === 'admin') {
     const mfa = await checkAdminMfa(request, authResult.user.id);
     if (mfa) return mfa;
-    // An admin is a supervisor. The superadmin narrows what one may do by granting capabilities;
-    // an admin with no rows at all keeps every capability, which is the default the user chose.
-    const held = await readAdminCapabilities(authResult.user.id);
-    if (held.failed) {
-      return { success: false, error: 'تعذّر التحقق من الصلاحيات', status: 403 };
-    }
-    if (held.full_access) return { ...authResult, role, capabilities: CAPABILITY_KEYS };
-    if (held.capabilities.includes(capability)) {
-      return { ...authResult, role, capabilities: held.capabilities };
-    }
-    return {
-      success: false,
-      error: 'غير مصرح بهذه الصلاحية',
-      status: 403,
-    };
+    return { ...authResult, role };
   }
 
   return { success: false, error: 'غير مصرح بالوصول', status: 403 };
