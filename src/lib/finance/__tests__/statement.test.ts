@@ -268,3 +268,71 @@ describe('partial refunds', () => {
     expect(points[0].netProfitC).toBe(t.netProfitC);
   });
 });
+
+// The December 2026 production rows: the Kashier fee is posted by the drain after the row was
+// priced, so teacher_share + platform_share still add up to the gross collected amount.
+describe('deducted fee posted after the row was priced', () => {
+  const lateFee = (id: string, gross: number, teacher: number, platform: number, fee: number, feePlatform: number | null): LedgerInput => ({
+    ...base, id, order_id: `o${id}`, gross_amount: gross, teacher_share: teacher, platform_share: platform,
+    gateway_fee: fee, gateway_fee_platform: feePlatform, gateway_fee_mode: 'deducted',
+  });
+
+  it('takes the fee out of the platform share and balances', () => {
+    const r = lateFee('x', 950, 702.5, 247.5, 5.7, 5.7);
+    const t = summarize([classifyRow(r, { fee: 5.7, base: 950 }, false)], 0);
+    expect(fromCents(t.feesC)).toBe(5.7);
+    expect(fromCents(t.teachersC)).toBe(702.5);
+    // The platform keeps its commission minus the fee it absorbs, not the whole commission.
+    expect(fromCents(t.platformGrossC)).toBe(241.8);
+    expect(fromCents(t.netReceivedC)).toBe(944.3);
+    expect(fromCents(t.netProfitC)).toBe(241.8);
+    expect(t.checkDiffC).toBe(0);
+    expect(t.checkOk).toBe(true);
+  });
+
+  it('both production rows together balance at the collected total', () => {
+    const rows = [
+      classifyRow(lateFee('a', 950, 702.5, 247.5, 5.7, 5.7), { fee: 5.7, base: 950 }, false),
+      classifyRow(lateFee('b', 600, 440, 160, 5.7, 5.7), { fee: 5.7, base: 600 }, false),
+    ];
+    const t = summarize(rows, 0);
+    expect(fromCents(t.grossC)).toBe(1550);
+    expect(fromCents(t.feesC)).toBe(11.4);
+    expect(fromCents(t.teachersC)).toBe(1142.5);
+    expect(fromCents(t.platformGrossC)).toBe(396.1);
+    expect(fromCents(t.netProfitC)).toBe(396.1);
+    expect(t.checkDiffC).toBe(0);
+  });
+
+  it('the teacher bears its share when the ledger says so', () => {
+    const r = lateFee('y', 450, 200, 250, 10, 0);
+    const t = summarize([classifyRow(r, { fee: 10, base: 450 }, false)], 0);
+    expect(fromCents(t.teachersC)).toBe(190);
+    expect(fromCents(t.platformGrossC)).toBe(250);
+    expect(t.checkDiffC).toBe(0);
+  });
+
+  it('treats an unrecorded split as the platform bearing the whole fee', () => {
+    const r = lateFee('z', 450, 200, 250, 10, null);
+    const t = summarize([classifyRow(r, { fee: 10, base: 450 }, false)], 0);
+    expect(fromCents(t.teachersC)).toBe(200);
+    expect(fromCents(t.platformGrossC)).toBe(240);
+    expect(t.checkDiffC).toBe(0);
+  });
+
+  it('still flags a real discrepancy', () => {
+    // Shares that add up to neither the gross nor the gross minus the fee: 0.70 is missing.
+    const r = lateFee('w', 950, 702.5, 242.5, 5.7, 5.7);
+    const t = summarize([classifyRow(r, { fee: 5.7, base: 950 }, false)], 0);
+    expect(fromCents(t.platformGrossC)).toBe(242.5);
+    expect(t.checkDiffC).toBe(-70);
+    expect(t.checkOk).toBe(false);
+  });
+
+  it('a fee already netted at pricing is not taken out twice', () => {
+    const r = lateFee('n', 450, 200, 238.4, 11.6, 11.6);
+    const t = summarize([classifyRow(r, { fee: 11.6, base: 450 }, false)], 0);
+    expect(fromCents(t.platformGrossC)).toBe(238.4);
+    expect(t.checkDiffC).toBe(0);
+  });
+});

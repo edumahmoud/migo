@@ -19,6 +19,11 @@
  * that second total (not the commission, which is gone) that is subtracted from the platform's income.
  *
  * Check: (gross collected - gateway fees - refunds) = teachers' share + platform gross income - refund fees.
+ *
+ * A deducted gateway fee is taken out of the platform's share. It is usually posted to the ledger after
+ * the row was priced (the gateway only reports it with the transaction), so the stored shares still add
+ * up to the full collected amount. `classifyRow` takes that fee out of the side that bears it, otherwise
+ * the fee would be counted twice: as a cost off the collected money and as platform income it never keeps.
  */
 
 export const toCents = (n: number | string | null | undefined): number => Math.round(Number(n ?? 0) * 100);
@@ -121,14 +126,27 @@ export interface RefundInfo { amountCents: number; teacherCents: number; platfor
 /** Classify one ledger row. platformC = the platform's own income, after taking out the gateway fee that the platform share still contains for on-top orders. */
 export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean, refund?: RefundInfo): PerRow {
   const grossC = toCents(row.gross_amount);
-  const teacherC = toCents(row.teacher_share);
+  const teacherStoredC = toCents(row.teacher_share);
+  const platformStoredC = toCents(row.platform_share);
   const deducted = row.gateway_fee_mode === 'deducted';
   let feeC = 0; let noGatewayData = false; let feeMode: PerRow['feeMode'] = 'none';
   if (deducted) { feeC = toCents(row.gateway_fee); feeMode = 'deducted'; }
   else if (info && info.fee !== null) { feeC = toCents(info.fee); feeMode = feeC > 0 ? 'on_top' : 'none'; }
   else noGatewayData = true;
-  // on-top fees are inside platform_share (as "other fees"); deducted fees are already taken out of it.
-  const platformC = toCents(row.platform_share) - (feeMode === 'on_top' ? feeC : 0);
+  // on-top fees are inside platform_share (as "other fees"); a deducted fee is normally taken out of it
+  // when the row is priced. When the fee was posted afterwards the stored shares still add up to the
+  // gross, so take the fee out here — from the side the ledger says bears it (gateway_fee_platform,
+  // the teacher bears the rest).
+  const feeInsideSharesC =
+    feeMode === 'deducted' && feeC > 0 && teacherStoredC + platformStoredC === grossC ? feeC : 0;
+  const feeFromPlatformC = feeInsideSharesC === 0
+    ? 0
+    : Math.min(
+        Math.max(row.gateway_fee_platform == null ? feeInsideSharesC : toCents(row.gateway_fee_platform), 0),
+        feeInsideSharesC,
+      );
+  const teacherC = teacherStoredC - (feeInsideSharesC - feeFromPlatformC);
+  const platformC = platformStoredC - (feeMode === 'on_top' ? feeC : 0) - feeFromPlatformC;
   const baseC = info && info.base !== null ? toCents(info.base) : grossC - (feeMode === 'on_top' ? feeC : 0);
   const s = row.status;
   const kind: PerRow['kind'] = s === 'refunded' || s === 'reversed' ? 'refund' : s === 'pending' ? 'pending' : s === 'failed' ? 'failed' : 'paid';
