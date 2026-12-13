@@ -1,3 +1,9 @@
+// This file pins the arithmetic of the 'charged' model: the reading that a refunded
+// payment still costs its gateway fee. The shipped default is 'not_charged', following
+// Kashier's published terms ("Refunded and failed payments are not charged"), and it is
+// covered in refund-fee-policy.test.ts — including the same rows under both models.
+process.env.REFUND_FEE_POLICY = 'charged';
+
 import { describe, expect, it } from 'bun:test';
 import {
   type LedgerInput, addDays, cairoDayHour, classifyRow, defaultGroup, expenseOccurrences, fromCents, marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, trendPoints,
