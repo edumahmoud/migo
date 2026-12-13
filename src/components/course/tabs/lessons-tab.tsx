@@ -183,6 +183,9 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   // What the subject's gate quizzes lock for this student. Empty for a teacher, and empty until
   // the gate endpoint answers, so nothing is ever locked by a request that has not come back.
   const [gateLockedUnits, setGateLockedUnits] = useState<Set<string>>(new Set());
+  // The subject's linear-path master switch. It lives on the subject row, so it is saved there.
+  const [progressionEnabled, setProgressionEnabled] = useState<boolean>((subject as { lesson_progression_enabled?: boolean }).lesson_progression_enabled === true);
+  const [savingProgression, setSavingProgression] = useState(false);
   const [gateLockedLessons, setGateLockedLessons] = useState<Set<string>>(new Set());
   const [showUnitsManager, setShowUnitsManager] = useState(false);
   const [showUnitsView, setShowUnitsView] = useState(false);
@@ -708,6 +711,9 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
           title: editingLesson.title,
           content_json: editorContent,
           content_html: editorHtml,
+          // The linear path: what this lesson waits for, and the mark that counts as passing it.
+          prerequisite_lesson_id: editingLesson.prerequisite_lesson_id ?? null,
+          pass_threshold: editingLesson.pass_threshold ?? null,
         }),
       });
       if (!res.ok) {
@@ -904,6 +910,26 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   // -------------------------------------------------------
   // Open student view for a lesson
   // -------------------------------------------------------
+  // Save the subject's linear-path switch. Off means free access exactly as before this feature.
+  const saveProgression = useCallback(async (next: boolean) => {
+    setProgressionEnabled(next);
+    setSavingProgression(true);
+    try {
+      const { error } = await supabase.from('subjects').update({ lesson_progression_enabled: next }).eq('id', subject.id);
+      if (error) {
+        setProgressionEnabled(!next);
+        toast.error(t('saveFailed') || 'تعذّر الحفظ');
+        return;
+      }
+      toast.success(next ? (t('progressionOn') || 'المسار المتسلسل مفعّل') : (t('progressionOff') || 'كل الدروس مفتوحة'));
+    } catch {
+      setProgressionEnabled(!next);
+      toast.error(t('saveFailed') || 'تعذّر الحفظ');
+    } finally {
+      setSavingProgression(false);
+    }
+  }, [subject.id, t]);
+
   const handleViewLesson = useCallback((lesson: Lesson) => {
     // A lesson behind an unpassed gate does not open, and progress is not recorded for it either:
     // a blocked click must not look like a view.
@@ -1282,6 +1308,46 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
             />
           </div>
 
+          {/* Linear path: what this lesson waits for, and the mark that passes it */}
+          {role === 'teacher' && (
+            <div className="px-4 py-2 md:p-4 md:space-y-2 border-b space-y-2">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t('lessonPathSettings') || 'مسار الدرس'}
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t('prerequisiteLesson') || 'يشترط إكمال'}</span>
+                <select
+                  value={editingLesson.prerequisite_lesson_id ?? ''}
+                  onChange={(e) => setEditingLesson({ ...editingLesson, prerequisite_lesson_id: e.target.value || null })}
+                  className="h-8 rounded-lg border bg-background px-2 text-xs text-foreground"
+                  dir={direction}
+                >
+                  <option value="">{t('prerequisiteNone') || 'لا شيء'}</option>
+                  {lessons
+                    .filter((l) => l.id !== editingLesson.id && l.subject_id === editingLesson.subject_id)
+                    .map((l) => (
+                      <option key={l.id} value={l.id}>{l.title}</option>
+                    ))}
+                </select>
+                <span className="text-xs text-muted-foreground">{t('lessonPassMark') || 'الحد الأدنى للنجاح'}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={editingLesson.pass_threshold ?? ''}
+                  onChange={(e) => setEditingLesson({ ...editingLesson, pass_threshold: e.target.value === '' ? null : Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)) })}
+                  placeholder="60"
+                  className="h-8 w-16 rounded-lg border bg-background px-2 text-xs text-foreground"
+                  dir="ltr"
+                />
+                <span className="text-xs text-muted-foreground">%</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {t('lessonPassMarkHint') || 'لو لهذا الدرس اختبار بوابة، فنسبة الاختبار هي الحاكمة، وهذه النسبة تُستخدم لتقدّم الدرس.'}
+              </p>
+            </div>
+          )}
+
           {/* Status */}
           <div className="px-4 py-2 md:p-4 md:space-y-3 border-b flex items-center gap-2 md:flex-col md:items-start">
             <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0">
@@ -1563,6 +1629,15 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
         </div>
         {role === 'teacher' && (
           <div className="flex items-center gap-2 flex-wrap">
+            {/* The master switch for the linear path. Off means every lesson is open, exactly as before. */}
+            <label className="flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs text-foreground">
+              <Switch
+                checked={progressionEnabled}
+                onCheckedChange={(v) => saveProgression(v)}
+                disabled={savingProgression}
+              />
+              <span>{t('progressionSwitch') || 'المسار المتسلسل'}</span>
+            </label>
             <Button
               variant="outline"
               size="sm"

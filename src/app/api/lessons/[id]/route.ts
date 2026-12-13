@@ -114,6 +114,31 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       updateData.order_within_unit = body.order_within_unit;
     }
 
+    // A lesson can require another lesson first. Same subject, not itself, and not a loop.
+    if (body.prerequisite_lesson_id !== undefined) {
+      const prereq = body.prerequisite_lesson_id;
+      if (prereq === null) {
+        updateData.prerequisite_lesson_id = null;
+      } else if (typeof prereq === 'string') {
+        if (prereq === existingLesson.id) {
+          return NextResponse.json({ error: 'لا يمكن أن يكون الدرس شرطًا لنفسه' }, { status: 400 });
+        }
+        const { data: prereqLesson } = await supabaseServer
+          .from('lessons')
+          .select('id, subject_id, prerequisite_lesson_id')
+          .eq('id', prereq)
+          .maybeSingle();
+        if (!prereqLesson || prereqLesson.subject_id !== existingLesson.subject_id) {
+          return NextResponse.json({ error: 'الدرس المطلوب ليس في هذا المقرر' }, { status: 400 });
+        }
+        // A two-step loop (A needs B, B needs A) would lock both forever.
+        if ((prereqLesson as { prerequisite_lesson_id?: string | null }).prerequisite_lesson_id === existingLesson.id) {
+          return NextResponse.json({ error: 'هذان الدرسان يشترط كل منهما الآخر' }, { status: 400 });
+        }
+        updateData.prerequisite_lesson_id = prereq;
+      }
+    }
+
     // v63: pass_threshold (allow null to remove gate)
     if (body.pass_threshold !== undefined) {
       if (

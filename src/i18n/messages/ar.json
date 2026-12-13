@@ -8033,5 +8033,14 @@
   "quizDeleteKeepResultsHint": "تبقى النتائج في سجل الطلاب بعد حذف الاختبار.",
   "quizDeleteEraseResults": "حذف النتائج نهائيًا",
   "quizDeleteEraseResultsHint": "تُحذف النتائج من سجلات الطلاب ولا يمكن استرجاعها.",
-  "quizGateLockedBadge": "مقفل"
+  "quizGateLockedBadge": "مقفل",
+  "lessonPathSettings": "مسار الدرس",
+  "prerequisiteLesson": "يشترط إكمال",
+  "prerequisiteNone": "لا شيء",
+  "lessonPassMark": "الحد الأدنى للنجاح",
+  "lessonPassMarkHint": "لو لهذا الدرس اختبار بوابة، فنسبة الاختبار هي الحاكمة، وهذه النسبة تُستخدم لتقدّم الدرس.",
+  "progressionSwitch": "المسار المتسلسل",
+  "progressionSwitchHint": "يمنع فتح الدرس قبل إكمال الدرس المطلوب.",
+  "progressionOn": "المسار المتسلسل مفعّل",
+  "progressionOff": "كل الدروس مفتوحة"
 }

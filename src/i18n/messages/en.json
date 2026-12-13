@@ -8032,5 +8032,14 @@
   "quizDeleteKeepResultsHint": "Results stay in the students' history after the quiz is deleted.",
   "quizDeleteEraseResults": "Delete the results permanently",
   "quizDeleteEraseResultsHint": "Results are removed from the students' records and cannot be restored.",
-  "quizGateLockedBadge": "Locked"
+  "quizGateLockedBadge": "Locked",
+  "lessonPathSettings": "Lesson path",
+  "prerequisiteLesson": "Requires",
+  "prerequisiteNone": "Nothing",
+  "lessonPassMark": "Pass mark",
+  "lessonPassMarkHint": "If this lesson has a gate quiz, the quiz mark decides; this one is used for the lesson progress.",
+  "progressionSwitch": "Linear path",
+  "progressionSwitchHint": "Holds a lesson until the lesson it requires is completed.",
+  "progressionOn": "Linear path on",
+  "progressionOff": "Every lesson is open"
 }
