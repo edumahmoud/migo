@@ -84,8 +84,13 @@ export async function GET(request: NextRequest) {
       loadOrderFeeInfo([...curRows, ...prevRows].map((r) => r.order_id), warnings),
       loadRefundInfo([...curRows, ...prevRows].map((r) => r.id), warnings),
     ]);
-    const cur = classifyLedgerRows(curRows, info, ledger, refundInfo);
-    const prv = classifyLedgerRows(prevRows, info, ledger, refundInfo);
+    const providerOf = new Map<string, string>(
+      ((gateways.data ?? []) as Array<{ id: string; provider: string | null }>)
+        .filter((g) => !!g.provider)
+        .map((g) => [g.id, g.provider as string]),
+    );
+    const cur = classifyLedgerRows(curRows, info, ledger, refundInfo, providerOf);
+    const prv = classifyLedgerRows(prevRows, info, ledger, refundInfo, providerOf);
 
     const expensesIn = (f: string, t: string) => expensesRaw.flatMap((e) => expenseOccurrences(e, f, t));
     const curOcc = expensesIn(from, to);
@@ -160,11 +165,12 @@ export async function GET(request: NextRequest) {
         // gateway does not charge a refunded payment (refund-fee-policy.ts): the fee added at
         // payment time is given back with a negative dF, and the platform's drop is its share
         // alone. Under 'charged' the fee stays a cost and the drop includes it.
+        const feeStays = refundFeeIsLost(r.provider);
         events.push({
           t: r.row.updated_at ?? r.row.created_at,
           kind: 'refund',
-          dP: -(r.platformC + (refundFeeIsLost() ? 0 : r.feeC)),
-          dF: refundFeeIsLost() ? -r.feeC : 0,
+          dP: -(r.platformC + (feeStays ? r.feeC : 0)),
+          dF: feeStays ? 0 : -r.feeC,
           dR: r.grossC,
         });
       }

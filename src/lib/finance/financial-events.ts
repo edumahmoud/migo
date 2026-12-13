@@ -167,7 +167,7 @@ export function eventsFromLedgerRow(pr: PerRow, opts: LedgerEventOptions = {}): 
       feeCents: 0,
       status: 'charged',
       note: 'gateway fee snapshot of the order',
-      metadata: { ledger_id: ledgerId, fee_mode: pr.feeMode },
+      metadata: { ledger_id: ledgerId, fee_mode: pr.feeMode, gateway_provider: pr.provider ?? null },
     });
   }
 
@@ -193,6 +193,7 @@ export function eventsFromLedgerRow(pr: PerRow, opts: LedgerEventOptions = {}): 
         platform_share_raw_cents: Math.round(Number(row.platform_share ?? 0) * 100),
         refund_row_amount_cents: refund?.amountCents ?? null,
         fee_mode: pr.feeMode,
+        gateway_provider: pr.provider ?? null,
       },
     });
   }
@@ -283,12 +284,15 @@ export function totalsFromEvents(events: FinancialEventDraft[], expensesC = 0): 
   let grossC = 0, feesC = 0, refundsC = 0, refundFeesC = 0;
   let teachersC = 0, platformGrossC = 0, paidCount = 0, refundCount = 0;
 
-  // A refunded payment's fee is not a cost when the gateway does not charge it: the
-  // refund event points at its payment through parentKey, so the fee event it belongs
-  // to can be recognised and left out. See refund-fee-policy.ts.
-  const refundedPayments = new Set<string>();
-  if (!refundFeeIsLost()) {
-    for (const e of events) if (e.eventType === 'refund.succeeded' && e.parentKey) refundedPayments.add(e.parentKey);
+  // A refunded payment's fee is not a cost when that gateway does not charge a refund.
+  // The refund event points at its payment through parentKey, and the fee event carries the
+  // gateway's provider name, so each gateway is judged by its own policy
+  // (refund-fee-policy.ts) instead of one answer for all of them.
+  const refundedBy = new Map<string, string | null>();
+  for (const e of events) {
+    if (e.eventType === 'refund.succeeded' && e.parentKey) {
+      refundedBy.set(e.parentKey, (e.metadata.gateway_provider as string | null) ?? null);
+    }
   }
 
   for (const e of events) {
@@ -300,12 +304,12 @@ export function totalsFromEvents(events: FinancialEventDraft[], expensesC = 0): 
         paidCount++;
         break;
       case 'fee.charged':
-        if (e.parentKey && refundedPayments.has(e.parentKey)) break;
+        if (e.parentKey && refundedBy.has(e.parentKey) && !refundFeeIsLost(refundedBy.get(e.parentKey) ?? null)) break;
         feesC += e.amountCents;
         break;
       case 'refund.succeeded':
         refundsC += e.amountCents;
-        if (refundFeeIsLost()) refundFeesC += e.feeCents;
+        if (refundFeeIsLost((e.metadata.gateway_provider as string | null) ?? null)) refundFeesC += e.feeCents;
         teachersC -= num(e.metadata.teacher_share_cents);
         platformGrossC -= num(e.metadata.platform_share_cents);
         refundCount++;

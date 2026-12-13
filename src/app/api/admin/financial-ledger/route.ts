@@ -259,7 +259,19 @@ export async function GET(request: NextRequest) {
     loadOrderFeeInfo(allLedger.map((r) => r.order_id), warnings),
     loadRefundInfo(allLedger.map((r) => r.id), warnings),
   ]);
-  const classified = classifyLedgerRows(allLedger, feeInfo, allLedger, refundInfo);
+  // gateway_id -> provider, so a refunded row's fee follows that gateway's policy
+  // (refund-fee-policy.ts) here exactly as it does on the dashboard.
+  const providerOf = new Map<string, string>();
+  {
+    const ids = [...new Set(allLedger.map((r) => r.gateway_id).filter((id): id is string => !!id))];
+    if (ids.length > 0) {
+      const { data: gws } = await supabaseServer.from('payment_gateways').select('id, provider').in('id', ids);
+      for (const g of (gws ?? []) as Array<{ id: string; provider: string | null }>) {
+        if (g.provider) providerOf.set(g.id, g.provider);
+      }
+    }
+  }
+  const classified = classifyLedgerRows(allLedger, feeInfo, allLedger, refundInfo, providerOf);
   const totals = summarize(classified, 0);
 
   const summary: SummaryMeta = {

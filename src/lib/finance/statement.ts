@@ -111,6 +111,8 @@ export interface StatementTotals {
 
 export interface PerRow {
   row: LedgerInput; grossC: number; feeC: number; teacherC: number; platformC: number; baseC: number;
+  /** The gateway's provider name ('kashier', 'paymob'), when the caller knows it. Decides the refund-fee policy. */
+  provider?: string | null;
   kind: 'paid' | 'refund' | 'pending' | 'failed'; renewal: boolean; noGatewayData: boolean; feeMode: 'on_top' | 'deducted' | 'none';
   /** What came back on a row that is still `paid` (partial refunds). Zero on every other row. */
   refundedCents: number; refundedTeacherCents: number; refundedPlatformCents: number;
@@ -147,7 +149,7 @@ export function deductedFeeInShares(
 }
 
 /** Classify one ledger row. platformC = the platform's own income, after taking out the gateway fee that the platform share still contains for on-top orders and the deducted fee posted after the row was priced. */
-export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean, refund?: RefundInfo): PerRow {
+export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, renewal: boolean, refund?: RefundInfo, provider?: string | null): PerRow {
   const grossC = toCents(row.gross_amount);
   const teacherStoredC = toCents(row.teacher_share);
   const platformStoredC = toCents(row.platform_share);
@@ -168,7 +170,7 @@ export function classifyRow(row: LedgerInput, info: OrderFeeInfo | undefined, re
   // sit on a row that is still `paid`.
   const partial = kind === 'paid' && refund ? refund : undefined;
   return {
-    row, grossC, feeC, teacherC, platformC, baseC, kind, renewal, noGatewayData, feeMode,
+    row, provider: provider ?? null, grossC, feeC, teacherC, platformC, baseC, kind, renewal, noGatewayData, feeMode,
     refundedCents: partial?.amountCents ?? 0,
     refundedTeacherCents: partial?.teacherCents ?? 0,
     refundedPlatformCents: partial?.platformCents ?? 0,
@@ -184,10 +186,10 @@ export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
     if (r.kind === 'failed') { failedCount++; continue; }
     grossC += r.grossC;
     if (r.kind === 'refund') {
-      // The order was reversed. Its gateway fee is a cost only when the gateway charges
-      // it on a refunded payment; Kashier's published terms say it does not.
+      // The order was reversed. Its gateway fee is a cost only when this gateway charges
+      // it on a refunded payment — one answer per gateway, in refund-fee-policy.ts.
       refundsC += r.grossC; refundCount++;
-      if (refundFeeIsLost()) { feesC += r.feeC; refundFeesC += r.feeC; }
+      if (refundFeeIsLost(r.provider)) { feesC += r.feeC; refundFeesC += r.feeC; }
       continue;
     }
     paidCount++;
@@ -254,7 +256,7 @@ export function trendPoints(
     b.grossC += r.grossC;
     if (r.kind === 'refund') {
       b.refundsC += r.grossC;
-      if (refundFeeIsLost()) { b.feesC += r.feeC; b.refundFeesC += r.feeC; }
+      if (refundFeeIsLost(r.provider)) { b.feesC += r.feeC; b.refundFeesC += r.feeC; }
       continue;
     }
     b.teachersC += r.teacherC; b.platformC += r.platformC; b.feesC += r.feeC;

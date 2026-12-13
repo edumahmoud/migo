@@ -45,6 +45,8 @@ export function splitRefund(i: {
   amount: number;
   teacherShare: number;
   gatewayFee: number;
+  /** The gateway being refunded: it decides whether a fee is charged on a refund. */
+  provider?: string | null;
 }): RefundSplit {
   const ratio = i.gross > 0 ? i.amount / i.gross : 0;
   const teacherShare = money(i.teacherShare * ratio);
@@ -53,7 +55,7 @@ export function splitRefund(i: {
   // The fee only follows the percentage when the gateway actually charges a refunded
   // payment. Under the default it charges nothing (see refund-fee-policy.ts), so nobody
   // gives back a fee that came back with the money.
-  const teacherFee = refundFeeIsLost() ? money(gatewayFee * teacherSharePct / 100) : 0;
+  const teacherFee = refundFeeIsLost(i.provider) ? money(gatewayFee * teacherSharePct / 100) : 0;
   const teacherPart = money(teacherShare + teacherFee);
   return {
     feeBearer: teacherSharePct > 0 ? 'teacher' : 'platform',
