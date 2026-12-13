@@ -580,11 +580,20 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
     }
     try {
       const headers = await getAuthHeaders();
-      await fetch(`/api/lessons/${lessonId}/progress`, {
+      const res = await fetch(`/api/lessons/${lessonId}/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ action }),
       });
+      if (!res.ok) {
+        // The server decides whether this counts: a held lesson, or a lesson whose quiz is not passed
+        // yet, comes back with its own reason. Say it instead of leaving the row looking completed.
+        const body = await res.json().catch(() => ({}));
+        setProgressMap(prevMap);
+        if (action === 'complete' && prevMap[lessonId]?.status !== 'completed') setCompletedCount((c) => Math.max(0, c - 1));
+        if (action === 'reset' && prevMap[lessonId]?.status === 'completed') setCompletedCount((c) => c + 1);
+        toast.error(body?.error || t('progressUpdateFailed') || 'تعذّر تحديث التقدم');
+      }
     } catch (err) {
       console.error('Error marking progress:', err);
       // Revert on failure
