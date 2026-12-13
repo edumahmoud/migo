@@ -117,7 +117,10 @@ export async function fetchKashierFee(txnId: string, creds: GatewayCredentialsLi
     );
   }
   const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
-  const data = (j?.data ?? j) as Record<string, unknown> | null;
+  // Kashier answers a transaction detail as { body: { order: { feeTrxAmount, feeVatAmount } } }.
+  // Reading only `data` or the root found no order block on a perfectly good 200, and the
+  // drain recorded fee_components_missing for a transaction that did report its fee.
+  const data = (j?.body ?? j?.data ?? j) as Record<string, unknown> | null;
   const order = (data?.order ?? null) as Record<string, unknown> | null;
   if (!order) {
     throw new GatewayFeeUnavailableError('kashier', `transaction ${txnId} has no order block`, {
