@@ -548,6 +548,9 @@ export async function GET(request: NextRequest) {
     ),
     currency: r.currency,
     gross_amount: Number(r.gross_amount),
+    // The provider's own order id (Kashier's `body.order.orderId`), which is what
+    // their dashboard shows; the order uuid is what we sent them.
+    gateway_order_id: typeof r.gateway_order_id === 'string' ? r.gateway_order_id : null,
     platform_share: splitOf(r).platform_share,
     teacher_share: Number(r.teacher_share),
     gateway_fee: splitOf(r).gateway_fee,

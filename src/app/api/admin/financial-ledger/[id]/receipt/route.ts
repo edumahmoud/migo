@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
       id, order_id, student_id, subject_id, teacher_id,
       provider_payment_id, currency,
       gross_amount, platform_share, teacher_share,
-      gateway_fee, gateway_fee_mode, gateway_fee_teacher, gateway_fee_platform,
+      gateway_fee, gateway_fee_mode, gateway_fee_teacher, gateway_fee_platform, gateway_order_id,
       commission_rate, status, created_at
     `)
     .eq('id', ledgerId)
@@ -64,6 +64,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     teacher_share: number | string;
     gateway_fee: number | string | null;
     gateway_fee_mode: string | null;
+    gateway_order_id: string | null;
     gateway_fee_teacher: number | string | null;
     gateway_fee_platform: number | string | null;
     commission_rate: number | string;
@@ -102,6 +103,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     lang,
     receiptId: l.id,
     transactionCode: await resolveTransactionCode(l.order_id, l.provider_payment_id),
+    providerOrderId: l.gateway_order_id ?? undefined,
     status: l.status === 'settled' ? 'settled' : (l.status === 'paid' ? 'paid' : undefined),
     issuedAt: l.created_at,
     currency: l.currency,
