@@ -129,6 +129,49 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   const oldValue = (teacher as { commission_rate: number | null }).commission_rate;
   const nowIso = new Date().toISOString();
 
+  // A commission that leaves the platform paying to sell is refused here, not only in the form.
+  // The same request may carry an explicit acknowledgement, and every accepted override is
+  // recorded with the numbers that triggered it.
+  const ack = (body as { [PLATFORM_LOSS_ACK]?: unknown })[PLATFORM_LOSS_ACK] === true;
+  if (roundedValue !== null) {
+    const [teacherShare, catalog] = await Promise.all([
+      supabaseServer.from('users').select('gateway_fee_teacher_share').eq('id', teacherId).maybeSingle(),
+      supabaseServer.from('fee_catalog').select('teacher_share_percent, gateway_fee_percent')
+        .eq('charge_mode', 'deducted').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const teacherFeeShare = (teacherShare.data as { gateway_fee_teacher_share: number | null } | null)?.gateway_fee_teacher_share ?? null;
+    const catalogRow = catalog.data as { teacher_share_percent: number | null; gateway_fee_percent: number | null } | null;
+    const assessment = assessFeeSetting({
+      commissionPercent: roundedValue,
+      gatewayFeeShareTeacherPercent: teacherFeeShare ?? catalogRow?.teacher_share_percent ?? 0,
+      gatewayFeePercent: catalogRow?.gateway_fee_percent ?? 0,
+    });
+    if (!assessment.ok && !ack) {
+      return NextResponse.json({
+        success: false,
+        code: 'platform_loses_money',
+        error: assessment.message,
+        assessment,
+        needsAcknowledgement: true,
+      }, { status: 409 });
+    }
+    if (!assessment.ok && ack) {
+      await recordAuditEvent({
+        request,
+        category: 'finance',
+        action: 'commission.platform_loss_acknowledged',
+        severity: 'warning',
+        actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+        target: { type: 'user', id: teacherId, label: (teacher as { name: string | null }).name },
+        before: { commission_rate: oldValue },
+        after: { commission_rate: roundedValue },
+        changedFields: ['commission_rate'],
+        reason: assessment.message,
+        metadata: { assessment },
+      });
+    }
+  }
+
   // 2. Defense-in-depth: if the new value equals the old value, no-op
   //    (avoids a misleading "updated" toast). Still returns the
   //    effective rate so the UI can display the resolved rate.
@@ -212,4 +255,5 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { recordAuditEvent } from '@/lib/audit/record';
 export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PUT, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

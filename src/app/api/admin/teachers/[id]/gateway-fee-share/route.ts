@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
+import { assessFeeSetting, PLATFORM_LOSS_ACK } from '@/lib/finance/fee-guard';
+import { recordAuditEvent } from '@/lib/audit/record';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -56,6 +58,46 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   const oldNum = old === null || old === undefined ? null : Number(old);
   if (oldNum === value) {
     return NextResponse.json({ success: true, gateway_fee_teacher_share: value, unchanged: true });
+  }
+
+  // The teacher's share decides how much of the gateway fee the platform carries, so a share that
+  // leaves the platform paying to sell is refused unless this same request acknowledges it.
+  if (value !== null) {
+    const [commissionRow, catalog] = await Promise.all([
+      supabaseServer.from('users').select('commission_rate').eq('id', teacherId).maybeSingle(),
+      supabaseServer.from('fee_catalog').select('gateway_fee_percent')
+        .eq('charge_mode', 'deducted').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const assessment = assessFeeSetting({
+      commissionPercent: (commissionRow.data as { commission_rate: number | null } | null)?.commission_rate ?? 0,
+      gatewayFeeShareTeacherPercent: value,
+      gatewayFeePercent: (catalog.data as { gateway_fee_percent: number | null } | null)?.gateway_fee_percent ?? 0,
+    });
+    const ack = (body as Record<string, unknown>)[PLATFORM_LOSS_ACK] === true;
+    if (!assessment.ok && !ack) {
+      return NextResponse.json({
+        success: false,
+        code: 'platform_loses_money',
+        error: assessment.message,
+        assessment,
+        needsAcknowledgement: true,
+      }, { status: 409 });
+    }
+    if (!assessment.ok && ack) {
+      await recordAuditEvent({
+        request,
+        category: 'finance',
+        action: 'gateway_fee_share.platform_loss_acknowledged',
+        severity: 'warning',
+        actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+        target: { type: 'user', id: teacherId },
+        before: { gateway_fee_teacher_share: oldNum },
+        after: { gateway_fee_teacher_share: value },
+        changedFields: ['gateway_fee_teacher_share'],
+        reason: assessment.message,
+        metadata: { assessment },
+      });
+    }
   }
 
   const { error } = await supabaseServer
