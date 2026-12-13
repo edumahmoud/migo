@@ -119,10 +119,10 @@ export async function POST(request: Request) {
       // grant. Both stay visible to the administration in audit_events.
       try {
         await recordAuditEvent({
-          request,
+          request: request as unknown as NextRequest,
           category: 'edit',
           action: 'student_left_subject',
-          actor: { id: profile.id, email: authUser.email ?? null, name: profile.name ?? null, role: 'student', code: profile.student_code ?? null },
+          actor: { id: profile.id, email: authUser.email ?? null, role: 'student' },
           target: { type: 'subject', id: subjectId },
           after: {
             enrollment_method: (enrollment as { enrollment_method?: string | null }).enrollment_method ?? null,

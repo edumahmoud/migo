@@ -110,7 +110,7 @@ export async function GET(request: NextRequest) {
         from: sp.get('from'),
         to: sp.get('to'),
       };
-      const base = () => {
+      const base = async () => {
         let b = supabaseServer.from('audit_events').select('id', { count: 'exact', head: true });
         if (filters.outcome) b = b.eq('outcome', filters.outcome);
         if (filters.severity) b = b.eq('severity', filters.severity);
@@ -126,7 +126,7 @@ export async function GET(request: NextRequest) {
       };
       const results = await Promise.all(
         AUDIT_CATEGORIES.map(async (c) => {
-          const { count } = await applyCategoryFilter(base(), c.key);
+          const { count } = await applyCategoryFilter(await base(), c.key);
           return { category: c.key, count: count ?? 0 };
         }),
       );
