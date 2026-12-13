@@ -102,6 +102,41 @@ export async function GET(request: NextRequest) {
 
   const prevSummary = (previous.data as Summary | null) ?? EMPTY;
 
+  // The two app channels, counted from the tables that actually hold them, over the
+  // same window as everything else. Each number keeps the meaning it has: a download
+  // is a tracked APK download, a device that opened is one row in app_devices that was
+  // last seen inside the window, and an install is one row in web_installs first seen
+  // inside it. Nothing here is a launch count, because nothing records launches.
+  const [devicesOpened, devicesAll, pwaInstalls, pwaAll, iosInstalls, iosAll] = await Promise.all([
+    supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true })
+      .gte('last_seen', start.toISOString()).lt('last_seen', end.toISOString()),
+    supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true }),
+    supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true })
+      .gte('first_seen', start.toISOString()).lt('first_seen', end.toISOString()),
+    supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }),
+    supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true })
+      .eq('os', 'iOS').gte('first_seen', start.toISOString()).lt('first_seen', end.toISOString()),
+    supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).eq('os', 'iOS'),
+  ]);
+  const channels = {
+    apk: {
+      downloads: downloadsNow.total,
+      downloads_site: downloadsNow.site,
+      downloads_app: downloadsNow.app,
+      devices_opened: devicesOpened.count ?? 0,
+      devices_all_time: devicesAll.count ?? 0,
+    },
+    pwa: {
+      installs: pwaInstalls.count ?? 0,
+      installs_all_time: pwaAll.count ?? 0,
+      ios_installs: iosInstalls.count ?? 0,
+      ios_installs_all_time: iosAll.count ?? 0,
+    },
+    // There is no iOS app in the stores, so iOS is the PWA on iOS Safari, not a channel
+    // of its own. The screen says so rather than showing a bare zero.
+    ios_has_app: false,
+  };
+
   return NextResponse.json({
     success: true,
     period,
@@ -125,6 +160,7 @@ export async function GET(request: NextRequest) {
     // percentage have to be about the same thing. `all_time` is the lifetime
     // count, shown under the card.
     downloads: { ...downloadsNow, last24: downloadsNow.total, previous_total: downloadsBefore.total, all_time: downloadsAll.total },
+    channels,
     github,
   });
 }

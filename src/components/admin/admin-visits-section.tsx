@@ -28,6 +28,11 @@ interface Payload {
   series_split: { day: string; visits: number; web: number; app: number; download_site: number }[];
   downloads_series: { day: string; downloads: number }[];
   downloads: Downloads | null;
+  channels?: {
+    apk: { downloads: number; downloads_site: number; downloads_app: number; devices_opened: number; devices_all_time: number };
+    pwa: { installs: number; installs_all_time: number; ios_installs: number; ios_installs_all_time: number };
+    ios_has_app: boolean;
+  };
   github: GithubRef | null;
   range_from?: string;
   range_to?: string;
@@ -104,6 +109,7 @@ export default function AdminVisitsSection() {
           series_split: json.series_split ?? [],
           downloads_series: json.downloads_series ?? [],
           downloads: json.downloads ?? null,
+          channels: json.channels ?? undefined,
           github: json.github ?? null,
           range_from: json.range_from,
           range_to: json.range_to,
@@ -124,6 +130,7 @@ export default function AdminVisitsSection() {
   const previous = data?.previous ?? EMPTY;
   const downloads = data?.downloads ?? null;
   const github = data?.github ?? null;
+  const channels = data?.channels ?? null;
 
   const split = data?.series_split ?? [];
   const seriesFor = (key: 'visits' | 'web' | 'app' | 'download_site') => split.map((row) => Number(row[key] ?? 0));
@@ -258,10 +265,74 @@ export default function AdminVisitsSection() {
 
       {failed && <p className="text-xs text-destructive">{t('admin.visits.loadFailed')}</p>}
 
-      {data && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.filterNote', { raw: current.raw_total ?? current.total, filtered: current.filtered_total ?? 0 })}
-        </p>
+      {channels && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold">{t('admin.visits.channelsTitle')}</CardTitle>
+            {rangeLabel && <p className="text-[11px] text-muted-foreground">{rangeLabel}</p>}
+          </CardHeader>
+          <CardContent className="overflow-x-auto pt-0">
+            <table className="w-full text-xs">
+              <thead className="text-[11px] text-muted-foreground">
+                <tr>
+                  <th className="p-2 text-start font-semibold">{t('admin.visits.chChannel')}</th>
+                  <th className="p-2 text-start font-semibold">{t('admin.visits.chDownloads')}</th>
+                  <th className="p-2 text-start font-semibold">{t('admin.visits.chOpens')}</th>
+                  <th className="p-2 text-start font-semibold">{t('admin.visits.chSinceStart')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t align-top">
+                  <td className="p-2 font-medium">{t('admin.visits.chApk')}</td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.apk.downloads}</span>
+                    <span className="block text-[10px] text-muted-foreground">
+                      {t('admin.visits.chSiteApp', { site: channels.apk.downloads_site, app: channels.apk.downloads_app })}
+                    </span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.apk.devices_opened}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chDevicesOpenedShort')}</span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.apk.devices_all_time}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chDevicesShort')}</span>
+                  </td>
+                </tr>
+                <tr className="border-t align-top">
+                  <td className="p-2 font-medium">{t('admin.visits.chIos')}</td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.pwa.ios_installs}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chSubsetShort')}</span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">—</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chIosNoApp')}</span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.pwa.ios_installs_all_time}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chSubsetShort')}</span>
+                  </td>
+                </tr>
+                <tr className="border-t align-top">
+                  <td className="p-2 font-medium">{t('admin.visits.chPwa')}</td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.pwa.installs}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chInstallsShort')}</span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">—</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chNotRecordedShort')}</span>
+                  </td>
+                  <td className="p-2">
+                    <span className="block text-base font-semibold">{channels.pwa.installs_all_time}</span>
+                    <span className="block text-[10px] text-muted-foreground">{t('admin.visits.chInstallsShort')}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
       )}
 
       <Card>
@@ -288,16 +359,7 @@ export default function AdminVisitsSection() {
         </CardContent>
       </Card>
 
-      {downloads && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.downloadsBreakdown', { site: downloads.site, app: downloads.app, last24: downloads.last24 })}
-        </p>
-      )}
-      {github && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          {t('admin.visits.downloadsGithubRef', { total: github.total, latest: github.latest_downloads })}
-        </p>
-      )}
+
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {/* The period is part of the heading: without it the lists read as all-time. */}

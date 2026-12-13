@@ -58,7 +58,7 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export default function AdminDownloads() {
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useState<Tab>('apk');
   const [apk, setApk] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
   const [counters, setCounters] = useState<Counters | null>(null);
   const [pwa, setPwa] = useState<PwaRow[]>([]);
@@ -149,11 +149,13 @@ export default function AdminDownloads() {
     else { setSortKey(key); setSortDir(next); }
   };
 
+  // Each chip counts one thing and says which: devices that opened the Android app, web
+  // app installs, and the iOS part of those installs. There is no «الكل» chip any more —
+  // it summed installs and read as a total of the downloads above it, which it never was.
   const tabs: { id: Tab; label: string; n: number }[] = [
-    { id: 'all', label: 'الكل', n: rows.length },
-    { id: 'apk', label: 'APK', n: rows.filter((r) => r.kind === 'APK').length },
-    { id: 'ios', label: 'iOS', n: rows.filter((r) => r.kind === 'PWA' && r.os === 'iOS').length },
-    { id: 'pwa', label: 'PWA', n: rows.filter((r) => r.kind === 'PWA').length },
+    { id: 'apk', label: 'أجهزة APK', n: rows.filter((r) => r.kind === 'APK').length },
+    { id: 'pwa', label: 'تثبيتات PWA', n: rows.filter((r) => r.kind === 'PWA').length },
+    { id: 'ios', label: 'iOS (ضمن PWA)', n: rows.filter((r) => r.kind === 'PWA' && r.os === 'iOS').length },
   ];
 
   return (
