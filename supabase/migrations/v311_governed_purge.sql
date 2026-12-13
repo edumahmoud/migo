@@ -112,21 +112,24 @@ BEGIN
 
   v_remaining := ARRAY(SELECT DISTINCT unnest(p_tables));
 
-  -- Order: a table may go once nothing else still in the set points at it.
+  -- Order: children first. A table may go once no other table still in the set points
+  -- AT it. (The first version of this asked the opposite question — "do I still point at
+  -- something?" — which produced parent-before-child and failed on the first real run;
+  -- the transaction rolled back and nothing was lost.)
   WHILE array_length(v_remaining, 1) > 0 LOOP
     v_batch := ARRAY[]::text[];
     FOREACH v_tbl IN ARRAY v_remaining LOOP
       IF NOT EXISTS (
         SELECT 1
           FROM pg_constraint c
-          JOIN pg_class ch ON ch.oid = c.conrelid
-          JOIN pg_class pa ON pa.oid = c.confrelid
+          JOIN pg_class ch ON ch.oid = c.conrelid      -- the child
+          JOIN pg_class pa ON pa.oid = c.confrelid     -- the parent
           JOIN pg_namespace n ON n.oid = ch.relnamespace
          WHERE c.contype = 'f'
            AND n.nspname = 'public'
-           AND ch.relname = v_tbl
-           AND pa.relname = ANY (v_remaining)
-           AND pa.relname <> ch.relname
+           AND pa.relname = v_tbl                      -- points at this table
+           AND ch.relname = ANY (v_remaining)          -- from a table still to be emptied
+           AND ch.relname <> pa.relname
       ) THEN
         v_batch := v_batch || v_tbl;
       END IF;
