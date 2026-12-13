@@ -39,6 +39,7 @@ import {
   Link2,
   BookOpen,
   Check,
+  Lock,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
@@ -1980,6 +1981,34 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
                       <Switch checked={row.checked} onCheckedChange={row.set} disabled={savingQuiz || generatingFromAi} className="mt-1 shrink-0" dir="ltr" />
                     </div>
                   ))}
+                </div>
+
+                {/* The gate switch and its pass mark. Without these a teacher cannot make a gate at all. */}
+                <div className="rounded-lg border p-3" dir={direction}>
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-white/15 dark:border dark:border-border text-teal-700 dark:text-foreground"><Lock className="h-4 w-4" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground leading-snug">{tr('اختبار البوابة', 'Gate quiz')}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground leading-snug">{tr('يمنع ما تختاره أدناه حتى يجتازه الطالب.', 'It holds what you choose below until the student passes it.')}</p>
+                    </div>
+                    <Switch checked={quizIsGate} onCheckedChange={setQuizIsGate} disabled={savingQuiz || generatingFromAi} className="mt-1 shrink-0" dir="ltr" />
+                  </div>
+                  {quizIsGate && (
+                    <div className="mt-3 flex items-center gap-2" dir={direction}>
+                      <label className="text-xs font-medium text-foreground">{t('exams.passThresholdLabel') || 'الحد الأدنى للنجاح (%)'}</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={quizPassThreshold}
+                        onChange={(e) => setQuizPassThreshold(e.target.value)}
+                        placeholder="60"
+                        className="h-8 w-20 rounded-lg border bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600"
+                        dir="ltr"
+                      />
+                      <span className="text-xs text-muted-foreground">%</span>
+                    </div>
+                  )}
                 </div>
 
                 {quizIsGate && (
