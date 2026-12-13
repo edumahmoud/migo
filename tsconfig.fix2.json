@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["next-env.d.ts", "src/app/page.tsx", "src/stores/auth-store.ts", "src/components/shared/app-header.tsx", "src/components/shared/user-avatar.tsx"] }
