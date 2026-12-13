@@ -1,5 +1,4 @@
 import type { NextRequest } from 'next/server';
-import { supabaseServer } from '@/lib/supabase-server';
 import { describeRequestDevice } from '@/lib/audit-context';
 import { categoryForAction, isAuditCategory, type AuditCategory } from '@/lib/audit/categories';
 
@@ -93,6 +92,9 @@ export function buildAuditRow(input: AuditEventInput) {
 export async function recordAuditEvent(input: AuditEventInput): Promise<boolean> {
   try {
     const row = buildAuditRow(input);
+    // Resolved here rather than at module load: the client is a module mock in tests, and a
+    // cached binding would send the row to whichever client happened to be installed first.
+    const { supabaseServer } = await import('@/lib/supabase-server');
     const { error } = await supabaseServer.from('audit_events').insert(row);
     if (error) {
       console.error('[audit] write failed:', row.action, error.message);
@@ -112,6 +114,7 @@ export async function recordAuditEvent(input: AuditEventInput): Promise<boolean>
 export async function resolveAuditActor(auth: { user: { id: string; email?: string | null }; role?: string | null }): Promise<AuditActor> {
   const base: AuditActor = { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null };
   try {
+    const { supabaseServer } = await import('@/lib/supabase-server');
     const { data } = await supabaseServer
       .from('users')
       .select('name, student_code, role')
