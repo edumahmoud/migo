@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { loadStudentLocks, lessonLockReason, lockMessage } from '@/lib/quiz-gate-server';
+import { isPass } from '@/lib/quiz-gate';
 
 // =====================================================
 // POST /api/lessons/[id]/progress
@@ -88,6 +89,28 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       const reason = lessonLockReason(locks, { id: lesson.id, unit_id: lesson.unit_id ?? null });
       if (reason) {
         return NextResponse.json({ success: false, code: 'lesson_locked', error: lockMessage(reason) }, { status: 403 });
+      }
+    }
+
+    // Completion is not a claim. When the lesson has a quiz, the student's own «تم» only stands once
+    // that quiz has a passing attempt at the quiz's mark; a lesson with no quiz is completed by the
+    // student who opened it. A teacher's override is the exception, by design.
+    if (action === 'complete' && !isOverride && !isAdmin && !isTeacher) {
+      const { data: lessonQuizzes } = await supabaseServer
+        .from('quizzes').select('id, pass_threshold').eq('lesson_id', lesson.id);
+      const quizRows = (lessonQuizzes ?? []) as Array<{ id: string; pass_threshold?: number | null }>;
+      if (quizRows.length > 0) {
+        const { data: attempts } = await supabaseServer
+          .from('scores').select('quiz_id, score, total').eq('student_id', userId)
+          .in('quiz_id', quizRows.map((q) => q.id));
+        const rows = (attempts ?? []) as Array<{ quiz_id: string; score: number | null; total: number | null }>;
+        const passed = quizRows.some((q) => rows.some((r) => r.quiz_id === q.id && isPass(r.score, r.total, q.pass_threshold)));
+        if (!passed) {
+          return NextResponse.json(
+            { success: false, code: 'evidence_required', error: 'أكمل اختبار الدرس واجتزه أولًا ليُحسب الدرس مكتملًا' },
+            { status: 403 },
+          );
+        }
       }
     }
 

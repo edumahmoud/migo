@@ -322,3 +322,26 @@ describe('prerequisite cycles are refused', () => {
     expect(String(body.error)).toContain('تدور');
   });
 });
+
+describe('completion needs evidence', () => {
+  beforeEach(base);
+
+  it('refuses «تم» on a lesson whose quiz was never passed', async () => {
+    quizzes = [{ id: 'q-l1', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: false, gate_mode: 'warn', pass_threshold: 60 }];
+    const res = await markProgress({ action: 'complete' }, 'l1');
+    expect(res.status).toBe(403);
+    expect((res.body as Record<string, unknown>).code).toBe('evidence_required');
+  });
+
+  it('accepts «تم» once the quiz is passed', async () => {
+    quizzes = [{ id: 'q-l1', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: false, gate_mode: 'warn', pass_threshold: 60 }];
+    scores = [{ quiz_id: 'q-l1', student_id: 'student-1', score: 6, total: 10 }];
+    const res = await markProgress({ action: 'complete' }, 'l1');
+    expect(res.status).toBe(200);
+  });
+
+  it('accepts «تم» on a lesson with no quiz at all', async () => {
+    const res = await markProgress({ action: 'complete' }, 'l1');
+    expect(res.status).toBe(200);
+  });
+});
