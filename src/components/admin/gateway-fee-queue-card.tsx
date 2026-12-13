@@ -154,7 +154,7 @@ export function GatewayFeeQueueCard() {
                     <td className="p-2 text-end font-mono">{money(job.gross, job.currency)}</td>
                     <td className="p-2 text-end font-mono">{job.fee === null ? '—' : money(job.fee, job.currency)}</td>
                     <td className="p-2 text-end font-mono">{job.attempts}/{job.max_attempts}</td>
-                    <td className="p-2">{job.state === 'posted' ? date(job.posted_at) : date(job.next_attempt_at)}</td>
+                    <td className="p-2">{job.state === 'posted' ? '—' : date(job.next_attempt_at)}</td>
                     <td className="p-2 text-center">
                       {job.retryable ? (
                         <Button size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={() => void retry([job.id])} disabled={busy}>
