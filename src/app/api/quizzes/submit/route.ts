@@ -71,6 +71,27 @@ export async function POST(request: NextRequest) {
     const startOk = quiz.require_bio === true ? await proofOk(body?.bioStartSecret) : false;
     const submitOk = quiz.require_bio === true ? await proofOk(body?.bioSecret) : false;
 
+    // Server-side duration: the clock is the attempt row written when the student opened the quiz,
+    // so reloading the page does not reset it. Only enforced when the teacher turned it on.
+    let attemptId: string | null = null;
+    if (quiz.enforce_duration === true && !isOwner) {
+      const minutes = Number(quiz.duration ?? 0);
+      const { data: open } = await supabaseServer
+        .from('quiz_attempt_starts')
+        .select('id, started_at, ends_at')
+        .eq('quiz_id', quizId).eq('student_id', uid).is('submitted_at', null)
+        .order('started_at', { ascending: false }).limit(1).maybeSingle();
+      const row = open as { id: string; started_at: string; ends_at: string | null } | null;
+      if (!row) {
+        return NextResponse.json({ success: false, error: 'لم تبدأ هذه المحاولة من الخادم — أعد فتح الاختبار' }, { status: 409 });
+      }
+      attemptId = row.id;
+      const deadline = row.ends_at ? Date.parse(row.ends_at) : Date.parse(row.started_at) + minutes * 60_000;
+      if (minutes > 0 && Date.now() > deadline) {
+        return NextResponse.json({ success: false, error: 'انتهى وقت الاختبار' }, { status: 409 });
+      }
+    }
+
     const questions: QuizQuestion[] = Array.isArray(quiz.questions) ? quiz.questions : [];
     if (questions.length === 0) return NextResponse.json({ success: false, error: 'لا توجد أسئلة' }, { status: 400 });
 
@@ -80,7 +101,9 @@ export async function POST(request: NextRequest) {
     const userAnswers = await Promise.all(questions.map(async (q, i) => {
       const raw = byIdx.get(i);
       const ans = (typeof raw === 'string' || (raw && typeof raw === 'object')) ? (raw as string | Record<string, string>) : '';
-      const isCorrect = await gradeAnswer(q, ans as string | Record<string, string>);
+      const isCorrect = await gradeAnswer(q, ans as string | Record<string, string>, {
+        strictCompletion: quiz.strict_completion === true,
+      });
       return { questionIndex: i, type: q.type, answer: ans, isCorrect };
     }));
     const score = userAnswers.filter((a) => a.isCorrect).length;
@@ -92,6 +115,13 @@ export async function POST(request: NextRequest) {
       ...(quiz.require_bio === true ? { bio_start_verified: startOk, bio_submit_verified: submitOk } : {}),
     }).select('id').single();
     if (insErr) return NextResponse.json({ success: false, error: 'فشل حفظ الدرجة' }, { status: 500 });
+
+    // The attempt is spent: mark it so the next submit needs a fresh start row.
+    if (attemptId) {
+      await supabaseServer.from('quiz_attempt_starts')
+        .update({ submitted_at: new Date().toISOString() })
+        .eq('id', attemptId);
+    }
 
     return NextResponse.json({ success: true, score, total: questions.length, userAnswers, scoreId: row?.id });
   } catch (e) {

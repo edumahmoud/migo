@@ -37,7 +37,9 @@ function completionLocal(student: string, correct: string): boolean | null {
   return null;
 }
 
-export async function gradeAnswer(q: QuizQuestion, answer: RawAnswer): Promise<boolean> {
+export type GradeOptions = { strictCompletion?: boolean };
+
+export async function gradeAnswer(q: QuizQuestion, answer: RawAnswer, options: GradeOptions = {}): Promise<boolean> {
   if (answer == null) return false;
   switch (q.type) {
     case 'mcq':
@@ -57,6 +59,13 @@ export async function gradeAnswer(q: QuizQuestion, answer: RawAnswer): Promise<b
       const student = answer.trim().slice(0, 1000);
       const correct = (q.correctAnswer || '').trim();
       if (!student) return false;
+      // Strict grading compares the two strings after the Arabic normalisation and nothing else:
+      // no substring credit, no AI verdict, so the same answer always scores the same.
+      if (options.strictCompletion) {
+        const s = normalizeLoose(student);
+        const c = normalizeLoose(correct);
+        return c.length > 0 && s === c;
+      }
       const local = completionLocal(student, correct);
       if (local !== null) return local;
       try {

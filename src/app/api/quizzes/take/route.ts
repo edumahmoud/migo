@@ -53,10 +53,38 @@ export async function POST(request: NextRequest) {
         const { count } = await supabaseServer.from('scores').select('id', { count: 'exact', head: true }).eq('quiz_id', quizId).eq('student_id', uid);
         if ((count || 0) > 0) full = true;
       }
+      // A retake is still possible: showing the key now would let the next attempt be a copy of it.
+      if (full && review && quiz.allow_retake === true && quiz.hide_key_on_retake !== false) full = false;
+    }
+
+    // Server-side clock for a timed quiz: opening it writes the attempt row the submit is judged by.
+    let attempt: { id: string; ends_at: string | null } | null = null;
+    if (!isStaff && quiz.enforce_duration === true && !review) {
+      const minutes = Number(quiz.duration ?? 0);
+      const { data: open } = await supabaseServer
+        .from('quiz_attempt_starts')
+        .select('id, ends_at')
+        .eq('quiz_id', quizId).eq('student_id', uid).is('submitted_at', null)
+        .order('started_at', { ascending: false }).limit(1).maybeSingle();
+      const existing = open as { id: string; ends_at: string | null } | null;
+      if (existing) {
+        attempt = existing;
+      } else {
+        const endsAt = minutes > 0 ? new Date(Date.now() + minutes * 60_000).toISOString() : null;
+        const { data: created } = await supabaseServer
+          .from('quiz_attempt_starts')
+          .insert({ quiz_id: quizId, student_id: uid, ends_at: endsAt })
+          .select('id, ends_at').single();
+        attempt = (created as { id: string; ends_at: string | null } | null) ?? null;
+      }
     }
 
     const questions: QuizQuestion[] = Array.isArray(quiz.questions) ? quiz.questions : [];
-    return NextResponse.json({ success: true, quiz: { ...quiz, questions: full ? questions : sanitizeQuestions(questions) } });
+    return NextResponse.json({
+      success: true,
+      quiz: { ...quiz, questions: full ? questions : sanitizeQuestions(questions) },
+      attempt,
+    });
   } catch (e) {
     console.error('[quizzes/take]', e);
     return NextResponse.json({ success: false, error: 'خطأ غير متوقع' }, { status: 500 });

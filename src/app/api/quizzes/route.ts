@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
 import { sanitizeQuestions } from '@/lib/quiz-sanitize';
+import { normalizeGateMode } from '@/lib/quiz-gate';
 import type { QuizQuestion } from '@/lib/types';
 import { generateQuiz, isAiError } from '@/lib/ai';
 import type { QuizGenerationOptions, QuizMixCounts } from '@/lib/ai/types';
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     const userId = authResult.user.id;
     const body = await request.json();
-    const { title, questions, summaryId, subject_id, show_results, show_review, allow_retake, pass_threshold, lesson_id, unit_id, is_gate, difficulty_mode, content_scope } = body;
+    const { title, questions, summaryId, subject_id, show_results, show_review, allow_retake, pass_threshold, lesson_id, unit_id, is_gate, difficulty_mode, content_scope, gate_mode, hide_key_on_retake, enforce_duration, strict_completion, allow_edit_with_attempts } = body;
 
     if (!title || !questions || !Array.isArray(questions)) {
       return NextResponse.json(
@@ -89,6 +90,11 @@ export async function POST(request: NextRequest) {
     if (unit_id !== undefined) {
       insertData.unit_id = unit_id || null;
     }
+    if (gate_mode !== undefined) insertData.gate_mode = normalizeGateMode(gate_mode);
+    if (hide_key_on_retake !== undefined) insertData.hide_key_on_retake = !!hide_key_on_retake;
+    if (enforce_duration !== undefined) insertData.enforce_duration = !!enforce_duration;
+    if (strict_completion !== undefined) insertData.strict_completion = !!strict_completion;
+    if (allow_edit_with_attempts !== undefined) insertData.allow_edit_with_attempts = !!allow_edit_with_attempts;
     if (is_gate !== undefined) {
       insertData.is_gate = !!is_gate;
     }
@@ -272,8 +278,32 @@ export async function PUT(request: NextRequest) {
         );
       }
 
+      // Editing the questions after somebody took the quiz rewrites what their stored answers mean,
+      // so it waits for the teacher to say yes on this quiz. Turning that switch on is itself an
+      // allowed update, so the same request may carry both.
+      const changesQuestions = body.updates && typeof body.updates === 'object' && 'questions' in (body.updates as Record<string, unknown>);
+      const allowsIt = (body.updates as Record<string, unknown> | undefined)?.allow_edit_with_attempts === true;
+      if (changesQuestions && !allowsIt) {
+        const quizAllows = (existingQuiz as { allow_edit_with_attempts?: boolean }).allow_edit_with_attempts === true;
+        if (!quizAllows) {
+          const { count } = await supabaseServer
+            .from('scores').select('id', { count: 'exact', head: true }).eq('quiz_id', quizId);
+          if ((count || 0) > 0) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: 'هذا الاختبار أدّاه طلاب بالفعل. عدّل الأسئلة فقط بعد السماح الصريح بذلك.',
+                code: 'quiz_has_attempts',
+                attempts: count,
+              },
+              { status: 409 },
+            );
+          }
+        }
+      }
+
       // Build the update payload from allowed fields
-      const allowedFields = ['allow_retake', 'show_results', 'show_review', 'duration', 'is_finished', 'title', 'pass_threshold', 'lesson_id', 'unit_id', 'is_gate', 'difficulty_mode', 'content_scope', 'questions_per_page', 'require_bio', 'require_face'];
+      const allowedFields = ['allow_retake', 'show_results', 'show_review', 'duration', 'is_finished', 'title', 'pass_threshold', 'lesson_id', 'unit_id', 'is_gate', 'difficulty_mode', 'content_scope', 'questions_per_page', 'require_bio', 'require_face', 'gate_mode', 'hide_key_on_retake', 'enforce_duration', 'strict_completion', 'allow_edit_with_attempts'];
       // NOTE: shuffle_questions is NOT in the DB schema — it's a client-side-only feature
       const updateData: Record<string, unknown> = {};
       for (const field of allowedFields) {
@@ -381,7 +411,7 @@ export async function PUT(request: NextRequest) {
       // Preserve the quiz settings for the re-generated quiz
       const { data: fullQuiz } = await supabaseServer
         .from('quizzes')
-        .select('allow_retake, show_results, show_review, duration, subject_id, is_finished, pass_threshold, lesson_id, unit_id, is_gate, difficulty_mode, content_scope, questions')
+        .select('allow_retake, show_results, show_review, duration, subject_id, is_finished, pass_threshold, lesson_id, unit_id, is_gate, gate_mode, hide_key_on_retake, enforce_duration, strict_completion, allow_edit_with_attempts, difficulty_mode, content_scope, questions')
         .eq('id', quizId)
         .single();
 
@@ -684,7 +714,7 @@ export async function DELETE(request: NextRequest) {
     if (!authResult.success) return authErrorResponse(authResult);
 
     const body = await request.json();
-    const { quizId } = body;
+    const { quizId, deleteResults } = body;
 
     if (!quizId) {
       return NextResponse.json(
@@ -712,6 +742,19 @@ export async function DELETE(request: NextRequest) {
         { success: false, error: 'غير مصرح بحذف هذا الاختبار' },
         { status: 403 }
       );
+    }
+
+    // Results are the student's history. The caller says which it wants, and the default keeps them:
+    // the score rows hold the quiz title themselves, so they stay readable after the quiz is gone.
+    const eraseResults = deleteResults === 'erase';
+    if (eraseResults) {
+      const { error: scoresError } = await supabaseServer.from('scores').delete().eq('quiz_id', quizId);
+      if (scoresError) {
+        return NextResponse.json({ success: false, error: 'تعذّر حذف النتائج' }, { status: 500 });
+      }
+    } else {
+      // Keep them, and detach them from the quiz that no longer exists.
+      await supabaseServer.from('scores').update({ quiz_id: null }).eq('quiz_id', quizId);
     }
 
     const { error: deleteError } = await supabaseServer
