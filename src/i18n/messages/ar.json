@@ -8032,5 +8032,6 @@
   "quizDeleteKeepResults": "الاحتفاظ بالنتائج في السجل",
   "quizDeleteKeepResultsHint": "تبقى النتائج في سجل الطلاب بعد حذف الاختبار.",
   "quizDeleteEraseResults": "حذف النتائج نهائيًا",
-  "quizDeleteEraseResultsHint": "تُحذف النتائج من سجلات الطلاب ولا يمكن استرجاعها."
+  "quizDeleteEraseResultsHint": "تُحذف النتائج من سجلات الطلاب ولا يمكن استرجاعها.",
+  "quizGateLockedBadge": "مقفل"
 }

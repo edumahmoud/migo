@@ -8031,5 +8031,6 @@
   "quizDeleteKeepResults": "Keep results in the history",
   "quizDeleteKeepResultsHint": "Results stay in the students' history after the quiz is deleted.",
   "quizDeleteEraseResults": "Delete the results permanently",
-  "quizDeleteEraseResultsHint": "Results are removed from the students' records and cannot be restored."
+  "quizDeleteEraseResultsHint": "Results are removed from the students' records and cannot be restored.",
+  "quizGateLockedBadge": "Locked"
 }

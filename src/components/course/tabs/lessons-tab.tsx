@@ -1798,11 +1798,14 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                       <div className="divide-y divide-muted/40">
                         {unitLessons.map((lesson, lessonIdx) => {
                           const lessonNumber = lessonIdx + 1;
+                          // A lesson held by an unpassed gate looks held, the same way a locked unit does,
+                          // so the student sees it before clicking instead of being refused after.
+                          const isLessonLocked = role === 'student' && gateLockedLessons.has(lesson.id);
                           return (
                             <div
                               key={lesson.id}
                               className={`group px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
-                                isUnitLocked
+                                isUnitLocked || isLessonLocked
                                   ? 'opacity-60 cursor-not-allowed'
                                   : 'hover:bg-muted/30 cursor-pointer'
                               }`}
@@ -1811,13 +1814,17 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                                   toast.error(t('unitLockedToast') || 'الوحدة متوقفة — لا يمكن فتح الدرس');
                                   return;
                                 }
+                                if (isLessonLocked) {
+                                  toast.error(t('quizGateLockedLesson') || 'أكمل اختبار البوابة أولًا لفتح هذا الدرس');
+                                  return;
+                                }
                                 if (role === 'teacher') handleEditLesson(lesson);
                                 else handleViewLesson(lesson);
                               }}
                             >
                               {/* Sequential number circle (or ✓ if completed) */}
                               <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                                isUnitLocked
+                                isUnitLocked || isLessonLocked
                                   ? 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground'
                                   : isLessonCompleted(lesson.id)
                                     ? 'bg-emerald-500 text-white dark:bg-white/10 dark:border dark:border-border dark:text-foreground'
@@ -1825,15 +1832,23 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                                       ? 'bg-emerald-100 text-emerald-700 dark:bg-white/10 dark:text-foreground'
                                       : 'bg-amber-100 text-amber-700 dark:bg-white/10 dark:text-foreground'
                               }`}>
-                                {isLessonCompleted(lesson.id) ? <CheckCircle2 className="h-4 w-4" /> : lessonNumber}
+                                {isLessonLocked
+                                  ? <Lock className="h-4 w-4" />
+                                  : isLessonCompleted(lesson.id) ? <CheckCircle2 className="h-4 w-4" /> : lessonNumber}
                               </div>
 
                               {/* Title + excerpt */}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <h4 className={`text-sm font-semibold line-clamp-1 ${isLessonCompleted(lesson.id) ? 'text-emerald-700 dark:text-foreground' : 'text-foreground'}`}>
+                                  <h4 className={`text-sm font-semibold line-clamp-1 ${isLessonLocked ? 'text-muted-foreground' : isLessonCompleted(lesson.id) ? 'text-emerald-700 dark:text-foreground' : 'text-foreground'}`}>
                                     {lesson.title}
                                   </h4>
+                                  {isLessonLocked && (
+                                    <Badge variant="outline" className="text-[10px] border-amber-300 dark:border-border bg-amber-50 dark:bg-white/10 text-amber-700 dark:text-foreground">
+                                      <Lock className="h-2.5 w-2.5 me-1" />
+                                      {t('quizGateLockedBadge') || 'مقفل'}
+                                    </Badge>
+                                  )}
                                   {role === 'teacher' && onRequestQuiz && (
                                     <button
                                       type="button"
