@@ -385,8 +385,7 @@ export async function requireCapability(
     };
   }
 
-  // TEMP DIAGNOSTIC: surface the resolved role so we can see what the lookup returns.
-  return { success: false, error: `غير مصرح بالوصول [role=${String(role)}]`, status: 403 };
+  return { success: false, error: 'غير مصرح بالوصول', status: 403 };
 }
 
 /**
