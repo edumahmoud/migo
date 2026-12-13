@@ -17,13 +17,12 @@
  * currency, a fee larger than the charge, or a settlement that contradicts the
  * components all fall back to the configured figure with a reason.
  *
- * Paymob is deliberately not wired. Its sandbox transaction reports zeros in
- * every fee column, so there is no evidence for which field wins when they
- * disagree, or whether VAT sits inside the fee. It stays on the configured
- * figure until that evidence exists.
+ * Paymob is wired the same way through `paymobActivationFee`: its transaction
+ * object documents `merchant_commission`, and a zero (which is what a Paymob
+ * sandbox transaction reports in every fee column) is never posted.
  */
 
-export type FeeSource = 'kashier_trx';
+export type FeeSource = 'kashier_trx' | 'paymob_inquiry';
 
 export type ActivationFeeDecision =
   | { kind: 'post_actual'; totalMinor: number; source: FeeSource }
@@ -113,12 +112,52 @@ export function kashierActivationFee(input: KashierFeeEvidence): ActivationFeeDe
   return { kind: 'post_actual', totalMinor: total, source: 'kashier_trx' };
 }
 
+export interface PaymobFeeEvidence {
+  /** `merchant_commission` from the transaction object, in EGP (null when Paymob sent none). */
+  fee: number | null;
+  /** Paymob's own `vat` field, when the transaction object carries one. */
+  vat: number | null;
+  /** The currency Paymob reported for the transaction, if any. */
+  reportedCurrency: string | null;
+  grossMinor: number;
+  currency: string;
+}
+
 /**
- * Paymob: no fee evidence exists yet, so nothing may be posted from it.
- * Kept as a named function so a caller cannot mistake "not wired" for "zero".
+ * Paymob's own fee for one verified transaction, or a reason to keep the
+ * configured figure.
+ *
+ * Paymob's transaction object documents one commission field,
+ * `merchant_commission` (an integer, in cents); `fetchPaymobFee` also accepts
+ * `accept_fees` / `purchase_fees` / `commission_fees` for integrations that
+ * expose the older names. No VAT field is documented for the transaction, so a
+ * missing VAT is treated as "not reported", not as zero VAT: the fee is posted
+ * as Paymob reported it, with no VAT split, which is exactly how v304 stores an
+ * evidence row when it has no VAT.
+ *
+ * A zero is never posted. Our own reading of a Paymob sandbox transaction was
+ * zeros in every fee column, so a zero says "Paymob has not priced this yet",
+ * not "this payment was free"; the job stays in the queue and the daily drain
+ * asks again.
  */
-export function paymobActivationFee(): ActivationFeeDecision {
-  return { kind: 'post_configured', reason: 'provider_not_wired' };
+export function paymobActivationFee(input: PaymobFeeEvidence): ActivationFeeDecision {
+  if (!Number.isSafeInteger(input.grossMinor) || input.grossMinor <= 0) {
+    return { kind: 'post_configured', reason: 'no_transaction' };
+  }
+  if (input.fee === null) return { kind: 'post_configured', reason: 'fee_components_missing' };
+  if (!Number.isFinite(input.fee) || input.fee < 0) return { kind: 'post_configured', reason: 'fee_malformed' };
+  if (input.reportedCurrency && input.reportedCurrency.toUpperCase() !== input.currency.toUpperCase()) {
+    return { kind: 'post_configured', reason: 'currency_mismatch' };
+  }
+  const feeMinor = Math.round(input.fee * 100);
+  const vatMinor = input.vat === null ? 0 : Math.round(input.vat * 100);
+  if (!Number.isSafeInteger(feeMinor) || !Number.isSafeInteger(vatMinor) || vatMinor < 0) {
+    return { kind: 'post_configured', reason: 'fee_malformed' };
+  }
+  const total = feeMinor + vatMinor;
+  if (total > input.grossMinor) return { kind: 'post_configured', reason: 'fee_exceeds_charge' };
+  if (total === 0) return { kind: 'post_configured', reason: 'zero_unconfirmed' };
+  return { kind: 'post_actual', totalMinor: total, source: 'paymob_inquiry' };
 }
 
 export interface DeductedFeeSplit {

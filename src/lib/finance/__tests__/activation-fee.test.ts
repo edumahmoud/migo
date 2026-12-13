@@ -28,16 +28,28 @@ describe('what the paid paths hand the activation', () => {
     expect(params).toEqual({ p_actual_gateway_fee: 5.7, p_actual_fee_source: 'kashier_trx' });
   });
 
-  test('Paymob is not wired and posts nothing', async () => {
+  test('Paymob posts the commission it reports, like Kashier', async () => {
     const params = await activationFeeParams({
       provider: 'paymob',
       transactionId: '593809492',
       currency: 'EGP',
       orderId: 'o1',
       siblings: [{ id: 'o1', paidMinor: 10000 }],
-      fetchFee: reported(KASHIER_RAW),
+      fetchFee: async () => ({ fee: 5.7, vat: null, currency: 'EGP', source: 'paymob_inquiry', raw: {} }),
     });
-    expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null });
+    expect(params).toEqual({ p_actual_gateway_fee: 5.7, p_actual_fee_source: 'paymob_inquiry' });
+  });
+
+  test('a Paymob zero is not posted: the job waits for the queue instead', async () => {
+    const params = await activationFeeParams({
+      provider: 'paymob',
+      transactionId: '593809492',
+      currency: 'EGP',
+      orderId: 'o1',
+      siblings: [{ id: 'o1', paidMinor: 10000 }],
+      fetchFee: async () => ({ fee: 0, vat: null, currency: 'EGP', source: 'paymob_inquiry', raw: {} }),
+    });
+    expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null, p_fee_reason: 'fee_components_missing' });
   });
 
   test('a provider outage leaves the activation on the configured fee, and says why', async () => {
