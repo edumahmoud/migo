@@ -147,6 +147,11 @@ export default function AdminVisitsSection() {
   const rangeLabel = data?.range_from && data?.range_to
     ? t('admin.visits.rangeShowing', { from: data.range_from, to: data.range_to })
     : null;
+  // The place lists answer to the same window as the chart. For a custom range the chip
+  // label alone («مخصص») says nothing, so they carry the two dates instead.
+  const listSuffix = period === 'custom' && data?.range_from && data?.range_to
+    ? `${data.range_from} → ${data.range_to}`
+    : (periods.find((p) => p.id === period)?.label ?? '');
 
   return (
     <div className="space-y-4">
@@ -296,8 +301,8 @@ export default function AdminVisitsSection() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {/* The period is part of the heading: without it the lists read as all-time. */}
-        <PlaceList title={`${t('admin.visits.topCountries')} · ${periods.find((p) => p.id === period)?.label ?? ''}`} icon={<Globe className="h-4 w-4" />} rows={current.countries} empty={t('admin.visits.noData')} />
-        <PlaceList title={`${t('admin.visits.topCities')} · ${periods.find((p) => p.id === period)?.label ?? ''}`} icon={<MapPin className="h-4 w-4" />} rows={current.cities} empty={t('admin.visits.noData')} />
+        <PlaceList title={`${t('admin.visits.topCountries')} · ${listSuffix}`} icon={<Globe className="h-4 w-4" />} rows={current.countries} empty={t('admin.visits.noData')} />
+        <PlaceList title={`${t('admin.visits.topCities')} · ${listSuffix}`} icon={<MapPin className="h-4 w-4" />} rows={current.cities} empty={t('admin.visits.noData')} />
       </div>
 
       <p className="text-[11px] leading-snug text-muted-foreground">{t('admin.visits.note')}</p>
