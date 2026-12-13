@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 import {
   CAPABILITIES,
   DEFAULT_SUPERVISOR_CAPABILITIES,
@@ -105,6 +106,15 @@ export async function PUT(request: NextRequest) {
   // Only known names are stored: a typo can never become a permission.
   const wanted = Array.from(new Set(capabilities.filter((c): c is string => typeof c === 'string' && isKnownCapability(c))));
 
+  // What the supervisor holds now, so the audit entry can show the change, not just the result.
+  const { data: beforeRows } = await supabaseServer
+    .from('supervisor_capabilities')
+    .select('capability')
+    .eq('user_id', userId);
+  const before = ((beforeRows ?? []) as { capability: string }[]).map((r) => r.capability).sort();
+  const granted = wanted.filter((c) => !before.includes(c)).sort();
+  const revoked = before.filter((c) => !wanted.includes(c)).sort();
+
   const { error: delErr } = await supabaseServer
     .from('supervisor_capabilities')
     .delete()
@@ -118,22 +128,20 @@ export async function PUT(request: NextRequest) {
     if (insErr) return NextResponse.json({ success: false, error: 'تعذّر حفظ الصلاحيات' }, { status: 500 });
   }
 
-  // One audit row per save: who granted what, to whom. Never blocks the save itself.
-  try {
-    await supabaseServer.from('audit_events').insert({
-      category: 'admin',
-      action: 'supervisor_capabilities.updated',
-      outcome: 'success',
-      severity: 'notice',
-      actor_id: auth.user.id,
-      actor_email: auth.user.email ?? null,
-      actor_role: 'superadmin',
-      target_type: 'user',
-      target_id: userId,
-      target_label: supervisor.name ?? supervisor.email ?? null,
-      metadata: { capabilities: wanted, supervisor_email: supervisor.email },
-    });
-  } catch { /* the save stands on its own */ }
+  // One entry per save through the shared helper: who changed what, for whom, old and new side
+  // by side. A failed log write never undoes the save.
+  await recordAuditEvent({
+    request,
+    category: 'permissions',
+    action: 'supervisor_capabilities.updated',
+    actor: await resolveAuditActor(auth),
+    target: { type: 'user', id: userId, label: supervisor.name ?? supervisor.email ?? userId },
+    before: { capabilities: before },
+    after: { capabilities: wanted },
+    changedFields: ['capabilities'],
+    reason: granted.length > 0 || revoked.length > 0 ? `granted ${granted.length}, revoked ${revoked.length}` : 'no change',
+    metadata: { granted, revoked, supervisor_email: supervisor.email },
+  });
 
   return NextResponse.json({ success: true, capabilities: wanted });
 }

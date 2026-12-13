@@ -15,12 +15,13 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { useTranslations } from '@/i18n/use-translations';
 import { SortTh } from '@/components/ui/sort-th';
 import { sortRows, type SortDir } from '@/lib/ui/sort';
+import { AUDIT_CATEGORIES, categoryLabel } from '@/lib/audit/categories';
 
 interface AuditEvent {
   id: string; seq: number; occurred_at: string; category: string; action: string; outcome: string; severity: string;
   actor_id: string | null; actor_email: string | null; actor_role: string | null; actor_name?: string | null;
   target_type: string | null; target_id: string | null; target_label: string | null; reason: string | null;
-  ip_address: string | null; user_agent: string | null; device_type: string | null; os_name: string | null;
+  stored_category?: string; ip_address: string | null; user_agent: string | null; device_type: string | null; os_name: string | null;
   browser_name: string | null; device_id: string | null; client_type: string | null; mac_address: string | null; mac_note: string | null;
   before_data: unknown; after_data: unknown; changed_fields: string[] | null; metadata: unknown; source: string | null;
   row_hash: string | null; retention_until: string | null;
@@ -98,7 +99,7 @@ const TEXT = {
   ar: {
     title: 'سجل التدقيق', desc: 'سجل لا يمكن تعديله أو حذفه لكل الأحداث الحساسة، محفوظ 12 شهرًا. للسوبر أدمن فقط.',
     total: 'إجمالي الأحداث', last24: 'آخر 24 ساعة', crit: 'حرجة (24 ساعة)', failed: 'محاولات دخول فاشلة (24 ساعة)', newDev: 'دخول من جهاز جديد (24 ساعة)',
-    category: 'الفئة', outcome: 'النتيجة', severity: 'الخطورة', all: 'الكل', search: 'بحث', actor: 'المستخدم (إيميل أو ID)', ip: 'IP', device: 'معرّف الجهاز', from: 'من', to: 'إلى',
+    category: 'الفئة', outcome: 'النتيجة', severity: 'الخطورة', all: 'الكل', search: 'بحث', actor: 'المستخدم (إيميل أو ID)', targetFilter: 'الهدف (مستخدم أو طلب)', cat: 'الفئة', ip: 'IP', device: 'معرّف الجهاز', from: 'من', to: 'إلى',
     apply: 'تطبيق', reset: 'مسح', verify: 'فحص سلامة السجل', export: 'تصدير CSV', refresh: 'تحديث',
     time: 'الوقت', who: 'المستخدم', action: 'الحدث', target: 'الهدف', dev: 'الجهاز', none: 'لا توجد أحداث', prev: 'السابق', next: 'التالي', page: 'صفحة',
     ok: 'السجل سليم: لم يتم العبث بأي حدث', bad: 'تحذير: تم اكتشاف خلل في سلسلة السجل', checked: 'حدث تم فحصه',
@@ -111,7 +112,7 @@ const TEXT = {
   en: {
     title: 'Audit log', desc: 'Tamper-proof record (append-only, hash-chained) of sensitive events, kept 12 months. Super admin only.',
     total: 'Total events', last24: 'Last 24 hours', crit: 'Critical (24h)', failed: 'Failed logins (24h)', newDev: 'New-device logins (24h)',
-    category: 'Category', outcome: 'Outcome', severity: 'Severity', all: 'All', search: 'Search', actor: 'User (email or ID)', ip: 'IP', device: 'Device ID', from: 'From', to: 'To',
+    category: 'Category', outcome: 'Outcome', severity: 'Severity', all: 'All', search: 'Search', actor: 'User (email or ID)', targetFilter: 'Target (user or request)', cat: 'Category', ip: 'IP', device: 'Device ID', from: 'From', to: 'To',
     apply: 'Apply', reset: 'Clear', verify: 'Verify integrity', export: 'Export CSV', refresh: 'Refresh',
     time: 'Time', who: 'User', action: 'Event', target: 'Target', dev: 'Device', none: 'No events', prev: 'Previous', next: 'Next', page: 'Page',
     ok: 'Log is intact: no event has been altered', bad: 'Warning: the log chain is broken', checked: 'events checked',
@@ -123,13 +124,12 @@ const TEXT = {
   },
 };
 
-const CATEGORIES = ['auth', 'user', 'finance', 'content', 'config', 'security', 'system'];
 const SEV_STYLE: Record<string, string> = {
   info: 'bg-slate-100 text-slate-700', notice: 'bg-blue-100 text-blue-700',
   warning: 'bg-amber-100 text-amber-800', critical: 'bg-red-100 text-red-700',
 };
 
-const emptyFilters = { category: '', outcome: '', severity: '', actor: '', ip: '', deviceId: '', q: '', from: '', to: '' };
+const emptyFilters = { category: '', outcome: '', severity: '', actor: '', target: '', ip: '', deviceId: '', q: '', from: '', to: '' };
 
 export default function AdminAuditLogSection() {
   const { locale } = useTranslations();
@@ -140,6 +140,9 @@ export default function AdminAuditLogSection() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [stats, setStats] = useState<Stats | null>(null);
+  // How many events each category holds under the current filters, so the admin picks from numbers.
+  const [catCounts, setCatCounts] = useState<Record<string, number>>({});
+  const [catTotal, setCatTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<'' | 'verify' | 'export'>('');
   const [integrity, setIntegrity] = useState<{ ok: boolean; checked?: number } | null>(null);
@@ -157,9 +160,11 @@ export default function AdminAuditLogSection() {
     setLoading(true);
     try {
       const headers = await getCachedAuthHeaders();
-      const [res, sres] = await Promise.all([
+      const countFilters = { ...applied, category: '' };
+      const [res, sres, cres] = await Promise.all([
         fetch(`/api/admin/audit?${qs(applied, { page: String(page), pageSize: String(pageSize) })}`, { headers }),
         fetch('/api/admin/audit?stats=1', { headers }),
+        fetch(`/api/admin/audit?categories=1&${qs(countFilters)}`, { headers }),
       ]);
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'fail');
@@ -167,6 +172,11 @@ export default function AdminAuditLogSection() {
       setTotal(data.total || 0);
       const sd = await sres.json().catch(() => null);
       if (sd?.success) setStats(sd.stats);
+      const cd = await cres.json().catch(() => null);
+      if (cd?.success) {
+        setCatCounts(Object.fromEntries((cd.categories ?? []).map((c: { category: string; count: number }) => [c.category, c.count])));
+        setCatTotal(cd.total ?? 0);
+      }
     } catch {
       toast.error(T.fail);
     } finally {
@@ -267,7 +277,12 @@ export default function AdminAuditLogSection() {
         <CardContent className="grid grid-cols-2 gap-3 p-3 md:grid-cols-4">
           <label className="text-xs">{T.category}
             <select className={selectCls} value={filters.category} onChange={set('category')}>
-              <option value="">{T.all}</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="">{T.all} ({catTotal})</option>
+              {AUDIT_CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {locale === 'en' ? c.labelEn : c.labelAr} ({catCounts[c.key] ?? 0})
+                </option>
+              ))}
             </select></label>
           <label className="text-xs">{T.outcome}
             <select className={selectCls} value={filters.outcome} onChange={set('outcome')}>
@@ -279,6 +294,7 @@ export default function AdminAuditLogSection() {
             </select></label>
           <label className="text-xs">{T.search}<Input value={filters.q} onChange={set('q')} /></label>
           <label className="text-xs">{T.actor}<Input value={filters.actor} onChange={set('actor')} /></label>
+          <label className="text-xs">{T.targetFilter}<Input value={filters.target} onChange={set('target')} /></label>
           <label className="text-xs">{T.ip}<Input value={filters.ip} onChange={set('ip')} /></label>
           <label className="text-xs">{T.device}<Input value={filters.deviceId} onChange={set('deviceId')} /></label>
           <div className="grid grid-cols-2 gap-2">
@@ -318,7 +334,8 @@ export default function AdminAuditLogSection() {
                     <td className="p-2"><span className={`rounded px-2 py-0.5 text-xs ${SEV_STYLE[ev.severity] || SEV_STYLE.info}`}>{T.sev[ev.severity] || ev.severity}</span></td>
                     <td className="p-2 text-xs md:whitespace-nowrap">{fmt(ev.occurred_at)}</td>
                     <td className="p-2">{ev.actor_name || ev.actor_email || (ev.actor_id ? ev.actor_id.slice(0, 8) : T.system)}</td>
-                    <td className="p-2"><div className="text-xs font-medium" title={ev.action}>{actionLabel(ev.action, locale)}</div><div className="font-mono text-[10px] text-muted-foreground" dir="ltr">{ev.action}</div><div className="text-xs text-muted-foreground">{T.outcomes[ev.outcome] || ev.outcome}</div></td>
+                    <td className="p-2"><div className="text-xs font-medium" title={ev.action}>{actionLabel(ev.action, locale)}</div>
+                      <div className="text-[10px] text-sky-700 dark:text-sky-300">{categoryLabel(ev.category, locale)}</div><div className="font-mono text-[10px] text-muted-foreground" dir="ltr">{ev.action}</div><div className="text-xs text-muted-foreground">{T.outcomes[ev.outcome] || ev.outcome}</div></td>
                     <td className="max-w-[120px] truncate p-2 md:max-w-[200px]">{ev.target_label || entityLabel(ev.target_type, locale) || '-'}</td>
                     <td className="hidden p-2 font-mono text-xs lg:table-cell">{ev.ip_address || '-'}</td>
                     <td className="hidden p-2 text-xs lg:table-cell">{[ev.device_type, ev.os_name, ev.browser_name].filter(Boolean).join(' / ') || '-'}</td>
