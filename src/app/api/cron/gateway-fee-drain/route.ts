@@ -8,9 +8,13 @@ import { drainGatewayFeeJobs } from '@/lib/finance/gateway-fee-drain';
  * Prices the gateway fees the activations could not establish. Runs where the
  * egress reaches Kashier, which is why it lives in the app and not in a script.
  *
- * Authentication, the same shape as the other cron routes:
- *   - CRON_SECRET set: the request must carry `Authorization: Bearer <secret>`.
- *   - CRON_SECRET unset: an authenticated admin may run it by hand.
+ * Authentication, either path:
+ *   - `Authorization: Bearer <CRON_SECRET>`, which is what Vercel sends when the
+ *     env var is set, or
+ *   - an authenticated admin session, so a person can run it by hand and watch
+ *     the fees land instead of waiting for the daily cron.
+ * The bearer alone used to be the rule whenever the secret existed, which locked
+ * the manual path out of the route it was written for.
  *
  * Safety: read-only for anything already priced. The ledger write goes through
  * apply_actual_gateway_fee, which refuses a row that already carries a non-zero
@@ -22,12 +26,11 @@ export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const provided = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-    if (provided !== cronSecret) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-  } else {
+  const provided = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  const cronAuthorised = Boolean(cronSecret) && provided === cronSecret;
+
+  if (!cronAuthorised) {
+    // Vercel's cron carries the bearer; a person running it by hand has a session.
     const auth = await requireAdmin(request);
     if (!auth.success) return authErrorResponse(auth);
   }
