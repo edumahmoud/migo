@@ -795,7 +795,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     }
   }, [fetchWithTimeout, getAuthToken]);
 
-  const handleChangeRole = async (userId: string, newRole: 'student' | 'teacher' | 'supervisor' | 'admin' | 'superadmin') => {
+  const handleChangeRole = async (userId: string, newRole: 'student' | 'teacher' | 'admin' | 'superadmin') => {
     setChangingRole(true);
     try {
       const token = await getAuthToken();
@@ -811,11 +811,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       const result = await res.json();
       if (result.success) {
         toast.success(t('admin.roleChanged'));
-        // A supervisor with no capabilities sees an empty dashboard, so the next step is said out
-        // loud at the moment the role is given, not left for them to discover.
-        if (newRole === 'supervisor') {
-          toast.info('الحساب بقى «مشرف متابعة». لسه محتاج تحدد صلاحياته من «صلاحيات المشرفين» — من غيرها مش هيشوف أي شاشة.');
-        }
         // Update selectedUser immediately so the dialog shows the new role
         setSelectedUser((prev) => prev ? { ...prev, role: newRole } as UserWithMeta : prev);
         // Refresh data in the background
@@ -2353,12 +2348,10 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                       {t('admin.changeUserRoleDesc')}
                     </p>
                     <div className="flex gap-2 flex-wrap">
-                      {(['student', 'teacher', 'supervisor', 'admin', 'superadmin'] as const)
+                      {(['student', 'teacher', 'admin', 'superadmin'] as const)
                         .filter((role) => {
                           if (profile.role === 'superadmin') return true;
-                          // A plain admin cannot hand out the supervisor role: it is granted from
-                          // the platform admin's side only, the same rule the API enforces.
-                          if (profile.role === 'admin') return role !== 'superadmin' && role !== 'admin' && role !== 'supervisor';
+                          if (profile.role === 'admin') return role !== 'superadmin' && role !== 'admin';
                           return false;
                         })
                         .map((role) => (
@@ -2373,7 +2366,7 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                             }`}
                           >
                             {changingRole ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                            {role === 'supervisor' ? 'مشرف متابعة' : getRoleLabel(role, t)}
+                            {getRoleLabel(role, t)}
                           </button>
                         ))}
                     </div>

@@ -303,8 +303,8 @@ export async function requireAdmin(request: NextRequest): Promise<AuthResponse &
 /**
  * The capabilities granted to one user, as stored in supervisor_capabilities.
  *
- * Only a supervisor has rows there; a superadmin holds every capability by role and a
- * plain admin is deliberately unchanged for now, so neither needs a lookup.
+ * An admin has rows there once the superadmin narrows what they may do; a superadmin holds every
+ * capability by role and never needs a lookup.
  */
 export async function getUserCapabilities(userId: string): Promise<string[]> {
   try {
@@ -326,24 +326,24 @@ export async function getUserCapabilities(userId: string): Promise<string[]> {
 /**
  * Authenticate + verify the caller may perform one named capability.
  *
- * superadmin: everything. admin: everything, unchanged for now. supervisor: only what is
+ * superadmin: everything. admin: everything until the superadmin narrows it.
  * written in supervisor_capabilities for that person — no row means 403. Anyone else: 403.
  *
- * This is the server-side half of the supervisor model. Hiding a button is a courtesy;
- * this is what actually stops a supervisor who calls the route directly.
+ * This is the server-side half of the capability model. Hiding a button is a courtesy;
+ * this is what actually stops an admin whose set does not include the capability.
  */
 /**
  * The role a request is judged by.
  *
  * The database is the source of truth. If that read fails (a null role), the token's own
  * app_metadata.role is used instead, the same fallback the superadmin path has always had, so a
- * transient read failure cannot lock a supervisor out of screens they were granted. Capability
- * grants are still read from the database, so this never widens what a supervisor may do.
+ * transient read failure cannot lock an admin out of screens they were granted. Capability grants
+ * are still read from the database, so this never widens what anyone may do.
  */
 export function resolveEffectiveRole(dbRole: UserRole | null, appRole: unknown): UserRole | null {
   if (dbRole) return dbRole;
   const claimed = typeof appRole === 'string' ? appRole : null;
-  if (claimed === 'superadmin' || claimed === 'admin' || claimed === 'supervisor') return claimed;
+  if (claimed === 'superadmin' || claimed === 'admin') return claimed;
   return null;
 }
 
@@ -361,7 +361,7 @@ export async function requireCapability(
     console.warn('[Auth] role read failed; using the token claim', { user: authResult.user.id, role });
   }
 
-  if (role === 'superadmin' || (role !== 'admin' && role !== 'supervisor' && appRole === 'superadmin')) {
+  if (role === 'superadmin' || (role !== 'admin' && appRole === 'superadmin')) {
     const mfa = await checkAdminMfa(request, authResult.user.id);
     if (mfa) return mfa;
     return { ...authResult, role: 'superadmin' };
@@ -371,18 +371,6 @@ export async function requireCapability(
     const mfa = await checkAdminMfa(request, authResult.user.id);
     if (mfa) return mfa;
     return { ...authResult, role };
-  }
-
-  if (role === 'supervisor') {
-    const mfa = await checkAdminMfa(request, authResult.user.id);
-    if (mfa) return mfa;
-    const capabilities = await getUserCapabilities(authResult.user.id);
-    if (capabilities.includes(capability)) return { ...authResult, role, capabilities };
-    return {
-      success: false,
-      error: 'هذه الصلاحية غير ممنوحة لك. اطلب من مدير المنصة منحها.',
-      status: 403,
-    };
   }
 
   return { success: false, error: 'غير مصرح بالوصول', status: 403 };

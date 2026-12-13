@@ -4,7 +4,7 @@ import type { AnnouncementAudience } from '@/lib/announcement-audience';
 // AttenDo - TypeScript Type Definitions
 // =====================================================
 
-export type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor' | 'registration_agent';
+export type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'registration_agent';
 
 export type UserStatus = 'online' | 'away' | 'busy' | 'offline' | 'invisible';
 

@@ -1,8 +1,9 @@
 // =====================================================
-// Moving a person onto the supervisor role from the users screen.
+// A role change from the users screen, and the record it leaves.
 //
-// Synthetic fixtures only. The rules: a superadmin may set the role, a plain admin may not, an
-// unknown role is still refused, and every change lands in the audit log with both roles.
+// Synthetic fixtures only. Every role change now writes one audit entry with both roles side by
+// side. 'supervisor' is not a role any more — a «مشرف» is an admin with a narrower capability set —
+// so it is refused like any other name that is not one of the five.
 // =====================================================
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
@@ -58,7 +59,7 @@ async function changeRole(newRole: string) {
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
 
-describe('moving a person onto the supervisor role', () => {
+describe('a role change from the users screen', () => {
   beforeEach(() => {
     calls = [];
     audits = [];
@@ -70,31 +71,35 @@ describe('moving a person onto the supervisor role', () => {
     };
   });
 
-  it('lets a superadmin set it', async () => {
-    const { status } = await changeRole('supervisor');
+  it('applies a normal role change and writes one audit entry with both roles', async () => {
+    const { status } = await changeRole('teacher');
 
     expect(status).toBe(200);
     const update = calls.find((c) => c.table === 'users' && c.op === 'update');
-    expect((update?.payload as Record<string, unknown>).role).toBe('supervisor');
-  });
-
-  it('writes one audit entry with both roles', async () => {
-    await changeRole('supervisor');
+    expect((update?.payload as Record<string, unknown>).role).toBe('teacher');
 
     expect(audits).toHaveLength(1);
     expect(audits[0]?.action).toBe('user.role_changed');
     expect(audits[0]?.category).toBe('permissions');
     expect(audits[0]?.before).toEqual({ role: 'student' });
-    expect(audits[0]?.after).toEqual({ role: 'supervisor' });
+    expect(audits[0]?.after).toEqual({ role: 'teacher' });
   });
 
-  it('refuses a plain admin', async () => {
-    requesterRole = 'admin';
+  it('refuses the retired supervisor role like any unknown name', async () => {
     const { status } = await changeRole('supervisor');
+
+    expect(status).toBe(400);
+    expect(calls.some((c) => c.op === 'update')).toBe(false);
+    expect(audits).toHaveLength(0);
+  });
+
+  it('refuses a plain admin moving another admin', async () => {
+    requesterRole = 'admin';
+    targetUser = { ...(targetUser as Record<string, unknown>), role: 'admin' };
+    const { status } = await changeRole('teacher');
 
     expect(status).toBe(403);
     expect(calls.some((c) => c.op === 'update')).toBe(false);
-    expect(audits).toHaveLength(0);
   });
 
   it('still refuses a role that does not exist', async () => {
@@ -104,7 +109,7 @@ describe('moving a person onto the supervisor role', () => {
 
   it('clears the pending state a self-registered student carried', async () => {
     targetUser = { ...(targetUser as Record<string, unknown>), account_status: 'pending' };
-    await changeRole('supervisor');
+    await changeRole('teacher');
 
     const update = calls.find((c) => c.table === 'users' && c.op === 'update');
     expect((update?.payload as Record<string, unknown>).account_status).toBe('active');

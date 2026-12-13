@@ -44,9 +44,6 @@ const L = {
     col_edit: 'تعديل',
     edit: 'تعديل الصلاحيات',
     none_granted: 'لا شيء ممنوح',
-    no_caps_yet: 'لسه مفيش صلاحيات',
-    no_caps_hint: 'مشرف من غير صلاحيات مش هيشوف أي شاشة. حدد صلاحياته من الجدول تحت.',
-    no_caps_banner: 'فيه مشرف واحد على الأقل لسه من غير صلاحيات — مش هيشوف أي شاشة لحد ما تحدد له.',
     code: 'كود الدخول',
   },
   en: {
@@ -64,9 +61,6 @@ const L = {
     col_edit: 'Edit',
     edit: 'Edit permissions',
     none_granted: 'Nothing granted',
-    no_caps_yet: 'No capabilities yet',
-    no_caps_hint: 'A supervisor with no capabilities sees no screens at all. Grant them from the table below.',
-    no_caps_banner: 'At least one supervisor has no capabilities yet — they will see no screens until you grant some.',
     code: 'Login code',
   },
 } as const;
@@ -158,11 +152,6 @@ export default function AdminSupervisorPermissionsSection() {
           <p className="text-xs text-muted-foreground">{l.none}</p>
         ) : (
           <>
-            {rows.some((r) => r.capabilities.length === 0) && (
-              <p className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 dark:border-amber-700/40 dark:bg-amber-900/20 dark:text-foreground">
-                {l.no_caps_banner}
-              </p>
-            )}
             <div className="overflow-x-auto rounded-md border">
               <table className="w-full text-xs">
                 <thead className="bg-muted/40 text-[11px] text-muted-foreground">
@@ -186,10 +175,7 @@ export default function AdminSupervisorPermissionsSection() {
                         </td>
                         <td className="p-2">
                           {held.length === 0 ? (
-                            <span className="text-[11px] font-medium text-amber-700 dark:text-foreground">
-                              {l.no_caps_yet}
-                              <span className="block font-normal text-muted-foreground">{l.no_caps_hint}</span>
-                            </span>
+                            <span className="text-[11px] text-muted-foreground">{l.none_granted}</span>
                           ) : (
                             <span className="flex flex-wrap gap-1">
                               {held.map((c) => (

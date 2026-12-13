@@ -607,7 +607,7 @@ function HomeContent() {
           setCurrentPage('student-dashboard');
         } else {
           setCurrentPage(
-            (user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor')
+            (user.role === 'superadmin' || user.role === 'admin')
               ? 'admin-dashboard'
               : user.role === 'teacher'
                 ? 'teacher-dashboard'
@@ -929,7 +929,7 @@ function HomeContent() {
   useEffect(() => {
     if (currentPage === 'quiz' && !viewingQuizId) {
       setCurrentPage(
-        (user?.role === 'superadmin' || user?.role === 'admin' || user?.role === 'supervisor')
+        (user?.role === 'superadmin' || user?.role === 'admin')
           ? 'admin-dashboard'
           : user?.role === 'teacher'
             ? 'teacher-dashboard'
@@ -941,7 +941,7 @@ function HomeContent() {
         setViewingSummaryId(null);
       } else {
         setCurrentPage(
-          (user?.role === 'superadmin' || user?.role === 'admin' || user?.role === 'supervisor')
+          (user?.role === 'superadmin' || user?.role === 'admin')
             ? 'admin-dashboard'
             : user?.role === 'teacher'
               ? 'teacher-dashboard'
@@ -1090,7 +1090,7 @@ function HomeContent() {
             onBack={() => {
               setViewingQuizId(null);
               setQuizReviewMode(false);
-              setCurrentPage((user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor') ? 'admin-dashboard' : user.role === 'teacher' ? 'teacher-dashboard' : 'student-dashboard');
+              setCurrentPage((user.role === 'superadmin' || user.role === 'admin') ? 'admin-dashboard' : user.role === 'teacher' ? 'teacher-dashboard' : 'student-dashboard');
             }}
             profile={user}
             reviewMode={quizReviewMode}
@@ -1114,13 +1114,13 @@ function HomeContent() {
   // Profile view — includes AppSidebar so the toggle button works
   if (currentPage === 'profile' && profileUserId) {
     const profileActiveSection = (() => {
-      if ((user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor')) return storedAdminSection || 'dashboard';
+      if ((user.role === 'superadmin' || user.role === 'admin')) return storedAdminSection || 'dashboard';
       if (user.role === 'teacher') return storedTeacherSection || 'dashboard';
       return storedStudentSection || 'dashboard';
     })();
 
     const profileSectionChangeHandler = (section: string) => {
-      if ((user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor')) {
+      if ((user.role === 'superadmin' || user.role === 'admin')) {
         setAdminSection(section as AdminSection);
       } else if (user.role === 'teacher') {
         setTeacherSection(section as TeacherSection);
@@ -1128,7 +1128,7 @@ function HomeContent() {
         setStudentSection(section as StudentSection);
       }
       setCurrentPage(
-        (user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor') ? 'admin-dashboard' :
+        (user.role === 'superadmin' || user.role === 'admin') ? 'admin-dashboard' :
         user.role === 'teacher' ? 'teacher-dashboard' : 'student-dashboard'
       );
     };
@@ -1160,7 +1160,7 @@ onSignOut={async () => {
             }
           }}
           onOpenSettings={() => {
-            if ((user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor')) {
+            if ((user.role === 'superadmin' || user.role === 'admin')) {
               setAdminSection('settings' as AdminSection);
               setCurrentPage('admin-dashboard');
             } else if (user.role === 'teacher') {
@@ -1196,7 +1196,7 @@ onSignOut={async () => {
             userId={profileUserId}
             currentUser={user}
             onBack={() => setCurrentPage(
-              (user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor') ? 'admin-dashboard' :
+              (user.role === 'superadmin' || user.role === 'admin') ? 'admin-dashboard' :
               user.role === 'teacher' ? 'teacher-dashboard' : 'student-dashboard'
             )}
           />
@@ -1230,7 +1230,7 @@ onSignOut={async () => {
     const isBannedUser = banInfo && user.role !== 'admin' && user.role !== 'superadmin';
 
     // Superadmin or Admin dashboard
-    if ((user.role === 'superadmin' || user.role === 'admin' || user.role === 'supervisor') || currentPage === 'admin-dashboard') {
+    if ((user.role === 'superadmin' || user.role === 'admin') || currentPage === 'admin-dashboard') {
       return (
         <DashboardErrorBoundary onFallbackToLogin={handleSignOut}>
           <AdminMfaGate onSignOut={handleSignOut}>

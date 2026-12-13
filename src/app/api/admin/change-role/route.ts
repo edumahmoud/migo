@@ -47,21 +47,10 @@ export async function POST(request: NextRequest) {
 
     const requesterRole = adminResult.role;
 
-    // 'supervisor' is a real role (the one the capabilities hang off), but it is not one of the
-    // five the picker used to offer. It is accepted here so a superadmin can move a person onto
-    // it; the permission is checked right below with the same rule as the admin role.
-    if (newRole !== 'supervisor'
-      && !['student', 'teacher', 'admin', 'superadmin', 'registration_agent'].includes(newRole)) {
+    if (!['student', 'teacher', 'admin', 'superadmin', 'registration_agent'].includes(newRole)) {
       return NextResponse.json(
         { success: false, error: 'دور غير صالح' },
         { status: 400 }
-      );
-    }
-
-    if (newRole === 'supervisor' && requesterRole !== 'superadmin') {
-      return NextResponse.json(
-        { success: false, error: 'فقط مدير المنصة يمكنه تعيين مشرف متابعة' },
-        { status: 403 }
       );
     }
 

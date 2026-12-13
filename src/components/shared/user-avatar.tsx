@@ -53,7 +53,7 @@ export function getRoleLabel(role: string, gender?: string | null, titleId?: str
   const isFemale = gender === 'female';
   if (role === 'student') return isFemale ? t('roles.studentWithGender.female') : t('roles.student');
   if (role === 'superadmin') return t('roles.superadmin');
-  if (role === 'admin' || role === 'supervisor') return t('roles.supervisor');
+  if (role === 'admin') return t('roles.supervisor');
   // For teachers, show academic title if available
   const title = getTitleLabel(titleId, gender, t);
   if (title) return title;

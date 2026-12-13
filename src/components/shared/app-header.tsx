@@ -28,7 +28,7 @@ import { supabase } from '@/lib/supabase';
 interface AppHeaderProps {
   userName: string;
   userId: string;
-  userRole: 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor' | 'registration_agent';
+  userRole: 'student' | 'teacher' | 'admin' | 'superadmin' | 'registration_agent';
   userGender?: string | null;
   titleId?: string | null;
   avatarUrl?: string;
@@ -70,7 +70,7 @@ export default function AppHeader({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { openProfile, setReportsUnreadCount } = useAppStore();
-  const isAdminRole = userRole === 'admin' || userRole === 'superadmin' || userRole === 'supervisor';
+  const isAdminRole = userRole === 'admin' || userRole === 'superadmin';
   const { myStatus, init: initStatusStore } = useStatusStore();
   const isInternetOnline = useInternetStore((s) => s.isOnline);
   const { t, direction } = useTranslations();
@@ -129,7 +129,7 @@ export default function AppHeader({
     ? (isFemale ? t('roles.studentWithGender.female') : t('roles.studentWithGender.male'))
     : userRole === 'superadmin'
       ? (isFemale ? t('roles.superadminFemale') : t('roles.superadmin'))
-      : userRole === 'admin' || userRole === 'supervisor'
+      : userRole === 'admin'
         ? t('roles.supervisor')
         : userRole === 'registration_agent'
           ? (isFemale ? t('roles.registration_agentWithGender.female') : t('roles.registration_agentWithGender.male'))
@@ -336,7 +336,7 @@ export default function AppHeader({
 // -------------------------------------------------------
 // Active section label (shows current section name on mobile)
 // -------------------------------------------------------
-function ActiveSectionLabel({ role }: { role: 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor' | 'registration_agent' }) {
+function ActiveSectionLabel({ role }: { role: 'student' | 'teacher' | 'admin' | 'superadmin' | 'registration_agent' }) {
   const { studentSection, teacherSection, adminSection } = useAppStore();
   const { t } = useTranslations();
 
@@ -370,7 +370,7 @@ function ActiveSectionLabel({ role }: { role: 'student' | 'teacher' | 'admin' | 
     cheatAlerts: 'تنبيهات الأجهزة',
   };
 
-  const activeSection = role === 'student' ? studentSection : role === 'teacher' ? teacherSection : (role === 'admin' || role === 'superadmin' || role === 'supervisor') ? adminSection : role === 'registration_agent' ? 'registration' : 'dashboard';
+  const activeSection = role === 'student' ? studentSection : role === 'teacher' ? teacherSection : (role === 'admin' || role === 'superadmin') ? adminSection : role === 'registration_agent' ? 'registration' : 'dashboard';
   const label = sectionLabels[activeSection] || (activeSection === 'registration' ? (t('nav.registration') || 'الوكلاء') : '');
 
   return (

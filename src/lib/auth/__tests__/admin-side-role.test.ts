@@ -7,9 +7,9 @@ describe('who may reach the admin side', () => {
     expect(canUseAdminSide('superadmin')).toBe(true);
   });
 
-  it('lets a supervisor in, because their capabilities decide what they can do', () => {
-    expect(canUseAdminSide('supervisor')).toBe(true);
-    expect(ADMIN_SIDE_ROLES).toContain('supervisor');
+  it('does not treat the retired supervisor role as a way in', () => {
+    expect(canUseAdminSide('supervisor')).toBe(false);
+    expect(ADMIN_SIDE_ROLES).not.toContain('supervisor');
   });
 
   it('still refuses everyone else', () => {

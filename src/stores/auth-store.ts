@@ -166,7 +166,7 @@ async function checkAndPromoteFirstUser(userId: string): Promise<UserProfile | n
 
 // --- Fallback Profile Helper ---
 
-type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin' | 'supervisor';
+type UserRole = 'student' | 'teacher' | 'admin' | 'superadmin';
 
 /**
  * Override the profile's role from app_metadata if the user is a superadmin.
@@ -216,9 +216,9 @@ function createFallbackProfile(authUser: { id: string; email?: string; user_meta
 // --- Role-based dashboard helper ---
 
 function getDashboardForRole(role: string): string {
-  // A supervisor works inside the admin dashboard; the capabilities decide which of its
-  // screens open for them, so the role itself must not fall through to the student one.
-  if (role === 'superadmin' || role === 'admin' || role === 'supervisor') return 'admin-dashboard';
+  // An admin (which is what a «مشرف» is) works inside the admin dashboard, so the role
+  // itself must not fall through to the student one.
+  if (role === 'superadmin' || role === 'admin') return 'admin-dashboard';
   if (role === 'teacher') return 'teacher-dashboard';
   return 'student-dashboard';
 }
