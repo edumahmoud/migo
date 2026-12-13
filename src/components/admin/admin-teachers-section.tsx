@@ -978,7 +978,6 @@ export default function AdminTeachersSection() {
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colCommission')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colFixedFee')}</th>
                       <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colGwShare')}</th>
-                      <th className="p-3 text-center font-medium text-violet-600 dark:text-foreground">{t('adminTeachers.colRefundFee')}</th>
                       <th className="p-3 text-center font-medium text-sky-600 dark:text-foreground">{t('adminTeachers.colAutopay')}</th>
                       <th className="p-3 text-center font-medium"></th>
                     </tr>
