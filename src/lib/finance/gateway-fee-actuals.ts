@@ -26,6 +26,13 @@ export interface ActualFee {
   vat: number | null;
   currency: string | null;
   source: 'paymob_inquiry' | 'kashier_trx';
+  /**
+   * The provider's own order id for this payment, when it reports one: Kashier's
+   * `body.order.orderId`, which is what their dashboard shows and what a person
+   * quotes when they call support. Our own order uuid is what we sent as
+   * `merchantOrderId`, so the two are different ids for the same payment.
+   */
+  gatewayOrderId: string | null;
   raw: unknown;
 }
 
@@ -96,7 +103,9 @@ export async function fetchPaymobFee(txnId: string, creds: GatewayCredentialsLik
   if (fee === null && vat === null) {
     throw new GatewayFeeUnavailableError('paymob', `transaction ${txnId} carries no fee fields`);
   }
-  return { fee, vat, currency: typeof t.currency === 'string' ? t.currency : null, source: 'paymob_inquiry', raw: t };
+  const order = (t.order ?? null) as Record<string, unknown> | null;
+  const gatewayOrderId = order && (typeof order.id === 'number' || typeof order.id === 'string') ? String(order.id) : null;
+  return { fee, vat, currency: typeof t.currency === 'string' ? t.currency : null, source: 'paymob_inquiry', gatewayOrderId, raw: t };
 }
 
 export async function fetchKashierFee(txnId: string, creds: GatewayCredentialsLike): Promise<ActualFee> {
@@ -141,7 +150,8 @@ export async function fetchKashierFee(txnId: string, creds: GatewayCredentialsLi
   const currency = typeof (data?.currency ?? data?.amountCurrency) === 'string'
     ? ((data?.currency ?? data?.amountCurrency) as string)
     : null;
-  return { fee, vat, currency, source: 'kashier_trx', raw: j };
+  const gatewayOrderId = typeof order.orderId === 'string' && order.orderId.trim() ? order.orderId.trim() : null;
+  return { fee, vat, currency, source: 'kashier_trx', gatewayOrderId, raw: j };
 }
 
 /** Fetch the actual fee for one transaction, or throw GatewayFeeUnavailableError. */
