@@ -191,6 +191,23 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // A plan the client named that did not survive the filters is a stale choice: the plan was
+  // switched off, deleted, or belongs to another course. Skipping it quietly left the subject with
+  // no plan and the price fell back to the course's own field, which is 0 on every course priced
+  // by plans — a paid course activated for free. The order is refused instead.
+  const resolvedPlanIds = new Set(Array.from(plansBySubjectId.values()).map((p) => p.id));
+  const unresolvedPlanIds = Array.from(allPlanIdsToFetch).filter((pid) => !resolvedPlanIds.has(pid));
+  if (unresolvedPlanIds.length > 0) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'خطة الاشتراك المختارة غير مفعّلة أو لا تنتمي لهذا المقرر — اختر خطة متاحة من جديد',
+        unavailable_plan_ids: unresolvedPlanIds,
+      },
+      { status: 400 },
+    );
+  }
+
   // Legacy single-planId support: if planId is provided, use it for ALL
   // subjects (backward compat with old callers that send a single planId).
   // But only if the plan's subject is in the requested list.
@@ -391,18 +408,28 @@ export async function POST(request: NextRequest) {
     // subscriptions where subject A might have a free plan and subject B
     // might have a yearly plan.
     const subjectPlan = plansBySubjectId.get(subjectId);
+    // A course that has plan rows is priced by them and nothing else. The legacy subject price is
+    // only for courses that never had plans, so a plan id going stale can never turn a paid course
+    // into a free activation.
+    const subjectPlanRows = plansBySubject.get(subjectId) ?? [];
+    const pricedByPlans = subjectPlanRows.length > 0;
     const effectivePlanId = subjectPlan?.id ?? legacyPlanId ?? null;
     const effectivePriceOverride = subjectPlan?.price ?? planPriceOverride ?? null;
-    const effectiveDurationDays = subjectPlan?.duration_days ?? planDurationDays ?? null;
+    const effectiveDurationDays = subjectPlan?.duration_days
+      ?? planDurationDays
+      ?? (pricedByPlans && coursePrice.plan ? Number(coursePrice.plan.duration_days ?? 0) : null);
     const effectivePeriodType = subjectPlan?.period_type ?? planPeriodType ?? null;
     const effectivePeriodLabel = subjectPlan?.period_label ?? planPeriodLabel ?? null;
 
     console.log('[student/orders] SUBJECT', subjectId, '→ subject.price:', subject.price, 'effectivePriceOverride:', effectivePriceOverride, 'subjectPlan:', subjectPlan ? `found (price=${subjectPlan.price})` : 'NOT FOUND');
 
-    // The price that matters is the one the student is buying: the chosen plan's
-    // price when there is a plan, otherwise the subject's own price. Reading the
-    // subject price alone made a 500-EGP plan look free and parked a zero order.
-    const effectivePrice = effectivePriceOverride !== null ? effectivePriceOverride : Number(subject.price);
+    // The price that matters is the one the student is buying: the chosen plan's price when there
+    // is a plan, and for a course priced by plans the resolved plan price — never the legacy field.
+    const effectivePrice = effectivePriceOverride !== null
+      ? effectivePriceOverride
+      : pricedByPlans
+        ? coursePrice.price
+        : Number(subject.price);
 
     if (effectivePrice === 0) {
       // A zero-price order is a real grant, not a request: it activates here and

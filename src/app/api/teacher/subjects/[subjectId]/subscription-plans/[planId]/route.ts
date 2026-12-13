@@ -43,6 +43,27 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   // statement (subject_plan_single_default), so there is never more than one.
   if (body.is_default !== undefined) updatePayload.is_default = body.is_default === true;
 
+  // The plan that prices the course cannot be switched off on its own: the course would keep a
+  // mark on something nobody can buy, and the teacher would not know which plan is now in force.
+  // Switching it off together with dropping the mark is explicit, so that is allowed.
+  if (updatePayload.is_active === false && updatePayload.is_default !== false) {
+    const { data: currentPlan } = await supabaseServer
+      .from('subject_subscription_plans')
+      .select('is_default')
+      .eq('id', planId)
+      .eq('subject_id', subjectId)
+      .maybeSingle();
+    if ((currentPlan as { is_default: boolean } | null)?.is_default === true) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'الخطة دي هي الخطة الأساسية للمقرر — حدد خطة أساسية تانية قبل ما تعطّلها.',
+        },
+        { status: 400 },
+      );
+    }
+  }
+
   const { data, error } = await supabaseServer
     .from('subject_subscription_plans')
     .update(updatePayload)
