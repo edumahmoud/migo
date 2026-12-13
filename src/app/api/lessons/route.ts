@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import type { Lesson } from '@/lib/types';
+import { loadStudentLocks, lessonLockReason } from '@/lib/quiz-gate-server';
 
 /**
  * GET /api/lessons?subject_id=xxx
@@ -111,7 +112,22 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      return NextResponse.json({ lessons: lessons as Lesson[] });
+      // A lesson the student's gates or prerequisites hold is still listed, so the path shows where it
+      // sits, but it says it is locked and its body is not sent. The same rule the screens draw decides
+      // this, so the browser and the API cannot disagree.
+      const rows = (lessons ?? []) as Lesson[];
+      const locks = await loadStudentLocks(supabaseServer, {
+        studentId: userId,
+        subjectId,
+        lessons: rows.map((l) => ({ id: l.id, unit_id: l.unit_id ?? null, prerequisite_lesson_id: (l as { prerequisite_lesson_id?: string | null }).prerequisite_lesson_id ?? null })),
+      });
+      const marked = rows.map((l) => {
+        const reason = lessonLockReason(locks, { id: l.id, unit_id: l.unit_id ?? null });
+        if (!reason) return { ...l, locked: false };
+        const { content_json: _cj, content_html: _ch, published_json: _pj, ...rest } = l as Lesson & Record<string, unknown>;
+        return { ...rest, locked: true, locked_reason: reason };
+      });
+      return NextResponse.json({ lessons: marked });
     }
   } catch (error) {
     console.error('[Lessons API] GET unexpected error:', error);

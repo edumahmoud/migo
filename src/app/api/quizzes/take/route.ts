@@ -5,6 +5,7 @@ import { checkRateLimit, validateRequest } from '@/lib/api-security';
 import { sanitizeQuestions } from '@/lib/quiz-sanitize';
 import type { QuizQuestion } from '@/lib/types';
 import { checkFacePass } from '@/lib/face-pass';
+import { loadStudentLocks, quizLockReason, lockMessage } from '@/lib/quiz-gate-server';
 
 export const runtime = 'nodejs';
 
@@ -45,6 +46,15 @@ export async function POST(request: NextRequest) {
       const { data: link } = await supabaseServer
         .from('teacher_student_links').select('id').eq('teacher_id', quiz.user_id).eq('student_id', uid).eq('status', 'approved').maybeSingle();
       if (!link) return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
+      // A quiz that sits behind a gate its own lesson or unit holds does not open, even by calling
+      // this route directly. Review mode stays open: the student already has that attempt.
+      if (!review && quiz.subject_id) {
+        const locks = await loadStudentLocks(supabaseServer, { studentId: uid, subjectId: quiz.subject_id });
+        const reason = quizLockReason(locks, { lesson_id: quiz.lesson_id ?? null, unit_id: quiz.unit_id ?? null });
+        if (reason) {
+          return NextResponse.json({ success: false, code: 'quiz_locked', error: lockMessage(reason) }, { status: 403 });
+        }
+      }
       // Official exam with camera check: no questions without a pass the server issued after a live face match.
       if (!review && quiz.require_face === true && !checkFacePass(body?.facePass, uid, `exam:${quizId}`)) {
         return NextResponse.json({ success: false, code: 'face_required', error: 'هذا الاختبار يحتاج التحقق بالوجه' }, { status: 403 });

@@ -1,0 +1,184 @@
+import { describe, expect, it, mock, beforeEach } from 'bun:test';
+
+// The lock has to hold when the browser asks the API directly, not only when the screen draws it.
+// Each case below calls the route itself with the throwaway student's token.
+
+type Row = Record<string, unknown>;
+type Q = { table: string; filters: Record<string, unknown>; in?: { col: string; values: unknown[] } };
+let queries: Q[] = [];
+let quizzes: Row[] = [];
+let lessons: Row[] = [];
+let units: Row[] = [];
+let scores: Row[] = [];
+let progress: Row[] = [];
+let subjectRow: Row | null = { id: 'subj-1', lesson_progression_enabled: false };
+
+const matches = (row: Row, filters: Record<string, unknown>) =>
+  Object.entries(filters).every(([k, v]) => (v === undefined ? true : row[k] === v));
+
+mock.module('@/lib/supabase-server', () => {
+  const make = (table: string) => {
+    const q: Q = { table, filters: {} };
+    queries.push(q);
+    const chain: Record<string, unknown> = {};
+    const self = () => chain;
+    chain.select = self;
+    chain.eq = (col: string, v: unknown) => { q.filters[col] = v; return chain; };
+    chain.in = (col: string, values: unknown[]) => { q.in = { col, values }; return chain; };
+    chain.order = self;
+    chain.limit = self;
+    chain.is = self;
+    chain.insert = () => chain;
+    chain.maybeSingle = async () => {
+      if (table === 'subjects') return { data: subjectRow, error: null };
+      if (table === 'subject_students') return { data: { status: 'approved' }, error: null };
+      if (table === 'teacher_student_links') return { data: { id: 'link-1' }, error: null };
+      return { data: null, error: null };
+    };
+    chain.single = async () => {
+      if (table === 'quizzes') {
+        const row = quizzes.find((r) => r.id === q.filters.id) ?? null;
+        return { data: row, error: row ? null : { message: 'not found' } };
+      }
+      return { data: null, error: null };
+    };
+    chain.then = (res: (v: unknown) => unknown) => {
+      let data: Row[] = [];
+      if (table === 'quizzes') data = quizzes.filter((r) => matches(r, q.filters));
+      else if (table === 'lessons') data = lessons.filter((r) => matches(r, q.filters));
+      else if (table === 'lesson_units') data = units.filter((r) => matches(r, q.filters));
+      else if (table === 'scores') data = scores.filter((r) => matches(r, q.filters));
+      else if (table === 'lesson_progress') data = progress.filter((r) => matches(r, q.filters));
+      if (q.in) data = data.filter((r) => q.in!.values.includes(r[q.in!.col]));
+      return Promise.resolve(res({ data, error: null, count: data.length })).then(res);
+    };
+    return chain;
+  };
+  return { supabaseServer: { from: (table: string) => make(table) } };
+});
+
+mock.module('@/lib/auth-helpers', async () => {
+  const actual = await import('@/lib/auth-helpers');
+  return {
+    ...actual,
+    authenticateRequest: async () => ({ success: true, user: { id: 'student-1', app_metadata: {} } }),
+    authErrorResponse: () => new Response('{}', { status: 401 }),
+    getUserRole: async () => 'student',
+  };
+});
+
+mock.module('@/lib/api-security', async () => {
+  const actual = await import('@/lib/api-security');
+  return {
+    ...actual,
+    checkRateLimit: () => ({ allowed: true, remaining: 100, retryAfterMs: 0 }),
+    getRateLimitHeaders: () => ({}),
+    validateRequest: () => null,
+  };
+});
+
+import { GET as getLessons } from '@/app/api/lessons/route';
+import { POST as takeQuiz } from '@/app/api/quizzes/take/route';
+
+const listLessons = async () => {
+  const res = await getLessons({ url: 'https://app/api/lessons?subject_id=subj-1', headers: new Headers() } as unknown as Parameters<typeof getLessons>[0]);
+  return { status: res.status, body: (await res.json()) as { lessons?: Array<Record<string, unknown>> } };
+};
+
+const take = async (quizId: string) => {
+  const res = await takeQuiz({ json: async () => ({ quizId }), url: 'https://app/api/quizzes/take', headers: new Headers() } as unknown as Parameters<typeof takeQuiz>[0]);
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+};
+
+const base = () => {
+  queries = [];
+  quizzes = [];
+  subjectRow = { id: 'subj-1', lesson_progression_enabled: false };
+  units = [
+    { id: 'u1', subject_id: 'subj-1', order_index: 1 },
+    { id: 'u2', subject_id: 'subj-1', order_index: 2 },
+  ];
+  lessons = [
+    { id: 'l1', subject_id: 'subj-1', unit_id: 'u1', order_index: 1, status: 'published', title: 'L1', published_json: { secret: 'body-1' }, prerequisite_lesson_id: null },
+    { id: 'l2', subject_id: 'subj-1', unit_id: 'u1', order_index: 2, status: 'published', title: 'L2', published_json: { secret: 'body-2' }, prerequisite_lesson_id: null },
+    { id: 'l3', subject_id: 'subj-1', unit_id: 'u2', order_index: 3, status: 'published', title: 'L3', published_json: { secret: 'body-3' }, prerequisite_lesson_id: null },
+  ];
+  scores = [];
+  progress = [];
+};
+
+describe('the gate holds when the API is called directly', () => {
+  beforeEach(base);
+
+  it('«تنبيه فقط» locks nothing and every lesson keeps its body', async () => {
+    quizzes = [{ id: 'q-warn', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'warn', pass_threshold: 60 }];
+    const { body } = await listLessons();
+    const rows = body.lessons ?? [];
+    expect(rows.every((r) => r.locked === false)).toBe(true);
+    expect(rows.every((r) => r.published_json !== undefined)).toBe(true);
+  });
+
+  it('«الدرس التالي» withholds the next lesson body until the gate is passed', async () => {
+    quizzes = [{ id: 'q-nl', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60 }];
+    const { body } = await listLessons();
+    const byId = new Map((body.lessons ?? []).map((r) => [r.id as string, r]));
+    expect(byId.get('l1')?.locked).toBe(false);
+    expect(byId.get('l2')?.locked).toBe(true);
+    expect(byId.get('l2')?.locked_reason).toBe('gate');
+    expect(byId.get('l2')?.published_json).toBeUndefined();
+    // a later unit is untouched by next_lesson
+    expect(byId.get('l3')?.locked).toBe(false);
+  });
+
+  it('«الوحدة التالية» withholds every later unit until the gate is passed', async () => {
+    quizzes = [{ id: 'q-nu', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l2', unit_id: 'u1', is_gate: true, gate_mode: 'next_unit', pass_threshold: 60 }];
+    const { body } = await listLessons();
+    const byId = new Map((body.lessons ?? []).map((r) => [r.id as string, r]));
+    expect(byId.get('l3')?.locked).toBe(true);
+    expect(byId.get('l3')?.published_json).toBeUndefined();
+    expect(byId.get('l2')?.locked).toBe(false);
+  });
+
+  it('unlocks once the student has a passing attempt', async () => {
+    quizzes = [{ id: 'q-nl', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60 }];
+    scores = [{ quiz_id: 'q-nl', student_id: 'student-1', score: 1, total: 1 }];
+    const { body } = await listLessons();
+    const byId = new Map((body.lessons ?? []).map((r) => [r.id as string, r]));
+    expect(byId.get('l2')?.locked).toBe(false);
+    expect(byId.get('l2')?.published_json).toBeDefined();
+  });
+
+  it('refuses to open the quiz that sits behind a held lesson', async () => {
+    quizzes = [
+      { id: 'q-nl', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60, questions: [], allow_retake: true },
+      { id: 'q-next', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l2', unit_id: 'u1', is_gate: false, gate_mode: 'warn', pass_threshold: 60, questions: [{ type: 'mcq', question: 'Q', options: ['A', 'B'], correctAnswer: 'A' }] },
+    ];
+    const refused = await take('q-next');
+    expect(refused.status).toBe(403);
+    expect(refused.body.code).toBe('quiz_locked');
+    expect(refused.body.success).toBe(false);
+  });
+
+  it('lets the gate quiz itself open', async () => {
+    quizzes = [{ id: 'q-nl', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60, questions: [{ type: 'mcq', question: 'Q', options: ['A', 'B'], correctAnswer: 'A' }], allow_retake: true }];
+    const ok = await take('q-nl');
+    expect(ok.status).toBe(200);
+    expect(ok.body.success).toBe(true);
+  });
+
+  it('locks a lesson whose prerequisite is not completed only when progression is on', async () => {
+    lessons[1].prerequisite_lesson_id = 'l1';
+    const off = await listLessons();
+    expect((off.body.lessons ?? []).find((r) => r.id === 'l2')?.locked).toBe(false);
+
+    subjectRow = { id: 'subj-1', lesson_progression_enabled: true };
+    const on = await listLessons();
+    const l2 = (on.body.lessons ?? []).find((r) => r.id === 'l2');
+    expect(l2?.locked).toBe(true);
+    expect(l2?.locked_reason).toBe('prerequisite');
+
+    progress = [{ lesson_id: 'l1', student_id: 'student-1', subject_id: 'subj-1', status: 'completed' }];
+    const done = await listLessons();
+    expect((done.body.lessons ?? []).find((r) => r.id === 'l2')?.locked).toBe(false);
+  });
+});

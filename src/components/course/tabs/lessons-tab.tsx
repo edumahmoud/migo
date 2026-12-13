@@ -1800,7 +1800,10 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                           const lessonNumber = lessonIdx + 1;
                           // A lesson held by an unpassed gate looks held, the same way a locked unit does,
                           // so the student sees it before clicking instead of being refused after.
-                          const isLessonLocked = role === 'student' && gateLockedLessons.has(lesson.id);
+                          // The API marks what it will not serve (gate or prerequisite); the tab adds its
+                          // own gate answer so a stale list still cannot open a held lesson.
+                          const isLessonLocked = role === 'student'
+                            && (gateLockedLessons.has(lesson.id) || (lesson as { locked?: boolean }).locked === true);
                           return (
                             <div
                               key={lesson.id}
