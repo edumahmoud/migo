@@ -175,11 +175,14 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
       }
       providerRefundId = result.refundReference ?? null;
     } catch (err) {
+      // Keep the gateway's own words: a refusal nobody can read is a refusal nobody
+      // can fix, and the operator is the one who has to decide what to do next.
+      const detail = (err instanceof Error ? err.message : 'refund failed').slice(0, 300);
       await supabaseServer.from('refunds').update({
-        status: 'failed', error_message: `تعذّر الاتصال بـ${gatewayLabel} أو رُفض الطلب`, updated_at: new Date().toISOString(),
+        status: 'failed', error_message: `تعذّر الاتصال بـ${gatewayLabel} أو رُفض الطلب: ${detail}`, updated_at: new Date().toISOString(),
       }).eq('id', refundId);
-      logPaymentEvent({ level: 'error', operation: 'refundPayment', provider: providerName ?? 'gateway', paymentReference: txRef, success: false, message: err instanceof Error ? err.message : 'refund failed' });
-      return { status: 502, body: { success: false, error: `تعذّر تنفيذ الاسترداد لدى ${gatewayLabel}. لم يتغير شيء في السجل.` } };
+      logPaymentEvent({ level: 'error', operation: 'refundPayment', provider: providerName ?? 'gateway', paymentReference: txRef, success: false, message: detail });
+      return { status: 502, body: { success: false, error: `تعذّر تنفيذ الاسترداد لدى ${gatewayLabel}. لم يتغير شيء في السجل.`, detail } };
     }
     // Keep the gateway's refund id even if the next step fails.
     await supabaseServer.from('refunds').update({ provider_refund_id: providerRefundId }).eq('id', refundId);
