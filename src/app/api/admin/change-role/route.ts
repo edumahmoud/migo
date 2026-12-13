@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 // =====================================================
@@ -44,14 +45,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!['student', 'teacher', 'admin', 'superadmin', 'registration_agent'].includes(newRole)) {
+    const requesterRole = adminResult.role;
+
+    // 'supervisor' is a real role (the one the capabilities hang off), but it is not one of the
+    // five the picker used to offer. It is accepted here so a superadmin can move a person onto
+    // it; the permission is checked right below with the same rule as the admin role.
+    if (newRole !== 'supervisor'
+      && !['student', 'teacher', 'admin', 'superadmin', 'registration_agent'].includes(newRole)) {
       return NextResponse.json(
         { success: false, error: 'دور غير صالح' },
         { status: 400 }
       );
     }
 
-    const requesterRole = adminResult.role;
+    if (newRole === 'supervisor' && requesterRole !== 'superadmin') {
+      return NextResponse.json(
+        { success: false, error: 'فقط مدير المنصة يمكنه تعيين مشرف متابعة' },
+        { status: 403 }
+      );
+    }
 
     // 2. Only superadmin can assign superadmin role
     if (newRole === 'superadmin' && requesterRole !== 'superadmin') {
@@ -241,6 +253,21 @@ export async function POST(request: NextRequest) {
     //     - No subjects to pause (agents don't own subjects)
     //     - Nothing to do here — the agent simply loses agent privileges
     // ═══════════════════════════════════════════════════════════
+
+    // Every role change is recorded with who made it, on whom, and the two roles side by side.
+    // The audit taxonomy already had the action name for this; nothing was writing it.
+    await recordAuditEvent({
+      request,
+      category: 'permissions',
+      action: 'user.role_changed',
+      actor: await resolveAuditActor(adminResult),
+      target: { type: 'user', id: userId },
+      before: { role: oldRole },
+      after: { role: newRole },
+      changedFields: ['role'],
+      reason: `role changed from ${oldRole} to ${newRole}`,
+      metadata: { from: oldRole, to: newRole },
+    });
 
     return NextResponse.json({ success: true, data });
   } catch (error) {
