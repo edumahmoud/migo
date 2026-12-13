@@ -1,3 +1,5 @@
+import { refundFeeIsLost } from './refund-fee-policy';
+
 /**
  * Who bears what when a course is refunded.
  *
@@ -8,6 +10,9 @@
  *    row's `teacher_share_percent`). 0 = the platform carries it all, 100 = the teacher
  *    carries it all, anything in between splits it on that percentage. Who pressed the
  *    button does not decide.
+ *  - A fee nobody charged is split by nobody: when the gateway does not charge a refunded
+ *    payment (refund-fee-policy.ts), teacherFee is zero and the teacher gives back only
+ *    their share.
  *
  * "Fee" is the payment gateway fee only. Amounts are for the refunded amount (pro rata
  * when only part of a row is refunded).
@@ -45,7 +50,10 @@ export function splitRefund(i: {
   const teacherShare = money(i.teacherShare * ratio);
   const gatewayFee = money(i.gatewayFee * ratio);
   const teacherSharePct = Math.min(Math.max(Number(i.teacherSharePct) || 0, 0), 100);
-  const teacherFee = money(gatewayFee * teacherSharePct / 100);
+  // The fee only follows the percentage when the gateway actually charges a refunded
+  // payment. Under the default it charges nothing (see refund-fee-policy.ts), so nobody
+  // gives back a fee that came back with the money.
+  const teacherFee = refundFeeIsLost() ? money(gatewayFee * teacherSharePct / 100) : 0;
   const teacherPart = money(teacherShare + teacherFee);
   return {
     feeBearer: teacherSharePct > 0 ? 'teacher' : 'platform',

@@ -4,19 +4,21 @@
  *
  * Income statement for a period:
  *   gross collected (what students paid, incl. any fee surcharge)
- *   - gateway fees (per-order saved snapshot, including the fee on refunded orders)
+ *   - gateway fees (per-order saved snapshot; a refunded order only when the gateway charges it)
  *   - refunds
  *   = net received
  *   - teachers' share
  *   = platform gross income
- *   - the gateway fee of refunded orders (the gateway keeps it; nobody gives it back)
+ *   - the gateway fee of refunded orders, when the gateway charges it (see refund-fee-policy.ts)
  *   - expenses (recurring ones counted once per occurrence inside the period)
  *   = net profit
  *
- * A fully refunded order still cost its gateway fee: the student got every piastre back, the teacher's
- * share was reversed, the platform's commission was reversed, but the fee was charged on the original
- * payment and stays paid. So a refund row contributes its fee to `feesC` and to `refundFeesC`, and it is
- * that second total (not the commission, which is gone) that is subtracted from the platform's income.
+ * Whether a refunded order still costs its gateway fee is not our assumption to make: it is what the
+ * gateway does, and it lives in refund-fee-policy.ts. The default there follows Kashier's published
+ * terms — "Refunded and failed payments are not charged" — so a refund row adds no fee to `feesC` and
+ * nothing to `refundFeesC`: the student got every piastre back, the teacher's share and the platform's
+ * commission were reversed, and the fee went back with the money. Flip REFUND_FEE_POLICY to 'charged'
+ * and the fee of a refunded order is a cost again, with every total below following on its own.
  *
  * Check: (gross collected - gateway fees - refunds) = teachers' share + platform gross income - refund fees.
  *
@@ -25,6 +27,8 @@
  * up to the full collected amount. `classifyRow` takes that fee out of the side that bears it, otherwise
  * the fee would be counted twice: as a cost off the collected money and as platform income it never keeps.
  */
+
+import { refundFeeIsLost } from './refund-fee-policy';
 
 export const toCents = (n: number | string | null | undefined): number => Math.round(Number(n ?? 0) * 100);
 export const fromCents = (c: number): number => Math.round(c) / 100;
@@ -180,8 +184,10 @@ export function summarize(rows: PerRow[], expensesC: number): StatementTotals {
     if (r.kind === 'failed') { failedCount++; continue; }
     grossC += r.grossC;
     if (r.kind === 'refund') {
-      // The order was reversed, but its gateway fee was already charged and stays paid.
-      refundsC += r.grossC; feesC += r.feeC; refundFeesC += r.feeC; refundCount++;
+      // The order was reversed. Its gateway fee is a cost only when the gateway charges
+      // it on a refunded payment; Kashier's published terms say it does not.
+      refundsC += r.grossC; refundCount++;
+      if (refundFeeIsLost()) { feesC += r.feeC; refundFeesC += r.feeC; }
       continue;
     }
     paidCount++;
@@ -223,8 +229,9 @@ export interface TrendPoint {
 
 /**
  * Trend points for a period. A refunded order appears on the bucket where it was collected, with its
- * refund and its gateway fee (which stays a cost), so a bucket with a refund and no sale still shows up
- * and its profit is negative by exactly the fee — the same rule as `summarize`.
+ * refund, and with its gateway fee only when the gateway charges a refunded payment (refund-fee-policy.ts).
+ * Under the default the bucket nets to zero; under 'charged' it is negative by exactly the fee. Same rule
+ * as `summarize`.
  */
 export function trendPoints(
   rows: PerRow[],
@@ -246,7 +253,8 @@ export function trendPoints(
     const b = bucket(bucketOf(r));
     b.grossC += r.grossC;
     if (r.kind === 'refund') {
-      b.refundsC += r.grossC; b.feesC += r.feeC; b.refundFeesC += r.feeC;
+      b.refundsC += r.grossC;
+      if (refundFeeIsLost()) { b.feesC += r.feeC; b.refundFeesC += r.feeC; }
       continue;
     }
     b.teachersC += r.teacherC; b.platformC += r.platformC; b.feesC += r.feeC;
@@ -271,9 +279,10 @@ export type MarginPoint = { t: string; kind: MarginEvent['kind']; profit: number
  * Running profit and running margin over the ordered events.
  *
  * profit (EGP) = running platform income - running expenses, with the same
- * meaning as the net profit card: a refund gives back the platform share and
- * the gateway fee it never kept, so a refund-only period ends negative by the
- * fee. margin is only defined while net received is positive; a refund that
+ * meaning as the net profit card: a refund gives back the platform share, and
+ * gives back the gateway fee too when the gateway never charged it (see
+ * refund-fee-policy.ts), so a refund-only period ends at zero under the default
+ * and negative by the fee under 'charged'. margin is only defined while net received is positive; a refund that
  * pushes net received to zero or below leaves it null instead of showing a
  * meaningless ratio.
  */

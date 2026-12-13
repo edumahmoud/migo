@@ -14,6 +14,7 @@
  * (`parentKey`); the payment itself is never modified.
  */
 import type { LedgerInput, PerRow, StatementTotals } from './statement';
+import { refundFeeIsLost } from './refund-fee-policy';
 
 export const EVENT_TYPES = [
   'payment.succeeded', 'payment.failed', 'payment.pending',
@@ -282,6 +283,14 @@ export function totalsFromEvents(events: FinancialEventDraft[], expensesC = 0): 
   let grossC = 0, feesC = 0, refundsC = 0, refundFeesC = 0;
   let teachersC = 0, platformGrossC = 0, paidCount = 0, refundCount = 0;
 
+  // A refunded payment's fee is not a cost when the gateway does not charge it: the
+  // refund event points at its payment through parentKey, so the fee event it belongs
+  // to can be recognised and left out. See refund-fee-policy.ts.
+  const refundedPayments = new Set<string>();
+  if (!refundFeeIsLost()) {
+    for (const e of events) if (e.eventType === 'refund.succeeded' && e.parentKey) refundedPayments.add(e.parentKey);
+  }
+
   for (const e of events) {
     switch (e.eventType) {
       case 'payment.succeeded':
@@ -291,11 +300,12 @@ export function totalsFromEvents(events: FinancialEventDraft[], expensesC = 0): 
         paidCount++;
         break;
       case 'fee.charged':
+        if (e.parentKey && refundedPayments.has(e.parentKey)) break;
         feesC += e.amountCents;
         break;
       case 'refund.succeeded':
         refundsC += e.amountCents;
-        refundFeesC += e.feeCents;
+        if (refundFeeIsLost()) refundFeesC += e.feeCents;
         teachersC -= num(e.metadata.teacher_share_cents);
         platformGrossC -= num(e.metadata.platform_share_cents);
         refundCount++;

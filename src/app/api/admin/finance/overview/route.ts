@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refundFeeIsLost } from '@/lib/finance/refund-fee-policy';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
@@ -155,9 +156,17 @@ export async function GET(request: NextRequest) {
         }
       } else if (r.kind === 'refund') {
         events.push({ t: r.row.created_at, kind: 'paid', dP: r.platformC, dG: r.grossC, dF: r.feeC });
-        // The refund hands back the platform share and the fee the platform never kept,
-        // while the fee itself stays charged to us — so the running profit drops by the fee.
-        events.push({ t: r.row.updated_at ?? r.row.created_at, kind: 'refund', dP: -(r.platformC + r.feeC), dR: r.grossC });
+        // The refund hands back the platform share. The gateway fee comes back too when the
+        // gateway does not charge a refunded payment (refund-fee-policy.ts): the fee added at
+        // payment time is given back with a negative dF, and the platform's drop is its share
+        // alone. Under 'charged' the fee stays a cost and the drop includes it.
+        events.push({
+          t: r.row.updated_at ?? r.row.created_at,
+          kind: 'refund',
+          dP: -(r.platformC + (refundFeeIsLost() ? 0 : r.feeC)),
+          dF: refundFeeIsLost() ? -r.feeC : 0,
+          dR: r.grossC,
+        });
       }
     }
     for (const o of curOcc) events.push({ t: `${o.date}T00:00:00`, kind: 'expense', dE: o.amountCents });
