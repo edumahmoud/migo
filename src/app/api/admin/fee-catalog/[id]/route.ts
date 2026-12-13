@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { guardCatalogShare, PLATFORM_LOSS_ACK } from '@/lib/finance/fee-guard';
+import { recordAuditEvent } from '@/lib/audit/record';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -28,6 +30,8 @@ const PatchSchema = z.object({
   charge_mode: z.enum(['on_top', 'deducted']).optional(),
   gateway_provider: z.string().regex(/^[a-z0-9_]{2,30}$/).nullable().optional(),
   teacher_share_percent: z.number().min(0).max(100).optional(),
+  /** Only needed when the catalog has no platform_commission row to measure the share against. */
+  commission_percent: z.number().min(0).max(100).optional(),
 });
 
 export async function PATCH(request: NextRequest, ctx: RouteContext) {
@@ -78,6 +82,47 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   if (parsed.data.charge_mode !== undefined) update.charge_mode = parsed.data.charge_mode;
   if (parsed.data.gateway_provider !== undefined) update.gateway_provider = parsed.data.gateway_provider;
   if (parsed.data.teacher_share_percent !== undefined) update.teacher_share_percent = parsed.data.teacher_share_percent;
+
+  // Same guard as the create path: the share is measured against the platform's general
+  // commission, or against the commission sent with this save when there is none.
+  if (parsed.data.teacher_share_percent !== undefined) {
+    const { data: row } = await supabaseServer
+      .from('fee_catalog').select('code, fee_kind, value, charge_mode').eq('id', id).maybeSingle();
+    const current = row as { code: string; fee_kind: string; value: number; charge_mode: string | null } | null;
+    const { data: general } = await supabaseServer
+      .from('fee_catalog').select('value').eq('code', 'platform_commission').eq('is_active', true)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+    const verdict = guardCatalogShare({
+      teacherSharePercent: parsed.data.teacher_share_percent,
+      generalCommissionPercent: (general as { value: number } | null)?.value ?? null,
+      providedCommissionPercent: parsed.data.commission_percent ?? null,
+      gatewayFeePercent: current?.fee_kind === 'percentage' ? Number(parsed.data.value ?? current.value) : 0,
+    });
+    if (!verdict.ok && verdict.reason === 'needs_commission') {
+      return NextResponse.json({ success: false, code: 'needs_commission', error: verdict.message }, { status: 400 });
+    }
+    if (!verdict.ok && verdict.reason === 'platform_loses_money') {
+      const ack = (body as Record<string, unknown>)[PLATFORM_LOSS_ACK] === true;
+      if (!ack) {
+        return NextResponse.json({
+          success: false, code: 'platform_loses_money', error: verdict.assessment.message,
+          assessment: verdict.assessment, needsAcknowledgement: true,
+        }, { status: 409 });
+      }
+      await recordAuditEvent({
+        request,
+        category: 'finance',
+        action: 'fee_catalog.platform_loss_acknowledged',
+        severity: 'warning',
+        actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+        target: { type: 'fee_catalog', id, label: current?.code ?? null },
+        after: { teacher_share_percent: parsed.data.teacher_share_percent, commission_used: verdict.commissionUsed },
+        changedFields: ['teacher_share_percent'],
+        reason: verdict.assessment.message,
+        metadata: { assessment: verdict.assessment },
+      });
+    }
+  }
 
   const { data, error } = await supabaseServer
     .from('fee_catalog')

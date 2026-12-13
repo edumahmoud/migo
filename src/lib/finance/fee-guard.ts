@@ -73,3 +73,43 @@ export function assessFeeSetting(input: FeeSettingInput): FeeSettingAssessment {
     : `بالإعداد ده المنصة بتخسر ${Math.abs(platformNet).toFixed(2)} في كل عملية ${gross} ${'EGP'} (حصة المنصة ${platformGross.toFixed(2)} والرسوم عليها ${platformFee.toFixed(2)}).`;
   return { platformNet, platformGross, platformFee, ok, message };
 }
+
+/**
+ * The commission a catalog save is measured against.
+ *
+ * The platform's general commission lives in the fee catalog itself, as the row with code
+ * `platform_commission`. When that row exists its value is the reference; when it does not, the
+ * save has to bring one, because a share with nothing to measure it against cannot be judged.
+ */
+export interface CatalogGuardInput {
+  /** The teacher's share of the gateway fee being saved (fee_catalog.teacher_share_percent). */
+  teacherSharePercent: number | null | undefined;
+  /** The general commission found in the catalog, if any. */
+  generalCommissionPercent: number | null;
+  /** The commission sent with this save, used only when there is no general one. */
+  providedCommissionPercent: number | null;
+  /** The gateway fee this row carries, as a percentage of the sale, when it is a percentage fee. */
+  gatewayFeePercent: number | null;
+}
+
+export type CatalogGuardResult =
+  | { ok: true; assessment: FeeSettingAssessment; commissionUsed: number }
+  | { ok: false; reason: 'needs_commission'; message: string }
+  | { ok: false; reason: 'platform_loses_money'; assessment: FeeSettingAssessment; commissionUsed: number };
+
+export const CATALOG_NEEDS_COMMISSION_MESSAGE =
+  'مفيش عمولة عامة محفوظة، فمش ممكن نعرف إذا كانت المنصة بتخسر في كل عملية. اضبط نسبة عمولة المنصة في صف «عمولة المنصة»، أو ابعت نسبة العمولة مع الحفظ.';
+
+export function guardCatalogShare(input: CatalogGuardInput): CatalogGuardResult {
+  const commission = input.generalCommissionPercent ?? input.providedCommissionPercent;
+  if (commission === null || commission === undefined) {
+    return { ok: false, reason: 'needs_commission', message: CATALOG_NEEDS_COMMISSION_MESSAGE };
+  }
+  const assessment = assessFeeSetting({
+    commissionPercent: commission,
+    gatewayFeeShareTeacherPercent: input.teacherSharePercent ?? 0,
+    gatewayFeePercent: input.gatewayFeePercent ?? 0,
+  });
+  if (!assessment.ok) return { ok: false, reason: 'platform_loses_money', assessment, commissionUsed: commission };
+  return { ok: true, assessment, commissionUsed: commission };
+}

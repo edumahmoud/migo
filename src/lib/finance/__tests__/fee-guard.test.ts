@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { assessFeeSetting, platformFeeSharePercent, FEE_GUARD_EXAMPLE_GROSS } from '../fee-guard';
+import { assessFeeSetting, platformFeeSharePercent, guardCatalogShare, FEE_GUARD_EXAMPLE_GROSS } from '../fee-guard';
 
 describe('the fee guard', () => {
   test('the example is 1000 EGP', () => {
@@ -48,5 +48,30 @@ describe('the fee guard', () => {
     const out = assessFeeSetting({ commissionPercent: null });
     expect(Number.isFinite(out.platformNet)).toBe(true);
     expect(out.ok).toBe(false);
+  });
+});
+
+describe('the catalog save point', () => {
+  test('the general commission is used when it exists', () => {
+    const out = guardCatalogShare({ teacherSharePercent: 100, generalCommissionPercent: 15, providedCommissionPercent: null, gatewayFeePercent: 3 });
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.commissionUsed).toBe(15);
+  });
+
+  test('with no general commission the save must bring one', () => {
+    const out = guardCatalogShare({ teacherSharePercent: 50, generalCommissionPercent: null, providedCommissionPercent: null, gatewayFeePercent: 3 });
+    expect(out.ok).toBe(false);
+    if (!out.ok) {
+      expect(out.reason).toBe('needs_commission');
+      expect(out.message).toContain('عمولة');
+    }
+  });
+
+  test('a provided commission is used when there is no general one, and can be refused', () => {
+    const ok = guardCatalogShare({ teacherSharePercent: 100, generalCommissionPercent: null, providedCommissionPercent: 15, gatewayFeePercent: 3 });
+    expect(ok.ok).toBe(true);
+    const bad = guardCatalogShare({ teacherSharePercent: 0, generalCommissionPercent: null, providedCommissionPercent: 1, gatewayFeePercent: 3 });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok && bad.reason === 'platform_loses_money') expect(bad.assessment.platformNet).toBeLessThanOrEqual(0);
   });
 });
