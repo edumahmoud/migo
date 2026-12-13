@@ -58,7 +58,9 @@ AS $$
     'refunds', 'refund_requests', 'refund_recoveries',
     'order_fees', 'payments', 'orders',
     'financial_events', 'financial_ledger',
-    'gateway_fee_actuals', 'gateway_fee_posting_job_orders',
+    'gateway_fee_actuals', 'gateway_fee_posting_job_orders', 'gateway_fee_posting_jobs',
+    -- the gateway's own history of the deleted payments
+    'payment_webhook_events', 'email_receipts',
     'manual_activation_requests', 'order_force_activate_audit',
     'teacher_debits', 'teacher_payout_ledger_entries',
     'audit_events'
