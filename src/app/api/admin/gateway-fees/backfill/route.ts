@@ -86,6 +86,13 @@ export async function POST(request: NextRequest) {
           ...(gateway.credentials ?? {}),
           ...(apiBase ? { apiBase } : {}),
         });
+        if (actual.gatewayOrderId) {
+          await supabaseServer
+            .from('financial_ledger')
+            .update({ gateway_order_id: actual.gatewayOrderId })
+            .eq('id', row.id)
+            .is('gateway_order_id', null);
+        }
         const { error: insErr } = await supabaseServer.from('gateway_fee_actuals').insert({
           ledger_id: row.id,
           provider: gateway.provider,

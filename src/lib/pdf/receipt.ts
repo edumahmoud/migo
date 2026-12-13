@@ -54,6 +54,8 @@ export interface ReceiptData {
   receiptType: 'student_payment' | 'teacher_payout' | 'admin_transaction';
   receiptId: string;          // Internal UUID or short code
   transactionCode: string;     // Paymob transaction id (only when a payment was made) or a TX-YYYYMMDD-XXXX settlement code; '-' when none
+  /** The provider's own order id (Kashier: body.order.orderId), when the payment recorded one. */
+  providerOrderId?: string;
   status?: 'paid' | 'settled'; // shown in the header block
   /** Student receipts show only the total (no platform/teacher split). */
   totalOnly?: boolean;
@@ -113,7 +115,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     teacher_payout: 'Payout Receipt — Teacher',
     admin_transaction: 'Transaction Receipt — Admin',
     phone: 'Phone',
-    date: 'Date', txId: 'Transaction ID', payoutRef: 'Settlement reference', orderId: 'Order ID', status: 'Status',
+    date: 'Date', txId: 'Transaction ID', providerOrderId: 'Provider order ID', payoutRef: 'Settlement reference', orderId: 'Order ID', status: 'Status',
     netAfterDeductions: 'Net after deductions', computedNote: 'The net is calculated from the amounts recorded above.',
     settledAmount: 'Settled amount',
     paid: 'Paid', settled: 'Paid (settled)',
@@ -130,7 +132,7 @@ const LABELS: Record<ReceiptLang, Record<string, string>> = {
     teacher_payout: 'إيصال تسوية - المدرس',
     admin_transaction: 'إيصال معاملة - الإدارة',
     phone: 'رقم الهاتف',
-    date: 'التاريخ', txId: 'رقم العملية', payoutRef: 'مرجع التسوية', orderId: 'رقم الطلب', status: 'الحالة',
+    date: 'التاريخ', txId: 'رقم العملية', providerOrderId: 'رقم الطلب لدى البوابة', payoutRef: 'مرجع التسوية', orderId: 'رقم الطلب', status: 'الحالة',
     netAfterDeductions: 'الصافي بعد الخصومات', computedNote: 'الصافي محسوب من المبالغ المسجّلة أعلاه.',
     settledAmount: 'المبلغ المسوَّى',
     paid: 'مدفوع', settled: 'مدفوع (تمت التسوية)',
@@ -325,6 +327,7 @@ async function renderReceipt(data: ReceiptData, pageHeight: number): Promise<{ b
   // Pin Cairo time: the server runs in UTC, but every user-facing surface shows Africa/Cairo.
   await field(T.date, new Date(data.issuedAt).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' }));
   await field(data.receiptType === 'teacher_payout' ? T.payoutRef : T.txId, data.transactionCode);
+  if (data.providerOrderId) await field(T.providerOrderId, data.providerOrderId);
   if (data.status) await field(T.status, T[data.status] ?? data.status);
 
   // ── Parties ──

@@ -101,6 +101,7 @@ interface LedgerRow {
   currency: string;
   gross_amount: number;
   platform_share: number;
+  gateway_order_id?: string | null;
   teacher_share: number;
   gateway_fee: number;
   /** The provider's own fee (with its VAT) once the backfill has fetched it. */
@@ -1201,6 +1202,11 @@ export default function AdminFinancialSection({ profile: _profile, transactionsO
                                 </button>
                               );
                           })()}
+                          {row.gateway_order_id ? (
+                            <div className="text-[10px] text-muted-foreground" dir="ltr" title={t('adminFinancial.gatewayOrder')}>
+                              {row.gateway_order_id}
+                            </div>
+                          ) : null}
                         </TableCell>
                         {/* v112: date+time cell (was date-only) */}
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground" dir="ltr">
