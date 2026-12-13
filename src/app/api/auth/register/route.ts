@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     // "Confirm email" setting means the user must confirm via the email we
     // send below before logging in; handle_new_user (v218/v219) sets
     // account_status='pending_verification'.
-    const { data: created, error: createErr } = await supabaseServer.auth.admin.createUser({
+    let { data: created, error: createErr } = await supabaseServer.auth.admin.createUser({
       email,
       password,
       email_confirm: false,
@@ -155,6 +155,46 @@ export async function POST(request: NextRequest) {
         phone,
       },
     });
+
+    // An auth identity can outlive its profile: a delete that removed the profile
+    // but not the login leaves the address permanently "already registered", and a
+    // signup for it never creates anything. When the address has a login but no
+    // profile, that login is the leftover — clear it and try once more.
+    if (createErr) {
+      const already = /already|registered|exists/.test((createErr.message || '').toLowerCase());
+      if (already) {
+        try {
+          const { data: profile } = await supabaseServer
+            .from('users')
+            .select('id')
+            .eq('email', email)
+            .maybeSingle();
+          if (!profile) {
+            const { data: listed } = await supabaseServer.auth.admin.listUsers({ page: 1, perPage: 200 });
+            const orphan = (listed?.users ?? []).find(
+              (u) => (u.email ?? '').toLowerCase() === email,
+            );
+            if (orphan) {
+              const { error: dropErr } = await supabaseServer.auth.admin.deleteUser(orphan.id);
+              if (!dropErr) {
+                const retry = await supabaseServer.auth.admin.createUser({
+                  email,
+                  password,
+                  email_confirm: false,
+                  user_metadata: { name, role: 'student', self_registered: true, phone },
+                });
+                if (retry.data?.user) {
+                  created = retry.data;
+                  createErr = null;
+                }
+              }
+            }
+          }
+        } catch (orphanErr) {
+          console.warn('[register] orphan auth cleanup failed:', orphanErr instanceof Error ? orphanErr.message : orphanErr);
+        }
+      }
+    }
 
     if (createErr || !created?.user) {
       const msg = (createErr?.message || '').toLowerCase();
