@@ -72,9 +72,8 @@ export async function POST(request: NextRequest) {
     }
 
     // v63: LMS enhancements — quiz gating fields
-    if (pass_threshold !== undefined) {
+    if (pass_threshold !== undefined && pass_threshold !== null) {
       if (
-        pass_threshold !== null &&
         (typeof pass_threshold !== 'number' || pass_threshold < 0 || pass_threshold > 100)
       ) {
         return NextResponse.json(
@@ -303,6 +302,9 @@ export async function PUT(request: NextRequest) {
       }
 
       // Build the update payload from allowed fields
+      if (updates && typeof updates === 'object' && (updates as Record<string, unknown>).pass_threshold === null) {
+        delete (updates as Record<string, unknown>).pass_threshold;
+      }
       const allowedFields = ['allow_retake', 'show_results', 'show_review', 'duration', 'is_finished', 'title', 'pass_threshold', 'lesson_id', 'unit_id', 'is_gate', 'difficulty_mode', 'content_scope', 'questions_per_page', 'require_bio', 'require_face', 'gate_mode', 'hide_key_on_retake', 'enforce_duration', 'strict_completion', 'allow_edit_with_attempts'];
       // NOTE: shuffle_questions is NOT in the DB schema — it's a client-side-only feature
       const updateData: Record<string, unknown> = {};

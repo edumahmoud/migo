@@ -700,6 +700,12 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
         title: quizTitle.trim(),
         questions: quizQuestions,
         show_results: quizShowResults,
+        // The gate switch and the mark it needs were rendered but never saved: the form state
+        // stopped at the component. Both are real columns now (v319, v320).
+        is_gate: quizIsGate,
+        pass_threshold: quizPassThreshold.trim()
+          ? Math.max(0, Math.min(100, parseInt(quizPassThreshold, 10)))
+          : 60,
         gate_mode: quizGateMode,
         hide_key_on_retake: quizHideKeyOnRetake,
         enforce_duration: quizEnforceDuration,

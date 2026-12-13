@@ -1399,7 +1399,7 @@
     "noResultsDesc": "The teacher has not enabled result viewing yet. You can check back later for your score",
     "scoreOnly": "Quiz Submitted",
     "scoreOnlyDesc": "Your quiz has been submitted successfully. You can review your answers by clicking the review button",
-    "passThresholdLabel": "Pass Threshold (%)",
+    "passThresholdLabel": "Pass mark (%)",
     "passThresholdHint": "Minimum passing score (0-100). Leave empty for no gate.",
     "linkedToLesson": "Linked to Lesson",
     "linkedToUnit": "Linked to Unit",
