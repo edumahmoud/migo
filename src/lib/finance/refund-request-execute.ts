@@ -78,6 +78,19 @@ export async function executeApprovedRefundRequest(opts: ExecuteRefundRequestOpt
       });
 
   if (out.status !== 200 || (out.body as { success?: boolean }).success !== true) {
+    // The refusal is part of the request's own story: an approved request whose
+    // refund was refused must not read as done anywhere.
+    const detail = String((out.body as { detail?: unknown; error?: unknown }).detail ?? (out.body as { error?: unknown }).error ?? '').slice(0, 400);
+    await supabaseServer
+      .from('refund_requests')
+      .update({
+        execution_status: 'failed',
+        execution_error: detail || null,
+        last_execution_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', row.id)
+      .eq('status', 'approved');
     return { status: out.status, body: out.body as Record<string, unknown> };
   }
 
@@ -89,6 +102,9 @@ export async function executeApprovedRefundRequest(opts: ExecuteRefundRequestOpt
       refunded_at: new Date().toISOString(),
       refunded_by: opts.actor.id,
       refund_mode: mode,
+      execution_status: 'completed',
+      execution_error: null,
+      last_execution_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
     .eq('id', row.id)

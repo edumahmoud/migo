@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const [{ data, error }, windowHours] = await Promise.all([
     supabaseServer
       .from('refund_requests')
-      .select('id, order_id, subject_id, status, reason, review_note, created_at, reviewed_at')
+      .select('id, order_id, subject_id, status, reason, review_note, created_at, reviewed_at, execution_status, execution_error')
       .eq('student_id', auth.user.id)
       .order('created_at', { ascending: false })
       .limit(100),
