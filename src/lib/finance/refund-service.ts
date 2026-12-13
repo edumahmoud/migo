@@ -1,4 +1,5 @@
 import { splitRefund } from '@/lib/finance/refund-split';
+import { effectiveGatewayFeeTeacherSharePct } from '@/lib/payment/gateway-fee-share';
 import { supabaseServer } from '@/lib/supabase-server';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
 import '@/lib/payment/providers/all';
@@ -102,13 +103,10 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // Who bears the gateway fee is the teacher's own agreement (v235), not who
   // pressed the button: on = the teacher bears it whoever performs the refund,
   // off (default) = the platform bears it in both cases.
-  const { data: teacherRow } = await supabaseServer
-    .from('users')
-    .select('bears_refund_gateway_fee')
-    .eq('id', ledger.teacher_id)
-    .maybeSingle();
-  const teacherBearsFee = Boolean((teacherRow as { bears_refund_gateway_fee?: boolean | null } | null)?.bears_refund_gateway_fee);
-  const split = splitRefund({ teacherBearsFee, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
+  // One setting: the percentage of the gateway fee the teacher bears. The platform
+  // carries the rest. 0 = the platform carries it all, 100 = the teacher does.
+  const teacherSharePct = await effectiveGatewayFeeTeacherSharePct(ledger.teacher_id);
+  const split = splitRefund({ teacherSharePct, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
   const teacherPart = split.teacherPart;
   const platformPart = split.platformPart;
   const mode: 'gateway' | 'manual' = gatewayAdapter ? 'gateway' : 'manual';
@@ -241,7 +239,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const teacherLine = teacherWasSettled
     ? `كانت حصتك قد سُوّيت لك من قبل، لذلك سيُخصم مبلغها (${teacherPart.toFixed(2)} ${cur}) تلقائيًا من تسويتك القادمة.`
     : `لم تكن حصتك قد سُوّيت لك بعد، لذلك أُزيلت (${split.teacherShare.toFixed(2)} ${cur}) من مستحقاتك المعلّقة ولن تُدفع لك.`;
-  const feeLine = split.feeBearer === 'teacher'
+  const feeLine = split.teacherFee > 0
     ? `رسوم بوابة الدفع (${split.teacherFee.toFixed(2)} ${cur}) يتحملها من نفّذ الاسترداد، وتُخصم من تسوياتك القادمة.`
     : `رسوم بوابة الدفع (${split.gatewayFee.toFixed(2)} ${cur}) تتحملها المنصة ولا تُخصم منك.`;
   const teacherMsg = [
