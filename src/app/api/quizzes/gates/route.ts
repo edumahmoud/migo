@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
 import { gateResult, normalizeGateMode, type GateQuiz } from '@/lib/quiz-gate';
+import { unitsState } from '@/lib/unit-completion';
 
 export const runtime = 'nodejs';
 
@@ -47,6 +48,30 @@ export async function GET(request: NextRequest) {
     .eq('student_id', uid).in('quiz_id', gates.map((q) => q.id));
 
   const rows = (scores ?? []) as Array<{ quiz_id: string; score: number | null; total: number | null }>;
+
+  // «الوحدة التالية» asks whether the unit before it is complete, which is the unit's own threshold
+  // rule, not just this quiz's mark. Both this endpoint and the server-side lock use that rule.
+  const [{ data: unitRows }, { data: lessonRows }, { data: quizRows }, { data: doneRows }] = await Promise.all([
+    supabaseServer.from('lesson_units').select('id, pass_threshold').eq('subject_id', subjectId),
+    supabaseServer.from('lessons').select('id, unit_id').eq('subject_id', subjectId),
+    supabaseServer.from('quizzes').select('id, lesson_id, unit_id, pass_threshold').eq('subject_id', subjectId),
+    supabaseServer.from('lesson_progress').select('lesson_id, status').eq('student_id', uid).eq('subject_id', subjectId).eq('status', 'completed'),
+  ]);
+  const unitStates = unitsState({
+    units: (unitRows ?? []) as Array<{ id: string; pass_threshold?: number | null }>,
+    lessons: (lessonRows ?? []) as Array<{ id: string; unit_id?: string | null }>,
+    quizzes: (quizRows ?? []) as Array<{ id: string; lesson_id?: string | null; unit_id?: string | null; pass_threshold?: number | null }>,
+    scores: rows,
+    completedLessonIds: new Set(((doneRows ?? []) as Array<{ lesson_id: string }>).map((r) => r.lesson_id)),
+  });
+
+  const passedFor = (q: GateQuiz & { user_id: string; subject_id: string }): boolean => {
+    if (normalizeGateMode(q.gate_mode) !== 'next_unit') return gateResult(q, rows).passed;
+    const anchorUnit = q.unit_id ?? ((q.lesson_id ? (lessonRows ?? []).find((l) => l.id === q.lesson_id)?.unit_id : null) ?? null);
+    const state = anchorUnit ? unitStates.get(anchorUnit) : undefined;
+    return state ? state.complete : gateResult(q, rows).passed;
+  };
+
   return NextResponse.json({
     success: true,
     gates: gates.map((q) => ({
@@ -55,7 +80,7 @@ export async function GET(request: NextRequest) {
       unit_id: q.unit_id ?? null,
       gate_mode: normalizeGateMode(q.gate_mode),
       pass_threshold: q.pass_threshold ?? null,
-      passed: gateResult(q, rows).passed,
+      passed: passedFor(q),
     })),
     scores: rows,
   });

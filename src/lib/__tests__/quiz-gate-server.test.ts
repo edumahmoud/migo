@@ -215,3 +215,31 @@ describe('completion rules', () => {
     expect((res.body as Record<string, unknown>).success).not.toBe(false);
   });
 });
+
+describe('the next-unit gate follows unit completion', () => {
+  beforeEach(() => {
+    base();
+    units = [
+      { id: 'u1', subject_id: 'subj-1', order_index: 1, pass_threshold: 60 },
+      { id: 'u2', subject_id: 'subj-1', order_index: 2, pass_threshold: 60 },
+    ];
+    quizzes = [
+      { id: 'q-u1', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_unit', pass_threshold: 60 },
+    ];
+  });
+
+  it('holds the next unit while the unit is below its threshold', async () => {
+    scores = [{ quiz_id: 'q-u1', student_id: 'student-1', score: 5, total: 10 }];
+    const { body } = await listLessons();
+    const l3 = (body.lessons ?? []).find((r) => r.id === 'l3');
+    expect(l3?.locked).toBe(true);
+    expect(l3?.locked_reason).toBe('gate');
+  });
+
+  it('opens the next unit exactly when the unit reaches its threshold', async () => {
+    scores = [{ quiz_id: 'q-u1', student_id: 'student-1', score: 6, total: 10 }];
+    const { body } = await listLessons();
+    const l3 = (body.lessons ?? []).find((r) => r.id === 'l3');
+    expect(l3?.locked).toBe(false);
+  });
+});

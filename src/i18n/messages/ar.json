@@ -8042,5 +8042,6 @@
   "progressionSwitch": "المسار المتسلسل",
   "progressionSwitchHint": "يمنع فتح الدرس قبل إكمال الدرس المطلوب.",
   "progressionOn": "المسار المتسلسل مفعّل",
-  "progressionOff": "كل الدروس مفتوحة"
+  "progressionOff": "كل الدروس مفتوحة",
+  "unitCompleteRule": "تكتمل الوحدة عند {n}% من متوسط نتائج اختباراتها"
 }

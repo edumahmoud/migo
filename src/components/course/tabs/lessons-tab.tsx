@@ -1850,7 +1850,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                       {unit.pass_threshold != null && (
                         <span className="flex items-center gap-1">
                           <Target className="h-3 w-3" />
-                          {t('passThreshold') || 'نجاح'}: {unit.pass_threshold}%
+                          {t('unitCompleteRule', { n: unit.pass_threshold }) || `تكتمل الوحدة عند ${unit.pass_threshold}% من متوسط نتائج اختباراتها`}
                         </span>
                       )}
                     </div>

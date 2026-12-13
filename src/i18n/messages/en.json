@@ -8041,5 +8041,6 @@
   "progressionSwitch": "Linear path",
   "progressionSwitchHint": "Holds a lesson until the lesson it requires is completed.",
   "progressionOn": "Linear path on",
-  "progressionOff": "Every lesson is open"
+  "progressionOff": "Every lesson is open",
+  "unitCompleteRule": "The unit completes at {n}% of its quizzes average"
 }

@@ -14,6 +14,7 @@
  *     `lesson_progression_enabled` on; with it off nothing extra is locked, exactly as before.
  */
 import { lockedByGate, type GateQuiz } from '@/lib/quiz-gate';
+import { unitsState } from '@/lib/unit-completion';
 import type { supabaseServer as SupabaseServerClient } from '@/lib/supabase-server';
 
 type Server = typeof SupabaseServerClient;
@@ -61,8 +62,34 @@ export async function loadStudentLocks(
     ? ((await supabase.from('scores').select('quiz_id, score, total').eq('student_id', studentId).in('quiz_id', quizIds)).data ?? [])
     : [];
 
+  // The unit's own threshold decides whether it is complete, and «الوحدة التالية» asks that same
+  // question: a held unit is held for the reason it is incomplete.
+  const completedLessonIds = new Set<string>(
+    (((await supabase
+      .from('lesson_progress')
+      .select('lesson_id, status')
+      .eq('student_id', studentId)
+      .eq('subject_id', subjectId)
+      .eq('status', 'completed')).data ?? []) as Array<{ lesson_id: string }>).map((r) => r.lesson_id),
+  );
+  const unitRows = ((await supabase.from('lesson_units').select('id, pass_threshold').eq('subject_id', subjectId)).data ?? []) as Array<{ id: string; pass_threshold?: number | null }>;
+  const states = unitsState({
+    units: unitRows.length ? unitRows : units,
+    lessons,
+    quizzes,
+    scores: scores as Array<{ quiz_id: string; score: number | null; total: number | null }>,
+    completedLessonIds,
+  });
+  const quizzesForLocks = quizzes.map((q) => {
+    if ((q.gate_mode ?? 'warn') !== 'next_unit') return q;
+    const anchorUnit = q.unit_id ?? (q.lesson_id ? lessons.find((l) => l.id === q.lesson_id)?.unit_id ?? null : null);
+    const state = anchorUnit ? states.get(anchorUnit) : undefined;
+    // A complete anchor unit opens the next one even if the quiz mark alone would not.
+    return state?.complete ? { ...q, gate_mode: 'warn' as const } : q;
+  });
+
   if (quizzes.length) {
-    const gate = lockedByGate({ units, lessons, quizzes, scores: scores as Array<{ quiz_id: string; score: number | null; total: number | null }> });
+    const gate = lockedByGate({ units, lessons, quizzes: quizzesForLocks, scores: scores as Array<{ quiz_id: string; score: number | null; total: number | null }> });
     for (const id of gate.lessons) { result.lessons.add(id); result.reasons.set('lesson:' + id, 'gate'); }
     for (const id of gate.units) { result.units.add(id); result.reasons.set('unit:' + id, 'gate'); }
   }
