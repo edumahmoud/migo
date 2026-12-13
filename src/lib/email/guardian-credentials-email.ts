@@ -29,7 +29,9 @@ const TEAL_SOFT = '#ecfdf5';
 const INK = '#0f172a';
 const MUTED = '#64748b';
 const LINE = '#e2e8f0';
-const SITE = 'https://lms-attendo.vercel.app';
+// The public site address comes from the environment so the same code works on
+// any host. The fallback is the current production host.
+const SITE = (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app').replace(/\/+$/, '');
 
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

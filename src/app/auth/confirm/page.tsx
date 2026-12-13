@@ -7,10 +7,20 @@ import { CheckCircle2, XCircle, Loader2, Mail } from 'lucide-react';
 
 // ?email_confirmed=1 makes the landing page show the login form with a
 // persistent "email confirmed" notice (signup flow only).
-const APP_INTENT_URL =
-  'intent://lms-attendo.vercel.app/#Intent;scheme=https;package=app.attendo.lms;end';
-const APP_INTENT_CONFIRMED_URL =
-  'intent://lms-attendo.vercel.app/?email_confirmed=1#Intent;scheme=https;package=app.attendo.lms;end';
+// The app opens our own https host through the intent filter in its manifest,
+// so the host has to follow wherever the site is served. NEXT_PUBLIC_APP_URL is
+// baked at build time; window.location is the truth at runtime (this page is
+// only ever reached in a browser, after an email link).
+function appHost(): string {
+  const fallback = process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app';
+  const base = typeof window !== 'undefined' ? window.location.origin : fallback;
+  return base.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+}
+
+function appIntent(confirmed: boolean): string {
+  const suffix = confirmed ? '/?email_confirmed=1' : '/';
+  return `intent://${appHost()}${suffix}#Intent;scheme=https;package=app.attendo.lms;end`;
+}
 
 const VALID_TYPES = new Set(['signup', 'recovery', 'magiclink', 'email_change', 'invite']);
 
@@ -35,7 +45,7 @@ function ConfirmInner() {
   const [resendState, setResendState] = useState<ResendState>('idle');
   const [resendMessage, setResendMessage] = useState<string | null>(null);
 
-  const appIntentUrl = flowType === 'signup' ? APP_INTENT_CONFIRMED_URL : APP_INTENT_URL;
+  const appIntentUrl = appIntent(flowType === 'signup');
   const browserContinueUrl = flowType === 'signup' ? '/?email_confirmed=1' : '/';
 
   const confirm = async () => {
@@ -119,7 +129,7 @@ function ConfirmInner() {
   }, [status, flowType]);
 
   // On Android, offer the app automatically once confirmation succeeds.
-  // The https://lms-attendo.vercel.app intent filter already exists in the
+  // The app's intent filter matches whatever host it was built against;
   // installed APK, so this intent URL opens it without a new build.
   useEffect(() => {
     if (status !== 'success') return;

@@ -27,7 +27,7 @@ const MAX_PER_SWEEP = 15;
 type Kind = 'purchase' | 'refund';
 
 function baseUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'https://lms-attendo.vercel.app').replace(/\/+$/, '');
+  return (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app').replace(/\/+$/, '');
 }
 
 /** Current institution logo as an absolute URL an email client can load (public branding route). */
