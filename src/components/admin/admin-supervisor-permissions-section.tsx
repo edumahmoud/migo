@@ -1,11 +1,13 @@
 'use client';
 
 /**
- * AdminSupervisorPermissionsSection — the platform admin decides, per supervisor, what that
- * person may see and do. One checkbox per capability, grouped, saved per supervisor.
+ * AdminSupervisorPermissionsSection — the superadmin decides, per admin («مشرف»), what that
+ * person may see and do. One checkbox per capability, grouped, saved per admin.
  *
- * Nothing here is a suggestion: the same capability names are what the server routes ask
- * for, so unticking a box removes the ability, not just the button.
+ * An admin with no rows at all holds everything: that is the default, and this screen says so
+ * instead of showing an empty list. The moment a set is saved those rows are the whole answer,
+ * and the same capability names are what the server routes ask for, so unticking a box removes
+ * the ability, not just the button.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -26,6 +28,7 @@ interface SupervisorRow {
   account_status: string | null;
   student_code: string | null;
   capabilities: string[];
+  full_access?: boolean;
 }
 
 const L = {
@@ -44,6 +47,8 @@ const L = {
     col_edit: 'تعديل',
     edit: 'تعديل الصلاحيات',
     none_granted: 'لا شيء ممنوح',
+    full_access: 'كل الصلاحيات (افتراضي)',
+    full_access_hint: 'هذا المشرف بلا صفوف صلاحيات، فيملك كل شيء كما كان قبل هذه الشاشة. أول حفظ يقصره على ما تختاره.',
     code: 'كود الدخول',
   },
   en: {
@@ -61,6 +66,8 @@ const L = {
     col_edit: 'Edit',
     edit: 'Edit permissions',
     none_granted: 'Nothing granted',
+    full_access: 'All capabilities (default)',
+    full_access_hint: 'This admin has no capability rows, so they hold everything, as before this screen. The first save narrows them to what you tick.',
     code: 'Login code',
   },
 } as const;
@@ -174,7 +181,9 @@ export default function AdminSupervisorPermissionsSection() {
                           ) : null}
                         </td>
                         <td className="p-2">
-                          {held.length === 0 ? (
+                          {r.full_access ? (
+                            <Badge variant="secondary" className="text-[10px]">{l.full_access}</Badge>
+                          ) : held.length === 0 ? (
                             <span className="text-[11px] text-muted-foreground">{l.none_granted}</span>
                           ) : (
                             <span className="flex flex-wrap gap-1">
@@ -206,6 +215,11 @@ export default function AdminSupervisorPermissionsSection() {
 
             {current && (
               <div className="space-y-3 rounded-md border bg-muted/30 p-2.5">
+                {current.full_access ? (
+                  <p className="rounded border border-sky-200 bg-sky-50 p-2 text-[11px] text-sky-900 dark:border-sky-900 dark:bg-muted/40 dark:text-foreground">
+                    {l.full_access_hint}
+                  </p>
+                ) : null}
                 {GROUPS.map((group) => {
                   const items = CAPABILITIES.filter((c) => c.group === group);
                   if (items.length === 0) return null;
