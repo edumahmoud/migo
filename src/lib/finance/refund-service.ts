@@ -1,4 +1,5 @@
 import { splitRefund } from '@/lib/finance/refund-split';
+import { fetchActualGatewayFee } from '@/lib/finance/gateway-fee-actuals';
 import { effectiveGatewayFeeTeacherSharePct } from '@/lib/payment/gateway-fee-share';
 import { supabaseServer } from '@/lib/supabase-server';
 // Side-effect import: registers the Paymob adapter in the gateway registry.
@@ -33,6 +34,7 @@ interface LedgerRow {
   id: string; status: string; payment_id: string; order_id: string; student_id: string;
   subject_id: string; teacher_id: string; gateway_id: string | null; provider_payment_id: string | null;
   currency: string; gross_amount: number; teacher_share: number; platform_share: number; gateway_fee: number;
+  gateway_order_id: string | null;
 }
 
 function money(n: number): number { return Math.round(n * 100) / 100; }
@@ -44,7 +46,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const revokeOpt = opts.revokeAccess;
   const { data: ledgerData, error: fetchErr } = await supabaseServer
     .from('financial_ledger')
-    .select('id, status, payment_id, order_id, student_id, subject_id, teacher_id, gateway_id, provider_payment_id, currency, gross_amount, teacher_share, platform_share, gateway_fee')
+    .select('id, status, payment_id, order_id, student_id, subject_id, teacher_id, gateway_id, provider_payment_id, currency, gross_amount, teacher_share, platform_share, gateway_fee, gateway_order_id')
     .eq('id', id)
     .maybeSingle();
   if (fetchErr || !ledgerData) {
@@ -88,6 +90,28 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   const providerName = gatewayAdapter?.gateway.provider ?? null;
   const gatewayLabel = gatewayAdapter?.gateway.displayName ?? providerName ?? 'بوابة الدفع';
   const txRef = providerTransactionRef(providerName, rawReference) ?? '';
+
+  // A Kashier refund is addressed by Kashier's own order id, not by the transaction
+  // id we store. The column is filled at activation and by the fee drain; a row from
+  // before that falls back to the order id inside the transaction detail, which is
+  // also recorded so the next refund does not have to ask again.
+  let providerOrderId = ledger.gateway_order_id ?? null;
+  if (gatewayAdapter && providerName === 'kashier' && !providerOrderId && txRef) {
+    try {
+      const detail = await fetchActualGatewayFee('kashier', txRef, gatewayAdapter.gateway.credentials as { secretKey?: string; apiKey?: string; apiBase?: string });
+      if (detail.gatewayOrderId) {
+        providerOrderId = detail.gatewayOrderId;
+        await supabaseServer
+          .from('financial_ledger')
+          .update({ gateway_order_id: providerOrderId })
+          .eq('id', ledger.id)
+          .is('gateway_order_id', null);
+      }
+    } catch {
+      // The refund still goes ahead with whatever id we have; the gateway's own
+      // answer is what decides.
+    }
+  }
 
   const gross = money(Number(ledger.gross_amount));
   const { data: prior } = await supabaseServer.from('refunds').select('amount').eq('ledger_id', ledger.id).in('status', ['completed', 'pending']);
@@ -138,7 +162,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   if (gatewayAdapter) {
     try {
       const result = await gatewayAdapter.adapter.refundPayment!(
-        { paymentReference: txRef, amount, reason },
+        { paymentReference: txRef, amount, reason, ...(providerOrderId ? { metadata: { kashierOrderId: providerOrderId } } : {}) },
         gatewayAdapter.gateway.credentials,
         gatewayAdapter.gateway.configuration,
       );

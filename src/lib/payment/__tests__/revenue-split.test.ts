@@ -130,9 +130,11 @@ describe('Phase 9 — Refund Endpoint', () => {
     expect(source).toContain('status: \'refunded\'');
     // Intent: the UPDATE call must not modify financial values. Pull out
     // just the .update({...}) block and verify it only sets status + updated_at.
-    const updateMatch = source.match(/\.update\(\s*\{([^}]+)\}/s);
+    // The status update specifically: the file also records a provider order id
+    // (gateway_order_id) on the row, which is not a financial value.
+    const updateMatch = source.match(/\.update\(\s*\{\s*status:[^}]+\}/s);
     expect(updateMatch).toBeTruthy();
-    const updateBlock = updateMatch![1];
+    const updateBlock = updateMatch![0];
     expect(updateBlock).toContain('status');
     expect(updateBlock).not.toMatch(/\bgross_amount\b/);
     expect(updateBlock).not.toMatch(/\bteacher_share\b/);
