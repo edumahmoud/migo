@@ -250,7 +250,7 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
   const [editPrice, setEditPrice] = useState('0');
   // The plans as the plans section just loaded them, so the price field can show
   // the price that is actually in force instead of a rule sentence.
-  const [editorPlans, setEditorPlans] = useState<Array<{ id: string; price: number; duration_days: number; period_label?: string | null; period_type?: string | null; is_active: boolean }>>([]);
+  const [editorPlans, setEditorPlans] = useState<Array<{ id: string; price: number; duration_days: number; period_label?: string | null; period_type?: string | null; is_active: boolean; is_default?: boolean | null }>>([]);
   const [savingSubject, setSavingSubject] = useState(false);
 
   // ─── Categories state ───

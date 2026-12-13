@@ -95,7 +95,7 @@ export interface CatalogGuardInput {
 export type CatalogGuardResult =
   | { ok: true; assessment: FeeSettingAssessment; commissionUsed: number }
   | { ok: false; reason: 'needs_commission'; message: string }
-  | { ok: false; reason: 'platform_loses_money'; assessment: FeeSettingAssessment; commissionUsed: number };
+  | { ok: false; reason: 'platform_loses_money'; message: string; assessment: FeeSettingAssessment; commissionUsed: number };
 
 export const CATALOG_NEEDS_COMMISSION_MESSAGE =
   'مفيش عمولة عامة محفوظة، فمش ممكن نعرف إذا كانت المنصة بتخسر في كل عملية. اضبط نسبة عمولة المنصة في صف «عمولة المنصة»، أو ابعت نسبة العمولة مع الحفظ.';
@@ -110,6 +110,8 @@ export function guardCatalogShare(input: CatalogGuardInput): CatalogGuardResult 
     gatewayFeeShareTeacherPercent: input.teacherSharePercent ?? 0,
     gatewayFeePercent: input.gatewayFeePercent ?? 0,
   });
-  if (!assessment.ok) return { ok: false, reason: 'platform_loses_money', assessment, commissionUsed: commission };
+  if (!assessment.ok) {
+    return { ok: false, reason: 'platform_loses_money', message: assessment.message, assessment, commissionUsed: commission };
+  }
   return { ok: true, assessment, commissionUsed: commission };
 }

@@ -1,0 +1,8 @@
+{ "extends": "./tsconfig.json", "include": ["next-env.d.ts",
+  "src/components/course/course-page.tsx",
+  "src/app/api/admin/teachers/[id]/commission/route.ts",
+  "src/app/api/admin/teachers/[id]/gateway-fee-share/route.ts",
+  "src/app/api/admin/fee-catalog/route.ts",
+  "src/app/api/admin/fee-catalog/[id]/route.ts",
+  "src/lib/finance/fee-guard.ts",
+  "src/lib/finance/__tests__/fee-guard.test.ts" ] }
