@@ -33,7 +33,7 @@ async function recordAdminAction(request: NextRequest, actor: { id: string; emai
 
 // A category matches the stored value, or an action code that belongs to it. Rows written before
 // v313 carry a domain category, so filtering by "permissions" has to reach them too.
-function applyCategoryFilter<T extends { eq: unknown }>(q: T, category: AuditCategory): T {
+function applyCategoryFilter<T>(q: T, category: AuditCategory): T {
   const patterns = CATEGORY_ACTION_PATTERNS[category];
   const parts = [`category.eq.${category}`];
   for (const p of patterns) {
