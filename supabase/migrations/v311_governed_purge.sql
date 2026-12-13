@@ -208,3 +208,9 @@ $$;
 
 REVOKE ALL ON FUNCTION public.purge_tables(text[], boolean, uuid, text, uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.purge_allowed_tables() FROM PUBLIC, anon, authenticated;
+-- The app calls both through the service role. Revoking from PUBLIC takes it away from the
+-- service role too, which is how the screen ended up with no tables to draw: the route got
+-- "permission denied for function purge_allowed_tables" and answered 500. Grant it back,
+-- and only it.
+GRANT EXECUTE ON FUNCTION public.purge_allowed_tables() TO service_role;
+GRANT EXECUTE ON FUNCTION public.purge_tables(text[], boolean, uuid, text, uuid) TO service_role;
