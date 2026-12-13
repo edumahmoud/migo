@@ -130,7 +130,7 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // One setting: the percentage of the gateway fee the teacher bears. The platform
   // carries the rest. 0 = the platform carries it all, 100 = the teacher does.
   const teacherSharePct = await effectiveGatewayFeeTeacherSharePct(ledger.teacher_id);
-  const split = splitRefund({ teacherSharePct, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee) });
+  const split = splitRefund({ teacherSharePct, gross, amount, teacherShare: Number(ledger.teacher_share), gatewayFee: Number(ledger.gateway_fee), provider: providerName });
   const teacherPart = split.teacherPart;
   const platformPart = split.platformPart;
   const mode: 'gateway' | 'manual' = gatewayAdapter ? 'gateway' : 'manual';

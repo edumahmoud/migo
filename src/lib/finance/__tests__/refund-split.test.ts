@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { splitRefund } from '../refund-split';
-import { REFUND_FEE_BASIS, REFUND_FEE_DEFAULT } from '../refund-fee-policy';
 
 const base = { gross: 400, amount: 400, teacherShare: 304.4, gatewayFee: 14 };
 
@@ -11,24 +10,9 @@ const setPolicy = (v: string | undefined) => {
 beforeEach(() => setPolicy(undefined));
 afterEach(() => setPolicy(undefined));
 
-describe('splitRefund — the shipped default (the gateway charges no fee on a refunded payment)', () => {
-  it('nobody gives back a fee the gateway returned', () => {
-    expect(REFUND_FEE_DEFAULT).toBe('not_charged');
-    expect(REFUND_FEE_BASIS.quote).toContain('Refunded and failed payments are not charged');
-    for (const pct of [0, 40, 100]) {
-      const s = splitRefund({ ...base, teacherSharePct: pct });
-      expect(s.teacherFee).toBe(0);
-      expect(s.teacherPart).toBe(304.4);
-      expect(s.platformPart).toBe(95.6);
-    }
-  });
-
-  it('the teacher keeps their whole share and the platform gives back its whole commission', () => {
-    const s = splitRefund({ ...base, teacherSharePct: 100 });
-    expect(s.teacherShare).toBe(304.4);
-    expect(s.teacherPart + s.platformPart).toBe(400);
-  });
-});
+// The per-gateway default ('kashier' vs 'paymob' vs an unknown gateway) is covered in
+// refund-fee-policy.test.ts. This file pins the percentage maths itself, which only applies
+// to a gateway that charges the fee on a refund.
 
 describe('splitRefund — REFUND_FEE_POLICY=charged (the fee is charged after all)', () => {
   const charged = () => setPolicy('charged');

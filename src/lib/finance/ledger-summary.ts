@@ -153,7 +153,9 @@ export function classifyLedgerRows(
   ledger: LedgerInput[],
   info: Map<string, OrderFeeInfo>,
   renewalBasis: LedgerInput[] = ledger,
-  refunds?: Map<string, RefundInfo>
+  refunds?: Map<string, RefundInfo>,
+  /** gateway_id -> provider name, so each row's refund-fee policy can be read. */
+  providerOf?: Map<string, string>
 ): PerRow[] {
   const firstSeen = new Map<string, string>();
   for (const r of renewalBasis) {
@@ -166,7 +168,8 @@ export function classifyLedgerRows(
       r,
       r.order_id ? info.get(r.order_id) : undefined,
       !!(r.student_id && r.subject_id) && firstSeen.get(`${r.student_id}|${r.subject_id}`) !== r.id,
-      refunds?.get(r.id)
+      refunds?.get(r.id),
+      r.gateway_id ? providerOf?.get(r.gateway_id) ?? null : null
     )
   );
 }
