@@ -27,14 +27,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'طلب غير صالح' }, { status: 400 });
   }
 
-  const cols = 'id, status, order_id, payment_id, student_id, subject_id, teacher_id, gateway_id, provider_payment_id, currency, gross_amount, teacher_share, platform_share, gateway_fee, created_at';
+  const cols = 'id, status, order_id, payment_id, student_id, subject_id, teacher_id, gateway_id, provider_payment_id, gateway_order_id, currency, gross_amount, teacher_share, platform_share, gateway_fee, created_at';
   let q = supabaseServer.from('financial_ledger').select(cols);
   q = txn ? q.or(`provider_payment_id.eq.${txn},provider_payment_id.like.${txn}:%`) : q.eq('id', ledgerId as string);
   const { data, error } = await q.limit(50);
   if (error) return NextResponse.json({ success: false, error: 'تعذّر تحميل العملية' }, { status: 500 });
   type L = {
     id: string; status: string; order_id: string; payment_id: string; student_id: string; subject_id: string; teacher_id: string;
-    gateway_id: string | null; provider_payment_id: string | null; currency: string; gross_amount: number; teacher_share: number;
+    gateway_id: string | null; provider_payment_id: string | null; gateway_order_id: string | null; currency: string; gross_amount: number; teacher_share: number;
     platform_share: number; gateway_fee: number; created_at: string;
   };
   const all = (data ?? []) as L[];
@@ -86,9 +86,14 @@ export async function GET(request: NextRequest) {
     first.gateway_id ? (gatewayProvider.get(first.gateway_id) ?? null) : null,
     first.provider_payment_id,
   );
+  // The gateway's own order id, when the ledger has it. It is what the gateway's dashboard
+  // searches by, so it is shown next to our internal order id rather than instead of it.
+  const gatewayOrderId = all.map((r) => r.gateway_order_id).find((v) => !!v) ?? null;
   return NextResponse.json({
     success: true,
     gateway_txn_id: firstTxnRef,
+    gateway_order_id: gatewayOrderId,
+    internal_order_id: first.order_id ?? null,
     created_at: first.created_at,
     currency: first.currency,
     student_name: courses[0].student_name,

@@ -18,7 +18,8 @@ interface Course {
 }
 interface Detail {
   success: boolean; error?: string;
-  gateway_txn_id: string | null; created_at: string; currency: string; student_name: string; manual: boolean;
+  gateway_txn_id: string | null; gateway_order_id?: string | null; internal_order_id?: string | null;
+  created_at: string; currency: string; student_name: string; manual: boolean;
   paid_total: number; refunded_total: number; refundable_total: number;
   courses: Course[];
   totals: { price: number; teacher_share: number; platform_share: number; gateway_fee: number };
@@ -105,9 +106,19 @@ export function PurchaseDetailDialog({ open, onClose, purchase, role, canRefund,
       <DialogContent showCloseButton={false} className="full-bleed-dialog flex max-h-[80dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0" dir="rtl">
         <DialogHeader className="shrink-0 border-b bg-background px-6 pb-3 pt-5">
           <DialogTitle>{tr('تفاصيل عملية الشراء', 'Purchase details')}</DialogTitle>
-          <DialogDescription>
-            {tr('رقم عملية البوابة', 'Gateway transaction')}:{' '}
-            <span className="font-mono" dir="ltr">{detail?.gateway_txn_id || (detail?.manual ? tr('دفع نقدي أو يدوي', 'Cash or manual') : '—')}</span>
+          <DialogDescription className="space-y-1">
+            <span className="block">
+              {tr('رقم عملية البوابة', 'Gateway transaction')}:{' '}
+              <span className="font-mono" dir="ltr">{detail?.gateway_txn_id || (detail?.manual ? tr('دفع نقدي أو يدوي', 'Cash or manual') : '—')}</span>
+            </span>
+            <span className="block">
+              {tr('رقم الطلب لدى البوابة', 'Gateway order id')}:{' '}
+              <span className="font-mono" dir="ltr">{detail?.gateway_order_id || '—'}</span>
+            </span>
+            <span className="block">
+              {tr('رقم الطلب الداخلي', 'Internal order id')}:{' '}
+              <span className="font-mono" dir="ltr">{detail?.internal_order_id || '—'}</span>
+            </span>
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4 pt-4">
