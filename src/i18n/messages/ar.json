@@ -6221,6 +6221,8 @@
     "verifyAttempts": "عدد مرات التحقق"
   },
   "subjectsSection": {
+      "freeCourseWarning": "الكورس ده هيظهر مجاني — متأكد؟",
+      "freeCourseWarningWhy": "كل الخطط بسعر صفر، فالطالب هيشوفه مجاني ومش هيتحصّل أي مبلغ.",
     "planRequired": "يجب إضافة خطة اشتراك واحدة على الأقل",
     "planInvalidPrice": "سعر غير صالح لخطة {period}",
     "planInvalidDuration": "مدة غير صالحة لخطة {period} (1-3650 يوم)",
@@ -6454,6 +6456,9 @@
     "grantExpires": "صالحة حتى"
   },
   "subscriptionPlans": {
+      "defaultBadge": "الخطة الأساسية",
+      "makeDefault": "اجعلها الأساسية",
+      "defaultSet": "تم تعيين الخطة الأساسية",
     "periodMonthly": "شهري",
     "periodTerm": "ترم",
     "periodYearly": "سنوي",

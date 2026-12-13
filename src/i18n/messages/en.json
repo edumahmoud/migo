@@ -6220,6 +6220,8 @@
     "verifyAttempts": "Verification attempts"
   },
   "subjectsSection": {
+      "freeCourseWarning": "This course will show as free — are you sure?",
+      "freeCourseWarningWhy": "Every plan is priced at zero, so students see it as free and nothing is collected.",
     "planRequired": "At least one subscription plan is required",
     "planInvalidPrice": "Invalid price for plan {period}",
     "planInvalidDuration": "Invalid duration for plan {period} (1-3650 days)",
@@ -6453,6 +6455,9 @@
     "grantExpires": "Valid until"
   },
   "subscriptionPlans": {
+      "defaultBadge": "Default plan",
+      "makeDefault": "Make default",
+      "defaultSet": "Default plan set",
     "periodMonthly": "Monthly",
     "periodTerm": "Term",
     "periodYearly": "Yearly",

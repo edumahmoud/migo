@@ -1387,7 +1387,9 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                           </p>
                         );
                       }
-                      const plan = active[0];
+                      // The plan the teacher marked, else the first active one — the same rule the
+                      // card and checkout use (resolveCoursePrice).
+                      const plan = active.find((p) => p.is_default === true) ?? active[0];
                       const label = plan.period_label || t('subscriptionPlans.periodCustom');
                       return (
                         <p className="text-xs font-medium text-sky-800 dark:text-foreground">

@@ -5,7 +5,7 @@
  * directions: plans win over the legacy column, and a course with no active
  * plan is unavailable rather than free.
  */
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, test } from 'bun:test';
 import {
   PLAN_INACTIVE_MESSAGE,
   type PlanPriceRow,
@@ -128,5 +128,37 @@ describe('checkOrderPayable (option B: a switched-off plan stops a sale in fligh
   it('lets a legacy order with no plan snapshot be paid as before', () => {
     expect(checkOrderPayable(null)).toEqual({ payable: true });
     expect(checkOrderPayable(undefined)).toEqual({ payable: true });
+  });
+});
+
+describe('the teacher default plan', () => {
+  const trial = { id: 'p1', price: 0, is_active: true, is_default: false, duration_days: 3, period_label: 'تجربة ٣ أيام' };
+  const week = { id: 'p2', price: 100, is_active: true, is_default: true, duration_days: 7, period_label: '٧ أيام' };
+  const term = { id: 'p3', price: 1000, is_active: true, is_default: false, duration_days: 90, period_label: '٣ شهور' };
+
+  test('the marked plan wins over the first plan in the list', () => {
+    const out = resolveCoursePrice(400, [trial, week, term]);
+    expect(out.source).toBe('plan');
+    expect(out.plan?.id).toBe('p2');
+    expect(out.price).toBe(100);
+    expect(coursePriceBadge(400, [trial, week, term])).toBe('paid');
+  });
+
+  test('no mark keeps the old rule: the first active plan', () => {
+    const out = resolveCoursePrice(400, [{ ...trial }, { ...week, is_default: false }, term]);
+    expect(out.plan?.id).toBe('p1');
+    expect(out.price).toBe(0);
+    expect(coursePriceBadge(400, [trial, { ...week, is_default: false }, term])).toBe('free');
+  });
+
+  test('a marked plan that was switched off does not price the course', () => {
+    const out = resolveCoursePrice(400, [trial, { ...week, is_active: false }, term]);
+    expect(out.plan?.id).toBe('p1');
+  });
+
+  test('every plan switched off is unavailable, marked or not', () => {
+    const out = resolveCoursePrice(400, [{ ...trial, is_active: false }, { ...week, is_active: false }]);
+    expect(out.source).toBe('unavailable');
+    expect(coursePriceBadge(400, [{ ...trial, is_active: false }, { ...week, is_active: false }])).toBe('unavailable');
   });
 });

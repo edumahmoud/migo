@@ -2955,6 +2955,14 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                     </button>
                   </div>
 
+                  {/* A course whose every plan is 0 will read as free everywhere. Say so once,
+                      in place, before the teacher publishes — it is legitimate, so nothing blocks. */}
+                  {newSubjectPlans.length > 0 && newSubjectPlans.every((p) => Math.max(0, Number(p.price) || 0) === 0) && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800 dark:border-border dark:bg-white/10 dark:text-foreground">
+                      <p className="font-medium">{t('subjectsSection.freeCourseWarning')}</p>
+                      <p className="mt-0.5 text-[11px] text-amber-700 dark:text-muted-foreground">{t('subjectsSection.freeCourseWarningWhy')}</p>
+                    </div>
+                  )}
                   <div className="space-y-2">
                     {newSubjectPlans.map((plan, idx) => {
                       const labelMap: Record<string, string> = { monthly: t('subjectsSection.planTypeMonthly'), term: t('subjectsSection.planTypeTerm'), yearly: t('subjectsSection.planTypeYearly'), custom: t('subjectsSection.planTypeCustom') };

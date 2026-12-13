@@ -34,6 +34,8 @@ interface SubscriptionPlan {
   price: number;
   currency: string;
   is_active: boolean;
+  /** The course's default plan: the one the card, the editor and checkout price the course by. */
+  is_default?: boolean;
   sort_order: number;
   created_at: string;
   updated_at: string;
@@ -140,6 +142,27 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
         await fetchPlans();
       } else {
         toast.error(json.error || t('subscriptionPlans.toggleFailed'));
+      }
+    } catch {
+      toast.error(t('common.unexpectedError'));
+    }
+  };
+
+  // Mark one plan as the course's default. The database clears the previous mark in the same
+  // statement, so this is a switch, not a second flag.
+  const makeDefault = async (id: string) => {
+    try {
+      const res = await fetch(`/api/teacher/subjects/${subjectId}/subscription-plans/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ is_default: true }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(t('subscriptionPlans.defaultSet'));
+        await fetchPlans();
+      } else {
+        toast.error(json.error || t('common.unexpectedError'));
       }
     } catch {
       toast.error(t('common.unexpectedError'));
@@ -286,6 +309,11 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
                       <Badge variant={plan.is_active ? 'default' : 'secondary'} className="text-xs">
                         {plan.is_active ? t('subscriptionPlans.activeBadge') : t('subscriptionPlans.inactiveBadge')}
                       </Badge>
+                      {plan.is_default && (
+                        <Badge variant="outline" className="text-xs">
+                          {t('subscriptionPlans.defaultBadge')}
+                        </Badge>
+                      )}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5">
                       {t('subscriptionPlans.daysAndPrice', { days: plan.duration_days, price: Number(plan.price).toFixed(2), currency: plan.currency })}
@@ -293,6 +321,17 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  {!plan.is_default && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-[11px]"
+                      onClick={() => makeDefault(plan.id)}
+                      title={t('subscriptionPlans.makeDefault')}
+                    >
+                      {t('subscriptionPlans.makeDefault')}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"

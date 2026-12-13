@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await supabaseServer
     .from('subject_subscription_plans')
-    .select('id, subject_id, price, is_active, period_type, duration_days, period_label, sort_order')
+    .select('id, subject_id, price, is_active, is_default, period_type, duration_days, period_label, sort_order')
     .in('subject_id', ids)
     .order('sort_order', { ascending: true });
 

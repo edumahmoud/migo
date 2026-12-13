@@ -19,6 +19,8 @@ export interface PlanPriceRow {
   id: string;
   price: number | string | null;
   is_active?: boolean | null;
+  /** The plan the teacher marked as the course's default. One per course, set in the plan editor. */
+  is_default?: boolean | null;
   period_type?: string | null;
   duration_days?: number | null;
   period_label?: string | null;
@@ -50,8 +52,8 @@ function isActive(p: PlanPriceRow): boolean {
  * Resolve what a course costs.
  *
  * `plans` should be every plan row of the course, in display order (sort_order).
- * When several plans are active the first one is the default, which is the plan
- * order creation picks for a student who did not choose one.
+ * The plan marked `is_default` is the one the course is priced by; with no mark the first
+ * active plan stands in, which is how every course behaved before the mark existed.
  */
 export function resolveCoursePrice(
   subjectPrice: number | string | null | undefined,
@@ -68,7 +70,9 @@ export function resolveCoursePrice(
     return { source: 'unavailable', price: 0, plan: null };
   }
 
-  const chosen = active[0];
+  // The plan the teacher marked wins. A marked plan that has since been switched off does not:
+  // a disabled plan is not for sale, so the next active one stands in until the teacher marks another.
+  const chosen = active.find((p) => p.is_default === true) ?? active[0];
   return { source: 'plan', price: amount(chosen.price), plan: chosen };
 }
 

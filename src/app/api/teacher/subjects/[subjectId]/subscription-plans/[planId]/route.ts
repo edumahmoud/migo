@@ -39,6 +39,9 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   if (body.period_label !== undefined) updatePayload.period_label = body.period_label;
   if (body.duration_days !== undefined) updatePayload.duration_days = body.duration_days;
   if (body.sort_order !== undefined) updatePayload.sort_order = body.sort_order;
+  // Marking this plan as the course's default. The database clears the previous mark in the same
+  // statement (subject_plan_single_default), so there is never more than one.
+  if (body.is_default !== undefined) updatePayload.is_default = body.is_default === true;
 
   const { data, error } = await supabaseServer
     .from('subject_subscription_plans')
