@@ -1356,6 +1356,8 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     <label className="text-sm font-semibold text-foreground">
                       {t('coursePage.monthlyFee')}
                     </label>
+                    {/* While the course has plans, this number does nothing: the plans price it.
+                        It is disabled and explained rather than hidden, so nobody wonders where it went. */}
                     <input
                       type="number"
                       min="0"
@@ -1363,12 +1365,12 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                       value={editPrice}
                       onChange={(e) => setEditPrice(e.target.value)}
                       placeholder={t('coursePage.freePlaceholder')}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all"
+                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 transition-all disabled:cursor-not-allowed disabled:opacity-60"
                       dir="ltr"
-                      disabled={savingSubject}
+                      disabled={savingSubject || editorPlans.length > 0}
                     />
                     <p className="text-xs text-muted-foreground">
-                      {t('coursePage.feeNote')}
+                      {editorPlans.length > 0 ? t('coursePage.legacyPriceUnused') : t('coursePage.feeNote')}
                     </p>
                     {(() => {
                       // The truth, read-only: what a student is charged today.

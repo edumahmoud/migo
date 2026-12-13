@@ -7618,6 +7618,7 @@
     "suspendNote2": "stays separate from any course-level suspension a teacher may have imposed."
   },
   "coursePage": {
+      "legacyPriceUnused": "The base course price is only used for courses with no plans — the current price comes from the plans above.",
     "suspendedFromSubject": "You are suspended from this subject",
     "suspendedNoAccess": "You cannot access this subject content until the suspension is lifted.",
     "reasonLabel": "Reason: ",
