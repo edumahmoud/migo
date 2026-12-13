@@ -40,7 +40,7 @@ describe('what the paid paths hand the activation', () => {
     expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null });
   });
 
-  test('a provider outage leaves the activation on the configured fee', async () => {
+  test('a provider outage leaves the activation on the configured fee, and says why', async () => {
     const params = await activationFeeParams({
       provider: 'kashier',
       transactionId: 'TX-1',
@@ -51,7 +51,81 @@ describe('what the paid paths hand the activation', () => {
         throw new Error('kashier: transaction TX-1 not retrievable (503)');
       },
     });
-    expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null });
+    expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null, p_fee_reason: 'provider_unavailable' });
+  });
+
+  test('a 401 from the gateway is provider_unavailable, and the status travels with it', async () => {
+    const seen: Array<{ kind: string; detail: string }> = [];
+    const params = await activationFeeParams({
+      provider: 'kashier',
+      transactionId: 'TX-5565791862',
+      currency: 'EGP',
+      orderId: 'o1',
+      siblings: [{ id: 'o1', paidMinor: 95000 }],
+      fetchFee: async () => {
+        throw Object.assign(new Error('kashier: transaction TX-5565791862 not retrievable (401)'), {
+          detail: {
+            status: 401,
+            body: '{"error":"Authorization error","message":"Not authorized to perform this action"}',
+            kind: 'provider_unavailable',
+          },
+        });
+      },
+      onFailure: (failure) => {
+        seen.push({ kind: failure.kind, detail: failure.detail });
+      },
+    });
+    expect(params).toEqual({ p_actual_gateway_fee: null, p_actual_fee_source: null, p_fee_reason: 'provider_unavailable' });
+    expect(seen).toHaveLength(1);
+    expect(seen[0].kind).toBe('provider_unavailable');
+    expect(seen[0].detail).toContain('status 401');
+    expect(seen[0].detail).toContain('Not authorized to perform this action');
+  });
+
+  test('an answer with no fee fields is fee_components_missing, not a guess', async () => {
+    const params = await activationFeeParams({
+      provider: 'kashier',
+      transactionId: 'TX-2',
+      currency: 'EGP',
+      orderId: 'o1',
+      siblings: [{ id: 'o1', paidMinor: 10000 }],
+      fetchFee: async () => {
+        throw Object.assign(new Error('kashier: transaction TX-2 has no order block'), {
+          detail: { status: 200, body: '{"message":"ok"}', kind: 'fee_components_missing' },
+        });
+      },
+    });
+    expect(params.p_fee_reason).toBe('fee_components_missing');
+  });
+
+  test('a failing recorder never stops the activation, and the reason still travels', async () => {
+    const params = await activationFeeParams({
+      provider: 'kashier',
+      transactionId: 'TX-3',
+      currency: 'EGP',
+      orderId: 'o1',
+      siblings: [{ id: 'o1', paidMinor: 10000 }],
+      fetchFee: async () => {
+        throw new Error('network down');
+      },
+      onFailure: () => {
+        throw new Error('the recorder itself is broken');
+      },
+    });
+    expect(params.p_fee_reason).toBe('provider_unavailable');
+  });
+
+  test('a reported fee carries no reason, so the call keeps its old shape', async () => {
+    const params = await activationFeeParams({
+      provider: 'kashier',
+      transactionId: 'TX-5565791846',
+      currency: 'EGP',
+      orderId: 'o1',
+      siblings: [{ id: 'o1', paidMinor: 10000 }],
+      fetchFee: reported(KASHIER_RAW),
+    });
+    expect(params).toEqual({ p_actual_gateway_fee: 5.7, p_actual_fee_source: 'kashier_trx' });
+    expect('p_fee_reason' in params).toBe(false);
   });
 
   test('a fee larger than the charge posts nothing', async () => {
@@ -65,6 +139,7 @@ describe('what the paid paths hand the activation', () => {
       fetchFee: reported(raw),
     });
     expect(params.p_actual_gateway_fee).toBeNull();
+    expect(params.p_fee_reason).toBe('fee_components_missing');
   });
 
   test('no transaction id means nothing to ask about', async () => {

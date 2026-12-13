@@ -19,18 +19,26 @@
  *   fee is never posted twice.
  * - Paymob is not wired: its sandbox reports zeros and no field precedence is
  *   known, so it always returns nulls and stays on the configured figure.
+ * - When the lookup fails it says why, as p_fee_reason, so the activation can
+ *   create its queue job already labelled. The reason used to be written by a
+ *   separate UPDATE that ran before the job existed, and was lost (v302).
  */
 import { allocateActualGatewayFee } from './gateway-fee-evidence';
 import { kashierActivationFee } from './gateway-fee-posting';
 import { fetchActualGatewayFee, type ActualFee, type GatewayCredentialsLike } from './gateway-fee-actuals';
 import { getGatewayById } from '@/lib/payment/repository';
 import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
-import { recordFeeLookupFailure } from './gateway-fee-job-reason';
+import { jobReasonFor, recordFeeLookupFailure, type JobReason } from './gateway-fee-job-reason';
 import { supabaseServer } from '@/lib/supabase-server';
 
 export interface ActivationFeeParams {
   p_actual_gateway_fee: number | null;
   p_actual_fee_source: string | null;
+  /**
+   * Why the fee could not be established. Present only when the lookup failed;
+   * the activation function writes it on the queue job it creates (v302).
+   */
+  p_fee_reason?: JobReason;
 }
 
 const NONE: ActivationFeeParams = { p_actual_gateway_fee: null, p_actual_fee_source: null };
@@ -56,7 +64,7 @@ export interface ActivationFeeInput {
    * student must not wait on a fee lookup - but the failure is no longer
    * silent: the queue job records why.
    */
-  onFailure?: (failure: FeeLookupFailure) => void;
+  onFailure?: (failure: FeeLookupFailure) => void | Promise<void>;
 }
 
 export interface FeeLookupFailure {
@@ -76,9 +84,18 @@ function toMinor(amount: number): number | null {
 export async function activationFeeParams(input: ActivationFeeInput): Promise<ActivationFeeParams> {
   // Every caller records why a fee was not established; the queue job used to
   // keep "not_checked" whether the provider 404'd or simply had no fee fields.
-  const report = input.onFailure ?? ((failure: FeeLookupFailure) => {
-    void recordFeeLookupFailure(input.gatewayId ?? null, failure);
-  });
+  const report = input.onFailure ?? ((failure: FeeLookupFailure) =>
+    recordFeeLookupFailure(input.gatewayId ?? null, failure));
+
+  // Awaited so the record exists before the activation call, and swallowed so a
+  // bookkeeping failure can never stop a paid student from being enrolled.
+  const reportSafely = async (failure: FeeLookupFailure): Promise<void> => {
+    try {
+      await report(failure);
+    } catch {
+      // bookkeeping only
+    }
+  };
 
   // Keep the gateway's own reference on the order. Kashier charges fees against
   // TX-..., not our uuid, and until now the reference only survived inside the
@@ -129,25 +146,27 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
     actual = await (input.fetchFee ?? fetchActualGatewayFee)(provider, transactionId, credentials);
   } catch (err) {
     const unavailable = err as { detail?: { status?: number; body?: string; kind?: FeeLookupFailure['kind'] }; reason?: string; message?: string };
-    report({
+    const failure: FeeLookupFailure = {
       provider,
       transactionId,
       kind: unavailable?.detail?.kind ?? 'provider_unavailable',
       detail: [unavailable?.message ?? 'lookup failed', unavailable?.detail?.status ? `status ${unavailable.detail.status}` : '', unavailable?.detail?.body ?? '']
         .filter(Boolean).join(' | ').slice(0, 400),
-    });
-    return NONE;
+    };
+    await reportSafely(failure);
+    return { ...NONE, p_fee_reason: jobReasonFor(failure) };
   }
 
   const decision = kashierActivationFee({ raw: actual.raw, grossMinor, currency: input.currency });
   if (decision.kind !== 'post_actual') {
-    report({
+    const failure: FeeLookupFailure = {
       provider,
       transactionId,
       kind: 'fee_components_missing',
       detail: `decision ${decision.kind}${'reason' in decision ? `: ${decision.reason}` : ''}`.slice(0, 400),
-    });
-    return NONE;
+    };
+    await reportSafely(failure);
+    return { ...NONE, p_fee_reason: jobReasonFor(failure) };
   }
 
   if (input.siblings.length === 1) {
