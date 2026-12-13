@@ -58,9 +58,19 @@ function ConfirmInner() {
           : 'تعذّر تأكيد البريد الآن. جرّب مرة أخرى، وإذا تكرر اطلب رابطاً جديداً.',
       );
       setStatus('error');
-    } catch {
-      // Network failure: the request never completed, so the token was not spent.
-      setFailure('تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم اضغط «إعادة المحاولة».');
+    } catch (err) {
+      // The call threw, so the request never completed and the token was not spent.
+      // That is not always the network: a blocked cross-origin request and a broken
+      // script throw the same way. Say which, and keep the real message visible
+      // instead of telling everyone their internet is down.
+      const name = err instanceof Error ? err.name : '';
+      const detail = err instanceof Error ? err.message : '';
+      const looksOffline = name === 'TypeError' || name === 'AbortError' || /fetch|network|load failed/i.test(detail);
+      setFailure(
+        looksOffline
+          ? 'تعذّر الاتصال بالخادم. تأكد من الشبكة ثم اضغط «إعادة المحاولة».'
+          : `تعذّر تأكيد البريد (${detail || 'خطأ غير معروف'}). اضغط «إعادة المحاولة»، وإن تكرر اطلب رابطاً جديداً.`,
+      );
       setStatus('error');
     }
   };

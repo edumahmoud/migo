@@ -83,7 +83,11 @@ export async function POST(request: NextRequest) {
     } else {
       const { error: profileDeleteError } = await supabaseServer.from('users').delete().eq('id', userId);
       if (profileDeleteError) {
+        // The login still goes: a profile that would not delete must never leave a
+        // login behind that keeps the address registered and blocks a new signup.
         console.error('[delete-account] Error deleting user profile:', profileDeleteError);
+        const { error: authDeleteOnFail } = await supabaseServer.auth.admin.deleteUser(userId);
+        if (authDeleteOnFail) console.error('[delete-account] Error deleting auth user:', authDeleteOnFail);
         return NextResponse.json({ success: false, error: 'حدث خطأ أثناء حذف بيانات المستخدم' }, { status: 500 });
       }
     }
@@ -92,6 +96,7 @@ export async function POST(request: NextRequest) {
     const { error: authDeleteError } = await supabaseServer.auth.admin.deleteUser(userId);
     if (authDeleteError) {
       console.error('[delete-account] Error deleting auth user:', authDeleteError);
+      return NextResponse.json({ success: false, error: 'تعذّر إغلاق الحساب. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.' }, { status: 500 });
     }
 
     // ─── Step 3: Note — we do NOT add the email to banned_users ───
