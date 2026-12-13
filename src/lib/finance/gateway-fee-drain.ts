@@ -53,6 +53,45 @@ export function decideDrain(job: Pick<DrainJobRow, 'state' | 'fee_minor' | 'prov
   return { action: 'fetch' };
 }
 
+export interface FeePostingInput {
+  orderId: string;
+  paidMinor: number;
+  totalPaidMinor: number;
+  linkCount: number;
+  feeMinor: number;
+  /** The VAT part of feeMinor, when the provider reported one. */
+  vatMinor: number | null;
+  provider: string;
+  source: string;
+  transactionRef: string;
+}
+
+/**
+ * What one order's call to apply_actual_gateway_fee carries.
+ *
+ * The fee is split across the orders a transaction paid, by paid amount, with
+ * exact minor units. The VAT is split the same way so the evidence row the
+ * function writes adds up to the fee it priced. Pure, so the split can be tested
+ * without a database.
+ */
+export function gatewayFeePostingPayload(input: FeePostingInput): Record<string, unknown> {
+  const shareOf = (minor: number) => input.linkCount === 1
+    ? minor
+    : Math.round((minor * input.paidMinor) / input.totalPaidMinor);
+
+  const payload: Record<string, unknown> = {
+    p_order_id: input.orderId,
+    p_fee: shareOf(input.feeMinor) / 100,
+    p_source: input.source,
+    p_transaction_ref: input.transactionRef,
+    p_provider: input.provider,
+  };
+  // No VAT reported means no VAT split: the function then records the whole
+  // figure as the fee rather than inventing a zero.
+  if (input.vatMinor !== null) payload.p_fee_vat = shareOf(input.vatMinor) / 100;
+  return payload;
+}
+
 export interface DrainSummary {
   considered: number;
   posted: number;
@@ -94,9 +133,11 @@ export async function drainGatewayFeeJobs(limit = 20): Promise<DrainSummary> {
 
     let fee: ActualFee | null = null;
     let failure = 'provider_unavailable';
+    let provider = 'kashier';
     try {
       const gateway = raw.gateway_id ? await getGatewayById(raw.gateway_id) : null;
       if (!gateway) throw new Error('gateway not found');
+      provider = gateway.provider ?? provider;
       const sandbox = gateway.environment === 'sandbox'
         || (gateway.configuration as { mode?: string } | undefined)?.mode === 'test';
       const creds: GatewayCredentialsLike = {
@@ -142,17 +183,21 @@ export async function drainGatewayFeeJobs(limit = 20): Promise<DrainSummary> {
       .eq('job_id', raw.id);
 
     const links = (orderLinks ?? []) as Array<{ order_id: string; paid_minor: number }>;
+    const totalPaidMinor = links.reduce((sum, l) => sum + l.paid_minor, 0);
+    const vatMinor = fee && fee.vat !== null ? Math.round(fee.vat * 100) : null;
     let applied = 0;
     for (const link of links) {
-      const share = links.length === 1
-        ? feeMinor
-        : Math.round((feeMinor * link.paid_minor) / links.reduce((s, l) => s + l.paid_minor, 0));
-      const { error: rpcErr } = await supabaseServer.rpc('apply_actual_gateway_fee', {
-        p_order_id: link.order_id,
-        p_fee: share / 100,
-        p_source: fee?.source ?? 'kashier_trx',
-        p_transaction_ref: raw.provider_txn_id,
-      });
+      const { error: rpcErr } = await supabaseServer.rpc('apply_actual_gateway_fee', gatewayFeePostingPayload({
+        orderId: link.order_id,
+        paidMinor: link.paid_minor,
+        totalPaidMinor,
+        linkCount: links.length,
+        feeMinor,
+        vatMinor,
+        provider,
+        source: fee?.source ?? 'kashier_trx',
+        transactionRef: raw.provider_txn_id,
+      }));
       if (!rpcErr) applied++;
     }
 
