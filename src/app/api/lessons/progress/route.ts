@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
+import { loadStudentPath } from '@/lib/student-path';
 
 // =====================================================
 // GET /api/lessons/progress?subject_id=XXX
@@ -107,16 +108,20 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const progressPercent = totalLessons > 0
-      ? Math.round((completedCount / totalLessons) * 100)
-      : 0;
+    // The course figure is the one rule, not a second count of lessons: the same path the student's
+    // screen and the teacher's panel read. lessonsPercent stays for the old per-lesson display.
+    const path = await loadStudentPath(supabaseServer, { studentId: userId, subjectId });
+    const lessonsPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
     return NextResponse.json({
       progress,
       lastLessonId,
       totalLessons,
       completedCount,
-      progressPercent,
+      progressPercent: path.course.pct,
+      lessonsPercent,
+      courseComplete: path.course.complete,
+      units: path.units.map((u) => ({ id: u.id, pct: u.pct, complete: u.complete })),
     });
   } catch (error) {
     console.error('[Lessons Progress Batch API] Unexpected error:', error);

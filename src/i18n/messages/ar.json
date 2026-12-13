@@ -8043,5 +8043,14 @@
   "progressionSwitchHint": "يمنع فتح الدرس قبل إكمال الدرس المطلوب.",
   "progressionOn": "المسار المتسلسل مفعّل",
   "progressionOff": "كل الدروس مفتوحة",
-  "unitCompleteRule": "تكتمل الوحدة عند {n}% من متوسط نتائج اختباراتها"
+  "unitCompleteRule": "تكتمل الوحدة عند {n}% من متوسط نتائج اختباراتها",
+  "studentPath": "مسار الطالب",
+  "pickStudent": "اختر طالبًا",
+  "courseProgressLine": "تقدم المقرر {pct}%",
+  "courseCompleteRule": "يكتمل المقرر عندما تكتمل كل وحداته، ونسبته متوسط نسب وحداته.",
+  "courseComplete": "المقرر مكتمل",
+  "lockedPrerequisite": "مقفول: الدرس السابق",
+  "lockedGate": "مقفول: اختبار البوابة",
+  "open": "مفتوح",
+  "complete": "مكتمل"
 }

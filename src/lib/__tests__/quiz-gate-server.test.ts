@@ -243,3 +243,30 @@ describe('the next-unit gate follows unit completion', () => {
     expect(l3?.locked).toBe(false);
   });
 });
+
+describe('one path for every screen', () => {
+  beforeEach(base);
+
+  it('reports the course as its units, and completes it only when every unit is complete', async () => {
+    units = [
+      { id: 'u1', subject_id: 'subj-1', title: 'U1', order_index: 1, pass_threshold: 60 },
+      { id: 'u2', subject_id: 'subj-1', title: 'U2', order_index: 2, pass_threshold: 60 },
+    ];
+    quizzes = [
+      { id: 'q1', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: false, gate_mode: 'warn', pass_threshold: 60 },
+      { id: 'q3', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l3', unit_id: 'u2', is_gate: false, gate_mode: 'warn', pass_threshold: 60 },
+    ];
+    scores = [{ quiz_id: 'q1', student_id: 'student-1', score: 6, total: 10 }];
+    progress = [{ lesson_id: 'l1', student_id: 'student-1', subject_id: 'subj-1', status: 'completed' }];
+
+    const { loadStudentPath } = await import('@/lib/student-path');
+    const { supabaseServer } = await import('@/lib/supabase-server');
+    const path = await loadStudentPath(supabaseServer as never, { studentId: 'student-1', subjectId: 'subj-1' });
+    expect(path.units.find((u) => u.id === 'u1')?.complete).toBe(true);
+    expect(path.units.find((u) => u.id === 'u2')?.complete).toBe(false);
+    expect(path.course.complete).toBe(false);
+    // u1 sits at its 60% threshold, u2 at 0, so the course is their average
+    expect(path.course.pct).toBe(30);
+    expect(path.units.find((u) => u.id === 'u1')?.lessons.find((l) => l.id === 'l1')?.complete).toBe(true);
+  });
+});

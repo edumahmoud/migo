@@ -8042,5 +8042,14 @@
   "progressionSwitchHint": "Holds a lesson until the lesson it requires is completed.",
   "progressionOn": "Linear path on",
   "progressionOff": "Every lesson is open",
-  "unitCompleteRule": "The unit completes at {n}% of its quizzes average"
+  "unitCompleteRule": "The unit completes at {n}% of its quizzes average",
+  "studentPath": "Student path",
+  "pickStudent": "Pick a student",
+  "courseProgressLine": "Course progress {pct}%",
+  "courseCompleteRule": "The course completes when every unit is complete; its percentage is the average of the units.",
+  "courseComplete": "Course complete",
+  "lockedPrerequisite": "Locked: previous lesson",
+  "lockedGate": "Locked: gate quiz",
+  "open": "Open",
+  "complete": "Complete"
 }

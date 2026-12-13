@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen,
   Plus,
+  Route,
   Loader2,
   Trash2,
   Edit3,
@@ -188,6 +189,12 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   const [savingProgression, setSavingProgression] = useState(false);
   const [gateLockedLessons, setGateLockedLessons] = useState<Set<string>>(new Set());
   const [showUnitsManager, setShowUnitsManager] = useState(false);
+  // Teacher path view: pick a student, see where they are and why anything is held.
+  const [showPathPanel, setShowPathPanel] = useState(false);
+  const [pathStudents, setPathStudents] = useState<Array<{ id: string; name: string }>>([]);
+  const [pathStudentId, setPathStudentId] = useState<string>('');
+  const [pathData, setPathData] = useState<{ units: Array<{ id: string; title: string; pct: number; complete: boolean; lessons: Array<{ id: string; title: string; complete: boolean; locked: boolean; reason: string | null }> }>; course: { pct: number; complete: boolean; lessonsComplete: number; lessonsTotal: number } } | null>(null);
+  const [pathLoading, setPathLoading] = useState(false);
   const [showUnitsView, setShowUnitsView] = useState(false);
   const [collapsedUnits, setCollapsedUnits] = useState<Record<string, boolean>>({});
 
@@ -910,6 +917,38 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   // -------------------------------------------------------
   // Open student view for a lesson
   // -------------------------------------------------------
+  // The teacher's read-only path panel: the students of this subject, then one student's path.
+  const openPathPanel = useCallback(async () => {
+    setShowPathPanel(true);
+    if (pathStudents.length) return;
+    try {
+      const { data: rows } = await supabase
+        .from('subject_students')
+        .select('student_id, status')
+        .eq('subject_id', subject.id)
+        .eq('status', 'approved');
+      const ids = ((rows ?? []) as Array<{ student_id: string }>).map((r) => r.student_id);
+      if (!ids.length) { setPathStudents([]); return; }
+      const { data: people } = await supabase.from('users_public').select('id, name').in('id', ids);
+      const nameById = new Map(((people ?? []) as Array<{ id: string; name: string }>).map((p) => [p.id, p.name]));
+      setPathStudents(ids.map((id) => ({ id, name: nameById.get(id) || id })));
+    } catch { /* the picker just stays empty */ }
+  }, [pathStudents.length, subject.id]);
+
+  const loadPath = useCallback(async (studentId: string) => {
+    setPathStudentId(studentId);
+    if (!studentId) { setPathData(null); return; }
+    setPathLoading(true);
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch(`/api/lessons/path?subject_id=${subject.id}&student_id=${studentId}`, { headers });
+      const json = await res.json().catch(() => null);
+      setPathData(json?.success ? json.path : null);
+    } finally {
+      setPathLoading(false);
+    }
+  }, [subject.id]);
+
   // Save the subject's linear-path switch. Off means free access exactly as before this feature.
   const saveProgression = useCallback(async (next: boolean) => {
     setProgressionEnabled(next);
@@ -1641,6 +1680,15 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
             <Button
               variant="outline"
               size="sm"
+              onClick={openPathPanel}
+              className="h-8"
+            >
+              <Route className="h-4 w-4 me-1" />
+              {t('studentPath') || 'مسار الطالب'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowUnitsManager(true)}
               className="h-8"
             >
@@ -2269,6 +2317,71 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
       </AlertDialog>
 
       {/* v63: Manage Units Dialog */}
+      {/* Teacher path view: read-only, one student at a time */}
+      <Dialog open={showPathPanel} onOpenChange={setShowPathPanel}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto" dir={direction}>
+          <DialogHeader>
+            <DialogTitle>{t('studentPath') || 'مسار الطالب'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <select
+              value={pathStudentId}
+              onChange={(e) => loadPath(e.target.value)}
+              className="h-9 w-full rounded-lg border bg-background px-2 text-sm text-foreground"
+              dir={direction}
+            >
+              <option value="">{t('pickStudent') || 'اختر طالبًا'}</option>
+              {pathStudents.map((st) => (
+                <option key={st.id} value={st.id}>{st.name || st.id}</option>
+              ))}
+            </select>
+
+            {pathLoading && <p className="text-xs text-muted-foreground">{t('loading') || 'جارٍ التحميل…'}</p>}
+
+            {pathData && (
+              <>
+                <div className="rounded-lg border p-3 text-xs">
+                  <p className="font-medium text-foreground">
+                    {t('courseProgressLine', { pct: pathData.course.pct }) || `تقدم المقرر ${pathData.course.pct}%`}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    {t('courseCompleteRule') || 'يكتمل المقرر عندما تكتمل كل وحداته، ونسبته متوسط نسب وحداته.'}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    {pathData.course.lessonsComplete} / {pathData.course.lessonsTotal} {t('lessonsLabel') || 'دروس'}
+                    {pathData.course.complete ? ` · ${t('courseComplete') || 'المقرر مكتمل'}` : ''}
+                  </p>
+                </div>
+                {pathData.units.map((u) => (
+                  <div key={u.id} className="rounded-lg border p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-foreground">{u.title}</p>
+                      <span className={`text-xs ${u.complete ? 'text-emerald-700' : 'text-muted-foreground'}`}>
+                        {u.pct}%{u.complete ? ` · ${t('complete') || 'مكتملة'}` : ''}
+                      </span>
+                    </div>
+                    <ul className="mt-2 space-y-1">
+                      {u.lessons.map((l) => (
+                        <li key={l.id} className="flex items-center justify-between gap-2 text-xs">
+                          <span className={l.locked ? 'text-muted-foreground' : 'text-foreground'}>{l.title}</span>
+                          <span className={l.complete ? 'text-emerald-700' : l.locked ? 'text-amber-700' : 'text-muted-foreground'}>
+                            {l.complete
+                              ? (t('complete') || 'مكتمل')
+                              : l.locked
+                                ? (l.reason === 'prerequisite' ? (t('lockedPrerequisite') || 'مقفول: الدرس السابق') : (t('lockedGate') || 'مقفول: اختبار البوابة'))
+                                : (t('open') || 'مفتوح')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showUnitsManager} onOpenChange={setShowUnitsManager}>
         <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto" dir={direction}>
           <DialogHeader>
