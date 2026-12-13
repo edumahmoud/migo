@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, it, test } from 'bun:test';
 import {
   kashierActivationFee,
   ledgerFeeArgument,
@@ -108,12 +108,6 @@ describe('the fee Kashier reports for a verified transaction', () => {
   });
 });
 
-describe('Paymob stays on the configured figure', () => {
-  test('it is named as not wired, never as a zero fee', () => {
-    expect(paymobActivationFee()).toEqual({ kind: 'post_configured', reason: 'provider_not_wired' });
-  });
-});
-
 describe('the deducted-fee split matches the database function', () => {
   test('the teacher bears the whole fee at 100%', () => {
     expect(splitDeductedFee(570, 100)).toEqual({ teacherMinor: 570, platformMinor: 0 });
@@ -164,5 +158,39 @@ describe('what the activation is told', () => {
       actualMinor: null,
       source: null,
     });
+  });
+});
+
+// Paymob: merchant_commission is the documented commission field, no VAT field is
+// documented, and a zero is never posted (a Paymob sandbox transaction reports zeros).
+describe('paymobActivationFee', () => {
+  const base = { fee: 5.7 as number | null, vat: null as number | null, reportedCurrency: 'EGP' as string | null, grossMinor: 95000, currency: 'EGP' };
+
+  it('posts the commission Paymob reports, with no VAT split when it reports none', () => {
+    expect(paymobActivationFee(base)).toEqual({ kind: 'post_actual', totalMinor: 570, source: 'paymob_inquiry' });
+  });
+
+  it('adds the VAT when Paymob does report one', () => {
+    expect(paymobActivationFee({ ...base, fee: 5, vat: 0.7 })).toEqual({ kind: 'post_actual', totalMinor: 570, source: 'paymob_inquiry' });
+  });
+
+  it('never posts a zero', () => {
+    expect(paymobActivationFee({ ...base, fee: 0 })).toEqual({ kind: 'post_configured', reason: 'zero_unconfirmed' });
+  });
+
+  it('falls back when Paymob reports no commission at all', () => {
+    expect(paymobActivationFee({ ...base, fee: null })).toEqual({ kind: 'post_configured', reason: 'fee_components_missing' });
+  });
+
+  it('refuses another currency', () => {
+    expect(paymobActivationFee({ ...base, reportedCurrency: 'USD' })).toEqual({ kind: 'post_configured', reason: 'currency_mismatch' });
+  });
+
+  it('refuses a fee larger than the charge', () => {
+    expect(paymobActivationFee({ ...base, fee: 1000 })).toEqual({ kind: 'post_configured', reason: 'fee_exceeds_charge' });
+  });
+
+  it('refuses a malformed fee', () => {
+    expect(paymobActivationFee({ ...base, fee: -1 })).toEqual({ kind: 'post_configured', reason: 'fee_malformed' });
   });
 });

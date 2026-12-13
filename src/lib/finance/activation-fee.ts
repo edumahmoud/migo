@@ -24,7 +24,7 @@
  *   separate UPDATE that ran before the job existed, and was lost (v302).
  */
 import { allocateActualGatewayFee } from './gateway-fee-evidence';
-import { kashierActivationFee } from './gateway-fee-posting';
+import { kashierActivationFee, paymobActivationFee } from './gateway-fee-posting';
 import { fetchActualGatewayFee, type ActualFee, type GatewayCredentialsLike } from './gateway-fee-actuals';
 import { getGatewayById } from '@/lib/payment/repository';
 import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
@@ -134,7 +134,8 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
     }
   }
 
-  if (provider !== 'kashier') return NONE; // Paymob and anything else: not wired.
+  // Kashier and Paymob both publish a per-transaction fee; anything else is not wired.
+  if (provider !== 'kashier' && provider !== 'paymob') return NONE;
   if (!transactionId) return NONE;
 
   const grossMinor = input.siblings.reduce((sum, order) => sum + order.paidMinor, 0);
@@ -157,7 +158,15 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
     return { ...NONE, p_fee_reason: jobReasonFor(failure) };
   }
 
-  const decision = kashierActivationFee({ raw: actual.raw, grossMinor, currency: input.currency });
+  const decision = provider === 'paymob'
+    ? paymobActivationFee({
+        fee: actual.fee,
+        vat: actual.vat,
+        reportedCurrency: actual.currency,
+        grossMinor,
+        currency: input.currency,
+      })
+    : kashierActivationFee({ raw: actual.raw, grossMinor, currency: input.currency });
   if (decision.kind !== 'post_actual') {
     const failure: FeeLookupFailure = {
       provider,
