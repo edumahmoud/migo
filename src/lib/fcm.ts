@@ -1,22 +1,44 @@
 /**
- * AttenDo — Firebase Cloud Messaging sender (HTTP v1), keyless.
+ * AttenDo — Firebase Cloud Messaging sender (HTTP v1).
  *
- * Auth: Vercel OIDC token -> Google STS (Workload Identity Federation)
- *       -> impersonate the Firebase service account -> OAuth access token.
- * No service-account key exists anywhere.
+ * Two ways to get an OAuth access token, in this order:
  *
- * Env (all non-secret identifiers):
- *   FCM_PROJECT_ID, GCP_PROJECT_NUMBER, GCP_WIF_POOL, GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT_EMAIL
+ * 1. Service-account key (FCM_SERVICE_ACCOUNT_JSON): a Google service account
+ *    JSON, raw or base64, signed locally into an RS256 JWT and exchanged at
+ *    oauth2.googleapis.com. This works on any host.
+ * 2. Vercel OIDC (the original path): Vercel OIDC token -> Google STS
+ *    (Workload Identity Federation) -> impersonate the service account.
+ *    Keyless, but only available on Vercel.
+ *
+ * Env: FCM_PROJECT_ID, plus either FCM_SERVICE_ACCOUNT_JSON or the WIF set
+ * (GCP_PROJECT_NUMBER, GCP_WIF_POOL, GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT_EMAIL).
  */
+import { createSign } from 'node:crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 
 const SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
 
 let cached: { token: string; expiresAt: number } | null = null;
 
+function serviceAccount(): { client_email: string; private_key: string } | null {
+  const raw = process.env.FCM_SERVICE_ACCOUNT_JSON;
+  if (!raw) return null;
+  try {
+    const text = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
+    const parsed = JSON.parse(text) as { client_email?: string; private_key?: string };
+    if (parsed.client_email && parsed.private_key) {
+      return { client_email: parsed.client_email, private_key: parsed.private_key };
+    }
+  } catch {
+    // Malformed key: treated as not configured rather than crashing a push.
+  }
+  return null;
+}
+
 export function isFcmConfigured(): boolean {
+  if (!process.env.FCM_PROJECT_ID) return false;
+  if (serviceAccount()) return true;
   return !!(
-    process.env.FCM_PROJECT_ID &&
     process.env.GCP_PROJECT_NUMBER &&
     process.env.GCP_WIF_POOL &&
     process.env.GCP_WIF_PROVIDER &&
@@ -24,8 +46,44 @@ export function isFcmConfigured(): boolean {
   );
 }
 
+/** RS256 JWT -> OAuth access token, using the service-account key. */
+async function serviceAccountAccessToken(): Promise<string> {
+  const sa = serviceAccount();
+  if (!sa) throw new Error('FCM service account not configured');
+  const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64({ alg: 'RS256', typ: 'JWT' });
+  const claims = b64({
+    iss: sa.client_email,
+    scope: SCOPE,
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600,
+  });
+  const signer = createSign('RSA-SHA256');
+  signer.update(`${header}.${claims}`);
+  const signature = signer.sign(sa.private_key.replace(/\\n/g, '\n')).toString('base64url');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${header}.${claims}.${signature}`,
+    }),
+  });
+  if (!res.ok) throw new Error(`Service-account token exchange failed: ${res.status} ${await res.text()}`);
+  const { access_token } = (await res.json()) as { access_token: string };
+  return access_token;
+}
+
 async function getAccessToken(): Promise<string> {
   if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token;
+
+  if (serviceAccount()) {
+    const token = await serviceAccountAccessToken();
+    cached = { token, expiresAt: Date.now() + 55 * 60_000 };
+    return token;
+  }
 
   const { getVercelOidcToken } = await import('@vercel/oidc');
   const oidc = await getVercelOidcToken();
