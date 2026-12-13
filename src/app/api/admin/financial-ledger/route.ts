@@ -378,7 +378,7 @@ export async function GET(request: NextRequest) {
       id, order_id, student_id, subject_id, teacher_id, gateway_id,
       currency, gross_amount, platform_share, teacher_share, gateway_fee,
       net_amount, commission_rate, status, created_at, updated_at, provider_payment_id,
-      gateway_fee_mode
+      gateway_fee_mode, gateway_order_id
       `
     )
     .order('created_at', { ascending: false })
