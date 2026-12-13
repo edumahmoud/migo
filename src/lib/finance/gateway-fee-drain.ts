@@ -107,13 +107,20 @@ export interface DrainSummary {
  * recomputes the teacher/platform split with the same formula the activation
  * uses and refuses a row that already carries a fee.
  */
-export async function drainGatewayFeeJobs(limit = 20): Promise<DrainSummary> {
+export async function drainGatewayFeeJobs(
+  limit = 20,
+  opts: { jobIds?: string[] } = {},
+): Promise<DrainSummary> {
   const summary: DrainSummary = { considered: 0, posted: 0, failed: 0, skipped: 0, details: [] };
 
-  const { data: jobs, error } = await supabaseServer
+  // A targeted retry from the finance screen passes the ids it wants; the queue
+  // itself passes none and gets the oldest waiting jobs.
+  let query = supabaseServer
     .from('gateway_fee_posting_jobs')
     .select('id, gateway_id, provider_txn_id, currency, gross_minor, fee_minor, state, attempts')
-    .eq('state', 'awaiting_evidence')
+    .eq('state', 'awaiting_evidence');
+  if (opts.jobIds && opts.jobIds.length > 0) query = query.in('id', opts.jobIds);
+  const { data: jobs, error } = await query
     .order('next_attempt_at', { ascending: true, nullsFirst: true })
     .limit(limit);
 

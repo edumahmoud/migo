@@ -2737,7 +2737,7 @@
       "todayWeb": "من الموقع",
       "todayApp": "من التطبيق",
       "topCountries": "أعلى البلدان",
-    "hiddenCountriesNote": "زوار أمريكا مستثنيين مؤقتًا من أرقام هذه الصفحة",
+      "hiddenCountriesNote": "زوار أمريكا مستثنيين مؤقتًا من أرقام هذه الصفحة",
       "topCities": "أعلى المدن",
       "noData": "لا توجد زيارات بعد",
       "loadFailed": "تعذّر تحميل أرقام الزيارات",
@@ -3392,6 +3392,34 @@
     },
     "receipt": {
       "downloadTitle": "تحميل إيصال PDF"
+    },
+    "queue": {
+      "title": "طابور رسوم البوابة",
+      "subtitle": "دفعات لم يُتحقق فيها من رسوم البوابة وقت التفعيل. الطابور يُعالج تلقائياً كل يوم، ويمكن إعادة المحاولة الآن. إعادة المحاولة آمنة ولا تُسجّل الرسم مرتين.",
+      "summary": "{awaiting} في الانتظار · {retryable} قابلة لإعادة المحاولة · {posted} مُسجّلة",
+      "txn": "رقم العملية",
+      "state": "الحالة",
+      "reason": "السبب",
+      "gross": "المبلغ",
+      "fee": "الرسم",
+      "attempts": "المحاولات",
+      "nextAttempt": "الموعد القادم",
+      "action": "إجراء",
+      "retryAll": "إعادة المحاولة الآن",
+      "retryOne": "إعادة المحاولة",
+      "retried": "تم: {posted} مُسجّلة، {failed} فشلت، {skipped} تم تخطيها",
+      "loadFailed": "تعذر تحميل طابور رسوم البوابة",
+      "retryFailed": "تعذر تشغيل إعادة المحاولة",
+      "loading": "جارٍ التحميل…",
+      "stateWaiting": "في الانتظار",
+      "statePosted": "مُسجّلة",
+      "stateManual": "مراجعة يدوية",
+      "reasonVerified": "رسوم مؤكدة",
+      "reasonUnavailable": "البوابة غير متاحة",
+      "reasonComponents": "بيانات الرسوم ناقصة",
+      "reasonNotWired": "البوابة غير موصولة",
+      "reasonAllocation": "توزيع الرسوم لا يطابق الدفعة",
+      "reasonNotChecked": "لم يُفحص بعد"
     }
   },
   "setup": {
