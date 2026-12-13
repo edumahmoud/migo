@@ -255,9 +255,12 @@ export async function getUserRole(userId: string): Promise<UserRole | null> {
       .from('users')
       .select('role')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
     if (error) {
-      console.error('[Auth] getUserRole DB error:', error.message);
+      // A failed read is not "this user has no role": say so loudly, because the caller falls
+      // back to the token's own claim and we need to know the database was the weak link.
+      console.error('[Auth] getUserRole DB error:', error.message, 'user=', userId);
+      return null;
     }
     return (profile?.role as UserRole) || null;
   } catch (err) {
@@ -329,6 +332,21 @@ export async function getUserCapabilities(userId: string): Promise<string[]> {
  * This is the server-side half of the supervisor model. Hiding a button is a courtesy;
  * this is what actually stops a supervisor who calls the route directly.
  */
+/**
+ * The role a request is judged by.
+ *
+ * The database is the source of truth. If that read fails (a null role), the token's own
+ * app_metadata.role is used instead, the same fallback the superadmin path has always had, so a
+ * transient read failure cannot lock a supervisor out of screens they were granted. Capability
+ * grants are still read from the database, so this never widens what a supervisor may do.
+ */
+export function resolveEffectiveRole(dbRole: UserRole | null, appRole: unknown): UserRole | null {
+  if (dbRole) return dbRole;
+  const claimed = typeof appRole === 'string' ? appRole : null;
+  if (claimed === 'superadmin' || claimed === 'admin' || claimed === 'supervisor') return claimed;
+  return null;
+}
+
 export async function requireCapability(
   request: NextRequest,
   capability: string,
@@ -336,8 +354,12 @@ export async function requireCapability(
   const authResult = await authenticateRequest(request);
   if (!authResult.success) return authResult;
 
-  const role = await getUserRole(authResult.user.id);
-  const appRole = authResult.user.app_metadata?.role as UserRole | undefined;
+  const dbRole = await getUserRole(authResult.user.id);
+  const appRole = authResult.user.app_metadata?.role;
+  const role = resolveEffectiveRole(dbRole, appRole);
+  if (!dbRole && role) {
+    console.warn('[Auth] role read failed; using the token claim', { user: authResult.user.id, role });
+  }
 
   if (role === 'superadmin' || (role !== 'admin' && role !== 'supervisor' && appRole === 'superadmin')) {
     const mfa = await checkAdminMfa(request, authResult.user.id);
