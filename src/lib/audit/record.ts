@@ -53,7 +53,16 @@ const trim = (s: string | null | undefined, max: number): string | null => {
 
 /** The row this event becomes, before it is written. Exported so it can be tested without a database. */
 export function buildAuditRow(input: AuditEventInput) {
-  const device = input.request ? describeRequestDevice(input.request) : null;
+  // A request the device reader cannot parse must never cost us the entry: the actor, the action
+  // and the target are what an investigation needs, the device context is a bonus.
+  let device: ReturnType<typeof describeRequestDevice> | null = null;
+  if (input.request) {
+    try {
+      device = describeRequestDevice(input.request);
+    } catch {
+      device = null;
+    }
+  }
   const category = isAuditCategory(input.category) ? input.category : categoryForAction(input.action);
   return {
     category,
