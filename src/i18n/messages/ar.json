@@ -8038,7 +8038,7 @@
   "prerequisiteLesson": "يشترط إكمال",
   "prerequisiteNone": "لا شيء",
   "lessonPassMark": "الحد الأدنى للنجاح",
-  "lessonPassMarkHint": "لو لهذا الدرس اختبار بوابة، فنسبة الاختبار هي الحاكمة، وهذه النسبة تُستخدم لتقدّم الدرس.",
+  "lessonPassMarkHint": "الحد الأدنى للنجاح يُضبط على اختبار الدرس نفسه، وهو الحاكم في فتح ما بعده.",
   "progressionSwitch": "المسار المتسلسل",
   "progressionSwitchHint": "يمنع فتح الدرس قبل إكمال الدرس المطلوب.",
   "progressionOn": "المسار المتسلسل مفعّل",

@@ -203,6 +203,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   const [progressMap, setProgressMap] = useState<Record<string, { status: string; completed_at: string | null; last_accessed_at: string | null }>>({});
   const [lastLessonId, setLastLessonId] = useState<string | null>(null);
   const [completedCount, setCompletedCount] = useState(0);
+  const [coursePercent, setCoursePercent] = useState<number | null>(null);
   const [totalLessonsForProgress, setTotalLessonsForProgress] = useState(0);
 
   // v99: toggle collapse state of a unit (default expanded)
@@ -548,6 +549,8 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
       setLastLessonId(data.lastLessonId || null);
       setCompletedCount(data.completedCount || 0);
       setTotalLessonsForProgress(data.totalLessons || 0);
+      // The course percentage is the server's (the units' average), not a second count done here.
+      setCoursePercent(typeof data.progressPercent === 'number' ? data.progressPercent : null);
     } catch (err) {
       console.error('Error fetching progress:', err);
     }
@@ -1368,21 +1371,9 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                       <option key={l.id} value={l.id}>{l.title}</option>
                     ))}
                 </select>
-                <span className="text-xs text-muted-foreground">{t('lessonPassMark') || 'الحد الأدنى للنجاح'}</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={editingLesson.pass_threshold ?? ''}
-                  onChange={(e) => setEditingLesson({ ...editingLesson, pass_threshold: e.target.value === '' ? null : Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0)) })}
-                  placeholder="60"
-                  className="h-8 w-16 rounded-lg border bg-background px-2 text-xs text-foreground"
-                  dir="ltr"
-                />
-                <span className="text-xs text-muted-foreground">%</span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                {t('lessonPassMarkHint') || 'لو لهذا الدرس اختبار بوابة، فنسبة الاختبار هي الحاكمة، وهذه النسبة تُستخدم لتقدّم الدرس.'}
+                {t('lessonPassMarkHint') || 'الحد الأدنى للنجاح يُضبط على اختبار الدرس نفسه، وهو الحاكم في فتح ما بعده.'}
               </p>
             </div>
           )}
@@ -1651,7 +1642,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                   {completedCount} / {visibleLessons.length} {t('completedLabel') || 'مكتمل'}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  ({Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%)
+                  ({coursePercent ?? Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%)
                 </span>
               </>
             )}
@@ -1661,7 +1652,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
             <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden max-w-md">
               <div
                 className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all duration-500 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
-                style={{ width: `${Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%` }}
+                style={{ width: `${coursePercent ?? Math.round((completedCount / Math.max(visibleLessons.length, 1)) * 100)}%` }}
               />
             </div>
           )}

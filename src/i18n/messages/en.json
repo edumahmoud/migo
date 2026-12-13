@@ -8037,7 +8037,7 @@
   "prerequisiteLesson": "Requires",
   "prerequisiteNone": "Nothing",
   "lessonPassMark": "Pass mark",
-  "lessonPassMarkHint": "If this lesson has a gate quiz, the quiz mark decides; this one is used for the lesson progress.",
+  "lessonPassMarkHint": "The pass mark is set on the lesson's own quiz, and that is what decides what opens next.",
   "progressionSwitch": "Linear path",
   "progressionSwitchHint": "Holds a lesson until the lesson it requires is completed.",
   "progressionOn": "Linear path on",
