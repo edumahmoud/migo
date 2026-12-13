@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * The governed purge: emptying the financial chain from the admin screen instead of by hand.
@@ -24,7 +24,7 @@ const allowedTables = async (): Promise<string[]> => {
 };
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'data.purge');
   if (!auth.success) return authErrorResponse(auth);
 
   const allowed = await allowedTables();
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'data.purge');
   if (!auth.success) return authErrorResponse(auth);
 
   let body: unknown;

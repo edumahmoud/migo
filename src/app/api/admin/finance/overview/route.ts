@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { refundFeeIsLost } from '@/lib/finance/refund-fee-policy';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import {
   type ExpenseInput, type Group, type LedgerInput, type MarginEvent, type PeriodKey,
   avgC, cairoDay, cairoDayHour, cairoToday, defaultGroup, expenseOccurrences, fromCents, groupKey,
@@ -31,7 +31,7 @@ async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ dat
 
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'financials.read');
   if (!auth.success) return authErrorResponse(auth);
 
   const sp = request.nextUrl.searchParams;

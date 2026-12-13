@@ -7,6 +7,7 @@ const db: { users: Record<string, Row>; ban: Row; updates: Array<Record<string, 
 mock.module('@/lib/auth-helpers', () => ({
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: () => new Response('x', { status: 401 }),
 
 }));

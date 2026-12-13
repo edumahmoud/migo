@@ -9,6 +9,7 @@ mock.module('@/lib/auth-helpers', () => ({
   authenticateRequest: async () => ({ success: true, user: { id: 'teacher-id' } }),
   requireTeacher: async () => role === 'student' ? { success: false, status: 403, error: 'teacher only' } : { success: true, user: { id: 'teacher-id' } },
   requireAdmin: async () => role !== 'admin' ? { success: false, status: 403, error: 'admin only' } : { success: true, user: { id: 'admin-id' } },
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: any) => Response.json({ success: false, error: a.error }, { status: a.status }),
   getUserRole: async () => role,
 }));

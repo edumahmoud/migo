@@ -38,7 +38,12 @@ function chain(table: string) {
 }
 
 mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient({ supabaseServer: { from: (t: string) => chain(t), rpc: async () => ({ data: 0, error: null }) } }));
-mock.module('@/lib/auth-helpers', () => ({ requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }), authErrorResponse: () => new Response('no', { status: 401 }) }));
+mock.module('@/lib/auth-helpers', () => ({
+  requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
+  // the settle route now asks for the payouts.execute capability
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin' }),
+  authErrorResponse: () => new Response('no', { status: 401 }),
+}));
 mock.module('@/lib/finance/refund-window', () => ({ refundWindowCutoffIso: async () => '2030-01-01T00:00:00.000Z' }));
 mock.module('@/lib/finance/teacher-debits', () => ({ getOpenDebitCents: async () => 0, applyDebitsFromPayout: async () => {}, toCents: (n: number) => Math.round(n * 100), fromCents: (c: number) => c / 100 }));
 mock.module('@/lib/payment/payout-domain/adapters/kashier-transfer-config', () => ({ getKashierTransferConfig: () => null }));

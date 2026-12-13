@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { fetchOnTopGatewayFees, splitLedgerRowForDisplay } from '@/lib/finance/on-top-fees';
 import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo, pageLedgerRows } from '@/lib/finance/ledger-summary';
 import { fromCents, summarize, type LedgerInput } from '@/lib/finance/statement';
@@ -111,7 +111,7 @@ function dateToUtcStartOfDay(dateStr: string, isToDate: boolean = false): string
 }
 
 export async function GET(request: NextRequest) {
-  const authResult = await requireAdmin(request);
+  const authResult = await requireCapability(request, 'ledger.read');
   if (!authResult.success) return authErrorResponse(authResult);
 
   // ─── Parse + validate query params ───

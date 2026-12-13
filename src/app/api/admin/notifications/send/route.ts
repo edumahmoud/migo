@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { insertNotificationsAndPush } from '@/lib/notifications-service';
 
 /**
@@ -60,7 +60,7 @@ async function resolveRecipients(audience: Audience, subjectId?: string, userIds
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'announcements.send');
   if (!auth.success) return authErrorResponse(auth);
 
   const resource = request.nextUrl.searchParams.get('resource');
@@ -110,7 +110,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'announcements.send');
   if (!auth.success) return authErrorResponse(auth);
 
   try {

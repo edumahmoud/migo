@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { getKashierTransferConfig } from '@/lib/payment/payout-domain/adapters/kashier-transfer-config';
 import { kashierTransferAdapter } from '@/lib/payment/payout-domain/adapters/kashier-transfer-adapter';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { generateTransactionCode, generateInternalReference } from '@/lib/payment/utils';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
@@ -52,7 +52,7 @@ const BodySchema = z.object({
 });
 
 export async function POST(request: NextRequest, ctx: RouteContext) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'payouts.execute');
   if (!auth.success) return authErrorResponse(auth);
 
   const adminId = auth.user.id;

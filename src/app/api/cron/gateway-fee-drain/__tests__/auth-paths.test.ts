@@ -17,6 +17,7 @@ const actualAuth = await import('@/lib/auth-helpers');
 mock.module('@/lib/auth-helpers', () => ({
   ...actualAuth,
   requireAdmin: async () => adminResult,
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: { status: number; error?: string }) => Response.json({ error: a.error ?? 'no' }, { status: a.status }),
 }));
 mock.module('@/lib/finance/gateway-fee-drain', () => ({

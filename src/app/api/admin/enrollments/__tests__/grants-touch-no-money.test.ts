@@ -84,6 +84,7 @@ mock.module('@/lib/auth-helpers', () => ({
   // route under test imports has to be here too, or that route fails to load.
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: () => new Response('unauthorized', { status: 401 }),
 }));
 mock.module('@/lib/notifications-service', () => ({

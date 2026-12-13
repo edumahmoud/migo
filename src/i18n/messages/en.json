@@ -431,7 +431,8 @@
     "auditLog": "Audit Log",
     "sharedLabs": "Shared Labs",
     "guardians": "Guardians",
-    "goals": "Goals"
+    "goals": "Goals",
+    "supervisorPermissions": "Supervisor permissions"
   },
   "roles": {
     "student": "Student",

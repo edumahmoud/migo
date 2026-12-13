@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server';
 // ---- mocks ---------------------------------------------------------------
 mock.module('@/lib/auth-helpers', () => ({
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' }, role: 'admin' }),
+  requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: { status: number }) => new Response('x', { status: a.status }),
 }));
 
@@ -28,26 +29,29 @@ const ROWS = [
   },
 ];
 
-mock.module('@/lib/supabase-server', () => ({
-  supabaseServer: {
-    from: () => {
-      const chain: Record<string, unknown> = {};
-      const self = () => chain;
-      chain.select = self;
-      chain.order = self;
-      chain.limit = async () => ({ data: ROWS, error: null });
-      chain.in = (column: string, values: string[]) => {
-        seen.in.push({ column, values });
-        return chain;
-      };
-      chain.eq = (column: string, value: string) => {
-        seen.eq.push({ column, value });
-        return chain;
-      };
+// A generic thenable chain so this mock never breaks another file that shares the
+// module cache: every call resolves to an empty result unless the test reads it.
+mock.module('@/lib/supabase-server', () => {
+  const makeChain = (): unknown => {
+    const chain: Record<string, unknown> = {};
+    const self = () => chain;
+    for (const m of ['select', 'eq', 'in', 'order', 'limit', 'update', 'delete', 'upsert', 'insert']) chain[m] = self;
+    chain.in = (column: string, values: string[]) => {
+      seen.in.push({ column, values });
       return chain;
-    },
-  },
-}));
+    };
+    chain.eq = (column: string, value: string) => {
+      seen.eq.push({ column, value });
+      return chain;
+    };
+    chain.limit = async () => ({ data: ROWS, error: null });
+    chain.maybeSingle = async () => ({ data: null, error: null });
+    chain.single = async () => ({ data: null, error: null });
+    chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: ROWS, error: null }).then(resolve);
+    return chain;
+  };
+  return { supabaseServer: { from: () => makeChain() } };
+});
 
 import { GET } from '../route';
 

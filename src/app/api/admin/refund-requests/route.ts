@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { enrichRefundRequests, type RefundRequestBase } from '@/lib/finance/refund-request-details';
 
 /**
@@ -14,7 +14,7 @@ import { enrichRefundRequests, type RefundRequestBase } from '@/lib/finance/refu
  * the refusal reason and the retry live.
  */
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin(request);
+  const auth = await requireCapability(request, 'refunds.read');
   if (!auth.success) return authErrorResponse(auth);
 
   const { data, error } = await supabaseServer
