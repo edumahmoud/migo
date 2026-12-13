@@ -526,22 +526,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     storedAdminSection && storedAdminSection !== 'scormLibrary' ? storedAdminSection : 'dashboard',
   );
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const token = await getAuthToken();
-        const res = await fetch('/api/admin/my-permissions', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        const json = await res.json().catch(() => null);
-        if (alive && json?.success) setCapabilities((json.capabilities ?? []) as string[]);
-      } catch { /* the sidebar simply stays as it is */ }
-    })();
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Keep local state in sync when store changes (e.g. notification navigation)
   useEffect(() => {
     // A stored 'downloads' is the old section id; it now lives inside visits.
@@ -728,6 +712,22 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
       return null;
     }
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        const res = await fetch('/api/admin/my-permissions', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const json = await res.json().catch(() => null);
+        if (alive && json?.success) setCapabilities((json.capabilities ?? []) as string[]);
+      } catch { /* the sidebar simply stays as it is */ }
+    })();
+    return () => { alive = false; };
+  }, [getAuthToken]);
+
 
   const fetchAllData = useCallback(async (silent = false) => {
     if (!silent) setLoadingData(true);
