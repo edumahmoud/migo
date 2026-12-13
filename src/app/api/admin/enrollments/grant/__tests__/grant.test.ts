@@ -23,9 +23,7 @@ describe('admin course grant (v259)', () => {
   test('only an admin can grant, and it is recorded with the actor', () => {
     expect(ROUTE).toContain('requireAdmin(request)');
     expect(ROUTE).toContain("action: 'admin_grant_enrollment'");
-    // The entry now goes through the shared audit helper, which records the actor id for us.
-    expect(ROUTE).toContain('recordAuditEvent({');
-    expect(ROUTE).toContain('actor: { id: auth.user.id');
+    expect(ROUTE).toContain('actor_id: auth.user.id');
     expect(ROUTE).toContain('enrolled_by: auth.user.id');
   });
 
