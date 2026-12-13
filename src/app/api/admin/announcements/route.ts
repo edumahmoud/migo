@@ -1,11 +1,13 @@
 import { notifyAnnouncement } from '@/lib/announcement-notify';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
+import { requireAdmin, requireCapability, authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 // GET /api/admin/announcements - list all announcements
 export async function GET(request: NextRequest) {
-  const authResult = await authenticateRequest(request);
+  // Reading the list is the same permission as the section that shows it. Before this the
+  // route only proved the caller was signed in, and the proxy's admin gate did the rest.
+  const authResult = await requireCapability(request, 'announcements.send');
   if (!authResult.success) return authErrorResponse(authResult);
 
   try {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
+import { canUseAdminSide } from '@/lib/auth/admin-side-role';
 
 // Routes that require authentication
 const protectedApiRoutes = ['/api/gemini', '/api/admin', '/api/files'];
@@ -128,7 +129,7 @@ export async function proxy(request: NextRequest) {
           if (pathname.startsWith('/api/admin')) {
             // Check 1: Fast path - check role from JWT claims
             const jwtRole = headerUser.app_metadata?.role;
-            if (jwtRole === 'admin' || jwtRole === 'superadmin') {
+            if (canUseAdminSide(jwtRole)) {
               // Role confirmed from JWT - no DB query needed
             } else {
               // Check 2: Query the database using service role key (bypasses RLS)
@@ -139,7 +140,7 @@ export async function proxy(request: NextRequest) {
                 .single();
 
               const userRole = profile?.role;
-              if (!userRole || (userRole !== 'admin' && userRole !== 'superadmin')) {
+              if (!canUseAdminSide(userRole)) {
                 return NextResponse.json(
                   { success: false, error: 'غير مصرح بالوصول' },
                   { status: 403 }
@@ -169,7 +170,7 @@ export async function proxy(request: NextRequest) {
           // For admin routes, verify the user is an admin
           if (pathname.startsWith('/api/admin')) {
             const jwtRole = headerUser.app_metadata?.role;
-            if (jwtRole !== 'admin' && jwtRole !== 'superadmin') {
+            if (!canUseAdminSide(jwtRole)) {
               return NextResponse.json(
                 { success: false, error: 'غير مصرح بالوصول' },
                 { status: 403 }
@@ -195,7 +196,7 @@ export async function proxy(request: NextRequest) {
     if (pathname.startsWith('/api/admin')) {
       // Check 1: Fast path - check role from app_metadata only (never trust user_metadata - users can modify it)
       const jwtRole = user.app_metadata?.role;
-      if (jwtRole === 'admin' || jwtRole === 'superadmin') {
+      if (canUseAdminSide(jwtRole)) {
         // Role confirmed from JWT - no DB query needed
       } else {
         // Check 2: Query the database using service role key (bypasses RLS)
@@ -217,7 +218,7 @@ export async function proxy(request: NextRequest) {
           .single();
 
         const userRole = profile?.role;
-        if (!userRole || (userRole !== 'admin' && userRole !== 'superadmin')) {
+        if (!canUseAdminSide(userRole)) {
           return NextResponse.json(
             { success: false, error: 'غير مصرح بالوصول' },
             { status: 403 }

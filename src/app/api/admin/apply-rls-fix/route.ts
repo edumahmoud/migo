@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminMfa } from '@/lib/mfa-server';
 import { supabaseServer, getSupabaseServerClient } from '@/lib/supabase-server';
-import { authenticateRequest } from '@/lib/auth-helpers';
+import { authenticateRequest, requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
  * POST /api/admin/apply-rls-fix
@@ -279,7 +279,12 @@ export async function POST(request: NextRequest) {
  * GET /api/admin/apply-rls-fix
  * Quick check endpoint — returns current status without making changes.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // The status read was open: anyone who reached the URL could see it, and the only thing
+  // stopping them was the proxy's admin gate. Now that the gate lets supervisors through, the
+  // route carries its own check.
+  const auth = await requireSuperAdmin(request);
+  if (!auth.success) return authErrorResponse(auth);
   try {
     // Quick check if is_admin() function exists
     const { error: rpcError } = await supabaseServer.rpc('is_admin');

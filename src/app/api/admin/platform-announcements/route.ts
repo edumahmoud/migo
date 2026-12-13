@@ -1,13 +1,13 @@
 import { notifyAnnouncement } from '@/lib/announcement-notify';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { requireAdmin, authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
+import { requireAdmin, requireCapability, authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { invalidateCache } from '@/lib/platform-announcements-cache';
 import { normalizeAudience } from '@/lib/announcement-audience';
 
 // GET /api/admin/platform-announcements - list all platform announcements
 export async function GET(request: NextRequest) {
-  const authResult = await authenticateRequest(request);
+  const authResult = await requireCapability(request, 'announcements.send');
   if (!authResult.success) return authErrorResponse(authResult);
 
   try {
