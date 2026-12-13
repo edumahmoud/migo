@@ -10,7 +10,7 @@ export type AdminNavItemDef = {
   labelKey: string;
   icon: ReactNode;
   superadminOnly?: boolean;
-  /** The capability a supervisor needs to see this section. Missing = supervisors never see it. */
+  /** The capability an admin needs to see this section. Missing = every admin sees it. */
   capability?: string;
 };
 
@@ -56,8 +56,15 @@ export function buildAdminNavItems(
   const held = new Set(capabilities ?? []);
   return adminNavItemDefs
     .filter((item) => !item.superadminOnly || role === 'superadmin')
-    // A supervisor sees a section only when the platform admin granted its capability.
-    // The routes behind it check the same name again, so this is only the visible half.
-    .filter((item) => role !== 'supervisor' || (!!item.capability && held.has(item.capability)))
+    // A «مشرف» is an admin, and an admin sees a section only when they hold its capability. An
+    // admin with no rows holds everything, so the API hands back the whole list for them; while
+    // the set is still loading (null) the sidebar stays as it was rather than flashing empty.
+    // The routes behind each section check the same name again, so this is only the visible half.
+    .filter((item) => {
+      if (role !== 'admin') return true;
+      if (!capabilities) return true;
+      if (!item.capability) return true;
+      return held.has(item.capability);
+    })
     .map((item) => ({ id: item.id, label: t(item.labelKey), icon: item.icon }));
 }

@@ -4,24 +4,27 @@ import { requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 import {
   CAPABILITIES,
-  DEFAULT_SUPERVISOR_CAPABILITIES,
+  DEFAULT_ADMIN_CAPABILITIES,
   isKnownCapability,
+  resolveAdminCapabilities,
 } from '@/lib/permissions/capabilities';
 
 /**
- * GET  /api/admin/supervisor-capabilities        → the supervisors and what each holds
- * GET  ?userId=…                                  → one supervisor's granted capabilities
- * PUT  { userId, capabilities: string[] }         → replace that supervisor's set
+ * GET  /api/admin/supervisor-capabilities        → the admins («المشرفون») and what each holds
+ * GET  ?userId=…                                  → one admin's granted capabilities
+ * PUT  { userId, capabilities: string[] }         → replace that admin's set
  *
- * Superadmin only: a supervisor cannot widen their own permissions, and an admin cannot
- * either (they are unchanged by this model for now). Every save writes one audit event.
+ * A «مشرف» is an admin, so the people this screen governs are the users whose role is admin.
+ * An admin with no rows holds everything (full_access); once rows exist they are the whole
+ * answer. Superadmin only: an admin cannot widen their own permissions, and the superadmin is
+ * never gated, so they are not a target here. Every save writes one audit event.
  */
 
-const listSupervisors = async () => {
+const listAdmins = async () => {
   const { data, error } = await supabaseServer
     .from('users')
     .select('id, name, email, role, account_status, student_code')
-    .eq('role', 'supervisor')
+    .eq('role', 'admin')
     .order('name', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as Array<{ id: string; name: string | null; email: string | null; role: string; account_status: string | null; student_code: string | null }>;
@@ -59,13 +62,17 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const supervisors = await listSupervisors();
-    const grants = await grantsFor(supervisors.map((s) => s.id));
+    const admins = await listAdmins();
+    const grants = await grantsFor(admins.map((a) => a.id));
     return NextResponse.json({
       success: true,
       capabilities: CAPABILITIES,
-      default_capabilities: DEFAULT_SUPERVISOR_CAPABILITIES,
-      supervisors: supervisors.map((s) => ({ ...s, capabilities: grants.get(s.id) ?? [] })),
+      default_capabilities: DEFAULT_ADMIN_CAPABILITIES,
+      supervisors: admins.map((a) => {
+        const rows = grants.get(a.id) ?? [];
+        const held = resolveAdminCapabilities(rows);
+        return { ...a, capabilities: held.capabilities, full_access: held.full_access, narrowed: !held.full_access };
+      }),
     });
   } catch (err) {
     return NextResponse.json(
@@ -99,8 +106,13 @@ export async function PUT(request: NextRequest) {
     .maybeSingle();
   const supervisor = target as { id: string; role: string; name: string | null; email: string | null } | null;
   if (!supervisor) return NextResponse.json({ success: false, error: 'المستخدم غير موجود' }, { status: 404 });
-  if (supervisor.role !== 'supervisor') {
-    return NextResponse.json({ success: false, error: 'هذا الحساب ليس مشرفًا' }, { status: 400 });
+  if (supervisor.role !== 'admin') {
+    // A superadmin is never gated, so narrowing one would be a lie; everyone else is not on
+    // this screen at all.
+    return NextResponse.json(
+      { success: false, error: supervisor.role === 'superadmin' ? 'المدير الأعلى غير محدود بالصلاحيات' : 'هذا الحساب ليس مشرفًا' },
+      { status: 400 },
+    );
   }
 
   // Only known names are stored: a typo can never become a permission.
@@ -133,14 +145,14 @@ export async function PUT(request: NextRequest) {
   await recordAuditEvent({
     request,
     category: 'permissions',
-    action: 'supervisor_capabilities.updated',
+    action: 'admin_capabilities.updated',
     actor: await resolveAuditActor(auth),
     target: { type: 'user', id: userId, label: supervisor.name ?? supervisor.email ?? userId },
     before: { capabilities: before },
     after: { capabilities: wanted },
     changedFields: ['capabilities'],
     reason: granted.length > 0 || revoked.length > 0 ? `granted ${granted.length}, revoked ${revoked.length}` : 'no change',
-    metadata: { granted, revoked, supervisor_email: supervisor.email },
+    metadata: { granted, revoked, admin_email: supervisor.email },
   });
 
   return NextResponse.json({ success: true, capabilities: wanted });

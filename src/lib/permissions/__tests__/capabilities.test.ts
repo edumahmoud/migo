@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   CAPABILITIES,
   CAPABILITY_KEYS,
-  DEFAULT_SUPERVISOR_CAPABILITIES,
+  DEFAULT_ADMIN_CAPABILITIES,
   isKnownCapability,
 } from '../capabilities';
 
@@ -12,7 +12,7 @@ describe('the capability list', () => {
   });
 
   it('grants nothing financial, destructive or administrative by default', () => {
-    const defaults = new Set(DEFAULT_SUPERVISOR_CAPABILITIES);
+    const defaults = new Set(DEFAULT_ADMIN_CAPABILITIES);
     for (const key of [
       'financials.read', 'ledger.read', 'refunds.read', 'refunds.approve', 'refunds.execute',
       'payouts.read', 'payouts.execute', 'gateways.manage', 'audit.read', 'data.purge',
@@ -23,14 +23,14 @@ describe('the capability list', () => {
   });
 
   it('gives a new supervisor the reading capabilities the job needs', () => {
-    const defaults = new Set(DEFAULT_SUPERVISOR_CAPABILITIES);
+    const defaults = new Set(DEFAULT_ADMIN_CAPABILITIES);
     for (const key of ['dashboard.read', 'reports.read', 'complaints.read', 'cheat_alerts.read']) {
       expect(defaults.has(key)).toBe(true);
     }
   });
 
   it('every default is a real capability', () => {
-    for (const key of DEFAULT_SUPERVISOR_CAPABILITIES) expect(isKnownCapability(key)).toBe(true);
+    for (const key of DEFAULT_ADMIN_CAPABILITIES) expect(isKnownCapability(key)).toBe(true);
   });
 
   it('refuses an unknown name, so a typo can never become a permission', () => {
