@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateRequest, authErrorResponse, getUserRole, getUserCapabilities } from '@/lib/auth-helpers';
+import { authenticateRequest, authErrorResponse, getUserRole, getUserCapabilities, resolveEffectiveRole } from '@/lib/auth-helpers';
 import { CAPABILITY_KEYS } from '@/lib/permissions/capabilities';
 
 /**
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
 
-  const role = await getUserRole(auth.user.id);
+  const role = resolveEffectiveRole(await getUserRole(auth.user.id), auth.user.app_metadata?.role);
   if (role === 'superadmin' || role === 'admin') {
     return NextResponse.json({ success: true, role, capabilities: CAPABILITY_KEYS });
   }
