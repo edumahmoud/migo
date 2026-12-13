@@ -24,7 +24,7 @@ import {
 
 /** The ledger columns every money screen reads. Nothing secret (`payment_id` stays out). */
 export const LEDGER_COLS =
-  'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, gateway_fee_platform';
+  'id, order_id, student_id, subject_id, teacher_id, gateway_id, status, created_at, updated_at, gross_amount, teacher_share, platform_share, gateway_fee, gateway_fee_mode, gateway_fee_platform, gateway_order_id';
 
 const chunk = <T,>(arr: T[], n: number): T[][] => {
   const out: T[][] = [];

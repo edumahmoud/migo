@@ -223,6 +223,14 @@ export async function drainGatewayFeeJobs(
       continue;
     }
 
+    if (fee?.gatewayOrderId && links.length === 1) {
+      await supabaseServer
+        .from('financial_ledger')
+        .update({ gateway_order_id: fee.gatewayOrderId })
+        .eq('order_id', links[0].order_id)
+        .is('gateway_order_id', null);
+    }
+
     await supabaseServer
       .from('gateway_fee_posting_jobs')
       .update({
