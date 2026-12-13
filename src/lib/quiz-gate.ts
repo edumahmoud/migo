@@ -18,11 +18,18 @@ export function normalizeGateMode(value: unknown): GateMode {
   return (GATE_MODES as string[]).includes(v) ? (v as GateMode) : 'warn';
 }
 
-/** A quiz result counts as a pass at the quiz's own threshold, or at 50% when it sets none. */
+/**
+ * The mark a quiz result has to reach. One number for the whole app: 60, the same default the database
+ * gives a quiz that sets none (v320). Lesson completion and the gate both ask this function, so a quiz
+ * cannot open its gate at one mark and complete its lesson at another.
+ */
+export const DEFAULT_PASS_THRESHOLD = 60;
+
+/** A quiz result counts as a pass at the quiz's own threshold, or at DEFAULT_PASS_THRESHOLD when it sets none. */
 export function isPass(score: number | null | undefined, total: number | null | undefined, threshold: number | null | undefined): boolean {
   if (!total || total <= 0) return false;
   const pct = ((score ?? 0) / total) * 100;
-  const bar = typeof threshold === 'number' && threshold > 0 && threshold <= 100 ? threshold : 50;
+  const bar = typeof threshold === 'number' && threshold > 0 && threshold <= 100 ? threshold : DEFAULT_PASS_THRESHOLD;
   return pct >= bar;
 }
 

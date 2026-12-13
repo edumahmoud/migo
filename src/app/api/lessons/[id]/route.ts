@@ -131,9 +131,21 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         if (!prereqLesson || prereqLesson.subject_id !== existingLesson.subject_id) {
           return NextResponse.json({ error: 'الدرس المطلوب ليس في هذا المقرر' }, { status: 400 });
         }
-        // A two-step loop (A needs B, B needs A) would lock both forever.
-        if ((prereqLesson as { prerequisite_lesson_id?: string | null }).prerequisite_lesson_id === existingLesson.id) {
-          return NextResponse.json({ error: 'هذان الدرسان يشترط كل منهما الآخر' }, { status: 400 });
+        // A loop anywhere up the chain would lock every lesson in it forever, so walk the whole chain
+        // rather than checking one hop back.
+        const seen = new Set<string>([existingLesson.id]);
+        let cursor: string | null = (prereqLesson as { prerequisite_lesson_id?: string | null }).prerequisite_lesson_id ?? null;
+        while (cursor) {
+          if (seen.has(cursor)) {
+            return NextResponse.json({ error: 'هذه السلسلة تدور على نفسها: الدرس سيعتمد على نفسه' }, { status: 400 });
+          }
+          seen.add(cursor);
+          const { data: next } = await supabaseServer
+            .from('lessons')
+            .select('id, prerequisite_lesson_id')
+            .eq('id', cursor)
+            .maybeSingle();
+          cursor = (next as { prerequisite_lesson_id?: string | null } | null)?.prerequisite_lesson_id ?? null;
         }
         updateData.prerequisite_lesson_id = prereq;
       }

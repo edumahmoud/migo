@@ -37,9 +37,9 @@ describe('what a gate quiz blocks', () => {
     expect(r.passed).toBe(true);
   });
 
-  it('falls back to 50% when the quiz sets no threshold', () => {
-    expect(isPass(5, 10, null)).toBe(true);
-    expect(isPass(4, 10, null)).toBe(false);
+  it('falls back to the one default mark, 60, when the quiz sets no threshold', () => {
+    expect(isPass(6, 10, null)).toBe(true);
+    expect(isPass(5, 10, null)).toBe(false);
     expect(isPass(0, 0, 60)).toBe(false);
   });
 });

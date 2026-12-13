@@ -6,6 +6,8 @@ import { checkRateLimit, validateRequest } from '@/lib/api-security';
 import { gradeAnswer, cairoWallClockToMs } from '@/lib/quiz-grading';
 import type { QuizQuestion } from '@/lib/types';
 import { checkFacePass } from '@/lib/face-pass';
+import { isPass } from '@/lib/quiz-gate';
+import { loadStudentLocks, quizLockReason, lockMessage } from '@/lib/quiz-gate-server';
 
 export const maxDuration = 60;
 export const runtime = 'nodejs';
@@ -41,6 +43,15 @@ export async function POST(request: NextRequest) {
       const { data: link } = await supabaseServer
         .from('teacher_student_links').select('id').eq('teacher_id', quiz.user_id).eq('student_id', uid).eq('status', 'approved').maybeSingle();
       if (!link) return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 403 });
+      // The same lock the take route enforces: submitting directly must not score a quiz behind a held
+      // lesson, and must not complete that lesson either.
+      if (quiz.subject_id) {
+        const locks = await loadStudentLocks(supabaseServer, { studentId: uid, subjectId: quiz.subject_id });
+        const reason = quizLockReason(locks, { lesson_id: quiz.lesson_id ?? null, unit_id: quiz.unit_id ?? null });
+        if (reason) {
+          return NextResponse.json({ success: false, code: 'quiz_locked', error: lockMessage(reason) }, { status: 403 });
+        }
+      }
       if (quiz.is_finished) return NextResponse.json({ success: false, error: 'الاختبار منتهي' }, { status: 403 });
       if (quiz.scheduled_date) {
         const start = cairoWallClockToMs(quiz.scheduled_date, quiz.scheduled_time || '00:00');
@@ -126,9 +137,8 @@ export async function POST(request: NextRequest) {
     // Finishing the quiz that belongs to a lesson completes that lesson for the student, when the
     // mark reaches the quiz's own pass threshold. A teacher marking it by hand stays available too.
     if (quiz.lesson_id && quiz.subject_id) {
-      const pct = questions.length > 0 ? (score / questions.length) * 100 : 0;
-      const bar = typeof quiz.pass_threshold === 'number' ? quiz.pass_threshold : 60;
-      if (pct >= bar) {
+      // The same rule the gate uses, so passing here and passing there can never disagree.
+      if (isPass(score, questions.length, quiz.pass_threshold)) {
         await supabaseServer.from('lesson_progress').upsert({
           student_id: uid,
           lesson_id: quiz.lesson_id,

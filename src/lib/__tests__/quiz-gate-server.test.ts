@@ -47,6 +47,10 @@ mock.module('@/lib/supabase-server', () => {
         const row = quizzes.find((r) => r.id === q.filters.id) ?? null;
         return { data: row, error: row ? null : { message: 'not found' } };
       }
+      if (table === 'lessons') {
+        const row = lessons.find((r) => r.id === q.filters.id) ?? null;
+        return { data: row, error: row ? null : { message: 'not found' } };
+      }
       return { data: null, error: null };
     };
     chain.then = (res: (v: unknown) => unknown) => {
@@ -115,9 +119,9 @@ const base = () => {
     { id: 'u2', subject_id: 'subj-1', order_index: 2 },
   ];
   lessons = [
-    { id: 'l1', subject_id: 'subj-1', unit_id: 'u1', order_index: 1, status: 'published', title: 'L1', published_json: { secret: 'body-1' }, prerequisite_lesson_id: null },
-    { id: 'l2', subject_id: 'subj-1', unit_id: 'u1', order_index: 2, status: 'published', title: 'L2', published_json: { secret: 'body-2' }, prerequisite_lesson_id: null },
-    { id: 'l3', subject_id: 'subj-1', unit_id: 'u2', order_index: 3, status: 'published', title: 'L3', published_json: { secret: 'body-3' }, prerequisite_lesson_id: null },
+    { id: 'l1', subject_id: 'subj-1', unit_id: 'u1', order_index: 1, status: 'published', title: 'L1', created_by: 'student-1', published_json: { secret: 'body-1' }, prerequisite_lesson_id: null },
+    { id: 'l2', subject_id: 'subj-1', unit_id: 'u1', order_index: 2, status: 'published', title: 'L2', created_by: 'student-1', published_json: { secret: 'body-2' }, prerequisite_lesson_id: null },
+    { id: 'l3', subject_id: 'subj-1', unit_id: 'u2', order_index: 3, status: 'published', title: 'L3', created_by: 'student-1', published_json: { secret: 'body-3' }, prerequisite_lesson_id: null },
   ];
   scores = [];
   progress = [];
@@ -268,5 +272,53 @@ describe('one path for every screen', () => {
     // u1 sits at its 60% threshold, u2 at 0, so the course is their average
     expect(path.course.pct).toBe(30);
     expect(path.units.find((u) => u.id === 'u1')?.lessons.find((l) => l.id === 'l1')?.complete).toBe(true);
+  });
+});
+
+describe('the pass mark is one number', () => {
+  beforeEach(base);
+
+  it('defaults to 60 for both the gate and lesson completion', async () => {
+    const { isPass, DEFAULT_PASS_THRESHOLD } = await import('@/lib/quiz-gate');
+    expect(DEFAULT_PASS_THRESHOLD).toBe(60);
+    expect(isPass(6, 10, null)).toBe(true);
+    expect(isPass(5, 10, null)).toBe(false);
+    expect(isPass(5, 10, 50)).toBe(true);
+    expect(isPass(6, 10, 70)).toBe(false);
+  });
+});
+
+describe('a submit behind a held lesson is refused', () => {
+  beforeEach(base);
+
+  it('answers 403 quiz_locked and scores nothing', async () => {
+    quizzes = [
+      { id: 'q-gate', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l1', unit_id: 'u1', is_gate: true, gate_mode: 'next_lesson', pass_threshold: 60, questions: [], allow_retake: true },
+      { id: 'q-next', user_id: 'teacher-1', subject_id: 'subj-1', lesson_id: 'l2', unit_id: 'u1', is_gate: false, gate_mode: 'warn', pass_threshold: 60, questions: [{ type: 'mcq', question: 'Q', options: ['A', 'B'], correctAnswer: 'A' }], allow_retake: true },
+    ];
+    const { POST: submit } = await import('@/app/api/quizzes/submit/route');
+    const res = await submit({ json: async () => ({ quizId: 'q-next', answers: [{ questionIndex: 0, answer: 'A' }] }), url: 'https://app/api/quizzes/submit', headers: new Headers() } as unknown as Parameters<typeof submit>[0]);
+    expect(res.status).toBe(403);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.code).toBe('quiz_locked');
+  });
+});
+
+describe('prerequisite cycles are refused', () => {
+  beforeEach(base);
+
+  it('refuses a chain that leads back to the lesson being saved', async () => {
+    // l1 needs l2, l2 needs l3, l3 needs l1: saving l1 -> l2 would close the loop.
+    lessons[0].prerequisite_lesson_id = null;
+    lessons[1].prerequisite_lesson_id = 'l3';
+    lessons[2].prerequisite_lesson_id = 'l1';
+    const { PUT } = await import('@/app/api/lessons/[id]/route');
+    const res = await PUT(
+      { json: async () => ({ prerequisite_lesson_id: 'l2' }), url: 'https://app/api/lessons/l1', headers: new Headers() } as unknown as Parameters<typeof PUT>[0],
+      { params: Promise.resolve({ id: 'l1' }) } as unknown as Parameters<typeof PUT>[1],
+    );
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(String(body.error)).toContain('تدور');
   });
 });
