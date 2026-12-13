@@ -1,5 +1,5 @@
 import { supabaseServer } from '@/lib/supabase-server';
-import { paymobTransactionIdFromReference } from '@/lib/payment/utils';
+import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
 import { refundLedgerRow, type RefundActor, type RefundOutcome } from '@/lib/finance/refund-service';
 
 /**
@@ -32,7 +32,12 @@ export async function refundSelectedCourses(opts: BatchOptions): Promise<RefundO
   }
 
   // All ticked courses must belong to the same purchase (same gateway transaction, or the same manual payment).
-  const keyOf = (r: Row) => paymobTransactionIdFromReference(r.provider_payment_id) ?? `p:${r.payment_id}`;
+  //
+  // The reference is read for ANY gateway. It used to be parsed with the Paymob-only helper, which
+  // matches digits alone, so a Kashier reference like TX-5565791866 read as "no gateway transaction"
+  // and every Kashier purchase was pushed into manual recording even though it was paid online.
+  const gatewayRef = (r: Row) => gatewayTransactionRefFromReference(null, r.provider_payment_id);
+  const keyOf = (r: Row) => gatewayRef(r) ?? `p:${r.payment_id}`;
   const keys = new Set(selected.map(keyOf));
   if (keys.size !== 1) return fail(400, 'المقررات المختارة ليست من عملية شراء واحدة');
   const key = [...keys][0];
@@ -59,7 +64,8 @@ export async function refundSelectedCourses(opts: BatchOptions): Promise<RefundO
   }
 
   // Rows with no gateway transaction can only be recorded manually; ask once for all.
-  const needsManual = key.startsWith('p:') || selected.some((r) => !r.gateway_id);
+  // Manual means: no gateway row at all, or a reference we do not recognise as a gateway transaction.
+  const needsManual = selected.some((r) => !r.gateway_id || !gatewayRef(r));
   if (needsManual && !opts.manual) {
     return fail(409, 'لا توجد معاملة إلكترونية لهذه العملية (دفع نقدي أو تفعيل يدوي). يمكن تسجيل الاسترداد يدويًا فقط.', {
       code: 'manual_required', total: requested, currency: selected[0].currency,
