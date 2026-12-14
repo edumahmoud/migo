@@ -14,8 +14,18 @@ import { AppDevicesView, MultiFilter, one, ago, type Device } from '@/components
 import { SortTh } from '@/components/ui/sort-th';
 import { sortRows, type SortDir } from '@/lib/ui/sort';
 
+interface PeriodCounts {
+  apkClicks: number;
+  apkBySource: { site: number; app: number };
+  devicesOpened: number;
+  pwaInstalls: number;
+  pwaIos: number;
+}
 interface Counters {
   apk: { clicks: number; clicks24: number; installs: number; installs24: number; bySource?: { site: number; app: number } };
+  /** The window the period figures below cover, and the figures themselves. */
+  days?: number;
+  period?: PeriodCounts;
   pwa: { total: number; active24: number; ios: number };
   /** Creation dates behind each counter, for the trend line inside each card. */
   series?: { clicks: string[]; installs: string[]; pwa: string[]; pwaIos: string[] };
@@ -28,6 +38,14 @@ interface PwaRow {
 type Tab = 'all' | 'apk' | 'ios' | 'pwa';
 
 const token = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
+
+/** The window the cards follow. 0 is «منذ البداية», the only way to ask for the all-time figure. */
+const PERIODS: Array<{ days: number; label: string }> = [
+  { days: 7, label: '٧ أيام' },
+  { days: 30, label: '٣٠ يومًا' },
+  { days: 90, label: '٩٠ يومًا' },
+  { days: 0, label: 'منذ البداية' },
+];
 const place = (r: { city?: string | null; region?: string | null; country?: string | null }) => [r.city, r.region, r.country].filter(Boolean).join('، ');
 
 /** Dashboard card: total installs (Android apps + web apps). Click opens the downloads section. */
@@ -59,6 +77,7 @@ export function DownloadsStatCard({ onOpen }: { onOpen: () => void }) {
 
 export default function AdminDownloads() {
   const [tab, setTab] = useState<Tab>('apk');
+  const [days, setDays] = useState(30);
   const [apk, setApk] = useState<{ total: number; active24h: number; devices: Device[] } | null>(null);
   const [counters, setCounters] = useState<Counters | null>(null);
   const [pwa, setPwa] = useState<PwaRow[]>([]);
@@ -76,12 +95,12 @@ export default function AdminDownloads() {
       const h = { Authorization: `Bearer ${t}` };
       const [a, d] = await Promise.all([
         fetch('/api/admin/app-devices', { headers: h }).then((r) => r.json()),
-        fetch('/api/admin/downloads', { headers: h }).then((r) => r.json()),
+        fetch(`/api/admin/downloads?days=${days}`, { headers: h }).then((r) => r.json()),
       ]);
       if (a?.success) setApk({ total: a.total, active24h: a.active24h, devices: a.devices });
-      if (d?.success) { setCounters({ apk: d.apk, pwa: d.pwa, series: d.series }); setPwa(d.pwaRows ?? []); }
+      if (d?.success) { setCounters({ apk: d.apk, pwa: d.pwa, series: d.series, days: d.days, period: d.period }); setPwa(d.pwaRows ?? []); }
     } catch { /* keep what we have */ }
-  }, []);
+  }, [days]);
   useEffect(() => { load(); }, [load]);
 
   const onAction = async (action: string, ids: string[], extra?: Record<string, unknown>) => {
@@ -181,37 +200,64 @@ export default function AdminDownloads() {
         <p className="mt-1 text-muted-foreground">التطبيق على أندرويد (APK) وعلى الويب (PWA).</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* The period controls the cards follow. They sit above the all-time cards and change
+          nothing about the device block below them. */}
+      <div className="flex flex-wrap gap-2">
+        {PERIODS.map((per) => (
+          <button
+            key={per.days}
+            type="button"
+            onClick={() => setDays(per.days)}
+            className={`h-9 rounded-full border px-4 text-sm font-medium transition-colors ${days === per.days ? 'border-sky-600 bg-sky-600 text-white' : 'bg-card text-foreground hover:bg-sky-50'}`}
+          >
+            {per.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           primary
           icon={<DownloadIcon className="h-5 w-5" />}
-          label="تحميلات التطبيق (الموقع + التطبيق)"
-          value={counters?.apk.clicks ?? 0}
+          label={days === 0 ? 'تحميلات APK — منذ البداية' : 'تحميلات APK'}
+          value={counters?.period?.apkClicks ?? 0}
           sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.clicks ?? [])} tone="invert" />}
-          footnote={`من الموقع ${counters?.apk.bySource?.site ?? 0} · من التطبيق ${counters?.apk.bySource?.app ?? 0} · آخر 24 ساعة ${counters?.apk.clicks24 ?? 0}`}
+          footnote={`الموقع ${counters?.period?.apkBySource.site ?? 0} · التطبيق ${counters?.period?.apkBySource.app ?? 0}`}
         />
         <StatCard
           icon={<Smartphone className="h-5 w-5" />}
-          label="تطبيقات أندرويد مثبّتة"
-          value={counters?.apk.installs ?? 0}
+          label={days === 0 ? 'أجهزة فتحت — منذ البداية' : 'أجهزة فتحت'}
+          value={counters?.period?.devicesOpened ?? 0}
           sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.installs ?? [])} />}
-          footnote={`فتحت آخر 24 ساعة ${counters?.apk.installs24 ?? 0}`}
         />
         <StatCard
           icon={<Globe className="h-5 w-5" />}
-          label="PWA مثبّت (كل الأنظمة)"
-          value={counters?.pwa.total ?? 0}
+          label={days === 0 ? 'تثبيتات PWA — منذ البداية' : 'تثبيتات PWA'}
+          value={counters?.period?.pwaInstalls ?? 0}
           sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.pwa ?? [])} />}
-          footnote={`فتح آخر 24 ساعة ${counters?.pwa.active24 ?? 0}`}
-        />
-        <StatCard
-          icon={<Apple className="h-5 w-5" />}
-          label="منهم على iOS"
-          value={counters?.pwa.ios ?? 0}
-          sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.pwaIos ?? [])} />}
-          footnote="جزء من PWA وليس إضافة عليه"
+          footnote={`منها iOS ${counters?.period?.pwaIos ?? 0}`}
         />
       </div>
+
+      {/* The one all-time card, and it says so in its own label. It only appears while a period
+          is selected, because «منذ البداية» already is the all-time figure. */}
+      {days !== 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard
+            icon={<Smartphone className="h-5 w-5" />}
+            label="أجهزة فتحت — منذ البداية"
+            value={counters?.apk.installs ?? 0}
+            sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.installs ?? [])} />}
+          />
+          <StatCard
+            icon={<Globe className="h-5 w-5" />}
+            label="تثبيتات PWA — منذ البداية"
+            value={counters?.pwa.total ?? 0}
+            sparkline={<Sparkline values={cumulativeByMonth(counters?.series?.pwa ?? [])} />}
+            footnote={`منها iOS ${counters?.pwa.ios ?? 0}`}
+          />
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
