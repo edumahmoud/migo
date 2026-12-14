@@ -21,6 +21,9 @@ const TABLES: Record<string, unknown[]> = {
   orders: [],
   subject_students: [],
   teacher_student_links: [{ teacher_id: 'teacher-1' }],
+  // The free activation writes its claim first (one per student per course); this row is what the
+  // insert returns so the route can go on to activate.
+  free_plan_claims: [{ id: 'claim-1' }],
   subject_subscription_plans: [
     { id: 'plan-1', subject_id: 'subj-1', period_type: 'monthly', period_label: 'شهر', duration_days: 45, price: 0, is_active: true, sort_order: 1 },
   ],
