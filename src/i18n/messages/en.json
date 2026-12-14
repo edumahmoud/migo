@@ -4230,7 +4230,7 @@
         "opening": "Opening balance",
         "earned": "Your share of sales",
         "teacherShare": "Total my share",
-        "refunds": "My share of refunds",
+        "refunds": "Refunds value",
         "refundsGross": "of {amount} returned to students",
         "payouts": "Total payouts",
         "closing": "Closing balance",

@@ -55,7 +55,7 @@ const LABELS = {
     opening: 'رصيد افتتاحي',
     earned: 'حصتك من المبيعات',
     teacherShare: 'إجمالي حصتي',
-    refunds: 'نصيبي من المرتجعات',
+    refunds: 'قيمة المرتجعات',
     refundsGross: 'إجمالي المبلغ المرتجع للطلاب',
     payouts: 'إجمالي التسويات',
     closing: 'رصيد الإقفال',

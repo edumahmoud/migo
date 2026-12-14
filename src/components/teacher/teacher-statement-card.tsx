@@ -309,7 +309,9 @@ export default function TeacherStatementCard({
           </div>
           <div className="rounded-lg border border-border/60 bg-background/60 p-2.5">
             <p className="text-[11px] text-muted-foreground">{t('financial.statement.totals.refunds')}</p>
-            <p className={`text-sm font-semibold font-mono ${refundsClass}`}>{money(refundsValue)}</p>
+            {/* The card names the value of the refunds, so it reads as an amount: the minus stays in
+                the ledger and in the statement exports, where the line is an impact figure. */}
+            <p className={`text-sm font-semibold font-mono ${refundsClass}`}>{money(Math.abs(refundsValue))}</p>
             {/* The box shows his own share (the column total); the line under it says how much
                 went back to students in total, so the two numbers are never confused. */}
             {!isFiltered && (totals?.refundsGross ?? 0) > 0 && (
