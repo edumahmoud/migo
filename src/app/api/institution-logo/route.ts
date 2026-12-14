@@ -3,6 +3,19 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 
 const MAX_LOGO_SIZE = 2 * 1024 * 1024; // 2MB
+/**
+ * Public bucket for institution logos. Separate from `user-files`, which stays private:
+ * email clients load these images directly, so they need a URL with no signature and no expiry.
+ */
+const PUBLIC_LOGO_BUCKET = 'institution-logos';
+
+async function ensurePublicLogoBucket(): Promise<void> {
+  const { data: buckets, error: listError } = await supabaseServer.storage.listBuckets();
+  if (listError) throw listError;
+  if ((buckets ?? []).some((b) => b.name === PUBLIC_LOGO_BUCKET)) return;
+  const { error } = await supabaseServer.storage.createBucket(PUBLIC_LOGO_BUCKET, { public: true });
+  if (error && !/already exists|duplicate/i.test(error.message)) throw error;
+}
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
 
 export async function POST(request: NextRequest) {
@@ -33,23 +46,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use a clean filename for storage — separate from user avatars
+    // Use a clean filename for storage — separate from user avatars.
+    // Each upload gets its own name, so a URL that was written into an email keeps
+    // pointing at the image that was current when that email was sent.
     const ext = (file.name.split('.').pop() ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'png';
     const storagePath = `institution/logos/logo_${Date.now()}.${ext}`;
 
-    // Upload to Supabase Storage (user-files bucket, but in a separate folder)
+    // The logo lives in a PUBLIC bucket. Email clients cannot follow the signed-URL
+    // redirect that the private buckets need, and a signed URL stops working after an
+    // hour, so a delivered email would lose its image. Public + immutable name = the
+    // image a message carried when it was sent is still there years later.
+    await ensurePublicLogoBucket();
+
     const { error: uploadError } = await supabaseServer.storage
-      .from('user-files')
-      .upload(storagePath, file, { upsert: false });
+      .from(PUBLIC_LOGO_BUCKET)
+      .upload(storagePath, file, { upsert: false, contentType: file.type, cacheControl: '31536000' });
 
     if (uploadError) {
       console.error('Institution logo upload error:', uploadError);
       return NextResponse.json({ error: 'حدث خطأ أثناء رفع الشعار' }, { status: 500 });
     }
 
-    // Get public URL
     const { data: urlData } = supabaseServer.storage
-      .from('user-files')
+      .from(PUBLIC_LOGO_BUCKET)
       .getPublicUrl(storagePath);
 
     const logoUrl = urlData?.publicUrl || '';
@@ -58,25 +77,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'فشل في الحصول على رابط الشعار' }, { status: 500 });
     }
 
-    // Try to remove old logo files (cleanup)
+    // Prove the URL an email will carry actually loads before handing it back. A logo
+    // that 400s is worse than no logo: the message ships a broken image.
     try {
-      const { data: oldFiles } = await supabaseServer.storage
-        .from('user-files')
-        .list('institution/logos', { limit: 100 });
-
-      if (oldFiles && oldFiles.length > 0) {
-        // Keep only the latest logo, remove old ones
-        const oldLogoFiles = oldFiles
-          .filter((f) => f.name.startsWith('logo_') && f.name !== storagePath.split('/').pop())
-          .map((f) => `institution/logos/${f.name}`);
-
-        if (oldLogoFiles.length > 0) {
-          await supabaseServer.storage.from('user-files').remove(oldLogoFiles);
-        }
+      const check = await fetch(logoUrl, { method: 'HEAD', cache: 'no-store' });
+      if (!check.ok) {
+        console.error('Institution logo not publicly readable:', check.status, logoUrl);
+        return NextResponse.json(
+          { error: 'تم رفع الشعار لكن الرابط العام لا يعمل، لذلك لم يُحفظ' },
+          { status: 500 }
+        );
       }
-    } catch {
-      // Silently ignore cleanup errors
+    } catch (e) {
+      console.error('Institution logo public check failed:', e);
+      return NextResponse.json({ error: 'تعذر التحقق من رابط الشعار العام' }, { status: 500 });
     }
+
+    // Old logo files are deliberately NOT deleted: messages already sent point at them.
 
     // ⚠️ IMPORTANT: We do NOT update the users table here!
     // The logo URL will be saved to institution_settings when the user saves the form.

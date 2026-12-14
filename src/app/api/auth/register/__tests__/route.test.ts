@@ -8,7 +8,7 @@ const state = {
   emailCount: 0,
   createError: null as null | { message: string },
   createCalls: [] as Array<Record<string, unknown>>,
-  resendError: null as null | { message: string },
+  resendError: null as null | { message: string; error_code?: string },
   alerts: [] as string[],
 };
 
