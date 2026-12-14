@@ -8,6 +8,7 @@ import { resolveGatewayById } from '@/lib/payment/resolver';
 import { notifyUser } from '@/lib/notifications-service';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { inspectProviderPayment, providerTransactionRef } from '@/lib/payment/provider-bridge';
+import { gatewayTransactionRefFromReference } from '@/lib/payment/utils';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
 import { syncRefundStatusByRefund } from '@/lib/finance/refund-status';
 
@@ -38,6 +39,17 @@ interface LedgerRow {
 }
 
 function money(n: number): number { return Math.round(n * 100) / 100; }
+/**
+ * Whether this ledger row has a real gateway transaction behind it.
+ *
+ * The reference has to look like the gateway's own transaction id, not one of our
+ * internal markers (free_plan, manual_cash, order_…), and the row has to name a
+ * gateway at all. Kashier's TX-… and Paymob's numeric id both qualify.
+ */
+export function hasGatewayTransaction(gatewayId: string | null, reference: string | null): boolean {
+  return !!gatewayId && !!gatewayTransactionRefFromReference(gatewayId, reference);
+}
+
 
 export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<RefundOutcome> {
   const adminId = opts.actor.id;
@@ -70,8 +82,23 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // Is there a real gateway transaction to refund?
   // provider_payment_id may be "<txId>" or "<txId>:<orderUuid>"; the gateway's
   // own adapter says what its transaction id looks like.
-  const rawReference = ledger.provider_payment_id ?? '';
-  const hasGatewayTx = !!ledger.gateway_id && rawReference !== '';
+  //
+  // A ledger row can also be written before its gateway reference is posted (the
+  // fee job fills it later). The payments row for the same purchase always holds
+  // the provider's transaction id, so it is read as the fallback: without it a
+  // card payment through Kashier looked like cash and the refund was refused with
+  // "no electronic transaction" although TX-… was sitting on the payments row.
+  let rawReference = (ledger.provider_payment_id ?? '').trim();
+  if (!hasGatewayTransaction(ledger.gateway_id, rawReference) && ledger.payment_id) {
+    const { data: paymentRow } = await supabaseServer
+      .from('payments')
+      .select('provider_payment_id')
+      .eq('id', ledger.payment_id)
+      .maybeSingle();
+    const fromPayment = ((paymentRow as { provider_payment_id?: string | null } | null)?.provider_payment_id ?? '').trim();
+    if (hasGatewayTransaction(ledger.gateway_id, fromPayment)) rawReference = fromPayment;
+  }
+  const hasGatewayTx = hasGatewayTransaction(ledger.gateway_id, rawReference);
   let gatewayAdapter: Awaited<ReturnType<typeof resolveGatewayById>> | null = null;
   if (hasGatewayTx && !manual) {
     try {
