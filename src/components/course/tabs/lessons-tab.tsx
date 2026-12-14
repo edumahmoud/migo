@@ -195,6 +195,11 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
   const [pathStudentId, setPathStudentId] = useState<string>('');
   const [pathData, setPathData] = useState<{ units: Array<{ id: string; title: string; pct: number; complete: boolean; lessons: Array<{ id: string; title: string; complete: boolean; locked: boolean; reason: string | null }> }>; course: { pct: number; complete: boolean; lessonsComplete: number; lessonsTotal: number } } | null>(null);
   const [pathLoading, setPathLoading] = useState(false);
+  // The adaptive slice, teacher side only: a mastery line per skill and the per-subject mode.
+  const [adaptive, setAdaptive] = useState<{
+    mode: 'off' | 'observe' | 'suggest' | 'branch';
+    skills: Array<{ skillId: string; kind: 'lesson' | 'unit'; title: string; mastery: { status: 'insufficient' | 'measured'; evidenceCount: number; sittingCount: number; mastery: number | null }; band: 'needs-work' | 'developing' | 'secure' | null }>;
+  } | null>(null);
   const [showUnitsView, setShowUnitsView] = useState(false);
   const [collapsedUnits, setCollapsedUnits] = useState<Record<string, boolean>>({});
 
@@ -947,6 +952,35 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
     } catch { /* the picker just stays empty */ }
   }, [pathStudents.length, subject.id]);
 
+  const loadAdaptive = useCallback(async (studentId: string) => {
+    if (!studentId) { setAdaptive(null); return; }
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch(`/api/admin/adaptive?subject_id=${subject.id}&student_id=${studentId}`, { headers });
+      const json = await res.json().catch(() => null);
+      setAdaptive(json?.success ? { mode: json.mode, skills: json.skills } : null);
+    } catch {
+      setAdaptive(null);
+    }
+  }, [subject.id]);
+
+  const saveAdaptiveMode = useCallback(async (mode: 'off' | 'observe' | 'suggest' | 'branch') => {
+    setAdaptive((prev) => (prev ? { ...prev, mode } : prev));
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch('/api/admin/adaptive', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ subject_id: subject.id, mode }),
+      });
+      if (!res.ok) throw new Error('failed');
+      toast.success(t('saved') || 'تم الحفظ');
+    } catch {
+      toast.error(t('saveFailed') || 'تعذّر الحفظ');
+      if (pathStudentId) void loadAdaptive(pathStudentId);
+    }
+  }, [subject.id, pathStudentId, loadAdaptive, t]);
+
   const loadPath = useCallback(async (studentId: string) => {
     setPathStudentId(studentId);
     if (!studentId) { setPathData(null); return; }
@@ -956,10 +990,11 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
       const res = await fetch(`/api/lessons/path?subject_id=${subject.id}&student_id=${studentId}`, { headers });
       const json = await res.json().catch(() => null);
       setPathData(json?.success ? json.path : null);
+      void loadAdaptive(studentId);
     } finally {
       setPathLoading(false);
     }
-  }, [subject.id]);
+  }, [subject.id, loadAdaptive]);
 
   // Save the subject's linear-path switch. Off means free access exactly as before this feature.
   const saveProgression = useCallback(async (next: boolean) => {
@@ -2351,6 +2386,52 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
                     {pathData.course.lessonsComplete} / {pathData.course.lessonsTotal} {t('lessonsLabel') || 'دروس'}
                     {pathData.course.complete ? ` · ${t('courseComplete') || 'المقرر مكتمل'}` : ''}
                   </p>
+                </div>
+                <div className="rounded-lg border p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-medium text-foreground">{t('adaptiveMode') || 'المسار التكيفي'}</p>
+                    <select
+                      value={adaptive?.mode ?? 'off'}
+                      onChange={(e) => void saveAdaptiveMode(e.target.value as 'off' | 'observe' | 'suggest' | 'branch')}
+                      className="h-8 rounded-lg border bg-background px-2 text-xs text-foreground"
+                      dir={direction}
+                    >
+                      <option value="off">{t('adaptiveOff') || 'متوقف'}</option>
+                      <option value="observe">{t('adaptiveObserve') || 'مراقبة'}</option>
+                      <option value="suggest">{t('adaptiveSuggest') || 'اقتراح'}</option>
+                      <option value="branch">{t('adaptiveBranch') || 'تفريع'}</option>
+                    </select>
+                  </div>
+                  <p className="mt-1 text-muted-foreground">
+                    {t('adaptiveOffHint') || 'متوقف: لا يُحسب شيء للطالب. مراقبة: أرقام فقط، بلا أي تغيير في مساره.'}
+                  </p>
+                  {adaptive && adaptive.skills.length > 0 && (
+                    <ul className="mt-2 space-y-1">
+                      {adaptive.skills.map((sk) => (
+                        <li key={sk.skillId} className="flex items-center justify-between gap-2">
+                          <span className="text-foreground">
+                            {sk.kind === 'unit' ? `وحدة: ${sk.title}` : sk.title}
+                          </span>
+                          <span className={
+                            sk.mastery.status === 'insufficient'
+                              ? 'text-muted-foreground'
+                              : sk.band === 'secure'
+                                ? 'text-emerald-700'
+                                : sk.band === 'needs-work'
+                                  ? 'text-rose-700'
+                                  : 'text-amber-700'
+                          }>
+                            {sk.mastery.status === 'insufficient'
+                              ? (t('masteryInsufficient') || 'أدلة غير كافية')
+                              : `${t('mastery') || 'إتقان'} ${Math.round((sk.mastery.mastery ?? 0) * 100)}% · ${sk.mastery.evidenceCount} ${t('answers') || 'إجابة'} · ${sk.mastery.sittingCount} ${t('sittings') || 'جلسات'}`}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {adaptive && adaptive.skills.length === 0 && (
+                    <p className="mt-2 text-muted-foreground">{t('adaptiveNoSkills') || 'لا توجد وحدات أو دروس بعد.'}</p>
+                  )}
                 </div>
                 {pathData.units.map((u) => (
                   <div key={u.id} className="rounded-lg border p-3">
