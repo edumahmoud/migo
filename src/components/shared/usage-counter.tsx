@@ -10,6 +10,7 @@
  * as before.
  */
 
+import { subscribePoll } from '@/lib/shared-poller';
 import { useTranslations } from '@/i18n/use-translations';
 import { useState, useEffect } from 'react';
 import {
@@ -108,8 +109,9 @@ export default function UsageCounter({ sectionKey, mode = 'count', onUpgradeClic
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => { cancelled = true; clearInterval(interval); };
+    // A usage figure does not need a request every 30 seconds from every open tab.
+    const off = subscribePoll(`usage-counter:${sectionKey}:${mode}`, 120_000, fetchData);
+    return () => { cancelled = true; off(); };
   }, [sectionKey, mode]);
 
   if (loading) {

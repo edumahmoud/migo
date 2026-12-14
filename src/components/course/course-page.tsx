@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll } from '@/lib/shared-poller';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { fileServeUrl } from '@/lib/serve-url';
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
@@ -406,9 +407,9 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
     };
 
     checkSuspension();
-    // Re-check every 60 seconds (catches expiry)
-    const interval = setInterval(checkSuspension, 60000);
-    return () => { cancelled = true; clearInterval(interval); };
+    // Re-check to catch expiry: shared timer, refreshed on return to the tab.
+    const off = subscribePoll(`course-suspension:${selectedSubjectId ?? ''}`, 120_000, checkSuspension);
+    return () => { cancelled = true; off(); };
   }, [selectedSubjectId, role]);
 
   // -------------------------------------------------------

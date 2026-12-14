@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll } from '@/lib/shared-poller';
 import { hasRepeatedStandardPlan, nextPlanType } from '@/lib/orders/plan-types';
 import { type PlanPriceRow, coursePriceBadge } from '@/lib/pricing/course-price';
 import SectionSkeleton from '@/components/shared/section-skeleton';
@@ -448,8 +449,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
     };
     fetchSuspensions();
     fetchRefunded();
-    const interval = setInterval(fetchSuspensions, 60000);
-    return () => { cancelled = true; clearInterval(interval); };
+    // One timer for every mount of this section, and it refreshes on return to the tab.
+    const off = subscribePoll('subject-suspensions', 120_000, fetchSuspensions);
+    return () => { cancelled = true; off(); };
   }, [role]);
 
   // -------------------------------------------------------
@@ -752,14 +754,11 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   useEffect(() => {
     if (role !== 'student') return;
     const refresh = () => { fetchSubjectsRef.current?.(true, true); };
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
-    const timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60000);
-    document.addEventListener('visibilitychange', onVisible);
+    const off = subscribePoll('subjects-refresh', 120_000, refresh);
     window.addEventListener('focus', refresh);
     window.addEventListener('online', refresh);
     return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
+      off();
       window.removeEventListener('focus', refresh);
       window.removeEventListener('online', refresh);
     };

@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSharedSocket, useSocketEvent, joinTypingPresence, leaveTypingPresence, broadcastTypingState, getTypingUsers, onTypingBroadcast, type TypingPresenceState } from '@/lib/socket';
@@ -223,9 +224,6 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
   const messageMenuRef = useRef<HTMLDivElement>(null);
   const activeConvIdRef = useRef<string | null>(null);
   const conversationsRef = useRef<Conversation[]>([]);
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const backupPollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const convPollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastPollTimeRef = useRef<number>(0);
   const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const convRealtimeChannelRef = useRef<RealtimeChannel | null>(null);
@@ -584,34 +582,18 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
   // This prevents the Realtime subscription from being torn down when Socket.IO state changes
   }, [profile.id, debouncedFetchConversations]);
 
-  // ─── Polling: lightweight backup for reliability ───
-  // This is separate from the Realtime subscription so that polling intervals
-  // can adjust based on Socket.IO connection state WITHOUT disrupting the
-  // persistent Realtime channel.
+  // ─── Polling: a safety net under Realtime, not the delivery mechanism ───
+  // Messages and conversations already arrive through the Realtime channels above. This used to
+  // poll every 8 seconds (and 12, and 15, plus 15 for the conversation list), which is a function
+  // invocation every few seconds for every open tab. Now it is one shared timer each: a slow
+  // safety net while Realtime is up, a shorter one only when there is no Realtime at all.
   useEffect(() => {
-    // Clear existing intervals
-    if (pollingRef.current) clearInterval(pollingRef.current);
-    if (backupPollingRef.current) clearInterval(backupPollingRef.current);
-    if (convPollingRef.current) clearInterval(convPollingRef.current);
-
-    // When disconnected: poll messages every 8 seconds
-    // In Realtime mode: poll messages every 12 seconds as backup
-    // In Socket.IO mode: poll messages every 15 seconds as backup
-    if (!isConnected) {
-      pollingRef.current = setInterval(pollMessages, 8000);
-    } else if (isRealtimeMode) {
-      backupPollingRef.current = setInterval(pollMessages, 12000);
-    } else {
-      backupPollingRef.current = setInterval(pollMessages, 15000);
-    }
-
-    // Poll conversations every 15 seconds
-    convPollingRef.current = setInterval(fetchConversations, 15000);
-
+    const interval = (isConnected || isRealtimeMode) ? 60_000 : 20_000;
+    const offMessages = subscribePoll(`chat-messages:${interval}`, interval, pollMessages);
+    const offConversations = subscribePoll(`chat-conversations:${interval}`, interval, fetchConversations);
     return () => {
-      if (pollingRef.current) clearInterval(pollingRef.current);
-      if (backupPollingRef.current) clearInterval(backupPollingRef.current);
-      if (convPollingRef.current) clearInterval(convPollingRef.current);
+      offMessages();
+      offConversations();
     };
   }, [isConnected, isRealtimeMode, pollMessages, fetchConversations]);
 

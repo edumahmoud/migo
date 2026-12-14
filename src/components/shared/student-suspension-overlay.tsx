@@ -15,6 +15,7 @@
  * subjects section when the student tries to open a suspended course.
  */
 
+import { subscribePoll } from '@/lib/shared-poller';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
@@ -61,9 +62,9 @@ export default function StudentSuspensionOverlay({ children }: StudentSuspension
 
   useEffect(() => {
     fetchSuspensions();
-    // Poll every 60 seconds — picks up new suspensions + lifts expired ones.
-    const interval = setInterval(fetchSuspensions, 60_000);
-    return () => clearInterval(interval);
+    // Picks up new suspensions and lifts expired ones: one shared timer, refreshed on return to
+    // the tab, instead of a request every minute from every open tab.
+    return subscribePoll('student-suspensions', 120_000, fetchSuspensions);
   }, [fetchSuspensions]);
 
   // Countdown timer for temporary suspensions
