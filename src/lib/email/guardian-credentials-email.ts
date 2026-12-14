@@ -2,8 +2,10 @@
  * The email a guardian's login is delivered in.
  *
  * Built as a table-based HTML email with inline styles so it survives Gmail and
- * mobile clients: no external images (they are blocked by default, so the
- * wordmark is text plus a CSS-drawn mark), one column, and a plain-text twin.
+ * mobile clients: one column, a plain-text twin, and the platform mark in the
+ * header served from the public site as an absolute https URL, the same asset
+ * the receipt emails use. The header keeps a solid teal band rather than the
+ * receipt gradient: the visual identity is solid sky/teal, no gradients.
  */
 
 export interface GuardianEmailInput {
@@ -31,7 +33,9 @@ const MUTED = '#64748b';
 const LINE = '#e2e8f0';
 // The public site address comes from the environment so the same code works on
 // any host. The fallback is the current production host.
-const SITE = (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app').replace(/\/+$/, '');
+const SITE = (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.vercel.app').replace(/\/+$/, '');
+// The platform mark, on the same public, auth-free path the receipt emails use.
+const LOGO = `${SITE}/icon-192x192.png`;
 
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -77,13 +81,13 @@ export function guardianCredentialsEmail(input: GuardianEmailInput): GuardianEma
   <tr>
     <td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${LINE};font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
-        <!-- Wordmark: text + CSS mark, no images -->
+        <!-- Platform mark: the hosted icon on a white tile, the receipt header's treatment -->
         <tr>
           <td style="background:${TEAL};padding:18px 24px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="right" style="vertical-align:middle;">
-                  <span style="display:inline-block;width:30px;height:30px;border-radius:9px;background:#ffffff;color:${TEAL};font-size:17px;font-weight:700;line-height:30px;text-align:center;vertical-align:middle;">A</span>
+                  <span style="display:inline-block;background:#ffffff;border-radius:9px;padding:3px;line-height:0;vertical-align:middle;"><img src="${LOGO}" width="26" height="26" alt="AttenDo" style="display:block;border:0;outline:none;width:26px;height:26px;border-radius:7px;" /></span>
                   <span style="display:inline-block;margin-inline-start:8px;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.2px;vertical-align:middle;">AttenDo</span>
                 </td>
                 <td align="left" style="vertical-align:middle;color:#d1fae5;font-size:12px;">منصة تعليمية</td>
