@@ -83,11 +83,11 @@ export function guardianCredentialsEmail(input: GuardianEmailInput): GuardianEma
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${LINE};font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
         <!-- Platform mark: the hosted icon on a white tile, the receipt header's treatment -->
         <tr>
-          <td style="background:${TEAL};padding:18px 24px;">
+          <td style="background:${TEAL};padding:14px 24px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="right" style="vertical-align:middle;">
-                  <span style="display:inline-block;background:#ffffff;border-radius:9px;padding:3px;line-height:0;vertical-align:middle;"><img src="${LOGO}" width="26" height="26" alt="AttenDo" style="display:block;border:0;outline:none;width:26px;height:26px;border-radius:7px;" /></span>
+                  <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:4px;line-height:0;vertical-align:middle;"><img src="${LOGO}" width="44" height="44" alt="AttenDo" style="display:block;border:0;outline:none;width:44px;height:44px;border-radius:8px;" /></span>
                   <span style="display:inline-block;margin-inline-start:8px;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.2px;vertical-align:middle;">AttenDo</span>
                 </td>
                 <td align="left" style="vertical-align:middle;color:#d1fae5;font-size:12px;">منصة تعليمية</td>
