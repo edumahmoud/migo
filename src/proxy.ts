@@ -3,6 +3,17 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { canUseAdminSide } from '@/lib/auth/admin-side-role';
 
+/**
+ * Polled by the app on a timer and readable without a session. Kept here so a background
+ * poll never pays for a Supabase client it does not use.
+ */
+const PUBLIC_POLLED_PATHS = new Set<string>([
+  '/api/version',
+  '/api/platform-announcements',
+  '/api/announcements',
+]);
+
+
 // Routes that require authentication
 const protectedApiRoutes = ['/api/gemini', '/api/admin', '/api/files'];
 
@@ -45,6 +56,13 @@ export async function proxy(request: NextRequest) {
   if (!supabaseUrl || !supabaseAnonKey) {
     console.error('Proxy: Missing Supabase env vars');
     return NextResponse.next();
+  }
+
+  // Endpoints every open tab asks for on a timer, and that answer without a session: hand
+  // them back before building a Supabase client, so a poll costs no client construction and
+  // no cookie refresh. Their routes do their own work (and their own auth, if any).
+  if (PUBLIC_POLLED_PATHS.has(pathname)) {
+    return NextResponse.next({ request });
   }
 
   // ── ALWAYS create a Supabase server client to refresh auth cookies ──

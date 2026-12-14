@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll, ANNOUNCEMENT_POLL_MS } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Megaphone, X, AlertTriangle, Info, AlertCircle } from 'lucide-react';
@@ -102,14 +103,9 @@ export default function AnnouncementsBanner({ userId }: AnnouncementsBannerProps
         });
     };
     load();
-    // Pick up announcements published while the app is open
-    const timer = setInterval(load, 30_000);
-    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    // Pick up announcements published while the app is open: one shared timer, refreshed on
+    // return to the tab, instead of a request every 30 seconds from every open tab.
+    return subscribePoll('announcements', ANNOUNCEMENT_POLL_MS, load);
   }, []);
 
   const visibleAnnouncements = announcements.filter((a) => !dismissed.has(a.id));

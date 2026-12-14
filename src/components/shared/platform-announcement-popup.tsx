@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll, ANNOUNCEMENT_POLL_MS } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -175,7 +176,6 @@ const fullscreenContentVariants = {
 // -------------------------------------------------------
 // Polling interval for re-fetching announcements (ms)
 // -------------------------------------------------------
-const POLL_INTERVAL = 30_000; // 30 seconds
 
 // -------------------------------------------------------
 // Banner Display Component — positioned BELOW the header
@@ -563,7 +563,6 @@ export default function PlatformAnnouncementPopup({ userId }: PlatformAnnounceme
   const { t, locale, direction } = useTranslations();
   const [announcement, setAnnouncement] = useState<PlatformAnnouncement | null>(null);
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const setBannerHeight = useAnnouncementBannerStore((s) => s.setBannerHeight);
 
   // Reset banner height when the popup component unmounts (e.g. user logs out)
@@ -636,18 +635,8 @@ export default function PlatformAnnouncementPopup({ userId }: PlatformAnnounceme
   // ---------------------------------------------------
   useEffect(() => {
     fetchAndShowAnnouncement();
-
-    // Poll every POLL_INTERVAL to pick up new announcements
-    pollingRef.current = setInterval(() => {
-      fetchAndShowAnnouncement();
-    }, POLL_INTERVAL);
-
-    return () => {
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-        pollingRef.current = null;
-      }
-    };
+    // Shares one timer with the login overlay on the same page.
+    return subscribePoll('platform-announcements', ANNOUNCEMENT_POLL_MS, () => { fetchAndShowAnnouncement(); });
   }, [fetchAndShowAnnouncement]);
 
   // ---------------------------------------------------

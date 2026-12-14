@@ -1,5 +1,6 @@
 'use client';
 
+import { subscribePoll, ANNOUNCEMENT_POLL_MS } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback, createContext, useContext, useRef } from 'react';
 import { fileServeUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -142,10 +143,8 @@ const loginPopupCardVariants = {
   },
 };
 
-// -------------------------------------------------------
-// Polling interval for login overlay (ms)
-// -------------------------------------------------------
-const LOGIN_POLL_INTERVAL = 30_000; // 30 seconds
+// The refresh cadence lives in the shared poller: this component and the popup on the
+// same login page share one timer instead of two.
 
 // -------------------------------------------------------
 // Main Component: Fetches announcement and provides context
@@ -154,7 +153,6 @@ export default function PlatformAnnouncementOverlay({ children }: { children: Re
   const { locale, direction } = useTranslations();
   const [announcement, setAnnouncement] = useState<PlatformAnnouncement | null>(null);
   const [dismissed, setDismissed] = useState<boolean>(false);
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ---------------------------------------------------
   // Fetch active announcements (callable on mount + polling)
@@ -211,18 +209,8 @@ export default function PlatformAnnouncementOverlay({ children }: { children: Re
   // ---------------------------------------------------
   useEffect(() => {
     fetchAnnouncements();
-
-    // Poll every LOGIN_POLL_INTERVAL to pick up new announcements
-    pollingRef.current = setInterval(() => {
-      fetchAnnouncements();
-    }, LOGIN_POLL_INTERVAL);
-
-    return () => {
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-        pollingRef.current = null;
-      }
-    };
+    // One timer for every component watching this endpoint, refreshed on return to the tab.
+    return subscribePoll('platform-announcements', ANNOUNCEMENT_POLL_MS, () => { fetchAnnouncements(); });
   }, [fetchAnnouncements]);
 
   // ---------------------------------------------------
