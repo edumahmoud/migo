@@ -45,3 +45,19 @@ export function normalizeDownloadSource(value: unknown): DownloadSource {
   const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
   return (DOWNLOAD_SOURCES as readonly string[]).includes(v) ? (v as DownloadSource) : 'site';
 }
+
+/**
+ * What counts as an APK download.
+ *
+ * A row is written when someone clicks the download link and the route 302s to the file, so the row
+ * proves a click, never a finished download. What it can prove is intent to install: the click came
+ * from the site's own button (`src=site`, not the app's update beacon) and the browser reported
+ * Android, because an APK installs nowhere else. Our own testing arrives from desktop and iOS user
+ * agents and from the US, and it falls out under this rule — which is the point of the rule.
+ */
+export const APK_DOWNLOAD_SOURCE = 'site';
+export const APK_DOWNLOAD_OS = 'Android';
+
+export function isCountedApkDownload(row: { source?: string | null; os?: string | null }): boolean {
+  return row.source === APK_DOWNLOAD_SOURCE && row.os === APK_DOWNLOAD_OS;
+}

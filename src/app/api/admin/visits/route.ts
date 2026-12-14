@@ -8,7 +8,7 @@ import { getDownloadStats } from '@/lib/github-downloads';
 /** The APK counter we own: one row per visitor per day per source. */
 async function downloadCounts(since: Date | null, until: Date | null = null) {
   const base = () => {
-    let q = supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk');
+    let q = supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android');
     if (since) q = q.gte('created_at', since.toISOString());
     if (until) q = q.lt('created_at', until.toISOString());
     return q;
@@ -81,6 +81,8 @@ export async function GET(request: NextRequest) {
     .from('download_events')
     .select('created_at')
     .eq('kind', 'apk')
+    .eq('source', 'site')
+    .eq('os', 'Android')
     .gte('created_at', start.toISOString())
     .lt('created_at', end.toISOString());
   const dayKey = (iso: string) =>

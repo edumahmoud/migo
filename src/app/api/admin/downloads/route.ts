@@ -22,14 +22,14 @@ export async function GET(request: NextRequest) {
   const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
 
   const [clicks, clicks24, installs, installs24, pwa, pwa24, ios, siteClicks, appClicks] = await Promise.all([
-    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk')),
-    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').gte('created_at', since24)),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android')),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android').gte('created_at', since24)),
     cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true })),
     cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true }).gte('last_seen', since24)),
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true })),
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).gte('last_seen', since24)),
     cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).eq('os', 'iOS')),
-    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site')),
+    cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android')),
     cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'app')),
   ]);
   // Creation dates behind the four counters, so each card can draw its own trend line
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   const dateRows = async (q: PromiseLike<{ data: Record<string, string>[] | null }>, col: string) =>
     ((await q).data ?? []).map((r) => r[col]).filter(Boolean);
   const [clickDates, installDates, pwaDates, pwaIosDates] = await Promise.all([
-    dateRows(supabaseServer.from('download_events').select('created_at').eq('kind', 'apk').order('created_at', { ascending: false }).limit(20000), 'created_at'),
+    dateRows(supabaseServer.from('download_events').select('created_at').eq('kind', 'apk').eq('source', 'site').eq('os', 'Android').order('created_at', { ascending: false }).limit(20000), 'created_at'),
     dateRows(supabaseServer.from('app_devices').select('first_seen').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
     dateRows(supabaseServer.from('web_installs').select('first_seen').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
     dateRows(supabaseServer.from('web_installs').select('first_seen').eq('os', 'iOS').order('first_seen', { ascending: false }).limit(20000), 'first_seen'),
@@ -45,8 +45,8 @@ export async function GET(request: NextRequest) {
   // The period the caller asked for, counted the same way as the all-time numbers above.
   const [pClicks, pSite, pApp, pDevicesOpened, pPwa, pIos] = periodStart
     ? await Promise.all([
-        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').gte('created_at', periodStart)),
-        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').gte('created_at', periodStart)),
+        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android').gte('created_at', periodStart)),
+        cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'site').eq('os', 'Android').gte('created_at', periodStart)),
         cnt(supabaseServer.from('download_events').select('id', { count: 'exact', head: true }).eq('kind', 'apk').eq('source', 'app').gte('created_at', periodStart)),
         cnt(supabaseServer.from('app_devices').select('device_id', { count: 'exact', head: true }).gte('last_seen', periodStart)),
         cnt(supabaseServer.from('web_installs').select('install_id', { count: 'exact', head: true }).gte('first_seen', periodStart)),
