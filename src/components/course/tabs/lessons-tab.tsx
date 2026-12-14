@@ -956,7 +956,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
     if (!studentId) { setAdaptive(null); return; }
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch(`/api/admin/adaptive?subject_id=${subject.id}&student_id=${studentId}`, { headers });
+      const res = await fetch(`/api/adaptive?subject_id=${subject.id}&student_id=${studentId}`, { headers });
       const json = await res.json().catch(() => null);
       setAdaptive(json?.success ? { mode: json.mode, skills: json.skills } : null);
     } catch {
@@ -968,7 +968,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
     setAdaptive((prev) => (prev ? { ...prev, mode } : prev));
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/admin/adaptive', {
+      const res = await fetch('/api/adaptive', {
         method: 'POST',
         headers,
         body: JSON.stringify({ subject_id: subject.id, mode }),

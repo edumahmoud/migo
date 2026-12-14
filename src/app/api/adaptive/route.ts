@@ -6,7 +6,7 @@ import { masteryOf, bandOf, type Sitting, type Band } from '@/lib/adaptive-maste
 export const runtime = 'nodejs';
 
 /**
- * GET /api/admin/adaptive?subject_id=…&student_id=…
+ * GET /api/adaptive?subject_id=…&student_id=…
  *
  * The teacher's view of the first adaptive slice: one line per skill (every lesson and every unit),
  * with the mastery that the stored answers support. Nothing here is shown to a student, and nothing
@@ -199,7 +199,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ success: true, mode, skills: lines, summary, studentId: studentId ?? null });
 }
 
-/** POST /api/admin/adaptive — the per-subject switch. Off is the default and nothing else is acted on yet. */
+/** POST /api/adaptive — the per-subject switch. Off is the default and nothing else is acted on yet. */
 export async function POST(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if (!auth.success) return authErrorResponse(auth);
