@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
 import { useLocaleStore } from '@/i18n/locale-store';
+import { saveUpload, forgetUpload, loadUploads, toFile, rateAndEta } from '@/lib/upload-persistence';
 
 const msg = (ar: string, en: string): string =>
   useLocaleStore.getState().locale === 'ar' ? ar : en;
@@ -37,6 +38,9 @@ export interface VideoUploadTask {
   storagePath?: string;
   tusUrl?: string;       // TUS upload URL from Location header
   uploadOffset: number;  // bytes uploaded so far (for pause/resume)
+  /** Live speed and the time left, measured between chunks. Not persisted. */
+  bytesPerSecond?: number;
+  etaSeconds?: number | null;
 }
 
 interface VideoUploadState {
@@ -76,6 +80,46 @@ const abortControllers = new Map<string, AbortController>();
 
 // ─── Pause signals per task ───
 const pauseSignals = new Map<string, { paused: boolean; resumeResolve?: () => void }>();
+/** Last offset sample per task, for speed and the time left. */
+const lastSample = new Map<string, { bytes: number; at: number }>();
+
+// ─── Restore what was interrupted ───
+// Called once when the app comes back (mount) or when the tab becomes visible again: any upload that
+// was still running when the page went away is put back in the list at the offset the server reached,
+// and resumed. This is what makes leaving the app and coming back finish the upload instead of
+// restarting it.
+let restoreStarted = false;
+export async function restoreInterruptedUploads(): Promise<void> {
+  if (restoreStarted) return;
+  restoreStarted = true;
+  const rows = await loadUploads();
+  if (!rows.length) return;
+  const state = useVideoUploadStore.getState();
+  for (const row of rows) {
+    if (state.tasks.some((t) => t.id === row.id)) continue;
+    const file = toFile(row);
+    useVideoUploadStore.setState((s) => ({
+      tasks: [
+        ...s.tasks,
+        {
+          id: row.id,
+          subjectId: row.subjectId,
+          lessonId: row.lessonId,
+          file,
+          title: row.title,
+          description: row.description,
+          status: 'paused',
+          progress: Math.round((row.uploadOffset / Math.max(file.size, 1)) * 90),
+          uploadOffset: row.uploadOffset,
+          tusUrl: row.tusUrl,
+          storagePath: row.storagePath,
+        },
+      ],
+    }));
+    // Pick it up where the server left off.
+    setTimeout(() => useVideoUploadStore.getState().resumeTask(row.id), 0);
+  }
+}
 
 // ─── Store ───
 export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
@@ -85,6 +129,19 @@ export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
     const id = task.id || uid();
     const newTask: VideoUploadTask = { ...task, id, status: 'uploading', progress: 0, uploadOffset: 0 };
     set((state) => ({ tasks: [newTask, ...state.tasks] }));
+    // Written down straight away: leaving the app must not lose the file.
+    void saveUpload({
+      id,
+      subjectId: task.subjectId,
+      lessonId: task.lessonId,
+      title: task.title,
+      description: task.description,
+      file: task.file,
+      fileName: task.file.name,
+      fileType: task.file.type,
+      uploadOffset: 0,
+      savedAt: Date.now(),
+    });
     return id;
   },
 
@@ -114,6 +171,7 @@ export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
     }
     const task = get().tasks.find((t) => t.id === id);
     get().updateTask(id, { status: 'cancelled', progress: 0 });
+    void forgetUpload(id);
     // Clean up storage file if partially uploaded
     if (task?.storagePath) {
       supabase.storage.from('video-files').remove([task.storagePath]).catch(() => {});
@@ -361,6 +419,7 @@ export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
       pauseSignals.delete(id);
 
       get().updateTask(id, { status: 'done', progress: 100 });
+      void forgetUpload(id);
       toast.success(msg(`تم رفع الفيديو "${title}" بنجاح`, `Video "${title}" uploaded successfully`));
     } catch (err: unknown) {
       const taskNow = get().tasks.find((t) => t.id === id);
@@ -369,6 +428,7 @@ export const useVideoUploadStore = create<VideoUploadState>()((set, get) => ({
 
       const message = err instanceof Error ? err.message : msg('حدث خطأ أثناء رفع الفيديو', 'An error occurred while uploading the video');
       get().updateTask(id, { status: 'error', error: message });
+      void forgetUpload(id);
       toast.error(message);
     }
   },
@@ -467,7 +527,26 @@ async function uploadChunks(
 
       // Calculate progress (0-90% for upload, 90-100% for DB save)
       const pct = Math.round((offset / totalSize) * 90);
-      useVideoUploadStore.getState().updateTask(taskId, { progress: pct, uploadOffset: offset });
+      const now = Date.now();
+      const previous = lastSample.get(taskId) ?? null;
+      const { bytesPerSecond, etaSeconds } = rateAndEta(previous, offset, now, totalSize);
+      lastSample.set(taskId, { bytes: offset, at: now });
+      useVideoUploadStore.getState().updateTask(taskId, { progress: pct, uploadOffset: offset, bytesPerSecond, etaSeconds });
+      // Checkpoint the offset so a page that goes away can pick the transfer up where it stopped.
+      void saveUpload({
+        id: taskId,
+        subjectId: task.subjectId,
+        lessonId: task.lessonId,
+        title: task.title,
+        description: task.description,
+        file: task.file,
+        fileName: task.file.name,
+        fileType: task.file.type,
+        tusUrl: task.tusUrl,
+        uploadOffset: offset,
+        storagePath: task.storagePath,
+        savedAt: now,
+      });
 
     } catch (err: unknown) {
       abortControllers.delete(taskId);
@@ -588,6 +667,7 @@ async function resumeUploadLoop(taskId: string) {
 
     pauseSignals.delete(taskId);
     useVideoUploadStore.getState().updateTask(taskId, { status: 'done', progress: 100 });
+    void forgetUpload(taskId);
     toast.success(msg(`تم رفع الفيديو "${updatedTask.title}" بنجاح`, `Video "${updatedTask.title}" uploaded successfully`));
   } catch (err: unknown) {
     const taskNow = useVideoUploadStore.getState().tasks.find((t) => t.id === taskId);
@@ -595,6 +675,7 @@ async function resumeUploadLoop(taskId: string) {
 
     const message = err instanceof Error ? err.message : msg('حدث خطأ أثناء رفع الفيديو', 'An error occurred while uploading the video');
     useVideoUploadStore.getState().updateTask(taskId, { status: 'error', error: message });
+    void forgetUpload(taskId);
     toast.error(message);
   }
 }

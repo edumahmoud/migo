@@ -2,9 +2,9 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, CheckCircle2, AlertCircle, Pause, Play, X, ChevronUp, ChevronDown } from 'lucide-react';
-import { useVideoUploadStore } from '@/stores/video-upload-store';
+import { useVideoUploadStore, restoreInterruptedUploads } from '@/stores/video-upload-store';
 import { useTranslations } from '@/i18n/use-translations';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Global floating upload indicator.
@@ -17,6 +17,14 @@ export default function VideoUploadIndicator() {
   const { t: tc } = useTranslations('common');
   const { tasks, pauseTask, resumeTask, cancelTask, clearCompleted } = useVideoUploadStore();
   const [expanded, setExpanded] = useState(false);
+
+  // An upload that was running when the user left the app is picked up again the moment they are back.
+  useEffect(() => {
+    void restoreInterruptedUploads();
+    const onVisible = () => { if (document.visibilityState === 'visible') void restoreInterruptedUploads(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
 
   const activeTasks = tasks.filter((t) => t.status === 'uploading' || t.status === 'saving');
   const pausedTasks = tasks.filter((t) => t.status === 'paused');
@@ -156,7 +164,7 @@ export default function VideoUploadIndicator() {
 
                       {/* Status text */}
                       <span className="text-[10px] text-muted-foreground shrink-0 min-w-[32px] text-center">
-                        {task.status === 'uploading' ? `${task.progress}%` :
+                        {task.status === 'uploading' ? `${task.progress}%${formatRate(task)}` :
                          task.status === 'paused' ? `${task.progress}%` :
                          task.status === 'saving' ? t('saving') :
                          task.status === 'done' ? tc('success') : t('failed')}
@@ -211,4 +219,17 @@ export default function VideoUploadIndicator() {
       </motion.div>
     </AnimatePresence>
   );
+}
+
+/** «1.2 MB/s · باقي 3:20» under the percentage, while the transfer is running. */
+function formatRate(task: { bytesPerSecond?: number; etaSeconds?: number | null }): string {
+  const bps = task.bytesPerSecond ?? 0;
+  if (!bps) return '';
+  const mb = bps / (1024 * 1024);
+  const speed = mb >= 1 ? `${mb.toFixed(1)} MB/s` : `${Math.round(bps / 1024)} KB/s`;
+  const eta = task.etaSeconds;
+  if (eta == null) return ` · ${speed}`;
+  const m = Math.floor(eta / 60);
+  const sec = String(eta % 60).padStart(2, '0');
+  return ` · ${speed} · ${m}:${sec}`;
 }
