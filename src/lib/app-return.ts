@@ -39,3 +39,27 @@ export function appReturnIntentUrl(host: string): string {
   const fallback = encodeURIComponent(`https://${cleanHost}/`);
   return `intent://${cleanHost}/#Intent;scheme=https;package=${ANDROID_APP_PACKAGE};S.browser_fallback_url=${fallback};end`;
 }
+
+/**
+ * True when this page is running inside our own app's WebView rather than a
+ * browser. Capacitor's Android WebView marks itself with "; wv)" in the user
+ * agent, and the app marker is a second signal.
+ */
+export function isInsideAppWebView(userAgent: string, capacitorNative = false): boolean {
+  if (capacitorNative) return true;
+  if (/;\s*wv\)/i.test(userAgent)) return true;
+  return /AttenDo/i.test(userAgent);
+}
+
+/**
+ * Whether the page should hand the person to the app with an intent:// URL.
+ *
+ * Only ever true in an Android browser. Inside our own WebView the intent URL
+ * is a main-frame navigation the WebView cannot load: Capacitor tries to load
+ * it (allowNavigation is "*"), the load fails, and the person is left on the
+ * bundled «تعذر الاتصال بالإنترنت» page instead of the screen they were going to.
+ */
+export function shouldAutoOpenApp(userAgent: string, capacitorNative = false): boolean {
+  if (isInsideAppWebView(userAgent, capacitorNative)) return false;
+  return shouldOfferAppReturn(userAgent);
+}

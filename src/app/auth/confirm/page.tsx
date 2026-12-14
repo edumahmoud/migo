@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CheckCircle2, XCircle, Loader2, Mail } from 'lucide-react';
+import { shouldAutoOpenApp, isInsideAppWebView } from '@/lib/app-return';
 
 // ?email_confirmed=1 makes the landing page show the login form with a
 // persistent "email confirmed" notice (signup flow only).
@@ -46,6 +47,15 @@ function ConfirmInner() {
   const [resendMessage, setResendMessage] = useState<string | null>(null);
 
   const appIntentUrl = appIntent(flowType === 'signup');
+  // Inside the app there is nowhere to hand the person to: the intent:// URL is
+  // a navigation this WebView cannot load, and loading it drops them on the
+  // bundled "no internet" page. Only a real Android browser gets the hand-off.
+  const [insideApp, setInsideApp] = useState(false);
+  useEffect(() => {
+    const native = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+      .Capacitor?.isNativePlatform?.() === true;
+    setInsideApp(isInsideAppWebView(navigator.userAgent || '', native));
+  }, []);
   const browserContinueUrl = flowType === 'signup' ? '/?email_confirmed=1' : '/';
 
   const confirm = async () => {
@@ -133,12 +143,14 @@ function ConfirmInner() {
   // installed APK, so this intent URL opens it without a new build.
   useEffect(() => {
     if (status !== 'success') return;
-    if (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)) {
-      const t = setTimeout(() => {
-        window.location.href = appIntentUrl;
-      }, 1500);
-      return () => clearTimeout(t);
-    }
+    if (typeof navigator === 'undefined') return;
+    const native = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+      .Capacitor?.isNativePlatform?.() === true;
+    if (!shouldAutoOpenApp(navigator.userAgent || '', native)) return;
+    const t = setTimeout(() => {
+      window.location.href = appIntentUrl;
+    }, 1500);
+    return () => clearTimeout(t);
   }, [status, appIntentUrl]);
 
   return (
@@ -189,12 +201,14 @@ function ConfirmInner() {
                 ? 'جارٍ تحويلك لإعادة تعيين كلمة المرور...'
                 : 'يمكنك الآن تسجيل الدخول واستخدام المنصة.'}
             </p>
-            <a
-              href={appIntentUrl}
-              className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
-            >
-              فتح في تطبيق AttenDo
-            </a>
+            {!insideApp && (
+              <a
+                href={appIntentUrl}
+                className="mt-6 block w-full rounded-xl bg-gradient-to-l from-sky-500 to-teal-500 px-4 py-3 font-semibold text-white transition hover:opacity-90 dark:bg-none dark:bg-card/60 dark:backdrop-blur-md dark:border dark:border-border"
+              >
+                فتح في تطبيق AttenDo
+              </a>
+            )}
             <a
               href={browserContinueUrl}
               className="mt-3 block w-full rounded-xl border border-sky-200 px-4 py-3 font-semibold text-sky-700 dark:text-foreground transition hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { appReturnIntentUrl, shouldOfferAppReturn, ANDROID_APP_PACKAGE } from './app-return';
+import { appReturnIntentUrl, shouldOfferAppReturn, shouldAutoOpenApp, isInsideAppWebView, ANDROID_APP_PACKAGE } from './app-return';
 
 const chromeAndroid =
   'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -43,5 +43,32 @@ describe('appReturnIntentUrl', () => {
 
   it('accepts a host that still carries a scheme and path', () => {
     expect(appReturnIntentUrl('https://lms-attendo.vercel.app/some/path')).toContain('intent://lms-attendo.vercel.app/');
+  });
+});
+
+describe('shouldAutoOpenApp — the email-confirmation hand-off', () => {
+  // The confirmation page used to navigate to an intent:// URL on any Android
+  // user agent. Inside the app's own WebView that is a main-frame navigation the
+  // WebView cannot load, so Capacitor showed its bundled "no internet" page and
+  // the person had to press retry to get back. These are the real user agents.
+  it('does not hand off from inside the app WebView', () => {
+    expect(shouldAutoOpenApp(webviewAndroid)).toBe(false);
+    expect(shouldAutoOpenApp(appMarkerAndroid)).toBe(false);
+  });
+
+  it('does not hand off when the Capacitor bridge says it is native', () => {
+    expect(shouldAutoOpenApp(chromeAndroid, true)).toBe(false);
+    expect(isInsideAppWebView(chromeAndroid, true)).toBe(true);
+  });
+
+  it('hands off from a real Android browser', () => {
+    expect(shouldAutoOpenApp(chromeAndroid)).toBe(true);
+    expect(shouldAutoOpenApp(customTabAndroid)).toBe(true);
+  });
+
+  it('never hands off from iPhone, desktop or an empty user agent', () => {
+    expect(shouldAutoOpenApp(iphoneSafari)).toBe(false);
+    expect(shouldAutoOpenApp(desktopChrome)).toBe(false);
+    expect(shouldAutoOpenApp('')).toBe(false);
   });
 });
