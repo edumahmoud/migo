@@ -12,7 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { toast } from 'sonner';
 import { useLocaleStore } from '@/i18n/locale-store';
-import { saveUpload, forgetUpload, loadUploads, toFile, rateAndEta } from '@/lib/upload-persistence';
+import { saveUpload, forgetUpload, loadUploads, toFile, rateAndEta } from '@/lib/video-upload-persistence';
 
 const msg = (ar: string, en: string): string =>
   useLocaleStore.getState().locale === 'ar' ? ar : en;

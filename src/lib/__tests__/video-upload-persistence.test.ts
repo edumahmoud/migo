@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { rateAndEta } from '../upload-persistence';
+import { rateAndEta } from '../video-upload-persistence';
 
 const MB = 1024 * 1024;
 
