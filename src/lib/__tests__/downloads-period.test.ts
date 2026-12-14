@@ -51,8 +51,10 @@ describe('downloads counters and the chosen period', () => {
     // the period reads must carry a lower bound; the all-time reads must not
     const bounded = queries.filter((q) => Object.keys(q.filters).some((k) => k.startsWith('gte:created_at') || k.startsWith('gte:last_seen') || k.startsWith('gte:first_seen')));
     expect(bounded.length).toBeGreaterThan(0);
-    const apkPeriod = queries.find((q) => q.table === 'download_events' && q.filters['gte:created_at'] && q.filters.kind === 'apk' && !q.filters.source);
+    // the period APK read is the counted one: site button, Android browser, inside the window
+    const apkPeriod = queries.find((q) => q.table === 'download_events' && q.filters['gte:created_at'] && q.filters.kind === 'apk' && q.filters.source === 'site');
     expect(apkPeriod).toBeTruthy();
+    expect(apkPeriod?.filters.os).toBe('Android');
   });
 
   it('treats days=0 as since the start: the period figures are the all-time ones, with no extra windowed reads', async () => {
