@@ -51,6 +51,71 @@ export function freeActivationPayload(input: FreeActivationInput): FreeActivatio
   };
 }
 
+// =====================================================
+// One free activation per student per course.
+//
+// A zero-price plan is a grant the platform makes once. The claim is written to
+// free_plan_claims, which nothing deletes when the enrollment expires or is removed,
+// so the second attempt loses the unique constraint instead of starting a new free
+// period. Teacher and admin grants never pass through here: they are not the free plan.
+// =====================================================
+
+export type FreeClaimInput = {
+  studentId: string;
+  subjectId: string;
+  planId?: string | null;
+};
+
+type ClaimClient = {
+  from: (table: string) => {
+    insert: (row: Record<string, unknown>) => {
+      select: (columns: string) => {
+        maybeSingle: () => Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
+      };
+    };
+    update: (row: Record<string, unknown>) => {
+      eq: (column: string, value: string) => Promise<{ error: { message?: string } | null }>;
+    };
+    delete: () => {
+      eq: (column: string, value: string) => Promise<{ error: { message?: string } | null }>;
+    };
+  };
+};
+
+export type FreeClaimOutcome =
+  | { kind: 'claimed'; claimId: string }
+  | { kind: 'already_used' }
+  | { kind: 'error'; message: string };
+
+/** Take the one free activation for this student and course, or report that it is gone. */
+export async function claimFreePlan(db: ClaimClient, input: FreeClaimInput): Promise<FreeClaimOutcome> {
+  const { data, error } = await db
+    .from('free_plan_claims')
+    .insert({ student_id: input.studentId, subject_id: input.subjectId, plan_id: input.planId ?? null })
+    .select('id')
+    .maybeSingle();
+
+  if (!error && data) return { kind: 'claimed', claimId: (data as { id: string }).id };
+  // 23505 = unique_violation: this student already used the free plan on this course.
+  if (error && (error.code === '23505' || /duplicate key|unique/i.test(error.message ?? ''))) {
+    return { kind: 'already_used' };
+  }
+  return { kind: 'error', message: error?.message ?? 'claim failed' };
+}
+
+/** Attach the order to the claim, so the record points at what it produced. */
+export async function attachFreeClaimOrder(db: ClaimClient, claimId: string, orderId: string): Promise<void> {
+  await db.from('free_plan_claims').update({ order_id: orderId }).eq('id', claimId);
+}
+
+/**
+ * Give the claim back when the activation itself failed. A student whose free seat did not
+ * open must not lose their one activation to our error.
+ */
+export async function releaseFreeClaim(db: ClaimClient, claimId: string): Promise<void> {
+  await db.from('free_plan_claims').delete().eq('id', claimId);
+}
+
 export type CreatedOrderSummary = {
   amount?: number | string | null;
   status?: string | null;

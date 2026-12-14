@@ -5,7 +5,13 @@ import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { isDuplicatePendingOrderError } from '@/lib/orders/pending-dedupe';
-import { freeActivationPayload, ordersMessage } from '@/lib/orders/free-plan';
+import {
+  freeActivationPayload,
+  ordersMessage,
+  claimFreePlan,
+  attachFreeClaimOrder,
+  releaseFreeClaim,
+} from '@/lib/orders/free-plan';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { calculateFees, breakdownToJsonb } from '@/lib/fees/calculator';
@@ -432,6 +438,30 @@ export async function POST(request: NextRequest) {
         : Number(subject.price);
 
     if (effectivePrice === 0) {
+      // One free activation per student per course, for good. The claim lives in
+      // free_plan_claims, which outlives the enrollment: once it is taken, a second
+      // free attempt on this course is refused instead of starting a new free period.
+      // Teacher and admin grants do not come through here, so they are unaffected.
+      const claim = await claimFreePlan(
+        supabaseServer as unknown as Parameters<typeof claimFreePlan>[0],
+        { studentId, subjectId, planId: effectivePlanId },
+      );
+      if (claim.kind === 'already_used') {
+        notAvailableSubjects.push({
+          subject_id: subjectId,
+          reason: 'استخدمت التفعيل المجاني لهذا المقرر من قبل — لا يمكن تفعيله مجانًا مرة أخرى. اختر خطة مدفوعة للمتابعة.',
+        });
+        continue;
+      }
+      if (claim.kind === 'error') {
+        console.error('[student/orders] free claim failed:', claim.message, 'student', studentId, 'subject', subjectId);
+        notAvailableSubjects.push({
+          subject_id: subjectId,
+          reason: 'تعذّر التحقق من التفعيل المجاني — حاول مرة أخرى',
+        });
+        continue;
+      }
+
       // A zero-price order is a real grant, not a request: it activates here and
       // now, with the plan's own number of days. No admin, no teacher, no queue.
       const orderRef = `free_${randomUUID()}`;
@@ -503,9 +533,16 @@ export async function POST(request: NextRequest) {
         );
         if (actErr) {
           console.error('[student/orders] ❌ FREE ACTIVATION FAILED:', actErr.message, 'order', freeOrder.id);
+          // The seat never opened, so the student keeps their one free activation.
+          await releaseFreeClaim(supabaseServer as unknown as Parameters<typeof releaseFreeClaim>[0], claim.claimId);
           notAvailableSubjects.push({ subject_id: subjectId, reason: 'تعذّر تفعيل الاشتراك المجاني — حاول مرة أخرى' });
           continue;
         }
+        await attachFreeClaimOrder(
+          supabaseServer as unknown as Parameters<typeof attachFreeClaimOrder>[0],
+          claim.claimId,
+          freeOrder.id,
+        );
         console.log('[student/orders] ✅ FREE ORDER ACTIVATED:', freeOrder.id, 'for subject', subjectId, 'days:', periodDays);
         createdOrders.push({
           subject_id: subjectId,

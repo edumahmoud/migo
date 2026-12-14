@@ -295,11 +295,11 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className="flex items-center justify-between gap-2 rounded-lg border p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
               >
-                <div className="flex items-center gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-sm">
                         {(PERIOD_KEYS[plan.period_type] ? t(PERIOD_KEYS[plan.period_type]) : '') || plan.period_type}
                       </span>
@@ -320,7 +320,7 @@ export default function SubscriptionPlansSection({ subjectId, subjectName, defau
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="ms-auto flex shrink-0 items-center gap-1">
                   {!plan.is_default && (
                     <Button
                       size="sm"
