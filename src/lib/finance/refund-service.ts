@@ -123,6 +123,49 @@ export async function refundLedgerRow(id: string, opts: RefundOptions): Promise<
   // before that falls back to the order id inside the transaction detail, which is
   // also recorded so the next refund does not have to ask again.
   let providerOrderId = ledger.gateway_order_id ?? null;
+
+  // A Kashier refund is addressed by Kashier's order id, and that id is already in our own
+  // payments.raw_payload (kashierOrderId) for every card payment — it was recorded when the
+  // payment landed, it just never reached this column. Read it from there before falling back
+  // to the transaction reference, which Kashier answers with {"en":"Order not found"} because
+  // its refund endpoint is keyed by order id, not by transaction id.
+  if (gatewayAdapter && providerName === 'kashier' && !providerOrderId && ledger.payment_id) {
+    const { data: payRow } = await supabaseServer
+      .from('payments')
+      .select('raw_payload')
+      .eq('id', ledger.payment_id)
+      .maybeSingle();
+    const fromPayload = (payRow?.raw_payload as { kashierOrderId?: unknown } | null)?.kashierOrderId;
+    if (typeof fromPayload === 'string' && fromPayload.trim()) {
+      providerOrderId = fromPayload.trim();
+      // Fill the column only when it is empty — never overwrite an id someone else already set —
+      // and leave a trace of where the value came from, because a refund depends on this column.
+      await supabaseServer
+        .from('financial_ledger')
+        .update({ gateway_order_id: providerOrderId })
+        .eq('id', ledger.id)
+        .is('gateway_order_id', null);
+      try {
+        await supabaseServer.from('audit_events').insert({
+          category: 'finance',
+          action: 'ledger_gateway_order_id_filled',
+          severity: 'notice',
+          actor_id: adminId,
+          actor_email: null,
+          target_type: 'financial_ledger',
+          target_id: ledger.id,
+          target_label: `order ${ledger.order_id}`,
+          after_data: {
+            gateway_order_id: providerOrderId,
+            source: 'payments.raw_payload.kashierOrderId',
+            payment_id: ledger.payment_id,
+            provider: providerName,
+          },
+        });
+      } catch { /* the trace is best-effort; the id itself is what the refund needs */ }
+    }
+  }
+
   if (gatewayAdapter && providerName === 'kashier' && !providerOrderId && txRef) {
     try {
       const detail = await fetchActualGatewayFee('kashier', txRef, gatewayAdapter.gateway.credentials as { secretKey?: string; apiKey?: string; apiBase?: string });
