@@ -432,7 +432,8 @@
     "auditLog": "سجل التدقيق",
     "sharedLabs": "المعامل المشتركة",
     "goals": "الأهداف",
-    "supervisorPermissions": "صلاحيات المشرفين"
+    "supervisorPermissions": "صلاحيات المشرفين",
+    "devices": "الأجهزة"
   },
   "roles": {
     "student": "طالب",
@@ -3286,7 +3287,38 @@
     "excelPeriodLine": "الفترة: {from} → {to}",
     "excelGeneratedLine": "تاريخ الإصدار: {stamp}",
     "studentEnrollmentExpired": "منتهي",
-    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة"
+    "dashboardPeriod": "آخر تحديث للبيانات: عند فتح الصفحة",
+    "devices": {
+      "title": "الأجهزة",
+      "appTotal": "أجهزة التطبيق (APK)",
+      "active24h": "نشطة في آخر ٢٤ ساعة",
+      "webTotal": "تثبيتات الويب (PWA و iOS)",
+      "tabApp": "أجهزة التطبيق",
+      "tabWeb": "تثبيتات الويب",
+      "search": "ابحث في الأجهزة",
+      "colDevice": "الجهاز",
+      "colModel": "الموديل",
+      "colOs": "نظام التشغيل",
+      "colApp": "إصدار التطبيق",
+      "colUser": "المستخدم",
+      "colLastSeen": "آخر ظهور",
+      "colState": "الحالة",
+      "colAction": "إجراء",
+      "colInstall": "التثبيت",
+      "colPlatform": "المنصة",
+      "colLaunches": "مرات الفتح",
+      "blocked": "محظور",
+      "allowed": "مسموح",
+      "online": "جلسة نشطة",
+      "shared": "جهاز مشترك",
+      "block": "حظر",
+      "unblock": "رفع الحظر",
+      "noUser": "بدون مستخدم",
+      "noDevices": "لا توجد أجهزة مسجلة بعد",
+      "loadFailed": "تعذّر تحميل الأجهزة",
+      "refreshed": "آخر تحديث",
+      "webNoBlock": "الحظر متاح لأجهزة التطبيق فقط"
+    }
   },
   "adminFinancial": {
     "title": "اللوحة المالية",

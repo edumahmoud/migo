@@ -21,13 +21,59 @@ export async function GET(request: NextRequest) {
     ? await supabaseServer.from('users').select('id, full_name:name, email').in('id', userIds)
     : { data: [] as { id: string; full_name: string; email: string }[] };
   const byId = new Map((us ?? []).map((u: { id: string; full_name: string; email: string }) => [u.id, u]));
-  const devices = (rows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
+  const devices = ((rows ?? []) as Array<{ device_id: string; user_id: string | null } & Record<string, unknown>>)
+    .map((r) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
   const { count: active24h } = await supabaseServer
     .from('app_devices')
     .select('device_id', { count: 'exact', head: true })
     .gte('last_seen', new Date(Date.now() - 24 * 3600_000).toISOString());
 
-  return NextResponse.json({ success: true, total: count ?? 0, active24h: active24h ?? 0, devices });
+  // The web channel: PWA and iOS installs live in web_installs, not app_devices, so the
+  // device screen reads both and shows them side by side with the same columns.
+  const { data: webRows, count: webCount } = await supabaseServer
+    .from('web_installs')
+    .select('install_id, first_seen, last_seen, launches, os, browser, ip, country, region, city, user_id', { count: 'exact' })
+    .order('last_seen', { ascending: false })
+    .limit(500);
+  const webUserIds = [...new Set((webRows ?? []).map((r: { user_id: string | null }) => r.user_id).filter(Boolean) as string[])];
+  const missing = webUserIds.filter((id) => !byId.has(id));
+  if (missing.length > 0) {
+    const { data: more } = await supabaseServer.from('users').select('id, full_name:name, email').in('id', missing);
+    for (const u of (more ?? []) as Array<{ id: string; full_name: string; email: string }>) byId.set(u.id, u);
+  }
+  const webInstalls = (webRows ?? []).map((r: { user_id: string | null }) => ({ ...r, user: r.user_id ? byId.get(r.user_id) ?? null : null }));
+
+  // The registry and the live sessions are what say whether this device is a shared one
+  // and whether someone is on it right now.
+  const deviceIds = (rows ?? []).map((r: { device_id: string }) => r.device_id);
+  const { data: registryRows } = deviceIds.length
+    ? await supabaseServer.from('device_registry').select('device_id, is_shared, label, last_ip, first_seen, last_seen').in('device_id', deviceIds)
+    : { data: [] as Array<Record<string, unknown>> };
+  const registryRowsTyped = (registryRows ?? []) as Array<{ device_id: string } & Record<string, unknown>>;
+  const registryById = new Map<string, Record<string, unknown>>(registryRowsTyped.map((r) => [r.device_id, r]));
+  const { data: sessionRows } = await supabaseServer
+    .from('user_sessions')
+    .select('device_id, is_active, last_activity')
+    .eq('is_active', true)
+    .limit(1000);
+  const activeByDevice = new Map<string, string>();
+  for (const s of (sessionRows ?? []) as Array<{ device_id: string | null; last_activity: string | null }>) {
+    if (s.device_id) activeByDevice.set(s.device_id, s.last_activity ?? '');
+  }
+  const devicesWithState = devices.map((d) => ({
+    ...d,
+    registry: registryById.get(d.device_id) ?? null,
+    active_session: activeByDevice.get(d.device_id) ?? null,
+  }));
+
+  return NextResponse.json({
+    success: true,
+    total: count ?? 0,
+    active24h: active24h ?? 0,
+    devices: devicesWithState,
+    web_total: webCount ?? 0,
+    web_installs: webInstalls,
+  });
 }
 
 /**

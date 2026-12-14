@@ -124,6 +124,8 @@ import type { UserProfile, Subject, Score, AdminSection, BannedUser, Announcemen
 import PlatformAnnouncementsSection from '@/components/admin/platform-announcements-section';
 import AdminPerformanceTrackingSection from '@/components/admin/admin-performance-tracking-section';
 import AdminVisitsSection from '@/components/admin/admin-visits-section';
+import AdminDevicesSection from '@/components/admin/admin-devices-section';
+
 import MascotLoader from '@/components/shared/mascot-loader';
 
 // -------------------------------------------------------
@@ -4482,6 +4484,11 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     ))}
                   </div>
                   {visitsTab === 'downloads' ? <AdminDownloads /> : <AdminVisitsSection />}
+                </motion.div>
+              )}
+              {activeSection === 'devices' && (
+                <motion.div key="devices" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+                  <AdminDevicesSection />
                 </motion.div>
               )}
               {activeSection === 'complaints' && (

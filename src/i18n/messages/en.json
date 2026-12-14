@@ -432,7 +432,8 @@
     "sharedLabs": "Shared Labs",
     "guardians": "Guardians",
     "goals": "Goals",
-    "supervisorPermissions": "Supervisor permissions"
+    "supervisorPermissions": "Supervisor permissions",
+    "devices": "Devices"
   },
   "roles": {
     "student": "Student",
@@ -3286,7 +3287,38 @@
     "excelPeriodLine": "Period: {from} → {to}",
     "excelGeneratedLine": "Generated: {stamp}",
     "studentEnrollmentExpired": "Expired",
-    "dashboardPeriod": "Data as of the last page load"
+    "dashboardPeriod": "Data as of the last page load",
+    "devices": {
+      "title": "Devices",
+      "appTotal": "App devices (APK)",
+      "active24h": "Active in the last 24 hours",
+      "webTotal": "Web installs (PWA and iOS)",
+      "tabApp": "App devices",
+      "tabWeb": "Web installs",
+      "search": "Search devices",
+      "colDevice": "Device",
+      "colModel": "Model",
+      "colOs": "OS",
+      "colApp": "App version",
+      "colUser": "User",
+      "colLastSeen": "Last seen",
+      "colState": "State",
+      "colAction": "Action",
+      "colInstall": "Install",
+      "colPlatform": "Platform",
+      "colLaunches": "Launches",
+      "blocked": "Blocked",
+      "allowed": "Allowed",
+      "online": "Active session",
+      "shared": "Shared device",
+      "block": "Block",
+      "unblock": "Unblock",
+      "noUser": "No user",
+      "noDevices": "No devices recorded yet",
+      "loadFailed": "Could not load devices",
+      "refreshed": "Refreshed",
+      "webNoBlock": "Blocking applies to app devices only"
+    }
   },
   "adminFinancial": {
     "title": "Financial Dashboard",
