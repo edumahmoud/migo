@@ -61,7 +61,9 @@ export function formatDateTime(iso: string): string {
 }
 
 function shell(title: string, intro: string, rows: Array<[string, string]>, notes: string[], baseUrl: string, logoUrl?: string | null): string {
-  const logoSrc = logoUrl || `${baseUrl}/icon-192x192.png`;
+  // The institution's own logo, or nothing: no hardcoded platform icon to stand in for it.
+  const logoSrc = (logoUrl ?? '').trim();
+  const instName = 'AttenDo';
   const rowsHtml = rows
     .map(([k, v]) => `<tr><td style="padding:10px 0;color:#64748b;font-size:14px;border-bottom:1px solid #e2e8f0;">${esc(k)}</td><td style="padding:10px 0;color:#0f172a;font-size:14px;font-weight:600;text-align:left;border-bottom:1px solid #e2e8f0;" dir="auto">${esc(v)}</td></tr>`)
     .join('');
@@ -69,7 +71,7 @@ function shell(title: string, intro: string, rows: Array<[string, string]>, note
   return `<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:0;background:#f0f9ff;font-family:Tahoma,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f9ff;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #bae6fd;">
-<tr><td style="background:#0369a1;background:linear-gradient(135deg,#0369a1,#0d9488);padding:16px 24px;color:#ffffff;font-size:20px;font-weight:700;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(logoSrc)}" width="48" height="48" alt="AttenDo" style="display:block;border:0;outline:none;width:48px;height:48px;border-radius:8px;" /></td><td style="padding:0 12px;color:#ffffff;font-size:20px;font-weight:700;">AttenDo</td></tr></table></td></tr>
+<tr><td dir="ltr" style="background:#0d9488;padding:14px 24px;text-align:left;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="ltr" style="direction:ltr;"><tr>${logoSrc ? `<td dir="ltr" style="vertical-align:middle;background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(logoSrc)}" width="44" height="44" alt="${esc(instName)}" style="display:block;border:0;outline:none;width:44px;height:44px;border-radius:8px;object-fit:contain;" /></td>` : ''}<td dir="ltr" style="vertical-align:middle;padding-left:10px;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.2px;">${esc(instName)}</td></tr></table></td></tr></table></td></tr>
 <tr><td style="padding:24px;">
 <h1 style="margin:0 0 8px;font-size:18px;color:#0c4a6e;">${esc(title)}</h1>
 <p style="margin:0 0 18px;color:#334155;font-size:14px;line-height:1.9;">${esc(intro)}</p>

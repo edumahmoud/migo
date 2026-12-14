@@ -30,8 +30,15 @@ function baseUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app').replace(/\/+$/, '');
 }
 
-/** Current institution logo as an absolute URL an email client can load (public branding route). */
-async function institutionLogoUrl(): Promise<string | null> {
+/**
+ * Current institution logo as an absolute URL an email client can load (public branding route).
+ *
+ * This is the ONLY source of the mark in an email: there is no built-in platform icon to fall
+ * back to. Callers resolve it when the mail is built, so the delivered message carries the logo
+ * that was current at send time; each upload is stored under its own filename, so an older
+ * email keeps pointing at the older image after the institution changes it.
+ */
+export async function institutionLogoUrl(): Promise<string | null> {
   try {
     const { data } = await supabaseServer.from('institution_settings').select('logo_url').limit(1).maybeSingle();
     const stored = (data as { logo_url?: string | null } | null)?.logo_url;

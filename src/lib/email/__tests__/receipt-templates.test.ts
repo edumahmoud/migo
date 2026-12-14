@@ -37,13 +37,25 @@ describe('receipt emails', () => {
     });
     expect(m.html).not.toContain('<script>');
   });
-  it('header carries the hosted logo with alt text', () => {
+  it('header carries the institution logo it is given', () => {
+    const m = buildPurchaseReceipt({
+      studentName: 'a', courses: [{ name: 'c', amount: 1 }], total: 1, currency: 'EGP',
+      transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
+      logoUrl: 'https://storage.test/institution/logo_1.png',
+    });
+    expect(m.html).toContain('src="https://storage.test/institution/logo_1.png"');
+    expect(m.html).toContain('alt="AttenDo"');
+  });
+
+  it('header has no image at all when the institution has no logo', () => {
+    // The platform icon used to stand in here. It is not the institution's mark, so with no
+    // logo the header is the wordmark alone — never an <img> pointing at a substitute.
     const m = buildPurchaseReceipt({
       studentName: 'a', courses: [{ name: 'c', amount: 1 }], total: 1, currency: 'EGP',
       transactionId: null, orderCode: null, paidAt: '2026-12-04T13:01:00Z', baseUrl: base,
     });
-    expect(m.html).toContain(`src="${base}/icon-192x192.png"`);
-    expect(m.html).toContain('alt="AttenDo"');
+    expect(m.html).not.toContain('<img');
+    expect(m.html).toContain('AttenDo');
   });
   it('course row shows the course code instead of the price', () => {
     const m = buildPurchaseReceipt({

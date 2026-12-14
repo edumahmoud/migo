@@ -8,11 +8,19 @@ import { guardianCredentialsEmail } from '@/lib/email/guardian-credentials-email
  * platform image was missing from the one email a guardian ever receives.
  */
 describe('guardian credentials email — header', () => {
-  const mail = guardianCredentialsEmail({ code: 'P-000001', password: 'secret-pass', studentName: 'طالب تجريبي' });
+  const LOGO = 'https://storage.test/institution/logo_1797171188846.png';
+  const mail = guardianCredentialsEmail({ code: 'P-000001', password: 'secret-pass', studentName: 'طالب تجريبي', logoUrl: LOGO });
+  const noLogo = guardianCredentialsEmail({ code: 'P-000001', password: 'secret-pass', studentName: 'طالب تجريبي' });
 
-  test('the header carries the hosted platform mark with alt text', () => {
-    expect(mail.html).toContain('src="https://attendo-lms.vercel.app/icon-192x192.png"');
+  test('the header carries the institution logo it is handed, with alt text', () => {
+    expect(mail.html).toContain(`src="${LOGO}"`);
     expect(mail.html).toContain('alt="AttenDo"');
+  });
+
+  test('no logo means no image at all, never a hardcoded one', () => {
+    expect(noLogo.html).not.toContain('<img');
+    expect(noLogo.html).not.toContain('icon-192x192');
+    expect(noLogo.html).toContain('AttenDo');
   });
 
   test('the logo URL is absolute https, not a relative path', () => {

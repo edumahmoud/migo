@@ -2,10 +2,12 @@
  * The email a guardian's login is delivered in.
  *
  * Built as a table-based HTML email with inline styles so it survives Gmail and
- * mobile clients: one column, a plain-text twin, and the platform mark in the
- * header served from the public site as an absolute https URL, the same asset
- * the receipt emails use. The header keeps a solid teal band rather than the
- * receipt gradient: the visual identity is solid sky/teal, no gradients.
+ * mobile clients: one column, a plain-text twin, and the INSTITUTION's own logo in
+ * the header, passed in by the sender at the moment the mail is built. There is no
+ * hardcoded asset here on purpose: the mark is whatever the institution had set when
+ * this email went out, so a later logo change never rewrites a delivered message.
+ * With no logo set, the header degrades to the wordmark alone, never a broken image.
+ * The band stays solid teal: the identity is solid sky/teal, no gradients.
  */
 
 export interface GuardianEmailInput {
@@ -17,6 +19,14 @@ export interface GuardianEmailInput {
   studentName?: string | null;
   /** Where the guardian signs in. */
   loginUrl?: string;
+  /** The institution's display name, used for the wordmark and the image alt text. */
+  institutionName?: string | null;
+  /**
+   * The institution's logo as an absolute https URL, resolved when this email is
+   * built. Copied into the message here: the delivered mail keeps the logo that was
+   * current at send time.
+   */
+  logoUrl?: string | null;
 }
 
 export interface GuardianEmail {
@@ -34,8 +44,6 @@ const LINE = '#e2e8f0';
 // The public site address comes from the environment so the same code works on
 // any host. The fallback is the current production host.
 const SITE = (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.vercel.app').replace(/\/+$/, '');
-// The platform mark, on the same public, auth-free path the receipt emails use.
-const LOGO = `${SITE}/icon-192x192.png`;
 
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,6 +53,8 @@ export function guardianCredentialsEmail(input: GuardianEmailInput): GuardianEma
   const password = esc(input.password);
   const studentName = input.studentName ? esc(input.studentName) : '';
   const loginUrl = input.loginUrl || `${SITE}/guardian`;
+  const logoUrl = (input.logoUrl ?? '').trim();
+  const institutionName = (input.institutionName ?? 'AttenDo').trim() || 'AttenDo';
 
   const subject = 'بيانات الدخول إلى حساب ولي الأمر على AttenDo';
 
@@ -81,17 +91,18 @@ export function guardianCredentialsEmail(input: GuardianEmailInput): GuardianEma
   <tr>
     <td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${LINE};font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
-        <!-- Platform mark: the hosted icon on a white tile, the receipt header's treatment -->
+        <!-- Header: solid band, the institution's logo on the left and its name to the
+             right of it, in that order in every language. No gradient, nothing else. -->
         <tr>
-          <td style="background:${TEAL};padding:14px 24px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <td dir="ltr" style="background:${TEAL};padding:14px 24px;text-align:left;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="ltr" style="direction:ltr;">
               <tr>
-                <td align="right" style="vertical-align:middle;">
-                  <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:4px;line-height:0;vertical-align:middle;"><img src="${LOGO}" width="44" height="44" alt="AttenDo" style="display:block;border:0;outline:none;width:44px;height:44px;border-radius:8px;" /></span>
-                  <span style="display:inline-block;margin-inline-start:8px;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.2px;vertical-align:middle;">AttenDo</span>
-                </td>
-                <td align="left" style="vertical-align:middle;color:#d1fae5;font-size:12px;">منصة تعليمية</td>
+                ${logoUrl ? `<td dir="ltr" style="vertical-align:middle;background:#ffffff;border-radius:12px;padding:4px;line-height:0;"><img src="${esc(logoUrl)}" width="44" height="44" alt="${esc(institutionName)}" style="display:block;border:0;outline:none;width:44px;height:44px;border-radius:8px;object-fit:contain;" /></td>` : ''}
+                <td dir="ltr" style="vertical-align:middle;padding-left:10px;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.2px;">${esc(institutionName)}</td>
               </tr>
+            </table>
+          </td>
+        </tr>
             </table>
           </td>
         </tr>

@@ -10,6 +10,7 @@ import { isMailConfigured, sendMail } from '@/lib/email/mailer';
 import { isBotConfigured, sendBotMessage } from '@/lib/telegram-bot';
 import { generateGuardianPassword, hashGuardianPassword } from '@/lib/guardian-auth';
 import { guardianCredentialsEmail } from '@/lib/email/guardian-credentials-email';
+import { institutionLogoUrl } from '@/lib/email/receipts';
 
 export type GuardianChannel = 'telegram' | 'email' | 'manual';
 
@@ -48,8 +49,15 @@ async function verifiedChatId(studentId: string): Promise<number | null> {
   return id ? Number(id) : null;
 }
 
-function credentialsMessage(code: string, password: string, studentName?: string | null): { html: string; text: string; subject: string } {
-  const { html, text, subject } = guardianCredentialsEmail({ code, password, studentName });
+async function credentialsMessage(
+  code: string,
+  password: string,
+  studentName?: string | null,
+): Promise<{ html: string; text: string; subject: string }> {
+  // The institution's own mark, read once here and copied into the message: the delivered
+  // email carries the logo that was current at this moment, not whatever it becomes later.
+  const logoUrl = await institutionLogoUrl();
+  const { html, text, subject } = guardianCredentialsEmail({ code, password, studentName, logoUrl });
   return { html, text, subject };
 }
 
@@ -141,7 +149,7 @@ export async function issueGuardianCredentials(params: {
   let channel: GuardianChannel = 'manual';
   let deliveryError: string | undefined;
 
-  const message = credentialsMessage(loginCode, password, student.name);
+  const message = await credentialsMessage(loginCode, password, student.name);
   if (chatId && isBotConfigured()) {
     const sent = await sendBotMessage(
       chatId,
