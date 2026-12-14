@@ -332,7 +332,23 @@ export async function GET(request: NextRequest) {
     summary.unique_students = studentSet.size;
     // sum subscription_total (fall back to gross_amount for pre-v88)
     const subTotal = rows.reduce((acc, r) => acc + Number(r.subscription_total ?? r.gross_amount ?? 0), 0);
-    summary.total_gross = subTotal.toFixed(2);
+    // «إجمالي الإيرادات» is what was actually earned: completed refunds in the same window come off
+    // it, the same way the teacher's sales card does, so the card and the rows below it reconcile.
+    let refundsCents = 0;
+    try {
+      let rq = supabaseServer.from('refunds').select('amount, created_at, subject_id, teacher_id').eq('status', 'completed');
+      for (const [col, { op, value }] of Object.entries(filters)) {
+        const realCol = col === 'from_date' || col === 'to_date' ? 'created_at' : col;
+        if (realCol !== 'created_at' && realCol !== 'subject_id' && realCol !== 'teacher_id') continue;
+        if (op === 'eq') rq = rq.eq(realCol, value);
+        else if (op === 'gte') rq = rq.gte(realCol, value);
+        else if (op === 'lt') rq = rq.lt(realCol, value);
+      }
+      const { data: rrows } = await rq.limit(5000);
+      refundsCents = ((rrows ?? []) as Array<{ amount: number | null }>)
+        .reduce((a, r) => a + Math.round(Number(r.amount ?? 0) * 100), 0);
+    } catch { /* keep the gross figure rather than fail the page */ }
+    summary.total_gross = ((Math.round(subTotal * 100) - refundsCents) / 100).toFixed(2);
   }
 
   // 2. active_subscriptions — count ALL approved subject_students (platform-wide)

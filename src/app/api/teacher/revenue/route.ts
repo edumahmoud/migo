@@ -258,6 +258,9 @@ export async function GET(request: NextRequest) {
     // "اجمالي الايرادات = اجمالي عدد اشتراكات * سعر المقرر بدون النسب الاضافية"
     // Falls back to gross_amount for pre-v88 rows (subscription_total is
     // NOT NULL + backfilled, so this should never trigger, but just in case).
+    // «إجمالي المبيعات» reads as what the teacher actually sold, so a refunded sale leaves it:
+    // the completed refunds are subtracted below, once their rows are read. The refunds figure
+    // keeps its own card, so gross − refunds is still visible on the same screen.
     total_gross: sumCents((r) => r.subscription_total ?? r.gross_amount) / 100,
     total_teacher_share: sumCents((r) => r.teacher_share) / 100,
     total_platform_share: sumCents((r) => r.platform_share) / 100 - onTopTotal,
@@ -304,6 +307,8 @@ export async function GET(request: NextRequest) {
   const refundsGrossCents = refundRows.reduce((a, r) => a + Math.round(Number(r.amount ?? 0) * 100), 0);
   summary.total_refunds_gross = refundsGrossCents / 100;
   summary.net_sales = Math.round(summary.total_gross * 100 - refundsGrossCents) / 100;
+  // The sales card is the net figure under the old name.
+  summary.total_gross = summary.net_sales;
   summary.refund_count = refundRows.length;
   summary.net_teacher_share = Math.round(sumCents((r) => r.teacher_share) - refundsCents) / 100;
 
