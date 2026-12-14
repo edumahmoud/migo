@@ -277,6 +277,10 @@ export async function GET(request: NextRequest) {
     successful_count: 0, // placeholder — computed below after status counts
     // v230: refunds + net (placeholders — computed below, after the rows are read)
     total_refunds: 0,
+    /** The full amount that came back to students, not just the teacher's part. */
+    total_refunds_gross: 0,
+    /** Gross sales minus the completed refunds: what the teacher actually sold. */
+    net_sales: 0,
     refund_count: 0,
     net_teacher_share: 0,
     avg_transaction_value: 0, // placeholder — computed below
@@ -294,6 +298,12 @@ export async function GET(request: NextRequest) {
   // earnings figure so the card reconciles (earned − refunds = net).
   const refundsCents = refundRows.reduce((a, r) => a + Math.round(Number(r.teacher_part ?? 0) * 100), 0);
   summary.total_refunds = refundsCents / 100;
+  // Net sales are read the same way the gross card is read: the course price of every row, minus
+  // the full amount of each completed refund. The refund rows carry `amount` (what the student got
+  // back) as well as `teacher_part`, and the card must reconcile with the rows below it.
+  const refundsGrossCents = refundRows.reduce((a, r) => a + Math.round(Number(r.amount ?? 0) * 100), 0);
+  summary.total_refunds_gross = refundsGrossCents / 100;
+  summary.net_sales = Math.round(summary.total_gross * 100 - refundsGrossCents) / 100;
   summary.refund_count = refundRows.length;
   summary.net_teacher_share = Math.round(sumCents((r) => r.teacher_share) - refundsCents) / 100;
 

@@ -3298,7 +3298,7 @@
       "refunds": "المستردات"
     },
     "summary": {
-      "totalGross": "إجمالي الإيرادات",
+      "totalGross": "إجمالي المبيعات قبل المرتجعات",
       "teacherShare": "حصة المعلمين",
       "platformShare": "حصة المنصة",
       "gatewayFees": "رسوم البوابات",
@@ -3307,7 +3307,8 @@
       "activeSubscriptions": "الاشتراكات النشطة",
       "uniqueStudents": "عدد الطلاب",
       "avgStudentRevenue": "متوسط حصة المنصة لكل طالب",
-      "avgTransactionValue": "متوسط حصة المنصة لكل عملية"
+      "avgTransactionValue": "متوسط حصة المنصة لكل عملية",
+      "netSales": "صافي المبيعات"
     },
     "statusBreakdown": {
       "title": "تفصيل الحالات"
@@ -4088,7 +4089,7 @@
       "payouts": "سجل المدفوعات"
     },
     "summary": {
-      "totalGross": "إجمالي المبيعات",
+      "totalGross": "إجمالي المبيعات قبل المرتجعات",
       "teacherShare": "مستحقاتي",
       "platformShare": "حصة المنصة",
       "gatewayFee": "رسوم البوابة",
@@ -4099,7 +4100,9 @@
       "avgTransactionValue": "متوسط سعر المبيعة",
       "freeSubscriptions": "الخطط المجانية",
       "ofWhichRefunded": "منها {count} مرتجعة",
-      "refundFeeDue": "رسوم مستحقة عليك"
+      "refundFeeDue": "رسوم مستحقة عليك",
+      "netSales": "صافي المبيعات",
+      "netSalesHint": "بعد خصم {amount} مرتجعات"
     },
     "filters": {
       "title": "تصفية النتائج",

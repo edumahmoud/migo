@@ -3298,7 +3298,7 @@
       "refunds": "Refunds"
     },
     "summary": {
-      "totalGross": "Gross Revenue",
+      "totalGross": "Total sales before refunds",
       "teacherShare": "Teacher Share",
       "platformShare": "Platform Share",
       "gatewayFees": "Gateway Fees",
@@ -3307,7 +3307,8 @@
       "activeSubscriptions": "Active Subscriptions",
       "uniqueStudents": "Students",
       "avgStudentRevenue": "Avg platform share per student",
-      "avgTransactionValue": "Avg platform share per transaction"
+      "avgTransactionValue": "Avg platform share per transaction",
+      "netSales": "Net sales"
     },
     "statusBreakdown": {
       "title": "Status Breakdown"
@@ -4088,7 +4089,7 @@
       "payouts": "Payouts"
     },
     "summary": {
-      "totalGross": "Total Sales",
+      "totalGross": "Total sales before refunds",
       "teacherShare": "My Earnings",
       "platformShare": "Platform Share",
       "gatewayFee": "Gateway Fee",
@@ -4099,7 +4100,9 @@
       "avgTransactionValue": "Avg sale price",
       "freeSubscriptions": "Free plans",
       "ofWhichRefunded": "{count} refunded",
-      "refundFeeDue": "Fees due from you"
+      "refundFeeDue": "Fees due from you",
+      "netSales": "Net sales",
+      "netSalesHint": "after {amount} in refunds"
     },
     "filters": {
       "title": "Filter Results",

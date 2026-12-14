@@ -355,6 +355,24 @@ export class KashierAdapter implements PaymentGateway {
       config,
     )) as { status?: string; transactionId?: string; messages?: { en?: string; ar?: string } };
 
+    // Kashier's refund answer carries status, transactionId and messages, and in practice the
+    // transactionId is often absent — the refund's own transaction id only exists in the order's
+    // payment history. Without it we cannot point at the refund in their dashboard, so read the
+    // history once and take the newest refund transaction. Best-effort: a failed lookup must not
+    // turn a refund that succeeded into a failure.
+    let refundReference = raw?.transactionId ? String(raw.transactionId) : undefined;
+    if (!refundReference) {
+      try {
+        const history = await searchOrdersByMerchantOrder(kashierOrderId, creds, config);
+        const orders = (history?.data ?? []) as Array<{ transactions?: Array<{ transactionId?: string; type?: string; creationDate?: string }> }>;
+        const refundTrx = orders
+          .flatMap((o) => (Array.isArray(o?.transactions) ? o.transactions : []))
+          .filter((t) => String(t?.type ?? '').toLowerCase() === 'refund')
+          .sort((a, b) => +new Date(b?.creationDate ?? 0) - +new Date(a?.creationDate ?? 0))[0];
+        if (refundTrx?.transactionId) refundReference = String(refundTrx.transactionId);
+      } catch { /* the refund stands; only the reference is missing */ }
+    }
+
     const status = String(raw?.status ?? '').toUpperCase();
     const mapped: RefundResult['status'] = status === 'SUCCESS' ? 'completed' : status === 'PENDING' ? 'pending' : 'failed';
 
@@ -369,7 +387,7 @@ export class KashierAdapter implements PaymentGateway {
 
     return {
       success: mapped !== 'failed',
-      refundReference: raw?.transactionId ? String(raw.transactionId) : undefined,
+      refundReference,
       amount: input.amount,
       status: mapped,
       metadata: { providerStatus: status || null, message: raw?.messages?.ar ?? raw?.messages?.en ?? null },
