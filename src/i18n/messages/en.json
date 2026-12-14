@@ -7933,7 +7933,8 @@
     "rejected": "Refund request rejected",
     "refunded": "Refund completed",
     "fail": "Could not send the request",
-    "approvedFailed": "Approved, but the refund could not be executed"
+    "approvedFailed": "Approved, but the refund could not be executed",
+    "refundFailed": "The refund has not been carried out yet — the administration is following it up"
   },
   "excelCover": {
     "generated": "Generated: {stamp}"

@@ -2531,9 +2531,11 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
                                     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                                       {refundState === 'requested'
                                         ? t('refundRequests.pending')
-                                        : refundState === 'approved'
+                                        : refundState === 'approved' || refundState === 'refund_pending'
                                           ? t('refundRequests.approved')
-                                          : t('subscriptionHistory.statusRefunded')}
+                                          : refundState === 'refund_failed'
+                                            ? t('refundRequests.refundFailed')
+                                            : t('subscriptionHistory.statusRefunded')}
                                     </span>
                                   );
                                 }

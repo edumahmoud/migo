@@ -975,9 +975,11 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
                     <span className="flex items-center gap-1.5 rounded-full bg-black/10 backdrop-blur-sm px-3 py-1.5 text-xs text-white/90">
                       {refundState === 'requested'
                         ? t('refundRequests.pending')
-                        : refundState === 'approved'
+                        : refundState === 'approved' || refundState === 'refund_pending'
                           ? t('refundRequests.approved')
-                          : t('subscriptionHistory.statusRefunded')}
+                          : refundState === 'refund_failed'
+                            ? t('refundRequests.refundFailed')
+                            : t('subscriptionHistory.statusRefunded')}
                     </span>
                   );
                 }

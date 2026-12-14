@@ -11,12 +11,14 @@ import { getRefundRequestWindowHours } from '@/lib/finance/refund-window';
  *   requested   → an open request is waiting for review
  *   approved    → the request was approved (the admin still runs the refund)
  *   rejected    → rejected and the window has passed
- *   refunded    → the purchase was already refunded
+ *   refunded    → the purchase was refunded and the money moved (a completed refund row)
+ *   refund_pending → a refund is running at the gateway; the money has not moved yet
+ *   refund_failed  → the attempt failed: the purchase stands and the student keeps the course
  *   closed      → outside the request window, so the card keeps "ترك المقرر"
  *
  * The POST route re-checks everything; this only decides what the UI shows.
  */
-export type RefundEligibilityState = 'can_request' | 'requested' | 'approved' | 'rejected' | 'refunded' | 'closed';
+export type RefundEligibilityState = 'can_request' | 'requested' | 'approved' | 'rejected' | 'refunded' | 'refund_pending' | 'refund_failed' | 'closed';
 
 export async function GET(request: NextRequest) {
   const auth = await requireStudent(request);
@@ -41,7 +43,8 @@ export async function GET(request: NextRequest) {
   const orderIds = orders.map((o) => o.id);
   const [ledgers, refunds, requests] = await Promise.all([
     supabaseServer.from('financial_ledger').select('order_id, status').in('order_id', orderIds),
-    supabaseServer.from('refunds').select('order_id').in('order_id', orderIds),
+    // The refund's own status decides what the student reads: a failed attempt is not a refund.
+    supabaseServer.from('refunds').select('order_id, status').in('order_id', orderIds),
     supabaseServer
       .from('refund_requests')
       .select('order_id, status, created_at')
@@ -50,7 +53,12 @@ export async function GET(request: NextRequest) {
   ]);
 
   const ledgerStatus = new Map(((ledgers.data ?? []) as Array<{ order_id: string; status: string }>).map((l) => [l.order_id, l.status]));
-  const refundedOrders = new Set(((refunds.data ?? []) as Array<{ order_id: string }>).map((r) => r.order_id));
+  // Only a completed refund makes an order refunded; a pending one is in progress, and a failed
+  // one means the money did not move — the purchase stands.
+  const refundRows = (refunds.data ?? []) as Array<{ order_id: string; status: string }>;
+  const refundedOrders = new Set(refundRows.filter((r) => r.status === 'completed').map((r) => r.order_id));
+  const refundPendingOrders = new Set(refundRows.filter((r) => r.status === 'pending').map((r) => r.order_id));
+  const refundFailedOrders = new Set(refundRows.filter((r) => r.status === 'failed').map((r) => r.order_id));
   const requestStatus = new Map<string, string>();
   for (const r of ((requests.data ?? []) as Array<{ order_id: string; status: string }>)) {
     if (!requestStatus.has(r.order_id)) requestStatus.set(r.order_id, r.status);
@@ -65,7 +73,9 @@ export async function GET(request: NextRequest) {
     const insideWindow = anchorIso ? (Date.now() - new Date(anchorIso).getTime()) <= windowHours * 3600_000 : false;
 
     let state: RefundEligibilityState;
-    if (refundedOrders.has(order.id) || ledger === 'refunded' || ledger === 'refund_pending') state = 'refunded';
+    if (refundedOrders.has(order.id) || ledger === 'refunded') state = 'refunded';
+    else if (refundPendingOrders.has(order.id) || ledger === 'refund_pending') state = 'refund_pending';
+    else if (refundFailedOrders.has(order.id)) state = 'refund_failed';
     else if (req === 'pending') state = 'requested';
     else if (req === 'approved') state = 'approved';
     else if (req === 'rejected') state = insideWindow ? 'can_request' : 'rejected';

@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 
-export type RefundEligibilityState = 'can_request' | 'requested' | 'approved' | 'rejected' | 'refunded' | 'closed';
+export type RefundEligibilityState = 'can_request' | 'requested' | 'approved' | 'rejected' | 'refunded' | 'refund_pending' | 'refund_failed' | 'closed';
 
 interface Entry { order_id: string; state: RefundEligibilityState }
 
