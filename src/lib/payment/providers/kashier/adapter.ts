@@ -36,7 +36,7 @@ import type {
 } from '../../types';
 import { PaymentVerificationFailedError } from '../../errors';
 import type { KashierCredentials, KashierConfiguration, KashierWebhookPayload } from './types';
-import { matchesKashierSignature, verifyKashierSignature } from './hmac';
+import { verifyKashierRedirectSignature, verifyKashierSignature } from './hmac';
 import { createPaymentSession, getPaymentSessionPayment, searchOrdersByMerchantOrder, refundOrder, KashierApiError } from './client';
 import { GATEWAY_SESSION_TTL_MS } from '../../session-ttl';
 import { appendGatewayIdToUrl } from '../../utils';
@@ -296,20 +296,12 @@ export class KashierAdapter implements PaymentGateway {
     const orderRef = this.extractRedirectOrderRef(params);
     if (!orderRef) return empty;
 
-    // Our own labels ride along on the return URL. A signature is accepted only
-    // when it covers every param of the set being verified, so trying both the
-    // full set and the gateway's own set never lets a tampered value through.
-    const ours = new Set(['payment_callback', 'c', 'a']);
-    const withoutSignature = Object.fromEntries(
-      Object.entries(params).filter(([key]) => key !== 'signature'),
-    );
-    const gatewayOnly = Object.fromEntries(
-      Object.entries(withoutSignature).filter(([key]) => !ours.has(key)),
-    );
-    const signed = [gatewayOnly, withoutSignature].some((set) =>
-      matchesKashierSignature(set, Object.keys(set), creds.apiKey, params.signature),
-    );
-    if (!signed) return empty;
+    // Kashier signs a fixed, ordered list of ten params and nothing else
+    // (developers.kashier.io/docs/direct-api/hashing → "Signature"). Our own
+    // labels (payment_callback, c, a) and `mode` are not in that list and prove
+    // nothing; the amount and currency are checked against the order by the
+    // caller. Every signed value is inside the payload, so a tampered one fails.
+    if (!verifyKashierRedirectSignature(params, creds.apiKey, params.signature)) return empty;
 
     const amountMajor = Number(params.amount);
     return {

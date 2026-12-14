@@ -9,7 +9,8 @@
 
 import { describe, test, expect } from 'bun:test';
 import { KashierAdapter } from '../adapter';
-import { computeKashierSignature, computeKashierSignatureWithEncoding } from '../hmac';
+import { buildKashierRedirectPayload } from '../hmac';
+import { createHmac } from 'crypto';
 
 const API_KEY = 'payment_api_key_test_only';
 const CREDS = { secretKey: 'sk_test', apiKey: API_KEY, merchantId: 'MID-1' };
@@ -36,14 +37,13 @@ function redirectParams(overrides: Record<string, string> = {}): Record<string, 
   };
 }
 
-/** Sign the params Kashier itself appends, the way the gateway does. */
-function sign(params: Record<string, string>, encodeValues = true): string {
-  const gatewayOnly = Object.fromEntries(
-    Object.entries(params).filter(([k]) => k !== 'signature' && !['payment_callback', 'c', 'a'].includes(k)),
-  );
-  return encodeValues
-    ? computeKashierSignature(gatewayOnly, Object.keys(gatewayOnly), API_KEY)
-    : computeKashierSignatureWithEncoding(gatewayOnly, Object.keys(gatewayOnly), API_KEY, false);
+/**
+ * Sign the params the way Kashier documents it: the fixed, ordered ten-field
+ * payload from developers.kashier.io/docs/direct-api/hashing, HMAC-SHA256 with
+ * the Payment API Key.
+ */
+function sign(params: Record<string, string>, key: string = API_KEY): string {
+  return createHmac('sha256', key).update(buildKashierRedirectPayload(params)).digest('hex');
 }
 
 describe('Kashier redirect — the order reference', () => {
@@ -72,13 +72,29 @@ describe('Kashier redirect — signature', () => {
     expect(result.currency).toBe('EGP');
   });
 
-  test('the signature is accepted whichever encoding the gateway used', async () => {
+  test('a signature over a sorted key set is refused — the gateway signs a fixed order', async () => {
     const adapter = new KashierAdapter();
     const params = redirectParams();
-    params.signature = sign(params, false);
+    const gatewayOnly = Object.fromEntries(
+      Object.entries(params).filter(([k]) => !['payment_callback', 'c', 'a'].includes(k)),
+    );
+    // The construction this verifier used to accept: every key, alphabetical.
+    const sorted = Object.keys(gatewayOnly).sort().map((k) => `${k}=${gatewayOnly[k]}`).join('&');
+    params.signature = createHmac('sha256', API_KEY).update(sorted).digest('hex');
+    const result = await adapter.verifyRedirect(params, CREDS);
+    expect(result.valid).toBe(false);
+  });
+
+  test('a field missing from the redirect is signed as the literal null', async () => {
+    const adapter = new KashierAdapter();
+    const params = redirectParams();
+    delete (params as Record<string, string>).cardBrand;
+    params.signature = createHmac('sha256', API_KEY)
+      .update(buildKashierRedirectPayload(params))
+      .digest('hex');
+    expect(buildKashierRedirectPayload(params)).toContain('cardBrand=null');
     const result = await adapter.verifyRedirect(params, CREDS);
     expect(result.valid).toBe(true);
-    expect(result.successful).toBe(true);
   });
 
   test('an unsigned return proves nothing', async () => {
@@ -109,10 +125,7 @@ describe('Kashier redirect — signature', () => {
   test('a signature made with another key is refused', async () => {
     const adapter = new KashierAdapter();
     const params = redirectParams();
-    const gatewayOnly = Object.fromEntries(
-      Object.entries(params).filter(([k]) => !['payment_callback', 'c', 'a'].includes(k)),
-    );
-    params.signature = computeKashierSignature(gatewayOnly, Object.keys(gatewayOnly), 'some_other_key');
+    params.signature = sign(params, 'some_other_key');
     const result = await adapter.verifyRedirect(params, CREDS);
     expect(result.valid).toBe(false);
   });

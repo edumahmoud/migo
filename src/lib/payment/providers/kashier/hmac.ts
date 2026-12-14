@@ -50,44 +50,48 @@ export function verifyKashierSignature(
 }
 
 /**
- * The same HMAC with the values left un-encoded.
+ * The redirect back from the hosted page, signed the way Kashier documents it
+ * (developers.kashier.io/docs/direct-api/hashing → "Signature"):
  *
- * The webhook signs urlencoded values (the rule above). The redirect back from
- * the hosted page is signed by the gateway over the same sorted keys, but the
- * encoding it used is not published, so a redirect check compares against both
- * forms. Only the encoding differs: the key set is always the full set being
- * verified, so a tampered value can never pass either way.
+ *   - a FIXED, ordered list of ten parameters, not the query string
+ *   - joined as `k=v` with `&`, values left un-encoded
+ *   - the literal string `null` for a parameter absent from the redirect
+ *   - HMAC-SHA256 hex with the Payment API Key (not the Secret Key)
+ *
+ * The fixed key set and its order are what make a tampered value fail: all ten
+ * are inside the payload, so changing any one of them breaks the signature.
+ * Anything the gateway did not sign — our own labels, `mode` — proves nothing.
  */
-export function computeKashierSignatureWithEncoding(
-  data: Record<string, unknown>,
-  signatureKeys: string[],
-  paymentApiKey: string,
-  encodeValues: boolean,
-): string {
-  const payload = encodeValues
-    ? buildKashierSignaturePayload(data, signatureKeys)
-    : [...signatureKeys]
-        .sort()
-        .filter((key) => key in data)
-        .map((key) => `${key}=${data[key] === null || data[key] === undefined ? '' : String(data[key])}`)
-        .join('&');
-  return createHmac('sha256', paymentApiKey).update(payload).digest('hex');
+export const KASHIER_REDIRECT_FIELDS = [
+  'paymentStatus',
+  'cardDataToken',
+  'maskedCard',
+  'merchantOrderId',
+  'orderId',
+  'cardBrand',
+  'orderReference',
+  'transactionId',
+  'amount',
+  'currency',
+] as const;
+
+export function buildKashierRedirectPayload(params: Record<string, string | undefined>): string {
+  return KASHIER_REDIRECT_FIELDS.map((key) => {
+    const value = params[key];
+    return `${key}=${value === undefined || value === null ? 'null' : String(value)}`;
+  }).join('&');
 }
 
-/** Constant-time comparison of a redirect's `signature` against either encoding. */
-export function matchesKashierSignature(
-  data: Record<string, unknown>,
-  signatureKeys: string[],
+export function verifyKashierRedirectSignature(
+  params: Record<string, string | undefined>,
   paymentApiKey: string,
   signature: string | undefined | null,
 ): boolean {
-  if (!signature || !paymentApiKey || signatureKeys.length === 0) return false;
-  const given = Buffer.from(signature.trim(), 'utf8');
-  return [true, false].some((encodeValues) => {
-    const expected = Buffer.from(
-      computeKashierSignatureWithEncoding(data, signatureKeys, paymentApiKey, encodeValues),
-      'utf8',
-    );
-    return expected.length === given.length && timingSafeEqual(expected, given);
-  });
+  if (!signature || !paymentApiKey) return false;
+  const expected = Buffer.from(
+    createHmac('sha256', paymentApiKey).update(buildKashierRedirectPayload(params)).digest('hex'),
+    'utf8',
+  );
+  const given = Buffer.from(signature.trim().toLowerCase(), 'utf8');
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }
