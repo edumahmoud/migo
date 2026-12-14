@@ -213,7 +213,7 @@ function ConfirmInner() {
               href={browserContinueUrl}
               className="mt-3 block w-full rounded-xl border border-sky-200 px-4 py-3 font-semibold text-sky-700 dark:text-foreground transition hover:bg-sky-50 dark:hover:bg-sky-900/30 dark:border-border"
             >
-              متابعة على المتصفح
+              {insideApp ? 'متابعة' : 'متابعة على المتصفح'}
             </a>
           </>
         )}
