@@ -59,7 +59,7 @@ describe('vocabulary by teacher title', () => {
 
 describe('vocabulary rewrites whole content nouns, not role names', () => {
   test('the exact T-84 dashboard label stays intact with no academic title', () => {
-    expect(applyVocabulary(ar.teacher.dashboardLabel, vocabularyForTitle(null))).toBe('لوحة تحكم المدرس');
+    expect(applyVocabulary(ar.teacher.dashboardLabel, vocabularyForTitle(null))).toBe('لوحة تحكم المعلم');
   });
 
   test('role nouns stay intact in both vocabularies, including attached articles and conjunctions', () => {

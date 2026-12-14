@@ -4,10 +4,10 @@
  * A title is stored on `users.title_id` and edited in Settings. It decides what the
  * platform calls things for that teacher:
  *
- *   teacher (مدرس)  → the unit is a درس, and an attendance session is a حصة
+ *   teacher (معلم)  → the unit is a درس, and an attendance session is a حصة
  *   everything else → the unit is a محاضرة, and so is the session
  *
- * So exactly one title reads differently: مدرس. مدرب and every academic title speak
+ * So exactly one title reads differently: معلم. مدرب and every academic title speak
  * of محاضرات, which is why there is no branch for them.
  *
  * «مدرب» already exists as the `instructor` title (titles.instructor), so no new
@@ -86,7 +86,7 @@ export function usesLessonVocabulary(titleId: string | null | undefined): boolea
  */
 // Match a whole lexical token, allowing common attached Arabic particles
 // (والدرس، بالدرس، للدرس) and possessives (دروسك). This must never match
-// a substring of another noun such as «المدرس» or «المحاضر».
+// a substring of another noun such as «المعلم» or «المحاضر».
 // Numbered groups (not named ones) because tsconfig targets ES2017, where
 // named capturing groups are a type error.
 const CONTENT_NOUN = /^([وف]?(?:[بكل]?ال|لل|[بكل])?)(محاضرات|دروس|محاضرة|درس|جلسات|جلسة|مقررات|كورسات|مقرر|كورس)(هم|هن|هما|ها|كم|كن|كما|نا|ه|ك|ي)?$/u;

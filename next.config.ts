@@ -75,15 +75,19 @@ const nextConfig: NextConfig = {
     '.z.ai',
     'localhost',
   ],
-  // /download used to send people to the separate download site. That site is on the paused
-  // account and answers 402, so it is dead for everyone. The download now goes through this
-  // app's own tracked route, which logs the visit and redirects to the release asset on
-  // GitHub: one working path from the live host, with nothing depending on the old project.
+  // /download sends people to the download landing page, which explains the app and
+  // carries its own download button. That site moved off the paused account and lives
+  // on attendo-app-download-zeta.vercel.app.
+  //
+  // The APK file itself is NOT served from this path: /download/apk is the tracked file
+  // route (it logs the visit, then redirects to the release asset on GitHub). The landing
+  // page's button calls that, and the installed app pings it as its download beacon, so
+  // it has to keep returning the file rather than a page.
   async redirects() {
     return [
       {
         source: '/download',
-        destination: '/download/apk?src=site',
+        destination: 'https://attendo-app-download-zeta.vercel.app',
         permanent: false,
       },
     ];

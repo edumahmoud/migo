@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     const role = await getUserRole(auth.user.id);
     if (!role || (role !== 'teacher' && role !== 'admin' && role !== 'superadmin')) {
-      return NextResponse.json({ success: false, error: 'الإسناد متاح لحسابات المدرسين فقط' }, { status: 403 });
+      return NextResponse.json({ success: false, error: 'الإسناد متاح لحسابات المعلمين فقط' }, { status: 403 });
     }
 
     // The caller must be able to teach this course.

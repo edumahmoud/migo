@@ -53,7 +53,7 @@ export async function POST(request: Request) {
 
     if (profile.role !== 'teacher') {
       return NextResponse.json(
-        { error: 'هذه الميزة متاحة للمدرسين فقط' },
+        { error: 'هذه الميزة متاحة للمعلمين فقط' },
         { status: 403 }
       );
     }
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
         await notifyUser(
           student.id,
           'system',
-          'تم ربطك بمدرس',
+          'تم ربطك بمعلم',
           `تم ربطك بالمعلم ${profile.name} تلقائياً. يمكنك الآن الوصول إلى مقرراته.`,
           'teachers',
         );
@@ -170,7 +170,7 @@ export async function POST(request: Request) {
     await notifyUser(
       student.id,
       'system',
-      'تم ربطك بمدرس',
+      'تم ربطك بمعلم',
       `تم ربطك بالمعلم ${profile.name} تلقائياً. يمكنك الآن الوصول إلى مقرراته.`,
       'teachers',
     );

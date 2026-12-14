@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
     if (profile.role !== 'teacher') {
       return NextResponse.json(
-        { error: 'هذه الميزة متاحة للمدرسين فقط' },
+        { error: 'هذه الميزة متاحة للمعلمين فقط' },
         { status: 403 }
       );
     }
@@ -228,7 +228,7 @@ export async function POST(request: Request) {
         approvedStudentIds,
         'system',
         'تم قبول طلب الارتباط',
-        'قبل المدرس طلب الارتباط بك. يمكنك الآن الوصول إلى مقرراته.',
+        'قبل المعلم طلب الارتباط بك. يمكنك الآن الوصول إلى مقرراته.',
         'teachers',
       );
 
@@ -307,7 +307,7 @@ export async function POST(request: Request) {
         rejectedStudentIds,
         'system',
         'تم رفض طلب الارتباط',
-        'رفض المدرس طلب الارتباط بك.',
+        'رفض المعلم طلب الارتباط بك.',
         'teachers',
       );
 

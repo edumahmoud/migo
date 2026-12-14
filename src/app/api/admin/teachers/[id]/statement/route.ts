@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   const { id: teacherId } = await ctx.params;
   if (!teacherId) {
-    return NextResponse.json({ success: false, error: 'معرّف المدرس مطلوب' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'معرّف المعلم مطلوب' }, { status: 400 });
   }
 
   const url = new URL(request.url);

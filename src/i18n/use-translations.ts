@@ -11,7 +11,7 @@ export function useTranslations(namespace?: string) {
   const rawT = useNextIntlTranslations(namespace);
   const { locale, direction } = useLocaleStore();
   // A teacher's title decides what their own screens call things: دروس and حصص for
-  // a مدرس, محاضرات for everyone else, كورسات for a مدرب. The swap happens on the
+  // a معلم, محاضرات for everyone else, كورسات for a مدرب. The swap happens on the
   // rendered string, so one wording lives in the translation files.
   const titleId = useAuthStore((s) => s.user?.title_id ?? null);
   const role = useAuthStore((s) => s.user?.role ?? null);

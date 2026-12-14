@@ -60,8 +60,8 @@ export const CAPABILITIES: CapabilityDef[] = [
   { key: 'refunds.read', group: 'money', labelAr: 'عرض طلبات الاسترداد', labelEn: 'View refund requests' },
   { key: 'refunds.approve', group: 'money', labelAr: 'الموافقة على الاسترداد', labelEn: 'Approve refunds' },
   { key: 'refunds.execute', group: 'money', labelAr: 'تنفيذ الاسترداد', labelEn: 'Execute refunds', hintAr: 'يُحرّك أموالاً فعلاً.' },
-  { key: 'payouts.read', group: 'money', labelAr: 'عرض مدفوعات المدرسين', labelEn: 'View teacher payouts' },
-  { key: 'payouts.execute', group: 'money', labelAr: 'تنفيذ مدفوعات المدرسين', labelEn: 'Execute teacher payouts', hintAr: 'يُحرّك أموالاً فعلاً.' },
+  { key: 'payouts.read', group: 'money', labelAr: 'عرض مدفوعات المعلمين', labelEn: 'View teacher payouts' },
+  { key: 'payouts.execute', group: 'money', labelAr: 'تنفيذ مدفوعات المعلمين', labelEn: 'Execute teacher payouts', hintAr: 'يُحرّك أموالاً فعلاً.' },
   { key: 'gateways.manage', group: 'money', labelAr: 'بوابات الدفع وإعداداتها', labelEn: 'Payment gateways' },
 
   // ── Platform: configuration and destruction ──

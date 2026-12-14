@@ -50,7 +50,7 @@ describe('order message', () => {
 
   it('does not claim activation for a free order that was not activated', () => {
     const msg = ordersMessage([{ amount: 0, status: 'pending', free: true, activated: false }], []);
-    expect(msg).toContain('في انتظار تفعيل الوكيل أو المدرس');
+    expect(msg).toContain('في انتظار تفعيل الوكيل أو المعلم');
     expect(msg).not.toContain('فورًا');
   });
 

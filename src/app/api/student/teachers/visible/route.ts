@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       .eq('subscription_open', true);
     if (subjectError) {
       console.error('[teachers/visible] subject lookup failed:', subjectError.message);
-      return NextResponse.json({ success: false, error: 'تعذّر تحميل المدرسين' }, { status: 500 });
+      return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
     }
     teacherIds = [...new Set(((published ?? []) as Array<{ teacher_id: string | null }>)
       .map((s) => s.teacher_id)
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       .eq('status', 'approved');
     if (error) {
       console.error('[teachers/visible] link lookup failed:', error.message);
-      return NextResponse.json({ success: false, error: 'تعذّر تحميل المدرسين' }, { status: 500 });
+      return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
     }
     teacherIds = ((links ?? []) as Array<{ teacher_id: string }>).map((l) => l.teacher_id);
   }
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
       .eq('role', 'teacher');
   if (teacherError) {
     console.error('[teachers/visible] teacher lookup failed:', teacherError.message);
-    return NextResponse.json({ success: false, error: 'تعذّر تحميل المدرسين' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'تعذّر تحميل المعلمين' }, { status: 500 });
   }
 
   // The «كل المعلمين» tab shows each teacher's own courses, so they ride along

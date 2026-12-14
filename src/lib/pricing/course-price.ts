@@ -139,7 +139,7 @@ export type OrderPayable =
   | { payable: false; reason: 'plan_inactive'; message: string };
 
 export const PLAN_INACTIVE_MESSAGE =
-  'الخطة التي اخترتها لم تعد متاحة — لم يتم خصم أي مبلغ. تواصل مع المدرس لتفعيلها أو اختر خطة أخرى.';
+  'الخطة التي اخترتها لم تعد متاحة — لم يتم خصم أي مبلغ. تواصل مع المعلم لتفعيلها أو اختر خطة أخرى.';
 
 export function checkOrderPayable(plan: PlanPriceRow | null | undefined): OrderPayable {
   // No plan snapshot (a legacy priced course, or an order created before plans

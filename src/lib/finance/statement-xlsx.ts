@@ -36,7 +36,7 @@ export interface StatementXlsxInput {
 const LABELS = {
   ar: {
     title: 'كشف حساب شهري',
-    teacher: 'المدرس',
+    teacher: 'المعلم',
     month: 'الشهر',
     generated: 'تاريخ الإصدار',
     date: 'التاريخ',

@@ -81,7 +81,7 @@ export function ordersMessage(
   const skippedPaid = skippedOrders.length - skippedFree;
 
   if (activatedFree > 0) parts.push('تم تفعيل المقررات المجانية فورًا، ويمكنك فتحها من صفحة مقرراتك الآن.');
-  if (unactivatedFree > 0) parts.push('وهناك طلبات مجانية في انتظار تفعيل الوكيل أو المدرس.');
+  if (unactivatedFree > 0) parts.push('وهناك طلبات مجانية في انتظار تفعيل الوكيل أو المعلم.');
   if (paidPending > 0) parts.push('أما الطلبات المدفوعة فتحتاج إلى إتمام الدفع لتفعيل المقررات.');
   if (skippedFree > 0) parts.push('ولديك طلبات مجانية معلّقة بالفعل في انتظار التفعيل، ولا يمكنك إعادة الحجز حتى يتم التفعيل أو الإلغاء.');
   if (skippedPaid > 0) parts.push('ولديك طلبات قيد الدفع بالفعل، يمكنك إتمام الدفع الآن أو إلغاؤها لإعادة المحاولة.');

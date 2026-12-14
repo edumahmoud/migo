@@ -4,8 +4,8 @@
  * A row-by-row account of one Cairo calendar month for a single teacher:
  *
  *   رصيد افتتاحي (opening)
- *   + حصة المدرس من كل عملية بيع داخل الشهر   (sales)
- *   − حصة المدرس من كل مرتجع مكتمل داخل الشهر  (refunds)
+ *   + حصة المعلم من كل عملية بيع داخل الشهر   (sales)
+ *   − حصة المعلم من كل مرتجع مكتمل داخل الشهر  (refunds)
  *   − التسويات المدفوعة داخل الشهر            (payouts)
  *   = رصيد الإقفال (closing)
  *

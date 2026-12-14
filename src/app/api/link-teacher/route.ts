@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
     if (!teacherCode || typeof teacherCode !== 'string') {
       return NextResponse.json(
-        { error: 'يرجى إدخال رمز المدرس' },
+        { error: 'يرجى إدخال رمز المعلم' },
         { status: 400 }
       );
     }
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
 
     if (teacherError || !teacher) {
       return NextResponse.json(
-        { error: 'لم يتم العثور على مدرس بهذا الرمز' },
+        { error: 'لم يتم العثور على معلم بهذا الرمز' },
         { status: 404 }
       );
     }
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
       if (existingStatus === 'approved') {
         return NextResponse.json(
-          { error: 'أنت مرتبط بالفعل بهذا المدرس' },
+          { error: 'أنت مرتبط بالفعل بهذا المعلم' },
           { status: 409 }
         );
       }
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
     if (insertError) {
       console.error('[link-teacher] Error creating prospect row:', insertError);
       return NextResponse.json(
-        { error: 'حدث خطأ أثناء البحث عن المدرس' },
+        { error: 'حدث خطأ أثناء البحث عن المعلم' },
         { status: 500 }
       );
     }
