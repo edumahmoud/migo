@@ -57,3 +57,21 @@ export function describeAuthEmailError(error: AuthEmailErrorLike | null | undefi
   }
   return { message: 'تعذّر إرسال البريد الآن. حاول بعد قليل.', retryAfterSeconds: seconds, code };
 }
+
+/** What the signup screen should tell the person about the confirmation email. */
+export type AuthEmailStatus = 'sent' | 'already_sent' | 'failed';
+
+/**
+ * Did this attempt leave a confirmation email in the person's inbox?
+ *
+ * Supabase's per-address interval ("you can only request this after N seconds") is not a
+ * failure: it fires precisely because a mail for that address went out moments earlier.
+ * Reporting "we could not send it" there is what makes a delivered email look lost, so
+ * that answer counts as already sent, and only a real refusal counts as failed.
+ */
+export function authEmailStatusFor(error: AuthEmailErrorLike | null | undefined): AuthEmailStatus {
+  if (!error) return 'sent';
+  const code = String(error.error_code ?? error.code ?? error.status ?? '');
+  if (code === 'over_email_send_rate_limit' || code === '429') return 'already_sent';
+  return 'failed';
+}

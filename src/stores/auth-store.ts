@@ -236,7 +236,7 @@ interface AuthState {
   setLoginInProgress: (inProgress: boolean) => void;
   initialize: () => Promise<void>;
   signInWithEmail: (email: string, password: string, opts?: { tokenHash?: string; method?: string }) => Promise<{ error: string | null }>;
-  signUpWithEmail: (email: string, password: string, name: string, phone?: string) => Promise<{ error: string | null; needsConfirmation?: boolean; emailSent?: boolean }>;
+  signUpWithEmail: (email: string, password: string, name: string, phone?: string) => Promise<{ error: string | null; needsConfirmation?: boolean; emailSent?: boolean; emailStatus?: 'sent' | 'already_sent' | 'failed'; emailRetryAfterSeconds?: number | null }>;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<{ error: string | null }>;
@@ -804,7 +804,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
 
       const body = (await res.json().catch(() => null)) as
-        | { success?: boolean; error?: string; needsConfirmation?: boolean; emailSent?: boolean }
+        | { success?: boolean; error?: string; needsConfirmation?: boolean; emailSent?: boolean; emailStatus?: 'sent' | 'already_sent' | 'failed'; retryAfterSeconds?: number | null }
         | null;
       if (!res.ok || !body?.success) {
         return { error: body?.error || 'حدث خطأ غير متوقع أثناء التسجيل' };
@@ -813,7 +813,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // The account is created unconfirmed; handle_new_user (v218/v219)
       // sets account_status='pending_verification'. The user confirms the
       // email, logs in, then verifies the phone over Telegram.
-      return { error: null, needsConfirmation: true, emailSent: body.emailSent !== false };
+      return {
+        error: null,
+        needsConfirmation: true,
+        emailSent: body.emailSent !== false,
+        emailStatus: body.emailStatus,
+        emailRetryAfterSeconds: body.retryAfterSeconds ?? null,
+      };
     } catch {
       return { error: 'حدث خطأ غير متوقع أثناء التسجيل' };
     } finally {

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
-import { describeAuthEmailError, type AuthEmailFailure } from '@/lib/email/auth-email-errors';
+import { authEmailStatusFor, describeAuthEmailError, type AuthEmailFailure, type AuthEmailStatus } from '@/lib/email/auth-email-errors';
 
 /**
  * POST /api/auth/resend-confirmation
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       console.warn('[resend-confirmation] confirmed-check failed:', e instanceof Error ? e.message : e);
     }
 
-    let emailSent = false;
+    let emailStatus: AuthEmailStatus = 'failed';
     let failure: AuthEmailFailure | null = null;
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
           auth: { persistSession: false, autoRefreshToken: false },
         });
         const { error: resendErr } = await anonClient.auth.resend({ type: 'signup', email });
-        emailSent = !resendErr;
+        emailStatus = authEmailStatusFor(resendErr);
         if (resendErr) {
           failure = describeAuthEmailError(resendErr);
           console.warn('[resend-confirmation] failed:', resendErr.message);
@@ -78,7 +78,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      emailSent,
+      emailSent: emailStatus !== 'failed',
+      emailStatus,
       message: failure?.message ?? null,
       retryAfterSeconds: failure?.retryAfterSeconds ?? null,
       code: failure?.code ?? null,

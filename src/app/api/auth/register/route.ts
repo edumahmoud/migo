@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
-import { describeAuthEmailError, type AuthEmailFailure } from '@/lib/email/auth-email-errors';
+import { authEmailStatusFor, describeAuthEmailError, type AuthEmailFailure, type AuthEmailStatus } from '@/lib/email/auth-email-errors';
 import { raiseOpsAlert } from '@/lib/ops-alert';
 
 export const dynamic = 'force-dynamic';
@@ -220,8 +220,8 @@ export async function POST(request: NextRequest) {
     // Send the confirmation email through the public resend endpoint
     // (works with public signup disabled; the user must confirm before
     // logging in because "Confirm email" is ON).
-    let emailSent = false;
     let emailFailure: AuthEmailFailure | null = null;
+    let emailStatus: AuthEmailStatus = 'failed';
     try {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -230,7 +230,9 @@ export async function POST(request: NextRequest) {
           auth: { persistSession: false, autoRefreshToken: false },
         });
         const { error: resendErr } = await anonClient.auth.resend({ type: 'signup', email });
-        emailSent = !resendErr;
+        // A per-address interval means a confirmation for this address already went out,
+        // so the person is told to look in their inbox, not that nothing was sent.
+        emailStatus = authEmailStatusFor(resendErr);
         if (resendErr) {
           emailFailure = describeAuthEmailError(resendErr);
           console.warn('[register] confirmation resend failed:', resendErr.message);
@@ -243,7 +245,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       needsConfirmation: true,
-      emailSent,
+      // emailSent stays true whenever an email is in the inbox: 'sent' is this call's own
+      // send, 'already_sent' is the one Supabase sent moments before and is now refusing to
+      // duplicate. Only 'failed' means the person has nothing to look for.
+      emailSent: emailStatus !== 'failed',
+      emailStatus,
       emailMessage: emailFailure?.message ?? null,
       retryAfterSeconds: emailFailure?.retryAfterSeconds ?? null,
     });

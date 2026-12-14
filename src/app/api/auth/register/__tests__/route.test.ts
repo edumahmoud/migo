@@ -1,5 +1,5 @@
 import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
-import { describe, it, expect, mock, beforeEach } from 'bun:test';
+import { describe, it, expect, mock, beforeEach, afterEach } from 'bun:test';
 
 const state = {
   rateAllowed: true,
@@ -72,6 +72,10 @@ const validBody = {
 };
 
 beforeEach(() => {
+  // The route only reaches the email step when the Supabase env is present; the client is
+  // mocked, so these values only make the branch deterministic.
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.test';
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key-test';
   state.rateAllowed = true;
   state.lockedUntil = null;
   state.phoneCount = 0;
@@ -80,6 +84,13 @@ beforeEach(() => {
   state.createCalls = [];
   state.resendError = null;
   state.alerts = [];
+});
+
+afterEach(() => {
+  // The route reads these at call time; leaving them set would leak into every other test
+  // file that shares this process.
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 });
 
 describe('POST /api/auth/register', () => {
@@ -188,11 +199,46 @@ describe('POST /api/auth/register', () => {
   });
 
   it('still succeeds when the confirmation email cannot be sent', async () => {
-    state.resendError = { message: 'email rate limit exceeded' };
+    state.resendError = { message: 'email rate limit exceeded', error_code: 'email_rate_limit_exceeded' };
     const res = await call(validBody);
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.success).toBe(true);
     expect(json.emailSent).toBe(false);
+    expect(json.emailStatus).toBe('failed');
+  });
+
+  it('reports a delivered email when Supabase is only refusing a duplicate', async () => {
+    // The per-address interval fires because a confirmation for this address went out
+    // moments earlier. Saying "we could not send it" here is what made a delivered email
+    // look lost, so the route must answer sent, with the seconds Supabase asked for.
+    state.resendError = {
+      message: 'For security purposes, you can only request this after 34 seconds.',
+      error_code: 'over_email_send_rate_limit',
+    };
+    const res = await call(validBody);
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.emailStatus).toBe('already_sent');
+    expect(json.emailSent).toBe(true);
+    expect(json.retryAfterSeconds).toBe(34);
+    expect(json.emailMessage).toContain('أُرسل بريد قبل قليل');
+  });
+
+  it('reports a real failure as a failure', async () => {
+    state.resendError = { message: 'Error sending confirmation email', error_code: 'unexpected_failure' };
+    const res = await call(validBody);
+    const json = await res.json();
+    expect(json.emailStatus).toBe('failed');
+    expect(json.emailSent).toBe(false);
+  });
+
+  it('reports a clean send as sent', async () => {
+    state.resendError = null;
+    const res = await call(validBody);
+    const json = await res.json();
+    expect(json.emailStatus).toBe('sent');
+    expect(json.emailSent).toBe(true);
   });
 });

@@ -64,7 +64,7 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   // (built-in SMTP hourly cap), show an honest state + a resend button
   // instead of claiming the email was sent.
   const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(null);
-  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed' | 'confirmed'>('idle');
+  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'already' | 'failed' | 'confirmed'>('idle');
   // v224: countdown matching Supabase's 60s minimum interval between emails
   // to the same user, so the button only activates when a resend can work.
   const [resendCountdown, setResendCountdown] = useState(0);
@@ -133,14 +133,22 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
     setIsLoading(true);
     try {
-      const { error, needsConfirmation, emailSent } = await signUpWithEmail(email, password, name, normalizedPhone);
+      const { error, needsConfirmation, emailSent, emailStatus, emailRetryAfterSeconds } = await signUpWithEmail(email, password, name, normalizedPhone);
       if (error) {
         toast.error(error);
         return;
       }
 
       if (needsConfirmation) {
-        if (emailSent === false) {
+        // Three honest states: we sent it, Supabase already sent it moments ago and is
+        // refusing a duplicate, or nothing went out at all. The middle one is not a failure
+        // and must never be shown as one: the email is already in the inbox.
+        if (emailStatus === 'already_sent') {
+          setPendingConfirmEmail(email);
+          setResendState('already');
+          setResendCountdown(emailRetryAfterSeconds && emailRetryAfterSeconds > 0 ? emailRetryAfterSeconds : 60);
+          toast.success('بريد التأكيد أُرسل بالفعل. تحقّق من صندوق الوارد والبريد المزعج.', { duration: 8000 });
+        } else if (emailSent === false) {
           // Honest state: the email was NOT sent (SMTP cap). Show the resend panel.
           setPendingConfirmEmail(email);
           setResendState('failed');
@@ -195,6 +203,12 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       if (!res.ok) {
         toast.error(body?.error || 'تعذر إعادة الإرسال الآن. حاول لاحقاً.');
         setResendState('failed');
+        return;
+      }
+      if ((body as { emailStatus?: string } | null)?.emailStatus === 'already_sent') {
+        setResendState('already');
+        setResendCountdown((body as { retryAfterSeconds?: number | null } | null)?.retryAfterSeconds ?? 60);
+        toast.success('بريد التأكيد أُرسل بالفعل. تحقّق من صندوق الوارد والبريد المزعج.', { duration: 8000 });
         return;
       }
       if (body?.alreadyConfirmed) {
@@ -489,6 +503,10 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                     {resendState === 'sent' ? (
                       <p className="text-sm text-teal-700 dark:text-foreground">
                         تم إرسال بريد التأكيد إلى بريدك الإلكتروني. لم يصلك؟
+                      </p>
+                    ) : resendState === 'already' ? (
+                      <p className="text-sm text-teal-700 dark:text-foreground">
+                        بريد التأكيد أُرسل بالفعل إلى بريدك الإلكتروني — تحقّق من صندوق الوارد والبريد المزعج. لم يصلك؟
                       </p>
                     ) : (
                       <p className="text-sm text-amber-700 dark:text-foreground">
