@@ -25,9 +25,17 @@ import {
   Flag,
   BookOpen,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseUrl } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import {
+  nativeUploadAvailable,
+  startNativeUpload,
+  onNativeUpload,
+  finishedNativeUploads,
+  clearNativeUploadResults,
+  type NativeUploadResult,
+} from '@/lib/native-upload';
 import { useVideoUploadStore } from '@/stores/video-upload-store';
 import { useAppStore } from '@/stores/app-store';
 import ReportButton from '@/components/reports/report-button';
@@ -532,6 +540,76 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   }, []);
 
   // -------------------------------------------------------
+  // Native upload (inside the app): the transfer runs in an Android foreground
+  // service with a progress notification, so it keeps going outside the app.
+  // -------------------------------------------------------
+  const nativeUpload = useRef(false);
+  useEffect(() => { nativeUpload.current = nativeUploadAvailable(); }, []);
+
+  const recordNativeUpload = useCallback(async (result: NativeUploadResult) => {
+    try {
+      const headers = await getCachedAuthHeaders();
+      const res = await fetch('/api/videos/upload', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          subjectId: result.subjectId,
+          lessonId: result.lessonId || null,
+          uploadedBy: profile.id,
+          title: result.title,
+          description: result.description || null,
+          videoUrl: result.videoUrl,
+          storagePath: result.storagePath,
+          videoType: result.videoType,
+          videoSize: result.videoSize,
+          thumbnailUrl: null,
+        }),
+      });
+      const out = await res.json().catch(() => ({} as { success?: boolean; error?: string }));
+      if (!res.ok || !out.success) throw new Error(out.error || 'failed');
+      toast.success(
+        locale === 'en'
+          ? `Video "${result.title}" uploaded`
+          : `تم رفع الفيديو "${result.title}" بنجاح`,
+      );
+      await fetchVideos(false);
+    } catch (err) {
+      // The bytes are already in the bucket; the row is what failed, so say so instead of losing it.
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : (locale === 'en' ? 'Uploaded, but the video record could not be saved' : 'تم الرفع لكن تعذّر حفظ بيانات الفيديو'),
+      );
+    }
+  }, [profile.id, locale, fetchVideos]);
+
+  useEffect(() => {
+    if (!nativeUploadAvailable()) return;
+    const off = onNativeUpload({
+      done: (result) => {
+        setVideos((prev) => prev.filter((v) => !v.id.startsWith(`optimistic-native-${result.id}`)));
+        void recordNativeUpload(result);
+      },
+      failed: (e) => {
+        setVideos((prev) => prev.filter((v) => !v.id.startsWith(`optimistic-native-${e.id}`)));
+        toast.error(e.error || (locale === 'en' ? 'The upload failed' : 'فشل رفع الفيديو'));
+      },
+      cancelled: (e) => {
+        setVideos((prev) => prev.filter((v) => !v.id.startsWith(`optimistic-native-${e.id}`)));
+      },
+    });
+    // Anything that finished while the app was closed still needs its row.
+    void (async () => {
+      const finished = await finishedNativeUploads();
+      if (!finished.length) return;
+      for (const item of finished) await recordNativeUpload(item);
+      await clearNativeUploadResults();
+    })();
+    return off;
+  }, [recordNativeUpload, locale]);
+
+
+  // -------------------------------------------------------
   // Real-time subscription for comments on selected video — surgical updates
   // -------------------------------------------------------
   useEffect(() => {
@@ -655,6 +733,72 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
   // Upload video (teacher only) — background via global store
   // -------------------------------------------------------
   const handleUpload = async () => {
+    // Inside the app the transfer goes native: the phone's picker chooses the file and an
+    // Android foreground service uploads it, so it keeps going after the user leaves the app.
+    if (nativeUploadAvailable()) {
+      if (!title.trim()) {
+        toast.error(locale === 'en' ? 'Enter a title for the video' : 'أدخل عنوان الفيديو');
+        return;
+      }
+      if (!lessonId) {
+        toast.error(locale === 'en' ? 'Choose the lesson this video belongs to' : 'اختر الدرس الذي ينتمي إليه الفيديو');
+        return;
+      }
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          toast.error(locale === 'en' ? 'Please sign in first' : 'يرجى تسجيل الدخول أولاً');
+          return;
+        }
+        const started = await startNativeUpload({
+          subjectId,
+          lessonId,
+          title: title.trim(),
+          description: description.trim(),
+          accessToken: session.access_token,
+          supabaseUrl,
+          userId: profile.id,
+        });
+        if (!started) return;
+        setVideos((prev) => [
+          {
+            id: `optimistic-native-${started.id}`,
+            subject_id: subjectId,
+            lesson_id: lessonId,
+            uploaded_by: profile.id,
+            title: title.trim(),
+            description: description.trim() || null,
+            video_url: '',
+            video_type: 'video/mp4',
+            video_size: started.size,
+            thumbnail_url: null,
+            duration: null,
+            view_count: 0,
+            comments_enabled: true,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            uploader_name: formatNameWithTitle(profile.name, profile.role, profile.title_id, profile.gender, t),
+            comment_count: 0,
+          } as unknown as SubjectVideoWithUploader,
+          ...prev,
+        ]);
+        setUploadModalOpen(false);
+        resetUploadForm();
+        toast.success(
+          locale === 'en'
+            ? 'Uploading in the background — it keeps going after you leave the app'
+            : 'جارٍ الرفع في الخلفية — يستمر بعد الخروج من التطبيق',
+        );
+      } catch (err) {
+        // A dismissed picker is not an error worth shouting about.
+        const text = err instanceof Error ? err.message : String(err);
+        if (!/cancel|إلغاء|لم يتم اختيار/i.test(text)) {
+          toast.error(locale === 'en' ? 'Could not start the upload' : 'تعذّر بدء الرفع');
+        }
+      }
+      return;
+    }
+
     if (!videoFiles.length || !title.trim()) return;
     // Uploading from a course assigns in the same step, so the lesson is required
     // here: a video that is not assigned never reaches this course's students.
