@@ -14,7 +14,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Smartphone, Globe, Apple, Clock } from 'lucide-react';
+import { Globe, Apple } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import StatCard from '@/components/shared/stat-card';
 import { AppDevicesView, type Device } from '@/components/admin/admin-app-devices';
@@ -71,9 +71,9 @@ export default function AdminDevicesSection() {
 
   return (
     <div className="space-y-4">
+      {/* The recovered view draws its own two cards for the app devices, so this row carries
+          only the channel it does not know about: the web installs. */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="أجهزة التطبيق (APK)" value={apk?.total ?? '—'} icon={<Smartphone className="h-5 w-5" />} />
-        <StatCard label="فتحت التطبيق في آخر ٢٤ ساعة" value={apk?.active24h ?? '—'} icon={<Clock className="h-5 w-5" />} />
         <StatCard label="تثبيتات الويب (PWA و iOS)" value={pwa ? pwa.total + pwa.ios : '—'} icon={<Globe className="h-5 w-5" />} footnote={pwa ? `منها iOS ${pwa.ios}` : undefined} />
       </div>
 
