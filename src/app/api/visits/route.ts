@@ -31,6 +31,9 @@ const RETENTION_DAYS = 30;
  * The old origin stays listed so the beacon still works if that site ever comes back.
  */
 const DOWNLOAD_SITE_ORIGINS = new Set<string>([
+  // The download site after its move into the new team: the plain name is still held by the
+  // paused project, so it serves from the -zeta host now.
+  'https://attendo-app-download-zeta.vercel.app',
   'https://attendo-app-download.vercel.app',
   'https://attendo-lms.vercel.app',
 ]);
