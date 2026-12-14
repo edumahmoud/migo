@@ -26,7 +26,7 @@ export async function GET(_request: NextRequest, ctx: RouteContext) {
 
   const { data, error } = await supabaseServer
     .from('subject_subscription_plans')
-    .select('id, period_type, period_label, duration_days, price, currency, sort_order')
+    .select('id, period_type, period_label, duration_days, price, currency, sort_order, is_default')
     .eq('subject_id', subjectId)
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
@@ -47,6 +47,9 @@ export async function GET(_request: NextRequest, ctx: RouteContext) {
       duration_days: p.duration_days,
       price: Number(p.price),
       currency: p.currency,
+      // The teacher's marked plan. The client preselects it so the plan the student
+      // sees is the plan the orders API would resolve on its own.
+      is_default: p.is_default === true,
     })),
   });
 }

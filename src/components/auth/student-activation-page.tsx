@@ -58,6 +58,18 @@ interface ActivationData {
 }
 
 
+/**
+ * One price string for the selector and the badge.
+ *
+ * The badge used to print `${price} ${currency}/${period}`, which in an RTL line renders as
+ * "EGP/3 1000.00 أشهر" — the parts jammed in an order nobody reads. Both places now build the
+ * string here, so they cannot drift apart again: amount, currency, then the period.
+ */
+function planPriceText(price: number, currency: string, periodLabel: string): string {
+  const amount = Number.isFinite(price) ? price.toFixed(2) : '0.00';
+  return `${amount} ${currency} — ${periodLabel}`;
+}
+
 export default function StudentActivationPage() {
   const { t, direction, locale } = useTranslations();
   const router = useRouter();
@@ -93,7 +105,7 @@ export default function StudentActivationPage() {
   // logic so the activation page can show the same plan selector + send
   // planId when subscribing).
   const [selectedPlanIds, setSelectedPlanIds] = useState<Record<string, string>>({});
-  const [subjectPlans, setSubjectPlans] = useState<Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>>>({});
+  const [subjectPlans, setSubjectPlans] = useState<Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string; is_default?: boolean }>>>({});
   const [submitting, setSubmitting] = useState(false);
   // ─── Payment Summary dialog state ───
   // For "continue payment on existing pending order" flow.
@@ -139,7 +151,7 @@ export default function StudentActivationPage() {
   const loadPlans = useCallback(async (payload: ActivationData) => {
     const courseIds = (payload.available_courses ?? []).map((c) => c.id);
     if (courseIds.length === 0) return;
-    const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>> = {};
+    const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string; is_default?: boolean }>> = {};
     await Promise.all(courseIds.map(async (sid: string) => {
       try {
         const pres = await fetchWithTimeout(`/api/subjects/${sid}/subscription-plans`, {}, 8000);
@@ -307,7 +319,7 @@ export default function StudentActivationPage() {
       // The searched code stays in the field: the student can see what was
       // looked up and correct one character instead of retyping it.
       // Plans for the found courses (they are not part of available_courses yet).
-      const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string }>> = {};
+      const plansMap: Record<string, Array<{ id: string; period_type: string; period_label: string; duration_days: number; price: number; currency: string; is_default?: boolean }>> = {};
       await Promise.all(courses.map(async (c) => {
         try {
           const pres = await fetchWithTimeout(`/api/subjects/${c.id}/subscription-plans`, {}, 8000);
@@ -387,7 +399,14 @@ export default function StudentActivationPage() {
         const pid = selectedPlanIds[sid];
         if (pid && !pid.startsWith('default-monthly-')) {
           planIds[sid] = pid;
+          continue;
         }
+        // Nothing picked by hand: send the plan the selector is showing (the teacher's
+        // marked plan, else the first active one) instead of letting the API guess a
+        // different one than the student is looking at.
+        const rows = (subjectPlans[sid] ?? []).filter(p => !p.id.startsWith('default-monthly-'));
+        const fallback = rows.find(p => p.is_default === true) ?? rows[0];
+        if (fallback) planIds[sid] = fallback.id;
       }
       // A course found by its own code has no teacher row yet, and the orders API
       // requires one. This records the 'prospect' lookup row (grants nothing); the
@@ -758,15 +777,26 @@ export default function StudentActivationPage() {
                   // v116: plans for this course + the selected plan (if any).
                   const plans = subjectPlans[c.id];
                   const selectedPlanId = selectedPlanIds[c.id] || '';
+                  const realPlanRows = (plans ?? []).filter(p => !p.id.startsWith('default-monthly-'));
                   const selectedPlan = selectedPlanId && !selectedPlanId.startsWith('default-monthly-')
                     ? plans?.find(p => p.id === selectedPlanId)
                     : undefined;
+                  // The plan the orders API would resolve on its own: the teacher's marked plan,
+                  // else the first active one. The selector shows it, so the price on screen is the
+                  // price of the plan that will actually be bought.
+                  const defaultPlan = realPlanRows.find(p => p.is_default === true) ?? realPlanRows[0];
+                  const planInForce = selectedPlan ?? defaultPlan;
                   const fallbackPlan = plans?.find(p => p.id === `default-monthly-${c.id}`);
-                  const displayPrice = selectedPlan
-                    ? selectedPlan.price
+                  const displayPrice = planInForce
+                    ? planInForce.price
                     : (fallbackPlan ? fallbackPlan.price : c.price);
-                  const periodLabel = selectedPlan
-                    ? (selectedPlan.period_label || ({ monthly: t('activation.periodMonthly'), term: t('activation.periodTerm'), yearly: t('activation.periodYearly'), custom: `${selectedPlan.duration_days} ${t('activation.periodDay')}` }[selectedPlan.period_type] || selectedPlan.period_type))
+                  // The period word comes from the plan in force. Only a course with no stored plan
+                  // at all (the synthetic monthly row) may say "month" without a monthly plan.
+                  const planPeriodText = (p: { period_type: string; period_label: string; duration_days: number }) =>
+                    p.period_label
+                    || ({ monthly: t('activation.periodMonthly'), term: t('activation.periodTerm'), yearly: t('activation.periodYearly'), custom: `${p.duration_days} ${t('activation.periodDay')}` }[p.period_type] || p.period_type);
+                  const periodLabel = planInForce
+                    ? planPeriodText(planInForce)
                     : t('activation.periodMonthSingular');
                   return (
                     <div key={c.id}
@@ -795,7 +825,7 @@ export default function StudentActivationPage() {
                           if (realPlans.length === 0 || isSubActive) return null;
                           return (
                             <select
-                              value={selectedPlanId}
+                              value={selectedPlanId || defaultPlan?.id || ''}
                               onChange={(e) => {
                                 e.stopPropagation();
                                 const val = e.target.value;
@@ -806,13 +836,12 @@ export default function StudentActivationPage() {
                               className="text-[10px] mt-1.5 rounded border bg-background px-1.5 py-0.5 cursor-pointer max-w-[200px]"
                               dir={direction}
                             >
-                              {/* v117: don't show "افتراضي (شهري)" if there's only
-                                  one real plan — the student shouldn't be able to
-                                  pick "default" when there is no other option. */}
-                              {realPlans.length > 1 && <option value="">{t('activation.defaultMonthly')}</option>}
+                              {/* No "default (monthly)" entry: that label named a period the course
+                                  may not have. The selector always shows a real plan, and the one it
+                                  shows first is the plan the orders API resolves by itself. */}
                               {realPlans.map(p => (
                                 <option key={p.id} value={p.id}>
-                                  {p.period_label || ({ monthly: t('activation.periodMonthly'), term: t('activation.periodTerm'), yearly: t('activation.periodYearly'), custom: t('activation.periodCustom') }[p.period_type] || p.period_type)} — {Number(p.price).toFixed(2)} {p.currency}
+                                  {planPriceText(Number(p.price), p.currency, planPeriodText(p))}
                                 </option>
                               ))}
                             </select>
@@ -820,7 +849,7 @@ export default function StudentActivationPage() {
                         })()}
                       </div>
                       <div className="text-end shrink-0 font-bold text-emerald-700 dark:text-foreground">
-                        {displayPrice === 0 ? t('activation.free') : `${Number(displayPrice).toFixed(2)} ${c.currency}/${periodLabel}`}
+                        {displayPrice === 0 ? t('activation.free') : <bdi>{planPriceText(Number(displayPrice), c.currency, periodLabel)}</bdi>}
                       </div>
                     </div>
                   );
