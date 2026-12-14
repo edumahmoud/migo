@@ -190,6 +190,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
 
   // ─── Local active section synced with store ───
   const [activeSection, setActiveSection] = useState<TeacherSection>(storedTeacherSection || 'dashboard');
+
   // v134: locked section view state.
   const [lockedSectionView, setLockedSectionView] = useState<string | null>(null);
 

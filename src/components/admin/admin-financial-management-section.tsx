@@ -41,14 +41,6 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
   const [activeTab, setActiveTab] = useState<FinancialTab>('dashboard');
   const isSuperadmin = profile.role === 'superadmin';
 
-  // Restore tab from URL hash on mount
-  useEffect(() => {
-    const hash = window.location.hash.replace('#financial-', '');
-    if (['dashboard', 'breakdown', 'payouts', 'teachers', 'fees', 'gateways'].includes(hash)) {
-      setActiveTab(hash as FinancialTab);
-    }
-  }, []);
-
   const tabs: Array<{ id: FinancialTab; labelKey: string; icon: typeof DollarSign; superadminOnly?: boolean }> = [
     { id: 'dashboard', labelKey: 'financial.tabDashboard', icon: DollarSign },
     { id: 'breakdown', labelKey: 'financial.tabBreakdown', icon: Calendar },
@@ -75,10 +67,7 @@ export default function AdminFinancialManagementSection({ profile }: Props) {
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
               className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-sky-600 text-white dark:bg-sky-600 dark:text-white' : ''}`}
-              onClick={() => {
-                setActiveTab(tab.id);
-                window.location.hash = `financial-${tab.id}`;
-              }}
+              onClick={() => setActiveTab(tab.id)}
             >
               <Icon className="h-3.5 w-3.5 me-1.5" />
               {t(tab.labelKey)}

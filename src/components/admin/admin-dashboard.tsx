@@ -124,7 +124,6 @@ import type { UserProfile, Subject, Score, AdminSection, BannedUser, Announcemen
 import PlatformAnnouncementsSection from '@/components/admin/platform-announcements-section';
 import AdminPerformanceTrackingSection from '@/components/admin/admin-performance-tracking-section';
 import AdminVisitsSection from '@/components/admin/admin-visits-section';
-import AdminDevicesSection from '@/components/admin/admin-devices-section';
 
 import MascotLoader from '@/components/shared/mascot-loader';
 
@@ -528,17 +527,9 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
     storedAdminSection && storedAdminSection !== 'scormLibrary' ? storedAdminSection : 'dashboard',
   );
 
-  // Keep local state in sync when store changes (e.g. notification navigation)
-  useEffect(() => {
-    // A stored 'downloads' is the old section id; it now lives inside visits.
-    const stored = storedAdminSection === 'downloads' ? 'visits' : storedAdminSection === 'comments' ? 'complaints' : storedAdminSection;
-    if (storedAdminSection === 'downloads') setVisitsTab('downloads');
-    if (storedAdminSection === 'comments') setFeedbackTab('comments');
-    if (stored && stored !== 'scormLibrary' && stored !== activeSection) {
-      setActiveSection(stored as AdminSection);
-    }
-  }, [storedAdminSection, activeSection]);
-
+  // Keep the URL in step with the section, one history entry per section change and none for a
+  // tab click inside a section. The financial section writes its own hash (`#financial-<tab>`)
+  // because its tab lives inside it; everything else is `#<section>`.
   // ─── Data state ───
   const [allUsers, setAllUsers] = useState<UserWithMeta[]>([]); // non-students only; students are paged server-side
   const [userTotals, setUserTotals] = useState<Record<string, number>>({ total: 0 });
@@ -4484,11 +4475,6 @@ export default function AdminDashboard({ profile, onSignOut }: AdminDashboardPro
                     ))}
                   </div>
                   {visitsTab === 'downloads' ? <AdminDownloads /> : <AdminVisitsSection />}
-                </motion.div>
-              )}
-              {activeSection === 'devices' && (
-                <motion.div key="devices" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-                  <AdminDevicesSection />
                 </motion.div>
               )}
               {activeSection === 'complaints' && (

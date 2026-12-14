@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, Ban, Bell, BookOpen, Building2, ClipboardList, Database, DollarSign, Download, Eye, FileText, LayoutDashboard, Megaphone, MessageCircle, Monitor, PartyPopper, Send, Settings, ShieldAlert, Target, TrendingUp, UserCog, Users, Wallet, MonitorSmartphone } from 'lucide-react';
+import { Activity, Ban, Bell, BookOpen, Building2, ClipboardList, Database, DollarSign, Download, Eye, FileText, LayoutDashboard, Megaphone, MessageCircle, Monitor, PartyPopper, Send, Settings, ShieldAlert, Target, TrendingUp, UserCog, Users, Wallet } from 'lucide-react';
 
 export type AdminNavItemDef = {
   id: string;
@@ -24,7 +24,6 @@ export const adminNavItemDefs: AdminNavItemDef[] = [
   { id: 'banned', labelKey: 'nav.banned', icon: <Ban className="h-5 w-5" />, capability: 'banned.manage' },
   { id: 'performanceTracking', labelKey: 'nav.performanceTracking', icon: <Activity className="h-5 w-5" />, capability: 'performance.read' },
   { id: 'visits', labelKey: 'nav.visits', icon: <Eye className="h-5 w-5" />, capability: 'visits.read' },
-  { id: 'devices', labelKey: 'nav.devices', icon: <MonitorSmartphone className="h-5 w-5" />, capability: 'visits.read' },
   { id: 'complaints', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" />, capability: 'complaints.read' },
   { id: 'reports', labelKey: 'nav.reports', icon: <TrendingUp className="h-5 w-5" />, capability: 'reports.read' },
   { id: 'notifications', labelKey: 'nav.notifications', icon: <Bell className="h-5 w-5" /> },

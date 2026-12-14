@@ -43,10 +43,6 @@ export default function TeacherFinancialManagementSection({ profile }: Props) {
       setPendingTab(null);
       return;
     }
-    const hash = window.location.hash.replace('#teacher-financial-', '');
-    if (['revenue', 'methods', 'history'].includes(hash)) {
-      setActiveTab(hash as FinancialTab);
-    }
   }, [pendingTab, setPendingTab]);
 
   const tabs: Array<{ id: FinancialTab; label: string; icon: typeof DollarSign }> = [
@@ -68,10 +64,7 @@ export default function TeacherFinancialManagementSection({ profile }: Props) {
               variant={isActive ? 'default' : 'ghost'}
               size="sm"
               className={`h-9 text-xs whitespace-nowrap ${isActive ? 'bg-teal-600 text-white dark:bg-teal-600 dark:text-white' : ''}`}
-              onClick={() => {
-                setActiveTab(tab.id);
-                window.location.hash = `teacher-financial-${tab.id}`;
-              }}
+              onClick={() => setActiveTab(tab.id)}
             >
               <Icon className="h-3.5 w-3.5 me-1.5" />
               {tab.label}

@@ -498,6 +498,18 @@ function HomeContent() {
     }
   }, [searchParams]);
 
+  // The address bar stays at the platform root. An older build wrote the admin financial tab
+  // into the hash (#financial-dashboard) and never cleared it, so a bookmark from then keeps a
+  // stale fragment for ever; this drops it on load. Auth fragments are left alone — the session
+  // code reads access_token and type=recovery out of them.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const h = window.location.hash;
+    if (!h) return;
+    if (/access_token=|type=recovery|error=/.test(h)) return;
+    window.history.replaceState({}, '', window.location.pathname + window.location.search);
+  }, []);
+
   // Deep link to a dashboard section (the payment return page sends the student
   // to the courses tab: landing on the home tab hid the course they just paid
   // for until they navigated away and back).
