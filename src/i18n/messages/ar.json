@@ -4097,6 +4097,9 @@
       "uniqueStudents": "عدد الطلاب",
       "avgStudentRevenue": "متوسط حصتك للطالب",
       "avgTransactionValue": "متوسط سعر المبيعة",
+      "refundsValue": "المرتجعات",
+      "netSales": "صافي المبيعات",
+      "netSalesHint": "بعد خصم {amount} مرتجعات",
       "freeSubscriptions": "الخطط المجانية",
       "ofWhichRefunded": "منها {count} مرتجعة",
       "refundFeeDue": "رسوم مستحقة عليك"

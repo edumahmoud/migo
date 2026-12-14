@@ -258,9 +258,8 @@ export async function GET(request: NextRequest) {
     // "اجمالي الايرادات = اجمالي عدد اشتراكات * سعر المقرر بدون النسب الاضافية"
     // Falls back to gross_amount for pre-v88 rows (subscription_total is
     // NOT NULL + backfilled, so this should never trigger, but just in case).
-    // «إجمالي المبيعات» reads as what the teacher actually sold, so a refunded sale leaves it:
-    // the completed refunds are subtracted below, once their rows are read. The refunds figure
-    // keeps its own card, so gross − refunds is still visible on the same screen.
+    // «إجمالي المبيعات» is the gross of every row, refunded ones included, so it sits beside the
+    // «المرتجعات» card and «صافي المبيعات» and the three reconcile: gross − refunds = net.
     total_gross: sumCents((r) => r.subscription_total ?? r.gross_amount) / 100,
     total_teacher_share: sumCents((r) => r.teacher_share) / 100,
     total_platform_share: sumCents((r) => r.platform_share) / 100 - onTopTotal,
@@ -307,14 +306,18 @@ export async function GET(request: NextRequest) {
   const refundsGrossCents = refundRows.reduce((a, r) => a + Math.round(Number(r.amount ?? 0) * 100), 0);
   summary.total_refunds_gross = refundsGrossCents / 100;
   summary.net_sales = Math.round(summary.total_gross * 100 - refundsGrossCents) / 100;
-  // The sales card is the net figure under the old name.
-  summary.total_gross = summary.net_sales;
   summary.refund_count = refundRows.length;
   summary.net_teacher_share = Math.round(sumCents((r) => r.teacher_share) - refundsCents) / 100;
 
   summary.successful_count = summary.paid_count + summary.settled_count;
+  // «متوسط سعر المبيعة» averages sales that still stand. A refunded row is not a sale any more, so
+  // its share is left out of both sides of the division — otherwise one refunded sale would still
+  // show a 1,000.00 average with nothing sold.
+  const standingTeacherShareCents = rows
+    .filter((r) => r.status === 'paid' || r.status === 'settled')
+    .reduce((acc, r) => acc + Math.round(Number(r.teacher_share ?? 0) * 100), 0);
   summary.avg_transaction_value = summary.successful_count > 0
-    ? summary.total_teacher_share / summary.successful_count
+    ? standingTeacherShareCents / 100 / summary.successful_count
     : 0;
 
   // ── Map to public-safe shape (enriched with batch lookups) ──

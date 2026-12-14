@@ -112,6 +112,10 @@ interface TransactionRow {
 
 interface Summary {
   total_gross: string;
+  /** What came back to students in completed refunds, full amount. */
+  total_refunds_gross?: string;
+  /** Gross sales minus the completed refunds. */
+  net_sales?: string;
 
   total_teacher_share: string;
   total_platform_share: string;
@@ -568,6 +572,33 @@ export default function TeacherFinancialSection() {
             primaryValueClassName="text-[clamp(2.25rem,3.1vw,3.75rem)]"
             className="col-span-2 lg:col-span-1 lg:row-span-2"
             color="bg-gradient-to-br from-sky-500 to-sky-700 text-white"
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<Undo2 className="h-5 w-5" />}
+            label={t('financial.summary.refundsValue')}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(summary.total_refunds_gross ?? '0')}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            color="bg-rose-600 text-white"
+            iconBg="bg-white/25"
+          />
+          <SummaryCard
+            icon={<TrendingUp className="h-5 w-5" />}
+            label={t('financial.summary.netSales')}
+            value={
+              <span className="whitespace-nowrap sm:whitespace-normal">
+                <span dir="ltr">{formatNumber(summary.net_sales ?? summary.total_gross)}</span>{' '}
+                <span className="text-[0.45em] align-baseline sm:text-[1em]">{t('financial.currency')}</span>
+              </span>
+            }
+            sub={Number(summary.total_refunds_gross ?? 0) > 0
+              ? t('financial.summary.netSalesHint', { amount: formatNumber(summary.total_refunds_gross ?? '0') })
+              : undefined}
+            color="bg-sky-700 text-white"
             iconBg="bg-white/25"
           />
           <SummaryCard

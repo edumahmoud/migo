@@ -4097,6 +4097,9 @@
       "uniqueStudents": "Students",
       "avgStudentRevenue": "Avg your share per student",
       "avgTransactionValue": "Avg sale price",
+      "refundsValue": "Refunds",
+      "netSales": "Net sales",
+      "netSalesHint": "after {amount} in refunds",
       "freeSubscriptions": "Free plans",
       "ofWhichRefunded": "{count} refunded",
       "refundFeeDue": "Fees due from you"
