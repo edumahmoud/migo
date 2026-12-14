@@ -75,16 +75,16 @@ const nextConfig: NextConfig = {
     '.z.ai',
     'localhost',
   ],
-  // The app download page moved to its own site. Permanent (308) so links,
-  // bookmarks and search results follow it instead of keeping a second copy of
-  // the page here. `/download/apk` is a different path and stays as it is: the
-  // in-app update card still points at it.
+  // /download used to send people to the separate download site. That site is on the paused
+  // account and answers 402, so it is dead for everyone. The download now goes through this
+  // app's own tracked route, which logs the visit and redirects to the release asset on
+  // GitHub: one working path from the live host, with nothing depending on the old project.
   async redirects() {
     return [
       {
         source: '/download',
-        destination: 'https://attendo-app-download.vercel.app',
-        permanent: true,
+        destination: '/download/apk?src=site',
+        permanent: false,
       },
     ];
   },

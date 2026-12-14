@@ -26,16 +26,20 @@ import { clientIpFromHeaders, visitDedupeHash, visitorHashFromRequest } from '@/
 const RETENTION_DAYS = 30;
 
 /**
- * The download site is its own project on its own origin, so its beacon is a
- * cross-origin request. Only that origin is allowed, and only for this endpoint.
+ * Origins allowed to post the download beacon. The separate download site is on the paused
+ * account and answers 402, so the download runs from this app now and its beacon is same-origin.
+ * The old origin stays listed so the beacon still works if that site ever comes back.
  */
-const DOWNLOAD_SITE_ORIGIN = 'https://attendo-app-download.vercel.app';
+const DOWNLOAD_SITE_ORIGINS = new Set<string>([
+  'https://attendo-app-download.vercel.app',
+  'https://attendo-lms.vercel.app',
+]);
 
 function corsHeaders(request: NextRequest): Record<string, string> {
-  const origin = request.headers.get('origin');
-  if (origin !== DOWNLOAD_SITE_ORIGIN) return {};
+  const origin = request.headers.get('origin') ?? '';
+  if (!DOWNLOAD_SITE_ORIGINS.has(origin)) return {};
   return {
-    'Access-Control-Allow-Origin': DOWNLOAD_SITE_ORIGIN,
+    'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
