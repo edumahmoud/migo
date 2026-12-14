@@ -1378,6 +1378,9 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
             ref={videoRef}
             key={selectedVideo.video_url}
             controls
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
             preload="metadata"
             playsInline
             className="w-full max-h-[70vh] aspect-video"

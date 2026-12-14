@@ -1090,7 +1090,7 @@ export default function SettingsSection({
                 <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2">
                   <KeyRound className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <span className="text-xs text-foreground font-mono tracking-widest select-all">
-                    {profile.student_code || '—'}
+                    {profile.role === 'teacher' ? (profile.teacher_code || '—') : (profile.student_code || '—')}
                   </span>
                   <Badge variant="outline" className="ms-auto text-[9px] px-1.5 py-0 shrink-0">{t('settings.forLogin')}</Badge>
                 </div>

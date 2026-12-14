@@ -1215,6 +1215,9 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
             <video
               src={viewingLesson.video_url}
               controls
+              controlsList="nodownload noplaybackrate noremoteplayback"
+              disablePictureInPicture
+              onContextMenu={(e) => e.preventDefault()}
               className="w-full max-h-[480px] rounded-xl"
               preload="metadata"
             />
