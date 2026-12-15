@@ -54,17 +54,30 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
     setLoading(true);
     try {
       const headers = await getCachedAuthHeaders();
-      // A payment that settled after the sheet closed is credited here, before the balance is read:
-      // the buyer sees the coins the next time they open this page, not on tomorrow's cron.
-      await fetch('/api/coins/settle-pending', { method: 'POST', headers }).catch(() => undefined);
-      const [balanceRes, packagesRes] = await Promise.all([
-        fetch('/api/coins/balance', { headers }),
-        fetch('/api/coins/packages', { headers }),
-      ]);
-      const balanceJson = (await balanceRes.json()) as { balance?: number };
-      const packagesJson = (await packagesRes.json()) as { packages?: PackageRow[] };
-      setBalance(Number(balanceJson.balance ?? 0));
-      setPackages(packagesJson.packages ?? []);
+      // One round trip for the whole surface. The balance must never wait on a settlement, so the
+      // settle call runs alongside the read and only a real credit triggers a re-read.
+      const overviewPromise = fetch('/api/coins/overview', { headers })
+        .then((res) => res.json())
+        .catch(() => null);
+      const settlePromise = fetch('/api/coins/settle-pending', { method: 'POST', headers })
+        .then((res) => res.json())
+        .catch(() => null);
+
+      const overview = (await overviewPromise) as { balance?: number; packages?: PackageRow[] } | null;
+      if (overview) {
+        setBalance(Number(overview.balance ?? 0));
+        setPackages(overview.packages ?? []);
+        setLoading(false);
+      }
+
+      const settled = (await settlePromise) as { credited?: number } | null;
+      if (settled && Number(settled.credited ?? 0) > 0) {
+        const res = await fetch('/api/coins/balance', { headers }).catch(() => null);
+        if (res?.ok) {
+          const json = (await res.json()) as { balance?: number };
+          setBalance(Number(json.balance ?? 0));
+        }
+      }
     } catch {
       toast.error('تعذّر تحميل رصيد الكوينز');
     } finally {
