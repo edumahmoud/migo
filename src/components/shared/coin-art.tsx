@@ -63,15 +63,17 @@ export function GoldCoin({ size = 40, className = '', label }: CoinProps) {
           transform="translate(0 0.9)"
         />
       </g>
-      {/* One soft highlight along the top-left edge */}
+      {/* A single soft shine: a light band along the top-left rim and one low-opacity gleam inside it.
+          Kept to two shapes at low opacity so the coin reads as metal, not as a glossy token. */}
       <path
         d="M12.5 25.5a22 22 0 0 1 18-13"
         fill="none"
-        stroke="#FFF6D8"
-        strokeOpacity="0.42"
-        strokeWidth="2"
+        stroke="#FFF8DF"
+        strokeOpacity="0.6"
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
+      <ellipse cx="23.5" cy="22.5" rx="8.5" ry="4.6" fill="#FFFFFF" opacity="0.2" transform="rotate(-32 23.5 22.5)" />
     </svg>
   );
 }
