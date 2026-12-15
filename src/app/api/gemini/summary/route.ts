@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateSummary, refineTranscribedText, isAiError, type AiProviderError } from '@/lib/ai';
+import { cleanGeneratedDocument } from '@/lib/ai/output-guard';
 
 // IMPORTANT: On Vercel Hobby plan, maxDuration is capped at 60s.
 // The AI layer manages a global timeout budget (53s) that accounts for
@@ -116,7 +117,18 @@ export async function POST(request: NextRequest) {
     const authTime = Date.now() - requestStartTime;
     console.log('[Summary API] Generating summary for user:', userId, 'content length:', sanitizedContent.length, 'auth took:', authTime + 'ms');
 
-    const summary = await generateSummary(sanitizedContent, studentName);
+    const rawSummary = await generateSummary(sanitizedContent, studentName);
+
+    // Nothing reaches the database unchecked: no chat preamble, no answer key, and no
+    // number or name the source does not contain (see output-guard.ts).
+    const cleaned = cleanGeneratedDocument(rawSummary, sanitizedContent);
+    const summary = cleaned.text;
+    if (cleaned.removedPreamble || cleaned.removedAnswers.length || cleaned.flags.length) {
+      console.warn('[Summary API] guard:',
+        'preamble chars:', cleaned.removedPreamble.length,
+        '| answers blanked:', cleaned.removedAnswers.length,
+        '| fabrications:', JSON.stringify(cleaned.flags.map(f => ({ k: f.kind, v: f.value, a: f.action }))));
+    }
 
     const aiTime = Date.now() - requestStartTime;
     console.log('[Summary API] Summary generated successfully, length:', summary.length, 'total time so far:', aiTime + 'ms');
@@ -341,7 +353,18 @@ export async function PUT(request: NextRequest) {
 
     // Refine the transcribed text using AI (v135d: always keeps source language)
     console.log('[Summary API] Refining transcribed text for:', summaryId, 'content length:', originalContent.length);
-    const refinedText = await refineTranscribedText(originalContent, refineStudentName);
+    const rawRefined = await refineTranscribedText(originalContent, refineStudentName);
+
+    // Same guard as generation: the refined copy must not invent facts, answer the
+    // book's quizzes, or open with the model talking to the student.
+    const refinedGuard = cleanGeneratedDocument(rawRefined, originalContent);
+    const refinedText = refinedGuard.text;
+    if (refinedGuard.removedPreamble || refinedGuard.removedAnswers.length || refinedGuard.flags.length) {
+      console.warn('[Summary API] refine guard:',
+        'preamble chars:', refinedGuard.removedPreamble.length,
+        '| answers blanked:', refinedGuard.removedAnswers.length,
+        '| fabrications:', JSON.stringify(refinedGuard.flags.map(f => ({ k: f.kind, v: f.value, a: f.action }))));
+    }
 
     const aiTime = Date.now() - requestStartTime;
     console.log('[Summary API] Refinement completed, length:', refinedText.length, 'total time:', aiTime + 'ms');
