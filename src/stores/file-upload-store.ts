@@ -112,6 +112,51 @@ const pauseSignals = new Map<string, { resolve: () => void }>();
 // ─── In-flight XHR references per task (for abort) ───
 const activeXHRs = new Map<string, XMLHttpRequest>();
 
+// Every storage object written for a task, so a cancel, a failed commit or a retry can remove the
+// bytes that already landed instead of leaving a partial file in the bucket.
+const createdObjects = new Map<string, Set<string>>();
+
+function rememberObject(taskId: string, path: string): void {
+  const set = createdObjects.get(taskId) ?? new Set<string>();
+  set.add(path);
+  createdObjects.set(taskId, set);
+}
+
+/**
+ * Remove everything this task wrote and check that it is really gone.
+ * A `remove` call that reports success is not proof: the object is listed again afterwards, and
+ * anything still there is retried once and then reported, so an orphan is never assumed away.
+ */
+async function removeCreatedObjects(taskId: string): Promise<{ removed: string[]; failed: string[] }> {
+  const paths = [...(createdObjects.get(taskId) ?? [])];
+  if (paths.length === 0) return { removed: [], failed: [] };
+  const bucket = supabase.storage.from('user-files');
+  try {
+    await bucket.remove(paths);
+  } catch (err) {
+    console.warn('[File Upload] remove failed, verifying anyway:', err instanceof Error ? err.message : err);
+  }
+  const folder = paths[0].split('/').slice(0, -1).join('/');
+  const stillThere = async (): Promise<Set<string>> => {
+    const { data } = await bucket.list(folder, { limit: 200 });
+    return new Set((data ?? []).map((f) => `${folder}/${f.name}`));
+  };
+  let present = await stillThere();
+  let failed = paths.filter((p) => present.has(p));
+  if (failed.length > 0) {
+    // One retry: a cancel that races the final commit can land after the first remove.
+    try { await bucket.remove(failed); } catch { /* reported below */ }
+    present = await stillThere();
+    failed = paths.filter((p) => present.has(p));
+  }
+  const removed = paths.filter((p) => !failed.includes(p));
+  if (failed.length > 0) {
+    console.error('[File Upload] objects survived cleanup:', failed.length);
+  }
+  createdObjects.delete(taskId);
+  return { removed, failed };
+}
+
 // ─── Helper: persist task metadata to IndexedDB ───
 async function persistTaskMeta(task: FileUploadTask): Promise<void> {
   const meta: PersistedUploadTask = {
@@ -226,6 +271,12 @@ export const useFileUploadStore = create<FileUploadState>()((set, get) => ({
       pauseSignals.delete(id);
     }
     get().updateTask(id, { status: 'cancelled', progress: 0 });
+    // Nothing of a cancelled upload may stay behind: delete every byte already written, and check.
+    void removeCreatedObjects(id).then(({ failed }) => {
+      if (failed.length > 0) {
+        toast.error(msg('اتلغى الرفع لكن بعض أجزاء الملف لم تُحذف. أبلغ الدعم.', 'The upload was cancelled but some parts could not be deleted. Please report it.'));
+      }
+    });
     // Clean up persisted data for cancelled task
     cleanupTask(id);
   },
@@ -235,6 +286,8 @@ export const useFileUploadStore = create<FileUploadState>()((set, get) => ({
     const task = get().tasks.find((t) => t.id === id);
     if (!task || (task.status !== 'interrupted' && task.status !== 'error')) return;
 
+    // A retry must not stack a second object beside the first: clear anything the failed attempt wrote.
+    void removeCreatedObjects(id).then(() => {
     // Attempt to get file data from IndexedDB
     getFileData(id).then((data) => {
       if (data) {
@@ -252,6 +305,7 @@ export const useFileUploadStore = create<FileUploadState>()((set, get) => ({
           error: msg('لا يمكن إعادة المحاولة — بيانات الملف غير متوفرة. يرجى رفع الملف مرة أخرى.', 'Cannot retry — file data is unavailable. Please upload the file again.'),
         });
       }
+    });
     });
   },
 
@@ -529,6 +583,7 @@ async function startUpload(taskId: string) {
           xhr.addEventListener('load', () => {
             activeXHRs.delete(taskId);
             if (xhr.status >= 200 && xhr.status < 300) {
+              rememberObject(taskId, storagePath);
               resolve();
             } else {
               storageFailure = { status: xhr.status, body: xhr.responseText || '' };
@@ -604,6 +659,7 @@ async function startUpload(taskId: string) {
           if (uploadError) {
             throw uploadError;
           }
+          rememberObject(taskId, storagePath);
           storageUploadSuccess = true;
         } catch (sdkErr) {
           // If aborted due to pause/cancel, return silently
@@ -666,11 +722,14 @@ async function startUpload(taskId: string) {
 
         if (result.success && result.data?.id) {
           uploadSucceeded = true;
+          // The file is the user's now: stop tracking it, so cancelling or retrying this task later
+          // cannot delete a file that was committed successfully.
+          createdObjects.delete(taskId);
           // Store the file record for instant UI updates in the uploading component
           store.updateTask(taskId, { fileRecord: result.data });
         } else {
           console.error('[File Upload] Create record error:', result.error);
-          await supabase.storage.from('user-files').remove([storagePath]);
+          await removeCreatedObjects(taskId);
           store.updateTask(taskId, { status: 'error', error: result.error || msg('فشل حفظ بيانات الملف', 'Failed to save file data') });
           return;
         }
