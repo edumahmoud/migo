@@ -40,8 +40,12 @@ const cspEnforced = [
 // the legacy build (designed for Node.js, no DOMMatrix dependency) plus the
 // standard build as a fallback. Next.js only traces what
 // outputFileTracingIncludes names.
+// Relative globs (relative to the project root), which is the form Next's
+// outputFileTracingIncludes documents. The absolute-path form left the worker
+// out of the function bundle and production kept failing to find it.
 const pdfjsServerAssets = [
-  path.join(__dirname, 'node_modules/pdfjs-dist/**/*'),
+  './node_modules/pdfjs-dist/**/*',
+  './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
 ];
 
 const nextConfig: NextConfig = {
