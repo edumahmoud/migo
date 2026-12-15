@@ -24,11 +24,14 @@ export default function TelegramLogin({
   onBack,
   onLoggedIn,
   channel = 'telegram',
+  waLogin = false,
 }: {
   initialEmail: string;
   onBack: () => void;
   onLoggedIn: (email: string, tokenHash: string, proof?: string) => Promise<void>;
   channel?: 'telegram' | 'authevo' | 'sms';
+  /** Whether a WhatsApp sign-in code can actually be requested today. */
+  waLogin?: boolean;
 }) {
   const [email, setEmail] = useState(initialEmail);
   const [step, setStep] = useState<0 | 1>(0);
@@ -96,6 +99,31 @@ export default function TelegramLogin({
       setBusy(false);
     }
   };
+
+  // WhatsApp is the platform channel but the code path is not switched on: say what is true and keep
+  // the method that works reachable, rather than offering a button that sends nothing.
+  if (channel === 'authevo' && !waLogin) {
+    return (
+      <div className="space-y-4" dir="rtl">
+        <div>
+          <h3 className="text-base font-semibold">{tr('الدخول برمز واتساب', 'Login with a WhatsApp code')}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {tr('المنصة بتبعت أكواد التحقق على واتساب، لكن كود الدخول على واتساب لسه مش متاح. سجّل الدخول بكلمة المرور، أو استخدم رمز تليجرام لو حسابك مربوط بالبوت.', 'This platform sends verification codes on WhatsApp, but a WhatsApp sign-in code is not available yet. Sign in with your password, or use a Telegram code if your account is linked to the bot.')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setUseTelegram(true)}
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm font-medium text-sky-700 hover:bg-muted dark:text-foreground"
+        >
+          {tr('حسابي مربوط بتليجرام — استخدم رمز تليجرام', 'My account is linked to Telegram — use a Telegram code')}
+        </button>
+        <Button type="button" variant="outline" className="w-full" onClick={onBack}>
+          {tr('الرجوع إلى الدخول بكلمة المرور', 'Back to password login')}
+        </Button>
+      </div>
+    );
+  }
 
   if (channel === 'sms') {
     return (

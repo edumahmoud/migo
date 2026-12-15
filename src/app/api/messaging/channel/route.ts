@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getMessagingChannel } from '@/lib/messaging/channel';
+import { waLoginEnabled } from '@/lib/messaging/wa-login-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   return NextResponse.json(
-    { channel: await getMessagingChannel() },
+    // waLogin tells the sign-in panel whether a WhatsApp code can actually be requested today, so it
+    // never offers a button that cannot deliver.
+    { channel: await getMessagingChannel(), waLogin: waLoginEnabled() },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

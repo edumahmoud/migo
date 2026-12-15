@@ -54,7 +54,18 @@ const call = (body: Record<string, unknown>) =>
   }));
 
 describe('WhatsApp sign-in code', () => {
-  beforeEach(() => { state.sent = []; state.inserts = []; state.providerOk = true; state.channel = 'authevo'; });
+  beforeEach(() => {
+    state.sent = []; state.inserts = []; state.providerOk = true; state.channel = 'authevo';
+    process.env.WA_LOGIN_ENABLED = 'true';
+  });
+
+  test('switched off, it answers the same and sends nothing', async () => {
+    process.env.WA_LOGIN_ENABLED = 'false';
+    state.user = { id: 'u0', email: 'z@example.test', phone: '+201500000009', phone_verified: true };
+    const res = await call({ identifier: 'z@example.test' });
+    expect((await res.json()).success).toBe(true);
+    expect(state.sent).toHaveLength(0);
+  });
 
   test('an unknown identifier gets the same answer and no code is sent', async () => {
     state.user = null;

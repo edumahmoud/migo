@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { resolveTgLoginUser } from '@/lib/tg-login-identifier';
 import { OtpProviderRegistry } from '@/lib/messaging/otp/provider';
+import { waLoginEnabled } from '@/lib/messaging/wa-login-flag';
 import { apiNotFound } from '@/lib/api-not-found';
 import '@/lib/messaging/authevo/adapter';
 
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
   const code = typeof body.code === 'string' ? body.code.trim() : '';
   if (!/^\d{4,8}$/.test(code)) return bad;
 
+  if (!waLoginEnabled()) return bad;
   const provider = OtpProviderRegistry.get('authevo');
   if (!provider?.generatesCode || !provider.verify) return bad;
 

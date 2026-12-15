@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { resolveTgLoginUser } from '@/lib/tg-login-identifier';
 import { getMessagingChannel } from '@/lib/messaging/channel';
+import { waLoginEnabled } from '@/lib/messaging/wa-login-flag';
 import { OtpProviderRegistry } from '@/lib/messaging/otp/provider';
 import '@/lib/messaging/authevo/adapter';
 
@@ -22,7 +23,8 @@ export async function POST(request: NextRequest) {
   const ip = await checkRateLimitDistributed(request, { maxRequests: 10, windowMs: 10 * 60_000, scope: 'wa-login-send-ip' });
   if (!ip.allowed) return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
 
-  // The platform's channel decides; a WhatsApp sign-in code is never sent while another channel is selected.
+  // Off unless the policy is explicitly switched on, and never while another channel is selected.
+  if (!waLoginEnabled()) return generic;
   if ((await getMessagingChannel()) !== 'authevo') return generic;
   const provider = OtpProviderRegistry.get('authevo');
   if (!provider?.generatesCode) return generic;

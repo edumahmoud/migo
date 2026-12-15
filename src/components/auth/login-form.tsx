@@ -17,7 +17,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { toast } from 'sonner';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction } from '@/components/ui/alert-dialog';
 import TelegramLogin from '@/components/auth/telegram-login';
-import { useMessagingChannel } from '@/hooks/use-messaging-channel';
+import { useMessagingState } from '@/hooks/use-messaging-channel';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 
 interface LoginFormProps {
@@ -161,7 +161,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
   const [tgOpen, setTgOpen] = useState(false);
   // The button and the panel follow the platform's channel, so neither promises Telegram when the
   // platform is set to WhatsApp or SMS.
-  const messagingChannel = useMessagingChannel();
+  const { channel: messagingChannel, waLogin } = useMessagingState();
 
   // The submit handler depends on the active mode.
   const handleSubmit = mode === 'email' ? handleEmailSubmit : handleCodeSubmit;
@@ -253,6 +253,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
             {tgOpen && (
               <TelegramLogin
                 channel={messagingChannel}
+                waLogin={waLogin}
                 initialEmail={email}
                 onBack={() => setTgOpen(false)}
                 onLoggedIn={async (mail, tokenHash, proof) => {
