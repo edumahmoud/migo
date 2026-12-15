@@ -62,6 +62,9 @@ import type { UserProfile, Subject, Quiz, QuizQuestion, Score, SubjectFile, Ques
 import { DifficultySelector, DEFAULT_MIX_COUNTS, type DifficultyMode, type DifficultyMixCounts, type ContentScope } from '@/components/shared/difficulty-selector';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { readInsufficientCoins, InsufficientCoinsError, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
+import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
+import { useGoToCoins } from '@/hooks/use-go-to-coins';
 
 // -------------------------------------------------------
 // Props
@@ -309,6 +312,9 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
   const [selectedCourseFile, setSelectedCourseFile] = useState<SubjectFile | null>(null);
   const [loadingCourseFiles, setLoadingCourseFiles] = useState(false);
   const [generatingFromAi, setGeneratingFromAi] = useState(false);
+  // A short coin balance opens the coins dialog with the numbers, instead of reading as a bad file.
+  const [insufficientCoins, setInsufficientCoins] = useState<InsufficientCoinsInfo | null>(null);
+  const goToCoins = useGoToCoins();
   const [aiQuizConfigTypes, setAiQuizConfigTypes] = useState({ mcq: 3, boolean: 2, completion: 2, matching: 2 });
   // v136: difficulty strategy for AI generation + metadata carried into the saved quiz
   const [aiQuizDifficulty, setAiQuizDifficulty] = useState<DifficultyMode>('mixed');
@@ -1001,12 +1007,20 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
           clearTimeout(ocrTimeoutId);
           const ocrData = await ocrRes.json();
 
+          const ocrCoinsShort = readInsufficientCoins(ocrRes.status, ocrData);
+          if (ocrCoinsShort) throw new InsufficientCoinsError(ocrCoinsShort);
+
           if (ocrRes.ok && ocrData.success && ocrData.data?.text) {
             const ocrText: string = ocrData.data.text;
             content = ocrText;
             console.log('[Exams AI] OCR extraction succeeded (engine:', ocrData.data.engine || 'vlm', '), text length:', ocrText.length);
           }
         } catch (ocrErr) {
+          if (ocrErr instanceof InsufficientCoinsError) {
+            setInsufficientCoins(ocrErr.info);
+            setGeneratingFromAi(false);
+            return;
+          }
           console.warn('[Exams AI] OCR fallback failed:', ocrErr instanceof Error ? ocrErr.message : ocrErr);
         }
       }
@@ -1041,6 +1055,12 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
 
       const quizData = await quizRes.json();
       if (!quizRes.ok || !quizData.success) {
+        const quizCoinsShort = readInsufficientCoins(quizRes.status, quizData);
+        if (quizCoinsShort) {
+          setInsufficientCoins(quizCoinsShort);
+          setGeneratingFromAi(false);
+          return;
+        }
         toast.error(quizData.error || t('exams.toastGenerateFailed'));
         setGeneratingFromAi(false);
         return;
@@ -2989,6 +3009,12 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <InsufficientCoinsDialog
+        info={insufficientCoins}
+        onClose={() => setInsufficientCoins(null)}
+        onGoToCoins={() => { setInsufficientCoins(null); goToCoins(); }}
+      />
 
     </motion.div>
   );

@@ -32,6 +32,9 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
+import { readInsufficientCoins, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
+import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
+import { useGoToCoins } from '@/hooks/use-go-to-coins';
 import { cleanMarkdownForDisplay, markdownToHtml } from '@/lib/markdown-utils';
 import { textDir } from '@/lib/ai/language-utils';
 import { DifficultySelector, DEFAULT_MIX_COUNTS, mixTotal, type DifficultyMode, type DifficultyMixCounts, type ContentScope } from '@/components/shared/difficulty-selector';
@@ -599,6 +602,9 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [generatingQuiz, setGeneratingQuiz] = useState(false);
+  // A short coin balance is a refusal with numbers, not a failed generation: it gets its own dialog.
+  const [insufficientCoins, setInsufficientCoins] = useState<InsufficientCoinsInfo | null>(null);
+  const goToCoins = useGoToCoins();
   const [regeneratingQuiz, setRegeneratingQuiz] = useState(false);
   const [copied, setCopied] = useState(false);
   const [refining, setRefining] = useState(false);
@@ -1271,6 +1277,12 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       const quizData = await quizRes.json();
 
       if (!quizRes.ok || !quizData.success) {
+        const coinsShort = readInsufficientCoins(quizRes.status, quizData);
+        if (coinsShort) {
+          setInsufficientCoins(coinsShort);
+          setGeneratingQuiz(false);
+          return;
+        }
         // Try recovery — quiz might have been created but response lost
         const recoveredQuiz = await recoverQuizFromDB(summaryId);
         if (recoveredQuiz) {
@@ -2562,6 +2574,12 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <InsufficientCoinsDialog
+        info={insufficientCoins}
+        onClose={() => setInsufficientCoins(null)}
+        onGoToCoins={() => { setInsufficientCoins(null); goToCoins(); }}
+      />
 
       {/* Scroll to Top Button */}
       <ScrollToTopButton />

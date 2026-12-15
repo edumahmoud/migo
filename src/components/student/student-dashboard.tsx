@@ -91,6 +91,9 @@ import TodoSection from '@/components/shared/todo-section';
 import CalendarSection from '@/components/shared/calendar-section';
 import CoursePage from '@/components/course/course-page';
 import { useAppStore } from '@/stores/app-store';
+import { readInsufficientCoins, InsufficientCoinsError, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
+import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
+import { useGoToCoins } from '@/hooks/use-go-to-coins';
 import { useAnnouncementBannerStore } from '@/stores/announcement-banner-store';
 import { useLockedSectionsStore } from '@/stores/locked-sections-store';
 import { useTranslations } from '@/i18n/use-translations';
@@ -357,6 +360,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
 
   // ─── Local active section synced with store ───
   const [activeSection, setActiveSection] = useState<StudentSection>(storedStudentSection || 'dashboard');
+
+  // ─── Coins: the server's 402 refusal, shown as a dialog with the balance and a way to الكوينز ───
+  const [insufficientCoins, setInsufficientCoins] = useState<InsufficientCoinsInfo | null>(null);
+  const goToCoins = useGoToCoins();
   // v134: when the user clicks a locked section, we set this instead of
   // switching activeSection. renderSection() checks this and shows
   // SectionLockedView instead of the normal section content.
@@ -2172,6 +2179,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             console.log('[Summary] API response:', summaryRes.status, summaryData.success ? 'success' : summaryData.error, 'saved:', summaryData.data?.saved);
 
             if (!summaryRes.ok || !summaryData.success) {
+              const coinsShort = readInsufficientCoins(summaryRes.status, summaryData);
+              if (coinsShort) throw new InsufficientCoinsError(coinsShort);
               throw new Error(summaryData.error || t('common.errorServer'));
             }
 
@@ -2304,6 +2313,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
               clearTimeout(vlmTimeoutId);
               const vlmData = await vlmRes.json();
 
+              // A refused balance is not a broken file: open the coins dialog instead of letting the
+              // flow fall through to "فشل استخراج النص".
+              const ocrCoinsShort = readInsufficientCoins(vlmRes.status, vlmData);
+              if (ocrCoinsShort) throw new InsufficientCoinsError(ocrCoinsShort);
+
               if (vlmRes.ok && vlmData.success && vlmData.data?.text) {
                 originalContent = vlmData.data.text;
                 sourceFileType = vlmData.data.sourceFileType || sourceFileType;
@@ -2311,6 +2325,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 console.log('[Summary] OCR extraction succeeded for existing file (engine:', vlmData.data.engine || 'vlm', '), text length:', originalContent.length);
               }
             } catch (vlmErr) {
+              if (vlmErr instanceof InsufficientCoinsError) throw vlmErr;
               console.warn('[Summary] OCR extraction failed for existing file:', vlmErr instanceof Error ? vlmErr.message : vlmErr);
             }
           }
@@ -2372,6 +2387,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
             const summaryData = await summaryRes.json();
 
             if (!summaryRes.ok || !summaryData.success) {
+              const coinsShort = readInsufficientCoins(summaryRes.status, summaryData);
+              if (coinsShort) throw new InsufficientCoinsError(coinsShort);
               throw new Error(summaryData.error || t('common.errorServer'));
             }
 
@@ -2403,6 +2420,8 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           console.log('[Summary] API response:', summaryRes.status, summaryData.success ? 'success' : summaryData.error, 'saved:', summaryData.data?.saved);
 
           if (!summaryRes.ok || !summaryData.success) {
+            const coinsShort = readInsufficientCoins(summaryRes.status, summaryData);
+            if (coinsShort) throw new InsufficientCoinsError(coinsShort);
             throw new Error(summaryData.error || t('common.errorServer'));
           }
 
@@ -2547,7 +2566,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       } catch (err) {
         console.error('[Summary] Background error:', err);
 
-        if (err instanceof DOMException && err.name === 'AbortError') {
+        if (err instanceof InsufficientCoinsError) {
+          setInsufficientCoins(err.info);
+        } else if (err instanceof DOMException && err.name === 'AbortError') {
           // Client timeout fired — show timeout error message
           // (Manual cancellation doesn't show a toast — the cancel handler
           // already shows "cancelled" state before removing the pending item)
@@ -2594,6 +2615,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       });
 
       const quizData = await quizRes.json();
+      const quizCoinsShort = readInsufficientCoins(quizRes.status, quizData);
+      if (quizCoinsShort) {
+        setInsufficientCoins(quizCoinsShort);
+        return;
+      }
       if (quizData.success && quizData.data?.questions) {
         // Use server-side API to save quiz (bypasses RLS)
         const saveRes = await fetch('/api/quizzes', {
@@ -2795,6 +2821,11 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
       const quizData = await quizRes.json();
 
       if (!quizRes.ok || !quizData.success) {
+        const quizCoinsShort = readInsufficientCoins(quizRes.status, quizData);
+        if (quizCoinsShort) {
+          setInsufficientCoins(quizCoinsShort);
+          return;
+        }
         toast.error(quizData.error || t('common.unexpectedError'));
         return;
       }
@@ -6077,6 +6108,17 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Coins: the server refused a billable action for a short balance */}
+      <InsufficientCoinsDialog
+        info={insufficientCoins}
+        onClose={() => setInsufficientCoins(null)}
+        onGoToCoins={() => {
+          setInsufficientCoins(null);
+          setActiveSection('coins');
+          storeSetStudentSection('coins');
+        }}
+      />
 
       {/* Delete Summary Confirmation Dialog */}
       <AlertDialog open={!!confirmDeleteSummaryId} onOpenChange={(open) => { if (!open) setConfirmDeleteSummaryId(null); }}>

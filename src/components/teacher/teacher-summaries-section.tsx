@@ -63,6 +63,9 @@ import { useAppStore } from '@/stores/app-store';
 import type { UserProfile, Summary, UserFile, Subject } from '@/lib/types';
 import { useTranslations } from '@/i18n/use-translations';
 import MascotLoader from '@/components/shared/mascot-loader';
+import { readInsufficientCoins, InsufficientCoinsError, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
+import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
+import { useGoToCoins } from '@/hooks/use-go-to-coins';
 
 // -------------------------------------------------------
 // Types
@@ -140,6 +143,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
 
   // ─── Pending summaries ───
   const [pendingSummaries, setPendingSummaries] = useState<PendingSummary[]>([]);
+  // A short coin balance gets the coins dialog with the numbers, not a generic upload failure.
+  const [insufficientCoins, setInsufficientCoins] = useState<InsufficientCoinsInfo | null>(null);
+  const goToCoins = useGoToCoins();
 
   // ─── View summary ───
   const [viewingSummaryId, setViewingSummaryId] = useState<string | null>(null);
@@ -937,6 +943,9 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
               clearTimeout(vlmTimeoutId);
               const vlmData = await vlmRes.json();
 
+              const ocrCoinsShort = readInsufficientCoins(vlmRes.status, vlmData);
+              if (ocrCoinsShort) throw new InsufficientCoinsError(ocrCoinsShort);
+
               if (vlmRes.ok && vlmData.success && vlmData.data?.text) {
                 originalContent = vlmData.data.text;
                 sourceFileType = vlmData.data.sourceFileType || sourceFileType;
@@ -944,6 +953,7 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
                 console.log('[SummaryUpload] OCR extraction succeeded for existing file (engine:', vlmData.data.engine || 'vlm', '), text length:', originalContent.length);
               }
             } catch (vlmErr) {
+              if (vlmErr instanceof InsufficientCoinsError) throw vlmErr;
               console.warn('[SummaryUpload] OCR extraction failed for existing file:', vlmErr instanceof Error ? vlmErr.message : vlmErr);
             }
           }
@@ -1033,6 +1043,8 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
             summaryContent = summaryData.data?.summary || '';
             savedSummaryId = summaryData.data?.summaryId || '';
           } else {
+            const summaryCoinsShort = readInsufficientCoins(summaryRes.status, summaryData);
+            if (summaryCoinsShort) throw new InsufficientCoinsError(summaryCoinsShort);
             throw new Error(summaryData.error || t('summaryCreateFailed'));
           }
         }
@@ -1142,8 +1154,12 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
         setTimeout(() => fetchSummaries(), 5000);
 
       } catch (err) {
-        const errMsg = err instanceof Error ? err.message : String(err);
         setPendingSummaries(prev => prev.filter(s => s.id !== pendingId));
+        if (err instanceof InsufficientCoinsError) {
+          setInsufficientCoins(err.info);
+          return;
+        }
+        const errMsg = err instanceof Error ? err.message : String(err);
         toast.error(errMsg || t('summaryCreateFailed'));
       } finally {
         clearTimeout(clientTimeoutId);
@@ -1706,6 +1722,12 @@ export default function TeacherSummariesSection({ profile }: TeacherSummariesSec
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <InsufficientCoinsDialog
+        info={insufficientCoins}
+        onClose={() => setInsufficientCoins(null)}
+        onGoToCoins={() => { setInsufficientCoins(null); goToCoins(); }}
+      />
     </motion.div>
   );
 }
