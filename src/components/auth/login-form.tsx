@@ -17,6 +17,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { toast } from 'sonner';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction } from '@/components/ui/alert-dialog';
 import TelegramLogin from '@/components/auth/telegram-login';
+import { useMessagingChannel } from '@/hooks/use-messaging-channel';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 
 interface LoginFormProps {
@@ -158,6 +159,9 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
   };
 
   const [tgOpen, setTgOpen] = useState(false);
+  // The button and the panel follow the platform's channel, so neither promises Telegram when the
+  // platform is set to WhatsApp or SMS.
+  const messagingChannel = useMessagingChannel();
 
   // The submit handler depends on the active mode.
   const handleSubmit = mode === 'email' ? handleEmailSubmit : handleCodeSubmit;
@@ -248,6 +252,7 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
 
             {tgOpen && (
               <TelegramLogin
+                channel={messagingChannel}
                 initialEmail={email}
                 onBack={() => setTgOpen(false)}
                 onLoggedIn={async (mail, tokenHash, proof) => {
@@ -437,7 +442,11 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 disabled={isLoading}
                 className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground disabled:opacity-50"
               >
-                {tr('نسيت كلمة المرور؟ ادخل برمز OTP', 'Forgot your password? Log in with an OTP code')}
+                {messagingChannel === 'authevo'
+                  ? tr('الدخول برمز واتساب', 'Log in with a WhatsApp code')
+                  : messagingChannel === 'sms'
+                    ? tr('الدخول برمز SMS', 'Log in with an SMS code')
+                    : tr('نسيت كلمة المرور؟ ادخل برمز OTP', 'Forgot your password? Log in with an OTP code')}
               </button>
             )}
 

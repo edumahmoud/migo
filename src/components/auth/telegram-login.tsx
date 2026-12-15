@@ -11,15 +11,24 @@ import { Label } from '@/components/ui/label';
 
 const RESEND_SECONDS = 45;
 
-/** Login with a 6-digit code sent by the AttenDo Telegram bot to the chat linked at phone verification. */
+/**
+ * Login with a 6-digit code.
+ *
+ * The platform picks the channel, so this panel names the channel it actually speaks instead of
+ * always saying Telegram. Telegram codes work today. When the platform is set to WhatsApp or SMS,
+ * there is no code to request from this screen yet, and the panel says so plainly and sends the user
+ * back to the password form rather than offering a button that cannot deliver.
+ */
 export default function TelegramLogin({
   initialEmail,
   onBack,
   onLoggedIn,
+  channel = 'telegram',
 }: {
   initialEmail: string;
   onBack: () => void;
   onLoggedIn: (email: string, tokenHash: string, proof?: string) => Promise<void>;
+  channel?: 'telegram' | 'authevo' | 'sms';
 }) {
   const [email, setEmail] = useState(initialEmail);
   const [step, setStep] = useState<0 | 1>(0);
@@ -83,6 +92,27 @@ export default function TelegramLogin({
       setBusy(false);
     }
   };
+
+  if (channel !== 'telegram') {
+    const whatsapp = channel === 'authevo';
+    return (
+      <div className="space-y-4" dir="rtl">
+        <div>
+          <h3 className="text-base font-semibold">
+            {whatsapp ? tr('الدخول برمز واتساب', 'Login with a WhatsApp code') : tr('الدخول برمز SMS', 'Login with an SMS code')}
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {whatsapp
+              ? tr('المنصة بتبعت أكواد التحقق على واتساب، لكن كود الدخول على واتساب لسه مش متاح. سجّل الدخول بكلمة المرور، أو استخدم رمز تليجرام لو حسابك مربوط بالبوت.', 'This platform sends verification codes on WhatsApp, but a WhatsApp sign-in code is not available yet. Sign in with your password, or use a Telegram code if your account is linked to the bot.')
+              : tr('الرسائل النصية SMS مش مفعّلة على المنصة لسه. سجّل الدخول بكلمة المرور في الوقت الحالي.', 'SMS is not enabled on this platform yet. Sign in with your password for now.')}
+          </p>
+        </div>
+        <Button type="button" variant="outline" className="w-full" onClick={onBack}>
+          {tr('الرجوع إلى الدخول بكلمة المرور', 'Back to password login')}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4" dir="rtl">
