@@ -5,6 +5,7 @@ import { buildReceiptPdf, parseReceiptLang } from '@/lib/pdf/receipt';
 import { resolveTransactionCode } from '@/lib/pdf/tx-code';
 import { getReceiptLogo } from '@/lib/pdf/institution-logo';
 import { adminReceiptTotals } from '@/lib/finance/receipt-totals';
+import { receiptLineDescription } from '@/lib/finance/receipt-line';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -93,6 +94,28 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
   const subjectRec = subjectRow as { name: string; join_code: string | null } | null;
   const subjectName = `${subjectRec?.name ?? 'Unknown subject'}${subjectRec?.join_code?.trim() ? ` (${subjectRec.join_code.trim()})` : ''}`;
 
+  // The plan that was bought: the course alone does not say what the student paid for, and the
+  // plan label is what the teacher and the student recognise on the receipt.
+  let planLabel: string | null = null;
+  {
+    const { data: orderRow } = await supabaseServer
+      .from('orders')
+      .select('plan_id')
+      .eq('id', l.order_id)
+      .maybeSingle();
+    const planId = (orderRow as { plan_id: string | null } | null)?.plan_id ?? null;
+    if (planId) {
+      const { data: planRow } = await supabaseServer
+        .from('subject_subscription_plans')
+        .select('period_label, period_type, duration_days')
+        .eq('id', planId)
+        .maybeSingle();
+      const plan = planRow as { period_label: string | null; period_type: string | null; duration_days: number | null } | null;
+      const label = plan?.period_label?.trim();
+      planLabel = label || (plan?.duration_days ? `${plan.duration_days} يوم` : null);
+    }
+  }
+
   const student = userMap.get(l.student_id) ?? { name: 'Student', email: null, teacher_code: null };
   const teacher = userMap.get(l.teacher_id) ?? { name: 'Teacher', email: null, teacher_code: null };
 
@@ -119,7 +142,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
     },
     lineItems: [
       {
-        description: subjectName,
+        description: receiptLineDescription(subjectName, planLabel),
         amount: Number(l.gross_amount),
       },
     ],

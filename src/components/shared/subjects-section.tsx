@@ -5,6 +5,7 @@ import { hasRepeatedStandardPlan, nextPlanType } from '@/lib/orders/plan-types';
 import { type PlanPriceRow, coursePriceBadge } from '@/lib/pricing/course-price';
 import SectionSkeleton from '@/components/shared/section-skeleton';
 import { fileServeUrl } from '@/lib/serve-url';
+import { keepLateCreatedSubjects } from '@/lib/subjects/late-created';
 import { dedupedGet } from '@/lib/dedupe-fetch';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -418,6 +419,9 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
   // after sign-in they can come back empty for a beat, so an empty answer is retried
   // instead of being cached and shown as "no courses".
   const emptyRetryRef = useRef(0);
+  // Latest list as rendered, so a refresh that started before a creation can be merged, not trusted.
+  const subjectsRef = useRef<Subject[]>([]);
+  subjectsRef.current = subjects;
 
   // v130: Fetch student's per-course suspensions (student only)
   // Populates suspendedSubjectIds set — used for:
@@ -504,6 +508,7 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
     }
 
     if (!silent) setLoadingSubjects(true);
+    const fetchStartedAt = Date.now();
     try {
       if (role === 'teacher') {
         // Run both queries in parallel
@@ -567,7 +572,10 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
         }
 
         // Combine and sort: owned first, then co-taught
-        const allSubjects = [...ownedSubjects, ...coTaughtSubjects];
+        const combined = [...ownedSubjects, ...coTaughtSubjects];
+        // A read that started before a course was created returns the list without it. Keep the row
+        // this session already has, so a background refresh cannot make a just-created course vanish.
+        const allSubjects = keepLateCreatedSubjects(combined, subjectsRef.current, fetchStartedAt);
         setSubjects(allSubjects);
 
         // Save to cache (teacher branch — no subscriptions field used,
@@ -1054,20 +1062,32 @@ export default function SubjectsSection({ profile, role }: SubjectsSectionProps)
     try {
       const joinCode = generateJoinCode();
 
-      // Upload thumbnail first (if provided)
+      // Upload the cover first (if provided). This goes through the server: the bucket's own upload
+      // policy refuses a teacher who owns no course yet, which is exactly the teacher creating
+      // their first one. A failure is reported, never swallowed — a course saved without the image
+      // the teacher chose is the bug this is fixing.
       let thumbnailUrl: string | null = null;
       if (newSubjectThumb) {
-        const ext = newSubjectThumb.name.split('.').pop() || 'jpg';
-        const thumbPath = `${profile.id}/thumbnails/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const { error: thumbError } = await supabase.storage
-          .from('video-files')
-          .upload(thumbPath, newSubjectThumb, { cacheControl: '3600', upsert: false });
-        if (thumbError) {
-          console.error('Thumbnail upload error:', thumbError);
-          // Non-fatal — continue without thumbnail
-        } else {
-          const { data: urlData } = supabase.storage.from('video-files').getPublicUrl(thumbPath);
-          thumbnailUrl = urlData.publicUrl;
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          const token = sessionData.session?.access_token;
+          const body = new FormData();
+          body.append('file', newSubjectThumb);
+          const res = await fetch('/api/teacher/subjects/cover', {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            body,
+          });
+          const json = await res.json().catch(() => null) as { success?: boolean; url?: string; error?: string } | null;
+          if (res.ok && json?.success && json.url) {
+            thumbnailUrl = json.url;
+          } else {
+            console.error('Cover upload failed:', res.status, json?.error);
+            toast.error(t('subjectsSection.coverUploadFailed'));
+          }
+        } catch (coverErr) {
+          console.error('Cover upload error:', coverErr);
+          toast.error(t('subjectsSection.coverUploadFailed'));
         }
       }
 

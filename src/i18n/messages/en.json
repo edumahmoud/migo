@@ -6250,6 +6250,7 @@
     "planInvalidPrice": "Invalid price for plan {period}",
     "planInvalidDuration": "Invalid duration for plan {period} (1-3650 days)",
     "planDuplicateType": "Each course can have one monthly plan, one term plan, and one yearly plan. You can add multiple custom plans.",
+      "coverUploadFailed": "The course image could not be uploaded, so the course was saved without it. Try adding the image again from the course settings.",
     "plansPartialFail": "Course created, but adding some plans failed. You can add them manually from the course settings.",
     "subscribeNewCourses": "Subscribe to new courses",
     "newCoursesShort": "New courses",

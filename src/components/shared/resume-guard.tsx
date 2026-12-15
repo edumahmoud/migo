@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { pageLooksEmpty } from '@/lib/page-empty';
 
 /**
  * Android WebView can come back from the background with a blank (white) page.
@@ -20,10 +21,13 @@ export default function ResumeGuard() {
       timer = setTimeout(() => {
         try {
           const body = document.body;
-          const empty =
-            !body ||
-            (body.innerText.trim().length === 0 && !body.querySelector('img,svg,canvas,input,button'));
-          if (!empty) return;
+          if (!body) return;
+          // Anything that paints counts as content: a video, a PDF frame, a canvas or an image can
+          // fill the screen with no text at all, and reloading one of those is the bug being fixed.
+          const painted = !!body.querySelector(
+            'video,audio,iframe,canvas,img,svg,picture,input,button,a,table,[role="main"],[contenteditable="true"]'
+          );
+          if (!pageLooksEmpty(body.innerText, painted)) return;
           const last = Number(sessionStorage.getItem('attendo-resume-reload') || '0');
           if (Date.now() - last < 60000) return;
           sessionStorage.setItem('attendo-resume-reload', String(Date.now()));

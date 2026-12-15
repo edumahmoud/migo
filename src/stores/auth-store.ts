@@ -883,6 +883,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Immediately clear user state for instant UI feedback
     set({ user: null, loading: false, sessionKickedMessage: null, banInfo: null });
 
+    // The last page is persisted in the app store, and the dashboards render from it, so clearing
+    // the user alone leaves the same screen on display and logout looks like it did nothing.
+    // Resetting here lands every caller on the auth page, immediately and after a reload too.
+    try {
+      const { useAppStore } = await import('@/stores/app-store');
+      useAppStore.getState().reset();
+    } catch {
+      // Non-critical: the routing effect still moves to auth once the session is gone
+    }
+
     // Clean up subscriptions and intervals
     get().cleanup();
 

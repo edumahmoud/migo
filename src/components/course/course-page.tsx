@@ -560,18 +560,28 @@ export default function CoursePage({ profile, role }: CoursePageProps) {
       // Upload thumbnail if a new one was selected
       let newThumbnailUrl: string | null | undefined = undefined; // undefined = don't change
       if (editThumb) {
-        const ext = editThumb.name.split('.').pop() || 'jpg';
-        const thumbPath = `${profile.id}/thumbnails/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const { error: uploadError, data: urlData } = await supabase.storage
-          .from('video-files')
-          .upload(thumbPath, editThumb, { cacheControl: '3600', upsert: false });
-        if (uploadError) {
-          console.warn('Thumbnail upload failed (non-fatal):', uploadError);
-        } else {
-          const { data: pubData } = supabase.storage
-            .from('video-files')
-            .getPublicUrl(urlData.path);
-          newThumbnailUrl = pubData.publicUrl;
+        // Same server route the creation form uses: the bucket's own upload policy refuses a teacher
+        // who owns no course yet, and a failure here used to be swallowed, leaving the old image.
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          const token = sessionData.session?.access_token;
+          const body = new FormData();
+          body.append('file', editThumb);
+          const res = await fetch('/api/teacher/subjects/cover', {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            body,
+          });
+          const json = await res.json().catch(() => null) as { success?: boolean; url?: string } | null;
+          if (res.ok && json?.success && json.url) {
+            newThumbnailUrl = json.url;
+          } else {
+            console.error('Cover upload failed:', res.status);
+            toast.error(t('subjectsSection.coverUploadFailed'));
+          }
+        } catch (coverErr) {
+          console.error('Cover upload error:', coverErr);
+          toast.error(t('subjectsSection.coverUploadFailed'));
         }
       }
 
