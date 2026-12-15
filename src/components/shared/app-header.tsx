@@ -226,9 +226,9 @@ export default function AppHeader({
                 {coinsEnabled && coinBalance !== null ? (
                   <span
                     title={t('coins.balance')}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-700"
                   >
-                    <Coins className="h-3.5 w-3.5" />
+                    <Coins className="h-3 w-3" />
                     {coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
                   </span>
                 ) : null}
