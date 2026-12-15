@@ -77,13 +77,47 @@ describe('refineInChunks', () => {
     expect(result.parts[0].outputChars).toBe(100);
   });
 
-  test('keeps the longest attempt when every try is short', async () => {
+  test('splits a part that stays short and formats the halves', async () => {
+    // The whole part comes back summarised, but each half is formatted properly.
+    const content = ['س'.repeat(700), 'ش'.repeat(700)].join('\n');
+    const result = await refineInChunks({
+      content,
+      maxChars: 1500,
+      deadlineMs: farDeadline,
+      now,
+      minSplitChars: 500,
+      refine: async text => (text.length > 800 ? 'ملخص قصير' : text),
+    });
+    expect(result.parts[0].split).toBe(true);
+    expect(result.parts[0].children?.length).toBe(2);
+    expect(result.parts[0].outputChars).toBeGreaterThan(1300);
+  });
+
+  test('retries a part that grows past the ceiling and accepts the smaller result', async () => {
+    let call = 0;
+    const content = 'ص'.repeat(100);
+    const result = await refineInChunks({
+      content,
+      maxChars: 200,
+      deadlineMs: farDeadline,
+      now,
+      refine: async () => {
+        call++;
+        return call === 1 ? 'ص'.repeat(200) : 'ص'.repeat(110);
+      },
+    });
+    expect(result.parts[0].attempts[0].rejected).toContain('too long');
+    expect(result.parts[0].outputChars).toBe(110);
+  });
+
+  test('keeps the longest attempt when every try is short and splitting is off', async () => {
     const content = 'د'.repeat(100);
     const result = await refineInChunks({
       content,
       maxChars: 200,
       deadlineMs: farDeadline,
       now,
+      maxSplitDepth: 0,
       refine: async () => 'د'.repeat(10),
     });
     expect(result.parts[0].outputChars).toBe(10);
