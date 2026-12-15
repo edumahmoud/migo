@@ -4,6 +4,25 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 
+/**
+ * What a refusal on this page means, in Arabic.
+ *
+ * The API answers with codes (`not_available`, `order_not_found`, …). A buyer must never be shown
+ * a raw code, and must never be told a payment failed for a reason that is ours to explain.
+ */
+const SANDBOX_PAY_MESSAGES: Record<string, string> = {
+  not_available: 'الدفع التجريبي غير متاح في هذه النسخة. لا يوجد أي خصم، ولم يُضف أي رصيد.',
+  order_not_found: 'لم نجد هذا الطلب. ابدأ الشحن من صفحة الكوينز من جديد.',
+  not_your_order: 'هذا الطلب ليس على حسابك الحالي.',
+  invalid_signature: 'رابط الدفع غير صالح أو منتهي. ابدأ الشحن من صفحة الكوينز من جديد.',
+  invalid_request: 'رابط الدفع ناقص. ابدأ الشحن من صفحة الكوينز من جديد.',
+  credit_failed: 'تعذّر إضافة الرصيد. لم يُخصم منك شيء.',
+};
+
+function sandboxPayMessage(code?: string): string {
+  return (code && SANDBOX_PAY_MESSAGES[code]) || 'تعذّر تأكيد الدفع التجريبي. لم يُخصم منك شيء.';
+}
+
 /** Sandbox checkout page: no card, no gateway — it confirms a test payment and credits coins. */
 function SandboxPayInner() {
   const params = useSearchParams();
@@ -22,7 +41,7 @@ function SandboxPayInner() {
       });
       const json = (await res.json()) as { success?: boolean; balance?: number; error?: string };
       if (!res.ok || !json.success) {
-        setMessage(json.error ?? 'تعذّر تأكيد الدفع التجريبي');
+        setMessage(sandboxPayMessage(json.error));
         setState('error');
         return;
       }

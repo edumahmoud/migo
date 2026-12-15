@@ -31,6 +31,11 @@ export interface KashierCheckoutSheetProps {
   checkout: IframeCheckout;
   /** The order this session belongs to — the server confirmation is per order. */
   orderId?: string | null;
+  /**
+   * Where the server confirms this session. The course rail is the default; the coins rail passes
+   * its own endpoint so a top-up is confirmed against coin_orders and never against a course order.
+   */
+  confirmEndpoint?: string;
   /** What is being paid for, shown above the gateway page. */
   courseLabel?: string;
   /** The amount, shown above the gateway page. */
@@ -45,6 +50,7 @@ type Phase = 'loading' | 'ready' | 'confirming' | 'unconfirmed' | 'failed';
 export default function KashierCheckoutSheet({
   checkout,
   orderId,
+  confirmEndpoint = '/api/student/orders/verify-after-redirect',
   courseLabel,
   amountLabel,
   onClose,
@@ -60,7 +66,7 @@ export default function KashierCheckoutSheet({
     confirming.current = true;
     setPhase('confirming');
     try {
-      const res = await fetch('/api/student/orders/verify-after-redirect', {
+      const res = await fetch(confirmEndpoint, {
         method: 'POST',
         headers: await getCachedAuthHeaders(),
         body: JSON.stringify(orderId ? { orderId } : {}),
@@ -77,7 +83,7 @@ export default function KashierCheckoutSheet({
     } finally {
       confirming.current = false;
     }
-  }, [onPaid, orderId]);
+  }, [onPaid, orderId, confirmEndpoint]);
 
   // Safety net: the form is usable the moment it is on screen, whether or not
   // the gateway ever reports itself ready.

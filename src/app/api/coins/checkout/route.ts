@@ -82,10 +82,11 @@ export async function POST(request: NextRequest) {
   }
 
   const order = inserted as { id: string; price_egp: number; currency: string; coins: number };
-  // The provider gets an absolute URL: Kashier rejects a relative one with
-  // 400 "merchantRedirect" must be a valid URL, before a session exists. The course checkout
-  // passes an absolute URL the same way.
-  const redirectUrl = `${request.nextUrl.origin}/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
+  // The provider gets an absolute URL — Kashier rejects a relative one with 400
+  // "merchantRedirect" must be a valid URL before a session exists — and it points back into the
+  // app, never at the mock page: a buyer returning from the gateway must land on our own screen,
+  // where the checkout sheet is waiting, not on a test page that cannot confirm anything.
+  const redirectUrl = `${request.nextUrl.origin}/?coins_topup=${encodeURIComponent(providerOrderRef)}`;
 
   // The hosted checkout needs a customer: Kashier answers 400 "customer" is required without one,
   // so the buyer's email and name travel with the session exactly as they do on the course checkout.

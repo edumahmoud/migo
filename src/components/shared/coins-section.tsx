@@ -5,6 +5,8 @@ import { Loader2 } from 'lucide-react';
 import { GoldCoin, CoinTrio } from '@/components/shared/coin-art';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
+import { kashierSessionUrl, parseKashierSessionUrl, type IframeCheckout } from '@/lib/payment/in-app-checkout';
 
 /**
  * «الكوينز» — the user's balance and the published packages.
@@ -44,6 +46,9 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
   const [packages, setPackages] = useState<PackageRow[]>(preview?.packages ?? []);
   const [loading, setLoading] = useState(!preview);
   const [buying, setBuying] = useState<string | null>(null);
+  // The gateway's own page opens inside the app, in the same sheet the course checkout uses —
+  // a coin top-up must not send the buyer to a bare page of ours.
+  const [sheet, setSheet] = useState<{ checkout: IframeCheckout; orderId: string; label: string; amount: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,9 +79,30 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
         body: JSON.stringify({ packageId: pkg.id }),
       });
-      const json = (await res.json()) as { success?: boolean; mode?: 'mock' | 'provider'; order?: { checkout_url?: string }; error?: string };
+      const json = (await res.json()) as {
+        success?: boolean;
+        mode?: 'mock' | 'provider';
+        order?: { id?: string; checkout_url?: string };
+        error?: string;
+      };
       if (!res.ok || !json.success || !json.order?.checkout_url) {
         toast.error(json.error ?? 'تعذّر بدء الشحن');
+        return;
+      }
+      // A gateway that hosts its own page goes in the sheet; the mock page (fixtures only) and any
+      // provider we cannot embed keep the plain redirect.
+      const session = parseKashierSessionUrl(json.order.checkout_url);
+      if (json.mode === 'provider' && session && json.order.id) {
+        setSheet({
+          checkout: {
+            provider: 'kashier',
+            session_id: session.sessionId,
+            session_url: kashierSessionUrl(session.sessionId, session.mode),
+          },
+          orderId: json.order.id,
+          label: pkg.name,
+          amount: `${pkg.price_egp.toLocaleString('ar-EG')} ${pkg.currency === 'EGP' ? 'ج.م' : pkg.currency}`,
+        });
         return;
       }
       if (json.mode === 'mock') {
@@ -93,6 +119,21 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
 
   return (
     <section dir="rtl" className="space-y-4">
+      {sheet && (
+        <KashierCheckoutSheet
+          checkout={sheet.checkout}
+          orderId={sheet.orderId}
+          confirmEndpoint="/api/coins/verify"
+          courseLabel={sheet.label}
+          amountLabel={sheet.amount}
+          onPaid={() => {
+            setSheet(null);
+            toast.success('تم شحن الكوينز إلى رصيدك.');
+            void load();
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
       <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
           <CoinTrio size={50} className="shrink-0" />

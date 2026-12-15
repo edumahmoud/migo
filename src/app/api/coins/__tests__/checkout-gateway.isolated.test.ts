@@ -97,14 +97,15 @@ describe('POST /api/coins/checkout — active gateway', () => {
     expect((json.order as Record<string, unknown>).checkout_url).toBe('https://pay.example/checkout');
   });
 
-  test('hands the provider an absolute redirect URL, never a relative path', async () => {
+  test('hands the provider an absolute redirect URL, back into the app and never the mock page', async () => {
     // Kashier answers 400 "merchantRedirect" must be a valid URL to a relative path, and the
-    // order then dies before any checkout page exists.
+    // order then dies before any checkout page exists. A buyer coming back from the gateway must
+    // also land on our own screen, not on the test page that cannot confirm a real payment.
     await POST(request());
     const redirect = String(state.lastInput?.redirectUrl ?? '');
-    expect(redirect.startsWith('https://app.example/coins/sandbox-pay?')).toBe(true);
-    expect(redirect).toContain('ref=coin_');
-    expect(redirect).toContain('sig=');
+    expect(redirect.startsWith('https://app.example/')).toBe(true);
+    expect(redirect).toContain('coins_topup=coin_');
+    expect(redirect).not.toContain('sandbox-pay');
   });
 
   test('sends the buyer as the customer, so the hosted checkout accepts the session', async () => {
