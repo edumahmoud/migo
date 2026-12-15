@@ -22,10 +22,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
 
   const { data: orderRow } = await supabaseServer
     .from('coin_orders')
-    .select('id, status, user_id, coins')
+    .select('id, status, user_id, coins, provider, provider_txn_id')
     .eq('id', id)
     .maybeSingle();
-  const order = orderRow as { id: string; status: string; user_id: string; coins: number } | null;
+  const order = orderRow as { id: string; status: string; user_id: string; coins: number; provider: string; provider_txn_id: string | null } | null;
   if (!order) return NextResponse.json({ success: false, error: 'الطلب غير موجود' }, { status: 404 });
 
   if (action === 'reject') {
@@ -44,6 +44,19 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
         error: 'لا يمكن شحن طلب لم يصل دفعُه. استخدم المنح المباشر لو الحالة منحة إدارية.',
         code: 'PAYMENT_NOT_VERIFIED',
         status: order.status,
+      },
+      { status: 409 },
+    );
+  }
+  // A gateway-backed order is credited only from the provider's own verification. An admin typing
+  // a reference is evidence for a manual transfer, never a substitute for the provider's answer.
+  if (order.provider !== 'sandbox' && order.provider !== 'manual' && !order.provider_txn_id) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'هذا الطلب عبر بوابة دفع. التأكيد يتم من تحقق البوابة وليس بمرجع يدوي.',
+        code: 'PROVIDER_VERIFICATION_REQUIRED',
+        provider: order.provider,
       },
       { status: 409 },
     );

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { coinsRolloutState } from './rollout';
 import { spend } from './service';
 import { coinsFor, type CoinAction } from './pricing';
 
@@ -12,7 +13,12 @@ import { coinsFor, type CoinAction } from './pricing';
  * Returns null when the call may proceed, or a 402 response when the balance is short.
  */
 export function coinsEnabled(): boolean {
-  return process.env.COINS_ENABLED === 'true';
+  // A rollout blocker keeps the whole rail off: nothing is charged and nothing is given away.
+  const state = coinsRolloutState();
+  if (process.env.COINS_ENABLED === 'true' && state.blockers.length > 0) {
+    console.warn('[coins] disabled by rollout blocker:', state.blockers.join(' | '));
+  }
+  return state.enabled;
 }
 
 export interface ChargeOptions {

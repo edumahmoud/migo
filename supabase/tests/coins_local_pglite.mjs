@@ -9,7 +9,7 @@ await db.exec(`
   create table public.users (id uuid primary key);
 `);
 
-for (const file of ['/tmp/migo-clone/supabase/migrations/v324_coins.sql', '/tmp/migo-clone/supabase/migrations/v325_coin_reservations.sql']) {
+for (const file of ['/tmp/migo-clone/supabase/migrations/v324_coins.sql', '/tmp/migo-clone/supabase/migrations/v325_coin_reservations.sql', '/tmp/migo-clone/supabase/migrations/v326_coins_provider_and_sweeper.sql']) {
   await db.exec(readFileSync(file, 'utf8'));
 }
 console.log('migrations applied');
@@ -75,3 +75,29 @@ for (const row of ledger) console.log('  ', row.reason, row.delta, row.ref_key);
 const final = (await q(`select balance from public.coin_accounts where user_id=$1`, [user]))[0].balance;
 const neg = (await q(`select count(*)::int as n from public.coin_accounts where balance < 0`))[0].n;
 console.log('final balance:', final, 'negative accounts:', neg);
+
+// ── one provider transaction cannot credit two orders ──
+const orderB = (await q(`insert into public.coin_orders (user_id, coins, price_egp, provider, provider_order_ref, status)
+  values ($1, 500, 50, 'paymob', 'coin_b', 'pending') returning id`, [user]))[0].id;
+const sharedFirst = (await q(`select public.coin_credit_from_payment($1, 'txn_shared') as r`, [orderB]))[0].r;
+const orderC = (await q(`insert into public.coin_orders (user_id, coins, price_egp, provider, provider_order_ref, status)
+  values ($1, 500, 50, 'paymob', 'coin_c', 'pending') returning id`, [user]))[0].id;
+const sharedSecond = (await q(`select public.coin_credit_from_payment($1, 'txn_shared') as r`, [orderC]))[0].r;
+console.log('txn_shared -> order B:', JSON.stringify(sharedFirst));
+console.log('txn_shared -> order C:', JSON.stringify(sharedSecond));
+
+// ── a hold left behind by an interrupted job is released by the sweeper ──
+const stranded = (await q(`select public.coin_reserve($1, 30, 'job:stranded') as r`, [user]))[0].r;
+await q(`update public.coin_reservations set created_at = now() - interval '2 hours' where ref_key = 'job:stranded'`);
+const beforeSweep = (await q(`select balance from public.coin_accounts where user_id=$1`, [user]))[0].balance;
+const sweep1 = (await q(`select public.coin_expire_holds(900) as r`))[0].r;
+const sweep2 = (await q(`select public.coin_expire_holds(900) as r`))[0].r;
+const afterSweep = (await q(`select balance from public.coin_accounts where user_id=$1`, [user]))[0].balance;
+console.log('stranded hold :', JSON.stringify(stranded));
+console.log('balance before/after sweep:', beforeSweep, afterSweep);
+console.log('sweep #1      :', JSON.stringify(sweep1));
+console.log('sweep #2      :', JSON.stringify(sweep2));
+
+const held = (await q(`select count(*)::int as n from public.coin_reservations where status='held'`))[0].n;
+const final2 = (await q(`select balance from public.coin_accounts where user_id=$1`, [user]))[0].balance;
+console.log('open holds after sweep:', held, 'final balance:', final2);

@@ -37,7 +37,7 @@ function SandboxPayInner() {
   return (
     <main dir="rtl" className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
       <div className="rounded-2xl border border-sky-200 bg-white p-6 shadow-sm">
-        <h1 className="text-lg font-bold text-slate-800">دفع تجريبي (Sandbox)</h1>
+        <h1 className="text-lg font-bold text-slate-800">دفع تجريبي (Sandbox) — ليس بوابة دفع</h1>
         <p className="mt-2 text-sm text-slate-600">
           هذه صفحة اختبار فقط. لا يوجد أي خصم حقيقي ولا بطاقة. الضغط على الزر يؤكد الدفع التجريبي ويضيف الكوينز لرصيدك.
         </p>

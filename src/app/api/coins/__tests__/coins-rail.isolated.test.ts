@@ -210,6 +210,20 @@ describe('manual confirmation cannot mint a purchase without a payment', () => {
     expect(res.status).toBe(400);
   });
 
+  test('a gateway order cannot be credited from an admin reference alone', async () => {
+    state.orderRow = { id: 'order-1', user_id: 'user-1', coins: 1000, price_egp: 100, currency: 'EGP', status: 'paid', provider: 'paymob', provider_txn_id: null };
+    const res = await adminConfirm(
+      new NextRequest('https://attendo-lms.vercel.app/api/admin/coins/orders/order-1/confirm', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm', payment_reference: 'TRX-typed-by-admin' }),
+      }),
+      ctx,
+    );
+    expect(res.status).toBe(409);
+    const json = (await res.json()) as { code?: string };
+    expect(json.code).toBe('PROVIDER_VERIFICATION_REQUIRED');
+  });
+
   test('a paid order with a reference is credited once', async () => {
     state.orderRow = { id: 'order-1', user_id: 'user-1', coins: 1000, price_egp: 100, currency: 'EGP', status: 'paid', provider: 'sandbox' };
     const res = await adminConfirm(

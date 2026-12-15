@@ -55,10 +55,14 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
         body: JSON.stringify({ packageId: pkg.id }),
       });
-      const json = (await res.json()) as { success?: boolean; order?: { checkout_url?: string }; error?: string };
+      const json = (await res.json()) as { success?: boolean; mode?: 'mock' | 'provider'; order?: { checkout_url?: string }; error?: string };
       if (!res.ok || !json.success || !json.order?.checkout_url) {
         toast.error(json.error ?? 'تعذّر بدء الشحن');
         return;
+      }
+      if (json.mode === 'mock') {
+        // Be explicit: this is a test payment, not a real gateway.
+        toast.warning('دفع تجريبي (Sandbox): لا يوجد خصم حقيقي. اضغط تأكيد الدفع في الصفحة التالية.');
       }
       window.location.href = json.order.checkout_url;
     } catch {

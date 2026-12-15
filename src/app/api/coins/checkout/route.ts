@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID, createHmac } from 'crypto';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
+import { createCoinCheckout } from '@/lib/coins/provider';
+import { getUserRole } from '@/lib/auth-helpers';
 
 /**
  * POST /api/coins/checkout — start a Coins top-up.
@@ -50,18 +52,51 @@ export async function POST(request: NextRequest) {
   }
 
   const order = inserted as { id: string; checkout_url: string; price_egp: number; currency: string; coins: number };
-  // The sandbox confirmation link carries a signature the webhook verifies, so the flow exercises
-  // the same "verified callback, exact once" path a real provider would take.
-  const signature = signSandbox(providerOrderRef);
+
+  // A real provider is used only when COINS_PROVIDER names one and its gateway row is sandbox.
+  // Otherwise the checkout is the local mock page, and the response says so plainly so the UI can
+  // label it as a test payment rather than a real one.
+  const role = (await getUserRole(auth.user.id)) ?? 'student';
+  let mode: 'provider' | 'mock' = 'mock';
+  let checkoutUrl = '';
+  try {
+    const session = await createCoinCheckout({
+      coinOrderId: order.id,
+      amount: Number(order.price_egp),
+      currency: order.currency,
+      redirectUrl: `/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`,
+    });
+    if (session) {
+      mode = 'provider';
+      checkoutUrl = session.checkoutUrl;
+      await supabaseServer
+        .from('coin_orders')
+        .update({
+          provider: session.provider,
+          gateway_id: session.gatewayId,
+          provider_order_ref: session.providerOrderReference ?? providerOrderRef,
+          checkout_url: session.checkoutUrl,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', order.id);
+    }
+  } catch {
+    // Provider unreachable: fall back to the mock page rather than failing the user's click.
+    mode = 'mock';
+  }
+  if (!checkoutUrl) checkoutUrl = `${order.checkout_url}&sig=${signSandbox(providerOrderRef)}`;
+
   return NextResponse.json({
     success: true,
+    mode,
+    role,
     order: {
       id: order.id,
       coins: Number(order.coins),
       amount: Number(order.price_egp),
       currency: order.currency,
       status: 'pending',
-      checkout_url: `${order.checkout_url}&sig=${signature}`,
+      checkout_url: checkoutUrl,
     },
   });
 }
