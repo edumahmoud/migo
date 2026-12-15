@@ -88,9 +88,9 @@ export async function verifyCoinPayment(input: {
   const adapter = GatewayRegistry.get(input.provider as never);
   if (!adapter || !adapter.capabilities.supportsVerify) return null;
 
-  const credentials = JSON.parse(decrypt(gateway.credentials_encrypted)) as Record<string, unknown>;
+  const credentials = decrypt(gateway.credentials_encrypted);
   const configuration = gateway.configuration_encrypted
-    ? (JSON.parse(decrypt(gateway.configuration_encrypted)) as Record<string, unknown>)
+    ? decrypt(gateway.configuration_encrypted)
     : undefined;
 
   const result = await adapter.verifyPayment(

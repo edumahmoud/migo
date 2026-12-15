@@ -25,7 +25,6 @@ const state: { rows: Row[]; error: { message: string } | null } = { rows: [], er
 function row(over: Partial<Row> & { provider: string }): Row {
   return {
     id: `gw-${over.provider}`,
-    provider: over.provider,
     environment: 'sandbox',
     is_enabled: true,
     is_default: false,

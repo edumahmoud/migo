@@ -124,9 +124,9 @@ export async function resolveCoinGateway(): Promise<CoinGatewayResolution> {
   let credentials: GatewayCredentials;
   let configuration: GatewayConfiguration | undefined;
   try {
-    credentials = JSON.parse(decrypt(chosen.credentials_encrypted)) as GatewayCredentials;
+    credentials = decrypt(chosen.credentials_encrypted) as GatewayCredentials;
     configuration = chosen.configuration_encrypted
-      ? (JSON.parse(decrypt(chosen.configuration_encrypted)) as GatewayConfiguration)
+      ? (decrypt(chosen.configuration_encrypted) as GatewayConfiguration)
       : undefined;
   } catch (e) {
     return {

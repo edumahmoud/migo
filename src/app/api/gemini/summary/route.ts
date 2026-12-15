@@ -32,6 +32,8 @@ import { supabaseServer } from '@/lib/supabase-server';
  */
 export async function POST(request: NextRequest) {
   const requestStartTime = Date.now();
+  // The coins handle lives outside the try so a failure can give the held coins back.
+  let coinsHold: string | null = null;
 
   try {
     // Auth check first (before rate limit, so we can rate-limit per user)
@@ -51,10 +53,6 @@ export async function POST(request: NextRequest) {
     const userId = authResult.user.id;
 
     const gate = await gateSection(userId, 'summaries');
-    // Coins (off unless COINS_ENABLED): the price is held before any model time is spent, so two
-    // requests arriving together cannot both spend the same coins.
-    const coins = await holdCoins({ userId, action: 'summary', ref: `summary_req:${requestStartTime}`, chars: content.length, note: 'تلخيص' });
-    if (coins.block) return coins.block;
     if (gate.block) return gate.block;
 
     // Fetch user name for personalized AI responses
@@ -105,6 +103,12 @@ export async function POST(request: NextRequest) {
         { status: 400, headers: rateLimitHeaders }
       );
     }
+
+    // Coins (off unless COINS_ENABLED): the price is held once the text is known and before any
+    // model time is spent, so two requests arriving together cannot both spend the same coins.
+    const coins = await holdCoins({ userId, action: 'summary', ref: `summary_req:${requestStartTime}`, chars: sanitizedContent.length, note: 'تلخيص' });
+    if (coins.block) return coins.block;
+    coinsHold = coins.hold;
 
     // Generate summary using AI (Gemini) with streaming and fallback chain
     // The AI layer manages a global timeout budget (48s) across the entire fallback chain.
@@ -197,7 +201,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: unknown) {
     // A failed summary costs nothing: give the held coins back before reporting the error.
-    try { await releaseHold(typeof coins !== 'undefined' ? coins.hold : null); } catch { /* release is best effort */ }
+    try { await releaseHold(coinsHold); } catch { /* release is best effort */ }
     const totalTime = Date.now() - requestStartTime;
     console.error('[Summary API] Error after', totalTime, 'ms:', error);
 

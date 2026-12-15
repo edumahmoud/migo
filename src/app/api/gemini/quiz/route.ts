@@ -47,6 +47,7 @@ function parseMixCounts(raw: unknown): QuizMixCounts | undefined {
   return Object.keys(counts).length > 0 ? counts : undefined;
 }
 export async function POST(request: NextRequest) {
+  const requestStartTime = Date.now();
   try {
     const validationError = validateRequest(request, { largeBody: true });
     if (validationError) return validationError;
@@ -163,7 +164,16 @@ export async function POST(request: NextRequest) {
     console.log('[Quiz API] Generating quiz for user:', authResult.user.id, 'config:', questionTypes, 'difficulty:', difficulty || 'default(mixed)', 'scope:', contentScope || 'default');
     // Coins: held before generation, settled only when questions actually came back.
     const generated = await withCoins(
-      { userId: authResult.user.id, action: 'study_quiz', ref: summaryId ?? `quiz:${requestStartTime}`, questions: questionTypes?.length ?? 10, note: 'اختبار من ملخص' },
+      {
+        userId: authResult.user.id,
+        action: 'study_quiz',
+        // A fresh ref per request: the hold is keyed on it, so two requests never share a reservation.
+        ref: `quiz:${requestStartTime}:${authResult.user.id}`,
+        questions: questionTypes
+          ? Object.values(questionTypes).reduce((sum, n) => sum + (typeof n === 'number' ? n : 0), 0) || 10
+          : 10,
+        note: 'اختبار من ملخص',
+      },
       () => generateQuiz(sanitizedContent, questionTypes, studentName, generationOptions),
     );
     if (generated.block) return generated.block;
