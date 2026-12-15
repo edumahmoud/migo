@@ -6251,7 +6251,7 @@
     "planInvalidPrice": "Invalid price for plan {period}",
     "planInvalidDuration": "Invalid duration for plan {period} (1-3650 days)",
     "planDuplicateType": "Each course can have one monthly plan, one term plan, and one yearly plan. You can add multiple custom plans.",
-      "coverUploadFailed": "The course image could not be uploaded, so the course was saved without it. Try adding the image again from the course settings.",
+    "coverUploadFailed": "The course image could not be uploaded, so the course was saved without it. Try adding the image again from the course settings.",
     "plansPartialFail": "Course created, but adding some plans failed. You can add them manually from the course settings.",
     "subscribeNewCourses": "Subscribe to new courses",
     "newCoursesShort": "New courses",
@@ -8057,5 +8057,18 @@
   "lockedPrerequisite": "Locked: previous lesson",
   "lockedGate": "Locked: gate quiz",
   "open": "Open",
-  "complete": "Complete"
+  "complete": "Complete",
+  "coins": {
+    "balance": "Coin balance",
+    "unit": "coins",
+    "explainer": "Coins are used for AI tools only. Grading and explaining course exams never charges them.",
+    "buy": "Buy",
+    "buyAria": "Buy {name}",
+    "empty": "No packages are published yet.",
+    "loadError": "Could not load your coin balance",
+    "checkoutError": "Could not start the top-up",
+    "sandboxNotice": "Sandbox payment: no real charge. Press confirm payment on the next page.",
+    "credited": "Coins were added to your balance.",
+    "egp": "EGP"
+  }
 }

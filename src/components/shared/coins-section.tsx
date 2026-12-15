@@ -8,6 +8,7 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
 import { kashierSessionUrl, parseKashierSessionUrl, type IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { primeCoinsEnabled } from '@/lib/use-coins-enabled';
+import { useTranslations } from '@/i18n/use-translations';
 
 /**
  * «الكوينز» — the user's balance and the published packages.
@@ -43,6 +44,7 @@ function titleAddsInformation(pkg: PackageRow): boolean {
 }
 
 export default function CoinsSection({ preview }: { preview?: { balance: number; packages: PackageRow[] } } = {}) {
+  const { t, locale } = useTranslations();
   const [balance, setBalance] = useState<number | null>(preview ? preview.balance : null);
   const [packages, setPackages] = useState<PackageRow[]>(preview?.packages ?? []);
   const [loading, setLoading] = useState(!preview);
@@ -81,7 +83,7 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         }
       }
     } catch {
-      toast.error('تعذّر تحميل رصيد الكوينز');
+      toast.error(t('coins.loadError'));
     } finally {
       setLoading(false);
     }
@@ -104,7 +106,7 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         error?: string;
       };
       if (!res.ok || !json.success || !json.order?.checkout_url) {
-        toast.error(json.error ?? 'تعذّر بدء الشحن');
+        toast.error(json.error ?? t('coins.checkoutError'));
         return;
       }
       // A gateway that hosts its own page goes in the sheet; the mock page (fixtures only) and any
@@ -119,17 +121,17 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
           },
           orderId: json.order.id,
           label: pkg.name,
-          amount: `${pkg.price_egp.toLocaleString('ar-EG')} ${pkg.currency === 'EGP' ? 'ج.م' : pkg.currency}`,
+          amount: `${pkg.price_egp.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')} ${pkg.currency === 'EGP' ? t('coins.egp') : pkg.currency}`,
         });
         return;
       }
       if (json.mode === 'mock') {
         // Be explicit: this is a test payment, not a real gateway.
-        toast.warning('دفع تجريبي (Sandbox): لا يوجد خصم حقيقي. اضغط تأكيد الدفع في الصفحة التالية.');
+        toast.warning(t('coins.sandboxNotice'));
       }
       window.location.href = json.order.checkout_url;
     } catch {
-      toast.error('تعذّر بدء الشحن');
+      toast.error(t('coins.checkoutError'));
     } finally {
       setBuying(null);
     }
@@ -146,7 +148,7 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
           amountLabel={sheet.amount}
           onPaid={() => {
             setSheet(null);
-            toast.success('تم شحن الكوينز إلى رصيدك.');
+            toast.success(t('coins.credited'));
             void load();
           }}
           onClose={() => setSheet(null)}
@@ -156,15 +158,15 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         <div className="flex items-center gap-4">
           <CoinTrio size={50} className="shrink-0" />
           <div className="min-w-0">
-            <p className="text-sm text-slate-500">رصيد الكوينز</p>
+            <p className="text-sm text-slate-500">{t('coins.balance')}</p>
             <p className="flex items-baseline gap-1.5 text-3xl font-bold tabular-nums text-slate-900">
               {loading ? '…' : (balance ?? 0).toLocaleString('ar-EG')}
-              <span className="text-sm font-medium text-slate-500">كوين</span>
+              <span className="text-sm font-medium text-slate-500">{t('coins.unit')}</span>
             </p>
           </div>
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-500">
-          الكوينز تُستخدم لأدوات الذكاء الاصطناعي فقط. تصحيح وشرح امتحانات المقررات لا يُخصم منه شيء.
+          {t('coins.explainer')}
         </p>
       </div>
 
@@ -184,29 +186,29 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
                   <span className="text-xl font-bold tabular-nums leading-tight text-slate-900">
                     {pkg.coins.toLocaleString('ar-EG')}
                   </span>
-                  <span className="text-sm font-medium text-slate-500">كوين</span>
+                  <span className="text-sm font-medium text-slate-500">{t('coins.unit')}</span>
                 </p>
               </div>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
               <p className="text-sm font-semibold tabular-nums text-sky-700">
-                {pkg.price_egp.toLocaleString('ar-EG')} {pkg.currency === 'EGP' ? 'ج.م' : pkg.currency}
+                {pkg.price_egp.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')} {pkg.currency === 'EGP' ? t('coins.egp') : pkg.currency}
               </p>
               <button
                 onClick={() => buy(pkg)}
                 disabled={buying === pkg.id}
-                aria-label={`شراء ${pkg.name}`}
+                aria-label={t('coins.buyAria', { name: pkg.name })}
                 className="flex min-w-[96px] items-center justify-center gap-2 rounded-xl bg-sky-600 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {buying === pkg.id ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                شراء
+                {t('coins.buy')}
               </button>
             </div>
           </div>
         ))}
         {!loading && packages.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-            لا توجد باقات منشورة حالياً.
+            {t('coins.empty')}
           </p>
         ) : null}
       </div>
