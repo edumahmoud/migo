@@ -2212,6 +2212,10 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           }
 
           let extractionSucceeded = false;
+          // When the AI reader itself is unavailable (quota, out of time, not a PDF) the
+          // server says so in Arabic. Keep that message instead of replacing it with the
+          // generic «فشل استخراج النص», which tells the student nothing.
+          let ocrUnavailableMessage = '';
 
           // ─── PRIMARY: Server-side extraction via /api/files/extract-pdf-url ───
           // This is the most reliable method for existing files because:
@@ -2323,6 +2327,9 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
                 sourceFileType = vlmData.data.sourceFileType || sourceFileType;
                 extractionSucceeded = true;
                 console.log('[Summary] OCR extraction succeeded for existing file (engine:', vlmData.data.engine || 'vlm', '), text length:', originalContent.length);
+              } else if (vlmRes.status >= 500 && typeof vlmData?.error === 'string' && vlmData.error.trim()) {
+                ocrUnavailableMessage = vlmData.error;
+                console.warn('[Summary] AI reader unavailable:', vlmRes.status, vlmData.error);
               }
             } catch (vlmErr) {
               if (vlmErr instanceof InsufficientCoinsError) throw vlmErr;
@@ -2331,7 +2338,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           }
 
           if (!extractionSucceeded) {
-            throw new Error(t('student.extractTextFailed'));
+            throw new Error(ocrUnavailableMessage || t('student.extractTextFailed'));
           }
 
           if (!originalContent.trim()) {

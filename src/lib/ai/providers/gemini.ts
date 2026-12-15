@@ -239,9 +239,33 @@ function truncateContent(content: string, maxLength: number = MAX_AI_CONTENT_LEN
 // Error Classification
 // -------------------------------------------------------
 
+/**
+ * Best-effort status/code from a provider error object, for logs only.
+ * Google's SDK errors carry the HTTP status on `.status`/`.code` and the real
+ * reason (e.g. `[429 Too Many Requests] Quota exceeded for metric ...`) in the
+ * message, which the Arabic user-facing message below replaces.
+ */
+function describeRawProviderError(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return typeof error;
+  const e = error as { status?: unknown; statusText?: unknown; code?: unknown; name?: unknown };
+  const parts: string[] = [];
+  if (e.status !== undefined) parts.push(`status=${String(e.status)}`);
+  if (e.statusText) parts.push(`statusText=${String(e.statusText)}`);
+  if (e.code !== undefined) parts.push(`code=${String(e.code)}`);
+  if (e.name) parts.push(`name=${String(e.name)}`);
+  return parts.length ? parts.join(' ') : 'no-status';
+}
+
 function classifyGeminiError(error: unknown): AiProviderError {
   const errMsg = error instanceof Error ? error.message : String(error);
   const errStr = errMsg.toLowerCase();
+
+  // Keep the provider's own words in the logs. The Arabic message returned below is
+  // deliberately generic and the raw error used to be attached to the thrown error
+  // without ever being printed, so a refusal like the 2026-12-15 OCR failures left
+  // no record of WHICH quota Google refused (per-minute, per-day, or a plan/billing
+  // refusal). Google's error text never contains the API key itself.
+  console.warn('[Gemini] raw provider error:', describeRawProviderError(error), '|', errMsg.slice(0, 700));
 
   // Rate limit / quota
   if (

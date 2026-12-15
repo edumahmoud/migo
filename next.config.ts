@@ -36,6 +36,17 @@ const cspEnforced = [
   "frame-ancestors 'self'",
 ].join('; ');
 
+// The pdfjs files that must ship with any serverless function that parses a PDF:
+// the legacy build (designed for Node.js, no DOMMatrix dependency) plus the
+// standard build as a fallback. Next.js only traces what
+// outputFileTracingIncludes names.
+const pdfjsServerAssets = [
+  path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.mjs'),
+  path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'),
+  path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.mjs'),
+  path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.worker.mjs'),
+];
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
@@ -61,14 +72,17 @@ const nextConfig: NextConfig = {
   // Instead, we use outputFileTracingIncludes to ensure the legacy build
   // files are included in the serverless function output.
   outputFileTracingIncludes: {
-    '/api/files/extract-pdf': [
-      // Include the legacy build (designed for Node.js, no DOMMatrix dependency)
-      path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.mjs'),
-      path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'),
-      // Also include the standard build as fallback
-      path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.mjs'),
-      path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.worker.mjs'),
-    ],
+    // Every server route that parses a PDF needs the pdfjs worker INSIDE its own
+    // function bundle. This map used to list only '/api/files/extract-pdf', so
+    // '/api/files/extract-pdf-url' shipped without pdf.worker.mjs and died on
+    // every call with "Setting up fake worker failed: Cannot find module
+    // .../pdf.worker.mjs" — which pushed every summary of an already-uploaded
+    // PDF onto the paid AI OCR path. Keep the whole extract-pdf family covered.
+    '/api/files/extract-pdf*': pdfjsServerAssets,
+    // Explicit keys too: if a future Next version narrows glob matching, the
+    // routes that exist today stay covered.
+    '/api/files/extract-pdf': pdfjsServerAssets,
+    '/api/files/extract-pdf-url': pdfjsServerAssets,
   },
   allowedDevOrigins: [
     '.space.z.ai',

@@ -21,8 +21,11 @@ import { PDFDocument } from 'pdf-lib';
 //   finish inside a single call's latency budget, but five 9-page chunks
 //   racing side by side do (thinking is disabled per-call for speed).
 //
-//   Engine B (FALLBACK): z-ai-web-dev-sdk VLM — the PDF's URL is passed to
-//   the VLM which fetches and reads it itself. Requires a reachable URL.
+//   There is no second engine. The old z-ai VLM fallback needed a .z-ai-config
+//   file this deployment does not have, so it threw on every call and hid the
+//   real reason behind a 500. When Gemini cannot read the document the route now
+//   says which of four things happened (not a PDF / out of time / no text / the
+//   AI service is unavailable) instead of pretending a fallback exists.
 //
 // Input (JSON): { url?, storagePath?, fileName?, data? }
 //   - data: base64-encoded PDF bytes (used when the file was NOT uploaded
@@ -57,7 +60,6 @@ const GEMINI_OCR_BUDGET_MS = 38000;
 // its own deadline — this is the wall-clock ceiling for the whole parallel
 // phase (slowest chunk), not the sum.
 const GEMINI_CHUNK_PHASE_BUDGET_MS = 40000;
-const MIN_VLM_BUDGET_MS = 15000;
 
 // Documents above this page count are split into page-range chunks that are
 // OCRed in parallel (a single Gemini call on a long scan blows the deadline).
@@ -116,6 +118,8 @@ async function splitPdfIntoChunks(pdfBytes: Buffer): Promise<PdfPageChunk[] | nu
  */
 export async function POST(request: NextRequest) {
   let ocrCoins: Awaited<ReturnType<typeof holdCoins>> | null = null;
+  // Why the AI path produced no text — drives the honest failure the caller gets.
+  let ocrFailure: 'not-pdf' | 'budget' | 'provider' | 'empty' = 'not-pdf';
   const requestStartTime = Date.now();
 
   try {
@@ -287,12 +291,15 @@ export async function POST(request: NextRequest) {
                 data: { text, sourceFileType: 'pdf', engine: 'gemini-ocr' },
               });
             }
+            ocrFailure = 'empty';
           } catch (geminiErr) {
             const code = isAiError(geminiErr) ? geminiErr.code : 'UNKNOWN';
             const msg = geminiErr instanceof Error ? geminiErr.message : String(geminiErr);
+            ocrFailure = 'provider';
             console.warn('[PDF OCR] Gemini engine failed:', code, '—', msg);
           }
         } else {
+          ocrFailure = 'budget';
           console.warn('[PDF OCR] Skipping Gemini engine — only', remaining, 'ms of budget left');
         }
       } else {
@@ -347,103 +354,50 @@ export async function POST(request: NextRequest) {
               },
             });
           }
-          console.warn('[PDF OCR] All', chunks.length, 'chunks failed — falling through to VLM');
+          // Distinguish "the pages are blank" from "the provider refused us".
+          const onlyEmpty = results.every(r => r.status === 'fulfilled' && !r.value.trim());
+          ocrFailure = onlyEmpty ? 'empty' : 'provider';
+          console.warn('[PDF OCR] All', chunks.length, 'chunks failed — no engine left to try');
         } else {
+          ocrFailure = 'budget';
           console.warn('[PDF OCR] Skipping chunked Gemini phase — only', chunkBudget, 'ms of budget left');
         }
       }
-    } else if (!isPdfBytes) {
-      console.warn('[PDF OCR] No PDF bytes available for Gemini engine',
+    }
+
+    // ─── No second engine: report what actually happened ───
+    // The z-ai VLM fallback was removed (2026-12-15): it required a .z-ai-config
+    // file this deployment does not have, so it threw on every call and turned a
+    // provider quota refusal into an opaque 500 «Configuration file not found».
+    await releaseHold(ocrCoins?.hold ?? null);
+
+    if (!isPdfBytes) {
+      console.warn('[PDF OCR] No PDF bytes available for the AI engine',
         pdfBytes ? '(magic header mismatch — not a PDF?)' : '(download/decode failed)');
-    }
-
-    // ─── Resolve a file URL for the VLM engine ───
-    let fileUrl = url || '';
-
-    if (!fileUrl && resolvedStoragePath) {
-      try {
-        const { data: signedUrlData } = await supabaseServer.storage
-          .from('user-files')
-          .createSignedUrl(resolvedStoragePath, 3600); // 1 hour
-        if (signedUrlData?.signedUrl) {
-          fileUrl = signedUrlData.signedUrl;
-        }
-      } catch {
-        // Signed URL creation failed
-      }
-
-      if (!fileUrl) {
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-        if (supabaseUrl) {
-          fileUrl = `${supabaseUrl}/storage/v1/object/public/user-files/${resolvedStoragePath}`;
-        }
-      }
-    }
-
-    if (!fileUrl) {
-      await releaseHold(ocrCoins?.hold ?? null);
       return NextResponse.json(
-        {
-          success: false,
-          error: 'تعذر استخراج النص من الملف: فشل تحميل بيانات الملف ومحرك القراءة الاحتياطي يحتاج رابطاً للملف. يرجى المحاولة مرة أخرى',
-        },
+        { success: false, error: 'تعذر قراءة الملف كملف PDF. تأكد أن الملف سليم ثم أعد المحاولة' },
         { status: 400 }
       );
     }
 
-    // ─── Engine B: z-ai VLM (FALLBACK) ───
-    const remainingForVlm = OCR_TOTAL_BUDGET_MS - (Date.now() - requestStartTime);
-    if (remainingForVlm < MIN_VLM_BUDGET_MS) {
-      console.warn('[PDF OCR] Skipping VLM engine — only', remainingForVlm, 'ms of budget left');
-      await releaseHold(ocrCoins?.hold ?? null);
+    if (ocrFailure === 'budget') {
       return NextResponse.json(
         { success: false, error: 'انتهت مهلة استخراج النص من الملف. الملف قد يكون كبيراً جداً — جرب ملفاً أصغر حجماً' },
         { status: 504 }
       );
     }
 
-    const ZAI = (await import('z-ai-web-dev-sdk')).default;
-    const zai = await ZAI.create();
-
-    const response = await zai.chat.completions.createVision({
-      model: 'default',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'text',
-              text: `أنت مساعد لاستخراج النصوص من المستندات. قم باستخراج كل النص المكتوب في هذا الملف PDF. حافظ على الترتيب والتنسيق قدر الإمكان. اكتب النص المستخرج فقط بدون أي تعليقات إضافية. إذا كان الملف يحتوي على صور مع نصوص مكتوبة عليها، استخرج النصوص من الصور أيضاً. إذا كان هناك جداول، حافظ على ترتيبها. إذا كان الملف يحتوي على معادلات رياضية، اكتبها بشكل مقروء.`,
-            },
-            {
-              type: 'file_url',
-              file_url: { url: fileUrl },
-            },
-          ],
-        },
-      ],
-      thinking: { type: 'disabled' },
-    });
-
-    let extractedText = response.choices?.[0]?.message?.content || '';
-
-    if (!extractedText.trim()) {
-      await releaseHold(ocrCoins?.hold ?? null);
+    if (ocrFailure === 'empty') {
       return NextResponse.json(
         { success: false, error: 'لم يتم العثور على نص في الملف حتى باستخدام التعرف البصري. تأكد أن الملف يحتوي على محتوى مقروء' },
         { status: 400 }
       );
     }
 
-    const text = truncate(extractedText);
-    console.log('[PDF OCR] VLM engine succeeded, text length:', text.length,
-      'total time:', Date.now() - requestStartTime, 'ms');
-await settleHold(ocrCoins?.hold ?? null);
-
-    return NextResponse.json({
-      success: true,
-      data: { text, sourceFileType: 'pdf', engine: 'vlm' },
-    });
+    return NextResponse.json(
+      { success: false, error: 'خدمة قراءة الملفات بالذكاء الاصطناعي غير متاحة الآن (تجاوز حد الاستخدام). يرجى المحاولة بعد قليل' },
+      { status: 503 }
+    );
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     console.error('[PDF OCR] Error:', errMsg);
