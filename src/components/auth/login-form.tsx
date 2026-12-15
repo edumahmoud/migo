@@ -443,11 +443,11 @@ export default function LoginForm({ onSwitchToRegister, onForgotPassword, emailC
                 disabled={isLoading}
                 className="mt-3 w-full text-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-foreground dark:hover:text-foreground disabled:opacity-50"
               >
-                {messagingChannel === 'authevo'
+                {messagingChannel === 'authevo' && waLogin
                   ? tr('الدخول برمز واتساب', 'Log in with a WhatsApp code')
-                  : messagingChannel === 'sms'
+                  : messagingChannel === 'sms' && waLogin
                     ? tr('الدخول برمز SMS', 'Log in with an SMS code')
-                    : tr('نسيت كلمة المرور؟ ادخل برمز OTP', 'Forgot your password? Log in with an OTP code')}
+                    : tr('الدخول برمز تليجرام (للحسابات المربوطة بالبوت)', 'Log in with a Telegram code (accounts linked to the bot)')}
               </button>
             )}
 

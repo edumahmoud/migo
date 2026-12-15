@@ -41,7 +41,12 @@ export default function TelegramLogin({
   const [wait, setWait] = useState(0);
   // WhatsApp is the platform channel, but a Telegram-linked account must not lose the method that
   // already works: this switches the panel to Telegram on request.
-  const [useTelegram, setUseTelegram] = useState(false);
+  const [useTelegram, setUseTelegram] = useState(channel !== 'telegram' && !waLogin);
+  // The channel arrives after the first render; when it turns out a WhatsApp or SMS code cannot be
+  // requested, this panel shows the one method that works instead of a title that promises another.
+  useEffect(() => {
+    if (channel !== 'telegram' && !waLogin) setUseTelegram(true);
+  }, [channel, waLogin]);
   const sentRef = useRef(false);
 
   useEffect(() => {
@@ -100,31 +105,6 @@ export default function TelegramLogin({
     }
   };
 
-  // WhatsApp is the platform channel but the code path is not switched on: say what is true and keep
-  // the method that works reachable, rather than offering a button that sends nothing.
-  if (channel === 'authevo' && !waLogin) {
-    return (
-      <div className="space-y-4" dir="rtl">
-        <div>
-          <h3 className="text-base font-semibold">{tr('الدخول برمز واتساب', 'Login with a WhatsApp code')}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {tr('المنصة بتبعت أكواد التحقق على واتساب، لكن كود الدخول على واتساب لسه مش متاح. سجّل الدخول بكلمة المرور، أو استخدم رمز تليجرام لو حسابك مربوط بالبوت.', 'This platform sends verification codes on WhatsApp, but a WhatsApp sign-in code is not available yet. Sign in with your password, or use a Telegram code if your account is linked to the bot.')}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setUseTelegram(true)}
-          className="w-full rounded-lg border border-border px-3 py-2 text-sm font-medium text-sky-700 hover:bg-muted dark:text-foreground"
-        >
-          {tr('حسابي مربوط بتليجرام — استخدم رمز تليجرام', 'My account is linked to Telegram — use a Telegram code')}
-        </button>
-        <Button type="button" variant="outline" className="w-full" onClick={onBack}>
-          {tr('الرجوع إلى الدخول بكلمة المرور', 'Back to password login')}
-        </Button>
-      </div>
-    );
-  }
-
   if (channel === 'sms') {
     return (
       <div className="space-y-4" dir="rtl">
@@ -159,6 +139,12 @@ export default function TelegramLogin({
               : tr('إذا كان حسابك مربوطًا بالبوت فسيصلك رمز من 6 أرقام خلال ثوانٍ. افتح تليجرام وانسخه هنا.', 'If your account is linked to the bot you will get a 6-digit code in a few seconds. Open Telegram and enter it here.'))}
         </p>
       </div>
+
+      {channel === 'authevo' && !waLogin && (
+        <p className="rounded-lg bg-muted px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          {tr('الدخول بكود واتساب لسه مش متاح. الأكواد بتوصل على تليجرام للحسابات المربوطة بالبوت، أو سجّل بكلمة المرور.', 'WhatsApp sign-in codes are not available yet. Codes go to Telegram for accounts linked to the bot, or sign in with your password.')}
+        </p>
+      )}
 
       {step === 0 ? (
         <div className="space-y-2">
