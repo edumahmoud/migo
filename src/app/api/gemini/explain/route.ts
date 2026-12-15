@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { resolveQuizOrigin } from '@/lib/coins/quiz-origin';
 import { chargeCoins } from '@/lib/coins/gate';
+import { refundSpend } from '@/lib/coins/service';
+import { coinsFor } from '@/lib/coins/pricing';
 
 export const maxDuration = 60;
 export const runtime = 'nodejs';
@@ -11,6 +13,9 @@ import { checkRateLimit, getRateLimitHeaders, validateRequest, sanitizeString, s
 import { supabaseServer } from '@/lib/supabase-server';
 
 export async function POST(request: NextRequest) {
+  // Set when this request charged coins, so a failure can reverse exactly that charge.
+  let chargedCoins: { refKey: string; coins: number; userId: string } | null = null;
+
   try {
     const validationError = validateRequest(request);
     if (validationError) return validationError;
@@ -61,15 +66,18 @@ export async function POST(request: NextRequest) {
     if (origin.outcome === 'forbidden') {
       return NextResponse.json({ success: false, error: 'هذا السؤال لا يخص حسابك', code: 'QUIZ_NOT_YOURS' }, { status: 403 });
     }
-    if (origin.outcome === 'metered') {
-      const coinBlock = await chargeCoins({ userId: authResult.user.id, action: 'study_explain', ref: `${quizId ?? 'unknown'}:${randomUUID()}`, note: origin.kind });
-      if (coinBlock) return coinBlock;
-    }
     if (!question || !studentAnswer) {
       return NextResponse.json(
         { success: false, error: 'السؤال وإجابة الطالب مطلوبان' },
         { status: 400 }
       );
+    }
+    if (origin.outcome === 'metered') {
+      // Charged only after validation, and remembered so a failure can give it back.
+      const chargeRef = `${quizId ?? 'unknown'}:${randomUUID()}`;
+      const coinBlock = await chargeCoins({ userId: authResult.user.id, action: 'study_explain', ref: chargeRef, note: origin.kind });
+      if (coinBlock) return coinBlock;
+      chargedCoins = { refKey: chargeRef, coins: coinsFor('study_explain', {}), userId: authResult.user.id };
     }
 
     // Allow missing correctAnswer — the AI can still explain based on the question alone.
@@ -99,6 +107,20 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: unknown) {
     console.error('[Explain API] Error:', error);
+
+    // A metered explanation that failed costs nothing: give the charge back before answering.
+    if (chargedCoins) {
+      try {
+        await refundSpend({
+          userId: chargedCoins.userId,
+          coins: chargedCoins.coins,
+          refKey: chargedCoins.refKey,
+          note: 'إرجاع كوينز شرح فشل',
+        });
+      } catch (refundError) {
+        console.error('[Explain API] Coin refund failed:', refundError);
+      }
+    }
 
     // ─── Handle AiProviderError (structured errors from our AI service) ───
     if (isAiError(error)) {

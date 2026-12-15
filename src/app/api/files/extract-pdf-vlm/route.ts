@@ -381,6 +381,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!fileUrl) {
+      await releaseHold(ocrCoins?.hold ?? null);
       return NextResponse.json(
         {
           success: false,
@@ -394,6 +395,7 @@ export async function POST(request: NextRequest) {
     const remainingForVlm = OCR_TOTAL_BUDGET_MS - (Date.now() - requestStartTime);
     if (remainingForVlm < MIN_VLM_BUDGET_MS) {
       console.warn('[PDF OCR] Skipping VLM engine — only', remainingForVlm, 'ms of budget left');
+      await releaseHold(ocrCoins?.hold ?? null);
       return NextResponse.json(
         { success: false, error: 'انتهت مهلة استخراج النص من الملف. الملف قد يكون كبيراً جداً — جرب ملفاً أصغر حجماً' },
         { status: 504 }
@@ -426,6 +428,7 @@ export async function POST(request: NextRequest) {
     let extractedText = response.choices?.[0]?.message?.content || '';
 
     if (!extractedText.trim()) {
+      await releaseHold(ocrCoins?.hold ?? null);
       return NextResponse.json(
         { success: false, error: 'لم يتم العثور على نص في الملف حتى باستخدام التعرف البصري. تأكد أن الملف يحتوي على محتوى مقروء' },
         { status: 400 }
@@ -444,6 +447,9 @@ await settleHold(ocrCoins?.hold ?? null);
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     console.error('[PDF OCR] Error:', errMsg);
+
+    // A failed extraction costs nothing: the hold goes back before the caller hears about it.
+    await releaseHold(ocrCoins?.hold ?? null);
 
     if (errMsg.includes('RATE_LIMIT') || errMsg.includes('rate')) {
       return NextResponse.json(

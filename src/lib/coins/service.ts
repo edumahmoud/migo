@@ -126,6 +126,32 @@ export async function settle(ref: string, action: CoinAction): Promise<{ settled
   return { settled: res.settled === true, balance: Number(res.balance ?? 0) };
 }
 
+/**
+ * Give back coins that were charged for a job which then failed.
+ *
+ * `chargeCoins` debits immediately, so a failure after the debit needs an explicit reversal. It
+ * writes its own ledger row (`reason: 'refund'`) so the balance is explainable later, and it is
+ * keyed on the charge so a retried failure cannot refund twice.
+ */
+export async function refundSpend(input: {
+  userId: string;
+  coins: number;
+  refKey: string;
+  note: string;
+}): Promise<{ refunded: boolean; balance: number }> {
+  if (input.coins <= 0) return { refunded: false, balance: await getBalance(input.userId) };
+  const { data, error } = await supabaseServer.rpc('coin_admin_adjust', {
+    p_user_id: input.userId,
+    p_delta: input.coins,
+    p_admin_id: null,
+    p_note: input.note,
+    p_ref_key: `refund:${input.refKey}`,
+  });
+  if (error) throw new Error(`coin refund failed: ${error.message}`);
+  const res = (data ?? {}) as { ok?: boolean; balance?: number };
+  return { refunded: true, balance: Number(res.balance ?? 0) };
+}
+
 /** Give the hold back when the job failed — a failure costs nothing. */
 export async function release(ref: string, action: CoinAction): Promise<{ released: boolean; balance: number }> {
   const { data, error } = await supabaseServer.rpc('coin_release', { p_ref_key: chargeRefKey(action, ref) });
