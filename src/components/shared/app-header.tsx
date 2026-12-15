@@ -8,6 +8,7 @@ import {
   ChevronDown,
   UserCircle,
   Globe,
+  Coins,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import { useAuthStore } from '@/stores/auth-store';
@@ -20,6 +21,8 @@ import UserAvatar from '@/components/shared/user-avatar';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 import { supabase } from '@/lib/supabase';
+import { useCoinsEnabled } from '@/lib/use-coins-enabled';
+import { useCoinBalance } from '@/lib/use-coin-balance';
 
 
 // -------------------------------------------------------
@@ -76,6 +79,8 @@ export default function AppHeader({
   const { t, direction } = useTranslations();
   const { locale, setLocale } = useLocaleStore();
   const { updateProfile } = useAuthStore();
+  const coinsEnabled = useCoinsEnabled();
+  const coinBalance = useCoinBalance(coinsEnabled);
 
   // Initialize status store with userId (critical for Supabase Presence)
   useEffect(() => {
@@ -217,6 +222,16 @@ export default function AppHeader({
             >
               {/* Avatar + Name — whole area opens dropdown */}
               <div className="hidden md:flex items-center gap-2 md:gap-2.5 min-w-0">
+                {/* Coin balance: small, never pushes the name around, hidden when coins are off */}
+                {coinsEnabled && coinBalance !== null ? (
+                  <span
+                    title={t('coins.balance')}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-sky-700"
+                  >
+                    <Coins className="h-3.5 w-3.5" />
+                    {coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                  </span>
+                ) : null}
                 <div className="flex flex-col min-w-0 items-start">
                   <span className="text-sm font-semibold text-foreground truncate max-w-[140px]">
                     {userName}
