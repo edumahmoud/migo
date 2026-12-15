@@ -107,6 +107,12 @@ describe('POST /api/coins/checkout — active gateway', () => {
     expect(redirect).toContain('sig=');
   });
 
+  test('sends the buyer as the customer, so the hosted checkout accepts the session', async () => {
+    // Kashier answers 400 "customer" is required when the session carries none.
+    await POST(request());
+    expect(String(state.lastInput?.customerEmail ?? '')).toBe('u@example.com');
+  });
+
   test('stores the provider payment reference for read-back', async () => {
     await POST(request());
     const update = state.updates.find((row) => row.table === 'coin_orders' && 'provider_payment_ref' in row);

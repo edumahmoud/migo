@@ -87,6 +87,15 @@ export async function POST(request: NextRequest) {
   // passes an absolute URL the same way.
   const redirectUrl = `${request.nextUrl.origin}/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
 
+  // The hosted checkout needs a customer: Kashier answers 400 "customer" is required without one,
+  // so the buyer's email and name travel with the session exactly as they do on the course checkout.
+  const { data: buyerRow } = await supabaseServer
+    .from('users')
+    .select('email, name')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+  const buyer = buyerRow as { email: string | null; name: string | null } | null;
+
   if (resolution.ok) {
     let session: Awaited<ReturnType<typeof createCoinCheckout>> = null;
     try {
@@ -95,6 +104,8 @@ export async function POST(request: NextRequest) {
           coinOrderId: order.id,
           amount: Number(order.price_egp),
           currency: order.currency,
+          customerEmail: buyer?.email ?? auth.user.email ?? undefined,
+          customerName: buyer?.name ?? undefined,
           redirectUrl,
         },
         resolution.gateway,
