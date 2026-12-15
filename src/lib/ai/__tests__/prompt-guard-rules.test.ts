@@ -18,6 +18,8 @@ describe('refine prompt rules', () => {
     expect(refine).toContain('[اسم غير مقروء في الأصل]');
     expect(refine).toContain('السياق القاطع');
     expect(refine).toContain('قائمة أمثلة مفتوحة');
+    expect(refine).toContain('قاعدة تعلو على ما سبق');
+    expect(refine).toContain('القائمة المفتوحة لا تُستعاد أبداً');
   });
 
   test('the model is told not to greet the student or write a preamble', () => {
