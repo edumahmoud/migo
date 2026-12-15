@@ -499,12 +499,19 @@ export class KashierAdapter implements PaymentGateway {
     const mapped: ProviderTransaction[] = transactions.map((tx) => {
       const operation = String(tx.operation ?? 'pay').toLowerCase();
       const txStatus = String(tx.status ?? '').toUpperCase();
+      // The order header can carry amount 0 even on a captured order; the transaction entry is
+      // then the only place the real figure appears, so prefer it and fall back to the header.
+      const txHasAmount = tx.amount !== undefined && tx.amount !== null && tx.amount !== '';
+      const txAmountCents = txHasAmount
+        ? Math.round(fromMajorUnits(tx.amount) * 100)
+        : amountCents;
+      const txCurrency = typeof tx.currency === 'string' && tx.currency ? tx.currency : currency;
       return {
         id: String(tx.transactionId ?? orderId),
         success: orderPaid && operation === 'pay' && txStatus === 'SUCCESS',
         pending: orderUndecided,
-        amountCents,
-        currency,
+        amountCents: txAmountCents,
+        currency: txCurrency,
         merchantOrderId,
         sourceData: {
           orderStatus,
