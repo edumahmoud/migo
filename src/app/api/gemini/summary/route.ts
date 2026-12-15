@@ -9,7 +9,7 @@ export const maxDuration = 60;
 // Force Node.js runtime (Edge runtime has 30s limit)
 export const runtime = 'nodejs';
 import { gateSection } from '@/lib/section-gate';
-import { holdCoins, releaseHold, settleHold } from '@/lib/coins/gate';
+import { holdCoins, releaseHold, settleHold, type HoldHandle } from '@/lib/coins/gate';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { checkRateLimit, getRateLimitHeaders, sanitizeString, safeErrorResponse } from '@/lib/api-security';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -33,7 +33,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 export async function POST(request: NextRequest) {
   const requestStartTime = Date.now();
   // The coins handle lives outside the try so a failure can give the held coins back.
-  let coinsHold: string | null = null;
+  let coinsHold: HoldHandle | null = null;
 
   try {
     // Auth check first (before rate limit, so we can rate-limit per user)
