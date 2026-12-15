@@ -29,7 +29,14 @@ export default function CoinsPreviewPage() {
 
   return (
     <main dir="rtl" className="mx-auto max-w-4xl space-y-8 bg-slate-50 p-6">
-      <h1 className="text-xl font-bold text-slate-800">معاينة واجهة الكوينز (بيانات تجريبية)</h1>
+      <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="font-semibold">معاينة محلية ببيانات تجريبية</p>
+        <p className="mt-1 text-xs leading-5">
+          هذه الصفحة تُعرض من نسخة التطوير فقط، بلا قاعدة بيانات وبلا بوابة دفع. لا يوجد أي دفع حقيقي،
+          والأرقام والباقات هنا أمثلة للعرض وليست أسعاراً منشورة.
+        </p>
+      </div>
+      <h1 className="text-xl font-bold text-slate-800">واجهة الكوينز — معاينة</h1>
       <CoinsSection preview={{ balance: 240, packages }} />
       <AdminCoinsSection preview={{ packages: packages.map((p) => ({ ...p, audience: p.audience, is_active: p.is_active })), orders }} />
     </main>
