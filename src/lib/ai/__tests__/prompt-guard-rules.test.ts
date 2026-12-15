@@ -16,7 +16,8 @@ describe('refine prompt rules', () => {
   test('a name comes back only when the Arabic context pins it down', () => {
     expect(refine).toContain('إذا كان السياق العربي يحددها بلا لبس');
     expect(refine).toContain('[اسم غير مقروء في الأصل]');
-    expect(refine).toContain('لا تُخمّن اسماً لمجرد أنه شائع');
+    expect(refine).toContain('السياق القاطع');
+    expect(refine).toContain('قائمة أمثلة مفتوحة');
   });
 
   test('the model is told not to greet the student or write a preamble', () => {
