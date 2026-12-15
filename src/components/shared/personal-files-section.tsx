@@ -911,22 +911,12 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
   // -------------------------------------------------------
   // Handle file selection for upload
   // -------------------------------------------------------
-  const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+  // No size ceiling here: storage decides what it accepts, and the app reports its answer. Refusing
+  // a file the teacher has decided to upload (a full lecture, split across several videos) is exactly
+  // what this used to do wrong.
   const handleFileSelect = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const validFiles: File[] = [];
-    const oversized: string[] = [];
-    for (const file of Array.from(fileList)) {
-      if (file.size > MAX_FILE_SIZE) {
-        oversized.push(file.name);
-      } else {
-        validFiles.push(file);
-      }
-    }
-    if (oversized.length > 0) {
-      toast.error(t('files.toastOversizedFiles', { files: oversized.join(t('common.listSeparator')) }));
-    }
-    if (validFiles.length === 0) return;
+    const validFiles: File[] = Array.from(fileList);
 
     // Client-side pre-validation: check for duplicate file names (same name + same extension)
     // Same name + DIFFERENT extension is ALLOWED (e.g., "report.pdf" and "report.docx" can coexist)
@@ -1063,9 +1053,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
       const checkJson = await checkRes.json();
       if (checkJson.success) {
         const remainingMb = checkJson.remaining_mb ?? 0;
+        // The plan allowance is a number the admin sets per account, not a wall. Warn, then let the
+        // upload run: the owner has said he will raise it rather than have files refused.
         if (totalBatchSizeMb > remainingMb) {
-          toast.error(t('files.toastBatchTooLarge', { size: totalBatchSizeMb.toFixed(1), remaining: remainingMb }));
-          return;
+          toast.warning(t('files.toastBatchTooLarge', { size: totalBatchSizeMb.toFixed(1), remaining: remainingMb }));
         }
       }
     } catch {

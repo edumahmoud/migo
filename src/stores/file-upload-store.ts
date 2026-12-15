@@ -11,6 +11,7 @@
 // reloads. On reload, interrupted uploads can be retried
 // using the stored data.
 
+import { uploadFailureReason } from '@/lib/upload-limits';
 import { create } from 'zustand';
 import { supabase, supabaseUrl } from '@/lib/supabase';
 import { waitForSession, getCachedAuthHeaders } from '@/lib/client-auth';
@@ -70,8 +71,9 @@ interface FileUploadState {
 
 // ─── Constants ───
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
-const FILE_SIZE_LIMIT = 4 * 1024 * 1024; // 4MB — threshold for server-side upload
+// No size ceiling lives in the app any more: the bucket inherits the project's global file size
+// limit and storage is the only authority on what it accepts. The 4 MB server-route branch is gone
+// too — that route does not exist, so every file goes straight to storage.
 
 // ─── Helper: generate unique ID ───
 function uid(): string {
@@ -415,27 +417,12 @@ async function startUpload(taskId: string) {
           const usedMb = checkJson.used_mb ?? 0;
           const fileSizeMb = task.fileSize ? task.fileSize / (1024 * 1024) : 0;
 
-          // Block if storage is completely full.
-          if (remainingMb <= 0) {
-            const t = useFileUploadStore.getState().tasks.find((x) => x.id === taskId);
-            if (t?.status === 'cancelled' || t?.status === 'paused') return;
-            store.updateTask(taskId, {
-              status: 'error',
-              error: msg(`المساحة ممتلئة (${usedMb}/${totalQuotaMb} ميجابايت). يرجى تزويد المساحة لمواصلة الرفع.`, `Storage full (${usedMb}/${totalQuotaMb} MB). Please free up space to continue uploading.`),
-            });
-            return;
-          }
-
-          // v134k: Block if the file size EXCEEDS the remaining space.
-          // Don't allow uploading a 2.5MB file when only 2MB remains.
-          if (fileSizeMb > remainingMb) {
-            const t = useFileUploadStore.getState().tasks.find((x) => x.id === taskId);
-            if (t?.status === 'cancelled' || t?.status === 'paused') return;
-            store.updateTask(taskId, {
-              status: 'error',
-              error: msg(`حجم الملف (${fileSizeMb.toFixed(1)} ميجابايت) أكبر من المساحة المتبقية (${remainingMb} ميجابايت). يرجى تزويد المساحة أو حذف بعض الملفات.`, `File size (${fileSizeMb.toFixed(1)} MB) is larger than the remaining space (${remainingMb} MB). Please free up space or delete some files.`),
-            });
-            return;
+          // The plan quota is shown, never enforced: the owner raises it from the admin settings and
+          // buys more storage there, and the app must not refuse a file he has decided to accept.
+          if (remainingMb <= 0 || fileSizeMb > remainingMb) {
+            console.warn(
+              `[File Upload] plan quota is tight (${usedMb}/${totalQuotaMb} MB used, file ${fileSizeMb.toFixed(1)} MB) — uploading anyway; storage decides.`
+            );
           }
         }
       } catch {
@@ -513,85 +500,14 @@ async function startUpload(taskId: string) {
 
     let uploadSucceeded = false;
 
-    // ── Step 3 (PRIMARY): Server-side upload for small files (≤4MB) ──
-    if (fileSize <= FILE_SIZE_LIMIT) {
-      // Check pause/cancel before server-side upload
-      if (!(await checkPauseState(taskId))) return;
-
-      try {
-        store.updateTask(taskId, { progress: 15 });
-
-        // Simulated progress for server-side upload (no native progress events)
-        const startTime = Date.now();
-        const estimatedMs = Math.max(3000, (fileSize / (2 * 1024 * 1024)) * 1000);
-        const simInterval = setInterval(() => {
-          const elapsed = Date.now() - startTime;
-          const ratio = Math.min(elapsed / estimatedMs, 0.85);
-          const pct = Math.round(10 + ratio * 75);
-          const currentTask = useFileUploadStore.getState().tasks.find((t) => t.id === taskId);
-          if (currentTask && currentTask.status === 'uploading') {
-            useFileUploadStore.getState().updateTask(taskId, { progress: pct });
-          } else {
-            clearInterval(simInterval);
-          }
-        }, 500);
-
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', uploadBlob, fileName);
-        uploadFormData.append('userId', task.profileId);
-        uploadFormData.append('customName', task.customName.trim());
-
-        const controller = new AbortController();
-        abortControllers.set(taskId, controller);
-        const timeoutId = setTimeout(() => controller.abort(), 60000);
-
-        const res = await fetch('/api/files/upload', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-          body: uploadFormData,
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeoutId);
-        clearInterval(simInterval);
-        abortControllers.delete(taskId);
-
-        let result: { success: boolean; data?: Record<string, unknown>; error?: string };
-        if (res.ok) {
-          try { result = await res.json(); }
-          catch { result = { success: false, error: msg('استجابة الخادم غير متوقعة', 'Unexpected server response') }; }
-        } else {
-          const errorText = await res.text();
-          try { result = JSON.parse(errorText); }
-          catch { result = { success: false, error: msg(`خطأ HTTP ${res.status}`, `HTTP error ${res.status}`) }; }
-        }
-
-        if (result.success && result.data?.id) {
-          uploadSucceeded = true;
-          // Store the file record for instant UI updates in the uploading component
-          store.updateTask(taskId, { fileRecord: result.data });
-          console.log(`[File Upload] Server-side upload succeeded for ${displayName}`);
-        } else {
-          console.warn(`[File Upload] Server-side upload failed for ${displayName}:`, result.error, '— falling back to direct storage');
-        }
-      } catch (serverErr) {
-        // If aborted due to pause/cancel, return silently
-        const t = useFileUploadStore.getState().tasks.find((x) => x.id === taskId);
-        if (t?.status === 'paused' || t?.status === 'cancelled' || t?.status === 'interrupted') return;
-        console.warn(`[File Upload] Server-side upload error for ${displayName}:`, serverErr instanceof Error ? serverErr.message : serverErr, '— falling back to direct storage');
-      }
-    } else {
-      console.log(`[File Upload] File ${displayName} is ${Math.round(fileSize / 1024 / 1024)}MB, using direct storage`);
-    }
-
-    // ── Step 4 (FALLBACK): Direct upload to Supabase Storage ──
+    // ── Upload straight to Supabase Storage, the only path ──
     if (!uploadSucceeded) {
       // Check pause/cancel before direct upload
       if (!(await checkPauseState(taskId))) return;
 
       let storageUploadSuccess = false;
+      // What storage actually answered, so the row can say why instead of «فشل رفع الملف».
+      let storageFailure = { status: 0, body: '' };
 
       // Try XHR direct upload (real progress)
       try {
@@ -614,6 +530,7 @@ async function startUpload(taskId: string) {
             if (xhr.status >= 200 && xhr.status < 300) {
               resolve();
             } else {
+              storageFailure = { status: xhr.status, body: xhr.responseText || '' };
               reject(new Error(`HTTP ${xhr.status}`));
             }
           });
@@ -698,7 +615,8 @@ async function startUpload(taskId: string) {
       if (!storageUploadSuccess) {
         const t = useFileUploadStore.getState().tasks.find((x) => x.id === taskId);
         if (t?.status === 'paused' || t?.status === 'cancelled' || t?.status === 'interrupted') return;
-        store.updateTask(taskId, { status: 'error', error: msg('فشل رفع الملف', 'File upload failed') });
+        const reason = uploadFailureReason(storageFailure.status, storageFailure.body);
+        store.updateTask(taskId, { status: 'error', error: msg(reason.ar, reason.en) });
         return;
       }
 
