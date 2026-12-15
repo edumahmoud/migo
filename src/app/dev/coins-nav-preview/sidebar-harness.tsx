@@ -13,13 +13,17 @@ import { useLocaleStore } from '@/i18n/locale-store';
  * `/api/coins/status`, which needs a session this fixture page does not have, so the harness passes
  * the override — the item you see is the one a signed-in user sees when COINS_ENABLED is on.
  */
+// Set before the first render on both server and client: the platform's default is English, his
+// screens are Arabic, and switching the locale in an effect would make the two renders disagree.
+useLocaleStore.getState().setLocale('ar');
+
 export default function SidebarHarness({ role }: { role: 'student' | 'teacher' }) {
   const [section, setSection] = useState('coins');
   useEffect(() => {
-    // Open the drawer so a phone-width screenshot shows the menu rather than an empty margin.
-    useAppStore.getState().setSidebarOpen(true);
-    // The platform's own default is English; his screens are Arabic, so the preview is Arabic too.
-    useLocaleStore.getState().setLocale('ar');
+    // `?drawer=1` opens the mobile drawer, so a phone screenshot can show either the menu or the page.
+    if (new URLSearchParams(window.location.search).get('drawer') === '1') {
+      useAppStore.getState().setSidebarOpen(true);
+    }
   }, []);
   return (
     <AppSidebar
