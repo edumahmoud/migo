@@ -15,10 +15,12 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Check, X, ClipboardList, Gift, Search, Users, AlertTriangle } from 'lucide-react';
+import { Loader2, Check, X, ClipboardList, Gift, Search, Users, AlertTriangle, Coins } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import AdminManualActivationPanel from '@/components/admin/admin-manual-activation-panel';
+import AdminCoinsSection from '@/components/admin/admin-coins-section';
+import { useCoinsEnabled } from '@/lib/use-coins-enabled';
 import { GRANTS_SECTION_TITLE } from '@/lib/admin/sections';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { parseStudentCodes, grantExpiryFor, normalizeDigits, arabicDigits, type GrantDurationUnit } from '@/lib/enrollment/grant-lifecycle';
@@ -72,6 +74,8 @@ interface GrantOutcome {
 
 export default function AdminPendingEnrollmentsSection() {
   const { t, locale } = useTranslations();
+  // The Coins tab appears only where the feature is enabled; the three grant tabs stay as they are.
+  const coinsEnabled = useCoinsEnabled();
 
   const [rows, setRows] = useState<PendingEnrollment[]>([]);
   const [activationCount, setActivationCount] = useState<number | null>(null);
@@ -323,6 +327,12 @@ export default function AdminPendingEnrollmentsSection() {
               {activationCount ?? '…'}
             </span>
           </TabsTrigger>
+          {coinsEnabled && (
+            <TabsTrigger value="coins" className="gap-1.5 text-xs font-bold sm:text-sm">
+              <Coins className="h-4 w-4" />
+              {t('nav.coins')}
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* ─── 1) منح مقرر لطالب أو أكثر ─── */}
@@ -521,6 +531,14 @@ export default function AdminPendingEnrollmentsSection() {
         </TabsContent>
 
         {/* ─── 3) طلبات التفعيل المدفوعة ─── */}
+        {coinsEnabled && (
+          <TabsContent value="coins" className="mt-0">
+            {/* Coins live beside the grants, not inside them: the packages, the paid top-ups and the
+                direct grants sit in their own panel, and nothing here replaces or hides a grant. */}
+            <AdminCoinsSection />
+          </TabsContent>
+        )}
+
         <TabsContent value="activation" className="mt-0">
         <section className="rounded-xl border bg-card">
         <div className="p-4">

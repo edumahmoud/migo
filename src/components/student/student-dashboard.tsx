@@ -114,6 +114,7 @@ import SummaryView from '@/components/shared/summary-view';
 import StudentGradesSection from '@/components/student/student-grades-section';
 import StudentTrackingSection from '@/components/student/student-tracking-section';
 import StudentSubscriptionHistorySection from '@/components/student/student-subscription-history-section';
+import CoinsSection from '@/components/shared/coins-section';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 // -------------------------------------------------------
@@ -5953,6 +5954,13 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
         return (
           <SectionErrorBoundary name="SubscriptionHistory">
             <StudentSubscriptionHistorySection profile={profile} />
+          </SectionErrorBoundary>
+        );
+      case 'coins':
+        // «الكوينز» is its own page: it needs no course, no enrolment and no subscription.
+        return (
+          <SectionErrorBoundary name="Coins">
+            <CoinsSection />
           </SectionErrorBoundary>
         );
       default:

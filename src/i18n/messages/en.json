@@ -309,6 +309,7 @@
     "logoutSuccess": "Logged out"
   },
   "nav": {
+    "coins": "Coins",
     "dashboard": "Dashboard",
     "subjects": "Subjects",
     "chat": "Chat",

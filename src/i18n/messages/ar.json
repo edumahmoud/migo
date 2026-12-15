@@ -309,6 +309,7 @@
     "logoutSuccess": "تم تسجيل الخروج"
   },
   "nav": {
+    "coins": "الكوينز",
     "guardians": "أولياء الأمور",
     "dashboard": "لوحة التحكم",
     "subjects": "المقررات",

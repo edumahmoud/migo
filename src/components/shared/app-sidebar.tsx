@@ -34,6 +34,7 @@ import {
   Lock,
   Award,
   Fingerprint,
+  Coins as CoinsIcon,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -43,6 +44,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
+import { useCoinsEnabled } from '@/lib/use-coins-enabled';
 import { useAppStore } from '@/stores/app-store';
 import { useTranslations } from '@/i18n/use-translations';
 import { useAuthStore } from '@/stores/auth-store';
@@ -59,6 +61,8 @@ interface AppSidebarProps {
   activeSection: string;
   onSectionChange: (section: string) => void;
   customNavItems?: NavItem[];
+  /** Fixture previews only: draw the Coins entry without a server round-trip. The app never sets it. */
+  coinsEnabledOverride?: boolean;
 }
 
 interface NavItem {
@@ -84,6 +88,9 @@ const studentNavItems: NavItem[] = [
   { id: 'assignments', labelKey: 'nav.assignments', icon: <FileSpreadsheet className="h-5 w-5" /> },
   { id: 'videos', labelKey: 'nav.videos', icon: <Video className="h-5 w-5" /> },
   { id: 'files', labelKey: 'nav.files', icon: <FolderOpen className="h-5 w-5" /> },
+  // «الكوينز» stands on its own: buying coins is not buying a course, so it sits beside the
+  // other tools and appears only when the feature is enabled for this environment.
+  { id: 'coins', labelKey: 'nav.coins', icon: <CoinsIcon className="h-5 w-5" /> },
   { id: 'todos', labelKey: 'nav.todos', icon: <ListTodo className="h-5 w-5" /> },
   { id: 'calendar', labelKey: 'nav.calendar', icon: <CalendarIcon className="h-5 w-5" /> },
   { id: 'reports', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
@@ -107,6 +114,8 @@ const teacherNavItems: NavItem[] = [
   { id: 'tracking', labelKey: 'nav.tracking', icon: <Activity className="h-5 w-5" /> },
   { id: 'videos', labelKey: 'nav.videos', icon: <Video className="h-5 w-5" /> },
   { id: 'files', labelKey: 'nav.files', icon: <FolderOpen className="h-5 w-5" /> },
+  // A teacher buys coins for the same AI tools, so the entry is theirs too — not a course action.
+  { id: 'coins', labelKey: 'nav.coins', icon: <CoinsIcon className="h-5 w-5" /> },
   { id: 'todos', labelKey: 'nav.todos', icon: <ListTodo className="h-5 w-5" /> },
   { id: 'calendar', labelKey: 'nav.calendar', icon: <CalendarIcon className="h-5 w-5" /> },
   { id: 'reports', labelKey: 'nav.complaints', icon: <ShieldAlert className="h-5 w-5" /> },
@@ -268,6 +277,7 @@ export default function AppSidebar({
   activeSection,
   onSectionChange,
   customNavItems,
+  coinsEnabledOverride,
 }: AppSidebarProps) {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -275,7 +285,12 @@ export default function AppSidebar({
   const { user } = useAuthStore();
   const { t, isRTL, direction } = useTranslations();
   const [stickyModalOpen, setStickyModalOpen] = useState(false);
-  const navItems = customNavItems || (role === 'student' ? studentNavItems : (role === 'admin' || role === 'superadmin') ? [] : teacherNavItems);
+  const coinsGate = useCoinsEnabled();
+  const coinsEnabled = coinsEnabledOverride ?? coinsGate;
+  const baseNavItems = customNavItems || (role === 'student' ? studentNavItems : (role === 'admin' || role === 'superadmin') ? [] : teacherNavItems);
+  // The Coins entry is drawn only when the server says the feature is on for this environment;
+  // everything else is untouched, so a deployment without the flag looks exactly as it does today.
+  const navItems = coinsEnabled ? baseNavItems : baseNavItems.filter((item) => item.id !== 'coins');
 
   // On tablet, treat sidebar as collapsed (compact icon-only mode) unless explicitly opened
   const collapsed = isTablet ? !sidebarOpen : !sidebarOpen;

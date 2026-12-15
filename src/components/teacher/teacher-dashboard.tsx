@@ -77,6 +77,7 @@ import PersonalFilesSection from '@/components/shared/personal-files-section';
 import { SectionErrorBoundary } from '@/components/shared/section-error-boundary';
 import NotificationsSection from '@/components/shared/notifications-section';
 import AllVideosSection from '@/components/shared/all-videos-section';
+import CoinsSection from '@/components/shared/coins-section';
 import TodoSection from '@/components/shared/todo-section';
 import CheatAlertsSection from '@/components/teacher/cheat-alerts-section';
 import CalendarSection from '@/components/shared/calendar-section';
@@ -2681,6 +2682,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                 )}
                 {activeSection === 'videos' && <SectionErrorBoundary name="Videos"><AllVideosSection profile={profile} role="teacher" /></SectionErrorBoundary>}
                 {activeSection === 'reports' && <SectionErrorBoundary name="Reports"><ReportsSection profile={profile} role="teacher" /></SectionErrorBoundary>}
+                {activeSection === 'coins' && <SectionErrorBoundary name="Coins"><CoinsSection /></SectionErrorBoundary>}
                 {activeSection === 'todos' && <SectionErrorBoundary name="Todos"><TodoSection profile={profile} /></SectionErrorBoundary>}
                 {activeSection === 'calendar' && <SectionErrorBoundary name="Calendar"><CalendarSection profile={profile} /></SectionErrorBoundary>}
                 {activeSection === 'analytics' && renderAnalytics()}

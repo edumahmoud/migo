@@ -18,6 +18,10 @@ import type { GatewayConfiguration, GatewayCredentials, PaymentGateway } from '@
  *     leaning on the course webhook, which is a shared, merchant-wide setting.
  * A provider that has the checkout but no read-back cannot be confirmed in isolation, so the rail
  * refuses it rather than borrowing the course callback.
+ *
+ * What is checked here is the adapter's *declared* capability, nothing more. Whether that read-back
+ * actually answers for a real sandbox payment has not been exercised — no coin checkout has run
+ * against a provider — so this is a gate on what the adapter says it can do, not proof that it does.
  */
 
 export type CoinGatewayFailure =
