@@ -20,6 +20,8 @@ describe('refine prompt rules', () => {
     expect(refine).toContain('قائمة أمثلة مفتوحة');
     expect(refine).toContain('قاعدة تعلو على ما سبق');
     expect(refine).toContain('القائمة المفتوحة لا تُستعاد أبداً');
+    expect(refine).toContain('لا تُضف أي جملة أو فكرة أو مثال');
+    expect(refine).toContain('لا تُكمل النص إذا انتهى مبتوراً');
   });
 
   test('the model is told not to greet the student or write a preamble', () => {
