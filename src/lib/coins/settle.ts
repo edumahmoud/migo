@@ -1,6 +1,6 @@
 import { supabaseServer } from '@/lib/supabase-server';
 import { creditFromPayment, getBalance } from '@/lib/coins/service';
-import { verifyCoinPayment } from '@/lib/coins/provider';
+import { verifyCoinOrderByReference, verifyCoinPayment } from '@/lib/coins/provider';
 
 /**
  * Settle one coin top-up from the provider's own read-back.
@@ -153,6 +153,31 @@ export async function settleCoinOrder(order: CoinOrderRow): Promise<CoinSettleme
     }
 
     if (attempt < READ_BACK_ATTEMPTS) await wait(READ_BACK_DELAY_MS);
+  }
+
+  // The session read-back could not decide. Ask the provider about the ORDER instead: it keys on
+  // the merchant reference we sent, so it still answers when the session endpoint does not.
+  if (order.provider_order_ref) {
+    const byReference = await verifyCoinOrderByReference({
+      provider: order.provider,
+      providerOrderReference: order.provider_order_ref,
+      gatewayId: order.gateway_id,
+    });
+    if (byReference?.paid && byReference.transactionId) {
+      if (
+        byReference.amount !== undefined
+        && (Number(byReference.amount) !== Number(order.price_egp)
+          || (byReference.currency && byReference.currency !== order.currency))
+      ) {
+        return { outcome: 'mismatch' };
+      }
+      try {
+        const result = await creditFromPayment({ coinOrderId: order.id, providerTxnId: byReference.transactionId });
+        return { outcome: 'credited', credited: result.credited, balance: result.balance };
+      } catch (error) {
+        return { outcome: 'failed', error: error instanceof Error ? error.message : 'credit_failed' };
+      }
+    }
   }
 
   return { outcome: 'pending', status: lastStatus };

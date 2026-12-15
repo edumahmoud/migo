@@ -105,3 +105,50 @@ export async function verifyCoinPayment(input: {
     currency: result.currency,
   };
 }
+
+/**
+ * Read an order-level answer from the provider when the session read-back cannot decide.
+ *
+ * WHY: GET /v3/payment/sessions/{id}/payment answers only SUCCESS/FAILURE/pending, and on a
+ * Kashier test-mode session it kept answering something that never maps to paid — eight minutes
+ * after a payment its own webhook had already verified. The order-level lookup keys on the
+ * merchant order id we sent (already stored as provider_order_ref) and needs no session id, so it
+ * still settles a paid order when the session endpoint is useless.
+ */
+export async function verifyCoinOrderByReference(input: {
+  provider: string;
+  providerOrderReference: string;
+  gatewayId?: string | null;
+}): Promise<{ paid: boolean; transactionId?: string; amount?: number; currency?: string } | null> {
+  let query = supabaseServer
+    .from('payment_gateways')
+    .select('id, provider, environment, credentials_encrypted, configuration_encrypted');
+
+  query = input.gatewayId
+    ? query.eq('id', input.gatewayId)
+    : query.eq('provider', input.provider).eq('environment', 'sandbox');
+
+  const { data } = await query.maybeSingle();
+  const gateway = data as { credentials_encrypted: string | null; configuration_encrypted: string | null } | null;
+  if (!gateway?.credentials_encrypted) return null;
+
+  const adapter = GatewayRegistry.get(input.provider as never);
+  if (!adapter || typeof adapter.listTransactions !== 'function') return null;
+
+  const credentials = decrypt(gateway.credentials_encrypted);
+  const configuration = gateway.configuration_encrypted ? decrypt(gateway.configuration_encrypted) : undefined;
+
+  try {
+    const transactions = await adapter.listTransactions(input.providerOrderReference, credentials, configuration);
+    const paidTx = (transactions || []).find((tx) => tx.success === true);
+    if (!paidTx) return null;
+    return {
+      paid: true,
+      transactionId: paidTx.id,
+      amount: typeof paidTx.amountCents === 'number' ? paidTx.amountCents / 100 : undefined,
+      currency: paidTx.currency,
+    };
+  } catch {
+    return null;
+  }
+}
