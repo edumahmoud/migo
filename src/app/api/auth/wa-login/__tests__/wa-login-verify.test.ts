@@ -70,14 +70,15 @@ describe('verifying a WhatsApp sign-in code', () => {
     expect(state.proofs).toHaveLength(0);
   });
 
-  test('a verified code returns the one-time token and the 2FA proof', async () => {
+  test('a verified code returns the one-time token and no second-factor proof', async () => {
     state.providerVerified = true;
     const res = await call({ identifier: 'a@example.test', code: '123456' });
     const json = await res.json();
     expect(json.success).toBe(true);
     expect(json.tokenHash).toBe('hash-1');
-    expect(typeof json.proof).toBe('string');
-    expect(state.proofs[0]?.purpose).toBe('tglogin-proof');
+    // A phone code is one factor. It must not satisfy a second one, so no proof row is written.
+    expect(json.proof).toBeUndefined();
+    expect(state.proofs).toHaveLength(0);
   });
 
   test('an expired session is refused before the provider is asked', async () => {

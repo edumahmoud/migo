@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes, createHash } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 import { resolveTgLoginUser } from '@/lib/tg-login-identifier';
@@ -12,8 +11,13 @@ import '@/lib/messaging/authevo/adapter';
  * POST /api/auth/wa-login/verify  { identifier, code }
  *
  * Checks a WhatsApp sign-in code. Authevo generated it and checks it; we never see the code itself.
- * On success it returns a one-time token the client trades for a normal session, exactly like the
- * Telegram code path, plus the proof that lets the new session skip a second code.
+ * On success it returns a one-time token the client trades for a normal session.
+ *
+ * It deliberately issues NO second-factor proof. A WhatsApp code proves control of the phone, which
+ * is one factor; an account that is required to pass a second one must still pass it, so the session
+ * this returns is treated exactly like a password sign-in by the 2FA gate. That is the difference
+ * between this path and the older Telegram one, and it is the reason this one can be switched on
+ * without weakening anybody's second factor.
  *
  * Every failure gives the same answer, so it says nothing about whether the account exists.
  */
@@ -58,14 +62,9 @@ export async function POST(request: NextRequest) {
   const tokenHash = link?.properties?.hashed_token;
   if (error || !tokenHash) return NextResponse.json({ success: false, error: 'تعذر تسجيل الدخول' }, { status: 500 });
 
-  // Same one-time proof the Telegram path issues, so the 2FA gate is not asked for a second code.
-  const proof = randomBytes(24).toString('hex');
-  await supabaseServer.from('otp_codes').insert({
-    user_id: user.id, phone: user.phone, purpose: 'tglogin-proof', status: 'otp_only',
-    code_hash: createHash('sha256').update(proof).digest('hex'), code_salt: 'proof',
-    expires_at: new Date(Date.now() + 2 * 60_000).toISOString(),
-  });
-  return NextResponse.json({ success: true, email: user.email, tokenHash, proof });
+  // No 2FA proof on purpose: the second factor, where the account is required to pass one, is still
+  // required after this sign-in.
+  return NextResponse.json({ success: true, email: user.email, tokenHash });
 }
 
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };
