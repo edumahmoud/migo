@@ -95,6 +95,8 @@ export interface RefineInChunksOptions {
   /** Do not start a part with less than this much time left. */
   minTimeForPartMs?: number;
   maxAttemptsPerPart?: number;
+  /** How many parts to format at once. Parts keep their order either way. */
+  concurrency?: number;
   now?: () => number;
 }
 
@@ -115,6 +117,7 @@ export async function refineInChunks(options: RefineInChunksOptions): Promise<Ch
     minRatio = 0.6,
     minTimeForPartMs = 12000,
     maxAttemptsPerPart = 2,
+    concurrency = 1,
     now = Date.now,
   } = options;
 
@@ -123,14 +126,7 @@ export async function refineInChunks(options: RefineInChunksOptions): Promise<Ch
   const parts: ChunkOutcome[] = [];
   let partial = false;
 
-  for (let index = 0; index < chunks.length; index++) {
-    const input = chunks[index];
-
-    if (deadlineMs - now() < minTimeForPartMs) {
-      partial = true;
-      break;
-    }
-
+  const formatPart = async (input: string, index: number): Promise<{ outcome: ChunkOutcome; text: string }> => {
     const attempts: ChunkAttempt[] = [];
     let best = '';
     let accepted = false;
@@ -167,9 +163,24 @@ export async function refineInChunks(options: RefineInChunksOptions): Promise<Ch
       break;
     }
 
-    parts.push({ index, inputChars: input.trim().length, outputChars: best.length, attempts });
-    formatted.push(best);
-    void accepted;
+    return {
+      outcome: { index, inputChars: input.trim().length, outputChars: best.length, attempts },
+      text: best,
+    };
+  };
+
+  const waveSize = Math.max(1, concurrency);
+  for (let start = 0; start < chunks.length; start += waveSize) {
+    if (deadlineMs - now() < minTimeForPartMs) {
+      partial = true;
+      break;
+    }
+    const wave = chunks.slice(start, start + waveSize);
+    const done = await Promise.all(wave.map((input, offset) => formatPart(input, start + offset)));
+    for (const item of done) {
+      parts.push(item.outcome);
+      formatted.push(item.text);
+    }
   }
 
   return {

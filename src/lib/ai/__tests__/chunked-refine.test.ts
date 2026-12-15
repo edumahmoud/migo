@@ -125,6 +125,23 @@ describe('refineInChunks', () => {
     expect(result.parts.length).toBe(1);
   });
 
+  test('formats several parts at once and keeps their order', async () => {
+    const content = ['أ'.repeat(50), 'ب'.repeat(50), 'ج'.repeat(50)].join('\n');
+    const result = await refineInChunks({
+      content,
+      maxChars: 60,
+      deadlineMs: farDeadline,
+      now,
+      concurrency: 3,
+      refine: async text => `<${text}>`,
+    });
+    expect(result.parts.length).toBe(3);
+    expect(result.parts.map(p => p.index)).toEqual([0, 1, 2]);
+    expect(result.text.startsWith('<')).toBe(true);
+    expect(result.text.indexOf('أ')).toBeLessThan(result.text.indexOf('ب'));
+    expect(result.text.indexOf('ب')).toBeLessThan(result.text.indexOf('ج'));
+  });
+
   test('reports per-part input and output sizes', async () => {
     const content = ['ط'.repeat(50), 'ي'.repeat(50)].join('\n');
     const result = await refineInChunks({

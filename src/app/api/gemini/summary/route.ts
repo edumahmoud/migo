@@ -369,6 +369,9 @@ export async function PUT(request: NextRequest) {
         content: originalContent,
         maxChars: REFINE_CHUNK_CHARS,
         deadlineMs: requestStartTime + 50000,
+        // Three parts at a time: the pool has three keys, and sequentially the 60s
+        // function limit runs out before the end of a book this size.
+        concurrency: 3,
         refine: part => refineTranscribedText(part, refineStudentName),
       });
       rawRefined = chunked.text;
