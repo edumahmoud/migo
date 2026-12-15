@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateSummary, refineTranscribedText, isAiError, type AiProviderError } from '@/lib/ai';
 import { cleanGeneratedDocument } from '@/lib/ai/output-guard';
+import { refineInChunks } from '@/lib/ai/chunked-refine';
 
 // IMPORTANT: On Vercel Hobby plan, maxDuration is capped at 60s.
 // The AI layer manages a global timeout budget (53s) that accounts for
@@ -353,7 +354,38 @@ export async function PUT(request: NextRequest) {
 
     // Refine the transcribed text using AI (v135d: always keeps source language)
     console.log('[Summary API] Refining transcribed text for:', summaryId, 'content length:', originalContent.length);
-    const rawRefined = await refineTranscribedText(originalContent, refineStudentName);
+    // One pass over a long document comes back as a fragment: a 42,758-character book
+    // was formatted into 750 characters (its table of contents) in a single call. Long
+    // input is formatted in parts, stitched back in order, and a part that loses most of
+    // its input is retried instead of being stitched in short.
+    const REFINE_CHUNK_CHARS = 6000;
+    const CHUNKED_REFINE_ABOVE = 8000;
+    let rawRefined: string;
+    let chunkReport: Awaited<ReturnType<typeof refineInChunks>>['parts'] | null = null;
+    let chunkedPartial = false;
+
+    if (originalContent.length > CHUNKED_REFINE_ABOVE) {
+      const chunked = await refineInChunks({
+        content: originalContent,
+        maxChars: REFINE_CHUNK_CHARS,
+        deadlineMs: requestStartTime + 50000,
+        refine: part => refineTranscribedText(part, refineStudentName),
+      });
+      rawRefined = chunked.text;
+      chunkReport = chunked.parts;
+      chunkedPartial = chunked.partial;
+      console.log('[Summary API] refine chunked:',
+        'parts:', chunked.parts.length,
+        '| input chars:', chunked.inputChars,
+        '| output chars:', chunked.outputChars,
+        '| partial:', chunked.partial,
+        '| parts detail:', JSON.stringify(chunked.parts.map(p => ({
+          i: p.index, in: p.inputChars, out: p.outputChars,
+          attempts: p.attempts.map(a => a.rejected || 'ok'),
+        }))));
+    } else {
+      rawRefined = await refineTranscribedText(originalContent, refineStudentName);
+    }
 
     // Same guard as generation: the refined copy must not invent facts, answer the
     // book's quizzes, or open with the model talking to the student.
@@ -392,7 +424,7 @@ export async function PUT(request: NextRequest) {
         // Return the refined text anyway so the client has it
         return NextResponse.json({
           success: true,
-          data: { ...existing, summary_content: refinedText },
+          data: { ...existing, summary_content: refinedText, format_parts: chunkReport, format_partial: chunkedPartial },
           saved: dbUpdateSucceeded,
         }, { headers: rateLimitHeaders });
       }
@@ -418,7 +450,7 @@ export async function PUT(request: NextRequest) {
         // Still return the refined text — the client can use it
         return NextResponse.json({
           success: true,
-          data: { ...existing, summary_content: refinedText },
+          data: { ...existing, summary_content: refinedText, format_parts: chunkReport, format_partial: chunkedPartial },
           saved: false,
         }, { headers: rateLimitHeaders });
       }
@@ -435,14 +467,14 @@ export async function PUT(request: NextRequest) {
       // Return the refined text anyway — client can save it via a separate request
       return NextResponse.json({
         success: true,
-        data: { ...existing, summary_content: refinedText },
+        data: { ...existing, summary_content: refinedText, format_parts: chunkReport, format_partial: chunkedPartial },
         saved: false,
       }, { headers: rateLimitHeaders });
     }
 
     return NextResponse.json({
       success: true,
-      data: updatedData,
+      data: updatedData ? { ...updatedData, format_parts: chunkReport, format_partial: chunkedPartial } : updatedData,
       saved: dbUpdateSucceeded,
     }, { headers: rateLimitHeaders });
   } catch (error: unknown) {
