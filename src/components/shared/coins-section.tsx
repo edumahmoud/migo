@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
 import { kashierSessionUrl, parseKashierSessionUrl, type IframeCheckout } from '@/lib/payment/in-app-checkout';
+import { primeCoinsEnabled } from '@/lib/use-coins-enabled';
 
 /**
  * «الكوينز» — the user's balance and the published packages.
@@ -63,10 +64,11 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         .then((res) => res.json())
         .catch(() => null);
 
-      const overview = (await overviewPromise) as { balance?: number; packages?: PackageRow[] } | null;
+      const overview = (await overviewPromise) as { balance?: number; packages?: PackageRow[]; enabled?: boolean } | null;
       if (overview) {
         setBalance(Number(overview.balance ?? 0));
         setPackages(overview.packages ?? []);
+        if (overview.enabled === true) primeCoinsEnabled(true);
         setLoading(false);
       }
 

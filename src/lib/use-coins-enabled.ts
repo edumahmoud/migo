@@ -12,6 +12,11 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
  */
 let cached: boolean | null = null;
 
+/** Let a surface that already learned the flag (the coins overview) prime the menu check. */
+export function primeCoinsEnabled(value: boolean): void {
+  cached = value;
+}
+
 export function useCoinsEnabled(): boolean {
   const [enabled, setEnabled] = useState<boolean>(cached ?? false);
 
