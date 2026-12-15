@@ -1,0 +1,190 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Coins, Loader2, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+
+/**
+ * «الكوينز» في لوحة الإدارة: الباقات المنشورة، المنح المباشر بكود أو إيميل، وطابور طلبات الشحن
+ * التي تحتاج تدخلاً بشرياً. كل منح يكتب صف في سجل الكوينز باسم الأدمن والسبب.
+ */
+
+interface AdminPackage {
+  id: string; name: string; coins: number; price_egp: number; currency: string;
+  audience: string; is_active: boolean; sort_order: number;
+}
+interface CoinOrder {
+  id: string; coins: number; price_egp: number; currency: string; provider: string;
+  provider_order_ref: string | null; status: string; created_at: string;
+  user: { name: string | null; email: string | null; role: string } | null;
+}
+
+const STATUS_AR: Record<string, string> = {
+  pending: 'بانتظار الدفع',
+  awaiting_confirmation: 'بانتظار التأكيد',
+  paid: 'مدفوع',
+  credited: 'تم الشحن',
+  failed: 'فشل',
+  cancelled: 'ملغي',
+  refunded: 'مسترد',
+};
+
+export default function AdminCoinsSection({ preview }: { preview?: { packages: AdminPackage[]; orders: CoinOrder[] } } = {}) {
+  const [packages, setPackages] = useState<AdminPackage[]>(preview?.packages ?? []);
+  const [orders, setOrders] = useState<CoinOrder[]>(preview?.orders ?? []);
+  const [loading, setLoading] = useState(!preview);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false });
+  const [grant, setGrant] = useState({ identifier: '', delta: '', note: '' });
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const headers = await getCachedAuthHeaders();
+      const [pkgRes, ordersRes] = await Promise.all([
+        fetch('/api/admin/coins/packages', { headers }),
+        fetch('/api/admin/coins/orders', { headers }),
+      ]);
+      const pkgJson = (await pkgRes.json()) as { packages?: AdminPackage[] };
+      const ordersJson = (await ordersRes.json()) as { orders?: CoinOrder[] };
+      setPackages(pkgJson.packages ?? []);
+      setOrders(ordersJson.orders ?? []);
+    } catch {
+      toast.error('تعذّر تحميل بيانات الكوينز');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { if (!preview) void load(); }, [load, preview]);
+
+  async function savePackage() {
+    setBusy('package');
+    try {
+      const res = await fetch('/api/admin/coins/packages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ ...form, coins: Number(form.coins), price_egp: Number(form.price_egp) }),
+      });
+      const json = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر الحفظ'); return; }
+      toast.success('تم حفظ الباقة');
+      setForm({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false });
+      await load();
+    } finally { setBusy(null); }
+  }
+
+  async function toggle(pkg: AdminPackage) {
+    setBusy(pkg.id);
+    try {
+      await fetch('/api/admin/coins/packages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ ...pkg, is_active: !pkg.is_active }),
+      });
+      await load();
+    } finally { setBusy(null); }
+  }
+
+  async function grantCoins() {
+    setBusy('grant');
+    try {
+      const res = await fetch('/api/admin/coins/grants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ ...grant, delta: Number(grant.delta) }),
+      });
+      const json = (await res.json()) as { success?: boolean; balance?: number; error?: string };
+      if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر المنح'); return; }
+      toast.success(`تم المنح. الرصيد الآن ${json.balance ?? 0} كوين`);
+      setGrant({ identifier: '', delta: '', note: '' });
+    } finally { setBusy(null); }
+  }
+
+  async function review(order: CoinOrder, action: 'confirm' | 'reject') {
+    setBusy(order.id);
+    try {
+      const res = await fetch(`/api/admin/coins/orders/${order.id}/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ action, note: action === 'reject' ? 'رفض من لوحة الإدارة' : 'تأكيد يدوي' }),
+      });
+      const json = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر تنفيذ الإجراء'); return; }
+      await load();
+    } finally { setBusy(null); }
+  }
+
+  return (
+    <section dir="rtl" className="space-y-5">
+      <header className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+          <Coins className="h-5 w-5" />
+        </span>
+        <div>
+          <h2 className="text-lg font-bold text-slate-800">الكوينز</h2>
+          <p className="text-xs text-slate-500">باقات الشحن، المنح المباشر، وطلبات تحتاج تأكيداً بشرياً.</p>
+        </div>
+      </header>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-semibold text-slate-700">باقة جديدة</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-5">
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="اسم الباقة" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input value={form.coins} onChange={(e) => setForm({ ...form, coins: e.target.value })} placeholder="عدد الكوينز" inputMode="numeric" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input value={form.price_egp} onChange={(e) => setForm({ ...form, price_egp: e.target.value })} placeholder="السعر (ج.م)" inputMode="decimal" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <select value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="both">الجميع</option>
+            <option value="teacher">المعلمون</option>
+            <option value="student">الطلاب</option>
+          </select>
+          <button onClick={savePackage} disabled={busy === 'package'} className="flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            {busy === 'package' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} حفظ
+          </button>
+        </div>
+        <ul className="mt-4 divide-y divide-slate-100">
+          {packages.map((pkg) => (
+            <li key={pkg.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="font-medium text-slate-700">{pkg.name}</span>
+              <span className="text-slate-500">{pkg.coins.toLocaleString('ar-EG')} كوين · {Number(pkg.price_egp).toLocaleString('ar-EG')} ج.م</span>
+              <span className={pkg.is_active ? 'text-emerald-600' : 'text-slate-400'}>{pkg.is_active ? 'منشورة' : 'غير منشورة'}</span>
+              <button onClick={() => toggle(pkg)} disabled={busy === pkg.id} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                {pkg.is_active ? 'إيقاف' : 'نشر'}
+              </button>
+            </li>
+          ))}
+          {!loading && packages.length === 0 ? <li className="py-3 text-sm text-slate-500">لا توجد باقات بعد.</li> : null}
+        </ul>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-semibold text-slate-700">منح مباشر بكود أو إيميل</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-4">
+          <input value={grant.identifier} onChange={(e) => setGrant({ ...grant, identifier: e.target.value })} placeholder="الإيميل أو كود الطالب/المعلم" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input value={grant.delta} onChange={(e) => setGrant({ ...grant, delta: e.target.value })} placeholder="عدد الكوينز (سالب للخصم)" inputMode="numeric" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input value={grant.note} onChange={(e) => setGrant({ ...grant, note: e.target.value })} placeholder="السبب" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <button onClick={grantCoins} disabled={busy === 'grant'} className="rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">منح</button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-semibold text-slate-700">طلبات الشحن</h3>
+        <ul className="mt-3 divide-y divide-slate-100">
+          {orders.map((order) => (
+            <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span className="text-slate-700">{order.user?.name ?? '—'} <span className="text-xs text-slate-400">{order.user?.email ?? ''}</span></span>
+              <span className="text-slate-500">{order.coins.toLocaleString('ar-EG')} كوين · {Number(order.price_egp).toLocaleString('ar-EG')} {order.currency === 'EGP' ? 'ج.م' : order.currency}</span>
+              <span className="text-xs text-slate-500">{STATUS_AR[order.status] ?? order.status}</span>
+              <span className="flex gap-2">
+                <button onClick={() => review(order, 'confirm')} disabled={busy === order.id || order.status === 'credited'} className="rounded-lg bg-emerald-600 px-2 py-1 text-xs text-white disabled:opacity-50">تأكيد</button>
+                <button onClick={() => review(order, 'reject')} disabled={busy === order.id || order.status === 'credited'} className="rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-600 disabled:opacity-50">رفض</button>
+              </span>
+            </li>
+          ))}
+          {!loading && orders.length === 0 ? <li className="py-3 text-sm text-slate-500">لا توجد طلبات.</li> : null}
+        </ul>
+      </div>
+    </section>
+  );
+}

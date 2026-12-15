@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'crypto';
+import { resolveQuizOrigin } from '@/lib/coins/quiz-origin';
+import { chargeCoins } from '@/lib/coins/gate';
 import { evaluateCompletionAnswer, evaluateCompletionDetailed, isAiError } from '@/lib/ai';
 
 // Allow up to 60 seconds for AI evaluation
@@ -30,6 +33,21 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { question, correctAnswer, studentAnswer, detailed } = body;
 
+    // Coins: course-exam grading/explanation is exempt and verified from the quiz row, never from
+    // the client's word. A study quiz is metered when COINS_ENABLED is on; no id means free.
+    const quizId = typeof (body as { quizId?: unknown }).quizId === 'string' ? String((body as { quizId?: unknown }).quizId) : null;
+    const origin = await resolveQuizOrigin({
+      quizId,
+      callerId: authResult.user.id,
+      question: typeof (body as { question?: unknown }).question === 'string' ? String((body as { question?: unknown }).question) : '',
+    });
+    if (!origin.allowed) {
+      return NextResponse.json({ success: false, error: 'هذا السؤال لا يخص حسابك', code: 'QUIZ_NOT_YOURS' }, { status: 403 });
+    }
+    if (!origin.exempt) {
+      const coinBlock = await chargeCoins({ userId: authResult.user.id, action: 'study_grade', ref: `${quizId}:${randomUUID()}`, note: origin.kind });
+      if (coinBlock) return coinBlock;
+    }
     if (!question || !studentAnswer) {
       return NextResponse.json(
         { success: false, error: 'السؤال وإجابة الطالب مطلوبان' },
