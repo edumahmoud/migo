@@ -82,7 +82,10 @@ export async function POST(request: NextRequest) {
   }
 
   const order = inserted as { id: string; price_egp: number; currency: string; coins: number };
-  const redirectUrl = `/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
+  // The provider gets an absolute URL: Kashier rejects a relative one with
+  // 400 "merchantRedirect" must be a valid URL, before a session exists. The course checkout
+  // passes an absolute URL the same way.
+  const redirectUrl = `${request.nextUrl.origin}/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
 
   if (resolution.ok) {
     let session: Awaited<ReturnType<typeof createCoinCheckout>> = null;

@@ -16,6 +16,7 @@ const state = {
   updates: [] as Record<string, unknown>[],
   resolution: { ok: true, gateway: { id: 'gw-paymob', provider: 'paymob' } } as Record<string, unknown>,
   session: { provider: 'paymob', gatewayId: 'gw-paymob', checkoutUrl: 'https://pay.example/checkout', paymentReference: 'pay-123', providerOrderReference: 'ord-123' } as Record<string, unknown> | null,
+  lastInput: null as Record<string, unknown> | null,
 };
 
 function builder(table: string) {
@@ -57,7 +58,10 @@ mock.module('@/lib/coins/gateway', () => ({
 }));
 
 mock.module('@/lib/coins/provider', () => ({
-  createCoinCheckout: async () => state.session,
+  createCoinCheckout: async (input: Record<string, unknown>) => {
+    state.lastInput = input;
+    return state.session;
+  },
 }));
 
 const { POST } = await import('@/app/api/coins/checkout/route');
@@ -76,6 +80,7 @@ beforeEach(() => {
   state.packageRow = { id: 'pkg-1', name: 'تجربة', coins: 1000, price_egp: 100, currency: 'EGP', is_active: true, audience: 'both' };
   state.resolution = { ok: true, gateway: { id: 'gw-paymob', provider: 'paymob' } };
   state.session = { provider: 'paymob', gatewayId: 'gw-paymob', checkoutUrl: 'https://pay.example/checkout', paymentReference: 'pay-123', providerOrderReference: 'ord-123' };
+  state.lastInput = null;
   delete process.env.COINS_MOCK_CHECKOUT;
 });
 
@@ -90,6 +95,16 @@ describe('POST /api/coins/checkout — active gateway', () => {
     expect(insert?.provider).toBe('paymob');
     expect(insert?.gateway_id).toBe('gw-paymob');
     expect((json.order as Record<string, unknown>).checkout_url).toBe('https://pay.example/checkout');
+  });
+
+  test('hands the provider an absolute redirect URL, never a relative path', async () => {
+    // Kashier answers 400 "merchantRedirect" must be a valid URL to a relative path, and the
+    // order then dies before any checkout page exists.
+    await POST(request());
+    const redirect = String(state.lastInput?.redirectUrl ?? '');
+    expect(redirect.startsWith('https://app.example/coins/sandbox-pay?')).toBe(true);
+    expect(redirect).toContain('ref=coin_');
+    expect(redirect).toContain('sig=');
   });
 
   test('stores the provider payment reference for read-back', async () => {
