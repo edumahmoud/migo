@@ -513,7 +513,8 @@ async function startUpload(taskId: string) {
       try {
         await new Promise<void>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
-          xhr.timeout = 5 * 60 * 1000; // 5 min
+          // No timeout: a lecture uploaded from a phone on a slow uplink must be allowed to finish.
+          // The browser's own connection limits are the only ceiling left, and the user can cancel.
 
           // Store XHR reference for abort on pause/cancel
           activeXHRs.set(taskId, xhr);
