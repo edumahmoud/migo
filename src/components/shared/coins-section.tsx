@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { GoldCoin } from '@/components/shared/coin-art';
+import { GoldCoin, CoinTrio } from '@/components/shared/coin-art';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 
@@ -95,7 +95,7 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
     <section dir="rtl" className="space-y-4">
       <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
-          <GoldCoin size={44} className="shrink-0" />
+          <CoinTrio size={50} className="shrink-0" />
           <div className="min-w-0">
             <p className="text-sm text-slate-500">رصيد الكوينز</p>
             <p className="flex items-baseline gap-1.5 text-3xl font-bold tabular-nums text-slate-900">
@@ -113,33 +113,31 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
         {packages.map((pkg) => (
           <div
             key={pkg.id}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-sky-300 hover:shadow-md"
+            className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-sky-300 hover:shadow-md"
           >
-            <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-amber-50">
-                <GoldCoin size={36} />
-              </span>
+            <div className="flex items-center gap-2.5">
+              <CoinTrio size={34} className="shrink-0" />
               <div className="min-w-0 flex-1">
                 {titleAddsInformation(pkg) ? (
                   <p className="truncate text-sm font-medium text-slate-500">{pkg.name}</p>
                 ) : null}
                 <p className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold tabular-nums leading-tight text-slate-900">
+                  <span className="text-xl font-bold tabular-nums leading-tight text-slate-900">
                     {pkg.coins.toLocaleString('ar-EG')}
                   </span>
                   <span className="text-sm font-medium text-slate-500">كوين</span>
                 </p>
               </div>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-              <p className="text-base font-semibold tabular-nums text-sky-700">
+            <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
+              <p className="text-sm font-semibold tabular-nums text-sky-700">
                 {pkg.price_egp.toLocaleString('ar-EG')} {pkg.currency === 'EGP' ? 'ج.م' : pkg.currency}
               </p>
               <button
                 onClick={() => buy(pkg)}
                 disabled={buying === pkg.id}
                 aria-label={`شراء ${pkg.name}`}
-                className="flex min-w-[112px] items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                className="flex min-w-[96px] items-center justify-center gap-2 rounded-xl bg-sky-600 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {buying === pkg.id ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 شراء

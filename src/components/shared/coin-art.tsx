@@ -75,3 +75,29 @@ export function GoldCoin({ size = 40, className = '', label }: CoinProps) {
     </svg>
   );
 }
+
+/**
+ * Three coins at different angles, each with its own soft shadow — the motif used beside the balance
+ * and on the package cards. No backing tile: the coins sit on the card itself.
+ * Decorative: every number it illustrates is written next to it.
+ */
+export function CoinTrio({ size = 52, className = '' }: { size?: number; className?: string }) {
+  const coin = Math.round(size * 0.58);
+  return (
+    <span
+      className={`relative inline-block shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <span className="absolute left-0 top-[30%] -rotate-[22deg] drop-shadow-[0_2px_3px_rgba(120,80,10,0.28)]">
+        <GoldCoin size={coin} />
+      </span>
+      <span className="absolute left-[21%] top-[2%] rotate-[9deg] drop-shadow-[0_3px_5px_rgba(120,80,10,0.32)]">
+        <GoldCoin size={coin} />
+      </span>
+      <span className="absolute left-[42%] top-[26%] rotate-[27deg] drop-shadow-[0_2px_3px_rgba(120,80,10,0.28)]">
+        <GoldCoin size={coin} />
+      </span>
+    </span>
+  );
+}
