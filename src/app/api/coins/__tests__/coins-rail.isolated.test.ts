@@ -18,6 +18,7 @@ const state = {
   creditResult: { ok: true, credited: true, balance: 1000 } as Record<string, unknown>,
   spendResult: { ok: true, charged: true, balance: 990 } as Record<string, unknown>,
   balance: 0,
+  quizRow: null as Record<string, unknown> | null,
 };
 
 function builder(table: string) {
@@ -32,7 +33,11 @@ function builder(table: string) {
   chain.update = self;
   chain.insert = self;
   chain.maybeSingle = async () => ({
-    data: table === 'coin_packages' ? state.packageRow : table === 'coin_orders' ? state.orderRow : table === 'coin_accounts' ? { balance: state.balance } : null,
+    data: table === 'coin_packages' ? state.packageRow
+      : table === 'coin_orders' ? state.orderRow
+      : table === 'quiz' || table === 'quizzes' ? state.quizRow
+      : table === 'coin_accounts' ? { balance: state.balance }
+      : null,
     error: null,
   });
   chain.single = async () => ({
@@ -42,6 +47,14 @@ function builder(table: string) {
   chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: null, error: null });
   return chain as Record<string, unknown>;
 }
+
+const realAuthModule = await import('@/lib/auth-helpers');
+mock.module('@/lib/auth-helpers', () => ({
+  ...realAuthModule,
+  authenticateRequest: async () => ({ success: true, user: { id: 'admin-1', email: 'admin@example.com' } }),
+  requireAdmin: async () => ({ success: true, user: { id: 'admin-1', email: 'admin@example.com' }, role: 'superadmin' }),
+  getUserRole: async () => 'superadmin',
+}));
 
 const realSupabaseModule = await import('@/lib/supabase-server');
 
@@ -59,6 +72,8 @@ mock.module('@/lib/supabase-server', () => ({
 }));
 
 const { POST: checkout } = await import('@/app/api/coins/checkout/route');
+const { POST: adminConfirm } = await import('@/app/api/admin/coins/orders/[id]/confirm/route');
+const { resolveQuizOrigin } = await import('@/lib/coins/quiz-origin');
 const { POST: webhook } = await import('@/app/api/coins/webhook/route');
 const { spend, creditFromPayment } = await import('@/lib/coins/service');
 
@@ -163,5 +178,82 @@ describe('isolation from course money', () => {
     for (const rpc of calledRpcs) {
       expect(rpc.startsWith('coin_')).toBe(true);
     }
+  });
+});
+
+describe('manual confirmation cannot mint a purchase without a payment', () => {
+  const ctx = { params: Promise.resolve({ id: 'order-1' }) };
+
+  test('an order still waiting for money is refused', async () => {
+    state.orderRow = { id: 'order-1', user_id: 'user-1', coins: 1000, price_egp: 100, currency: 'EGP', status: 'pending', provider: 'sandbox' };
+    const res = await adminConfirm(
+      new NextRequest('https://attendo-lms.vercel.app/api/admin/coins/orders/order-1/confirm', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm', payment_reference: 'TRX-1' }),
+      }),
+      ctx,
+    );
+    expect(res.status).toBe(409);
+    const json = (await res.json()) as { code?: string };
+    expect(json.code).toBe('PAYMENT_NOT_VERIFIED');
+  });
+
+  test('a paid order without a payment reference is refused', async () => {
+    state.orderRow = { id: 'order-1', user_id: 'user-1', coins: 1000, price_egp: 100, currency: 'EGP', status: 'paid', provider: 'sandbox' };
+    const res = await adminConfirm(
+      new NextRequest('https://attendo-lms.vercel.app/api/admin/coins/orders/order-1/confirm', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm' }),
+      }),
+      ctx,
+    );
+    expect(res.status).toBe(400);
+  });
+
+  test('a paid order with a reference is credited once', async () => {
+    state.orderRow = { id: 'order-1', user_id: 'user-1', coins: 1000, price_egp: 100, currency: 'EGP', status: 'paid', provider: 'sandbox' };
+    const res = await adminConfirm(
+      new NextRequest('https://attendo-lms.vercel.app/api/admin/coins/orders/order-1/confirm', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm', payment_reference: 'TRX-9' }),
+      }),
+      ctx,
+    );
+    const json = (await res.json()) as { success?: boolean; credited?: boolean };
+    expect(res.status).toBe(200);
+    expect(json.credited).toBe(true);
+  });
+});
+
+describe('provenance defaults are metered, never free by accident', () => {
+  test('no quiz id means metered, not free', async () => {
+    delete process.env.COINS_LEGACY_FREE_UNKNOWN;
+    const verdict = await resolveQuizOrigin({ quizId: null, callerId: 'user-1', question: 'سؤال' });
+    expect(verdict.outcome).toBe('metered');
+  });
+
+  test('the transition switch can exempt unlabelled calls during rollout only', async () => {
+    process.env.COINS_LEGACY_FREE_UNKNOWN = 'true';
+    const verdict = await resolveQuizOrigin({ quizId: null, callerId: 'user-1', question: 'سؤال' });
+    expect(verdict.outcome).toBe('exempt');
+    delete process.env.COINS_LEGACY_FREE_UNKNOWN;
+  });
+
+  test('a course exam the caller is enrolled in is exempt', async () => {
+    state.quizRow = { id: 'q2', user_id: 'teacher-1', subject_id: 'sub-1', summary_id: null, questions: [] };
+    const verdict = await resolveQuizOrigin({ quizId: 'q2', callerId: 'admin-1', question: 'سؤال' });
+    expect(verdict.outcome).toBe('exempt');
+  });
+
+  test('a study quiz belonging to someone else is forbidden', async () => {
+    state.quizRow = { id: 'q1', user_id: 'student-1', subject_id: null, summary_id: 'sum-1', questions: [] };
+    const verdict = await resolveQuizOrigin({ quizId: 'q1', callerId: 'someone-else', question: 'سؤال' });
+    expect(verdict.outcome).toBe('forbidden');
+  });
+
+  test('a study quiz of your own is metered', async () => {
+    state.quizRow = { id: 'q1', user_id: 'admin-1', subject_id: null, summary_id: 'sum-1', questions: [] };
+    const verdict = await resolveQuizOrigin({ quizId: 'q1', callerId: 'admin-1', question: 'سؤال' });
+    expect(verdict.outcome).toBe('metered');
   });
 });

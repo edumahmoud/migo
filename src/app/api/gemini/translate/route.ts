@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withCoins } from '@/lib/coins/gate';
 import { translateContent, isAiError } from '@/lib/ai';
 
 // IMPORTANT: On Vercel Hobby plan, maxDuration is capped at 60s.
@@ -122,7 +123,13 @@ export async function PUT(request: NextRequest) {
 
     // Translate the current summary content (preserves Markdown)
     console.log('[Translate API] Translating summary:', summaryId, '→', target_language, 'length:', currentContent.length);
-    const translatedText = await translateContent(currentContent, target_language, translateStudentName);
+    // Coins: held before the call, settled only if the translation came back.
+    const translated = await withCoins(
+      { userId: authResult.user.id, action: 'translate', ref: summaryId, chars: currentContent.length, note: 'ترجمة' },
+      () => translateContent(currentContent, target_language, translateStudentName),
+    );
+    if (translated.block) return translated.block;
+    const translatedText = translated.value as string;
 
     const aiTime = Date.now() - requestStartTime;
     console.log('[Translate API] Translation completed, length:', translatedText.length, 'total time:', aiTime + 'ms');

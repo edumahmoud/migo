@@ -3,6 +3,7 @@
 // =====================================================
 
 import { gateSection } from '@/lib/section-gate';
+import { holdCoins, releaseHold, settleHold } from '@/lib/coins/gate';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import {
@@ -472,6 +473,13 @@ export async function PUT(req: NextRequest) {
         }
       }
 
+      // Coins (off unless COINS_ENABLED): hold the price of the AI questions before storing them,
+      // settle only when they were actually written.
+      const coins = aiGenerated === true && toInsert.length > 0
+        ? await holdCoins({ userId: user.id, action: 'ai_question', ref: `bank:${bankId}:${Date.now()}`, questions: toInsert.length, note: 'أسئلة ذكاء اصطناعي' })
+        : { block: null, hold: null };
+      if (coins.block) return coins.block;
+
       if (toInsert.length > 0) {
         const { error: qError } = await supabase
           .from('bank_questions')
@@ -479,12 +487,16 @@ export async function PUT(req: NextRequest) {
 
         if (qError) {
           console.error('Error adding bank questions:', qError);
+          await releaseHold(coins.hold);
         } else if (aiGenerated === true) {
           // Usage ledger: AI questions count even if they are deleted later.
           await supabaseServer.from('usage_events').insert(
             toInsert.map(() => ({ user_id: user.id, source: 'ai_question' })),
           );
+          await settleHold(coins.hold);
         }
+      } else {
+        await releaseHold(coins.hold);
       }
 
       return NextResponse.json({

@@ -13,10 +13,12 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   if (!auth.success) return authErrorResponse(auth);
   const { id } = await ctx.params;
 
-  let body: { action?: string; note?: string } = {};
+  let body: { action?: string; note?: string; payment_reference?: string } = {};
   try { body = (await request.json()) as typeof body; } catch { /* empty is fine */ }
   const action = String(body.action ?? 'confirm');
   const note = String(body.note ?? '').trim().slice(0, 500);
+  // Evidence that money actually arrived: a gateway/transfer reference typed by the admin.
+  const paymentReference = String(body.payment_reference ?? '').trim().slice(0, 120);
 
   const { data: orderRow } = await supabaseServer
     .from('coin_orders')
@@ -32,9 +34,33 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
     return NextResponse.json({ success: true, status: 'cancelled' });
   }
 
+  // A purchase credit is only minted from a payment that exists. An order still waiting for money
+  // cannot be "confirmed" into coins — that is what the grants path is for, and it is recorded as
+  // a grant, not as a purchase.
+  if (order.status !== 'awaiting_confirmation' && order.status !== 'paid') {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'لا يمكن شحن طلب لم يصل دفعُه. استخدم المنح المباشر لو الحالة منحة إدارية.',
+        code: 'PAYMENT_NOT_VERIFIED',
+        status: order.status,
+      },
+      { status: 409 },
+    );
+  }
+  if (paymentReference.length < 3) {
+    return NextResponse.json(
+      { success: false, error: 'مرجع الدفع مطلوب لتأكيد الشحن', code: 'REFERENCE_REQUIRED' },
+      { status: 400 },
+    );
+  }
+
   try {
-    const result = await creditFromPayment({ coinOrderId: id, providerTxnId: `admin:${auth.user.id}` });
-    if (note) await supabaseServer.from('coin_orders').update({ note, updated_at: new Date().toISOString() }).eq('id', id);
+    const result = await creditFromPayment({ coinOrderId: id, providerTxnId: paymentReference });
+    await supabaseServer
+      .from('coin_orders')
+      .update({ note: note || null, provider_txn_id: paymentReference, updated_at: new Date().toISOString() })
+      .eq('id', id);
     return NextResponse.json({ success: true, credited: result.credited, balance: result.balance });
   } catch (error) {
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'credit_failed' }, { status: 409 });

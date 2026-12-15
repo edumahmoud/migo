@@ -37,6 +37,7 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
   const [busy, setBusy] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false });
   const [grant, setGrant] = useState({ identifier: '', delta: '', note: '' });
+  const [refs, setRefs] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -102,13 +103,19 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
     } finally { setBusy(null); }
   }
 
+  const canConfirm = (order: CoinOrder) => order.status === 'awaiting_confirmation' || order.status === 'paid';
+
   async function review(order: CoinOrder, action: 'confirm' | 'reject') {
     setBusy(order.id);
     try {
       const res = await fetch(`/api/admin/coins/orders/${order.id}/confirm`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ action, note: action === 'reject' ? 'رفض من لوحة الإدارة' : 'تأكيد يدوي' }),
+        body: JSON.stringify({
+          action,
+          note: action === 'reject' ? 'رفض من لوحة الإدارة' : 'تأكيد يدوي',
+          payment_reference: refs[order.id] ?? '',
+        }),
       });
       const json = (await res.json()) as { success?: boolean; error?: string };
       if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر تنفيذ الإجراء'); return; }
@@ -176,8 +183,26 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
               <span className="text-slate-700">{order.user?.name ?? '—'} <span className="text-xs text-slate-400">{order.user?.email ?? ''}</span></span>
               <span className="text-slate-500">{order.coins.toLocaleString('ar-EG')} كوين · {Number(order.price_egp).toLocaleString('ar-EG')} {order.currency === 'EGP' ? 'ج.م' : order.currency}</span>
               <span className="text-xs text-slate-500">{STATUS_AR[order.status] ?? order.status}</span>
-              <span className="flex gap-2">
-                <button onClick={() => review(order, 'confirm')} disabled={busy === order.id || order.status === 'credited'} className="rounded-lg bg-emerald-600 px-2 py-1 text-xs text-white disabled:opacity-50">تأكيد</button>
+              <span className="flex items-center gap-2">
+                {canConfirm(order) ? (
+                  <>
+                    <input
+                      value={refs[order.id] ?? ''}
+                      onChange={(e) => setRefs({ ...refs, [order.id]: e.target.value })}
+                      placeholder="مرجع الدفع"
+                      className="w-32 rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                    />
+                    <button
+                      onClick={() => review(order, 'confirm')}
+                      disabled={busy === order.id || (refs[order.id] ?? '').trim().length < 3}
+                      className="rounded-lg bg-emerald-600 px-2 py-1 text-xs text-white disabled:opacity-50"
+                    >
+                      تأكيد
+                    </button>
+                  </>
+                ) : (
+                  <span className="text-xs text-slate-400">{order.status === 'credited' ? 'مكتمل' : 'بانتظار الدفع'}</span>
+                )}
                 <button onClick={() => review(order, 'reject')} disabled={busy === order.id || order.status === 'credited'} className="rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-600 disabled:opacity-50">رفض</button>
               </span>
             </li>

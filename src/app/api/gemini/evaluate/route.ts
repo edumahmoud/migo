@@ -41,11 +41,14 @@ export async function POST(request: NextRequest) {
       callerId: authResult.user.id,
       question: typeof (body as { question?: unknown }).question === 'string' ? String((body as { question?: unknown }).question) : '',
     });
-    if (!origin.allowed) {
+    if (origin.outcome === 'retry') {
+      return NextResponse.json({ success: false, error: 'تعذّر التحقق من الاختبار، أعد المحاولة', code: 'QUIZ_LOOKUP_FAILED' }, { status: 503 });
+    }
+    if (origin.outcome === 'forbidden') {
       return NextResponse.json({ success: false, error: 'هذا السؤال لا يخص حسابك', code: 'QUIZ_NOT_YOURS' }, { status: 403 });
     }
-    if (!origin.exempt) {
-      const coinBlock = await chargeCoins({ userId: authResult.user.id, action: 'study_grade', ref: `${quizId}:${randomUUID()}`, note: origin.kind });
+    if (origin.outcome === 'metered') {
+      const coinBlock = await chargeCoins({ userId: authResult.user.id, action: 'study_grade', ref: `${quizId ?? 'unknown'}:${randomUUID()}`, note: origin.kind });
       if (coinBlock) return coinBlock;
     }
     if (!question || !studentAnswer) {

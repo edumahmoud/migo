@@ -9,7 +9,7 @@ export const maxDuration = 60;
 // Force Node.js runtime (Edge runtime has 30s limit)
 export const runtime = 'nodejs';
 import { gateSection } from '@/lib/section-gate';
-import { chargeCoins, ensureAffordable } from '@/lib/coins/gate';
+import { holdCoins, releaseHold, settleHold } from '@/lib/coins/gate';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { checkRateLimit, getRateLimitHeaders, sanitizeString, safeErrorResponse } from '@/lib/api-security';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -51,9 +51,10 @@ export async function POST(request: NextRequest) {
     const userId = authResult.user.id;
 
     const gate = await gateSection(userId, 'summaries');
-    // Coins (off unless COINS_ENABLED): refuse before spending model time on a balance that cannot pay.
-    const coinsPrecheck = await ensureAffordable({ userId, action: 'summary', chars: content.length });
-    if (coinsPrecheck) return coinsPrecheck;
+    // Coins (off unless COINS_ENABLED): the price is held before any model time is spent, so two
+    // requests arriving together cannot both spend the same coins.
+    const coins = await holdCoins({ userId, action: 'summary', ref: `summary_req:${requestStartTime}`, chars: content.length, note: 'تلخيص' });
+    if (coins.block) return coins.block;
     if (gate.block) return gate.block;
 
     // Fetch user name for personalized AI responses
@@ -179,16 +180,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Charge for the summary that now exists. Off unless COINS_ENABLED; keyed by the produced
-    // item so a retried request cannot bill twice.
-    const coinsCharge = await chargeCoins({
-      userId,
-      action: 'summary',
-      ref: savedSummaryId ?? `summary_req:${requestStartTime}`,
-      chars: sanitizedContent.length,
-      note: 'تلخيص',
-    });
-    if (coinsCharge) return coinsCharge;
+    // The summary exists: keep the held coins.
+    await settleHold(coins.hold);
 
     return NextResponse.json(
       {
@@ -203,6 +196,8 @@ export async function POST(request: NextRequest) {
       { headers: rateLimitHeaders }
     );
   } catch (error: unknown) {
+    // A failed summary costs nothing: give the held coins back before reporting the error.
+    try { await releaseHold(typeof coins !== 'undefined' ? coins.hold : null); } catch { /* release is best effort */ }
     const totalTime = Date.now() - requestStartTime;
     console.error('[Summary API] Error after', totalTime, 'ms:', error);
 

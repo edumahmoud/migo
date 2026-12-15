@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withCoins } from '@/lib/coins/gate';
 
 // IMPORTANT: On Vercel Hobby plan, maxDuration is capped at 60s.
 export const maxDuration = 60;
@@ -160,7 +161,13 @@ export async function POST(request: NextRequest) {
     // The AI layer now manages its own global timeout budget across the fallback chain.
     // No duplicate route-level timeout — the provider-manager handles it internally.
     console.log('[Quiz API] Generating quiz for user:', authResult.user.id, 'config:', questionTypes, 'difficulty:', difficulty || 'default(mixed)', 'scope:', contentScope || 'default');
-    const questions = await generateQuiz(sanitizedContent, questionTypes, studentName, generationOptions);
+    // Coins: held before generation, settled only when questions actually came back.
+    const generated = await withCoins(
+      { userId: authResult.user.id, action: 'study_quiz', ref: summaryId ?? `quiz:${requestStartTime}`, questions: questionTypes?.length ?? 10, note: 'اختبار من ملخص' },
+      () => generateQuiz(sanitizedContent, questionTypes, studentName, generationOptions),
+    );
+    if (generated.block) return generated.block;
+    const questions = generated.value as Awaited<ReturnType<typeof generateQuiz>>;
     console.log('[Quiz API] Quiz generated successfully, questions:', questions.length);
 
     return NextResponse.json(

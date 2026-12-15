@@ -5,6 +5,7 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { geminiProvider } from '@/lib/ai/providers/gemini';
 import { isAiError } from '@/lib/ai/types';
 import { PDF_OCR_PROMPT } from '@/lib/ai/prompts';
+import { holdCoins, releaseHold, settleHold } from '@/lib/coins/gate';
 import { PDFDocument } from 'pdf-lib';
 
 // OCR-based PDF text extraction for image-heavy / scanned PDFs.
@@ -31,6 +32,15 @@ import { PDFDocument } from 'pdf-lib';
 //     bypassing the body limit entirely)
 //
 // Returns: { success: true, data: { text, sourceFileType: 'pdf', engine } }
+
+async function countPdfPages(bytes: Buffer): Promise<number> {
+  try {
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    return Math.max(1, doc.getPageCount());
+  } catch {
+    return 1;
+  }
+}
 
 export const maxDuration = 60;
 export const runtime = 'nodejs';
@@ -105,6 +115,7 @@ async function splitPdfIntoChunks(pdfBytes: Buffer): Promise<PdfPageChunk[] | nu
  * POST /api/files/extract-pdf-vlm
  */
 export async function POST(request: NextRequest) {
+  let ocrCoins: Awaited<ReturnType<typeof holdCoins>> | null = null;
   const requestStartTime = Date.now();
 
   try {
@@ -243,6 +254,18 @@ export async function POST(request: NextRequest) {
     const isPdfBytes = !!pdfBytes && pdfBytes.length > 5 && pdfBytes.subarray(0, 5).toString('latin1') === '%PDF-';
 
     if (isPdfBytes && pdfBytes) {
+      // Coins (off unless COINS_ENABLED): AI OCR is the only billable part of extraction —
+      // plain extraction of a text PDF, DOCX, PPTX or TXT stays free. Priced per page, held
+      // before the model runs and released if no engine produces text.
+      ocrCoins = await holdCoins({
+        userId: authResult.user.id,
+        action: 'ocr_page',
+        ref: `ocr:${requestStartTime}`,
+        pages: await countPdfPages(pdfBytes),
+        note: 'استخراج بالذكاء الاصطناعي',
+      });
+      if (ocrCoins.block) return ocrCoins.block;
+
       const chunks = (await splitPdfIntoChunks(pdfBytes)) ?? [{ bytes: pdfBytes, startPage: 1, endPage: 0 }];
 
       if (chunks.length === 1) {
@@ -258,6 +281,7 @@ export async function POST(request: NextRequest) {
               const text = truncate(extractedText);
               console.log('[PDF OCR] Gemini engine succeeded (single call), text length:', text.length,
                 'total time:', Date.now() - requestStartTime, 'ms');
+              await settleHold(ocrCoins?.hold ?? null);
               return NextResponse.json({
                 success: true,
                 data: { text, sourceFileType: 'pdf', engine: 'gemini-ocr' },
@@ -310,6 +334,7 @@ export async function POST(request: NextRequest) {
             console.log('[PDF OCR] Gemini chunked OCR done:', chunksOk + '/' + chunks.length,
               'chunks ok, text length:', text.length,
               'total time:', Date.now() - requestStartTime, 'ms');
+            await settleHold(ocrCoins?.hold ?? null);
             return NextResponse.json({
               success: true,
               data: {
@@ -410,6 +435,7 @@ export async function POST(request: NextRequest) {
     const text = truncate(extractedText);
     console.log('[PDF OCR] VLM engine succeeded, text length:', text.length,
       'total time:', Date.now() - requestStartTime, 'ms');
+await settleHold(ocrCoins?.hold ?? null);
 
     return NextResponse.json({
       success: true,

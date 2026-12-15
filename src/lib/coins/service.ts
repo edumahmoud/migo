@@ -97,3 +97,39 @@ export async function listPackages(audience: 'teacher' | 'student' | 'both') {
     id: string; name: string; coins: number; price_egp: number; currency: string; audience: string; sort_order: number;
   }>;
 }
+
+export type HoldResult =
+  | { ok: true; status: 'held' | 'settled' | 'released'; balance: number; replayed?: boolean }
+  | { ok: false; error: 'insufficient_balance'; balance: number };
+
+/** Hold the price of a job before it starts, so two requests cannot spend the same coins. */
+export async function reserve(input: { userId: string; action: CoinAction; ref: string; chars?: number; questions?: number; pages?: number; note?: string }): Promise<HoldResult & { coins: number }> {
+  const coins = coinsFor(input.action, input);
+  const { data, error } = await supabaseServer.rpc('coin_reserve', {
+    p_user_id: input.userId,
+    p_amount: coins,
+    p_ref_key: chargeRefKey(input.action, input.ref),
+    p_note: input.note ?? null,
+  });
+  if (error) throw new Error(`coin_reserve failed: ${error.message}`);
+  const res = (data ?? {}) as { ok?: boolean; status?: string; balance?: number; replayed?: boolean; error?: string };
+  if (res.ok === false) return { ok: false, error: 'insufficient_balance', balance: Number(res.balance ?? 0), coins };
+  return { ok: true, status: (res.status ?? 'held') as 'held' | 'settled' | 'released', balance: Number(res.balance ?? 0), replayed: res.replayed, coins };
+}
+
+/** Keep the hold once the job actually produced something. */
+export async function settle(ref: string, action: CoinAction): Promise<{ settled: boolean; balance: number }> {
+  const { data, error } = await supabaseServer.rpc('coin_settle', { p_ref_key: chargeRefKey(action, ref) });
+  if (error) throw new Error(`coin_settle failed: ${error.message}`);
+  const res = (data ?? {}) as { ok?: boolean; settled?: boolean; balance?: number; error?: string };
+  if (res.ok === false) throw new Error(`coin_settle refused: ${res.error}`);
+  return { settled: res.settled === true, balance: Number(res.balance ?? 0) };
+}
+
+/** Give the hold back when the job failed — a failure costs nothing. */
+export async function release(ref: string, action: CoinAction): Promise<{ released: boolean; balance: number }> {
+  const { data, error } = await supabaseServer.rpc('coin_release', { p_ref_key: chargeRefKey(action, ref) });
+  if (error) throw new Error(`coin_release failed: ${error.message}`);
+  const res = (data ?? {}) as { ok?: boolean; released?: boolean; balance?: number };
+  return { released: res.released === true, balance: Number(res.balance ?? 0) };
+}

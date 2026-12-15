@@ -61,3 +61,65 @@ export async function ensureAffordable(options: Omit<ChargeOptions, 'ref'>): Pro
     { status: 402 },
   );
 }
+
+/**
+ * Hold before the work, then settle or release. This is the shape every billable route uses:
+ * a short balance is refused before any model time is spent, a failure costs nothing, and a
+ * success is charged exactly once.
+ */
+export interface HoldHandle { ref: string; action: CoinAction; coins: number; balance: number }
+
+export async function holdCoins(options: ChargeOptions): Promise<{ block: NextResponse | null; hold: HoldHandle | null }> {
+  if (!coinsEnabled()) return { block: null, hold: null };
+  const { reserve } = await import('./service');
+  const result = await reserve(options);
+  if (!result.ok) {
+    return {
+      block: NextResponse.json(
+        {
+          success: false,
+          error: 'رصيد الكوينز غير كافٍ. اشحن الكوينز من صفحة الرصيد ثم أعد المحاولة.',
+          code: 'INSUFFICIENT_COINS',
+          coins_needed: result.coins,
+          balance: result.balance,
+        },
+        { status: 402 },
+      ),
+      hold: null,
+    };
+  }
+  return { block: null, hold: { ref: options.ref, action: options.action, coins: result.coins, balance: result.balance } };
+}
+
+export async function settleHold(hold: HoldHandle | null): Promise<void> {
+  if (!hold) return;
+  const { settle } = await import('./service');
+  await settle(hold.ref, hold.action);
+}
+
+export async function releaseHold(hold: HoldHandle | null): Promise<void> {
+  if (!hold) return;
+  const { release } = await import('./service');
+  await release(hold.ref, hold.action);
+}
+
+/**
+ * Wrap one piece of AI work in the coin lifecycle: hold → work → settle, or release on failure.
+ * A route calls this instead of touching the wallet itself, so every billable route behaves the
+ * same way and a thrown error never costs the user coins.
+ */
+export async function withCoins<T>(
+  options: ChargeOptions,
+  work: () => Promise<T>,
+): Promise<{ block: NextResponse | null; value: T | null }> {
+  const { block, hold } = await holdCoins(options);
+  if (block) return { block, value: null };
+  try {
+    const value = await work();
+    await settleHold(hold);
+    return { block: null, value };
+  } catch (error) {
+    await releaseHold(hold);
+    throw error;
+  }
+}
