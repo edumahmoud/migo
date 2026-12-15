@@ -36,6 +36,9 @@ export default function TelegramLogin({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
+  // WhatsApp is the platform channel, but a Telegram-linked account must not lose the method that
+  // already works: this switches the panel to Telegram on request.
+  const [useTelegram, setUseTelegram] = useState(false);
   const sentRef = useRef(false);
 
   useEffect(() => {
@@ -45,13 +48,14 @@ export default function TelegramLogin({
   }, [wait]);
 
   const validEmail = email.trim().length >= 3;
+  const activeChannel = useTelegram ? 'telegram' : channel;
 
   const send = async () => {
     if (!validEmail || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/tg-login/send', {
+      const res = await fetch(activeChannel === 'authevo' ? '/api/auth/wa-login/send' : '/api/auth/tg-login/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: email.trim() }),
@@ -74,7 +78,7 @@ export default function TelegramLogin({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/tg-login/verify', {
+      const res = await fetch(activeChannel === 'authevo' ? '/api/auth/wa-login/verify' : '/api/auth/tg-login/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: email.trim(), code: c }),
@@ -93,18 +97,13 @@ export default function TelegramLogin({
     }
   };
 
-  if (channel !== 'telegram') {
-    const whatsapp = channel === 'authevo';
+  if (channel === 'sms') {
     return (
       <div className="space-y-4" dir="rtl">
         <div>
-          <h3 className="text-base font-semibold">
-            {whatsapp ? tr('الدخول برمز واتساب', 'Login with a WhatsApp code') : tr('الدخول برمز SMS', 'Login with an SMS code')}
-          </h3>
+          <h3 className="text-base font-semibold">{tr('الدخول برمز SMS', 'Login with an SMS code')}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {whatsapp
-              ? tr('المنصة بتبعت أكواد التحقق على واتساب، لكن كود الدخول على واتساب لسه مش متاح. سجّل الدخول بكلمة المرور، أو استخدم رمز تليجرام لو حسابك مربوط بالبوت.', 'This platform sends verification codes on WhatsApp, but a WhatsApp sign-in code is not available yet. Sign in with your password, or use a Telegram code if your account is linked to the bot.')
-              : tr('الرسائل النصية SMS مش مفعّلة على المنصة لسه. سجّل الدخول بكلمة المرور في الوقت الحالي.', 'SMS is not enabled on this platform yet. Sign in with your password for now.')}
+            {tr('الرسائل النصية SMS مش مفعّلة على المنصة لسه. سجّل الدخول بكلمة المرور في الوقت الحالي.', 'SMS is not enabled on this platform yet. Sign in with your password for now.')}
           </p>
         </div>
         <Button type="button" variant="outline" className="w-full" onClick={onBack}>
@@ -117,11 +116,19 @@ export default function TelegramLogin({
   return (
     <div className="space-y-4" dir="rtl">
       <div>
-        <h3 className="text-base font-semibold">{tr('الدخول برمز تليجرام', 'Login with a Telegram code')}</h3>
+        <h3 className="text-base font-semibold">
+          {activeChannel === 'authevo'
+            ? tr('الدخول برمز واتساب', 'Login with a WhatsApp code')
+            : tr('الدخول برمز تليجرام', 'Login with a Telegram code')}
+        </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          {step === 0
-            ? tr('سنرسل لك رمزًا من بوت AttenDo على تليجرام. تعمل هذه الطريقة فقط إذا ربطت حسابك بالبوت وقت التسجيل.', 'We will send you a code from the AttenDo Telegram bot. It only works if you linked your account to the bot when you signed up.')
-            : tr('إذا كان حسابك مربوطًا بالبوت فسيصلك رمز من 6 أرقام خلال ثوانٍ. افتح تليجرام وانسخه هنا.', 'If your account is linked to the bot you will get a 6-digit code in a few seconds. Open Telegram and enter it here.')}
+          {activeChannel === 'authevo'
+            ? (step === 0
+              ? tr('هنبعت رمز على واتساب على الرقم المتأكد في حسابك. لو الرقم مش متأكد، سجّل الدخول بكلمة المرور.', 'We will send a code on WhatsApp to the number already verified on your account. If your number is not verified, sign in with your password.')
+              : tr('لو رقمك متأكد على واتساب هيوصلك رمز من 6 أرقام خلال ثوانٍ. اكتبه هنا.', 'If your number is verified on WhatsApp you will get a 6-digit code in a few seconds. Enter it here.'))
+            : (step === 0
+              ? tr('سنرسل لك رمزًا من بوت AttenDo على تليجرام. تعمل هذه الطريقة فقط إذا ربطت حسابك بالبوت وقت التسجيل.', 'We will send you a code from the AttenDo Telegram bot. It only works if you linked your account to the bot when you signed up.')
+              : tr('إذا كان حسابك مربوطًا بالبوت فسيصلك رمز من 6 أرقام خلال ثوانٍ. افتح تليجرام وانسخه هنا.', 'If your account is linked to the bot you will get a 6-digit code in a few seconds. Open Telegram and enter it here.'))}
         </p>
       </div>
 
@@ -225,6 +232,24 @@ export default function TelegramLogin({
       )}
 
       <button type="button" onClick={onBack} disabled={busy} className="w-full text-center text-sm text-muted-foreground hover:text-foreground">
+        {channel === 'authevo' && !useTelegram && (
+          <button
+            type="button"
+            onClick={() => { setUseTelegram(true); setStep(0); setError(null); }}
+            className="mt-2 w-full text-center text-xs font-medium text-sky-700 hover:text-sky-800 dark:text-foreground"
+          >
+            {tr('حسابي مربوط بتليجرام — استخدم رمز تليجرام', 'My account is linked to Telegram — use a Telegram code')}
+          </button>
+        )}
+        {channel === 'authevo' && useTelegram && (
+          <button
+            type="button"
+            onClick={() => { setUseTelegram(false); setStep(0); setError(null); }}
+            className="mt-2 w-full text-center text-xs font-medium text-sky-700 hover:text-sky-800 dark:text-foreground"
+          >
+            {tr('استخدم رمز واتساب', 'Use a WhatsApp code')}
+          </button>
+        )}
         {tr('الرجوع إلى الدخول بكلمة المرور', 'Back to password login')}
       </button>
     </div>
