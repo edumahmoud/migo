@@ -41,10 +41,7 @@ const cspEnforced = [
 // standard build as a fallback. Next.js only traces what
 // outputFileTracingIncludes names.
 const pdfjsServerAssets = [
-  path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.mjs'),
-  path.join(__dirname, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'),
-  path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.mjs'),
-  path.join(__dirname, 'node_modules/pdfjs-dist/build/pdf.worker.mjs'),
+  path.join(__dirname, 'node_modules/pdfjs-dist/**/*'),
 ];
 
 const nextConfig: NextConfig = {
@@ -63,14 +60,17 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
-  // CRITICAL: Do NOT add pdfjs-dist to serverExternalPackages.
-  // serverExternalPackages prevents Next.js from bundling the package,
-  // which means it won't be available in Vercel serverless functions.
-  // Our API route uses pdfjs-dist/legacy/build/pdf.mjs via dynamic import,
-  // which needs to be bundled by Next.js for Vercel deployment.
-  //
-  // Instead, we use outputFileTracingIncludes to ensure the legacy build
-  // files are included in the serverless function output.
+  // pdfjs-dist must stay EXTERNAL (do not bundle it).
+  // When webpack bundles pdfjs, its internal `import('./pdf.worker.mjs')` is
+  // rewritten to a chunk path (.next/server/chunks/pdf.worker.mjs) that is never
+  // emitted, so every server-side parse dies with
+  //   Setting up fake worker failed: Cannot find module '.../pdf.worker.mjs'
+  // — which is exactly what broke every PDF summary on 2026-12-15.
+  // External + outputFileTracingIncludes keeps the real package inside the
+  // function's node_modules, where the worker sits next to pdf.mjs and the
+  // relative import resolves. Checked locally: the same package parses a text
+  // PDF in plain Node and returns its text.
+  serverExternalPackages: ['pdfjs-dist'],
   outputFileTracingIncludes: {
     // Every server route that parses a PDF needs the pdfjs worker INSIDE its own
     // function bundle. This map used to list only '/api/files/extract-pdf', so
