@@ -8,6 +8,7 @@
  * callers run it after the response with triggerReceiptSweep().
  */
 import { paymentMethodRows } from '@/lib/payment/payment-method';
+import { APP_BASE_URL } from '@/lib/app-url';
 import '@/lib/payment/providers/all';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import { inspectProviderPayment, providerTransactionRef } from '@/lib/payment/provider-bridge';
@@ -27,7 +28,7 @@ const MAX_PER_SWEEP = 15;
 type Kind = 'purchase' | 'refund';
 
 function baseUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app').replace(/\/+$/, '');
+  return APP_BASE_URL;
 }
 
 /**

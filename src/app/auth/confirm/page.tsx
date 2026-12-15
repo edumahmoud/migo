@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { CheckCircle2, XCircle, Loader2, Mail } from 'lucide-react';
 import { shouldAutoOpenApp, isInsideAppWebView } from '@/lib/app-return';
+import { APP_BASE_URL } from '@/lib/app-url';
 
 // ?email_confirmed=1 makes the landing page show the login form with a
 // persistent "email confirmed" notice (signup flow only).
@@ -13,8 +14,7 @@ import { shouldAutoOpenApp, isInsideAppWebView } from '@/lib/app-return';
 // baked at build time; window.location is the truth at runtime (this page is
 // only ever reached in a browser, after an email link).
 function appHost(): string {
-  const fallback = process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.netlify.app';
-  const base = typeof window !== 'undefined' ? window.location.origin : fallback;
+  const base = typeof window !== 'undefined' ? window.location.origin : APP_BASE_URL;
   return base.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 }
 

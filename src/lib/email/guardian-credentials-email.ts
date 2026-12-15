@@ -1,3 +1,4 @@
+import { APP_BASE_URL } from '@/lib/app-url';
 /**
  * The email a guardian's login is delivered in.
  *
@@ -43,7 +44,7 @@ const MUTED = '#64748b';
 const LINE = '#e2e8f0';
 // The public site address comes from the environment so the same code works on
 // any host. The fallback is the current production host.
-const SITE = (process.env.NEXT_PUBLIC_APP_URL || 'https://attendo-lms.vercel.app').replace(/\/+$/, '');
+const SITE = APP_BASE_URL;
 
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
