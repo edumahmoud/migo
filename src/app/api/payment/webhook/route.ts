@@ -10,7 +10,7 @@ import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
-import { loadCoinOrder, settleCoinOrder } from '@/lib/coins/settle';
+import { creditCoinOrderFromVerifiedWebhook, loadCoinOrder } from '@/lib/coins/settle';
 import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 
 /**
@@ -509,7 +509,15 @@ export async function POST(request: NextRequest) {
           // instead of dropping it. Course orders above are untouched.
           const coinOrder = await loadCoinOrder(webhookResult.orderId);
           if (coinOrder) {
-            const settlement = await settleCoinOrder(coinOrder);
+            // A callback we have already verified is the strongest evidence of payment we hold;
+            // the provider's read-back is only the fallback (it lags right after a payment).
+            const settlement = await creditCoinOrderFromVerifiedWebhook({
+              orderId: webhookResult.orderId,
+              status: webhookResult.status,
+              transactionId: webhookResult.providerTransactionId ?? webhookResult.paymentReference ?? null,
+              amount: webhookResult.amount ?? null,
+              currency: webhookResult.currency ?? null,
+            });
             logPaymentEvent({
               level: settlement.outcome === 'credited' ? 'info' : 'warn',
               operation: 'handleWebhook',
