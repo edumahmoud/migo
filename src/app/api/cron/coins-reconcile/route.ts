@@ -26,14 +26,14 @@ export async function GET(request: NextRequest) {
   const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const { data: pending } = await supabaseServer
     .from('coin_orders')
-    .select('id, provider, provider_order_ref, price_egp, currency, status, created_at')
+    .select('id, provider, provider_order_ref, provider_payment_ref, gateway_id, price_egp, currency, status, created_at')
     .in('status', ['pending', 'awaiting_confirmation'])
     .lt('created_at', cutoff)
     .limit(50);
 
   const rows = (pending ?? []) as Array<{
-    id: string; provider: string; provider_order_ref: string | null;
-    price_egp: number; currency: string; status: string;
+    id: string; provider: string; provider_order_ref: string | null; provider_payment_ref: string | null;
+    gateway_id: string | null; price_egp: number; currency: string; status: string;
   }>;
 
   let credited = 0;
@@ -44,8 +44,10 @@ export async function GET(request: NextRequest) {
     try {
       const answer = await verifyCoinPayment({
         provider: row.provider,
-        paymentReference: row.provider_order_ref,
+        // The provider's own payment id when we have it; the order reference otherwise.
+        paymentReference: row.provider_payment_ref ?? row.provider_order_ref,
         providerOrderReference: row.provider_order_ref,
+        gatewayId: row.gateway_id,
       });
       if (!answer) continue;
       if (answer.status === 'paid' && answer.transactionId

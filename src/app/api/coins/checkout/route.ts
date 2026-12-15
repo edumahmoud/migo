@@ -3,15 +3,20 @@ import { randomUUID, createHmac } from 'crypto';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { supabaseServer } from '@/lib/supabase-server';
 import { createCoinCheckout } from '@/lib/coins/provider';
+import { resolveCoinGateway, COIN_GATEWAY_MESSAGES } from '@/lib/coins/gateway';
 import { getUserRole } from '@/lib/auth-helpers';
 
 /**
  * POST /api/coins/checkout — start a Coins top-up.
  *
- * Sandbox only: no gateway is called and no card is touched. The order is written with its own
- * row in coin_orders (never in `orders`), price and coins snapshotted from the package, and the
- * returned checkout URL points at the sandbox confirmation page. A real provider would replace
- * exactly this one call, leaving the rest of the rail unchanged.
+ * The gateway is whatever the platform has enabled: the sandbox gateways are read from
+ * `payment_gateways`, the default one is used when several are enabled, and the provider is pinned
+ * on the coin order before the payment is created. Nothing here reads or writes a gateway setting,
+ * and no course order or subscription row is touched.
+ *
+ * Fail-closed: with no usable gateway the request is refused. The local mock checkout page is only
+ * returned when COINS_MOCK_CHECKOUT=true (local fixtures and tests), so a real deployment can never
+ * hand out a "paid" page without a provider behind it.
  */
 export async function POST(request: NextRequest) {
   const auth = await authenticateRequest(request);
@@ -30,7 +35,31 @@ export async function POST(request: NextRequest) {
   const row = pkg as { id: string; name: string; coins: number; price_egp: number; currency: string; is_active: boolean; audience: string } | null;
   if (!row || !row.is_active) return NextResponse.json({ success: false, error: 'الباقة غير متاحة' }, { status: 404 });
 
+  const role = (await getUserRole(auth.user.id)) ?? 'student';
   const providerOrderRef = `coin_${randomUUID()}`;
+
+  // The mock page exists for local fixtures only; it is never the answer to a real deployment.
+  const mockAllowed = process.env.COINS_MOCK_CHECKOUT === 'true';
+
+  const resolution = await resolveCoinGateway();
+  if (!resolution.ok && !mockAllowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: 'COINS_GATEWAY_UNAVAILABLE',
+        reason: resolution.reason,
+        error: COIN_GATEWAY_MESSAGES[resolution.reason],
+      },
+      { status: 503 },
+    );
+  }
+
+  // Pin the provider on the order at creation: a later default-gateway switch must not move a
+  // pending top-up to a different gateway on retry.
+  const pinned = resolution.ok
+    ? { provider: resolution.gateway.provider, gateway_id: resolution.gateway.id }
+    : { provider: 'sandbox', gateway_id: null as string | null };
+
   const { data: inserted, error } = await supabaseServer
     .from('coin_orders')
     .insert({
@@ -39,56 +68,95 @@ export async function POST(request: NextRequest) {
       coins: row.coins,
       price_egp: row.price_egp,
       currency: row.currency,
-      provider: 'sandbox',
+      provider: pinned.provider,
+      gateway_id: pinned.gateway_id,
       provider_order_ref: providerOrderRef,
       status: 'pending',
-      checkout_url: `/coins/sandbox-pay?ref=${providerOrderRef}`,
+      checkout_url: null,
     })
-    .select('id, checkout_url, price_egp, currency, coins')
+    .select('id, price_egp, currency, coins')
     .single();
 
   if (error || !inserted) {
     return NextResponse.json({ success: false, error: 'تعذّر إنشاء طلب الشحن' }, { status: 500 });
   }
 
-  const order = inserted as { id: string; checkout_url: string; price_egp: number; currency: string; coins: number };
+  const order = inserted as { id: string; price_egp: number; currency: string; coins: number };
+  const redirectUrl = `/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
 
-  // A real provider is used only when COINS_PROVIDER names one and its gateway row is sandbox.
-  // Otherwise the checkout is the local mock page, and the response says so plainly so the UI can
-  // label it as a test payment rather than a real one.
-  const role = (await getUserRole(auth.user.id)) ?? 'student';
-  let mode: 'provider' | 'mock' = 'mock';
-  let checkoutUrl = '';
-  try {
-    const session = await createCoinCheckout({
-      coinOrderId: order.id,
-      amount: Number(order.price_egp),
-      currency: order.currency,
-      redirectUrl: `/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`,
-    });
-    if (session) {
-      mode = 'provider';
-      checkoutUrl = session.checkoutUrl;
+  if (resolution.ok) {
+    let session: Awaited<ReturnType<typeof createCoinCheckout>> = null;
+    try {
+      session = await createCoinCheckout(
+        {
+          coinOrderId: order.id,
+          amount: Number(order.price_egp),
+          currency: order.currency,
+          redirectUrl,
+        },
+        resolution.gateway,
+      );
+    } catch {
+      session = null;
+    }
+
+    if (!session) {
+      // The gateway refused or errored: close the order instead of showing a checkout that pays nothing.
       await supabaseServer
         .from('coin_orders')
-        .update({
-          provider: session.provider,
-          gateway_id: session.gatewayId,
-          provider_order_ref: session.providerOrderReference ?? providerOrderRef,
-          checkout_url: session.checkoutUrl,
-          updated_at: new Date().toISOString(),
-        })
+        .update({ status: 'failed', updated_at: new Date().toISOString() })
         .eq('id', order.id);
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'COINS_GATEWAY_FAILED',
+          reason: 'provider_create_failed',
+          provider: resolution.gateway.provider,
+          error: 'تعذّر بدء الدفع على البوابة المفعّلة. لم يُخصم أي مبلغ، جرّب بعد قليل.',
+        },
+        { status: 502 },
+      );
     }
-  } catch {
-    // Provider unreachable: fall back to the mock page rather than failing the user's click.
-    mode = 'mock';
+
+    await supabaseServer
+      .from('coin_orders')
+      .update({
+        provider_order_ref: session.providerOrderReference ?? providerOrderRef,
+        provider_payment_ref: session.paymentReference ?? null,
+        checkout_url: session.checkoutUrl,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id);
+
+    return NextResponse.json({
+      success: true,
+      mode: 'provider',
+      provider: session.provider,
+      gateway_id: session.gatewayId,
+      role,
+      order: {
+        id: order.id,
+        coins: Number(order.coins),
+        amount: Number(order.price_egp),
+        currency: order.currency,
+        status: 'pending',
+        checkout_url: session.checkoutUrl,
+      },
+    });
   }
-  if (!checkoutUrl) checkoutUrl = `${order.checkout_url}&sig=${signSandbox(providerOrderRef)}`;
+
+  // Mock path (COINS_MOCK_CHECKOUT=true only): a local fixture page, labelled as such.
+  const mockUrl = `/coins/sandbox-pay?ref=${providerOrderRef}&sig=${signSandbox(providerOrderRef)}`;
+  await supabaseServer
+    .from('coin_orders')
+    .update({ checkout_url: mockUrl, updated_at: new Date().toISOString() })
+    .eq('id', order.id);
 
   return NextResponse.json({
     success: true,
-    mode,
+    mode: 'mock',
+    provider: 'sandbox',
+    mock_reason: resolution.ok ? 'mock_forced' : resolution.reason,
     role,
     order: {
       id: order.id,
@@ -96,7 +164,7 @@ export async function POST(request: NextRequest) {
       amount: Number(order.price_egp),
       currency: order.currency,
       status: 'pending',
-      checkout_url: checkoutUrl,
+      checkout_url: mockUrl,
     },
   });
 }

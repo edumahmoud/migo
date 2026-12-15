@@ -171,9 +171,15 @@ describe('isolation from course money', () => {
     await webhook(signed({ provider_order_ref: 'coin_1', provider_txn_id: 'txn-9', amount: 100, currency: 'EGP', status: 'paid' }));
     await creditFromPayment({ coinOrderId: 'order-1', providerTxnId: 'txn-9' });
 
+    // `payment_gateways` is read to pick the enabled gateway (default one when several are on);
+    // it is a lookup, never a write, and no course-money table may appear here.
+    const allowed = ['coin_packages', 'coin_orders', 'coin_accounts', 'coin_ledger', 'payment_gateways'];
     for (const table of touchedTables) {
-      expect(['coin_packages', 'coin_orders', 'coin_accounts', 'coin_ledger']).toContain(table);
+      expect(allowed).toContain(table);
     }
+    expect([...touchedTables]).not.toContain('orders');
+    expect([...touchedTables]).not.toContain('payments');
+    expect([...touchedTables]).not.toContain('financial_ledger');
     expect(calledRpcs).not.toContain('activate_subscription_after_payment');
     for (const rpc of calledRpcs) {
       expect(rpc.startsWith('coin_')).toBe(true);
