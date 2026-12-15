@@ -164,11 +164,18 @@ export async function settleCoinOrder(order: CoinOrderRow): Promise<CoinSettleme
       gatewayId: order.gateway_id,
     });
     if (byReference?.paid && byReference.transactionId) {
-      if (
-        byReference.amount !== undefined
-        && (Number(byReference.amount) !== Number(order.price_egp)
-          || (byReference.currency && byReference.currency !== order.currency))
-      ) {
+      const sameAmount =
+        byReference.amount === undefined
+        || Math.round(Number(byReference.amount) * 100) === Math.round(Number(order.price_egp) * 100);
+      const sameCurrency =
+        !byReference.currency
+        || String(byReference.currency).toUpperCase() === String(order.currency).toUpperCase();
+      if (!sameAmount || !sameCurrency) {
+        console.warn(
+          `[coins] order-level read-back refused a paid transaction on a snapshot mismatch: order=${order.id} ` +
+          `providerAmount=${String(byReference.amount)} providerCurrency=${String(byReference.currency)} ` +
+          `snapshotAmount=${String(order.price_egp)} snapshotCurrency=${String(order.currency)}`,
+        );
         return { outcome: 'mismatch' };
       }
       try {
