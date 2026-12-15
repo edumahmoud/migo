@@ -267,6 +267,9 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   const requestStartTime = Date.now();
+  // Formatting is a billable AI job (pricing: ai_format, 2 coins per job). The handle
+  // lives outside the try so a failure gives the held coins back.
+  let formatHold: HoldHandle | null = null;
 
   try {
     const authResult = await authenticateRequest(request);
@@ -354,6 +357,16 @@ export async function PUT(request: NextRequest) {
 
     // Refine the transcribed text using AI (v135d: always keeps source language)
     console.log('[Summary API] Refining transcribed text for:', summaryId, 'content length:', originalContent.length);
+    // Coins: ONE job for the whole format, however many parts the chunker uses.
+    const formatCoins = await holdCoins({
+      userId: authResult.user.id,
+      action: 'ai_format',
+      ref: `format:${summaryId}:${requestStartTime}`,
+      note: 'تنسيق نص',
+    });
+    if (formatCoins.block) return formatCoins.block;
+    formatHold = formatCoins.hold;
+
     // One pass over a long document comes back as a fragment: a 42,758-character book
     // was formatted into 750 characters (its table of contents) in a single call. Long
     // input is formatted in parts, stitched back in order, and a part that loses most of
@@ -400,6 +413,10 @@ export async function PUT(request: NextRequest) {
         '| answers blanked:', refinedGuard.removedAnswers.length,
         '| fabrications:', JSON.stringify(refinedGuard.flags.map(f => ({ k: f.kind, v: f.value, a: f.action }))));
     }
+
+    // The model work is done and usable: keep the held coins.
+    await settleHold(formatHold);
+    formatHold = null;
 
     const aiTime = Date.now() - requestStartTime;
     console.log('[Summary API] Refinement completed, length:', refinedText.length, 'total time:', aiTime + 'ms');
@@ -481,6 +498,8 @@ export async function PUT(request: NextRequest) {
       saved: dbUpdateSucceeded,
     }, { headers: rateLimitHeaders });
   } catch (error: unknown) {
+    // A failed format costs nothing: give the held coins back before reporting the error.
+    try { await releaseHold(formatHold); } catch { /* release is best effort */ }
     console.error('[Summary API] PUT (refine) error:', error);
 
     if (isAiError(error)) {

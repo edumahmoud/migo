@@ -41,6 +41,40 @@ describe('every billable route gives the coins back when the work fails', () => 
     expect(afterCatch).toContain('releaseHold(');
   });
 
+  test('the refine (format) handler charges ai_format, one job for the whole run', () => {
+    const text = source('src/app/api/gemini/summary/route.ts');
+    const putStart = text.indexOf('export async function PUT(');
+    expect(putStart).toBeGreaterThan(-1);
+    const put = text.slice(putStart);
+
+    // The price comes from the table, not a literal.
+    expect(put).toContain("action: 'ai_format'");
+    // Held before the model work and settled after it.
+    const hold = put.indexOf('holdCoins(');
+    const work = put.indexOf('refineInChunks(');
+    const settle = put.indexOf('settleHold(');
+    expect(hold).toBeGreaterThan(-1);
+    expect(work).toBeGreaterThan(hold);
+    expect(settle).toBeGreaterThan(work);
+    // Released when the request throws.
+    const catchIndex = put.indexOf('} catch (error: unknown) {');
+    expect(catchIndex).toBeGreaterThan(-1);
+    expect(put.slice(catchIndex, catchIndex + 400)).toContain('releaseHold(');
+  });
+
+  test('a chunked format is one job, not one per part', () => {
+    const chunker = source('src/lib/ai/chunked-refine.ts');
+    // The chunker itself must never touch the wallet: it takes a plain refine function.
+    expect(chunker).not.toContain('holdCoins');
+    expect(chunker).not.toContain('chargeCoins');
+    expect(chunker).not.toContain('settleHold');
+    const route = source('src/app/api/gemini/summary/route.ts');
+    const putStart = route.indexOf('export async function PUT(');
+    const put = route.slice(putStart);
+    const holds = (put.match(/holdCoins\(/g) || []).length;
+    expect(holds).toBe(1);
+  });
+
   test('the summary route releases its hold when the request throws', () => {
     const text = source('src/app/api/gemini/summary/route.ts');
     const catchIndex = text.indexOf('} catch (error: unknown) {');
