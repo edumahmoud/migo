@@ -54,6 +54,9 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
     setLoading(true);
     try {
       const headers = await getCachedAuthHeaders();
+      // A payment that settled after the sheet closed is credited here, before the balance is read:
+      // the buyer sees the coins the next time they open this page, not on tomorrow's cron.
+      await fetch('/api/coins/settle-pending', { method: 'POST', headers }).catch(() => undefined);
       const [balanceRes, packagesRes] = await Promise.all([
         fetch('/api/coins/balance', { headers }),
         fetch('/api/coins/packages', { headers }),

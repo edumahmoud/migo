@@ -10,6 +10,7 @@ import { PaymentService, isPaymentError } from '@/lib/payment';
 import { PaymentErrorCode } from '@/lib/payment/errors';
 import { logPaymentEvent } from '@/lib/payment/logger';
 import { triggerReceiptSweep } from '@/lib/email/receipts';
+import { loadCoinOrder, settleCoinOrder } from '@/lib/coins/settle';
 import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
 
 /**
@@ -502,6 +503,26 @@ export async function POST(request: NextRequest) {
           // abandoned and cleaned up). Nothing moved, nothing to fix: log it
           // as information so a deleted order does not read as an anomaly on
           // every retry.
+          // Before giving up: the id may belong to a coin top-up. Coins live on their own rail,
+          // and a coin order is settled by the provider's read-back, never by this callback's
+          // word — but this callback is the signal that a coin payment exists, so hand it over
+          // instead of dropping it. Course orders above are untouched.
+          const coinOrder = await loadCoinOrder(webhookResult.orderId);
+          if (coinOrder) {
+            const settlement = await settleCoinOrder(coinOrder);
+            logPaymentEvent({
+              level: settlement.outcome === 'credited' ? 'info' : 'warn',
+              operation: 'handleWebhook',
+              provider: webhookResult.provider,
+              orderId: webhookResult.orderId,
+              success: settlement.outcome === 'credited',
+              errorCode: `COIN_${settlement.outcome.toUpperCase()}`,
+              message: `Coin top-up handed to the coin rail: ${settlement.outcome}`,
+              durationMs: Date.now() - startTime,
+            });
+            return NextResponse.json({ ok: true, coin: settlement.outcome });
+          }
+
           logPaymentEvent({
             level: 'info',
             operation: 'handleWebhook',

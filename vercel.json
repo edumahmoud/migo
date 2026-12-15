@@ -1,6 +1,15 @@
 {
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/cron/gateway-fee-drain", "schedule": "0 3 * * *" }
+    {
+      "path": "/api/cron/gateway-fee-drain",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/coins-reconcile",
+      "schedule": "0 4 * * *"
+    }
   ]
 }
