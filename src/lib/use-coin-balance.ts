@@ -13,17 +13,45 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 let cachedBalance: number | null = null;
 let inflight: Promise<number | null> | null = null;
 
+/** Everything currently showing the balance: the header chip, the coins page, the plans sheet. */
+const listeners = new Set<() => void>();
+
+/**
+ * Tell every mounted reader that the balance may have changed, and drop the cached figure so the
+ * next read goes to the server instead of replaying the old number.
+ */
+export function notifyCoinsChanged(): void {
+  cachedBalance = null;
+  inflight = null;
+  listeners.forEach((listener) => listener());
+}
+
 /** Let a surface that already read the balance (the coins page) seed this one. */
 export function primeCoinBalance(value: number): void {
   cachedBalance = value;
 }
 
-export function useCoinBalance(enabled: boolean, ready: boolean = true): number | null {
+/**
+ * The caller's balance, kept live.
+ *
+ * It re-reads when something says the balance moved, when the tab comes back into view (the usual
+ * moment a credit made elsewhere becomes visible), and, only while a coins surface asks for it
+ * through pollMs, on a slow timer that is skipped whenever the tab is hidden.
+ */
+export function useCoinBalance(enabled: boolean, ready: boolean = true, pollMs: number = 0): number | null {
   const [balance, setBalance] = useState<number | null>(cachedBalance);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const listener = () => setVersion((v) => v + 1);
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, []);
 
   useEffect(() => {
     if (!enabled || !ready) return;
-    if (cachedBalance !== null) {
+    // The first pass may answer from the session cache; every later pass is a real read.
+    if (version === 0 && cachedBalance !== null) {
       setBalance(cachedBalance);
       return;
     }
@@ -41,23 +69,35 @@ export function useCoinBalance(enabled: boolean, ready: boolean = true): number 
     })();
     void inflight.then((value) => {
       // A null here means the read failed, not that the balance is zero: keep it uncached so the
-      // next mount tries again instead of hiding the chip for the whole session.
+      // next read tries again instead of showing a wrong figure.
       if (value !== null) cachedBalance = value;
       inflight = null;
       if (!cancelled) setBalance(value);
     });
     return () => { cancelled = true; };
-  }, [enabled, ready]);
+  }, [enabled, ready, version]);
+
+  useEffect(() => {
+    if (!enabled || !ready) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') notifyCoinsChanged();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = pollMs > 0
+      ? window.setInterval(() => {
+          if (document.visibilityState === 'visible') notifyCoinsChanged();
+        }, pollMs)
+      : null;
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      if (timer !== null) window.clearInterval(timer);
+    };
+  }, [enabled, ready, pollMs]);
 
   return balance;
 }
 
 /** Re-read the balance now (after a credited top-up) and let every mounted reader see it. */
 export function useCoinBalanceRefresh(): () => void {
-  const [, force] = useState(0);
-  return () => {
-    cachedBalance = null;
-    inflight = null;
-    force((n) => n + 1);
-  };
+  return notifyCoinsChanged;
 }
