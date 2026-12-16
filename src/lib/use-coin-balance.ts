@@ -51,3 +51,13 @@ export function useCoinBalance(enabled: boolean, ready: boolean = true): number 
 
   return balance;
 }
+
+/** Re-read the balance now (after a credited top-up) and let every mounted reader see it. */
+export function useCoinBalanceRefresh(): () => void {
+  const [, force] = useState(0);
+  return () => {
+    cachedBalance = null;
+    inflight = null;
+    force((n) => n + 1);
+  };
+}

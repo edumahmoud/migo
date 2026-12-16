@@ -43,7 +43,17 @@ function titleAddsInformation(pkg: PackageRow): boolean {
   return !(numbers.length === 1 && Number(numbers[0]) === pkg.coins && rest.length === 0);
 }
 
-export default function CoinsSection({ preview }: { preview?: { balance: number; packages: PackageRow[] } } = {}) {
+export default function CoinsSection({
+  preview,
+  compact = false,
+  onCredited,
+}: {
+  preview?: { balance: number; packages: PackageRow[] };
+  /** Compact: the plans only, for the header sheet — no balance card, no explainer. */
+  compact?: boolean;
+  /** Fired when a top-up actually credits, so the header chip can refresh. */
+  onCredited?: () => void;
+} = {}) {
   const { t, locale } = useTranslations();
   const [balance, setBalance] = useState<number | null>(preview ? preview.balance : null);
   const [packages, setPackages] = useState<PackageRow[]>(preview?.packages ?? []);
@@ -150,10 +160,12 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
             setSheet(null);
             toast.success(t('coins.credited'));
             void load();
+            onCredited?.();
           }}
           onClose={() => setSheet(null)}
         />
       )}
+      {compact ? null : (
       <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
           <CoinTrio size={50} className="shrink-0" />
@@ -169,6 +181,7 @@ export default function CoinsSection({ preview }: { preview?: { balance: number;
           {t('coins.explainer')}
         </p>
       </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         {packages.map((pkg) => (

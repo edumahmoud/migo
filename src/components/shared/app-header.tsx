@@ -22,7 +22,8 @@ import ThemeToggle from '@/components/shared/theme-toggle';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 import { supabase } from '@/lib/supabase';
 import { useCoinsEnabled } from '@/lib/use-coins-enabled';
-import { useCoinBalance } from '@/lib/use-coin-balance';
+import { useCoinBalance, useCoinBalanceRefresh } from '@/lib/use-coin-balance';
+import CoinPlansSheet from '@/components/shared/coin-plans-sheet';
 
 
 // -------------------------------------------------------
@@ -83,6 +84,9 @@ export default function AppHeader({
   // would never appear on a fresh page load.
   const coinsEnabled = useCoinsEnabled(Boolean(userId));
   const coinBalance = useCoinBalance(coinsEnabled, Boolean(userId));
+  const [coinSheetOpen, setCoinSheetOpen] = useState(false);
+  // A credited top-up re-reads the balance, so the chip shows the new figure without a reload.
+  const refreshCoinBalance = useCoinBalanceRefresh();
 
   // Initialize status store with userId (critical for Supabase Presence)
   useEffect(() => {
@@ -215,15 +219,18 @@ export default function AppHeader({
           {/* Coin balance: its own slot beside the bell, so the name keeps all of its space and
               a long name can never be squeezed by it. Hidden entirely when coins are off. */}
           {coinsEnabled ? (
-            <span
+            <button
+              type="button"
+              onClick={() => setCoinSheetOpen(true)}
               title={t('coins.balance')}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-semibold tabular-nums text-sky-700"
+              aria-label={t('coins.balance')}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-semibold tabular-nums text-sky-700 transition hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               <Coins className="h-3.5 w-3.5" />
               {coinBalance === null
                 ? '—'
                 : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
-            </span>
+            </button>
           ) : null}
 
           {/* Notification Bell */}
@@ -276,17 +283,6 @@ export default function AppHeader({
                   <div className="border-b px-4 py-3 bg-muted/20">
                     <p className="text-sm font-semibold text-foreground truncate">{userName}</p>
                     <p className="text-xs text-primary font-medium mt-0.5">{roleLabel}</p>
-                    {coinsEnabled ? (
-                      <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
-                        <span className="text-xs text-muted-foreground">{t('coins.balance')}</span>
-                        <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-foreground">
-                          <Coins className="h-3.5 w-3.5 text-sky-600" />
-                          {coinBalance === null
-                            ? '—'
-                            : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
-                        </span>
-                      </div>
-                    ) : null}
                   </div>
 
                   <div className="py-1">
@@ -361,6 +357,12 @@ export default function AppHeader({
           </div>
         </div>
       </div>
+
+      <CoinPlansSheet
+        open={coinSheetOpen}
+        onClose={() => setCoinSheetOpen(false)}
+        onCredited={() => refreshCoinBalance()}
+      />
     </header>
   );
 }
