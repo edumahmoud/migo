@@ -99,28 +99,7 @@ export default function CoinsSection({
     }
   }, []);
 
-  // The balance moves while this page is open (a payment finishing, a metered tool elsewhere):
-  // a slow read keeps it honest. It runs only while the tab is visible and never shows a loader.
-  const refreshSilently = useCallback(async () => {
-    try {
-      const headers = await getCachedAuthHeaders();
-      const res = await fetch('/api/coins/overview', { headers });
-      if (!res.ok) return;
-      const json = (await res.json()) as { balance?: number };
-      if (typeof json.balance === 'number') setBalance(json.balance);
-    } catch {
-      // A background refresh that fails stays quiet; the visible figure is still the last real read.
-    }
-  }, []);
-
   useEffect(() => { if (!preview) void load(); }, [load, preview]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void refreshSilently();
-    }, 20000);
-    return () => window.clearInterval(timer);
-  }, [refreshSilently]);
 
   async function buy(pkg: PackageRow) {
     setBuying(pkg.id);
@@ -160,7 +139,7 @@ export default function CoinsSection({
         // Be explicit: this is a test payment, not a real gateway.
         toast.warning(t('coins.sandboxNotice'));
       }
-      window.location.assign(json.order.checkout_url);
+      window.location.href = json.order.checkout_url;
     } catch {
       toast.error(t('coins.checkoutError'));
     } finally {
