@@ -22,7 +22,7 @@ import ThemeToggle from '@/components/shared/theme-toggle';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 import { supabase } from '@/lib/supabase';
 import { useCoinsEnabled } from '@/lib/use-coins-enabled';
-import { useCoinBalance, useCoinBalanceRefresh, watchMeteredFetches } from '@/lib/use-coin-balance';
+import { useCoinBalance, useCoinBalanceRefresh } from '@/lib/use-coin-balance';
 import CoinPlansSheet from '@/components/shared/coin-plans-sheet';
 
 
@@ -89,11 +89,6 @@ export default function AppHeader({
   const coinBalance = useCoinBalance(coinsEnabled, Boolean(userId), coinSheetOpen ? 20000 : 0);
   // A credited top-up re-reads the balance, so the chip shows the new figure without a reload.
   const refreshCoinBalance = useCoinBalanceRefresh();
-
-  // A finished metered action (summary, quiz, format, OCR) moves the balance: watch for it once.
-  useEffect(() => {
-    if (coinsEnabled) watchMeteredFetches();
-  }, [coinsEnabled]);
 
   // Initialize status store with userId (critical for Supabase Presence)
   useEffect(() => {
