@@ -83,6 +83,7 @@ export default function AppHeader({
   // Both coin reads wait for the session: before it is restored they answer 401 and the chip
   // would never appear on a fresh page load.
   const coinsEnabled = useCoinsEnabled(Boolean(userId));
+  const router = useRouter();
   const [coinSheetOpen, setCoinSheetOpen] = useState(false);
   // A slow read only while the plans sheet is open, so a credit that lands elsewhere shows up
   // without a reload; the hook skips it entirely while the tab is hidden.
