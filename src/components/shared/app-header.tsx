@@ -224,16 +224,6 @@ export default function AppHeader({
             >
               {/* Avatar + Name — whole area opens dropdown */}
               <div className="hidden md:flex items-center gap-2 md:gap-2.5 min-w-0">
-                {/* Coin balance: small, never pushes the name around, hidden when coins are off */}
-                {coinsEnabled && coinBalance !== null ? (
-                  <span
-                    title={t('coins.balance')}
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-700"
-                  >
-                    <Coins className="h-3 w-3" />
-                    {coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
-                  </span>
-                ) : null}
                 <div className="flex flex-col min-w-0 items-start">
                   <span className="text-sm font-semibold text-foreground truncate max-w-[140px]">
                     {userName}
@@ -247,6 +237,20 @@ export default function AppHeader({
                   {/* Status dot on desktop avatar */}
                   <span className={`absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-background ${getStatusDotColor(myStatus)}`} />
                 </div>
+                {/* Coin balance: small, sits at the visual end of the group (left in RTL), and
+                    renders as soon as coins are enabled — a dash stands in while the read is in
+                    flight, so a slow or refused balance can never hide the chip entirely. */}
+                {coinsEnabled ? (
+                  <span
+                    title={t('coins.balance')}
+                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-700"
+                  >
+                    <Coins className="h-3 w-3" />
+                    {coinBalance === null
+                      ? '—'
+                      : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                  </span>
+                ) : null}
               </div>
               {/* Mobile: Just avatar with status dot */}
               <div className="md:hidden relative">
