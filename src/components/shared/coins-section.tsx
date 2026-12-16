@@ -5,6 +5,8 @@ import { Loader2 } from 'lucide-react';
 import { GoldCoin, CoinTrio } from '@/components/shared/coin-art';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import KashierCheckoutSheet from '@/components/student/kashier-checkout-sheet';
+import { kashierSessionUrl, parseKashierSessionUrl, type IframeCheckout } from '@/lib/payment/in-app-checkout';
 import { primeCoinsEnabled } from '@/lib/use-coins-enabled';
 import { useTranslations } from '@/i18n/use-translations';
 
@@ -59,6 +61,9 @@ export default function CoinsSection({
   const [buying, setBuying] = useState<string | null>(null);
   /** Price order chosen by the user; null keeps the catalogue's own order. */
   const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
+  // The gateway's own page opens inside the app, in the same sheet the course checkout uses —
+  // a coin top-up must not send the buyer to a bare page of ours.
+  const [sheet, setSheet] = useState<{ checkout: IframeCheckout; orderId: string; label: string; amount: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -137,9 +142,22 @@ export default function CoinsSection({
         toast.error(json.error ?? t('coins.checkoutError'));
         return;
       }
-      // A top-up leaves the app for the gateway's own hosted page. Kashier's page dies inside our
-      // iframe often enough that a checkout which silently fails there is worse than a full-page
-      // redirect; the return path settles the order and clears the query string.
+      // A gateway that hosts its own page goes in the sheet; the mock page (fixtures only) and any
+      // provider we cannot embed keep the plain redirect.
+      const session = parseKashierSessionUrl(json.order.checkout_url);
+      if (json.mode === 'provider' && session && json.order.id) {
+        setSheet({
+          checkout: {
+            provider: 'kashier',
+            session_id: session.sessionId,
+            session_url: kashierSessionUrl(session.sessionId, session.mode),
+          },
+          orderId: json.order.id,
+          label: pkg.name,
+          amount: `${pkg.price_egp.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')} ${pkg.currency === 'EGP' ? t('coins.egp') : pkg.currency}`,
+        });
+        return;
+      }
       if (json.mode === 'mock') {
         // Be explicit: this is a test payment, not a real gateway.
         toast.warning(t('coins.sandboxNotice'));
@@ -154,6 +172,22 @@ export default function CoinsSection({
 
   return (
     <section dir="rtl" className="space-y-4">
+      {sheet && (
+        <KashierCheckoutSheet
+          checkout={sheet.checkout}
+          orderId={sheet.orderId}
+          confirmEndpoint="/api/coins/verify"
+          courseLabel={sheet.label}
+          amountLabel={sheet.amount}
+          onPaid={() => {
+            setSheet(null);
+            toast.success(t('coins.credited'));
+            void load();
+            onCredited?.();
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {compact ? null : (
       <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
