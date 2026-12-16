@@ -2367,7 +2367,11 @@
     "toastFolderAndFilesPrivate": "Folder and files are now private",
     "toastFolderUpdateFailed": "Failed to update folder",
     "toastFolderVisibilityChanged": "Folder visibility changed",
-    "toastBatchTooLarge": "Total file size ({size} MB) is larger than the remaining space ({remaining} MB). Cannot upload all files. Please upgrade your storage or select fewer files."
+    "toastBatchTooLarge": "Total file size ({size} MB) is larger than the remaining space ({remaining} MB). Cannot upload all files. Please upgrade your storage or select fewer files.",
+    "selectLesson": "Lesson (required for a video)",
+    "selectLessonPlaceholder": "Choose a lesson",
+    "noLessonsInCourse": "This course has no lessons yet, add one first",
+    "toastLessonRequired": "Choose a lesson for every course before assigning the video"
   },
   "attendance": {
     "attendance": "Attendance",

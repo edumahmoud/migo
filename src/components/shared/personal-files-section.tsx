@@ -371,6 +371,10 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
   const [assigningFileId, setAssigningFileId] = useState<string | null>(null);
   const [assignSubjectIds, setAssignSubjectIds] = useState<Set<string>>(new Set());
   const [assigning, setAssigning] = useState(false);
+  // A video can only enter a course through a lesson, so the modal asks for one per chosen course.
+  const [assignIsVideo, setAssignIsVideo] = useState(false);
+  const [assignLessons, setAssignLessons] = useState<Record<string, string>>({});
+  const [assignLessonOptions, setAssignLessonOptions] = useState<Record<string, { id: string; title: string }[]>>({});
   const [assignSubjects, setAssignSubjects] = useState<Subject[]>([]);
   const [bulkAssignMode, setBulkAssignMode] = useState(false);
 
@@ -1905,8 +1909,18 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
         return;
       }
     }
+    const chosenFiles = isBulk
+      ? files.filter((f) => selectedFileIds.has(f.id))
+      : files.filter((f) => f.id === fileId);
+    const looksLikeVideo = (type?: string) => {
+      const value = String(type ?? '').toLowerCase();
+      return value === 'video' || value.startsWith('video/');
+    };
     setAssigningFileId(fileId);
     setAssignSubjectIds(new Set());
+    setAssignIsVideo(chosenFiles.some((f) => looksLikeVideo(f.file_type)));
+    setAssignLessons({});
+    setAssignLessonOptions({});
     setBulkAssignMode(isBulk);
     setAssignModalOpen(true);
     const loadSubjects = async () => {
@@ -1943,8 +1957,31 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
   // -------------------------------------------------------
   // Assign file to course (using bulk-assign API - no re-upload)
   // -------------------------------------------------------
+  /** Lessons of a chosen course, loaded once, so a video can be attached to one of them. */
+  const loadAssignLessons = async (subjectId: string) => {
+    if (assignLessonOptions[subjectId]) return;
+    try {
+      const { data } = await supabase
+        .from('lessons')
+        .select('id, title')
+        .eq('subject_id', subjectId)
+        .order('order_index', { ascending: true });
+      setAssignLessonOptions((prev) => ({ ...prev, [subjectId]: (data ?? []) as { id: string; title: string }[] }));
+    } catch {
+      setAssignLessonOptions((prev) => ({ ...prev, [subjectId]: [] }));
+    }
+  };
+
+  /** Every chosen course has its lesson when a video is in the selection. */
+  const assignLessonsReady =
+    !assignIsVideo || Array.from(assignSubjectIds).every((id) => Boolean(assignLessons[id]));
+
   const handleAssignToCourse = async () => {
     if (assignSubjectIds.size === 0) return;
+    if (!assignLessonsReady) {
+      toast.error(t('files.toastLessonRequired'));
+      return;
+    }
     const fileIdsToAssign = bulkAssignMode ? Array.from(selectedFileIds) : (assigningFileId ? [assigningFileId] : []);
     if (fileIdsToAssign.length === 0) return;
     setAssigning(true);
@@ -1963,6 +2000,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
           fileIds: fileIdsToAssign,
           subjectIds: Array.from(assignSubjectIds),
           userId: profile.id,
+          ...(assignIsVideo ? { lessonBySubject: assignLessons } : {}),
         }),
       });
       let result: { success: boolean; data?: { created: number; skipped: number }; error?: string };
@@ -3966,11 +4004,21 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                           type="checkbox"
                           checked={assignSubjectIds.has(s.id)}
                           onChange={(e) => {
+                            const checked = e.target.checked;
                             setAssignSubjectIds(prev => {
                               const next = new Set(prev);
-                              if (e.target.checked) next.add(s.id); else next.delete(s.id);
+                              if (checked) next.add(s.id); else next.delete(s.id);
                               return next;
                             });
+                            if (checked) {
+                              if (assignIsVideo) void loadAssignLessons(s.id);
+                            } else {
+                              setAssignLessons(prev => {
+                                const next = { ...prev };
+                                delete next[s.id];
+                                return next;
+                              });
+                            }
                           }}
                           className="rounded border-gray-300 dark:border-border text-sky-700 dark:text-white focus:ring-sky-600 dark:focus:ring-sky-500"
                         />
@@ -3981,6 +4029,37 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
                 )}
               </div>
 
+              {/* A video needs a lesson per course: without it the videos tab cannot show it. */}
+              {assignIsVideo && assignSubjectIds.size > 0 && (
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">{t('files.selectLesson')}</label>
+                  <div className="space-y-2">
+                    {Array.from(assignSubjectIds).map((sid) => {
+                      const course = assignSubjects.find((s) => s.id === sid);
+                      const options = assignLessonOptions[sid] ?? [];
+                      return (
+                        <div key={sid} className="rounded-lg border p-2">
+                          <p className="mb-1 text-xs text-muted-foreground">{course?.name}</p>
+                          <select
+                            value={assignLessons[sid] ?? ''}
+                            onChange={(e) => setAssignLessons((prev) => ({ ...prev, [sid]: e.target.value }))}
+                            className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
+                          >
+                            <option value="">{t('files.selectLessonPlaceholder')}</option>
+                            {options.map((lesson) => (
+                              <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
+                            ))}
+                          </select>
+                          {options.length === 0 ? (
+                            <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-300">{t('files.noLessonsInCourse')}</p>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {role === 'student' && (
                 <p className="text-xs text-amber-600 dark:text-white bg-amber-50 dark:bg-sky-700 rounded-lg p-2">
                   {t('files.fileWillBePublic')}
@@ -3989,7 +4068,7 @@ export default function PersonalFilesSection({ profile, role }: PersonalFilesSec
 
               <button
                 onClick={handleAssignToCourse}
-                disabled={assigning || assignSubjectIds.size === 0}
+                disabled={assigning || assignSubjectIds.size === 0 || !assignLessonsReady}
                 className="flex items-center justify-center gap-2 w-full rounded-lg bg-sky-700 text-white px-4 py-2.5 text-sm font-medium hover:bg-sky-800 transition-colors disabled:opacity-60 dark:bg-sky-700 dark:text-white"
               >
                 {assigning ? (

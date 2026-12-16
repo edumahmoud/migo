@@ -2367,7 +2367,11 @@
     "toastFolderAndFilesPrivate": "أصبح المجلد والملفات خاصة",
     "toastFolderUpdateFailed": "فشل تحديث المجلد",
     "toastFolderVisibilityChanged": "تم تغيير ظهور المجلد",
-    "toastBatchTooLarge": "إجمالي حجم الملفات ({size} ميجابايت) أكبر من المساحة المتبقية ({remaining} ميجابايت). لا يمكن رفع جميع الملفات. يرجى تزويد المساحة أو تقليل عدد الملفات."
+    "toastBatchTooLarge": "إجمالي حجم الملفات ({size} ميجابايت) أكبر من المساحة المتبقية ({remaining} ميجابايت). لا يمكن رفع جميع الملفات. يرجى تزويد المساحة أو تقليل عدد الملفات.",
+    "selectLesson": "الدرس (مطلوب للفيديو)",
+    "selectLessonPlaceholder": "اختر الدرس",
+    "noLessonsInCourse": "لا توجد دروس في هذا المقرر، أضف درساً أولاً",
+    "toastLessonRequired": "اختر درساً لكل مقرر قبل إسناد الفيديو"
   },
   "attendance": {
     "attendance": "الحضور",

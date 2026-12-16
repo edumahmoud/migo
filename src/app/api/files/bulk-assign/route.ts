@@ -12,10 +12,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { fileIds, subjectIds, userId } = body as {
+    const { fileIds, subjectIds, userId, lessonBySubject } = body as {
       fileIds: string[];
       subjectIds: string[];
       userId: string;
+      /** Course id -> lesson id. Required for a video: a video reaches a course only through a lesson. */
+      lessonBySubject?: Record<string, string>;
     };
 
     if (!fileIds?.length || !subjectIds?.length || !userId) {
@@ -84,6 +86,55 @@ export async function POST(request: NextRequest) {
           visibility: 'public',
           user_file_id: file.id,
         };
+
+        // A video is only in a course through a lesson: the videos tab reads subject_videos, so the
+        // same storage object gets a row there with the lesson it belongs to. Nothing is re-uploaded;
+        // file_url is the user_files object that already exists.
+        const fileType = String(file.file_type ?? '').toLowerCase();
+        const isVideo = fileType === 'video' || fileType.startsWith('video/');
+        if (isVideo) {
+          const lessonId = lessonBySubject?.[subjectId];
+          if (!lessonId) {
+            errors.push(`فيديو بلا درس: ${file.file_name}`);
+            continue;
+          }
+          const { data: lesson } = await supabaseServer
+            .from('lessons')
+            .select('id')
+            .eq('id', lessonId)
+            .eq('subject_id', subjectId)
+            .maybeSingle();
+          if (!lesson) {
+            errors.push(`الدرس المختار لا يخص هذا المقرر: ${file.file_name}`);
+            continue;
+          }
+          const { data: lastPart } = await supabaseServer
+            .from('subject_videos')
+            .select('sort_order')
+            .eq('lesson_id', lessonId)
+            .order('sort_order', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          const nextOrder = Number((lastPart as { sort_order?: number } | null)?.sort_order ?? -1) + 1;
+          const { error: videoError } = await supabaseServer
+            .from('subject_videos')
+            .insert({
+              subject_id: subjectId,
+              uploaded_by: userId,
+              title: file.file_name,
+              video_url: file.file_url,
+              video_type: file.file_type || 'video/mp4',
+              video_size: Number(file.file_size) || 0,
+              video_source: 'file_library',
+              lesson_id: lessonId,
+              sort_order: nextOrder,
+              assigned_at: new Date().toISOString(),
+            });
+          if (videoError) {
+            errors.push(`فشل ربط الفيديو بالدرس ${file.file_name}: ${videoError.message}`);
+            continue;
+          }
+        }
 
         const { error: insertError } = await supabaseServer
           .from('subject_files')
