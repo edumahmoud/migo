@@ -26,6 +26,43 @@ export function notifyCoinsChanged(): void {
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * The endpoints that spend coins. A successful call to one of them means the balance just moved,
+ * so the chip refreshes on its own instead of waiting for a reload.
+ */
+const METERED_ENDPOINTS = [
+  '/api/gemini/summary',
+  '/api/gemini/quiz',
+  '/api/gemini/translate',
+  '/api/gemini/evaluate',
+  '/api/gemini/explain',
+  '/api/files/extract-pdf-vlm',
+];
+
+let fetchWatched = false;
+
+/**
+ * Watch metered calls once per page. One hook into fetch rather than an edit in every surface that
+ * calls an AI endpoint, so a new metered tool cannot forget to refresh the chip.
+ */
+export function watchMeteredFetches(): void {
+  if (fetchWatched || typeof window === 'undefined') return;
+  fetchWatched = true;
+  const original = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await original(input, init);
+    try {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (response.ok && METERED_ENDPOINTS.some((path) => url.includes(path))) {
+        notifyCoinsChanged();
+      }
+    } catch {
+      // A refresh signal must never break the call it is watching.
+    }
+    return response;
+  };
+}
+
 /** Let a surface that already read the balance (the coins page) seed this one. */
 export function primeCoinBalance(value: number): void {
   cachedBalance = value;
