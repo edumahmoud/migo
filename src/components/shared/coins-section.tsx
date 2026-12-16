@@ -160,7 +160,7 @@ export default function CoinsSection({
         // Be explicit: this is a test payment, not a real gateway.
         toast.warning(t('coins.sandboxNotice'));
       }
-      window.location.href = json.order.checkout_url;
+      window.location.assign(json.order.checkout_url);
     } catch {
       toast.error(t('coins.checkoutError'));
     } finally {

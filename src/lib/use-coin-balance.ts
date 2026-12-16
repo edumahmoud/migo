@@ -11,7 +11,6 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
  * the coins feature says it is enabled, so a deployment without the flag makes no call.
  */
 let cachedBalance: number | null = null;
-let inflight: Promise<number | null> | null = null;
 
 /** Everything currently showing the balance: the header chip, the coins page, the plans sheet. */
 const listeners = new Set<() => void>();
@@ -22,7 +21,6 @@ const listeners = new Set<() => void>();
  */
 export function notifyCoinsChanged(): void {
   cachedBalance = null;
-  inflight = null;
   listeners.forEach((listener) => listener());
 }
 
@@ -110,7 +108,6 @@ export function useCoinBalance(enabled: boolean, ready: boolean = true, pollMs: 
       // A null here means the read failed, not that the balance is zero: keep it uncached so the
       // next read tries again instead of showing a wrong figure.
       if (value !== null) cachedBalance = value;
-      inflight = null;
       if (!cancelled) setBalance(value);
     });
     return () => { cancelled = true; };
