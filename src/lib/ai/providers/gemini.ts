@@ -738,6 +738,19 @@ export class GeminiProvider implements AiProvider {
 
         markKeySuccess(keyState);
         console.log('[Gemini OCR] Success, extracted', text.length, 'chars in', Date.now() - attemptStart, 'ms');
+        const ocrUsage = result.response.usageMetadata;
+        if (ocrUsage) {
+          console.log(
+            '[Gemini] Usage:', JSON.stringify({
+              model: PRIMARY_MODEL,
+              operation: 'ocr_pdf',
+              prompt: ocrUsage.promptTokenCount ?? null,
+              output: ocrUsage.candidatesTokenCount ?? null,
+              thinking: ocrUsage.thoughtsTokenCount ?? null,
+              total: ocrUsage.totalTokenCount ?? null,
+            }),
+          );
+        }
         return text;
       } catch (error: unknown) {
         const classified = isAiError(error)
