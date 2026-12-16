@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { notifyCoinsChanged as announceCoinsChanged, onCoinsChanged } from '@/lib/coins/live-balance';
 
 /**
  * The caller's coin balance for chrome that shows it (the profile menu).
@@ -13,9 +14,6 @@ import { getCachedAuthHeaders } from '@/lib/client-auth';
 let cachedBalance: number | null = null;
 let inflight: Promise<number | null> | null = null;
 
-/** Everything currently showing the balance: the header chip, the coins page, the plans sheet. */
-const listeners = new Set<() => void>();
-
 /**
  * Tell every mounted reader that the balance may have changed, and drop the cached figure so the
  * next read goes to the server instead of replaying the old number.
@@ -23,7 +21,7 @@ const listeners = new Set<() => void>();
 export function notifyCoinsChanged(): void {
   cachedBalance = null;
   inflight = null;
-  listeners.forEach((listener) => listener());
+  announceCoinsChanged();
 }
 
 /** Let a surface that already read the balance (the coins page) seed this one. */
@@ -42,11 +40,7 @@ export function useCoinBalance(enabled: boolean, ready: boolean = true, pollMs: 
   const [balance, setBalance] = useState<number | null>(cachedBalance);
   const [version, setVersion] = useState(0);
 
-  useEffect(() => {
-    const listener = () => setVersion((v) => v + 1);
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
-  }, []);
+  useEffect(() => onCoinsChanged(() => setVersion((v) => v + 1)), []);
 
   useEffect(() => {
     if (!enabled || !ready) return;

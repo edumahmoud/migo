@@ -1278,6 +1278,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         timeoutMs: 300000,
       }, 3);
       const quizData = await quizRes.json();
+      if (quizRes.ok && quizData.success) notifyCoinsChanged();
 
       if (!quizRes.ok || !quizData.success) {
         const coinsShort = readInsufficientCoins(quizRes.status, quizData);
@@ -1409,6 +1410,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       }, 3);
       const data = await res.json();
       if (res.ok && data.success) {
+        notifyCoinsChanged();
         refineProgress.completeProgress(t('summary.completed'));
         setSummary(data.data as Summary);
         hasValidDataRef.current = true;
