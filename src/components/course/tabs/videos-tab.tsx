@@ -1214,15 +1214,8 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
           <h3 className="text-xl font-bold text-foreground">{t('course.videos')}</h3>
           <p className="text-muted-foreground text-sm mt-1">{t('course.videoCount', { count: videos.length })}</p>
         </div>
-        {role === 'teacher' && (
-          <Button
-            onClick={() => setUploadModalOpen(true)}
-            className="flex items-center gap-2 bg-sky-700 hover:bg-sky-800 text-white dark:bg-sky-700 dark:text-white"
-          >
-            <Upload className="h-4 w-4" />
-            {t('course.uploadVideo')}
-          </Button>
-        )}
+        {/* The «رفع فيديو» entry point was removed from this tab on request; uploads stay
+            reachable from the videos page and the lectures tab, which open the same modal. */}
       </motion.div>
 
       {/* Video cards */}
