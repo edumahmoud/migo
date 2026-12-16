@@ -815,6 +815,168 @@ export async function generateQuiz(
  * Evaluate a fill-in-the-blank answer.
  * Returns true if the student's answer is semantically correct.
  */
+// -------------------------------------------------------
+// Term equivalence for fill-in-the-blank grading
+// -------------------------------------------------------
+/**
+ * A fill-in answer is judged on meaning, not on the script it is written in.
+ * These groups hold the same concept under its English term, its Arabic term and
+ * the abbreviation students actually type. Anything inside one group is the same answer.
+ */
+const TERM_GROUPS: string[][] = [
+  ['prototype', 'prototyping', 'prototypical', 'نموذج أولي', 'النموذج الأولي', 'التصميم المبدئي', 'تصميم مبدئي', 'النموذج المبدئي'],
+  ['api', 'apis', 'application programming interface', 'واجهات برمجة التطبيقات', 'واجهة برمجة التطبيقات', 'واجهات برمجة التطبيق'],
+  ['ui', 'user interface', 'واجهة المستخدم', 'واجهات المستخدم'],
+  ['ux', 'user experience', 'تجربة المستخدم', 'تجربة المستخدمين'],
+  ['wireframe', 'wireframing', 'wire frame', 'wire framing', 'إطار سلكي', 'الإطار السلكي', 'الرسم التخطيطي', 'مخطط أولي'],
+  ['mvp', 'minimum viable product', 'المنتج الأدنى القابل للتطبيق', 'أقل منتج قابل للتطبيق'],
+  ['http', 'hypertext transfer protocol', 'بروتوكول نقل النص التشعبي', 'بروتوكول نقل النصوص التشعبية'],
+  ['https', 'hypertext transfer protocol secure', 'بروتوكول نقل النص التشعبي الآمن'],
+  ['db', 'database', 'قاعدة بيانات', 'قواعد البيانات'],
+  ['sql', 'structured query language', 'لغة الاستعلامات البنيوية', 'لغة الاستعلام البنيوية'],
+  ['html', 'hypertext markup language', 'لغة توصيف النص التشعبي', 'لغة ترميز النص التشعبي'],
+  ['css', 'cascading style sheets', 'أوراق الأنماط المتتالية', 'صفحات الأنماط المتتالية'],
+  ['ai', 'artificial intelligence', 'الذكاء الاصطناعي'],
+  ['ml', 'machine learning', 'تعلم الآلة', 'التعلم الآلي'],
+  ['seo', 'search engine optimization', 'تحسين محركات البحث'],
+  ['cdn', 'content delivery network', 'شبكة توصيل المحتوى', 'شبكة توزيع المحتوى'],
+  ['vpn', 'virtual private network', 'الشبكة الخاصة الافتراضية', 'شبكة خاصة افتراضية'],
+  ['dns', 'domain name system', 'نظام أسماء النطاقات', 'نظام أسماء النطاق'],
+  ['url', 'uniform resource locator', 'محدد موقع الموارد الموحد', 'عنوان الموقع'],
+  ['cpu', 'central processing unit', 'وحدة المعالجة المركزية'],
+  ['ram', 'random access memory', 'ذاكرة الوصول العشوائي'],
+  ['os', 'operating system', 'نظام التشغيل'],
+  ['crud', 'create read update delete', 'إنشاء قراءة تحديث حذف'],
+  ['encryption', 'encrypt', 'تشفير', 'التشفير'],
+  ['compilation', 'compile', 'ترجمة البرنامج', 'الترجمة البرمجية', 'تجميع'],
+  ['algorithm', 'algorithms', 'خوارزمية', 'خوارزميات', 'الخوارزمية'],
+  ['framework', 'frameworks', 'إطار عمل', 'أطر العمل', 'الإطار البرمجي'],
+  ['server', 'servers', 'خادم', 'خوادم', 'الخادم', 'السيرفر'],
+  ['client', 'clients', 'عميل', 'العملاء', 'العميل'],
+  ['cache', 'caching', 'ذاكرة تخزين مؤقت', 'الذاكرة المؤقتة', 'الكاش'],
+  ['responsive design', 'التصميم المتجاوب', 'تصميم متجاوب', 'التصميم المتكيف'],
+  ['user story', 'user stories', 'قصة المستخدم', 'قصص المستخدم'],
+  ['sprint', 'sprints', 'دورة تطوير', 'السبرنت'],
+  ['agile', 'المنهجية الرشيقة', 'أجايل', 'الرشاقة'],
+  ['scrum', 'سكروم'],
+  ['requirement', 'requirements', 'متطلب', 'متطلبات', 'المتطلبات'],
+  ['deployment', 'deploy', 'نشر', 'النشر'],
+  ['repository', 'repo', 'مستودع', 'المستودع', 'المستودع البرمجي'],
+  ['bug', 'bugs', 'خطأ برمجي', 'أخطاء برمجية', 'خلل'],
+  ['debugging', 'debug', 'تصحيح الأخطاء', 'تنقيح الأخطاء'],
+  ['variable', 'variables', 'متغير', 'متغيرات', 'المتغير'],
+  ['function', 'functions', 'دالة', 'دوال', 'الدالة', 'وظيفة'],
+  ['array', 'arrays', 'مصفوفة', 'مصفوفات', 'المصفوفة'],
+  ['loop', 'loops', 'حلقة', 'حلقات', 'الحلقة التكرارية'],
+  ['testing', 'test', 'اختبار', 'اختبارات', 'الاختبار'],
+  ['bandwidth', 'عرض النطاق الترددي', 'النطاق الترددي'],
+  ['latency', 'زمن الاستجابة', 'التأخير', 'الكمون'],
+  ['firewall', 'جدار الحماية', 'الجدار الناري'],
+  ['phishing', 'التصيد', 'التصيد الاحتيالي'],
+  ['malware', 'البرمجيات الخبيثة', 'برمجية خبيثة'],
+  ['backup', 'backups', 'نسخ احتياطي', 'النسخ الاحتياطي'],
+];
+
+/** Lowercase, drop Arabic diacritics, unify alef/ya/ta-marbuta, strip the definite article and punctuation. */
+function normalizeTerm(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u200C-\u200F]/g, '')
+    .replace(/[.,،؛;:!?؟"'()\[\]{}«»\-_/]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .map((word) => (word.length > 3 && word.startsWith('ال') ? word.slice(2) : word))
+    .join(' ')
+    .trim();
+}
+
+const TERM_INDEX: Map<string, number> = (() => {
+  const index = new Map<string, number>();
+  TERM_GROUPS.forEach((group, i) => {
+    for (const term of group) {
+      const key = normalizeTerm(term);
+      if (key && !index.has(key)) index.set(key, i);
+    }
+  });
+  return index;
+})();
+
+/**
+ * True when both answers name the same concept: the English term, its Arabic
+ * equivalent, an accepted abbreviation, or a close spelling variant of any of them.
+ */
+export function termsAreEquivalent(a: string, b: string): boolean {
+  const na = normalizeTerm(a);
+  const nb = normalizeTerm(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+
+  const ga = TERM_INDEX.get(na);
+  const gb = TERM_INDEX.get(nb);
+  if (ga !== undefined && gb !== undefined) return ga === gb;
+
+  // One side may carry extra words ("api interface", "التصميم المبدئي للمنتج").
+  const groupsOf = (text: string): Set<number> => {
+    const found = new Set<number>();
+    const words = text.split(' ');
+    for (let i = 0; i < words.length; i += 1) {
+      for (let len = 1; len <= 3 && i + len <= words.length; len += 1) {
+        const g = TERM_INDEX.get(words.slice(i, i + len).join(' '));
+        if (g !== undefined) found.add(g);
+      }
+    }
+    return found;
+  };
+  const setA = ga !== undefined ? new Set([ga]) : groupsOf(na);
+  const setB = gb !== undefined ? new Set([gb]) : groupsOf(nb);
+  for (const g of setA) if (setB.has(g)) return true;
+
+  // A close spelling variant of the same single term (recieve = receive).
+  const wa = na.split(' ');
+  const wb = nb.split(' ');
+  if (wa.length === wb.length) {
+    let near = true;
+    for (let i = 0; i < wa.length; i += 1) {
+      const x = wa[i];
+      const y = wb[i];
+      if (x === y) continue;
+      const minLen = Math.min(x.length, y.length);
+      if (minLen < 5 || Math.abs(x.length - y.length) > 2) { near = false; break; }
+      if (editDistance(x, y) > 1) { near = false; break; }
+    }
+    if (near) return true;
+  }
+
+  return false;
+}
+
+/** Damerau-Levenshtein distance, capped early: only 0 and 1 matter here. */
+function editDistance(a: string, b: string): number {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const d: number[][] = Array.from({ length: rows }, (_, i) =>
+    Array.from({ length: cols }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  for (let i = 1; i < rows; i += 1) {
+    for (let j = 1; j < cols; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[rows - 1][cols - 1];
+}
+
 export async function evaluateCompletionAnswer(
   question: string,
   correctAnswer: string,
@@ -822,6 +984,11 @@ export async function evaluateCompletionAnswer(
 ): Promise<boolean> {
   // First check for exact match (case-insensitive)
   if (studentAnswer.toLowerCase().trim() === correctAnswer.toLowerCase().trim()) {
+    return true;
+  }
+
+  // ─── Same concept in another script or as an abbreviation (API = واجهات برمجة التطبيقات) ───
+  if (termsAreEquivalent(studentAnswer, correctAnswer)) {
     return true;
   }
 
@@ -861,9 +1028,26 @@ export async function evaluateCompletionAnswer(
     { temperature: 0.1, maxTokens: 30, timeoutMs: 30000, retries: 1, nonStream: true, operation: 'evaluate' },
   );
 
+  return parseEvaluateVerdict(text);
+}
+
+/**
+ * Read the grader's one-word verdict.
+ * Negations first: «غير صحيح» contains «صحيح», so a positive check alone would invert it.
+ */
+export function parseEvaluateVerdict(text: string): boolean {
   const normalized = text.trim().toLowerCase();
+  const negative =
+    /\bfalse\b/.test(normalized) ||
+    normalized.includes('غير صحيح') ||
+    normalized.includes('غير صح') ||
+    normalized.includes('ليست صحيحة') ||
+    normalized.includes('ليس صحيح') ||
+    normalized.includes('خاطئ') ||
+    normalized.includes('خطا');
+  if (negative) return false;
   // Accept both English and Arabic affirmative responses
-  return normalized.includes('true') || normalized.includes('صحيح') || normalized.includes('صح');
+  return /\btrue\b/.test(normalized) || normalized.includes('صحيح') || normalized.includes('صح');
 }
 
 /**
