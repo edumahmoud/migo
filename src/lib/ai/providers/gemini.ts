@@ -476,6 +476,9 @@ export class GeminiProvider implements AiProvider {
     // MAX_TOKENS means the visible output was cut (thinking tokens count
     // against maxOutputTokens on Gemini 2.5), and the caller must know.
     let finishReason: string | undefined;
+    // Real token accounting, straight from the provider: prompt tokens, visible output tokens and
+    // the thinking tokens Gemini bills as output. Without this the coin table is priced on guesses.
+    let usage: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; totalTokenCount?: number } | undefined;
 
     try {
       for await (const chunk of result.stream) {
@@ -492,6 +495,9 @@ export class GeminiProvider implements AiProvider {
         if (chunkFinishReason) {
           finishReason = String(chunkFinishReason);
         }
+
+        const chunkUsage = (chunk as { usageMetadata?: typeof usage }).usageMetadata;
+        if (chunkUsage) usage = chunkUsage;
 
         // Check overall deadline
         if (Date.now() > deadline) {
@@ -540,6 +546,18 @@ export class GeminiProvider implements AiProvider {
     }
 
     console.log('[Gemini] Stream complete, length:', accumulatedText.length, ', finishReason:', finishReason || 'unset', ', time:', Date.now() - startTime, 'ms');
+    if (usage) {
+      console.log(
+        '[Gemini] Usage:', JSON.stringify({
+          model: modelName,
+          operation: options?.operation ?? 'chat',
+          prompt: usage.promptTokenCount ?? null,
+          output: usage.candidatesTokenCount ?? null,
+          thinking: usage.thoughtsTokenCount ?? null,
+          total: usage.totalTokenCount ?? null,
+        }),
+      );
+    }
     return accumulatedText;
   }
 
@@ -572,6 +590,20 @@ export class GeminiProvider implements AiProvider {
 
     if (!text || text.trim().length === 0) {
       throw new AiProviderError('EMPTY_RESPONSE', 'لم يتمكن الذكاء الاصطناعي من إنشاء رد. يرجى المحاولة مرة أخرى', 'gemini');
+    }
+
+    const nsUsage = result.response.usageMetadata;
+    if (nsUsage) {
+      console.log(
+        '[Gemini] Usage:', JSON.stringify({
+          model: modelName,
+          operation: options?.operation ?? 'chat',
+          prompt: nsUsage.promptTokenCount ?? null,
+          output: nsUsage.candidatesTokenCount ?? null,
+          thinking: nsUsage.thoughtsTokenCount ?? null,
+          total: nsUsage.totalTokenCount ?? null,
+        }),
+      );
     }
 
     // v135j: flag MAX_TOKENS cuts (see streamChat for rationale)
