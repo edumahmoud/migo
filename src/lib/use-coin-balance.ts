@@ -18,11 +18,11 @@ export function primeCoinBalance(value: number): void {
   cachedBalance = value;
 }
 
-export function useCoinBalance(enabled: boolean): number | null {
+export function useCoinBalance(enabled: boolean, ready: boolean = true): number | null {
   const [balance, setBalance] = useState<number | null>(cachedBalance);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !ready) return;
     if (cachedBalance !== null) {
       setBalance(cachedBalance);
       return;
@@ -40,11 +40,14 @@ export function useCoinBalance(enabled: boolean): number | null {
       }
     })();
     void inflight.then((value) => {
-      cachedBalance = value;
+      // A null here means the read failed, not that the balance is zero: keep it uncached so the
+      // next mount tries again instead of hiding the chip for the whole session.
+      if (value !== null) cachedBalance = value;
+      inflight = null;
       if (!cancelled) setBalance(value);
     });
     return () => { cancelled = true; };
-  }, [enabled]);
+  }, [enabled, ready]);
 
   return balance;
 }

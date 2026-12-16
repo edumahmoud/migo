@@ -79,8 +79,10 @@ export default function AppHeader({
   const { t, direction } = useTranslations();
   const { locale, setLocale } = useLocaleStore();
   const { updateProfile } = useAuthStore();
-  const coinsEnabled = useCoinsEnabled();
-  const coinBalance = useCoinBalance(coinsEnabled);
+  // Both coin reads wait for the session: before it is restored they answer 401 and the chip
+  // would never appear on a fresh page load.
+  const coinsEnabled = useCoinsEnabled(Boolean(userId));
+  const coinBalance = useCoinBalance(coinsEnabled, Boolean(userId));
 
   // Initialize status store with userId (critical for Supabase Presence)
   useEffect(() => {
