@@ -6544,8 +6544,7 @@
     "full": "ممتلئة",
     "upgrade": "تزويد",
     "remaining": "تبقى {size}",
-    "maxReached": "لقد وصلت إلى الحد الأقصى ({limit} عملية)",
-    "attemptsRemaining": "المحاولات المتبقية:"
+    "maxReached": "لقد وصلت إلى الحد الأقصى ({limit} عملية)"
   },
   "suspensionOverlay": {
     "expiredChecking": "انتهت المدة — يتم التحقق...",

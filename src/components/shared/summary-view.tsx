@@ -1474,6 +1474,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       }, 3);
       const data = await res.json();
       if (res.ok && data.success) {
+        notifyCoinsChanged();
         translateProgress.completeProgress(t('summary.completed'));
         setSummary(data.data as Summary);
         hasValidDataRef.current = true;

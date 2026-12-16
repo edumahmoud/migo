@@ -101,7 +101,6 @@ import { applyVocabulary, vocabularyForTitle } from '@/lib/vocabulary';
 import { useAuthStore } from '@/stores/auth-store';
 import { playNotificationFeedback, useNotificationStore } from '@/stores/notification-store';
 import SectionLockedView from '@/components/shared/section-locked-view';
-import UsageCounter from '@/components/shared/usage-counter';
 import StoragePlansView from '@/components/shared/storage-plans-view';
 import { checkSectionUsage } from '@/lib/section-usage-check';
 import { toast } from 'sonner';
@@ -5937,12 +5936,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           ? <SectionErrorBoundary name="Course"><CoursePage profile={profile} role="student" /></SectionErrorBoundary>
           : <SectionErrorBoundary name="Subjects"><SubjectsSection profile={profile} role="student" /></SectionErrorBoundary>;
       case 'summaries':
-        return (
-          <div className="space-y-2">
-            <UsageCounter sectionKey="summaries" mode="count" />
-            {renderSummaries()}
-          </div>
-        );
+        return <div className="space-y-2">{renderSummaries()}</div>;
       case 'assignments':
         return <SectionErrorBoundary name="Assignments"><AssignmentsSection profile={profile} role="student" /></SectionErrorBoundary>;
       case 'files':

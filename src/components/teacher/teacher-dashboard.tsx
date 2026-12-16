@@ -96,7 +96,6 @@ import { useTranslations } from '@/i18n/use-translations';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAnnouncementBannerStore } from '@/stores/announcement-banner-store';
 import SectionLockedView from '@/components/shared/section-locked-view';
-import UsageCounter from '@/components/shared/usage-counter';
 import StoragePlansView from '@/components/shared/storage-plans-view';
 import { toast } from 'sonner';
 import type { UserProfile, Quiz, QuizQuestion, Score, Subject, TeacherSection, UserAnswer } from '@/lib/types';
@@ -2645,16 +2644,10 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
                   ? <SectionErrorBoundary name="Course"><CoursePage profile={profile} role="teacher" /></SectionErrorBoundary>
                   : <SectionErrorBoundary name="Subjects"><SubjectsSection profile={profile} role="teacher" /></SectionErrorBoundary>)}
                 {activeSection === 'summaries' && (
-                  <div className="space-y-2">
-                    <UsageCounter sectionKey="summaries" mode="count" />
-                    <SectionErrorBoundary name="Summaries"><TeacherSummariesSection profile={profile} /></SectionErrorBoundary>
-                  </div>
+                  <SectionErrorBoundary name="Summaries"><TeacherSummariesSection profile={profile} /></SectionErrorBoundary>
                 )}
                 {activeSection === 'questionBank' && (
-                  <div className="space-y-2">
-                    <UsageCounter sectionKey="questionBankAI" mode="count" />
-                    <SectionErrorBoundary name="QuestionBank"><QuestionBankSection profile={profile} onNavigateToCourse={() => handleSectionChange('subjects')} /></SectionErrorBoundary>
-                  </div>
+                  <SectionErrorBoundary name="QuestionBank"><QuestionBankSection profile={profile} onNavigateToCourse={() => handleSectionChange('subjects')} /></SectionErrorBoundary>
                 )}
                 {activeSection === 'scormLibrary' && <SectionErrorBoundary name="ScormLibrary"><ScormLibrarySection profile={profile} onNavigateToCourse={() => handleSectionChange('subjects')} /></SectionErrorBoundary>}
                 {activeSection === 'registration' && (

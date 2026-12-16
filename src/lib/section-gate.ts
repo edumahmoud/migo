@@ -15,8 +15,10 @@ export async function gateSection(userId: string, sectionKey: string): Promise<{
     if (usage.locked) {
       return { block: NextResponse.json({ success: false, error: 'هذا القسم مقفول. اطلب تفعيله أولاً', code: 'SECTION_LOCKED' }, { status: 403 }), usage };
     }
-    if (!usage.canUse) {
-      return { block: NextResponse.json({ success: false, error: 'وصلت للحد المسموح في باقتك', code: 'LIMIT_REACHED' }, { status: 403 }), usage };
+    // The attempts quota is gone: coins meter usage now. Storage is the one limit still enforced,
+    // because it is a real resource, not an attempt count.
+    if (usage.metric === 'storage' && !usage.canUse) {
+      return { block: NextResponse.json({ success: false, error: 'مساحة التخزين ممتلئة', code: 'LIMIT_REACHED' }, { status: 403 }), usage };
     }
     return { block: null, usage };
   } catch {

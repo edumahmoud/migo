@@ -177,6 +177,10 @@ export async function computeSectionUsage(userId: string, role: 'student' | 'tea
     limit = st.totalQuota;
   }
 
+  // The attempts quota is retired: coins meter these actions now, so a count metric has no limit.
+  // Storage keeps its limit, because it is a real resource rather than an attempt count.
+  if (metric !== 'storage') limit = null;
+
   const remaining = limit !== null ? Math.max(0, limit - used) : null;
   // canUse: if unlocked → always true (but counter still shows).
   // If not unlocked → depends on remaining.

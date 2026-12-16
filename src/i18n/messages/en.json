@@ -6543,8 +6543,7 @@
     "full": "Full",
     "upgrade": "Upgrade",
     "remaining": "{size} left",
-    "maxReached": "You have reached the maximum ({limit} operations)",
-    "attemptsRemaining": "Attempts remaining:"
+    "maxReached": "You have reached the maximum ({limit} operations)"
   },
   "suspensionOverlay": {
     "expiredChecking": "Duration expired, checking...",
