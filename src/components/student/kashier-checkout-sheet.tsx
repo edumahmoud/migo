@@ -158,11 +158,11 @@ export default function KashierCheckoutSheet({
       className="fixed inset-0 z-[60] flex h-[100dvh] w-full items-end justify-center overflow-hidden bg-slate-900/45 p-0 sm:items-center sm:p-6"
       dir={direction}
     >
-      <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[86vh] sm:rounded-3xl">
+      <div className="flex h-[96dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[88vh] sm:rounded-3xl">
         {/* Header: our own wordmark, then a plain-language summary of what is
             being paid. The gateway page below is theirs, so everything the
             student needs to recognise the purchase sits here. */}
-        <div className="border-b border-border/60 px-5 pb-4 pt-4">
+        <div className="shrink-0 border-b border-border/60 px-4 pb-3 pt-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <InstitutionLogo boxClassName="h-9 w-9 rounded-xl shadow-sm" imgClassName="object-cover" />
@@ -183,7 +183,7 @@ export default function KashierCheckoutSheet({
             </button>
           </div>
 
-          <div className="mt-3.5 rounded-2xl border border-teal-100 bg-teal-50/60 px-4 py-3 dark:border-border dark:bg-card/60">
+          <div className="mt-2.5 rounded-xl border border-teal-100 bg-teal-50/60 px-3 py-2 dark:border-border dark:bg-card/60">
             {courseLabel && (
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[11px] font-semibold text-muted-foreground">
@@ -213,7 +213,7 @@ export default function KashierCheckoutSheet({
           </div>
         </div>
 
-        <div className="relative flex-1 bg-muted/30">
+        <div className="relative min-h-0 flex-1 bg-muted/30">
           <iframe
             title={t('paymentSummary.inApp.kashierTitle')}
             src={checkout.session_url}
