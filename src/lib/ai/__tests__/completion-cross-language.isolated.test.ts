@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseEvaluateVerdict, termsAreEquivalent } from '@/lib/ai/provider-manager';
+import { evaluateCompletionAnswer, parseEvaluateVerdict, termsAreEquivalent } from '@/lib/ai/provider-manager';
 import { EVALUATE_SYSTEM, EXPLAIN_SYSTEM } from '@/lib/ai/prompts';
 
 /**
@@ -27,6 +27,20 @@ describe('a correct answer in the other language is correct', () => {
     expect(termsAreEquivalent('wire-framing', 'wireframe')).toBe(true);
     expect(termsAreEquivalent('recieve', 'receive')).toBe(true);
     expect(termsAreEquivalent('التشفير', 'encryption')).toBe(true);
+  });
+});
+
+describe('the grader itself, not the model, decides these two', () => {
+  // No AI key is configured in this test run, so any model call would throw:
+  // a true verdict here proves the local term matcher decided it.
+  test('prototype against التصميم المبدئي is correct', async () => {
+    const question = 'ما هو النموذج الأولي الذي يُبنى لاختبار الفكرة قبل التنفيذ الكامل؟';
+    await expect(evaluateCompletionAnswer(question, 'التصميم المبدئي', 'prototype')).resolves.toBe(true);
+  });
+
+  test('Api against واجهات برمجة التطبيقات is correct', async () => {
+    const question = 'ما الذي يسمح لتطبيقين مختلفين بالتواصل وتبادل البيانات؟';
+    await expect(evaluateCompletionAnswer(question, 'واجهات برمجة التطبيقات', 'Api')).resolves.toBe(true);
   });
 });
 
