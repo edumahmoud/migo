@@ -287,14 +287,6 @@ export async function requireAdmin(request: NextRequest): Promise<AuthResponse &
     return { ...authResult, role };
   }
 
-  // Check app_metadata for superadmin fallback (handles CHECK constraint issue)
-  const appRole = authResult.user.app_metadata?.role as UserRole | undefined;
-  if (appRole === 'superadmin') {
-    const mfa = await checkAdminMfa(request, authResult.user.id);
-    if (mfa) return mfa;
-    return { ...authResult, role: 'superadmin' };
-  }
-
   return {
     success: false,
     error: 'غير مصرح بالوصول',
@@ -357,13 +349,15 @@ export async function requireCapability(
   if (!authResult.success) return authResult;
 
   const dbRole = await getUserRole(authResult.user.id);
-  const appRole = authResult.user.app_metadata?.role;
-  const role = resolveEffectiveRole(dbRole, appRole);
-  if (!dbRole && role) {
-    console.warn('[Auth] role read failed; using the token claim', { user: authResult.user.id, role });
+  if (!dbRole) {
+    // No role from the database: refuse. Falling back to the token claim would let a
+    // stale superadmin claim survive a demotion.
+    console.warn('[Auth] role read failed; refusing', { user: authResult.user.id });
+    return { success: false, error: 'تعذّر التحقق من الدور', status: 403 };
   }
+  const role = dbRole;
 
-  if (role === 'superadmin' || (role !== 'admin' && appRole === 'superadmin')) {
+  if (role === 'superadmin') {
     const mfa = await checkAdminMfa(request, authResult.user.id);
     if (mfa) return mfa;
     return { ...authResult, role: 'superadmin' };

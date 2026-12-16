@@ -174,6 +174,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // The admin gates read the role from the database, but the access token also
+    // carries app_metadata.role. Leaving that stale would keep advertising the old
+    // role in the token, so it is written alongside the database role.
+    try {
+      await supabaseServer.auth.admin.updateUserById(userId, {
+        app_metadata: { role: newRole },
+      });
+    } catch (syncError) {
+      console.error('[change-role] app_metadata sync failed:', syncError);
+    }
+
     // ═══════════════════════════════════════════════════════════
     // 8. If changing TO teacher, auto-link to promoting admin
     //    (only if no primary link exists + promoter is admin not superadmin)

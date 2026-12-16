@@ -145,12 +145,10 @@ export async function proxy(request: NextRequest) {
 
           // For admin routes, verify the user is an admin
           if (pathname.startsWith('/api/admin')) {
-            // Check 1: Fast path - check role from JWT claims
-            const jwtRole = headerUser.app_metadata?.role;
-            if (canUseAdminSide(jwtRole)) {
-              // Role confirmed from JWT - no DB query needed
-            } else {
-              // Check 2: Query the database using service role key (bypasses RLS)
+            // The database is the only source of truth for the admin role. A token
+            // claim is a snapshot from when it was issued, so a demoted admin would
+            // keep admin access until that token expired.
+            {
               const { data: profile } = await supabaseAdmin
                 .from('users')
                 .select('role')
@@ -185,15 +183,14 @@ export async function proxy(request: NextRequest) {
             );
           }
 
-          // For admin routes, verify the user is an admin
+          // For admin routes, verify the user is an admin. Without a service key we
+          // cannot read the database, and a token claim is not good enough to stand
+          // in for it, so this configuration refuses instead of trusting the claim.
           if (pathname.startsWith('/api/admin')) {
-            const jwtRole = headerUser.app_metadata?.role;
-            if (!canUseAdminSide(jwtRole)) {
-              return NextResponse.json(
-                { success: false, error: 'غير مصرح بالوصول' },
-                { status: 403 }
-              );
-            }
+            return NextResponse.json(
+              { success: false, error: 'خطأ في إعدادات الخادم' },
+              { status: 500 }
+            );
           }
 
           const requestHeaders = new Headers(request.headers);
@@ -212,12 +209,9 @@ export async function proxy(request: NextRequest) {
 
     // For admin routes, verify the user is an admin
     if (pathname.startsWith('/api/admin')) {
-      // Check 1: Fast path - check role from app_metadata only (never trust user_metadata - users can modify it)
-      const jwtRole = user.app_metadata?.role;
-      if (canUseAdminSide(jwtRole)) {
-        // Role confirmed from JWT - no DB query needed
-      } else {
-        // Check 2: Query the database using service role key (bypasses RLS)
+      // The database is the only source of truth for the admin role, for the same
+      // reason as above: the token claim can outlive a demotion.
+      {
         const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
         if (!supabaseServiceKey) {
           return NextResponse.json(

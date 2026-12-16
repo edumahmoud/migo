@@ -180,10 +180,9 @@ function overrideSuperadminFromAppMetadata(
   profile: UserProfile,
   authUser: { app_metadata?: Record<string, unknown> }
 ): UserProfile {
-  const appRole = authUser.app_metadata?.role as UserRole | undefined;
-  if (appRole === 'superadmin' && profile.role !== 'superadmin') {
-    return { ...profile, role: 'superadmin' };
-  }
+  // The database role is the answer. The token claim is a snapshot and must never
+  // upgrade a profile, or a demoted superadmin would keep the admin side.
+  void authUser;
   return profile;
 }
 
@@ -194,7 +193,7 @@ function createFallbackProfile(authUser: { id: string; email?: string; user_meta
   // SECURITY: Never trust user_metadata.role — it's user-modifiable in Supabase.
   // However, app_metadata.role is set server-side by our /api/auth/me endpoint
   // and is NOT user-modifiable. Use it as a fallback before defaulting to 'student'.
-  const userRole: UserRole = (authUser.app_metadata?.role as UserRole) || 'student';
+  const userRole: UserRole = 'student';
   const userGender = (authUser.user_metadata?.gender as string) || null;
   const userTitleId = (authUser.user_metadata?.title_id as string) || null;
 

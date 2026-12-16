@@ -3,44 +3,6 @@ import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 
 /**
- * Override the profile's role from app_metadata if the user is a superadmin.
- * This handles the case where the DB CHECK constraint prevents storing 'superadmin'
- * but the app_metadata has been set correctly via the admin API.
- * Also attempts to UPDATE the DB profile to 'superadmin' if the constraint has been fixed.
- */
-async function applySuperadminOverride(
-  profile: Record<string, unknown>,
-  authUser: { id: string; app_metadata?: Record<string, unknown> }
-): Promise<Record<string, unknown>> {
-  const appRole = authUser.app_metadata?.role as string | undefined;
-
-  if (appRole === 'superadmin' && profile.role !== 'superadmin') {
-    // Try to UPDATE the DB profile to 'superadmin' (CHECK constraint might have been fixed)
-    try {
-      const { data: updatedProfile, error: updateError } = await supabaseServer
-        .from('users')
-        .update({ role: 'superadmin', updated_at: new Date().toISOString() })
-        .eq('id', authUser.id)
-        .select()
-        .single();
-
-      if (!updateError && updatedProfile) {
-        console.log(`[auth/me] Promoted DB profile to superadmin for user ${authUser.id}`);
-        return updatedProfile;
-      }
-    } catch {
-      // UPDATE failed — fall through to override
-    }
-
-    // Can't update DB — override the role from app_metadata so the frontend sees 'superadmin'
-    console.warn(`[auth/me] DB profile role is '${profile.role}' but app_metadata says 'superadmin' — overriding`);
-    return { ...profile, role: 'superadmin' };
-  }
-
-  return profile;
-}
-
-/**
  * GET /api/auth/me
  * Fetches the current authenticated user's profile using the service role key.
  * This bypasses RLS policies that might block client-side queries.
@@ -233,7 +195,8 @@ export async function GET(request: NextRequest) {
     // (due to CHECK constraint blocking 'superadmin'), override the profile role.
     // This is the KEY mechanism: app_metadata is ALWAYS set correctly via
     // supabaseServer.auth.admin.updateUserById(), which bypasses DB constraints.
-    const updatedProfile = await applySuperadminOverride(profile, authUser);
+    // The database role is the answer; nothing overrides it here.
+    const updatedProfile = profile;
 
     // Sync role to auth app_metadata so middleware can check it without DB query.
     // This is critical for when RLS policies cause infinite recursion (42P17).
