@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { isGatewayReferenceFor } from '@/lib/payment/provider-reference';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -78,10 +79,13 @@ export async function GET(request: NextRequest) {
     if (providedSecret !== cronSecret) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+  } else {
+    // No secret configured: this reconciles real orders, so it must never run for
+    // an anonymous caller. Fall back to an admin session, the same rule the coins
+    // reconciler uses, and set CRON_SECRET in production so the cron can call it.
+    const auth = await requireAdmin(request);
+    if (!auth.success) return authErrorResponse(auth);
   }
-  // If CRON_SECRET is not set, the endpoint can be called without auth (e.g., for
-  // local development or manual testing via a browser). In production, ALWAYS set
-  // CRON_SECRET to prevent abuse.
 
   console.info('[cron:reconcile-pending-orders] starting reconciliation');
 
