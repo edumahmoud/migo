@@ -1270,6 +1270,9 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           questionTypes: quizConfigTypes,
           difficulty: quizDifficulty,
           contentScope: quizContentScope,
+          // Lets the route pass this summary's existing questions into the dedup guard, so asking
+          // twice for a quiz from the same summary does not hand back the same questions.
+          ...(summaryId ? { summaryId } : {}),
           ...(quizDifficulty === 'mixed' ? { mixCounts: quizMixCounts } : {}),
         }),
         timeoutMs: 300000,

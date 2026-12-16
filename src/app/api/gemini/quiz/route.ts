@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
     const contentScope: string | undefined = VALID_SCOPES.includes(body.contentScope) ? body.contentScope : undefined;
     const mixCounts = parseMixCounts(body.mixCounts);
     const bankId: string | undefined = typeof body.bankId === 'string' && body.bankId.length > 0 ? body.bankId : undefined;
+    const summaryId: string | undefined = typeof body.summaryId === 'string' && body.summaryId.length > 0 ? body.summaryId : undefined;
 
     if (bankId) {
       const gate = await gateSection(authResult.user.id, 'questionBankAI');
@@ -130,6 +131,34 @@ export async function POST(request: NextRequest) {
       } catch (bankErr) {
         // Dedup guard is best-effort — never block generation on it
         console.warn('[Quiz API] Failed to load bank questions for dedup guard:', bankErr instanceof Error ? bankErr.message : bankErr);
+      }
+    }
+
+    // ─── Dedup across runs: the questions already generated from this same summary ───
+    // Without this, asking twice for a quiz from the same summary produced the same questions
+    // again (proven live: 10 of 10 identical). The bank guard above only ever covered a teacher's
+    // question bank, which the summary page never sends. Scoped to this caller's own quizzes on
+    // this summary, so no other account's questions can be read through it.
+    if (summaryId && !(existingQuestions && existingQuestions.length > 0)) {
+      try {
+        const { data: storedQuizzes } = await supabaseServer
+          .from('quizzes')
+          .select('questions')
+          .eq('summary_id', summaryId)
+          .eq('user_id', authResult.user.id)
+          .order('created_at', { ascending: false })
+          .limit(5);
+        const stored = (storedQuizzes ?? [])
+          .flatMap((row) => (Array.isArray((row as { questions?: unknown }).questions) ? (row as { questions: unknown[] }).questions : []))
+          .map((q) => (q && typeof (q as { question?: unknown }).question === 'string' ? String((q as { question: string }).question) : ''))
+          .filter((q) => q.length > 0)
+          .slice(0, 60);
+        if (stored.length > 0) {
+          existingQuestions = stored;
+          console.log(`[Quiz API] Dedup guard: ${stored.length} question(s) already stored for summary ${summaryId}`);
+        }
+      } catch (summaryErr) {
+        console.warn('[Quiz API] Failed to load stored summary questions for dedup:', summaryErr instanceof Error ? summaryErr.message : summaryErr);
       }
     }
 
@@ -197,6 +226,9 @@ export async function POST(request: NextRequest) {
         'MODEL_ERROR': 503,
         'CONNECTION_ERROR': 504,
         'EMPTY_RESPONSE': 502,
+        // A response the model could not finish is a gateway problem, not our bug: 502 lets the
+        // client's retry path treat it as retryable instead of a hard 500.
+        'MALFORMED_JSON': 502,
         'UNKNOWN': 500,
       };
       const status = statusMap[error.code] || 500;

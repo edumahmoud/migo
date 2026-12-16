@@ -614,8 +614,10 @@ export async function generateQuiz(
     : mixCounts.easy + mixCounts.medium + mixCounts.hard + mixCounts.very_hard;
 
   const dedupBlock = buildDedupAvoidanceBlock(options?.existingQuestions || []);
-  const difficultyBlockAr = buildDifficultyBlockAr(difficulty, mixCounts, contentScope) + dedupBlock;
-  const difficultyBlockEn = buildDifficultyBlockEn(difficulty, mixCounts, contentScope) + dedupBlock;
+  // The existing questions go into each call's avoid list instead of the difficulty block, so no
+  // call carries the same dedup text twice.
+  const difficultyBlockAr = buildDifficultyBlockAr(difficulty, mixCounts, contentScope);
+  const difficultyBlockEn = buildDifficultyBlockEn(difficulty, mixCounts, contentScope);
 
   console.log(
     `[Quiz] Difficulty strategy: mode=${difficulty}, scope=${contentScope}, total=${totalCount}` +
@@ -635,18 +637,6 @@ export async function generateQuiz(
     `letters=${sourceAnalysis.totalLetters}, ambiguous=${sourceAnalysis.isAmbiguous}`,
   );
 
-  const typeConfig: string[] = [];
-  if (mcqCount > 0) typeConfig.push(`${mcqCount} اختيار من متعدد (mcq)`);
-  if (booleanCount > 0) typeConfig.push(`${booleanCount} صح أو خطأ (boolean)`);
-  if (completionCount > 0) typeConfig.push(`${completionCount} أكمل الفراغ (completion)`);
-  if (matchingCount > 0) typeConfig.push(`${matchingCount} مطابقة (matching)`);
-
-  const typeConfigEn: string[] = [];
-  if (mcqCount > 0) typeConfigEn.push(`${mcqCount} multiple-choice (mcq)`);
-  if (booleanCount > 0) typeConfigEn.push(`${booleanCount} true/false (boolean)`);
-  if (completionCount > 0) typeConfigEn.push(`${completionCount} fill-in-the-blank (completion)`);
-  if (matchingCount > 0) typeConfigEn.push(`${matchingCount} matching (matching)`);
-
   const name = extractFirstName(studentName);
 
   // ─── Layer 2: language-matched prompts ───
@@ -657,115 +647,153 @@ export async function generateQuiz(
   const quizStart = Date.now();
   const firstCallBudget = useArabicTrack ? QUIZ_TOTAL_BUDGET_MS : 30000;
 
-  const firstSystem = useArabicTrack
-    ? QUIZ_SYSTEM(totalCount, typeConfig, name, difficultyBlockAr)
-    : QUIZ_SYSTEM_EN(totalCount, typeConfigEn, detectedLanguage, difficultyBlockEn);
-  const firstUser = useArabicTrack
-    ? QUIZ_USER(truncatedContent, totalCount)
-    : QUIZ_USER_EN(truncatedContent, totalCount);
-
-  const text = await chatWithFallback(
-    firstSystem,
-    firstUser,
-    // Budget for the entire fallback chain — must fit within Vercel's 60s maxDuration
-    // Reduced retries to 1 to avoid exceeding Vercel's 60s maxDuration
-    { temperature: 0.5, maxTokens: 8192, retries: 1, jsonMode: true, timeoutMs: firstCallBudget, operation: 'quiz' },
-  );
-
-  // Parse and validate quiz response
-  let questions: QuizQuestion[];
-  try {
-    questions = parseQuizResponse(text);
-  } catch {
-    throw new AiProviderError('MALFORMED_JSON', 'فشل في تحليل استجابة الذكاء الاصطناعي. يرجى المحاولة مرة أخرى', 'unknown');
-  }
-
-  if (!Array.isArray(questions) || questions.length === 0) {
-    throw new AiProviderError('MALFORMED_JSON', 'تنسيق الأسئلة غير صحيح. يرجى المحاولة مرة أخرى', 'unknown');
-  }
-
-  // ─── Layer 3: output-language validation + single reinforced retry ───
-  const outputMatchesSource = (() => {
-    const outputAnalysis = analyzeScript(quizQuestionsText(questions));
-    const matches = useArabicTrack
-      ? outputAnalysis.isArabicDominant   // Arabic track → questions must be Arabic
-      : !outputAnalysis.isArabicDominant; // Other tracks → questions must NOT be Arabic
-    if (!matches) {
-      console.warn(
-        `[Quiz] Output-language MISMATCH: source=${useArabicTrack ? 'arabic' : sourceAnalysis.script}, ` +
-        `output script=${outputAnalysis.script} (arabicRatio=${outputAnalysis.arabicRatio.toFixed(2)}) — attempting reinforced retry`,
-      );
-    }
-    return matches;
-  })();
-
-  if (!outputMatchesSource) {
-    const elapsed = Date.now() - quizStart;
-    // Keep a 2s safety margin inside the total quiz budget
-    const retryBudget = QUIZ_TOTAL_BUDGET_MS - elapsed - 2000;
-    if (retryBudget >= 15000) {
-      const retrySystem = useArabicTrack
-        ? `${QUIZ_LANGUAGE_RETRY_AR}\n\n${QUIZ_SYSTEM(totalCount, typeConfig, name, difficultyBlockAr)}`
-        : `${QUIZ_LANGUAGE_RETRY_EN(detectedLanguage)}\n\n${QUIZ_SYSTEM_EN(totalCount, typeConfigEn, detectedLanguage, difficultyBlockEn)}`;
-      try {
-        const retryText = await chatWithFallback(
-          retrySystem,
-          firstUser,
-          { temperature: 0.4, maxTokens: 8192, retries: 0, jsonMode: true, timeoutMs: retryBudget, operation: 'quiz-retry-lang' },
-        );
-        const retryQuestions = parseQuizResponse(retryText);
-        const retryOutput = analyzeScript(quizQuestionsText(retryQuestions));
-        const retryMatches = useArabicTrack
-          ? retryOutput.isArabicDominant
-          : !retryOutput.isArabicDominant;
-        if (Array.isArray(retryQuestions) && retryQuestions.length > 0 && retryMatches) {
-          console.log('[Quiz] Reinforced retry produced correct-language questions — using retry result');
-          questions = retryQuestions;
-        } else {
-          console.warn('[Quiz] Retry still wrong language — falling back to first attempt + boolean patch');
-        }
-      } catch (retryError) {
-        console.warn('[Quiz] Language retry failed, keeping first attempt:', retryError instanceof Error ? retryError.message : String(retryError));
-      }
-    } else {
-      console.warn(`[Quiz] Not enough budget for language retry (elapsed ${elapsed}ms) — keeping first attempt + boolean patch`);
-    }
-  }
-
-  // Deduplicate questions and options
-  const deduped = deduplicateQuestions(questions);
-
-  // ─── v136-fix: the requested per-TYPE counts are enforced in EVERY mode ───
-  // Previously mixed mode applied "no type trimming", so the AI picked the
-  // type mix itself. Now per-type overflow is trimmed (order preserved)
-  // before the difficulty strategy runs, so the AI can no longer freelance
-  // on the type distribution the user selected.
-  const typeEnforced = enforceQuestionTypeCounts(deduped, {
+  // ─── Batching: the output budget is per CALL, not per quiz ───
+  // A single call asking for 40 questions is cut off mid-JSON by the 8192-token output cap, which
+  // surfaced as MALFORMED_JSON and a 500. Each call is therefore capped at BATCH_MAX_QUESTIONS and
+  // the results are merged; whatever a type still lacks afterwards is topped up once. The count
+  // the caller asked for is the count the caller gets, or the shortfall is stated in the log.
+  const BATCH_MAX_QUESTIONS = 12;
+  const MIN_CALL_BUDGET_MS = 12000;
+  const requestedCounts = {
     mcq: mcqCount,
     boolean: booleanCount,
     completion: completionCount,
     matching: matchingCount,
-  });
+  };
+  const batches = planQuizBatches(requestedCounts, BATCH_MAX_QUESTIONS);
+  const collected: QuizQuestion[] = [];
+  const asked: string[] = [...(options?.existingQuestions || [])];
 
-  // ─── v136: difficulty strategy (after type enforcement) ───
-  // Single level → force the level on every question.
-  // Mixed → sanitize tags + rebalance to the per-level counts (never drops).
-  const trimmed = applyDifficultyStrategy(typeEnforced, difficulty, mixCounts);
+  const budgetLeft = () => QUIZ_TOTAL_BUDGET_MS - (Date.now() - quizStart) - 2000;
 
-  // ─── Layer 4: deterministic boolean-label normalization (always) ───
-  // Even when question text is in the right language, boolean option labels
-  // can slip into the other language (e.g. صح/خطأ on an English quiz).
-  // This is fixed with pure string mapping — no AI, no retry.
-  const patched = patchBooleanOptions(trimmed, useArabicTrack);
+  const runBatch = async (
+    counts: typeof requestedCounts,
+    avoid: string[],
+    label: string,
+  ): Promise<QuizQuestion[]> => {
+    const batchTotal = counts.mcq + counts.boolean + counts.completion + counts.matching;
+    if (batchTotal <= 0) return [];
+    const batchTypesAr: string[] = [];
+    if (counts.mcq > 0) batchTypesAr.push(`${counts.mcq} اختيار من متعدد (mcq)`);
+    if (counts.boolean > 0) batchTypesAr.push(`${counts.boolean} صح أو خطأ (boolean)`);
+    if (counts.completion > 0) batchTypesAr.push(`${counts.completion} أكمل الفراغ (completion)`);
+    if (counts.matching > 0) batchTypesAr.push(`${counts.matching} مطابقة (matching)`);
+    const batchTypesEn: string[] = [];
+    if (counts.mcq > 0) batchTypesEn.push(`${counts.mcq} multiple-choice (mcq)`);
+    if (counts.boolean > 0) batchTypesEn.push(`${counts.boolean} true/false (boolean)`);
+    if (counts.completion > 0) batchTypesEn.push(`${counts.completion} fill-in-the-blank (completion)`);
+    if (counts.matching > 0) batchTypesEn.push(`${counts.matching} matching (matching)`);
 
-  // If trimming removed all questions (unlikely), fall back to deduped list
-  if (patched.length === 0 && deduped.length > 0) {
-    console.warn('[Quiz] Trimming removed all questions, falling back to deduped list');
-    return patchBooleanOptions(deduped, useArabicTrack);
+    // Each call is told what the earlier calls already produced, so batches cannot repeat each
+    // other — the same guard the question bank uses, applied inside one quiz.
+    const avoidBlock = buildDedupAvoidanceBlock(avoid);
+    const systemAr = QUIZ_SYSTEM(batchTotal, batchTypesAr, name, difficultyBlockAr + avoidBlock);
+    const systemEn = QUIZ_SYSTEM_EN(batchTotal, batchTypesEn, detectedLanguage, difficultyBlockEn + avoidBlock);
+    const budget = Math.min(firstCallBudget, budgetLeft());
+    if (budget < MIN_CALL_BUDGET_MS) return [];
+
+    const text = await chatWithFallback(
+      useArabicTrack ? systemAr : systemEn,
+      useArabicTrack ? QUIZ_USER(truncatedContent, batchTotal) : QUIZ_USER_EN(truncatedContent, batchTotal),
+      { temperature: 0.5, maxTokens: 8192, retries: 1, jsonMode: true, timeoutMs: budget, operation: 'quiz' },
+    );
+
+    let batchQuestions: QuizQuestion[] = parseQuizResponse(text);
+    if (!Array.isArray(batchQuestions) || batchQuestions.length === 0) {
+      throw new AiProviderError('MALFORMED_JSON', 'تنسيق الأسئلة غير صحيح. يرجى المحاولة مرة أخرى', 'unknown');
+    }
+
+    // Same output-language rule as before, applied per call.
+    const batchMatches = (qs: QuizQuestion[]) => {
+      const analysis = analyzeScript(quizQuestionsText(qs));
+      return useArabicTrack ? analysis.isArabicDominant : !analysis.isArabicDominant;
+    };
+    if (!batchMatches(batchQuestions)) {
+      const retryBudget = budgetLeft();
+      if (retryBudget >= MIN_CALL_BUDGET_MS + 3000) {
+        try {
+          const retrySystem = useArabicTrack
+            ? `${QUIZ_LANGUAGE_RETRY_AR}\n\n${systemAr}`
+            : `${QUIZ_LANGUAGE_RETRY_EN(detectedLanguage)}\n\n${systemEn}`;
+          const retryText = await chatWithFallback(
+            retrySystem,
+            useArabicTrack ? QUIZ_USER(truncatedContent, batchTotal) : QUIZ_USER_EN(truncatedContent, batchTotal),
+            { temperature: 0.4, maxTokens: 8192, retries: 0, jsonMode: true, timeoutMs: retryBudget, operation: 'quiz-retry-lang' },
+          );
+          const retryQuestions = parseQuizResponse(retryText);
+          if (Array.isArray(retryQuestions) && retryQuestions.length > 0 && batchMatches(retryQuestions)) {
+            console.log(`[Quiz] ${label}: reinforced retry produced correct-language questions — using it`);
+            batchQuestions = retryQuestions;
+          }
+        } catch (retryError) {
+          console.warn(`[Quiz] ${label}: language retry failed, keeping the first attempt:`, retryError instanceof Error ? retryError.message : String(retryError));
+        }
+      }
+    }
+    return batchQuestions;
+  };
+
+  for (let i = 0; i < batches.length; i += 1) {
+    const label = `batch ${i + 1}/${batches.length}`;
+    if (budgetLeft() < MIN_CALL_BUDGET_MS) {
+      console.warn(`[Quiz] Budget exhausted before ${label} — returning the questions collected so far`);
+      break;
+    }
+    try {
+      const produced = await runBatch(batches[i], asked, label);
+      collected.push(...produced);
+      asked.push(...produced.map((q) => q.question).filter(Boolean));
+      console.log(`[Quiz] ${label}: produced ${produced.length} question(s)`);
+    } catch (error) {
+      // The first batch failing means we have nothing to return; later batches degrade to a
+      // shorter quiz rather than throwing away the ones that worked.
+      if (collected.length === 0) throw error;
+      console.warn(`[Quiz] ${label} failed, keeping what we have:`, error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  const merge = (base: QuizQuestion[], extra: QuizQuestion[]) =>
+    applyDifficultyStrategy(
+      enforceQuestionTypeCounts(deduplicateQuestions([...base, ...extra]), requestedCounts),
+      difficulty,
+      mixCounts,
+    );
+
+  let merged = merge(collected, []);
+
+  // ─── Top-up: whatever a type is still short of, ask for once, exactly that much ───
+  const shortfall = {
+    mcq: Math.max(0, mcqCount - merged.filter((q) => q.type === 'mcq').length),
+    boolean: Math.max(0, booleanCount - merged.filter((q) => q.type === 'boolean').length),
+    completion: Math.max(0, completionCount - merged.filter((q) => q.type === 'completion').length),
+    matching: Math.max(0, matchingCount - merged.filter((q) => q.type === 'matching').length),
+  };
+  const shortfallTotal = shortfall.mcq + shortfall.boolean + shortfall.completion + shortfall.matching;
+  if (shortfallTotal > 0) {
+    console.log(`[Quiz] Shortfall after batching: ${JSON.stringify(shortfall)} — one top-up call`);
+    if (budgetLeft() >= MIN_CALL_BUDGET_MS) {
+      try {
+        const extra = await runBatch(shortfall, [...asked], 'top-up');
+        merged = merge(merged, extra);
+      } catch (topUpError) {
+        console.warn('[Quiz] Top-up failed, keeping the batched result:', topUpError instanceof Error ? topUpError.message : String(topUpError));
+      }
+    } else {
+      console.warn('[Quiz] No budget left for the top-up call');
+    }
+  }
+
+  const patched = patchBooleanOptions(merged, useArabicTrack);
+
+  if (patched.length === 0 && collected.length > 0) {
+    console.warn('[Quiz] Trimming removed all questions, falling back to the collected list');
+    return patchBooleanOptions(deduplicateQuestions(collected), useArabicTrack);
   }
 
   if (patched.length < totalCount) {
     console.warn(`[Quiz] Generated ${patched.length} questions, requested ${totalCount}`);
+  } else if (patched.length > totalCount) {
+    console.warn(`[Quiz] Generated ${patched.length} questions for ${totalCount} requested — trimming to the request`);
   }
 
   return patched;
@@ -918,6 +946,41 @@ export async function checkAllProvidersHealth(): Promise<{
 // -------------------------------------------------------
 // Deduplication Helper
 // -------------------------------------------------------
+
+/**
+ * Split a requested type mix into batches small enough that one model call can finish its JSON.
+ *
+ * Each type is divided into equal slices (a 40-question mcq request becomes four slices of 10) and
+ * slice i of every type goes into batch i, so a mixed request keeps its mix in every batch instead
+ * of asking for all the mcq first.
+ */
+function planQuizBatches(
+  counts: { mcq: number; boolean: number; completion: number; matching: number },
+  maxPerBatch: number,
+): Array<{ mcq: number; boolean: number; completion: number; matching: number }> {
+  const types: Array<keyof typeof counts> = ['mcq', 'boolean', 'completion', 'matching'];
+  const slices: Record<string, number[]> = {};
+  let batchCount = 1;
+  for (const type of types) {
+    const total = Math.max(0, Math.floor(counts[type] || 0));
+    const parts = total === 0 ? 0 : Math.ceil(total / maxPerBatch);
+    batchCount = Math.max(batchCount, parts);
+    const per = parts > 0 ? Math.floor(total / parts) : 0;
+    let remainder = parts > 0 ? total - per * parts : 0;
+    slices[type] = Array.from({ length: parts }, () => {
+      const extra = remainder > 0 ? 1 : 0;
+      if (remainder > 0) remainder -= 1;
+      return per + extra;
+    });
+  }
+  const batches = Array.from({ length: batchCount }, (_, i) => ({
+    mcq: slices.mcq[i] ?? 0,
+    boolean: slices.boolean[i] ?? 0,
+    completion: slices.completion[i] ?? 0,
+    matching: slices.matching[i] ?? 0,
+  }));
+  return batches.filter((b) => b.mcq + b.boolean + b.completion + b.matching > 0);
+}
 
 function deduplicateQuestions(questions: QuizQuestion[]): QuizQuestion[] {
   const seenQuestions = new Set<string>();
