@@ -661,7 +661,6 @@ export async function generateQuiz(
     matching: matchingCount,
   };
   const batches = planQuizBatches(requestedCounts, BATCH_MAX_QUESTIONS);
-  const collected: QuizQuestion[] = [];
   const asked: string[] = [...(options?.existingQuestions || [])];
 
   const budgetLeft = () => QUIZ_TOTAL_BUDGET_MS - (Date.now() - quizStart) - 2000;
@@ -733,23 +732,36 @@ export async function generateQuiz(
     return batchQuestions;
   };
 
-  for (let i = 0; i < batches.length; i += 1) {
-    const label = `batch ${i + 1}/${batches.length}`;
-    if (budgetLeft() < MIN_CALL_BUDGET_MS) {
-      console.warn(`[Quiz] Budget exhausted before ${label} — returning the questions collected so far`);
-      break;
+  // Batches run a few at a time: one call takes ~15-20s, and four of them in series would spend
+  // the whole 53s budget before the last batch started. Cross-batch duplicates are caught by the
+  // merge's dedup pass; the avoid list only carries what already existed before this request.
+  const results: QuizQuestion[][] = batches.map(() => []);
+  const firstError: { error: unknown } = { error: null };
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(3, Math.max(1, batches.length)) }, async () => {
+    for (;;) {
+      const index = cursor;
+      cursor += 1;
+      if (index >= batches.length) return;
+      if (budgetLeft() < MIN_CALL_BUDGET_MS) {
+        console.warn(`[Quiz] Budget exhausted before batch ${index + 1}/${batches.length} — keeping what we have`);
+        return;
+      }
+      try {
+        results[index] = await runBatch(batches[index], asked, `batch ${index + 1}/${batches.length}`);
+        console.log(`[Quiz] batch ${index + 1}/${batches.length}: produced ${results[index].length} question(s)`);
+      } catch (error) {
+        console.warn(`[Quiz] batch ${index + 1}/${batches.length} failed:`, error instanceof Error ? error.message : String(error));
+        firstError.error = firstError.error ?? error;
+      }
     }
-    try {
-      const produced = await runBatch(batches[i], asked, label);
-      collected.push(...produced);
-      asked.push(...produced.map((q) => q.question).filter(Boolean));
-      console.log(`[Quiz] ${label}: produced ${produced.length} question(s)`);
-    } catch (error) {
-      // The first batch failing means we have nothing to return; later batches degrade to a
-      // shorter quiz rather than throwing away the ones that worked.
-      if (collected.length === 0) throw error;
-      console.warn(`[Quiz] ${label} failed, keeping what we have:`, error instanceof Error ? error.message : String(error));
-    }
+  });
+  await Promise.all(workers);
+
+  const collected: QuizQuestion[] = results.flat();
+  if (collected.length === 0) {
+    // Nothing came back at all: surface the model's own error rather than an empty quiz.
+    throw firstError.error ?? new AiProviderError('MALFORMED_JSON', 'فشل في تحليل استجابة الذكاء الاصطناعي. يرجى المحاولة مرة أخرى', 'unknown');
   }
 
   const merge = (base: QuizQuestion[], extra: QuizQuestion[]) =>
