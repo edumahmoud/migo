@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
-import { supabaseServer } from '@/lib/supabase-server';
+import { streamFromStorage } from '@/lib/stream-file';
 import { PRIVATE_BUCKETS, canAccessFile, type PrivateBucket } from '@/lib/file-access';
 import { mintPlayToken, verifyPlayToken } from '@/lib/play-token';
 
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
           { status: 403, headers: { 'Cache-Control': 'private, no-store' } }
         );
       }
-      return streamObject(request, payload.b, payload.p);
+      return streamFromStorage(request, payload.b, payload.p);
     }
     // Expired or tampered: mint a fresh one only for a session that still has
     // access, so long playback never stalls on a 60-second token.
@@ -94,41 +94,6 @@ async function authorizeAndMint(
     status: 302,
     headers: { 'Cache-Control': 'private, no-store' },
   });
-}
-
-async function streamObject(request: NextRequest, bucket: string, path: string): Promise<NextResponse> {
-  const { data, error } = await supabaseServer.storage.from(bucket).createSignedUrl(path, 120);
-  if (error || !data?.signedUrl) {
-    return NextResponse.json(
-      { error: 'الملف غير موجود' },
-      { status: 404, headers: { 'Cache-Control': 'private, no-store' } }
-    );
-  }
-
-  const range = request.headers.get('range');
-  const upstream = await fetch(data.signedUrl, {
-    headers: range ? { Range: range } : undefined,
-    cache: 'no-store',
-  });
-
-  if (!upstream.ok && upstream.status !== 206) {
-    return NextResponse.json(
-      { error: 'تعذر تحميل الملف' },
-      { status: 502, headers: { 'Cache-Control': 'private, no-store' } }
-    );
-  }
-
-  const headers = new Headers();
-  headers.set('Content-Type', upstream.headers.get('content-type') ?? 'application/octet-stream');
-  headers.set('Accept-Ranges', 'bytes');
-  headers.set('Cache-Control', 'private, no-store');
-  headers.set('Content-Disposition', 'inline');
-  const length = upstream.headers.get('content-length');
-  if (length) headers.set('Content-Length', length);
-  const contentRange = upstream.headers.get('content-range');
-  if (contentRange) headers.set('Content-Range', contentRange);
-
-  return new NextResponse(upstream.body, { status: upstream.status, headers });
 }
 
 import { apiNotFound } from '@/lib/api-not-found';

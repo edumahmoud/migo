@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
-import { supabaseServer } from '@/lib/supabase-server';
+import { streamFromStorage } from '@/lib/stream-file';
 import { PRIVATE_BUCKETS, parsePublicStorageUrl, canAccessFile, type PrivateBucket } from '@/lib/file-access';
 
 export const dynamic = 'force-dynamic';
@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic';
  *     or /api/files/serve?u=<legacy public storage URL>
  *
  * Private-bucket file serving: authenticates the caller, checks ownership /
- * enrollment / sharing via canAccessFile, then redirects (302) to a
- * short-lived Supabase signed URL. Works for <img>, <video> (range requests
- * go straight to the CDN after the redirect), downloads and PDF viewers.
+ * enrollment / sharing via canAccessFile, then streams the bytes back through
+ * this function. Works for <img>, <video> (Range is forwarded, so seeking
+ * works), downloads and PDF viewers.
  */
 export async function GET(request: NextRequest) {
   let bucket = request.nextUrl.searchParams.get('bucket') ?? '';
@@ -45,18 +45,11 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Videos can play for hours: give them a longer-lived URL than documents.
-  const ttl = bucket === 'video-files' ? 6 * 3600 : 3600;
-  const { data, error } = await supabaseServer.storage.from(bucket).createSignedUrl(path, ttl);
-  if (error || !data?.signedUrl) {
-    return NextResponse.json({ error: 'الملف غير موجود' }, { status: 404 });
-  }
-
-  // Let the browser reuse the redirect briefly; the signed URL itself stays
-  // valid for `ttl` regardless.
-  return NextResponse.redirect(data.signedUrl, {
-    status: 302,
-    headers: { 'Cache-Control': publicBranding ? 'public, max-age=300' : 'private, max-age=300' },
+  // Stream the bytes through the app. A redirect would hand the browser a
+  // signed storage URL, which anyone can copy out of DevTools and use without
+  // the platform; the client must only ever see this route.
+  return streamFromStorage(request, bucket, path, {
+    cacheControl: publicBranding ? 'public, max-age=300' : 'private, no-store',
   });
 }
 
