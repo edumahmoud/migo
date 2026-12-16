@@ -83,6 +83,7 @@ import RichTextEditor from '@/components/editor/rich-text-editor';
 import type { UserProfile, Subject, LessonUnit } from '@/lib/types';
 import { useTranslations } from '@/i18n/use-translations';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { videoPlayUrl } from '@/lib/serve-url';
 import MascotLoader from '@/components/shared/mascot-loader';
 
 // -------------------------------------------------------
@@ -1213,7 +1214,7 @@ export default function LessonsTab({ profile, role, subject, onRequestQuiz }: Le
         {viewingLesson.video_url && (
           <motion.div variants={itemVariants} className="rounded-2xl border bg-card p-2 overflow-hidden">
             <video
-              src={viewingLesson.video_url}
+              src={videoPlayUrl(viewingLesson.video_url)}
               controls
               controlsList="nodownload noplaybackrate noremoteplayback"
               disablePictureInPicture

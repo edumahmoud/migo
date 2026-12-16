@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { fileServeUrl } from '@/lib/serve-url';
+import { fileServeUrl, videoPlayUrl } from '@/lib/serve-url';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
@@ -1380,7 +1380,7 @@ export default function VideosTab({ profile, role, subjectId }: VideosTabProps) 
             poster={selectedVideo.thumbnail_url || undefined}
             onPlay={() => handleVideoPlay(selectedVideo.id)}
           >
-            <source src={fileServeUrl(selectedVideo.video_url)} type={selectedVideo.video_type} />
+            <source src={videoPlayUrl(selectedVideo.video_url)} type={selectedVideo.video_type} />
             {t('course.videoNotSupported')}
           </video>
         </div>

@@ -11,3 +11,15 @@ export function fileServeUrl(storedUrl: string | null | undefined): string {
   if (!parsed || !PRIVATE_BUCKETS.has(parsed.bucket)) return storedUrl;
   return `/api/files/serve?bucket=${encodeURIComponent(parsed.bucket)}&path=${encodeURIComponent(parsed.path)}`;
 }
+
+/**
+ * Client-side: the playback URL for a video. Same idea as fileServeUrl, but it
+ * points at /api/files/play, which streams the bytes through the app with a
+ * short-lived token instead of redirecting the browser to storage.
+ */
+export function videoPlayUrl(storedUrl: string | null | undefined): string {
+  if (!storedUrl) return '';
+  const parsed = parsePublicStorageUrl(storedUrl);
+  if (!parsed || !PRIVATE_BUCKETS.has(parsed.bucket)) return storedUrl;
+  return `/api/files/play?bucket=${encodeURIComponent(parsed.bucket)}&path=${encodeURIComponent(parsed.path)}`;
+}
