@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Coins, Loader2, Plus } from 'lucide-react';
+import { Coins, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 
@@ -36,6 +36,8 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
   const [loading, setLoading] = useState(!preview);
   const [busy, setBusy] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false });
+  /** Set while editing an existing package, so saving updates instead of inserting a duplicate. */
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [grant, setGrant] = useState({ identifier: '', delta: '', note: '' });
   const [refs, setRefs] = useState<Record<string, string>>({});
 
@@ -66,12 +68,13 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
       const res = await fetch('/api/admin/coins/packages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
-        body: JSON.stringify({ ...form, coins: Number(form.coins), price_egp: Number(form.price_egp) }),
+        body: JSON.stringify({ ...form, ...(editingId ? { id: editingId } : {}), coins: Number(form.coins), price_egp: Number(form.price_egp) }),
       });
       const json = (await res.json()) as { success?: boolean; error?: string };
       if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر الحفظ'); return; }
-      toast.success('تم حفظ الباقة');
+      toast.success(editingId ? 'تم تحديث الباقة' : 'تم حفظ الباقة');
       setForm({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false });
+      setEditingId(null);
       await load();
     } finally { setBusy(null); }
   }
@@ -84,6 +87,35 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
         headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
         body: JSON.stringify({ ...pkg, is_active: !pkg.is_active }),
       });
+      await load();
+    } finally { setBusy(null); }
+  }
+
+  function editPackage(pkg: AdminPackage) {
+    setEditingId(pkg.id);
+    setForm({
+      name: pkg.name,
+      coins: String(pkg.coins),
+      price_egp: String(pkg.price_egp),
+      audience: pkg.audience,
+      is_active: pkg.is_active,
+    });
+  }
+
+  async function deletePackage(pkg: AdminPackage) {
+    // Never a silent delete: a package a past purchase points at is refused by the API.
+    if (!window.confirm(`حذف الباقة «${pkg.name}»؟ لا يمكن التراجع.`)) return;
+    setBusy(pkg.id);
+    try {
+      const res = await fetch('/api/admin/coins/packages', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...(await getCachedAuthHeaders()) },
+        body: JSON.stringify({ id: pkg.id }),
+      });
+      const json = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !json.success) { toast.error(json.error ?? 'تعذّر حذف الباقة'); return; }
+      toast.success('تم حذف الباقة');
+      if (editingId === pkg.id) { setEditingId(null); setForm({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false }); }
       await load();
     } finally { setBusy(null); }
   }
@@ -147,8 +179,16 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
             <option value="student">الطلاب</option>
           </select>
           <button onClick={savePackage} disabled={busy === 'package'} className="flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            {busy === 'package' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} حفظ
+            {busy === 'package' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {editingId ? 'تحديث' : 'حفظ'}
           </button>
+          {editingId ? (
+            <button
+              onClick={() => { setEditingId(null); setForm({ name: '', coins: '', price_egp: '', audience: 'both', is_active: false }); }}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              إلغاء التعديل
+            </button>
+          ) : null}
         </div>
         <ul className="mt-4 divide-y divide-slate-100">
           {packages.map((pkg) => (
@@ -156,9 +196,17 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
               <span className="font-medium text-slate-700">{pkg.name}</span>
               <span className="text-slate-500">{pkg.coins.toLocaleString('ar-EG')} كوين · {Number(pkg.price_egp).toLocaleString('ar-EG')} ج.م</span>
               <span className={pkg.is_active ? 'text-emerald-600' : 'text-slate-400'}>{pkg.is_active ? 'منشورة' : 'غير منشورة'}</span>
-              <button onClick={() => toggle(pkg)} disabled={busy === pkg.id} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-                {pkg.is_active ? 'إيقاف' : 'نشر'}
-              </button>
+              <span className="flex items-center gap-1">
+                <button onClick={() => toggle(pkg)} disabled={busy === pkg.id} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                  {pkg.is_active ? 'إيقاف' : 'نشر'}
+                </button>
+                <button onClick={() => editPackage(pkg)} disabled={busy === pkg.id} aria-label={`تعديل ${pkg.name}`} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button onClick={() => deletePackage(pkg)} disabled={busy === pkg.id} aria-label={`حذف ${pkg.name}`} className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </span>
             </li>
           ))}
           {!loading && packages.length === 0 ? <li className="py-3 text-sm text-slate-500">لا توجد باقات بعد.</li> : null}
