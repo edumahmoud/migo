@@ -58,9 +58,10 @@ export default function CoinPlansSheet({
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 16, opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="relative z-10 w-full max-w-lg rounded-t-2xl border bg-background p-4 shadow-xl sm:rounded-2xl"
+            className="relative z-10 flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-2xl border bg-background shadow-xl sm:max-h-[80vh] sm:rounded-2xl"
           >
-            <div className="mb-3 flex items-center justify-between">
+            {/* The header stays put; only the plans below it scroll, so the close control is always reachable. */}
+            <div className="flex shrink-0 items-center justify-between border-b px-4 py-3">
               <p className="text-sm font-semibold text-foreground">{t('coins.balance')}</p>
               <button
                 onClick={onClose}
@@ -70,7 +71,7 @@ export default function CoinPlansSheet({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="max-h-[70vh] overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <CoinsSection compact onCredited={onCredited} />
             </div>
           </motion.div>
