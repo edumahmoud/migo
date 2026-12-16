@@ -550,10 +550,10 @@ export class GeminiProvider implements AiProvider {
       console.log(
         '[Gemini] Usage:', JSON.stringify({
           model: modelName,
-          operation: options?.operation ?? 'chat',
+          operation: (options as { operation?: string } | undefined)?.operation ?? 'chat',
           prompt: usage.promptTokenCount ?? null,
           output: usage.candidatesTokenCount ?? null,
-          thinking: usage.thoughtsTokenCount ?? null,
+          thinking: (usage as { thoughtsTokenCount?: number }).thoughtsTokenCount ?? null,
           total: usage.totalTokenCount ?? null,
         }),
       );
@@ -597,10 +597,10 @@ export class GeminiProvider implements AiProvider {
       console.log(
         '[Gemini] Usage:', JSON.stringify({
           model: modelName,
-          operation: options?.operation ?? 'chat',
+          operation: (options as { operation?: string } | undefined)?.operation ?? 'chat',
           prompt: nsUsage.promptTokenCount ?? null,
           output: nsUsage.candidatesTokenCount ?? null,
-          thinking: nsUsage.thoughtsTokenCount ?? null,
+          thinking: (nsUsage as { thoughtsTokenCount?: number }).thoughtsTokenCount ?? null,
           total: nsUsage.totalTokenCount ?? null,
         }),
       );
@@ -746,7 +746,7 @@ export class GeminiProvider implements AiProvider {
               operation: 'ocr_pdf',
               prompt: ocrUsage.promptTokenCount ?? null,
               output: ocrUsage.candidatesTokenCount ?? null,
-              thinking: ocrUsage.thoughtsTokenCount ?? null,
+              thinking: (ocrUsage as { thoughtsTokenCount?: number }).thoughtsTokenCount ?? null,
               total: ocrUsage.totalTokenCount ?? null,
             }),
           );
