@@ -14,6 +14,8 @@
  * pass the ArrayBuffer instead of the File object to avoid this issue.
  */
 
+import { notifyCoinsChanged } from '@/lib/coins/live-balance';
+
 export interface PdfExtractionResult {
   text: string;
   pages: number;

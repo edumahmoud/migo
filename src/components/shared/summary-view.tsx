@@ -31,6 +31,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { notifyCoinsChanged } from '@/lib/coins/live-balance';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
 import { readInsufficientCoins, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
 import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
