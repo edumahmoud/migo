@@ -22,7 +22,10 @@ import ThemeToggle from '@/components/shared/theme-toggle';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 import { supabase } from '@/lib/supabase';
 import { useCoinsEnabled } from '@/lib/use-coins-enabled';
-import { useCoinBalance, useCoinBalanceRefresh } from '@/lib/use-coin-balance';
+import { notifyCoinsChanged, useCoinBalance, useCoinBalanceRefresh } from '@/lib/use-coin-balance';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import CoinPlansSheet from '@/components/shared/coin-plans-sheet';
 
 
@@ -90,6 +93,29 @@ export default function AppHeader({
   const coinBalance = useCoinBalance(coinsEnabled, Boolean(userId), coinSheetOpen ? 20000 : 0);
   // A credited top-up re-reads the balance, so the chip shows the new figure without a reload.
   const refreshCoinBalance = useCoinBalanceRefresh();
+
+  // Returning from a coins top-up: settle what the gateway says, refresh the chip, and strip the
+  // gateway's parameters so they do not stay in the address bar after the payment is resolved.
+  useEffect(() => {
+    if (!coinsEnabled || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('coins_topup')) return;
+    const succeeded = (params.get('paymentStatus') ?? '').toUpperCase() === 'SUCCESS';
+    for (const key of ['coins_topup', 'paymentStatus', 'cardDataToken', 'merchantOrderId', 'transactionId']) {
+      params.delete(key);
+    }
+    const qs = params.toString();
+    router.replace(`${window.location.pathname}${qs ? `?${qs}` : ''}`, { scroll: false });
+    void (async () => {
+      try {
+        await fetch('/api/coins/settle-pending', { method: 'POST', headers: await getCachedAuthHeaders() });
+      } catch {
+        // The webhook still settles it; the refresh below shows whatever is true now.
+      }
+      notifyCoinsChanged();
+      if (succeeded) toast.success(t('coins.credited'));
+    })();
+  }, [coinsEnabled, t, router]);
 
   // Initialize status store with userId (critical for Supabase Presence)
   useEffect(() => {
