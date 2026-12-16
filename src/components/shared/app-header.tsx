@@ -212,6 +212,20 @@ export default function AppHeader({
 
         {/* ── End side: Notifications + User ── */}
         <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+          {/* Coin balance: its own slot beside the bell, so the name keeps all of its space and
+              a long name can never be squeezed by it. Hidden entirely when coins are off. */}
+          {coinsEnabled ? (
+            <span
+              title={t('coins.balance')}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-semibold tabular-nums text-sky-700"
+            >
+              <Coins className="h-3.5 w-3.5" />
+              {coinBalance === null
+                ? '—'
+                : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+            </span>
+          ) : null}
+
           {/* Notification Bell */}
           <NotificationBell />
 
@@ -237,20 +251,6 @@ export default function AppHeader({
                   {/* Status dot on desktop avatar */}
                   <span className={`absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-background ${getStatusDotColor(myStatus)}`} />
                 </div>
-                {/* Coin balance: small, sits at the visual end of the group (left in RTL), and
-                    renders as soon as coins are enabled — a dash stands in while the read is in
-                    flight, so a slow or refused balance can never hide the chip entirely. */}
-                {coinsEnabled ? (
-                  <span
-                    title={t('coins.balance')}
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-700"
-                  >
-                    <Coins className="h-3 w-3" />
-                    {coinBalance === null
-                      ? '—'
-                      : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
-                  </span>
-                ) : null}
               </div>
               {/* Mobile: Just avatar with status dot */}
               <div className="md:hidden relative">
@@ -276,6 +276,17 @@ export default function AppHeader({
                   <div className="border-b px-4 py-3 bg-muted/20">
                     <p className="text-sm font-semibold text-foreground truncate">{userName}</p>
                     <p className="text-xs text-primary font-medium mt-0.5">{roleLabel}</p>
+                    {coinsEnabled ? (
+                      <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
+                        <span className="text-xs text-muted-foreground">{t('coins.balance')}</span>
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-foreground">
+                          <Coins className="h-3.5 w-3.5 text-sky-600" />
+                          {coinBalance === null
+                            ? '—'
+                            : coinBalance.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="py-1">
