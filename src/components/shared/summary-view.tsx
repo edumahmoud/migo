@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
-import { notifyCoinsChanged } from '@/lib/use-coin-balance';
 import { readInsufficientCoins, type InsufficientCoinsInfo } from '@/lib/coins/insufficient';
 import InsufficientCoinsDialog from '@/components/shared/insufficient-coins-dialog';
 import { useGoToCoins } from '@/hooks/use-go-to-coins';
@@ -1279,7 +1278,6 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         timeoutMs: 300000,
       }, 3);
       const quizData = await quizRes.json();
-      if (quizRes.ok && quizData.success) notifyCoinsChanged();
 
       if (!quizRes.ok || !quizData.success) {
         const coinsShort = readInsufficientCoins(quizRes.status, quizData);
@@ -1411,7 +1409,6 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
       }, 3);
       const data = await res.json();
       if (res.ok && data.success) {
-        notifyCoinsChanged();
         refineProgress.completeProgress(t('summary.completed'));
         setSummary(data.data as Summary);
         hasValidDataRef.current = true;

@@ -225,8 +225,6 @@ export async function runOcrExtraction(params: {
       });
       const data = await res.json();
       if (res.ok && data.success && data.data?.text) {
-        // An OCR page is metered: the balance moved, so the header chip refreshes.
-        notifyCoinsChanged();
         return data.data.text as string;
       }
       console.warn('[OCR Runner] request failed:', res.status, data.error || 'unknown');
