@@ -8072,6 +8072,9 @@
     "checkoutError": "Could not start the top-up",
     "sandboxNotice": "Sandbox payment: no real charge. Press confirm payment on the next page.",
     "credited": "Coins were added to your balance.",
-    "egp": "EGP"
+    "egp": "EGP",
+    "sortLabel": "Sort:",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low"
   }
 }

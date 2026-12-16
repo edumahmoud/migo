@@ -59,6 +59,8 @@ export default function CoinsSection({
   const [packages, setPackages] = useState<PackageRow[]>(preview?.packages ?? []);
   const [loading, setLoading] = useState(!preview);
   const [buying, setBuying] = useState<string | null>(null);
+  /** Price order chosen by the user; null keeps the catalogue's own order. */
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
   // The gateway's own page opens inside the app, in the same sheet the course checkout uses —
   // a coin top-up must not send the buyer to a bare page of ours.
   const [sheet, setSheet] = useState<{ checkout: IframeCheckout; orderId: string; label: string; amount: string } | null>(null);
@@ -204,8 +206,33 @@ export default function CoinsSection({
       </div>
       )}
 
+      {/* The list scrolls inside a fixed height, so the sheet never grows with the catalogue. */}
+      {packages.length > 1 ? (
+        <div className="flex items-center justify-end gap-1.5">
+          <span className="text-xs text-slate-500">{t('coins.sortLabel')}</span>
+          <button
+            onClick={() => setSortDir(sortDir === 'asc' ? null : 'asc')}
+            aria-pressed={sortDir === 'asc'}
+            className={`rounded-full border px-2.5 py-1 text-xs ${sortDir === 'asc' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-slate-200 text-slate-600'}`}
+          >
+            {t('coins.sortPriceAsc')}
+          </button>
+          <button
+            onClick={() => setSortDir(sortDir === 'desc' ? null : 'desc')}
+            aria-pressed={sortDir === 'desc'}
+            className={`rounded-full border px-2.5 py-1 text-xs ${sortDir === 'desc' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-slate-200 text-slate-600'}`}
+          >
+            {t('coins.sortPriceDesc')}
+          </button>
+        </div>
+      ) : null}
+
+      <div className="max-h-[46vh] overflow-y-auto overscroll-contain pe-1 sm:max-h-[420px]">
       <div className={compact ? 'grid gap-2' : 'grid gap-3 sm:grid-cols-2'}>
-        {packages.map((pkg) => (compact ? (
+        {(sortDir === null
+          ? packages
+          : [...packages].sort((a, b) => (sortDir === 'asc' ? a.price_egp - b.price_egp : b.price_egp - a.price_egp))
+        ).map((pkg) => (compact ? (
           // Compact card for the header sheet: one line per package: coin art, amount, price and buy
           // on the same row, so both packages fit on a 390px screen without scrolling to reach one.
           <div
@@ -272,6 +299,7 @@ export default function CoinsSection({
             {t('coins.empty')}
           </p>
         ) : null}
+      </div>
       </div>
     </section>
   );
