@@ -35,6 +35,15 @@ export async function POST(request: NextRequest) {
   const row = pkg as { id: string; name: string; coins: number; price_egp: number; currency: string; is_active: boolean; audience: string } | null;
   if (!row || !row.is_active) return NextResponse.json({ success: false, error: 'الباقة غير متاحة' }, { status: 404 });
 
+  // A non-positive price must never reach a gateway: it would create a zero-amount session that
+  // Kashier accepts and that can never credit meaningfully.
+  if (!Number.isFinite(Number(row.price_egp)) || Number(row.price_egp) <= 0) {
+    return NextResponse.json(
+      { success: false, error: 'سعر الباقة غير صالح، تواصل مع الدعم', code: 'PACKAGE_PRICE_INVALID' },
+      { status: 400 },
+    );
+  }
+
   const role = (await getUserRole(auth.user.id)) ?? 'student';
   const providerOrderRef = `coin_${randomUUID()}`;
 
