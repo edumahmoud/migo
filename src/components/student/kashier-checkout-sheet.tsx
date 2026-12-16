@@ -87,6 +87,13 @@ export default function KashierCheckoutSheet({
 
   // Safety net: the form is usable the moment it is on screen, whether or not
   // the gateway ever reports itself ready.
+  // A fixed overlay only covers the viewport, so the page behind must not scroll while this is open.
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setPhase((current) => (current === 'loading' ? 'ready' : current));
@@ -148,7 +155,7 @@ export default function KashierCheckoutSheet({
   return (
     <div
       style={{ touchAction: 'manipulation', pointerEvents: 'auto' }}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[60] flex h-[100dvh] w-full items-end justify-center overflow-hidden bg-slate-900/45 p-0 sm:items-center sm:p-6"
       dir={direction}
     >
       <div className="flex h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl ring-1 ring-black/5 sm:h-[86vh] sm:rounded-3xl">

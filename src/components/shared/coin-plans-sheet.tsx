@@ -27,6 +27,15 @@ export default function CoinPlansSheet({
   const { t } = useTranslations();
   const { direction } = useLocaleStore();
 
+  // While the sheet is open the page behind must not scroll: a fixed overlay covers the viewport,
+  // so a scrolled body shows past its edge and looks like the backdrop stopped short.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+
   // Escape closes it, like every other sheet in the app.
   useEffect(() => {
     if (!open) return;
@@ -43,7 +52,7 @@ export default function CoinPlansSheet({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
+          className="fixed inset-0 z-[60] flex h-[100dvh] w-full items-end justify-center overflow-hidden sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
