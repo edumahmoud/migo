@@ -240,13 +240,18 @@ export default function CoinsSection({
             className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 shadow-sm transition hover:border-sky-300"
           >
             <CoinTrio size={26} className="shrink-0" />
+            {/* The package name is what tells «البداية» from «السوبر», so it stays on the card; it
+                truncates rather than pushing the price or the buy button out of the row. */}
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-600" title={pkg.name}>
+              {pkg.name}
+            </span>
             <p className="flex shrink-0 items-baseline gap-1">
               <span className="text-base font-bold tabular-nums leading-none text-slate-900">
                 {pkg.coins.toLocaleString('ar-EG')}
               </span>
               <span className="text-[11px] font-medium text-slate-500">{t('coins.unit')}</span>
             </p>
-            <p className="ms-auto shrink-0 text-sm font-semibold tabular-nums text-sky-700">
+            <p className="shrink-0 text-sm font-semibold tabular-nums text-sky-700">
               {pkg.price_egp.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')} {pkg.currency === 'EGP' ? t('coins.egp') : pkg.currency}
             </p>
             <button
