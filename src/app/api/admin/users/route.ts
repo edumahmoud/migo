@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const authResult = await requireCapability(request, 'users.read');
+  const authResult = await requireCapability(request, 'users.delete');
   if (!authResult.success) return authErrorResponse(authResult);
 
   const { userId } = await request.json();
