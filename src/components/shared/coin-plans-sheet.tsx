@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
@@ -34,7 +35,11 @@ export default function CoinPlansSheet({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  return (
+  // Portalled to the body: the header this sheet is launched from creates its own stacking context,
+  // so a sheet rendered inside it could sit under app chrome such as the install banner.
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <motion.div
@@ -77,6 +82,7 @@ export default function CoinPlansSheet({
           </motion.div>
         </motion.div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
