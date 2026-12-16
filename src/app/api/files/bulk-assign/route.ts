@@ -125,7 +125,8 @@ export async function POST(request: NextRequest) {
               video_url: file.file_url,
               video_type: file.file_type || 'video/mp4',
               video_size: Number(file.file_size) || 0,
-              video_source: 'file_library',
+              // subject_videos.chk_video_source allows only 'upload' or 'external'.
+              video_source: 'upload',
               lesson_id: lessonId,
               sort_order: nextOrder,
               assigned_at: new Date().toISOString(),
