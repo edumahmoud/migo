@@ -31,6 +31,7 @@ import { useTranslations } from '@/i18n/use-translations';
 import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { isNativeApp, openExternal } from '@/lib/platform/native-shell';
 import { normalizeWalletMsisdn, pixelScriptPath } from '@/lib/payment/in-app-checkout';
+import { watchEmbeddedForm } from '@/lib/payment/frame-readiness';
 import { InstitutionLogo } from '@/components/shared/institution-logo';
 import {
   getPaymentActionErrorMessage,
@@ -317,6 +318,7 @@ export default function InAppCheckoutSheet({
     setFailure('');
     setPhase('loading');
     let cancelled = false;
+    const watcher: { stop: (() => void) | null } = { stop: null };
 
     (async () => {
       try {
@@ -406,30 +408,30 @@ export default function InAppCheckoutSheet({
         // Now: watch the container, keep showing "loading" while it is empty,
         // never remount on a clock, and only report a ceiling with a manual
         // retry and a manual way to the gateway's own page.
-        const host0 = document.getElementById(containerId);
-        const isDrawn = () => {
-          const host = document.getElementById(containerId);
-          return !!host && host.querySelectorAll('input, iframe, select').length > 0;
-        };
-        const stopWatching = () => {
-          observer?.disconnect();
-          if (ceiling) window.clearTimeout(ceiling);
-        };
-        const observer = host0 && typeof MutationObserver !== 'undefined'
-          ? new MutationObserver(() => {
-              if (cancelled) { stopWatching(); return; }
-              if (isDrawn()) { stopWatching(); setPhase((p) => (p === 'loading' ? 'ready' : p)); }
-            })
-          : null;
-        observer?.observe(host0 as Node, { childList: true, subtree: true });
-        const ceiling = window.setTimeout(() => {
-          if (cancelled) return;
-          if (isDrawn()) { stopWatching(); setPhase((p) => (p === 'loading' ? 'ready' : p)); return; }
-          stopWatching();
-          console.error('[in-app-checkout] payment form never appeared');
-          setFailure('form_not_rendered');
-          setPhase((p) => (p === 'loading' || p === 'ready' ? 'failed' : p));
-        }, FORM_RENDER_CEILING_MS);
+        // A frame counts as the form only once it has actually loaded. Counting
+        // any iframe let a dead frame pass as ready: the ceiling never fired and
+        // the customer was left on a blank box with no message and no way out.
+        // A frame that errors fails at once; one that never loads fails at the
+        // ceiling; a drawn field is still the strongest signal, so a healthy
+        // form is untouched.
+        watcher.stop = watchEmbeddedForm({
+          host: document.getElementById(containerId),
+          ceilingMs: FORM_RENDER_CEILING_MS,
+          isCancelled: () => cancelled,
+          onReady: () => setPhase((p) => (p === 'loading' ? 'ready' : p)),
+          onFailed: (reason) => {
+            console.error('[in-app-checkout] payment form failed to load:', reason);
+            setFailure(reason);
+            setPhase((p) => (p === 'loading' || p === 'ready' ? 'failed' : p));
+          },
+          observeFn: typeof MutationObserver !== 'undefined'
+            ? (target, cb) => {
+                const observer = new MutationObserver(cb);
+                observer.observe(target, { childList: true, subtree: true });
+                return observer;
+              }
+            : undefined,
+        });
       } catch (err) {
         if (cancelled) return;
         const reason = err instanceof Error && err.message ? err.message : 'init_failed';
@@ -455,6 +457,7 @@ export default function InAppCheckoutSheet({
 
   return () => {
       cancelled = true;
+      watcher.stop?.();
       stopPolling();
     };
   }, [open, method, clientSecret, publicKey, isRTL, reloadKey, pixelScriptUrl, startConfirming, stopPolling]);
@@ -651,6 +654,9 @@ export default function InAppCheckoutSheet({
                     <p className="text-[13px] leading-relaxed text-rose-700/90 dark:text-rose-300/80">
                       {t('paymentSummary.inApp.loadFailedAction')}
                     </p>
+                    <p className="text-[13px] leading-relaxed text-rose-700/90 dark:text-rose-300/80">
+                      {t('paymentSummary.inApp.loadFailedAlt')}
+                    </p>
                     <Button
                       className="h-14 w-full bg-teal-600 text-[17px] font-bold text-white hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-0"
                       onClick={() => {
@@ -664,7 +670,7 @@ export default function InAppCheckoutSheet({
                         setReloadKey((n) => n + 1);
                       }}
                     >
-                      {t('paymentSummary.inApp.retry')}
+                      {t('paymentSummary.inApp.loadFailedRetry')}
                     </Button>
                     <button
                       type="button"

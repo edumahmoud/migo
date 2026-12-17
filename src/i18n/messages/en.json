@@ -6227,7 +6227,9 @@
       "unconfirmedTitle": "We have not confirmed the payment yet",
       "unconfirmedBody": "If your bank charged you, the payment is confirmed automatically within a few minutes. You can check again now or go back to your courses.",
       "recheck": "Check again",
-      "tagline": "Completing payment inside the app"
+      "tagline": "Completing payment inside the app",
+      "loadFailedRetry": "Try again",
+      "loadFailedAlt": "Or try another payment method above, if one is available."
     },
     "paidSuccessActivating": "Payment successful! Activating the subscription...",
     "waitingFawry": "Waiting for payment via Fawry",

@@ -26,3 +26,24 @@ describe('in-app card button — the press shows it was taken', () => {
     expect(SHEET).toContain("if (phase !== 'ready' && cardBusy) setCardBusy(false)");
   });
 });
+
+describe('in-app sheet — a dead frame cannot leave a blank box', () => {
+  test('readiness goes through the shared watcher, not an any-child count', () => {
+    expect(SHEET).toContain('watchEmbeddedForm(');
+    expect(SHEET).not.toContain('const isDrawn');
+  });
+
+  test('a failure shows the message, the retry and a way to another method', () => {
+    expect(SHEET).toContain("t('paymentSummary.inApp.loadFailed')");
+    expect(SHEET).toContain("t('paymentSummary.inApp.loadFailedRetry')");
+    expect(SHEET).toContain("t('paymentSummary.inApp.loadFailedAlt')");
+  });
+
+  test('the retry starts a fresh payment session', () => {
+    expect(SHEET).toContain('onRetryNewSession');
+  });
+
+  test('the ceiling is still 40 seconds', () => {
+    expect(SHEET).toContain('FORM_RENDER_CEILING_MS = 40000');
+  });
+});
