@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         (typeof pass_threshold !== 'number' || pass_threshold < 0 || pass_threshold > 100)
       ) {
         return NextResponse.json(
-          { success: false, error: 'pass_threshold must be a number between 0 and 100' },
+          { success: false, error: API_ERRORS.PASS_THRESHOLD_INVALID, code: 'PASS_THRESHOLD_INVALID' },
           { status: 400 }
         );
       }
@@ -313,7 +313,7 @@ export async function PUT(request: NextRequest) {
           if (field === 'pass_threshold' && updates[field] !== null) {
             if (typeof updates[field] !== 'number' || updates[field] < 0 || updates[field] > 100) {
               return NextResponse.json(
-                { success: false, error: 'pass_threshold must be a number between 0 and 100 (or null)' },
+                { success: false, error: API_ERRORS.PASS_THRESHOLD_NULLABLE_INVALID, code: 'PASS_THRESHOLD_NULLABLE_INVALID' },
                 { status: 400 }
               );
             }
@@ -785,4 +785,5 @@ export async function DELETE(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PATCH, apiNotFound as OPTIONS };

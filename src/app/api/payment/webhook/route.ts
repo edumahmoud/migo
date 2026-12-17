@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
       message: 'Webhook rejected — missing provider or gateway_id',
     });
     return NextResponse.json(
-      { success: false, error: 'Missing provider or gateway_id query parameter' },
+      { success: false, error: API_ERRORS.MISSING_PROVIDER_PARAM, code: 'MISSING_PROVIDER_PARAM' },
       { status: 400 },
     );
   }
@@ -1266,4 +1266,5 @@ export async function POST(request: NextRequest) {
 
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

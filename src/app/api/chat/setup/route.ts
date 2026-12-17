@@ -312,7 +312,7 @@ export async function POST(request: NextRequest) {
     const projectRef = SUPABASE_URL.replace('https://', '').replace('.supabase.co', '');
     return NextResponse.json({
       success: false,
-      error: 'Chat tables do not exist',
+      error: API_ERRORS.CHAT_TABLES_MISSING, code: 'CHAT_TABLES_MISSING',
       sqlEditorUrl: `https://supabase.com/dashboard/project/${projectRef}/sql/new`,
       sql: CHAT_TABLES_SQL,
     }, { status: 400 });
@@ -402,4 +402,5 @@ async function ensureGroupConversations() {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

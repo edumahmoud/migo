@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
       case 'conversations': {
         const userId = searchParams.get('userId');
         const includeArchived = searchParams.get('includeArchived') === 'true';
-        if (!userId) return NextResponse.json({ error: 'userId required' }, { status: 400 });
+        if (!userId) return NextResponse.json({ error: API_ERRORS.USER_ID_REQUIRED, code: 'USER_ID_REQUIRED' }, { status: 400 });
 
         // Verify the authenticated user matches the requested userId
         const ownershipError = verifyOwnership(authResult.user.id, userId);
@@ -445,7 +445,7 @@ export async function GET(request: NextRequest) {
         const conversationId = searchParams.get('conversationId');
         const limit = parseInt(searchParams.get('limit') || '50');
 
-        if (!conversationId) return NextResponse.json({ error: 'conversationId required' }, { status: 400 });
+        if (!conversationId) return NextResponse.json({ error: API_ERRORS.CONVERSATION_ID_REQUIRED, code: 'CONVERSATION_ID_REQUIRED' }, { status: 400 });
 
         // Fetch messages
         const { data: messages, error } = await supabaseServer
@@ -482,7 +482,7 @@ export async function GET(request: NextRequest) {
 
       case 'group-conversation': {
         const subjectId = searchParams.get('subjectId');
-        if (!subjectId) return NextResponse.json({ error: 'subjectId required' }, { status: 400 });
+        if (!subjectId) return NextResponse.json({ error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
 
         const { data } = await supabaseServer
           .from('conversations')
@@ -526,7 +526,7 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ participantsByConversation: byConv });
         }
         const conversationId = searchParams.get('conversationId');
-        if (!conversationId) return NextResponse.json({ error: 'conversationId required' }, { status: 400 });
+        if (!conversationId) return NextResponse.json({ error: API_ERRORS.CONVERSATION_ID_REQUIRED, code: 'CONVERSATION_ID_REQUIRED' }, { status: 400 });
 
         const { data: parts } = await supabaseServer
           .from('conversation_participants')
@@ -558,7 +558,7 @@ export async function GET(request: NextRequest) {
         const query = searchParams.get('query');
         const userId = searchParams.get('userId');
 
-        if (!query) return NextResponse.json({ error: 'query required' }, { status: 400 });
+        if (!query) return NextResponse.json({ error: API_ERRORS.QUERY_REQUIRED, code: 'QUERY_REQUIRED' }, { status: 400 });
 
         // ── Role-based access: verify the user is allowed to search within this subject ──
         if (subjectId && userId) {
@@ -656,7 +656,7 @@ export async function GET(request: NextRequest) {
         const userId = searchParams.get('userId');
         const searchMode = searchParams.get('mode') || 'all'; // 'all' | 'email' | 'name'
 
-        if (!query) return NextResponse.json({ error: 'query required' }, { status: 400 });
+        if (!query) return NextResponse.json({ error: API_ERRORS.QUERY_REQUIRED, code: 'QUERY_REQUIRED' }, { status: 400 });
 
         // ─── Enforce role-based messaging visibility ───
         // Student:  can ONLY message course teacher(s) and classmates (no global search)
@@ -798,11 +798,11 @@ export async function GET(request: NextRequest) {
       }
 
       default:
-        return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+        return NextResponse.json({ error: API_ERRORS.INVALID_ACTION, code: 'INVALID_ACTION' }, { status: 400 });
     }
   } catch (error) {
     console.error('[Chat API] GET error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -831,7 +831,7 @@ export async function POST(request: NextRequest) {
       case 'send-message': {
         const { conversationId, senderId, content } = body;
         if (!conversationId || !senderId || !content) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user is the sender
@@ -1001,7 +1001,7 @@ export async function POST(request: NextRequest) {
       case 'create-individual': {
         const { userId1, userId2, subjectId } = body;
         if (!userId1 || !userId2) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user is userId1
@@ -1270,7 +1270,7 @@ export async function POST(request: NextRequest) {
       case 'mark-read': {
         const { conversationId, userId } = body;
         if (!conversationId || !userId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1291,7 +1291,7 @@ export async function POST(request: NextRequest) {
       case 'ensure-group': {
         const { subjectId, teacherId } = body;
         if (!subjectId) {
-          return NextResponse.json({ error: 'subjectId required' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
         }
 
         // Check if group conversation exists
@@ -1391,7 +1391,7 @@ export async function POST(request: NextRequest) {
       case 'delete-message': {
         const { messageId, userId } = body;
         if (!messageId || !userId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1438,7 +1438,7 @@ export async function POST(request: NextRequest) {
       case 'edit-message': {
         const { messageId, userId, content } = body;
         if (!messageId || !userId || !content?.trim()) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1501,7 +1501,7 @@ export async function POST(request: NextRequest) {
       case 'delete-conversation': {
         const { conversationId, userId } = body;
         if (!conversationId || !userId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1600,7 +1600,7 @@ export async function POST(request: NextRequest) {
       case 'delete-all-conversations': {
         const { userId } = body;
         if (!userId) {
-          return NextResponse.json({ error: 'userId required' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.USER_ID_REQUIRED, code: 'USER_ID_REQUIRED' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1683,7 +1683,7 @@ export async function POST(request: NextRequest) {
       case 'archive-conversation': {
         const { conversationId, userId } = body;
         if (!conversationId || !userId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1716,7 +1716,7 @@ export async function POST(request: NextRequest) {
       case 'unarchive-conversation': {
         const { conversationId, userId } = body;
         if (!conversationId || !userId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         // Verify the authenticated user matches userId
@@ -1771,13 +1771,14 @@ ALTER TABLE conversation_participants ADD COLUMN IF NOT EXISTS is_archived BOOLE
       }
 
       default:
-        return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+        return NextResponse.json({ error: API_ERRORS.INVALID_ACTION, code: 'INVALID_ACTION' }, { status: 400 });
     }
   } catch (error) {
     console.error('[Chat API] POST error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

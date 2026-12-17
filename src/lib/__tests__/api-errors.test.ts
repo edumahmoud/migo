@@ -41,6 +41,10 @@ describe('lessons and lesson-units routes', () => {
     'src/app/api/lesson-units/route.ts',
     'src/app/api/lesson-units/[id]/route.ts',
     'src/app/api/lesson-units/reorder/route.ts',
+    'src/app/api/chat/route.ts',
+    'src/app/api/chat/setup/route.ts',
+    'src/app/api/payment/webhook/route.ts',
+    'src/app/api/quizzes/route.ts',
   ];
 
   test('no English error literal survives', () => {
@@ -49,6 +53,8 @@ describe('lessons and lesson-units routes', () => {
       const src = readFileSync(f, 'utf8');
       for (const m of src.matchAll(/error: '([^'\n]+)'/g)) {
         if (arabic.test(m[1])) continue;
+        // snake_case values are already machine codes, not prose for a reader.
+        if (/^[a-z0-9_]+$/.test(m[1])) continue;
         if (latin.test(m[1])) offenders.push(`${f}: ${m[1]}`);
       }
     }
