@@ -3,6 +3,7 @@
 import { subscribePoll, ANNOUNCEMENT_POLL_MS } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { fileServeUrl } from '@/lib/serve-url';
+import { getCachedAuthHeaders } from '@/lib/client-auth';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, PartyPopper, Megaphone, AlertTriangle, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from '@/i18n/use-translations';
@@ -588,7 +589,10 @@ export default function PlatformAnnouncementPopup({ userId }: PlatformAnnounceme
 
     async function doFetch() {
       try {
-        const res = await fetch('/api/platform-announcements', { cache: 'no-store' });
+        // The token lets the route work out who is asking, so an announcement
+        // aimed at this user's role reaches them. Without it the route sees an
+        // anonymous caller and only ever returns the ones aimed at everyone.
+        const res = await fetch('/api/platform-announcements', { cache: 'no-store', headers: await getCachedAuthHeaders() });
         if (!res.ok) {
           console.warn('[announcement-popup] API returned status:', res.status);
           return;

@@ -93,7 +93,10 @@ export async function POST(request: NextRequest) {
       viewerId = user?.id ?? null;
     }
 
-    // Insert view record
+    // One view row per signed-in user per announcement (the unique index on
+    // (announcement_id, user_id) enforces it). views_count counts distinct
+    // viewers, so it only moves when this insert actually created a row: a repeat
+    // view fails the unique index and must not inflate reach.
     const { error: viewError } = await supabaseServer
       .from('platform_announcement_views')
       .insert({
@@ -103,32 +106,27 @@ export async function POST(request: NextRequest) {
       });
 
     if (viewError) {
-      // Table may not exist yet - log but don't fail
-      console.error('Error inserting platform announcement view:', viewError);
+      // A duplicate view is the normal case, not an error worth counting.
+      return NextResponse.json({ success: true, counted: false });
     }
 
-    // Increment views_count on the announcement
+    // Anonymous views record a row but never move the counter: user_id is NULL,
+    // Postgres treats NULLs as distinct, and there is nothing to dedupe them by.
+    if (viewerId === null) {
+      return NextResponse.json({ success: true, counted: false });
+    }
+
+    // Atomic increment — one statement in the database, never read-then-write.
     const { error: updateError } = await supabaseServer.rpc('increment_platform_announcement_views', {
       announcement_id_input: announcement_id,
     });
 
     if (updateError) {
-      // Fallback: try manual increment if RPC doesn't exist
-      const { data: current } = await supabaseServer
-        .from('platform_announcements')
-        .select('views_count')
-        .eq('id', announcement_id)
-        .single();
-
-      if (current) {
-        await supabaseServer
-          .from('platform_announcements')
-          .update({ views_count: (current.views_count || 0) + 1 })
-          .eq('id', announcement_id);
-      }
+      console.error('[platform-announcements] view increment failed:', updateError.message);
+      return NextResponse.json({ success: true, counted: false });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, counted: true });
   } catch (error) {
     console.error('Track platform announcement view error:', error);
     return NextResponse.json(
