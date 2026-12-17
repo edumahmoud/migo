@@ -7362,7 +7362,9 @@
     "transferFeeSettingsTitle": "Settlement transfer fee",
     "transferFeePercent": "Fee % of the payout",
     "transferVatPercent": "VAT % on the fee",
-    "transferFeeSettingsHint": "The fee is a percentage of the payout and the VAT a percentage of the fee. This is the settlement transfer fee, not the gateway fee on the student payment."
+    "transferFeeSettingsHint": "The fee is a percentage of the payout and the VAT a percentage of the fee. This is the settlement transfer fee, not the gateway fee on the student payment.",
+    "commissionUnset": "No rate",
+    "commissionUnsetTitle": "No commission rate is set for this teacher; the global rate applies"
   },
   "agentPortal": {
     "teacherFallback": "Teacher",

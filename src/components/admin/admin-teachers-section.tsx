@@ -30,7 +30,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Loader2, Users, Search, ChevronLeft, ChevronRight,
   Wallet, DollarSign, Clock, CheckCircle2, X, Eye, EyeOff,
-  HandCoins, Banknote, History, Copy, Download, FileSpreadsheet,
+  HandCoins, Banknote, History, Copy, Download, FileSpreadsheet, AlertTriangle,
 } from 'lucide-react';
 
 // Arabic labels for payout method detail fields
@@ -1079,9 +1079,21 @@ export default function AdminTeachersSection() {
                               className="inline-flex items-center gap-1 rounded-md border border-transparent hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/10 px-2 py-1 text-xs font-mono font-medium text-violet-700 dark:text-foreground transition-colors dark:hover:border-violet-500/30"
                               title={t('adminTeachers.clickToEditCommission')}
                             >
-                              {teacher.commission_rate === null || teacher.commission_rate === undefined
-                                ? <span className="text-muted-foreground">{t('adminTeachers.generalShort')}</span>
-                                : `${Number(teacher.commission_rate).toFixed(2)}%`}
+                              {teacher.commission_rate === null || teacher.commission_rate === undefined ? (
+                                // No rate of their own: say so plainly, so a missing rate is
+                                // visible while scanning the table rather than found later in
+                                // the ledger as a zero. The rate itself still comes from the
+                                // global setting exactly as before.
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-200"
+                                  title={t('adminTeachers.commissionUnsetTitle')}
+                                >
+                                  <AlertTriangle className="h-3 w-3" />
+                                  {t('adminTeachers.commissionUnset')}
+                                </span>
+                              ) : (
+                                `${Number(teacher.commission_rate).toFixed(2)}%`
+                              )}
                             </button>
                           )}
                         </td>
