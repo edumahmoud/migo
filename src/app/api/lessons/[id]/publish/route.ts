@@ -37,7 +37,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     if (!lessonId) {
       return NextResponse.json(
-        { error: 'Lesson ID is required' },
+        { error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' },
         { status: 400 },
       );
     }
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     if (fetchError || !existingLesson) {
       return NextResponse.json(
-        { error: 'Lesson not found' },
+        { error: API_ERRORS.LESSON_NOT_FOUND, code: 'LESSON_NOT_FOUND' },
         { status: 404 },
       );
     }
@@ -63,14 +63,14 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     if (!isTeacherOrAdmin) {
       return NextResponse.json(
-        { error: 'Only teachers and admins can publish/unpublish lessons' },
+        { error: API_ERRORS.LESSON_PUBLISH_ROLE_FORBIDDEN, code: 'LESSON_PUBLISH_ROLE_FORBIDDEN' },
         { status: 403 },
       );
     }
 
     if (existingLesson.created_by !== userId && !isAdmin) {
       return NextResponse.json(
-        { error: 'You do not have permission to publish/unpublish this lesson' },
+        { error: API_ERRORS.LESSON_PUBLISH_FORBIDDEN, code: 'LESSON_PUBLISH_FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       if (updateError) {
         console.error('[Lessons API] Unpublish error:', updateError.message);
         return NextResponse.json(
-          { error: 'Failed to unpublish lesson' },
+          { error: API_ERRORS.LESSON_UNPUBLISH_FAILED, code: 'LESSON_UNPUBLISH_FAILED' },
           { status: 500 },
         );
       }
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       if (updateError) {
         console.error('[Lessons API] Publish error:', updateError.message);
         return NextResponse.json(
-          { error: 'Failed to publish lesson' },
+          { error: API_ERRORS.LESSON_PUBLISH_FAILED, code: 'LESSON_PUBLISH_FAILED' },
           { status: 500 },
         );
       }
@@ -146,11 +146,12 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error('[Lessons API] Publish unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

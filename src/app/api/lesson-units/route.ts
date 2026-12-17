@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
   const subjectId = request.nextUrl.searchParams.get('subject_id');
 
   if (!subjectId) {
-    return NextResponse.json({ error: 'subject_id is required' }, { status: 400 });
+    return NextResponse.json({ error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
   }
 
   // Verify access
@@ -70,10 +70,10 @@ export async function GET(request: NextRequest) {
     if (isStudent) {
       const enrolled = await verifyEnrollment(userId, subjectId);
       if (!enrolled) {
-        return NextResponse.json({ error: 'Not enrolled in this subject' }, { status: 403 });
+        return NextResponse.json({ error: API_ERRORS.NOT_ENROLLED, code: 'NOT_ENROLLED' }, { status: 403 });
       }
     } else {
-      return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+      return NextResponse.json({ error: API_ERRORS.NOT_AUTHORIZED, code: 'NOT_AUTHORIZED' }, { status: 403 });
     }
   }
 
@@ -92,7 +92,11 @@ export async function GET(request: NextRequest) {
   const { data, error } = await query;
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('[LessonUnits API] query error:', error.message);
+    return NextResponse.json(
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
+      { status: 500 }
+    );
   }
 
   // Return as `units` key (frontend reads data.units) — also alias as `data` for backward compat
@@ -116,23 +120,23 @@ export async function POST(request: NextRequest) {
 
   let body: { subject_id?: string; title?: string; description?: string; pass_threshold?: number; order_index?: number; is_enabled?: boolean };
   try { body = await request.json(); } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+    return NextResponse.json({ error: API_ERRORS.INVALID_JSON, code: 'INVALID_JSON' }, { status: 400 });
   }
 
   const { subject_id, title, description, pass_threshold, order_index, is_enabled } = body;
 
   if (!subject_id || !title) {
-    return NextResponse.json({ error: 'subject_id + title are required' }, { status: 400 });
+    return NextResponse.json({ error: API_ERRORS.SUBJECT_TITLE_REQUIRED, code: 'SUBJECT_TITLE_REQUIRED' }, { status: 400 });
   }
 
   const access = await verifySubjectAccess(userId, subject_id, role);
   if (!access.ok) {
-    return NextResponse.json({ error: 'Not authorized to manage this subject' }, { status: 403 });
+    return NextResponse.json({ error: API_ERRORS.SUBJECT_MANAGE_FORBIDDEN, code: 'SUBJECT_MANAGE_FORBIDDEN' }, { status: 403 });
   }
 
   // Validate pass_threshold
   if (pass_threshold !== undefined && (pass_threshold < 0 || pass_threshold > 100)) {
-    return NextResponse.json({ error: 'pass_threshold must be 0-100' }, { status: 400 });
+    return NextResponse.json({ error: API_ERRORS.PASS_THRESHOLD_INVALID, code: 'PASS_THRESHOLD_INVALID' }, { status: 400 });
   }
 
   const { data, error } = await supabaseServer
@@ -155,11 +159,16 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('[LessonUnits API] query error:', error.message);
+    return NextResponse.json(
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ data }, { status: 201 });
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

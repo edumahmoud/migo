@@ -1,0 +1,69 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'fs';
+import { API_ERRORS, apiErrorMessage } from '@/lib/api-errors';
+
+/**
+ * Server errors are Arabic (فصحى) and carry a stable code, because the server has
+ * no locale signal: the client keeps its locale in localStorage only.
+ */
+
+const arabic = /[\u0600-\u06FF]/;
+const latin = /[A-Za-z]{3}/;
+
+describe('API_ERRORS', () => {
+  test('every message is Arabic', () => {
+    const bad = Object.entries(API_ERRORS).filter(([, m]) => !arabic.test(m));
+    expect(bad).toEqual([]);
+  });
+
+  test('no message leaks English technical detail', () => {
+    const bad = Object.entries(API_ERRORS).filter(([, m]) => latin.test(m) && !/action|content_html|duration_seconds|estimated_minutes|objectives|ordered_unit_ids|pass_threshold|tags|subject_id|title/.test(m));
+    expect(bad).toEqual([]);
+  });
+
+  test('lookup by code returns the same text', () => {
+    for (const [code, text] of Object.entries(API_ERRORS)) {
+      expect(apiErrorMessage(code as keyof typeof API_ERRORS)).toBe(text);
+    }
+  });
+});
+
+describe('lessons and lesson-units routes', () => {
+  const files = [
+    'src/app/api/lessons/route.ts',
+    'src/app/api/lessons/[id]/route.ts',
+    'src/app/api/lessons/[id]/notes/route.ts',
+    'src/app/api/lessons/[id]/bookmarks/route.ts',
+    'src/app/api/lessons/[id]/progress/route.ts',
+    'src/app/api/lessons/[id]/publish/route.ts',
+    'src/app/api/lessons/progress/route.ts',
+    'src/app/api/lessons/upload-image/route.ts',
+    'src/app/api/lesson-units/route.ts',
+    'src/app/api/lesson-units/[id]/route.ts',
+    'src/app/api/lesson-units/reorder/route.ts',
+  ];
+
+  test('no English error literal survives', () => {
+    const offenders: string[] = [];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/error: '([^'\n]+)'/g)) {
+        if (arabic.test(m[1])) continue;
+        if (latin.test(m[1])) offenders.push(`${f}: ${m[1]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  test('every error body carries a code', () => {
+    const offenders: string[] = [];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/error: API_ERRORS\.(\w+)/g)) {
+        const line = src.slice(Math.max(0, m.index! - 200), m.index! + 200);
+        if (!line.includes("code: '")) offenders.push(`${f}: ${m[1]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

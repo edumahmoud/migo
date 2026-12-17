@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 
     if (!subjectId) {
       return NextResponse.json(
-        { error: 'subject_id query parameter is required' },
+        { error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' },
         { status: 400 },
       );
     }
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
 
       if (!isOwner && !isCoTeacher && !isAdmin) {
         return NextResponse.json(
-          { error: 'You do not have access to this subject' },
+          { error: API_ERRORS.SUBJECT_ACCESS_FORBIDDEN, code: 'SUBJECT_ACCESS_FORBIDDEN' },
           { status: 403 },
         );
       }
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
       if (error) {
         console.error('[Lessons API] Fetch error:', error.message);
         return NextResponse.json(
-          { error: 'Failed to fetch lessons' },
+          { error: API_ERRORS.LESSONS_FETCH_FAILED, code: 'LESSONS_FETCH_FAILED' },
           { status: 500 },
         );
       }
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
 
       if (!enrollment || enrollment.status !== 'approved') {
         return NextResponse.json(
-          { error: 'You do not have access to this subject — your enrollment is missing or not approved. Run v104 migration to backfill missing enrollments.' },
+          { error: API_ERRORS.SUBJECT_ENROLLMENT_MISSING, code: 'SUBJECT_ENROLLMENT_MISSING' },
           { status: 403 },
         );
       }
@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
       if (error) {
         console.error('[Lessons API] Fetch error:', error.message);
         return NextResponse.json(
-          { error: 'Failed to fetch lessons' },
+          { error: API_ERRORS.LESSONS_FETCH_FAILED, code: 'LESSONS_FETCH_FAILED' },
           { status: 500 },
         );
       }
@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[Lessons API] GET unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
@@ -158,14 +158,14 @@ export async function POST(request: NextRequest) {
 
     if (!subject_id) {
       return NextResponse.json(
-        { error: 'subject_id is required' },
+        { error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' },
         { status: 400 },
       );
     }
 
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
       return NextResponse.json(
-        { error: 'title is required and must be a non-empty string' },
+        { error: API_ERRORS.TITLE_REQUIRED, code: 'TITLE_REQUIRED' },
         { status: 400 },
       );
     }
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
       (typeof pass_threshold !== 'number' || pass_threshold < 0 || pass_threshold > 100)
     ) {
       return NextResponse.json(
-        { error: 'pass_threshold must be a number between 0 and 100' },
+        { error: API_ERRORS.PASS_THRESHOLD_INVALID, code: 'PASS_THRESHOLD_INVALID' },
         { status: 400 },
       );
     }
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
         .maybeSingle();
       if (!unit) {
         return NextResponse.json(
-          { error: 'unit_id does not belong to this subject' },
+          { error: API_ERRORS.UNIT_SUBJECT_MISMATCH, code: 'UNIT_SUBJECT_MISMATCH' },
           { status: 400 },
         );
       }
@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
     const role = await getUserRole(userId);
     if (role !== 'teacher' && role !== 'admin' && role !== 'superadmin') {
       return NextResponse.json(
-        { error: 'Only teachers and admins can create lessons' },
+        { error: API_ERRORS.LESSON_CREATE_ROLE_FORBIDDEN, code: 'LESSON_CREATE_ROLE_FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
 
     if (subjectError || !subject) {
       return NextResponse.json(
-        { error: 'Subject not found' },
+        { error: API_ERRORS.SUBJECT_NOT_FOUND, code: 'SUBJECT_NOT_FOUND' },
         { status: 404 },
       );
     }
@@ -235,7 +235,7 @@ export async function POST(request: NextRequest) {
 
       if (!coTeacherEntry) {
         return NextResponse.json(
-          { error: 'You do not have permission to create lessons in this subject' },
+          { error: API_ERRORS.LESSON_CREATE_FORBIDDEN, code: 'LESSON_CREATE_FORBIDDEN' },
           { status: 403 },
         );
       }
@@ -294,7 +294,7 @@ export async function POST(request: NextRequest) {
     if (insertError) {
       console.error('[Lessons API] Insert error:', insertError.message);
       return NextResponse.json(
-        { error: 'Failed to create lesson' },
+        { error: API_ERRORS.LESSON_CREATE_FAILED, code: 'LESSON_CREATE_FAILED' },
         { status: 500 },
       );
     }
@@ -303,11 +303,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[Lessons API] POST unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

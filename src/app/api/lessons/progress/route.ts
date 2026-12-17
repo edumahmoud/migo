@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     const subjectId = request.nextUrl.searchParams.get('subject_id');
 
     if (!subjectId) {
-      return NextResponse.json({ error: 'subject_id is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
     }
 
     // Teachers/admins don't have student progress on lessons they teach
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (!enrollment) {
-      return NextResponse.json({ error: 'Not enrolled in this subject' }, { status: 403 });
+      return NextResponse.json({ error: API_ERRORS.NOT_ENROLLED, code: 'NOT_ENROLLED' }, { status: 403 });
     }
 
     // Fetch all published lessons in this subject (for the student count)
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
     if (lessonsErr) {
       console.error('[Lessons Progress Batch API] Lessons fetch error:', lessonsErr.message);
-      return NextResponse.json({ error: 'Failed to fetch lessons' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.LESSONS_FETCH_FAILED, code: 'LESSONS_FETCH_FAILED' }, { status: 500 });
     }
 
     const totalLessons = publishedLessons?.length ?? 0;
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
 
     if (progressErr) {
       console.error('[Lessons Progress Batch API] Progress fetch error:', progressErr.message);
-      return NextResponse.json({ error: 'Failed to fetch progress' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.PROGRESS_FETCH_FAILED, code: 'PROGRESS_FETCH_FAILED' }, { status: 500 });
     }
 
     // Build progress map: { lesson_id: { status, completed_at, ... } }
@@ -125,9 +125,10 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Lessons Progress Batch API] Unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

@@ -24,7 +24,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const userId = authResult.user.id;
     const { id: lessonId } = await params;
 
-    if (!lessonId) return NextResponse.json({ error: 'Lesson ID required' }, { status: 400 });
+    if (!lessonId) return NextResponse.json({ error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' }, { status: 400 });
 
     const { data: note, error } = await supabaseServer
       .from('lesson_notes')
@@ -35,13 +35,13 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     if (error) {
       console.error('[Lesson Notes GET] error:', error.message);
-      return NextResponse.json({ error: 'Failed to fetch note' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_FETCH_FAILED, code: 'NOTE_FETCH_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ note: note || null });
   } catch (err) {
     console.error('[Lesson Notes GET] unexpected:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -53,17 +53,17 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     const userId = authResult.user.id;
     const { id: lessonId } = await params;
 
-    if (!lessonId) return NextResponse.json({ error: 'Lesson ID required' }, { status: 400 });
+    if (!lessonId) return NextResponse.json({ error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' }, { status: 400 });
 
     let body: { content?: string; position_seconds?: number | null };
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.INVALID_JSON, code: 'INVALID_JSON' }, { status: 400 });
     }
 
     if (!body.content || typeof body.content !== 'string' || body.content.trim().length === 0) {
-      return NextResponse.json({ error: 'content is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.CONTENT_REQUIRED, code: 'CONTENT_REQUIRED' }, { status: 400 });
     }
 
     // Upsert: one note per student per lesson (UNIQUE constraint)
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     if (upsertErr) {
       console.error('[Lesson Notes POST] upsert error:', upsertErr.message);
       return NextResponse.json(
-        { error: 'Failed to save note. Run v102 migration to create lesson_notes table.' },
+        { error: API_ERRORS.NOTE_SAVE_FAILED, code: 'NOTE_SAVE_FAILED' },
         { status: 500 },
       );
     }
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ note });
   } catch (err) {
     console.error('[Lesson Notes POST] unexpected:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -103,7 +103,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const userId = authResult.user.id;
     const { id: lessonId } = await params;
 
-    if (!lessonId) return NextResponse.json({ error: 'Lesson ID required' }, { status: 400 });
+    if (!lessonId) return NextResponse.json({ error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' }, { status: 400 });
 
     const { error } = await supabaseServer
       .from('lesson_notes')
@@ -113,15 +113,16 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (error) {
       console.error('[Lesson Notes DELETE] error:', error.message);
-      return NextResponse.json({ error: 'Failed to delete note' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_DELETE_FAILED, code: 'NOTE_DELETE_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('[Lesson Notes DELETE] unexpected:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as OPTIONS };

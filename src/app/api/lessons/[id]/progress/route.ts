@@ -37,19 +37,19 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     const { id: lessonId } = await params;
 
     if (!lessonId) {
-      return NextResponse.json({ error: 'Lesson ID is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' }, { status: 400 });
     }
 
     let body: { action?: string; student_id?: string };
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.INVALID_JSON, code: 'INVALID_JSON' }, { status: 400 });
     }
 
     const action = body.action ?? 'view';
     if (!['view', 'complete', 'reset'].includes(action)) {
-      return NextResponse.json({ error: 'action must be view | complete | reset' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.PROGRESS_ACTION_INVALID, code: 'PROGRESS_ACTION_INVALID' }, { status: 400 });
     }
 
     // Fetch the lesson to verify it exists and get subject_id + unit_id
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       .maybeSingle();
 
     if (lessonErr || !lesson) {
-      return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
+      return NextResponse.json({ error: API_ERRORS.LESSON_NOT_FOUND, code: 'LESSON_NOT_FOUND' }, { status: 404 });
     }
 
     const isAdmin = role === 'admin' || role === 'superadmin';
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         .eq('student_id', userId)
         .maybeSingle();
       if (!enrollment) {
-        return NextResponse.json({ error: 'Not enrolled in this subject' }, { status: 403 });
+        return NextResponse.json({ error: API_ERRORS.NOT_ENROLLED, code: 'NOT_ENROLLED' }, { status: 403 });
       }
     }
 
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     if (upsertErr) {
       console.error('[Lessons Progress API] Upsert error:', upsertErr.message);
       return NextResponse.json(
-        { error: 'Failed to record progress. Run v100_lesson_progress_and_estimated_time.sql migration.' },
+        { error: API_ERRORS.PROGRESS_RECORD_FAILED, code: 'PROGRESS_RECORD_FAILED' },
         { status: 500 },
       );
     }
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ progress });
   } catch (error) {
     console.error('[Lessons Progress API] Unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -185,7 +185,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const { id: lessonId } = await params;
 
     if (!lessonId) {
-      return NextResponse.json({ error: 'Lesson ID is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' }, { status: 400 });
     }
 
     const { data: progress, error } = await supabaseServer
@@ -197,15 +197,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     if (error) {
       console.error('[Lessons Progress API] GET error:', error.message);
-      return NextResponse.json({ error: 'Failed to fetch progress' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.PROGRESS_FETCH_FAILED, code: 'PROGRESS_FETCH_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ progress: progress || { status: 'not_started' } });
   } catch (error) {
     console.error('[Lessons Progress API] GET unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

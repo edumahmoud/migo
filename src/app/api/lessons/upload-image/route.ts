@@ -32,14 +32,14 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json(
-        { error: 'No file provided' },
+        { error: API_ERRORS.FILE_REQUIRED, code: 'FILE_REQUIRED' },
         { status: 400 },
       );
     }
 
     if (!subjectId) {
       return NextResponse.json(
-        { error: 'subject_id is required' },
+        { error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' },
         { status: 400 },
       );
     }
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
     if (uploadError) {
       console.error('[Lessons API] Image upload error:', uploadError.message);
       return NextResponse.json(
-        { error: 'Failed to upload image' },
+        { error: API_ERRORS.IMAGE_UPLOAD_FAILED, code: 'IMAGE_UPLOAD_FAILED' },
         { status: 500 },
       );
     }
@@ -100,11 +100,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[Lessons API] Upload image unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

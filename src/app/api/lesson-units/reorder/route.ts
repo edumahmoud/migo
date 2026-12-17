@@ -20,10 +20,10 @@ export async function POST(request: NextRequest) {
     const { subject_id, ordered_unit_ids } = body;
 
     if (!subject_id) {
-      return NextResponse.json({ error: 'subject_id is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
     }
     if (!Array.isArray(ordered_unit_ids) || ordered_unit_ids.some((id) => typeof id !== 'string')) {
-      return NextResponse.json({ error: 'ordered_unit_ids must be an array of strings' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.ORDERED_UNIT_IDS_INVALID, code: 'ORDERED_UNIT_IDS_INVALID' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         .maybeSingle();
 
       if (!subject) {
-        return NextResponse.json({ error: 'Subject not found' }, { status: 404 });
+        return NextResponse.json({ error: API_ERRORS.SUBJECT_NOT_FOUND, code: 'SUBJECT_NOT_FOUND' }, { status: 404 });
       }
       if (subject.teacher_id !== userId) {
         const { data: coTeacher } = await supabaseServer
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
           .eq('teacher_id', userId)
           .maybeSingle();
         if (!coTeacher) {
-          return NextResponse.json({ error: 'You do not have access to this subject' }, { status: 403 });
+          return NextResponse.json({ error: API_ERRORS.SUBJECT_ACCESS_FORBIDDEN, code: 'SUBJECT_ACCESS_FORBIDDEN' }, { status: 403 });
         }
       }
     }
@@ -66,15 +66,16 @@ export async function POST(request: NextRequest) {
     const failed = results.find((r) => r.error);
     if (failed?.error) {
       console.error('[LessonUnits Reorder API] Update error:', failed.error.message);
-      return NextResponse.json({ error: 'Failed to reorder units' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.UNITS_REORDER_FAILED, code: 'UNITS_REORDER_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[LessonUnits Reorder API] POST unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

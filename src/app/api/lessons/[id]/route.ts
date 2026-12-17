@@ -27,7 +27,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     if (!lessonId) {
       return NextResponse.json(
-        { error: 'Lesson ID is required' },
+        { error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' },
         { status: 400 },
       );
     }
@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     if (fetchError || !existingLesson) {
       return NextResponse.json(
-        { error: 'Lesson not found' },
+        { error: API_ERRORS.LESSON_NOT_FOUND, code: 'LESSON_NOT_FOUND' },
         { status: 404 },
       );
     }
@@ -52,7 +52,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     if (existingLesson.created_by !== userId && !isAdmin) {
       return NextResponse.json(
-        { error: 'You do not have permission to update this lesson' },
+        { error: API_ERRORS.LESSON_UPDATE_FORBIDDEN, code: 'LESSON_UPDATE_FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -66,7 +66,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.title !== undefined) {
       if (typeof body.title !== 'string' || body.title.trim().length === 0) {
         return NextResponse.json(
-          { error: 'title must be a non-empty string' },
+          { error: API_ERRORS.TITLE_REQUIRED, code: 'TITLE_REQUIRED' },
           { status: 400 },
         );
       }
@@ -80,7 +80,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.content_html !== undefined) {
       if (typeof body.content_html !== 'string') {
         return NextResponse.json(
-          { error: 'content_html must be a string' },
+          { error: API_ERRORS.CONTENT_HTML_INVALID, code: 'CONTENT_HTML_INVALID' },
           { status: 400 },
         );
       }
@@ -101,7 +101,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
           .maybeSingle();
         if (!unitCheck || unitCheck.subject_id !== existingLesson.subject_id) {
           return NextResponse.json(
-            { error: 'unit_id does not belong to this subject' },
+            { error: API_ERRORS.UNIT_SUBJECT_MISMATCH, code: 'UNIT_SUBJECT_MISMATCH' },
             { status: 400 },
           );
         }
@@ -158,7 +158,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         (typeof body.pass_threshold !== 'number' || body.pass_threshold < 0 || body.pass_threshold > 100)
       ) {
         return NextResponse.json(
-          { error: 'pass_threshold must be a number between 0 and 100 (or null)' },
+          { error: API_ERRORS.PASS_THRESHOLD_NULLABLE_INVALID, code: 'PASS_THRESHOLD_NULLABLE_INVALID' },
           { status: 400 },
         );
       }
@@ -181,7 +181,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       // objectives is a JSONB array of strings
       if (!Array.isArray(body.objectives)) {
         return NextResponse.json(
-          { error: 'objectives must be an array of strings' },
+          { error: API_ERRORS.OBJECTIVES_INVALID, code: 'OBJECTIVES_INVALID' },
           { status: 400 },
         );
       }
@@ -210,7 +210,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.duration_seconds !== undefined) {
       if (body.duration_seconds !== null && typeof body.duration_seconds !== 'number') {
         return NextResponse.json(
-          { error: 'duration_seconds must be a number (or null)' },
+          { error: API_ERRORS.DURATION_INVALID, code: 'DURATION_INVALID' },
           { status: 400 },
         );
       }
@@ -221,7 +221,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.tags !== undefined) {
       if (!Array.isArray(body.tags)) {
         return NextResponse.json(
-          { error: 'tags must be an array of strings' },
+          { error: API_ERRORS.TAGS_INVALID, code: 'TAGS_INVALID' },
           { status: 400 },
         );
       }
@@ -247,7 +247,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.estimated_minutes !== undefined) {
       if (body.estimated_minutes !== null && typeof body.estimated_minutes !== 'number') {
         return NextResponse.json(
-          { error: 'estimated_minutes must be a number (or null)' },
+          { error: API_ERRORS.ESTIMATED_MINUTES_INVALID, code: 'ESTIMATED_MINUTES_INVALID' },
           { status: 400 },
         );
       }
@@ -264,7 +264,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const fieldsToUpdate = Object.keys(updateData).filter((k) => k !== 'updated_at');
     if (fieldsToUpdate.length === 0) {
       return NextResponse.json(
-        { error: 'At least one field must be provided for update' },
+        { error: API_ERRORS.UPDATE_FIELDS_REQUIRED, code: 'UPDATE_FIELDS_REQUIRED' },
         { status: 400 },
       );
     }
@@ -296,7 +296,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error('[Lessons API] PUT unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
@@ -319,7 +319,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (!lessonId) {
       return NextResponse.json(
-        { error: 'Lesson ID is required' },
+        { error: API_ERRORS.LESSON_ID_REQUIRED, code: 'LESSON_ID_REQUIRED' },
         { status: 400 },
       );
     }
@@ -333,7 +333,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (fetchError || !existingLesson) {
       return NextResponse.json(
-        { error: 'Lesson not found' },
+        { error: API_ERRORS.LESSON_NOT_FOUND, code: 'LESSON_NOT_FOUND' },
         { status: 404 },
       );
     }
@@ -344,7 +344,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (existingLesson.created_by !== userId && !isAdmin) {
       return NextResponse.json(
-        { error: 'You do not have permission to delete this lesson' },
+        { error: API_ERRORS.LESSON_DELETE_FORBIDDEN, code: 'LESSON_DELETE_FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -420,7 +420,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     if (deleteError) {
       console.error('[Lessons API] Delete error:', deleteError.message);
       return NextResponse.json(
-        { error: 'Failed to delete lesson' },
+        { error: API_ERRORS.LESSON_DELETE_FAILED, code: 'LESSON_DELETE_FAILED' },
         { status: 500 },
       );
     }
@@ -429,11 +429,12 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error('[Lessons API] DELETE unexpected error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 },
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as POST, apiNotFound as PATCH, apiNotFound as HEAD, apiNotFound as OPTIONS };
