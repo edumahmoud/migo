@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     const mapped = mapAnswersToQuestions(questions, answers);
     if (!mapped.ok) {
       return NextResponse.json(
-        { success: false, code: 'quiz_changed', error: 'تغيّرت أسئلة الاختبار — أعد فتح الاختبار ثم أعد المحاولة' },
+        { success: false, code: 'quiz_changed', error: 'تغيّرت أسئلة الاختبار، أعد فتح الاختبار ثم أعد المحاولة' },
         { status: 409 },
       );
     }
