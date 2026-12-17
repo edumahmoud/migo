@@ -9,6 +9,11 @@
 -- views_count means distinct signed-in viewers: the route only calls this after a
 -- view row was actually inserted, and the unique index on
 -- (announcement_id, user_id) is what makes "distinct" true.
+--
+-- Login-screen reach is NOT counted today. The route writes no view row for an
+-- anonymous caller, so an announcement shown on the login screen reports zero.
+-- Counting it properly needs a visitor identifier to dedupe against; until one
+-- exists, that number would be opens, not people, and is deliberately left out.
 -- ============================================================
 
 begin;

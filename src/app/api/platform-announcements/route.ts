@@ -97,6 +97,12 @@ export async function POST(request: NextRequest) {
     // (announcement_id, user_id) enforces it). views_count counts distinct
     // viewers, so it only moves when this insert actually created a row: a repeat
     // view fails the unique index and must not inflate reach.
+    // An anonymous view has no user to dedupe against (user_id is NULL and
+    // Postgres treats NULLs as distinct), so it is neither counted nor recorded.
+    if (viewerId === null) {
+      return NextResponse.json({ success: true, counted: false });
+    }
+
     const { error: viewError } = await supabaseServer
       .from('platform_announcement_views')
       .insert({
@@ -107,12 +113,6 @@ export async function POST(request: NextRequest) {
 
     if (viewError) {
       // A duplicate view is the normal case, not an error worth counting.
-      return NextResponse.json({ success: true, counted: false });
-    }
-
-    // Anonymous views record a row but never move the counter: user_id is NULL,
-    // Postgres treats NULLs as distinct, and there is nothing to dedupe them by.
-    if (viewerId === null) {
       return NextResponse.json({ success: true, counted: false });
     }
 

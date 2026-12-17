@@ -73,11 +73,11 @@ describe('a view counts once per signed-in user', () => {
     expect(rpcCalls).toBe(0);
   });
 
-  test('an anonymous view records a row but never moves the counter', async () => {
+  test('an anonymous view is neither recorded nor counted', async () => {
     signedIn = false;
     const res = await POST(request(false));
     expect(await res.json()).toMatchObject({ success: true, counted: false });
-    expect(inserts).toBe(1);
+    expect(inserts).toBe(0);
     expect(rpcCalls).toBe(0);
   });
 
