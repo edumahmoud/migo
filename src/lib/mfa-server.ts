@@ -53,7 +53,13 @@ async function hasVerifiedTotp(userId: string): Promise<FactorState> {
   if (has === null) has = await readVerifiedTotp(userId); // one retry before refusing
   if (has === null) return 'unknown';
 
-  factorCache.set(userId, { has, at: Date.now() });
+  // v340: only a POSITIVE answer is cached. Caching 'none' was the dangerous
+  // direction: an admin who enrolled a factor a moment ago could still be read as
+  // "no factor" for up to the TTL and sail through on an aal1 session. A negative
+  // now costs one factor read per admin request, which is the cheap side of the
+  // trade. The cache key is the user id, and the factor list is per user, so one
+  // account's state can never be served for another.
+  if (has) factorCache.set(userId, { has, at: Date.now() });
   return has ? 'enrolled' : 'none';
 }
 
