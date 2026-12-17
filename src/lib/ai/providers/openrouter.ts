@@ -36,6 +36,11 @@ export class OpenRouterProvider implements AiProvider {
   readonly id: ProviderId = 'openrouter';
   readonly name = 'OpenRouter';
 
+  /** v339: without its key this provider cannot serve a request, so the chain skips it. */
+  isConfigured(): boolean {
+    return Boolean(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY!.trim().length > 0);
+  }
+
   private getApiKey(): string | null {
     return process.env.OPENROUTER_API_KEY || null;
   }

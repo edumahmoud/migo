@@ -19,12 +19,19 @@ export interface PlayTokenPayload {
   e: number;
 }
 
-function secret(): string {
-  return process.env.PLAY_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+/** The play token has its own key. It must never borrow the database's master key. */
+function secret(): string | null {
+  const own = process.env.PLAY_TOKEN_SECRET;
+  return own && own.length >= 32 ? own : null;
+}
+
+/** False when PLAY_TOKEN_SECRET is missing or too short; playback then refuses rather than guess. */
+export function playTokenConfigured(): boolean {
+  return secret() !== null;
 }
 
 function sign(body: string): string {
-  return crypto.createHmac('sha256', secret()).update(body).digest('base64url');
+  return crypto.createHmac('sha256', secret() ?? '').update(body).digest('base64url');
 }
 
 export function mintPlayToken(
@@ -32,7 +39,9 @@ export function mintPlayToken(
   path: string,
   userId: string,
   ttlSeconds = 60
-): string {
+): string | null {
+  const key = secret();
+  if (!key) return null;
   const payload: PlayTokenPayload = {
     b: bucket,
     p: path,
@@ -44,6 +53,7 @@ export function mintPlayToken(
 }
 
 export function verifyPlayToken(token: string): PlayTokenPayload | null {
+  if (!secret()) return null;
   const dot = token.lastIndexOf('.');
   if (dot <= 0) return null;
   const body = token.slice(0, dot);

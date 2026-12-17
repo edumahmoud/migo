@@ -85,6 +85,28 @@ async function paymobToken(creds: GatewayCredentialsLike): Promise<string> {
   return j.token;
 }
 
+/**
+ * The fee Paymob reported inside the callback it just sent us.
+ *
+ * Paymob posts the transaction object either at the root or under `obj`, so both are
+ * accepted. Field precedence matches the inquiry endpoint, because it is the same
+ * transaction object: `merchant_commission` first, then the older names some
+ * integrations still use. Returns null when the payload carries no fee at all, which
+ * is the caller's cue to ask the inquiry endpoint instead.
+ */
+export function paymobFeeFromPayload(payload: Record<string, unknown> | null | undefined): ActualFee | null {
+  if (!payload) return null;
+  const wrapped = payload.obj;
+  const t = (wrapped && typeof wrapped === 'object' ? wrapped : payload) as Record<string, unknown>;
+  const fee =
+    fromCents(t.merchant_commission) ?? fromCents(t.accept_fees) ?? fromCents(t.purchase_fees) ?? fromCents(t.commission_fees);
+  const vat = fromCents(t.vat);
+  if (fee === null && vat === null) return null;
+  const order = (t.order ?? null) as Record<string, unknown> | null;
+  const gatewayOrderId = order && (typeof order.id === 'number' || typeof order.id === 'string') ? String(order.id) : null;
+  return { fee, vat, currency: typeof t.currency === 'string' ? t.currency : null, source: 'paymob_trx', gatewayOrderId, raw: t };
+}
+
 export async function fetchPaymobFee(txnId: string, creds: GatewayCredentialsLike): Promise<ActualFee> {
   const base = creds.apiBase || 'https://accept.paymob.com';
   const token = await paymobToken(creds);

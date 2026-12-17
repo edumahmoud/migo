@@ -166,11 +166,12 @@ describe('what the activation is told', () => {
 describe('paymobActivationFee', () => {
   const base = { fee: 5.7 as number | null, vat: null as number | null, reportedCurrency: 'EGP' as string | null, grossMinor: 95000, currency: 'EGP' };
 
-  it('posts the commission Paymob reports, with no VAT split when it reports none', () => {
-    expect(paymobActivationFee(base)).toEqual({ kind: 'post_actual', totalMinor: 570, source: 'paymob_inquiry' });
+  it('derives the VAT at Paymob\'s stated 14% when it reports a fee but no VAT, and says so', () => {
+    // 5.70 fee + 14% (0.798 → 0.80) = 6.50
+    expect(paymobActivationFee(base)).toEqual({ kind: 'post_actual', totalMinor: 650, source: 'paymob_inquiry_derived' });
   });
 
-  it('adds the VAT when Paymob does report one', () => {
+  it('uses a reported VAT as-is, and does not label it derived', () => {
     expect(paymobActivationFee({ ...base, fee: 5, vat: 0.7 })).toEqual({ kind: 'post_actual', totalMinor: 570, source: 'paymob_inquiry' });
   });
 

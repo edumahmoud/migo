@@ -96,13 +96,11 @@ export async function GET(request: NextRequest) {
       const userName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'مستخدم';
       const avatarUrl = user.user_metadata?.avatar_url || null;
 
-      // Check if this is the first user on the platform (should be superadmin)
-      const { count: userCount } = await supabaseAdmin
-        .from('users')
-        .select('id', { count: 'exact', head: true });
-
-      const isFirstUser = (userCount ?? 0) === 0;
-      const defaultRole = isFirstUser ? 'superadmin' : 'student';
+      // v334: a login never grants a role. Every new profile starts as a
+      // student; promotion to superadmin is an explicit, separate bootstrap
+      // step (POST /api/admin/bootstrap-superadmin) that requires a server
+      // secret and refuses once any superadmin exists.
+      const defaultRole = 'student';
 
       const { error: insertError } = await supabaseAdmin
         .from('users')
@@ -120,16 +118,6 @@ export async function GET(request: NextRequest) {
         if (err.code !== '23505' && !(err.message || '').includes('duplicate key')) {
           console.error('Profile creation error:', insertError.message);
         }
-      }
-
-      // Sync app_metadata for the new profile so middleware/fallback profile works correctly
-      // This is critical for first users (superadmin) to be recognized by the middleware
-      if (isFirstUser && defaultRole === 'superadmin') {
-        try {
-          await supabaseAdmin.auth.admin.updateUserById(user.id, {
-            app_metadata: { role: 'superadmin' },
-          });
-        } catch { /* non-critical: DB role is already set */ }
       }
 
       // Redirect to home - new Google user will be routed to student-dashboard

@@ -8,10 +8,11 @@
 //
 // Query params (from Google OAuth):
 //   code: string — Authorization code to exchange for tokens
-//   state: string — User ID (passed in the auth URL)
+//   state: string — Signed, single-use, session-bound token (v333)
 //   error?: string — Error if authorization failed
 //
 // After successful token exchange:
+// 0. Requires an authenticated session and consumes the state nonce once
 // 1. Stores tokens in google_oauth_tokens table
 // 2. Redirects to the question bank page with success message
 //
@@ -21,6 +22,9 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { handleAuthCallback, isGoogleOAuthConfigured } from '@/lib/google/oauth';
+import { consumeOAuthState } from '@/lib/google/oauth-state';
+import { supabaseOAuthStateStore } from '@/lib/google/oauth-state-store';
+import { getSupabaseServerClient } from '@/lib/supabase-server';
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,16 +40,39 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // ── Get authorization code and state (user ID) ──
+    // ── Get authorization code and signed state ──
     const authCode = searchParams.get('code');
-    const userId = searchParams.get('state');
+    const stateToken = searchParams.get('state');
 
-    if (!authCode || !userId) {
+    if (!authCode || !stateToken) {
       console.error('[Google Auth Callback] Missing code or state parameter');
       return NextResponse.redirect(
         new URL('/?google_auth_error=missing_params', request.url)
       );
     }
+
+    // v333: the callback is only valid for an authenticated session, and the
+    // state must be a signed, unexpired, unused token issued to that same
+    // user. Tokens are never stored for an id taken from the query string.
+    const sessionClient = await getSupabaseServerClient();
+    const { data: sessionData } = await sessionClient.auth.getUser();
+    const authenticatedUserId = sessionData?.user?.id;
+
+    if (!authenticatedUserId) {
+      console.error('[Google Auth Callback] No authenticated session for callback');
+      return NextResponse.redirect(
+        new URL('/?google_auth_error=not_authenticated', request.url)
+      );
+    }
+
+    const stateResult = await consumeOAuthState(stateToken, authenticatedUserId, supabaseOAuthStateStore);
+    if (!stateResult.ok) {
+      console.error('[Google Auth Callback] State rejected:', stateResult.reason);
+      return NextResponse.redirect(
+        new URL(`/?google_auth_error=${encodeURIComponent(`state_${stateResult.reason}`)}`, request.url)
+      );
+    }
+    const userId = stateResult.userId;
 
     // ── Check if Google OAuth is configured ──
     if (!isGoogleOAuthConfigured()) {

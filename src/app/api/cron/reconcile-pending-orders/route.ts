@@ -11,6 +11,8 @@ import { logPaymentEvent } from '@/lib/payment/logger';
 import { paymentRefForOrder } from '@/lib/payment/redirect-binding';
 import { raiseOpsAlert } from '@/lib/ops-alert';
 import { activationFeeParams, orderMinorUnits } from '@/lib/finance/activation-fee';
+import { resolveOrderPeriodDaysForSubject, periodEndFromDays } from '@/lib/payment/period';
+import { bookRecoveredOrderLedger } from '@/lib/payment/recovered-order-ledger';
 
 /**
  * GET /api/cron/reconcile-pending-orders
@@ -96,7 +98,7 @@ export async function GET(request: NextRequest) {
 
     const { data: pendingOrders, error: pendingErr } = await supabaseServer
       .from('orders')
-      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, provider_order_ref, created_at')
+      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, provider_order_ref, created_at, plan_duration_days')
       .eq('status', 'pending')
       .not('provider_order_ref', 'is', null)
       .lt('created_at', twoMinutesAgo) // only orders older than 2 minutes
@@ -245,6 +247,7 @@ export async function GET(request: NextRequest) {
 
             // Direct enrollment fallback (matches verify-after-redirect Strategy 0 fallback)
             const now = new Date().toISOString();
+            const periodDays = await resolveOrderPeriodDaysForSubject(supabaseServer, o);
             await supabaseServer
               .from('subject_students')
               .upsert({
@@ -255,8 +258,8 @@ export async function GET(request: NextRequest) {
                 enrolled_at: now,
                 monthly_price: Number(o.amount),
                 current_period_start: now,
-                current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                current_period_end: periodEndFromDays(periodDays),
+                next_billing_at: periodEndFromDays(periodDays),
               }, { onConflict: 'subject_id,student_id' });
 
             await supabaseServer
@@ -288,6 +291,24 @@ export async function GET(request: NextRequest) {
                   console.warn('[cron:reconcile-pending-orders] payments insert failed (non-critical) for order', o.id, error.message);
                 }
               });
+
+            // Book the ledger exactly like the verify-after-redirect fallback, so a
+            // recovered order is counted in revenue stats and teacher shares.
+            await bookRecoveredOrderLedger(
+              supabaseServer,
+              {
+                id: o.id,
+                student_id: o.student_id,
+                subject_id: o.subject_id,
+                amount: Number(o.amount),
+                base_amount: o.base_amount ?? null,
+                grand_total: o.grand_total ?? null,
+                currency: o.currency,
+                gateway_id: o.gateway_id ?? null,
+              },
+              perOrderPaymentId,
+              '[cron:reconcile-pending-orders]'
+            );
 
             summary.activated += 1;
             logPaymentEvent({

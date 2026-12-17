@@ -22,7 +22,18 @@
  * sandbox transaction reports in every fee column) is never posted.
  */
 
-export type FeeSource = 'kashier_trx' | 'paymob_inquiry';
+/**
+ * Where a posted fee came from: Kashier's transaction record, Paymob's callback for
+ * the transaction that just paid, or Paymob's inquiry endpoint when the callback
+ * carried no fee.
+ */
+export type FeeSource =
+  | 'kashier_trx'
+  | 'paymob_trx'
+  | 'paymob_inquiry'
+  /** Paymob sent a fee but no VAT, so the 14% Paymob quoted us was derived from it. */
+  | 'paymob_trx_derived'
+  | 'paymob_inquiry_derived';
 
 export type ActivationFeeDecision =
   | { kind: 'post_actual'; totalMinor: number; source: FeeSource }
@@ -112,6 +123,27 @@ export function kashierActivationFee(input: KashierFeeEvidence): ActivationFeeDe
   return { kind: 'post_actual', totalMinor: total, source: 'kashier_trx' };
 }
 
+/**
+ * Paymob's stated VAT rate on transaction fees, used only when Paymob sent no
+ * vat field. v338: configurable — a rate change must not need a deploy, and a
+ * wrong assumption must be fixable in configuration. The default stays 14%,
+ * which is what Paymob told us in writing.
+ */
+export const PAYMOB_VAT_RATE_DEFAULT = 0.14;
+
+/** Resolves the VAT rate from configuration, falling back to the documented 14%. */
+export function resolvePaymobVatRate(raw: string | undefined = process.env.PAYMOB_VAT_RATE): number {
+  if (raw === undefined || raw.trim() === '') return PAYMOB_VAT_RATE_DEFAULT;
+  const parsed = Number(raw);
+  // A rate outside 0..1 is a configuration mistake, not a VAT rate. Ignore it
+  // rather than posting a fee that is wildly wrong.
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+    console.warn('[gateway-fee] ignoring invalid PAYMOB_VAT_RATE', raw);
+    return PAYMOB_VAT_RATE_DEFAULT;
+  }
+  return parsed;
+}
+
 export interface PaymobFeeEvidence {
   /** `merchant_commission` from the transaction object, in EGP (null when Paymob sent none). */
   fee: number | null;
@@ -130,17 +162,22 @@ export interface PaymobFeeEvidence {
  * Paymob's transaction object documents one commission field,
  * `merchant_commission` (an integer, in cents); `fetchPaymobFee` also accepts
  * `accept_fees` / `purchase_fees` / `commission_fees` for integrations that
- * expose the older names. No VAT field is documented for the transaction, so a
- * missing VAT is treated as "not reported", not as zero VAT: the fee is posted
- * as Paymob reported it, with no VAT split, which is exactly how v304 stores an
- * evidence row when it has no VAT.
+ * expose the older names.
+ *
+ * VAT: Paymob told us in writing that VAT is 14% of the transaction fee. When the
+ * object carries a `vat` field we use it. When it carries a fee but no VAT, the 14%
+ * is derived from the fee, because an absent VAT understates what the gateway took
+ * and that number feeds the teacher/platform split. A derived figure is never passed
+ * off as reported: the source label says so.
  *
  * A zero is never posted. Our own reading of a Paymob sandbox transaction was
  * zeros in every fee column, so a zero says "Paymob has not priced this yet",
  * not "this payment was free"; the job stays in the queue and the daily drain
  * asks again.
  */
-export function paymobActivationFee(input: PaymobFeeEvidence): ActivationFeeDecision {
+export function paymobActivationFee(
+  input: PaymobFeeEvidence & { source?: 'paymob_trx' | 'paymob_inquiry' },
+): ActivationFeeDecision {
   if (!Number.isSafeInteger(input.grossMinor) || input.grossMinor <= 0) {
     return { kind: 'post_configured', reason: 'no_transaction' };
   }
@@ -150,14 +187,25 @@ export function paymobActivationFee(input: PaymobFeeEvidence): ActivationFeeDeci
     return { kind: 'post_configured', reason: 'currency_mismatch' };
   }
   const feeMinor = Math.round(input.fee * 100);
-  const vatMinor = input.vat === null ? 0 : Math.round(input.vat * 100);
+  const vatReported = input.vat !== null;
+  const vatMinor = vatReported
+    ? Math.round((input.vat as number) * 100)
+    : Math.round(feeMinor * resolvePaymobVatRate());
   if (!Number.isSafeInteger(feeMinor) || !Number.isSafeInteger(vatMinor) || vatMinor < 0) {
     return { kind: 'post_configured', reason: 'fee_malformed' };
   }
   const total = feeMinor + vatMinor;
   if (total > input.grossMinor) return { kind: 'post_configured', reason: 'fee_exceeds_charge' };
   if (total === 0) return { kind: 'post_configured', reason: 'zero_unconfirmed' };
-  return { kind: 'post_actual', totalMinor: total, source: 'paymob_inquiry' };
+
+  const base: FeeSource = input.source ?? 'paymob_inquiry';
+  // Paymob's own written answer: VAT is 14% of the transaction fee.
+  const source: FeeSource = vatReported
+    ? base
+    : base === 'paymob_trx'
+      ? 'paymob_trx_derived'
+      : 'paymob_inquiry_derived';
+  return { kind: 'post_actual', totalMinor: total, source };
 }
 
 export interface DeductedFeeSplit {

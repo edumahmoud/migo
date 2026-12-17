@@ -20,6 +20,8 @@ import { google } from 'googleapis';
 import { supabaseServer } from '@/lib/supabase-server';
 import { GOOGLE_FORMS_SCOPES } from '@/types/googleForms';
 import type { GoogleOAuthTokenRecord, GoogleAuthStatus } from '@/types/googleForms';
+import { issueOAuthState } from './oauth-state';
+import { supabaseOAuthStateStore } from './oauth-state-store';
 
 // ─── Environment Configuration ───
 
@@ -241,7 +243,7 @@ export async function checkAuthStatus(userId: string): Promise<GoogleAuthStatus>
       isAuthorized: false,
       hasFormsScope: false,
       needsIncrementalAuth: true,
-      authUrl: generateIncrementalAuthUrl(userId),
+      authUrl: await generateIncrementalAuthUrl(userId),
     };
   }
 
@@ -258,7 +260,7 @@ export async function checkAuthStatus(userId: string): Promise<GoogleAuthStatus>
       isAuthorized: false,
       hasFormsScope: false,
       needsIncrementalAuth: true,
-      authUrl: generateIncrementalAuthUrl(userId),
+      authUrl: await generateIncrementalAuthUrl(userId),
       tokenExpiry: tokenRecord.token_expiry,
     };
   }
@@ -281,8 +283,12 @@ export async function checkAuthStatus(userId: string): Promise<GoogleAuthStatus>
  * The URL includes a state parameter with the user ID so we can
  * identify the user when the callback is received.
  */
-export function generateIncrementalAuthUrl(userId: string): string {
+export async function generateIncrementalAuthUrl(userId: string): Promise<string> {
   const oauth2Client = createOAuth2Client();
+
+  // v333: state is a signed, single-use nonce bound to this user and this
+  // session — never the raw user id.
+  const state = await issueOAuthState(userId, supabaseOAuthStateStore);
 
   // Use 'consent' prompt to ensure we get a refresh token
   // even if the user previously granted some scopes
@@ -290,7 +296,7 @@ export function generateIncrementalAuthUrl(userId: string): string {
     access_type: 'offline',
     prompt: 'consent',
     scope: Array.from(GOOGLE_FORMS_SCOPES),
-    state: userId, // Pass user ID in state for callback verification
+    state, // v333: signed, single-use, session-bound
   });
 
   return authUrl;

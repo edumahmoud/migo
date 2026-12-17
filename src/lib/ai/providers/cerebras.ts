@@ -31,6 +31,11 @@ export class CerebrasProvider implements AiProvider {
   readonly id: ProviderId = 'cerebras';
   readonly name = 'Cerebras';
 
+  /** v339: without its key this provider cannot serve a request, so the chain skips it. */
+  isConfigured(): boolean {
+    return Boolean(process.env.CEREBRAS_API_KEY && process.env.CEREBRAS_API_KEY!.trim().length > 0);
+  }
+
   private getApiKey(): string | null {
     return process.env.CEREBRAS_API_KEY || null;
   }
