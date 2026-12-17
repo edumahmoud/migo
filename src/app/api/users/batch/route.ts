@@ -22,6 +22,24 @@ import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-
 
 const BASE_FIELDS = 'id, name, username, role, avatar_url, title_id, gender, created_at';
 
+/**
+ * v341: per-consumer allowlists. A caller states what it is doing with the rows,
+ * and only the fields that purpose needs are ever returned. A consumer that wants
+ * a field has to ask for the purpose that carries it, so a new screen cannot
+ * quietly inherit contact details.
+ *
+ * - display: what a card or list needs. Never email.
+ * - contact: display plus email, and only for callers whose relationship reaches
+ *   that student (see readableStudentIds).
+ */
+const PURPOSES = ['display', 'contact'] as const;
+type BatchPurpose = (typeof PURPOSES)[number];
+
+function parsePurpose(raw: unknown): BatchPurpose | null {
+  if (raw === undefined || raw === null || raw === '') return 'display';
+  return typeof raw === 'string' && (PURPOSES as readonly string[]).includes(raw) ? (raw as BatchPurpose) : null;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authResult = await authenticateRequest(request);
@@ -32,6 +50,10 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { userIds } = body;
+    const purpose = parsePurpose(body?.purpose);
+    if (purpose === null) {
+      return NextResponse.json({ error: 'غرض غير معروف' }, { status: 400 });
+    }
 
     if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
       return NextResponse.json({ users: [] });
@@ -85,7 +107,9 @@ export async function POST(request: NextRequest) {
     const viewerRole = await getUserRole(callerId);
     const isStaff = viewerRole === 'teacher' || viewerRole === 'admin' || viewerRole === 'superadmin';
     const emailMap = new Map<string, string>();
-    if (isStaff) {
+    // v341: email is a contact-purpose field only. A display call never carries it,
+    // whoever the caller is.
+    if (purpose === 'contact' && isStaff) {
       const studentIds = rows.filter((u) => u.role === 'student').map((u) => String(u.id));
       const readable = await readableStudentIds(callerId, viewerRole, studentIds);
       if (readable.length > 0) {
@@ -105,7 +129,7 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    return NextResponse.json({ users: shaped });
+    return NextResponse.json({ users: shaped, purpose });
   } catch (err) {
     console.error('[users/batch] Unexpected error:', err);
     return NextResponse.json({ error: 'حدث خطأ غير متوقع' }, { status: 500 });

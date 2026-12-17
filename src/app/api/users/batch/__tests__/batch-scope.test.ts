@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 
 /**
@@ -68,7 +69,7 @@ function ask(ids: string[]) {
   return POST(new NextRequest('https://attendo-lms.vercel.app/api/users/batch', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ userIds: ids }),
+    body: JSON.stringify({ userIds: ids, purpose: 'contact' }),
   }));
 }
 
@@ -107,5 +108,50 @@ describe('batch user lookup scoping', () => {
     const byId = new Map(users.map((u) => [String(u.id), u]));
     expect(byId.get('s1')?.email).toBe('s1@x.test');
     expect(byId.get('s2')?.email).toBe('s2@x.test');
+  });
+});
+
+// ─── v341: per-consumer purpose allowlist ───
+describe('users/batch purpose allowlist', () => {
+  test('a display call never returns an email, even for staff', async () => {
+    const src = readFileSync('src/app/api/users/batch/route.ts', 'utf8');
+    const emailBlock = src.slice(src.indexOf('const emailMap'), src.indexOf('const shaped'));
+    expect(emailBlock).toContain("if (purpose === 'contact' && isStaff)");
+  });
+
+  test('an unknown purpose is refused', async () => {
+    const src = readFileSync('src/app/api/users/batch/route.ts', 'utf8');
+    expect(src).toContain('if (purpose === null)');
+    expect(src).toContain('status: 400');
+  });
+
+  test('the default is display', async () => {
+    const src = readFileSync('src/app/api/users/batch/route.ts', 'utf8');
+    expect(src).toContain("if (raw === undefined || raw === null || raw === '') return 'display';");
+  });
+
+  test('the response states which purpose was served', async () => {
+    const src = readFileSync('src/app/api/users/batch/route.ts', 'utf8');
+    expect(src).toContain('return NextResponse.json({ users: shaped, purpose });');
+  });
+
+  test('the teacher screens that show emails ask for contact explicitly', () => {
+    for (const file of [
+      'src/components/teacher/teacher-dashboard.tsx',
+      'src/components/course/tabs/lecture-modal.tsx',
+      'src/components/course/tabs/lectures-tab.tsx',
+    ]) {
+      const src = readFileSync(file, 'utf8');
+      const calls = src.match(/users\/batch/g) ?? [];
+      const purposes = src.match(/purpose: 'contact'/g) ?? [];
+      expect(calls.length).toBeGreaterThan(0);
+      expect(purposes.length).toBe(calls.length);
+    }
+  });
+
+  test('the student screen stays on display', () => {
+    const src = readFileSync('src/components/student/student-dashboard.tsx', 'utf8');
+    expect(src).toContain("fetch('/api/users/batch'");
+    expect(src).not.toContain("purpose: 'contact'");
   });
 });
