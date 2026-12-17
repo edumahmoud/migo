@@ -28,11 +28,13 @@ export function averageGradePercent(scores: PerformanceScore[] | null | undefine
 export function toSubmissions(
   scores: PerformanceScore[] | null | undefined,
   fallbackTitle: string,
-): Array<{ assignmentName: string; grade: number; total: number; submittedAt: string | null }> {
+): Array<{ assignmentName: string; grade: number; total: number; submittedAt: string }> {
   return (scores ?? []).map((s) => ({
     assignmentName: s.quiz_title || fallbackTitle,
     grade: Number(s.score),
     total: Number(s.total),
-    submittedAt: s.completed_at ?? null,
+    // The card's row type has always been a plain string; a score row without a
+    // timestamp renders as empty rather than changing that contract.
+    submittedAt: s.completed_at ?? '',
   }));
 }

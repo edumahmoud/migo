@@ -45,6 +45,8 @@ describe('the average on a student card', () => {
       submittedAt: '2026-12-16T07:51:46Z',
     });
     expect(toSubmissions([{ score: 1, total: 2, quiz_title: null }], 'اختبار')[0].assignmentName).toBe('اختبار');
+    // a row with no completed_at keeps the string contract
+    expect(toSubmissions([{ score: 1, total: 2 }], 'اختبار')[0].submittedAt).toBe('');
   });
 });
 
