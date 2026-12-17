@@ -8,6 +8,7 @@ import type { QuizQuestion } from '@/lib/types';
 import { checkFacePass } from '@/lib/face-pass';
 import { isPass } from '@/lib/quiz-gate';
 import { loadStudentLocks, quizLockReason, lockMessage } from '@/lib/quiz-gate-server';
+import { mapAnswersToQuestions, type SubmittedAnswer } from '@/lib/quiz-answer-mapping';
 
 export const maxDuration = 60;
 export const runtime = 'nodejs';
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const quizId = body?.quizId;
-    const answers: Array<{ questionIndex: number; answer: unknown }> = Array.isArray(body?.answers) ? body.answers : [];
+    const answers: SubmittedAnswer[] = Array.isArray(body?.answers) ? body.answers : [];
     if (typeof quizId !== 'string') return NextResponse.json({ success: false, error: 'quizId مطلوب' }, { status: 400 });
 
     const { data: quiz, error: qErr } = await supabaseServer.from('quizzes').select('*').eq('id', quizId).single();
@@ -106,8 +107,17 @@ export async function POST(request: NextRequest) {
     const questions: QuizQuestion[] = Array.isArray(quiz.questions) ? quiz.questions : [];
     if (questions.length === 0) return NextResponse.json({ success: false, error: 'لا توجد أسئلة' }, { status: 400 });
 
-    const byIdx = new Map<number, unknown>();
-    for (const a of answers) if (Number.isInteger(a?.questionIndex)) byIdx.set(a.questionIndex, a.answer);
+    // Answers are matched by the question's stable id, not by where it sat on
+    // screen, so a shuffled attempt grades exactly like an unshuffled one. A
+    // legacy payload with positions only still works.
+    const mapped = mapAnswersToQuestions(questions, answers);
+    if (!mapped.ok) {
+      return NextResponse.json(
+        { success: false, code: 'quiz_changed', error: 'تغيّرت أسئلة الاختبار — أعد فتح الاختبار ثم أعد المحاولة' },
+        { status: 409 },
+      );
+    }
+    const byIdx = mapped.byIndex;
 
     const userAnswers = await Promise.all(questions.map(async (q, i) => {
       const raw = byIdx.get(i);

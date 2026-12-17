@@ -725,7 +725,7 @@ export default function ExamsTab({ profile, role, subjectId, subject, prefill, o
         // v136: difficulty strategy metadata (from AI generation or preserved on edit)
         difficulty_mode: quizDifficultyMode ?? null,
         content_scope: quizContentScopeMeta ?? null,
-        // NOTE: shuffle_questions is NOT a DB column — stored client-side only
+        shuffle_questions: quizShuffleQuestions,
       };
 
       {

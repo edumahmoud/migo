@@ -1313,6 +1313,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         // v136: difficulty strategy metadata
         difficulty_mode: quizDifficulty,
         content_scope: quizContentScope,
+        shuffle_questions: quizShuffleQuestions,
       };
 
       // Summary quizzes are independent from courses — do NOT link subject_id

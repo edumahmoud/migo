@@ -3,6 +3,7 @@ import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-
 import { supabaseServer } from '@/lib/supabase-server';
 import { checkRateLimit, validateRequest } from '@/lib/api-security';
 import { sanitizeQuestions } from '@/lib/quiz-sanitize';
+import { withQuestionIds } from '@/lib/quiz-question-id';
 import type { QuizQuestion } from '@/lib/types';
 import { checkFacePass } from '@/lib/face-pass';
 import { loadStudentLocks, quizLockReason, lockMessage } from '@/lib/quiz-gate-server';
@@ -90,9 +91,12 @@ export async function POST(request: NextRequest) {
     }
 
     const questions: QuizQuestion[] = Array.isArray(quiz.questions) ? quiz.questions : [];
+    // Every question carries its stable id so the client can answer by identity
+    // rather than by position, whatever order it shows them in.
+    const shaped = full ? questions : sanitizeQuestions(questions);
     return NextResponse.json({
       success: true,
-      quiz: { ...quiz, questions: full ? questions : sanitizeQuestions(questions) },
+      quiz: { ...quiz, questions: withQuestionIds(shaped) },
       attempt,
     });
   } catch (e) {
