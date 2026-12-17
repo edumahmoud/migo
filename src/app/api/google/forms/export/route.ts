@@ -29,6 +29,7 @@
 // { success: false, error: string, authRequired?: boolean, authUrl?: string }
 // ============================================================
 
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse, requireTeacher } from '@/lib/auth-helpers';
 import { exportQuestionsToGoogleForm } from '@/lib/google/forms';
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
     if (!isGoogleOAuthConfigured()) {
       return NextResponse.json<ExportGoogleFormResponse>({
         success: false,
-        error: 'Google Forms integration is not configured. Please set up Google OAuth credentials.',
+        error: API_ERRORS.GOOGLE_FORMS_NOT_CONFIGURED, code: 'GOOGLE_FORMS_NOT_CONFIGURED',
       }, { status: 500 });
     }
 
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
       // User needs to authorize Google Forms API access
       return NextResponse.json<ExportGoogleFormResponse>({
         success: false,
-        error: 'Google Forms API authorization required. Please grant access to continue.',
+        error: API_ERRORS.GOOGLE_FORMS_AUTH_REQUIRED, code: 'GOOGLE_FORMS_AUTH_REQUIRED',
         authRequired: true,
         authUrl: authStatus.authUrl,
       }, { status: 401 });
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
     if (!config || !config.formTitle) {
       return NextResponse.json<ExportGoogleFormResponse>({
         success: false,
-        error: 'Form title is required',
+        error: API_ERRORS.FORM_TITLE_REQUIRED, code: 'FORM_TITLE_REQUIRED',
       }, { status: 400 });
     }
 
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
       if (!bankIds || bankIds.length === 0) {
         return NextResponse.json<ExportGoogleFormResponse>({
           success: false,
-          error: 'At least one question ID or bank ID is required',
+          error: API_ERRORS.QUESTION_OR_BANK_REQUIRED, code: 'QUESTION_OR_BANK_REQUIRED',
         }, { status: 400 });
       }
     }
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
     if (config.formMode === 'appendToExisting' && !config.existingFormId) {
       return NextResponse.json<ExportGoogleFormResponse>({
         success: false,
-        error: 'Existing form ID is required when appending to a form',
+        error: API_ERRORS.FORM_ID_REQUIRED_FOR_APPEND, code: 'FORM_ID_REQUIRED_FOR_APPEND',
       }, { status: 400 });
     }
 
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
       const authStatus = await checkAuthStatus(userId);
       return NextResponse.json<ExportGoogleFormResponse>({
         success: false,
-        error: 'Google Forms API authorization required',
+        error: API_ERRORS.GOOGLE_FORMS_AUTH_REQUIRED, code: 'GOOGLE_FORMS_AUTH_REQUIRED',
         authRequired: true,
         authUrl: authStatus.authUrl,
       }, { status: 401 });

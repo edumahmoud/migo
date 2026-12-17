@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
     const { sessionId, studentId, teacherId } = await request.json();
 
     if (!sessionId || !studentId || !teacherId) {
-      return NextResponse.json({ error: 'sessionId, studentId, and teacherId are required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.SESSION_IDS_REQUIRED, code: 'SESSION_IDS_REQUIRED' }, { status: 400 });
     }
 
     // SECURITY FIX: Use the authenticated user's ID instead of trusting the client-supplied teacherId.
@@ -105,7 +106,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[manual-register] Unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

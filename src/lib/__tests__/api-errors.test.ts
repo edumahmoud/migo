@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
+import { join } from 'path';
 import { API_ERRORS, apiErrorMessage } from '@/lib/api-errors';
 
 /**
@@ -10,6 +11,29 @@ import { API_ERRORS, apiErrorMessage } from '@/lib/api-errors';
 const arabic = /[\u0600-\u06FF]/;
 const latin = /[A-Za-z]{3}/;
 
+function routeFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const p = join(dir, entry);
+    if (statSync(p).isDirectory()) out.push(...routeFiles(p));
+    else if (entry === 'route.ts') out.push(p);
+  }
+  return out;
+}
+
+/**
+ * Responses no person reads: cron and payment-gateway webhooks. One existing test
+ * pins the exact text of the payout webhook's 401, and no human sees either.
+ */
+const MACHINE_FACING = new Set([
+  'src/app/api/payout/webhook/route.ts',
+  'src/app/api/payout/paymob-callback/route.ts',
+  'src/app/api/payout/auto-sweep/route.ts',
+  'src/app/api/cron/refund-reconcile/route.ts',
+  'src/app/api/cron/reconcile-pending-orders/route.ts',
+  'src/app/api/manifest/route.ts',
+]);
+
 describe('API_ERRORS', () => {
   test('every message is Arabic', () => {
     const bad = Object.entries(API_ERRORS).filter(([, m]) => !arabic.test(m));
@@ -19,7 +43,7 @@ describe('API_ERRORS', () => {
   test('no message leaks English prose', () => {
     // Technical tokens stay Latin on purpose: a product name, a file format, or a
     // field name a developer has to type is clearer untranslated.
-    const allowed = /Paymob|SCORM|JPEG|PNG|GIF|WebP|RLS|action|content_html|duration_seconds|estimated_minutes|objectives|ordered_unit_ids|pass_threshold|tags|subject_id|title|view|complete|reset/g;
+    const allowed = /Paymob|SCORM|JPEG|PNG|GIF|WebP|RLS|OAuth|Google Forms|action|content_html|duration_seconds|estimated_minutes|isPaused|objectives|ordered_unit_ids|pass_threshold|tags|subject_id|title|userId|message|sessionId|studentId|teacherId|recipientId|view|complete|reset/g;
     const bad = Object.entries(API_ERRORS).filter(([, m]) => latin.test(m.replace(allowed, '')));
     expect(bad).toEqual([]);
   });
@@ -31,65 +55,45 @@ describe('API_ERRORS', () => {
   });
 });
 
-describe('lessons and lesson-units routes', () => {
-  const files = [
-    'src/app/api/lessons/route.ts',
-    'src/app/api/lessons/[id]/route.ts',
-    'src/app/api/lessons/[id]/notes/route.ts',
-    'src/app/api/lessons/[id]/bookmarks/route.ts',
-    'src/app/api/lessons/[id]/progress/route.ts',
-    'src/app/api/lessons/[id]/publish/route.ts',
-    'src/app/api/lessons/progress/route.ts',
-    'src/app/api/lessons/upload-image/route.ts',
-    'src/app/api/lesson-units/route.ts',
-    'src/app/api/lesson-units/[id]/route.ts',
-    'src/app/api/lesson-units/reorder/route.ts',
-    'src/app/api/chat/route.ts',
-    'src/app/api/chat/setup/route.ts',
-    'src/app/api/payment/webhook/route.ts',
-    'src/app/api/quizzes/route.ts',
-    'src/app/api/admin/app-devices/route.ts',
-    'src/app/api/admin/apply-rls-fix/route.ts',
-    'src/app/api/admin/fix-rls/route.ts',
-    'src/app/api/admin/orders/[id]/diagnose/route.ts',
-    'src/app/api/admin/payment-gateways/[id]/diagnose-payment/route.ts',
-    'src/app/api/admin/payment-gateways/[id]/probe-intention/route.ts',
-    'src/app/api/admin/platform-announcements/route.ts',
-    'src/app/api/admin/platform-announcements/upload-image/route.ts',
-    'src/app/api/scorm/export/route.ts',
-    'src/app/api/scorm/launch/route.ts',
-    'src/app/api/scorm/library/link/route.ts',
-    'src/app/api/scorm/library/route.ts',
-    'src/app/api/scorm/library/unlink/route.ts',
-    'src/app/api/scorm/list/route.ts',
-    'src/app/api/scorm/packages/route.ts',
-    'src/app/api/scorm/track/route.ts',
-  ];
+describe('every API route', () => {
+  const files = routeFiles('src/app/api');
 
-  test('no English error literal survives', () => {
+  test('has no English prose left in an error body', () => {
     const offenders: string[] = [];
     for (const f of files) {
+      if (MACHINE_FACING.has(f)) continue;
       const src = readFileSync(f, 'utf8');
       for (const m of src.matchAll(/error: '([^'\n]+)'/g)) {
-        if (arabic.test(m[1])) continue;
-        // snake_case values are already machine codes, not prose for a reader.
-        if (/^[a-z0-9_]+$/.test(m[1])) continue;
-        // Deployment diagnostics name an environment variable a deployer has to set;
-        // translating the name would only hide it.
-        if (/SUPABASE|Supabase/.test(m[1])) continue;
-        if (latin.test(m[1])) offenders.push(`${f}: ${m[1]}`);
+        const value = m[1];
+        if (arabic.test(value)) continue;
+        // snake_case values are machine codes, not prose for a reader.
+        if (/^[a-z0-9_]+$/.test(value)) continue;
+        // A deployment diagnostic names the variable a deployer has to set.
+        if (/SUPABASE|Supabase/.test(value)) continue;
+        if (latin.test(value)) offenders.push(`${f}: ${value}`);
       }
     }
     expect(offenders).toEqual([]);
   });
 
-  test('every error body carries a code', () => {
+  test('every code a route uses exists in the map', () => {
+    const missing: string[] = [];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/API_ERRORS\.(\w+)/g)) {
+        if (!(m[1] in API_ERRORS)) missing.push(`${f}: ${m[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('every mapped error body carries its code', () => {
     const offenders: string[] = [];
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
       for (const m of src.matchAll(/error: API_ERRORS\.(\w+)/g)) {
-        const line = src.slice(Math.max(0, m.index! - 200), m.index! + 200);
-        if (!line.includes("code: '")) offenders.push(`${f}: ${m[1]}`);
+        const around = src.slice(Math.max(0, m.index! - 200), m.index! + 200);
+        if (!around.includes("code: '")) offenders.push(`${f}: ${m[1]}`);
       }
     }
     expect(offenders).toEqual([]);

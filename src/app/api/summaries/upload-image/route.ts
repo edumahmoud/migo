@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
     if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.FILE_REQUIRED, code: 'FILE_REQUIRED' }, { status: 400 });
     }
 
     // Validate file type (browsers set blob type from canvas.toBlob → image/jpeg|png)
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     if (uploadError) {
       console.error('[Summary Image API] Upload error:', uploadError.message);
-      return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.IMAGE_UPLOAD_FAILED, code: 'IMAGE_UPLOAD_FAILED' }, { status: 500 });
     }
 
     // The bucket is private: hand back the authorized serving route instead of a
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ url: publicUrl });
   } catch (error) {
     console.error('[Summary Image API] Unexpected error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

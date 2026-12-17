@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { getCache, setCache, isCacheValid } from '@/lib/platform-announcements-cache';
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
 
     if (!announcement_id) {
       return NextResponse.json(
-        { success: false, error: 'announcement_id is required' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_ID_REQUIRED, code: 'ANNOUNCEMENT_ID_REQUIRED' },
         { status: 400 }
       );
     }
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Track platform announcement view error:', error);
     return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred' },
+      { success: false, error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' },
       { status: 500 }
     );
   }

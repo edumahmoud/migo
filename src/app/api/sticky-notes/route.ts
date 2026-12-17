@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest } from '@/lib/auth-helpers';
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ data: data || [] });
   } catch (err) {
     console.error('GET /api/sticky-notes error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const { content, color, subject_id, position_x, position_y } = body;
 
     if (!content || !content.trim()) {
-      return NextResponse.json({ error: 'Content is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.CONTENT_REQUIRED, code: 'CONTENT_REQUIRED' }, { status: 400 });
     }
 
     const insertData: Record<string, unknown> = {
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ data });
   } catch (err) {
     console.error('POST /api/sticky-notes error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -94,7 +95,7 @@ export async function PATCH(request: NextRequest) {
     const { id, ...updates } = body;
 
     if (!id) {
-      return NextResponse.json({ error: 'Note ID is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_ID_REQUIRED, code: 'NOTE_ID_REQUIRED' }, { status: 400 });
     }
 
     // Ensure user can only update their own notes
@@ -105,11 +106,11 @@ export async function PATCH(request: NextRequest) {
       .single();
 
     if (fetchError || !existing) {
-      return NextResponse.json({ error: 'Note not found' }, { status: 404 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_NOT_FOUND, code: 'NOTE_NOT_FOUND' }, { status: 404 });
     }
 
     if (existing.user_id !== authResult.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      return NextResponse.json({ error: API_ERRORS.NOT_AUTHORIZED, code: 'NOT_AUTHORIZED' }, { status: 403 });
     }
 
     // Build allowed updates
@@ -136,7 +137,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ data });
   } catch (err) {
     console.error('PATCH /api/sticky-notes error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -155,7 +156,7 @@ export async function DELETE(request: NextRequest) {
     const { id } = body;
 
     if (!id) {
-      return NextResponse.json({ error: 'Note ID is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_ID_REQUIRED, code: 'NOTE_ID_REQUIRED' }, { status: 400 });
     }
 
     // Ensure user can only delete their own notes
@@ -166,11 +167,11 @@ export async function DELETE(request: NextRequest) {
       .single();
 
     if (fetchError || !existing) {
-      return NextResponse.json({ error: 'Note not found' }, { status: 404 });
+      return NextResponse.json({ error: API_ERRORS.NOTE_NOT_FOUND, code: 'NOTE_NOT_FOUND' }, { status: 404 });
     }
 
     if (existing.user_id !== authResult.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      return NextResponse.json({ error: API_ERRORS.NOT_AUTHORIZED, code: 'NOT_AUTHORIZED' }, { status: 403 });
     }
 
     const { error } = await supabaseServer
@@ -186,7 +187,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('DELETE /api/sticky-notes error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

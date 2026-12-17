@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
@@ -56,7 +57,7 @@ export async function GET() {
     return NextResponse.json({ initialized: false, tableExists: true, hasUsers: false });
   } catch (err) {
     console.error('[setup] Error:', err);
-    return NextResponse.json({ initialized: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ initialized: false, error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
@@ -305,10 +306,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, action: 'created', via: 'direct' });
     }
 
-    return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+    return NextResponse.json({ error: API_ERRORS.UNKNOWN_ACTION, code: 'UNKNOWN_ACTION' }, { status: 400 });
   } catch (err) {
     console.error('[setup] Error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

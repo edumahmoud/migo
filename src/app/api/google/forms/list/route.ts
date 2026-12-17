@@ -15,6 +15,7 @@
 // { success: false, error: string, authRequired?: boolean, authUrl?: string }
 // ============================================================
 
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import { listUserGoogleForms } from '@/lib/google/forms';
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
     if (!isGoogleOAuthConfigured()) {
       return NextResponse.json<ListGoogleFormsResponse>({
         success: false,
-        error: 'Google Forms integration is not configured.',
+        error: API_ERRORS.GOOGLE_FORMS_NOT_CONFIGURED, code: 'GOOGLE_FORMS_NOT_CONFIGURED',
       }, { status: 500 });
     }
 
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     if (!authStatus.isAuthorized || authStatus.needsIncrementalAuth) {
       return NextResponse.json<ListGoogleFormsResponse>({
         success: false,
-        error: 'Google Forms API authorization required.',
+        error: API_ERRORS.GOOGLE_FORMS_AUTH_REQUIRED, code: 'GOOGLE_FORMS_AUTH_REQUIRED',
         authRequired: true,
         authUrl: authStatus.authUrl,
       }, { status: 401 });
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
       const authStatus = await checkAuthStatus(userId);
       return NextResponse.json<ListGoogleFormsResponse>({
         success: false,
-        error: 'Google Forms API authorization required',
+        error: API_ERRORS.GOOGLE_FORMS_AUTH_REQUIRED, code: 'GOOGLE_FORMS_AUTH_REQUIRED',
         authRequired: true,
         authUrl: authStatus.authUrl,
       }, { status: 401 });

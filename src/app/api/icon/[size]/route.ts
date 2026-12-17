@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { parsePublicStorageUrl } from '@/lib/file-paths';
@@ -161,7 +162,7 @@ export async function GET(
     if (defaultResponse) return defaultResponse;
 
     return NextResponse.json(
-      { error: 'Default icon not found' },
+      { error: API_ERRORS.ICON_DEFAULT_NOT_FOUND, code: 'ICON_DEFAULT_NOT_FOUND' },
       { status: 404 }
     );
   }
@@ -174,7 +175,7 @@ export async function GET(
     if (defaultResponse) return defaultResponse;
 
     return NextResponse.json(
-      { error: 'Icon not found' },
+      { error: API_ERRORS.ICON_NOT_FOUND, code: 'ICON_NOT_FOUND' },
       { status: 404 }
     );
   }

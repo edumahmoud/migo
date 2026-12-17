@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest } from '@/lib/auth-helpers';
@@ -17,7 +18,7 @@ export async function DELETE(request: NextRequest) {
     const { id } = body;
 
     if (!id) {
-      return NextResponse.json({ error: 'Todo ID is required' }, { status: 400 });
+      return NextResponse.json({ error: API_ERRORS.TODO_ID_REQUIRED, code: 'TODO_ID_REQUIRED' }, { status: 400 });
     }
 
     // Ensure user can only delete their own todos
@@ -28,11 +29,11 @@ export async function DELETE(request: NextRequest) {
       .single();
 
     if (fetchError || !existing) {
-      return NextResponse.json({ error: 'Todo not found' }, { status: 404 });
+      return NextResponse.json({ error: API_ERRORS.TODO_NOT_FOUND, code: 'TODO_NOT_FOUND' }, { status: 404 });
     }
 
     if (existing.user_id !== authResult.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      return NextResponse.json({ error: API_ERRORS.NOT_AUTHORIZED, code: 'NOT_AUTHORIZED' }, { status: 403 });
     }
 
     const { error } = await supabaseServer
@@ -48,7 +49,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('DELETE /api/todos error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

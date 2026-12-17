@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, requireTeacher, authErrorResponse } from '@/lib/auth-helpers';
 import { notifyUser, notifyUsers, getStudentIds, insertNotificationsAndPush } from '@/lib/notifications-service';
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
       case 'assignment_created': {
         const { subjectId, assignmentTitle, teacherName } = body;
         if (!subjectId || !assignmentTitle) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const studentIds = await getStudentIds(subjectId);
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
       case 'assignment_submitted': {
         const { assignmentId, teacherId, studentName, assignmentTitle } = body;
         if (!teacherId || !assignmentTitle) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const { subjectId: submittedSubjectId } = body;
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
       case 'assignment_graded': {
         const { studentId, assignmentTitle, score, maxScore, teacherName, subjectId: gradedSubjectId } = body;
         if (!studentId || !assignmentTitle) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const scoreText = score !== undefined && maxScore !== undefined
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
       case 'attendance_started': {
         const { subjectId, subjectName, lectureTitle, teacherName } = body;
         if (!subjectId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const studentIds = await getStudentIds(subjectId);
@@ -109,7 +110,7 @@ export async function POST(request: NextRequest) {
       case 'public_note_created': {
         const { subjectId, notePreview, teacherName } = body;
         if (!subjectId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const studentIds = await getStudentIds(subjectId);
@@ -128,7 +129,7 @@ export async function POST(request: NextRequest) {
       case 'lecture_created': {
         const { subjectId, lectureTitle, teacherName, lectureDate, lectureTime } = body;
         if (!subjectId) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const studentIds = await getStudentIds(subjectId);
@@ -179,7 +180,7 @@ export async function POST(request: NextRequest) {
       case 'chat_message': {
         const { recipientId, senderName, groupName, conversationId } = body;
         if (!recipientId) {
-          return NextResponse.json({ error: 'Missing recipientId' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.RECIPIENT_ID_REQUIRED, code: 'RECIPIENT_ID_REQUIRED' }, { status: 400 });
         }
 
         const chatLink = conversationId ? `chat:${conversationId}` : 'chat';
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest) {
       case 'poll_created': {
         const { subjectId: pollSubjectId, pollQuestion, teacherName: pollTeacherName } = body;
         if (!pollSubjectId || !pollQuestion) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const pollStudentIds = await getStudentIds(pollSubjectId);
@@ -242,7 +243,7 @@ export async function POST(request: NextRequest) {
       case 'quiz_created': {
         const { subjectId: quizSubjectId, quizTitle, quizId, teacherName: quizTeacherName, quizDate, quizTime, subjectName: quizSubjectName } = body;
         if (!quizSubjectId || !quizTitle) {
-          return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+          return NextResponse.json({ error: API_ERRORS.MISSING_REQUIRED_FIELDS, code: 'MISSING_REQUIRED_FIELDS' }, { status: 400 });
         }
 
         const quizStudentIds = await getStudentIds(quizSubjectId);
@@ -297,11 +298,11 @@ export async function POST(request: NextRequest) {
       }
 
       default:
-        return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+        return NextResponse.json({ error: API_ERRORS.UNKNOWN_ACTION, code: 'UNKNOWN_ACTION' }, { status: 400 });
     }
   } catch (err) {
     console.error('[notify] Error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 

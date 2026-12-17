@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
   const { id } = await request.json().catch(() => ({}));
-  if (typeof id !== 'string') return NextResponse.json({ error: 'bad request' }, { status: 400 });
+  if (typeof id !== 'string') return NextResponse.json({ error: API_ERRORS.BAD_REQUEST, code: 'BAD_REQUEST' }, { status: 400 });
 
   const { data: n } = await supabaseServer
     .from('notifications')
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, ...r });
   } catch (e) {
     console.error('[push/dispatch]', e);
-    return NextResponse.json({ error: 'push failed' }, { status: 502 });
+    return NextResponse.json({ error: API_ERRORS.PUSH_SEND_FAILED, code: 'PUSH_SEND_FAILED' }, { status: 502 });
   }
 }
 

@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { sendPushNotification, type PushSubscriptionLike } from '@/lib/web-push';
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     if (!userId || !title || !message) {
       return NextResponse.json(
-        { error: 'Missing required fields: userId, title, message' },
+        { error: API_ERRORS.PUSH_FIELDS_REQUIRED, code: 'PUSH_FIELDS_REQUIRED' },
         { status: 400 }
       );
     }
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error('[push/send] Failed to fetch subscriptions:', error.message);
       return NextResponse.json(
-        { error: 'Failed to fetch push subscriptions' },
+        { error: API_ERRORS.PUSH_SUBS_FETCH_FAILED, code: 'PUSH_SUBS_FETCH_FAILED' },
         { status: 500 }
       );
     }
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[push/send] Error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' },
       { status: 500 }
     );
   }

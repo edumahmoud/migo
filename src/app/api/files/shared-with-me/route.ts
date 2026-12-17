@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchAllPages } from '@/lib/db-batch';
 import { supabaseServer } from '@/lib/supabase-server';
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return NextResponse.json({ error: 'Failed to fetch shares' }, { status: 500 });
+      return NextResponse.json({ error: API_ERRORS.SHARES_FETCH_FAILED, code: 'SHARES_FETCH_FAILED' }, { status: 500 });
     }
 
     const shareList = shares || [];
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ shares: enriched });
   } catch (error) {
     console.error('Fetch shared files error:', error);
-    return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
+    return NextResponse.json({ error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' }, { status: 500 });
   }
 }
 

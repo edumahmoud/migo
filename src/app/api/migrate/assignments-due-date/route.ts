@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireSuperAdmin, authErrorResponse } from '@/lib/auth-helpers';
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (!subjects || subjects.length === 0) {
       return NextResponse.json({
         success: false,
-        error: 'No subjects found for migration test',
+        error: API_ERRORS.MIGRATION_TEST_NO_SUBJECTS, code: 'MIGRATION_TEST_NO_SUBJECTS',
         sql: getMigrationSQL(),
       }, { status: 500 });
     }

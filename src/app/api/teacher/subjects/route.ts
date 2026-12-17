@@ -1,3 +1,4 @@
+import { API_ERRORS } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { authenticateRequest, authErrorResponse, getUserRole } from '@/lib/auth-helpers';
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     if (role === 'student') {
       return NextResponse.json(
-        { success: false, error: 'Only teachers and admins can access this endpoint' },
+        { success: false, error: API_ERRORS.TEACHER_ADMIN_ONLY, code: 'TEACHER_ADMIN_ONLY' },
         { status: 403 },
       );
     }
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
         .order('name', { ascending: true });
       if (error) {
         console.error('[Teacher Subjects] Fetch error:', error.message);
-        return NextResponse.json({ success: false, error: 'Failed to fetch subjects' }, { status: 500 });
+        return NextResponse.json({ success: false, error: API_ERRORS.SUBJECTS_FETCH_FAILED, code: 'SUBJECTS_FETCH_FAILED' }, { status: 500 });
       }
       return NextResponse.json({
         success: true,
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
 
     if (ownedErr) {
       console.error('[Teacher Subjects] Owned fetch error:', ownedErr.message);
-      return NextResponse.json({ success: false, error: 'Failed to fetch subjects' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SUBJECTS_FETCH_FAILED, code: 'SUBJECTS_FETCH_FAILED' }, { status: 500 });
     }
 
     const { data: coTaught, error: coErr } = await supabaseServer
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
     console.error('[Teacher Subjects] GET error:', error);
-    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.INTERNAL_ERROR, code: 'INTERNAL_ERROR' }, { status: 500 });
   }
 }
 
