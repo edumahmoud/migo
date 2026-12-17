@@ -28,6 +28,7 @@ import { getCachedAuthHeaders, initAuthCacheListener } from '@/lib/client-auth';
 import { escapePostgrestIlike } from '@/lib/api-security';
 import { toast } from 'sonner';
 import type { UserProfile, Subject } from '@/lib/types';
+import { averageGradePercent, toSubmissions } from '@/lib/student-performance';
 import StudentProfileModal from '@/components/course/tabs/student-profile-modal';
 import StudentSuspendDialog from '@/components/course/tabs/student-suspend-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -698,13 +699,29 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
   const fetchStudentPerformance = async (studentId: string) => {
     setLoadingPerformance(true);
     try {
-      // Fetch quiz scores for this student in this subject
-      const { data: scores } = await supabase
-        .from('quiz_scores')
-        .select('score, total, quiz_title, completed_at')
-        .eq('student_id', studentId)
-        .eq('subject_id', subjectId)
-        .order('completed_at', { ascending: false });
+      // Fetch this student's scores for this subject's quizzes.
+      // `scores` is the table the platform grades into; it has no subject_id, so
+      // the subject's quizzes are the link. (This used to query `quiz_scores`,
+      // a table that does not exist, which is why the average was always "—".)
+      const { data: subjectQuizzes, error: quizzesError } = await supabase
+        .from('quizzes')
+        .select('id')
+        .eq('subject_id', subjectId);
+      if (quizzesError) {
+        console.error('[students-tab] subject quizzes lookup failed:', quizzesError.message);
+      }
+      const quizIds = (subjectQuizzes ?? []).map((q: { id: string }) => q.id);
+      const { data: scores, error: scoresError } = quizIds.length > 0
+        ? await supabase
+            .from('scores')
+            .select('score, total, quiz_title, completed_at')
+            .eq('student_id', studentId)
+            .in('quiz_id', quizIds)
+            .order('completed_at', { ascending: false })
+        : { data: [] as Array<{ score: number; total: number; quiz_title: string | null; completed_at: string | null }>, error: null };
+      if (scoresError) {
+        console.error('[students-tab] scores lookup failed:', scoresError.message);
+      }
 
       // Fetch attendance for this student in this subject
       const { data: attendance } = await supabase
@@ -722,20 +739,9 @@ export default function StudentsTab({ profile, subjectId, subject }: StudentsTab
       const presentCount = attendance?.length || 0;
       const attendancePercentage = totalSessions > 0 ? Math.round((presentCount / totalSessions) * 100) : 0;
 
-      // Calculate average grade
-      const validScores = (scores || []).filter((s: { total: number }) => s.total > 0);
-      const avgGrade = validScores.length > 0
-        ? Math.round(validScores.reduce((sum: number, s: { score: number; total: number }) => sum + (s.score / s.total) * 100, 0) / validScores.length)
-        : null;
-
       setPerformanceData({
-        avgGrade,
-        submissions: (scores || []).map((s: { quiz_title: string; score: number; total: number; completed_at: string }) => ({
-          assignmentName: s.quiz_title || t('studentsTab.quiz'),
-          grade: s.score,
-          total: s.total,
-          submittedAt: s.completed_at,
-        })),
+        avgGrade: averageGradePercent(scores),
+        submissions: toSubmissions(scores, t('studentsTab.quiz')),
         attendance: {
           present: presentCount,
           total: totalSessions,

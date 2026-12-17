@@ -1016,3 +1016,11 @@ export interface StudentPerformance {
 }
 
 
+
+/** A row of public.scores, as the course students tab reads it. */
+export type QuizScoreRow = {
+  score: number;
+  total: number;
+  quiz_title?: string | null;
+  completed_at?: string | null;
+};
