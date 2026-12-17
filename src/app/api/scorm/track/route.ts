@@ -48,20 +48,20 @@ export async function POST(request: NextRequest) {
     const { package_id, resource_id } = body;
 
     if (!package_id || !resource_id || !UUID_REGEX.test(package_id) || !UUID_REGEX.test(resource_id)) {
-      return NextResponse.json({ success: false, error: 'packageId and resourceId are required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_IDS_REQUIRED, code: 'SCORM_IDS_REQUIRED' }, { status: 400 });
     }
     // Old clients send student_id: it must be the caller, tracking is never written for someone else
     if (body.student_id && body.student_id !== userId) {
       return NextResponse.json(
-        { success: false, error: 'Students can only update their own tracking data' },
+        { success: false, error: API_ERRORS.SCORM_TRACKING_FORBIDDEN, code: 'SCORM_TRACKING_FORBIDDEN' },
         { status: 403 },
       );
     }
 
     const role = await getUserRole(userId);
     const { pkg, access } = await loadPackageWithAccess(package_id, userId, role);
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
-    if (!access.canView) return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
+    if (!access.canView) return NextResponse.json({ success: false, error: API_ERRORS.ACCESS_DENIED, code: 'ACCESS_DENIED' }, { status: 403 });
 
     // Teachers and admins previewing content do not create tracking rows
     if (!access.isStudent) return NextResponse.json({ success: true, data: null, preview: true });
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       .eq('id', resource_id)
       .eq('package_id', package_id)
       .maybeSingle();
-    if (!resource) return NextResponse.json({ success: false, error: 'Resource not found in this package' }, { status: 404 });
+    if (!resource) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_RESOURCE_NOT_FOUND, code: 'SCORM_RESOURCE_NOT_FOUND' }, { status: 404 });
 
     // ── Status ──
     let completion: ScormCompletionStatus;
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
     if (body.suspend_data !== undefined) {
       suspend = body.suspend_data === null ? null : String(body.suspend_data);
       if (suspend !== null && suspend.length > MAX_SUSPEND_DATA) {
-        return NextResponse.json({ success: false, error: 'suspend_data is too large' }, { status: 413 });
+        return NextResponse.json({ success: false, error: API_ERRORS.SCORM_SUSPEND_TOO_LARGE, code: 'SCORM_SUSPEND_TOO_LARGE' }, { status: 413 });
       }
     }
 
@@ -140,13 +140,13 @@ export async function POST(request: NextRequest) {
 
     if (upsertError) {
       console.error('[SCORM Track] Upsert error:', upsertError.message);
-      return NextResponse.json({ success: false, error: 'Failed to save tracking data' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_TRACKING_SAVE_FAILED, code: 'SCORM_TRACKING_SAVE_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, data: tracking });
   } catch (error) {
     console.error('[SCORM Track] POST error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to process tracking data' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_TRACKING_PROCESS_FAILED, code: 'SCORM_TRACKING_PROCESS_FAILED' }, { status: 500 });
   }
 }
 
@@ -164,16 +164,16 @@ export async function GET(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!packageId || !UUID_REGEX.test(packageId)) {
-      return NextResponse.json({ success: false, error: 'packageId is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_ID_REQUIRED, code: 'SCORM_PACKAGE_ID_REQUIRED' }, { status: 400 });
     }
     if ((resourceId && !UUID_REGEX.test(resourceId)) || (studentId && !UUID_REGEX.test(studentId))) {
-      return NextResponse.json({ success: false, error: 'Invalid id format' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.ID_FORMAT_INVALID, code: 'ID_FORMAT_INVALID' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
     const { pkg, access } = await loadPackageWithAccess(packageId, userId, role);
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
-    if (!access.canView) return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
+    if (!access.canView) return NextResponse.json({ success: false, error: API_ERRORS.ACCESS_DENIED, code: 'ACCESS_DENIED' }, { status: 403 });
 
     let query = supabaseServer
       .from('scorm_tracking')
@@ -185,7 +185,7 @@ export async function GET(request: NextRequest) {
 
     if (access.isStudent) {
       if (studentId && studentId !== userId) {
-        return NextResponse.json({ success: false, error: 'You can only view your own tracking' }, { status: 403 });
+        return NextResponse.json({ success: false, error: API_ERRORS.SCORM_TRACKING_VIEW_FORBIDDEN, code: 'SCORM_TRACKING_VIEW_FORBIDDEN' }, { status: 403 });
       }
       query = query.eq('student_id', userId);
     } else {
@@ -201,7 +201,7 @@ export async function GET(request: NextRequest) {
     const { data: trackingData, error: fetchError } = await query;
     if (fetchError) {
       console.error('[SCORM Track] GET error:', fetchError.message);
-      return NextResponse.json({ success: false, error: 'Failed to fetch tracking data' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_TRACKING_FETCH_FAILED, code: 'SCORM_TRACKING_FETCH_FAILED' }, { status: 500 });
     }
     if (!trackingData || trackingData.length === 0) return NextResponse.json({ success: true, data: [] });
 
@@ -232,9 +232,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data: enriched });
   } catch (error) {
     console.error('[SCORM Track] GET error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch tracking data' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_TRACKING_FETCH_FAILED, code: 'SCORM_TRACKING_FETCH_FAILED' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

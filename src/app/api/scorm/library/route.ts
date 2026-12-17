@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     if (isStudent) {
       return NextResponse.json(
-        { success: false, error: 'Students cannot access the SCORM library directly' },
+        { success: false, error: API_ERRORS.SCORM_LIBRARY_FORBIDDEN, code: 'SCORM_LIBRARY_FORBIDDEN' },
         { status: 403 },
       );
     }
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
     if (pkgError) {
       console.error('[SCORM Library] Fetch error:', pkgError.message);
       return NextResponse.json(
-        { success: false, error: 'Failed to fetch SCORM library packages' },
+        { success: false, error: API_ERRORS.SCORM_LIBRARY_FETCH_FAILED, code: 'SCORM_LIBRARY_FETCH_FAILED' },
         { status: 500 },
       );
     }
@@ -155,7 +155,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[SCORM Library] GET error:', error);
     return NextResponse.json(
-      { success: false, error: 'Failed to fetch SCORM library' },
+      { success: false, error: API_ERRORS.SCORM_LIBRARY_FETCH_FAILED, code: 'SCORM_LIBRARY_FETCH_FAILED' },
       { status: 500 },
     );
   }
@@ -163,4 +163,5 @@ export async function GET(request: NextRequest) {
 
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

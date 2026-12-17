@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
 
     if (!title || !message) {
       return NextResponse.json(
-        { success: false, error: 'Title and message are required' },
+        { success: false, error: API_ERRORS.TITLE_MESSAGE_REQUIRED, code: 'TITLE_MESSAGE_REQUIRED' },
         { status: 400 }
       );
     }
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error('Error creating platform announcement:', error);
       return NextResponse.json(
-        { success: false, error: 'Failed to create platform announcement' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_CREATE_FAILED, code: 'ANNOUNCEMENT_CREATE_FAILED' },
         { status: 500 }
       );
     }
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Create platform announcement error:', error);
     return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred' },
+      { success: false, error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' },
       { status: 500 }
     );
   }
@@ -134,7 +134,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!id) {
       return NextResponse.json(
-        { success: false, error: 'Platform announcement ID is required' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_ID_REQUIRED, code: 'ANNOUNCEMENT_ID_REQUIRED' },
         { status: 400 }
       );
     }
@@ -163,7 +163,7 @@ export async function PATCH(request: NextRequest) {
     if (error) {
       console.error('Error updating platform announcement:', error);
       return NextResponse.json(
-        { success: false, error: 'Failed to update platform announcement' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_UPDATE_FAILED, code: 'ANNOUNCEMENT_UPDATE_FAILED' },
         { status: 500 }
       );
     }
@@ -175,7 +175,7 @@ export async function PATCH(request: NextRequest) {
   } catch (error) {
     console.error('Update platform announcement error:', error);
     return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred' },
+      { success: false, error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' },
       { status: 500 }
     );
   }
@@ -192,7 +192,7 @@ export async function DELETE(request: NextRequest) {
 
     if (!id) {
       return NextResponse.json(
-        { success: false, error: 'Platform announcement ID is required' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_ID_REQUIRED, code: 'ANNOUNCEMENT_ID_REQUIRED' },
         { status: 400 }
       );
     }
@@ -205,7 +205,7 @@ export async function DELETE(request: NextRequest) {
     if (error) {
       console.error('Error deleting platform announcement:', error);
       return NextResponse.json(
-        { success: false, error: 'Failed to delete platform announcement' },
+        { success: false, error: API_ERRORS.ANNOUNCEMENT_DELETE_FAILED, code: 'ANNOUNCEMENT_DELETE_FAILED' },
         { status: 500 }
       );
     }
@@ -217,11 +217,12 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error('Delete platform announcement error:', error);
     return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred' },
+      { success: false, error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' },
       { status: 500 }
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as OPTIONS };

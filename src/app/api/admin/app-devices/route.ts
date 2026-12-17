@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
   if (!auth.success) return authErrorResponse(auth);
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const ids = Array.isArray(body.deviceIds) ? (body.deviceIds as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
-  if (ids.length === 0) return NextResponse.json({ success: false, error: 'no devices' }, { status: 400 });
+  if (ids.length === 0) return NextResponse.json({ success: false, error: API_ERRORS.NO_DEVICES, code: 'NO_DEVICES' }, { status: 400 });
 
   const now = new Date().toISOString();
   switch (body.action) {
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       break;
     case 'notice': {
       const text = typeof body.notice === 'string' ? body.notice.trim().slice(0, 500) : '';
-      if (!text) return NextResponse.json({ success: false, error: 'empty notice' }, { status: 400 });
+      if (!text) return NextResponse.json({ success: false, error: API_ERRORS.NOTICE_EMPTY, code: 'NOTICE_EMPTY' }, { status: 400 });
       // Real Android system notification first (works with the app closed). A device whose push could not
       // be sent (no token yet, old app, dead token) gets the in-app notice instead, shown when it opens.
       const { data: rows } = await supabaseServer.from('app_devices').select('device_id, fcm_token').in('device_id', ids);
@@ -142,10 +142,11 @@ export async function POST(request: NextRequest) {
       await supabaseServer.from('app_devices').update({ notice: null }).in('device_id', ids);
       break;
     default:
-      return NextResponse.json({ success: false, error: 'bad action' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.INVALID_ACTION, code: 'INVALID_ACTION' }, { status: 400 });
   }
   return NextResponse.json({ success: true, count: ids.length });
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

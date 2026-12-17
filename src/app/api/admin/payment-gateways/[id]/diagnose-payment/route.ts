@@ -102,7 +102,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     // Can't continue without auth token
     return NextResponse.json({
       success: false,
-      error: 'Auth token request failed — Paymob rejected the API key',
+      error: API_ERRORS.PAYMOB_AUTH_FAILED, code: 'PAYMOB_AUTH_FAILED',
       stages,
     }, { status: 500 });
   }
@@ -143,7 +143,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
     return NextResponse.json({
       success: false,
-      error: 'Order creation failed — see stage 2 details',
+      error: API_ERRORS.PAYMOB_ORDER_FAILED, code: 'PAYMOB_ORDER_FAILED',
       stages,
     }, { status: 500 });
   }
@@ -195,7 +195,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
 
     return NextResponse.json({
       success: false,
-      error: 'Payment key request failed — see stage 3 details',
+      error: API_ERRORS.PAYMOB_KEY_FAILED, code: 'PAYMOB_KEY_FAILED',
       stages,
     }, { status: 500 });
   }
@@ -299,4 +299,5 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

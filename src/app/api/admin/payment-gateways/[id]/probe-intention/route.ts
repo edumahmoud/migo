@@ -5,6 +5,7 @@ import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import '@/lib/payment/providers/all';
 import { resolveGatewayById } from '@/lib/payment/resolver';
 import type { PaymobCredentials, PaymobConfiguration } from '@/lib/payment/providers/paymob/types';
+import { API_ERRORS } from '@/lib/api-errors';
 
 interface RouteContext { params: Promise<{ id: string }> }
 
@@ -177,7 +178,7 @@ export async function POST(request: NextRequest, ctx: RouteContext) {
     } else {
       integrations = {
         status: tokenRes.status,
-        error: 'no auth token',
+        error: API_ERRORS.TOKEN_MISSING, code: 'TOKEN_MISSING',
         body: JSON.stringify(tokenJson).slice(0, 300),
       };
     }

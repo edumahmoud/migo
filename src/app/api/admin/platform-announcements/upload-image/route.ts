@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json(
-        { success: false, error: 'No file provided' },
+        { success: false, error: API_ERRORS.FILE_REQUIRED, code: 'FILE_REQUIRED' },
         { status: 400 }
       );
     }
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     // Validate file type
     if (!ALLOWED_MIME_TYPES.includes(file.type)) {
       return NextResponse.json(
-        { success: false, error: 'Invalid file type. Allowed: JPEG, PNG, GIF, WebP' },
+        { success: false, error: API_ERRORS.FILE_TYPE_INVALID, code: 'FILE_TYPE_INVALID' },
         { status: 400 }
       );
     }
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     // Validate file size
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { success: false, error: 'File too large. Maximum size: 5MB' },
+        { success: false, error: API_ERRORS.FILE_TOO_LARGE, code: 'FILE_TOO_LARGE' },
         { status: 400 }
       );
     }
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error('Error uploading platform announcement image:', error);
       return NextResponse.json(
-        { success: false, error: 'Failed to upload image' },
+        { success: false, error: API_ERRORS.IMAGE_UPLOAD_FAILED, code: 'IMAGE_UPLOAD_FAILED' },
         { status: 500 }
       );
     }
@@ -75,11 +75,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Upload platform announcement image error:', error);
     return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred' },
+      { success: false, error: API_ERRORS.UNEXPECTED_ERROR, code: 'UNEXPECTED_ERROR' },
       { status: 500 }
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

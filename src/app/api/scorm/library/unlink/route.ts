@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     if (!package_id || !subject_id) {
       return NextResponse.json(
-        { success: false, error: 'package_id and subject_id are required' },
+        { success: false, error: API_ERRORS.SCORM_PACKAGE_SUBJECT_REQUIRED, code: 'SCORM_PACKAGE_SUBJECT_REQUIRED' },
         { status: 400 },
       );
     }
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
       if (!subject) {
         return NextResponse.json(
-          { success: false, error: 'Subject not found' },
+          { success: false, error: API_ERRORS.SUBJECT_NOT_FOUND, code: 'SUBJECT_NOT_FOUND' },
           { status: 404 },
         );
       }
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
           .maybeSingle();
         if (!coTeacher) {
           return NextResponse.json(
-            { success: false, error: 'You do not have access to this subject' },
+            { success: false, error: API_ERRORS.SUBJECT_ACCESS_FORBIDDEN, code: 'SUBJECT_ACCESS_FORBIDDEN' },
             { status: 403 },
           );
         }
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     if (deleteError) {
       console.error('[SCORM Library Unlink] Delete error:', deleteError.message);
       return NextResponse.json(
-        { success: false, error: 'Failed to unlink package' },
+        { success: false, error: API_ERRORS.SCORM_UNLINK_FAILED, code: 'SCORM_UNLINK_FAILED' },
         { status: 500 },
       );
     }
@@ -78,11 +78,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('[SCORM Library Unlink] POST error:', error);
     return NextResponse.json(
-      { success: false, error: 'Failed to unlink package' },
+      { success: false, error: API_ERRORS.SCORM_UNLINK_FAILED, code: 'SCORM_UNLINK_FAILED' },
       { status: 500 },
     );
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

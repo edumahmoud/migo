@@ -16,11 +16,11 @@ export async function GET(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!subjectId) {
-      return NextResponse.json({ success: false, error: 'subjectId is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SUBJECT_ID_REQUIRED, code: 'SUBJECT_ID_REQUIRED' }, { status: 400 });
     }
     // Validate as UUID: the value is interpolated into a PostgREST .or() filter below
     if (!UUID_REGEX.test(subjectId)) {
-      return NextResponse.json({ success: false, error: 'Invalid subjectId format' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SUBJECT_ID_FORMAT_INVALID, code: 'SUBJECT_ID_FORMAT_INVALID' }, { status: 400 });
     }
 
     // ── Who may see this subject's packages ──
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
         : role === 'teacher'
           ? await isSubjectTeacher(userId, subjectId)
           : false;
-      if (!allowed) return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+      if (!allowed) return NextResponse.json({ success: false, error: API_ERRORS.ACCESS_DENIED, code: 'ACCESS_DENIED' }, { status: 403 });
     }
 
     const { data: linkedPackageIds } = await supabaseServer
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     const { data: packages, error: packagesError } = await pkgQuery.order('created_at', { ascending: false });
     if (packagesError) {
       console.error('[SCORM List] Packages fetch error:', packagesError.message);
-      return NextResponse.json({ success: false, error: 'Failed to fetch SCORM packages' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_FETCH_FAILED, code: 'SCORM_PACKAGE_FETCH_FAILED' }, { status: 500 });
     }
     if (!packages || packages.length === 0) return NextResponse.json({ success: true, data: [] });
 
@@ -89,9 +89,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error('[SCORM List] GET error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch SCORM packages' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_FETCH_FAILED, code: 'SCORM_PACKAGE_FETCH_FAILED' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

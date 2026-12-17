@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
       body = await request.json();
     } catch {
       return NextResponse.json(
-        { success: false, error: 'Invalid JSON body' },
+        { success: false, error: API_ERRORS.INVALID_JSON, code: 'INVALID_JSON' },
         { status: 400 }
       );
     }
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
     const authHeader = request.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
       return NextResponse.json(
-        { success: false, error: 'Authorization Bearer token required' },
+        { success: false, error: API_ERRORS.BEARER_TOKEN_REQUIRED, code: 'BEARER_TOKEN_REQUIRED' },
         { status: 401 }
       );
     }
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
 
     if (authError || !authUser) {
       return NextResponse.json(
-        { success: false, error: 'Invalid or expired authentication token' },
+        { success: false, error: API_ERRORS.TOKEN_INVALID, code: 'TOKEN_INVALID' },
         { status: 401 }
       );
     }
@@ -194,14 +194,14 @@ export async function POST(request: NextRequest) {
 
     if (profileError || !userProfile) {
       return NextResponse.json(
-        { success: false, error: 'Could not find user profile' },
+        { success: false, error: API_ERRORS.PROFILE_NOT_FOUND, code: 'PROFILE_NOT_FOUND' },
         { status: 404 }
       );
     }
 
     if (userProfile.role !== 'admin' && userProfile.role !== 'superadmin') {
       return NextResponse.json(
-        { success: false, error: 'Only admin or superadmin users can execute this operation' },
+        { success: false, error: API_ERRORS.ADMIN_ONLY, code: 'ADMIN_ONLY' },
         { status: 403 }
       );
     }
@@ -446,7 +446,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'Unexpected error during RLS fix',
+        error: API_ERRORS.RLS_FIX_FAILED, code: 'RLS_FIX_FAILED',
         details: error instanceof Error ? error.message : String(error),
         partialResults: results,
       },
@@ -456,4 +456,5 @@ export async function POST(request: NextRequest) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

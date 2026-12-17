@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
     if (authError || !authUser) {
       return NextResponse.json(
-        { success: false, error: 'Authentication required. Please log in.' },
+        { success: false, error: API_ERRORS.AUTH_REQUIRED, code: 'AUTH_REQUIRED' },
         { status: 401 }
       );
     }
@@ -51,14 +51,14 @@ export async function POST(request: NextRequest) {
 
     if (profileError || !userProfile) {
       return NextResponse.json(
-        { success: false, error: 'Could not find user profile' },
+        { success: false, error: API_ERRORS.PROFILE_NOT_FOUND, code: 'PROFILE_NOT_FOUND' },
         { status: 404 }
       );
     }
 
     if (userProfile.role !== 'admin' && userProfile.role !== 'superadmin') {
       return NextResponse.json(
-        { success: false, error: 'Only admin or superadmin users can access this endpoint' },
+        { success: false, error: API_ERRORS.ADMIN_ONLY, code: 'ADMIN_ONLY' },
         { status: 403 }
       );
     }
@@ -266,7 +266,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'Unexpected error during RLS diagnostic',
+        error: API_ERRORS.RLS_DIAGNOSTIC_FAILED, code: 'RLS_DIAGNOSTIC_FAILED',
         details: error instanceof Error ? error.message : String(error),
         partialResults: results,
       },
@@ -463,4 +463,5 @@ CREATE POLICY "${policyName}" ON public.${table}
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

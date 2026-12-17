@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
     if (!subjectId || !contentType) {
       return NextResponse.json(
-        { success: false, error: 'subjectId and contentType are required' },
+        { success: false, error: API_ERRORS.SUBJECT_CONTENT_TYPE_REQUIRED, code: 'SUBJECT_CONTENT_TYPE_REQUIRED' },
         { status: 400 }
       );
     }
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     if (subjectError || !subject) {
       console.error('[SCORM Export] Subject query error:', subjectError?.message);
       return NextResponse.json(
-        { success: false, error: 'Subject not found' },
+        { success: false, error: API_ERRORS.SUBJECT_NOT_FOUND, code: 'SUBJECT_NOT_FOUND' },
         { status: 404 }
       );
     }
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
         .maybeSingle();
       if (!coTeacher) {
         return NextResponse.json(
-          { success: false, error: 'You do not have access to this subject' },
+          { success: false, error: API_ERRORS.SUBJECT_ACCESS_FORBIDDEN, code: 'SUBJECT_ACCESS_FORBIDDEN' },
           { status: 403 }
         );
       }
@@ -1157,4 +1157,5 @@ const IMSSS_V1P0_XSD = '<?xml version="1.0" encoding="UTF-8"?><xsd:schema target
 const ADLSEQ_V1P3_XSD = '<?xml version="1.0" encoding="UTF-8"?><xsd:schema targetNamespace="http://www.adlnet.org/xsd/adlseq_v1p3" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.adlnet.org/xsd/adlseq_v1p3" elementFormDefault="qualified"><xsd:element name="sequencing" type="xsd:anyType" /></xsd:schema>';
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };

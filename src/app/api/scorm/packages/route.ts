@@ -15,13 +15,13 @@ export async function GET(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!packageId || !UUID_REGEX.test(packageId)) {
-      return NextResponse.json({ success: false, error: 'packageId is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_ID_REQUIRED, code: 'SCORM_PACKAGE_ID_REQUIRED' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
     const { pkg, access } = await loadPackageWithAccess(packageId, userId, role, '*');
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
-    if (!access.canView) return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
+    if (!access.canView) return NextResponse.json({ success: false, error: API_ERRORS.ACCESS_DENIED, code: 'ACCESS_DENIED' }, { status: 403 });
 
     const { data: resources, error: resourceError } = await supabaseServer
       .from('scorm_resources')
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
     console.error('[SCORM Package] GET error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch SCORM package' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_FETCH_FAILED, code: 'SCORM_PACKAGE_FETCH_FAILED' }, { status: 500 });
   }
 }
 
@@ -92,7 +92,7 @@ export async function DELETE(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!packageId || !UUID_REGEX.test(packageId)) {
-      return NextResponse.json({ success: false, error: 'packageId is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_ID_REQUIRED, code: 'SCORM_PACKAGE_ID_REQUIRED' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
@@ -102,7 +102,7 @@ export async function DELETE(request: NextRequest) {
       role,
       'id, uploaded_by, subject_id, status, storage_path',
     );
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
 
     if (!access.canManage) {
       const message = pkg.subject_id === null
@@ -119,7 +119,7 @@ export async function DELETE(request: NextRequest) {
     const { error: deleteError } = await supabaseServer.from('scorm_packages').delete().eq('id', packageId);
     if (deleteError) {
       console.error('[SCORM Package] Delete error:', deleteError.message);
-      return NextResponse.json({ success: false, error: 'Failed to delete SCORM package' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_DELETE_FAILED, code: 'SCORM_PACKAGE_DELETE_FAILED' }, { status: 500 });
     }
 
     // Only after the record is gone, so a failed delete never leaves a package without its file
@@ -132,7 +132,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true, message: 'SCORM package deleted successfully' });
   } catch (error) {
     console.error('[SCORM Package] DELETE error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to delete SCORM package' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_DELETE_FAILED, code: 'SCORM_PACKAGE_DELETE_FAILED' }, { status: 500 });
   }
 }
 
@@ -153,14 +153,14 @@ export async function PATCH(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!packageId || !UUID_REGEX.test(packageId)) {
-      return NextResponse.json({ success: false, error: 'packageId is required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_ID_REQUIRED, code: 'SCORM_PACKAGE_ID_REQUIRED' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
     const { pkg, access } = await loadPackageWithAccess(packageId, userId, role);
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
     if (!access.canManage) {
-      return NextResponse.json({ success: false, error: 'You do not have permission to edit this package' }, { status: 403 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_EDIT_FORBIDDEN, code: 'SCORM_PACKAGE_EDIT_FORBIDDEN' }, { status: 403 });
     }
 
     const updateData: Record<string, unknown> = {};
@@ -173,7 +173,7 @@ export async function PATCH(request: NextRequest) {
       updateData.status = status;
     }
     if (Object.keys(updateData).length === 0) {
-      return NextResponse.json({ success: false, error: 'No fields to update' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.NO_FIELDS_TO_UPDATE, code: 'NO_FIELDS_TO_UPDATE' }, { status: 400 });
     }
 
     const { data: updated, error: updateError } = await supabaseServer
@@ -184,15 +184,16 @@ export async function PATCH(request: NextRequest) {
       .single();
     if (updateError) {
       console.error('[SCORM Package] Update error:', updateError.message);
-      return NextResponse.json({ success: false, error: 'Failed to update SCORM package' }, { status: 500 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_UPDATE_FAILED, code: 'SCORM_PACKAGE_UPDATE_FAILED' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error('[SCORM Package] PATCH error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to update SCORM package' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_UPDATE_FAILED, code: 'SCORM_PACKAGE_UPDATE_FAILED' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as OPTIONS };

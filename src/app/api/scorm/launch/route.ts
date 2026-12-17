@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const userId = authResult.user.id;
 
     if (!packageId || !resourceId || !UUID_REGEX.test(packageId) || !UUID_REGEX.test(resourceId)) {
-      return NextResponse.json({ success: false, error: 'packageId and resourceId are required' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_IDS_REQUIRED, code: 'SCORM_IDS_REQUIRED' }, { status: 400 });
     }
 
     const role = await getUserRole(userId);
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       role,
       'id, title, version, entry_point, storage_path, subject_id, uploaded_by, status',
     );
-    if (!pkg) return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
+    if (!pkg) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_NOT_FOUND, code: 'SCORM_PACKAGE_NOT_FOUND' }, { status: 404 });
     if (!access.canView) {
       return NextResponse.json(
         { success: false, error: access.isStudent || role === 'student' ? 'You are not enrolled in this subject' : 'Access denied' },
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
       );
     }
     if (pkg.status !== 'active' && !access.canManage) {
-      return NextResponse.json({ success: false, error: 'Package is not active' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_PACKAGE_INACTIVE, code: 'SCORM_PACKAGE_INACTIVE' }, { status: 400 });
     }
 
     const { data: resource } = await supabaseServer
@@ -45,9 +45,9 @@ export async function GET(request: NextRequest) {
       .eq('id', resourceId)
       .eq('package_id', packageId)
       .maybeSingle();
-    if (!resource) return NextResponse.json({ success: false, error: 'Resource not found in this package' }, { status: 404 });
+    if (!resource) return NextResponse.json({ success: false, error: API_ERRORS.SCORM_RESOURCE_NOT_FOUND, code: 'SCORM_RESOURCE_NOT_FOUND' }, { status: 404 });
     if (resource.scorm_type === 'organization' || !(resource.launch_url || resource.href)) {
-      return NextResponse.json({ success: false, error: 'This item has no launchable content' }, { status: 400 });
+      return NextResponse.json({ success: false, error: API_ERRORS.SCORM_NO_LAUNCH, code: 'SCORM_NO_LAUNCH' }, { status: 400 });
     }
 
     // ── Tracking: students only (teacher previews never touch student data) ──
@@ -117,9 +117,10 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('[SCORM Launch] GET error:', error);
-    return NextResponse.json({ success: false, error: 'Failed to prepare SCORM launch data' }, { status: 500 });
+    return NextResponse.json({ success: false, error: API_ERRORS.SCORM_LAUNCH_PREPARE_FAILED, code: 'SCORM_LAUNCH_PREPARE_FAILED' }, { status: 500 });
   }
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };

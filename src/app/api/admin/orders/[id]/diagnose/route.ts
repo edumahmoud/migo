@@ -45,7 +45,7 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 
   if (!order) {
     return NextResponse.json(
-      { success: false, error: 'Order not found' },
+      { success: false, error: API_ERRORS.ORDER_NOT_FOUND, code: 'ORDER_NOT_FOUND' },
       { status: 404 },
     );
   }
@@ -214,4 +214,5 @@ export async function GET(request: NextRequest, ctx: RouteContext) {
 }
 
 import { apiNotFound } from '@/lib/api-not-found';
+import { API_ERRORS } from '@/lib/api-errors';
 export { apiNotFound as POST, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as OPTIONS };
