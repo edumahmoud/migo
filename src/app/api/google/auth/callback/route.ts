@@ -68,8 +68,13 @@ export async function GET(request: NextRequest) {
     const stateResult = await consumeOAuthState(stateToken, authenticatedUserId, supabaseOAuthStateStore);
     if (!stateResult.ok) {
       console.error('[Google Auth Callback] State rejected:', stateResult.reason);
+      // v341: a burned state is the legitimate retry case — the user came back
+      // twice, or the exchange failed after the nonce was claimed. The app can
+      // recognise this code and offer "start the linking again" instead of
+      // showing a security error to someone who did nothing wrong.
+      const reason = stateResult.reason === 'already_used' ? 'state_expired_restart' : `state_${stateResult.reason}`;
       return NextResponse.redirect(
-        new URL(`/?google_auth_error=${encodeURIComponent(`state_${stateResult.reason}`)}`, request.url)
+        new URL(`/?google_auth_error=${encodeURIComponent(reason)}`, request.url)
       );
     }
     const userId = stateResult.userId;
