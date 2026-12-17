@@ -28,8 +28,8 @@ import { listProviderMethods } from '@/lib/payment/provider-bridge';
  *   - 'card' is available if there's an enabled gateway with provider='paymob'
  *     (or any provider that supports card payments).
  *   - 'fawry' is available if there's an enabled gateway with provider='fawry'.
- *   - Future: if teacher-specific payment_methods are configured, those are
- *     also returned as manual methods.
+ * Manual teacher channels (payment_methods) were removed by v76 with the rest of
+ * the old payment system, so this route only reports gateway-backed methods.
  */
 export async function GET(request: NextRequest) {
   const auth = await authenticateRequest(request);
@@ -100,46 +100,6 @@ export async function GET(request: NextRequest) {
         available: hasFawryGateway,
       },
     ];
-
-    // v134: Also check for teacher-specific manual payment methods
-    // (from the payment_methods table). These are manual channels like
-    // Vodafone Cash, Instapay, etc. that the teacher configured.
-    // Only fetch if the user is a student.
-    const authHeader = request.headers.get('authorization');
-    if (authHeader) {
-      try {
-        // Get the student's linked teachers.
-        const { data: linkedTeachers } = await supabaseServer
-          .from('teacher_student_links')
-          .select('teacher_id')
-          .eq('student_id', auth.user.id)
-          .eq('status', 'approved');
-
-        const teacherIds = (linkedTeachers ?? []).map(
-          (t: { teacher_id: string }) => t.teacher_id
-        );
-
-        if (teacherIds.length > 0) {
-          const { data: manualMethods } = await supabaseServer
-            .from('payment_methods')
-            .select('id, name, icon, account_identifier, contact_for_confirmation, teacher_id')
-            .in('teacher_id', teacherIds)
-            .eq('is_active', true)
-            .order('sort_order', { ascending: true });
-
-          for (const m of (manualMethods ?? []) as Array<Record<string, unknown>>) {
-            methods.push({
-              id: `manual-${m.id}`,
-              label: String(m.name ?? 'طريقة دفع'),
-              icon: String(m.icon ?? '💰'),
-              available: true,
-            });
-          }
-        }
-      } catch {
-        // Non-critical — manual methods are optional.
-      }
-    }
 
     // Filter to only available methods.
     const availableMethods = methods.filter(m => m.available);
