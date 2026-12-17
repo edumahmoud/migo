@@ -16,6 +16,10 @@ export { supabaseUrl };
 export const supabase = isSupabaseConfigured
   ? createBrowserClient(supabaseUrl, supabaseAnonKey, {
       auth: {
+        // v334: PKCE made explicit. @supabase/ssr already defaults to it, but
+        // this is the security-relevant flow choice, so it must not depend on
+        // a library default that could change under us.
+        flowType: 'pkce',
         // Disable automatic URL session detection to prevent race conditions.
         // The app handles PKCE code exchange explicitly:
         // - OAuth: server-side in /auth/callback/route.ts

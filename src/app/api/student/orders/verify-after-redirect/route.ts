@@ -5,6 +5,7 @@ import { requireStudent, authErrorResponse } from '@/lib/auth-helpers';
 import { logPaymentEvent } from '@/lib/payment/logger';
 // v112: per-teacher commission resolver + v88 fees-on-top split helper
 import { getEffectiveCommissionRate, calculateSharesFromOrderFees, OrderFeesSnapshotError } from '@/lib/payment/commission';
+import { resolveOrderPeriodDaysForSubject, periodEndFromDays } from '@/lib/payment/period';
 
 // Import the payment core (registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -75,6 +76,8 @@ interface OrderRow {
   student_id: string;
   subject_id: string;
   amount: number;
+  // v333: period snapshot — fallbacks must honour it instead of assuming 30 days.
+  plan_duration_days?: number | null;
   // v110: post-v88 orders carry base_amount + fees_total + grand_total.
   // The activate_subscription_after_payment RPC checks against grand_total
   // (NOT amount) for these orders — so we MUST fetch + pass grand_total.
@@ -186,7 +189,7 @@ export async function POST(request: NextRequest) {
 
   const { data: pendingOrders, error: pendingErr } = await supabaseServer
     .from('orders')
-    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref')
+    .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref, plan_duration_days')
     .eq('student_id', studentId)
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
@@ -236,7 +239,7 @@ export async function POST(request: NextRequest) {
   if (sessionIdsToCheck.size > 0) {
     const { data: paidSessionOrders } = await supabaseServer
       .from('orders')
-      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref')
+      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref, plan_duration_days')
       .in('checkout_session_id', Array.from(sessionIdsToCheck))
       .eq('status', 'paid')
       .not('provider_order_ref', 'is', null);
@@ -412,7 +415,7 @@ export async function POST(request: NextRequest) {
         if (o.checkout_session_id) {
           const { data: sessionOrders } = await supabaseServer
             .from('orders')
-            .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref')
+            .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref, plan_duration_days')
             .eq('checkout_session_id', o.checkout_session_id)
             .eq('status', 'pending');
           if (sessionOrders && sessionOrders.length > 0) {
@@ -534,6 +537,7 @@ export async function POST(request: NextRequest) {
             });
             const now = new Date().toISOString();
             const fallbackPaymentId = perOrderPaymentId; // keep the real Paymob transaction id on receipts
+            const periodDays = await resolveOrderPeriodDaysForSubject(supabaseServer, ord);
 
             // 1. UPSERT subject_students (enrollment)
             const { error: enrollErr } = await supabaseServer
@@ -546,8 +550,8 @@ export async function POST(request: NextRequest) {
                 enrolled_at: now,
                 monthly_price: Number(ord.amount),
                 current_period_start: now,
-                current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                current_period_end: periodEndFromDays(periodDays),
+                next_billing_at: periodEndFromDays(periodDays),
               }, { onConflict: 'subject_id,student_id' });
 
             if (enrollErr) {
@@ -752,7 +756,7 @@ export async function POST(request: NextRequest) {
         if (merchantOrderId) {
           const { data: orderById } = await supabaseServer
             .from('orders')
-            .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref')
+            .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, checkout_session_id, provider_order_ref, plan_duration_days')
             .eq('id', merchantOrderId)
             .maybeSingle();
 
@@ -1010,6 +1014,7 @@ export async function POST(request: NextRequest) {
           }
 
           // RPC failed (e.g., amount_mismatch) → fall back to direct enrollment
+          const periodDays = await resolveOrderPeriodDaysForSubject(supabaseServer, ord);
           console.warn('[verify-after-redirect:debug] Strategy 2: RPC failed, doing direct enrollment', {
             orderId: ord.id,
             rpcError: rpcErr?.message || rpcResultObj.error,
@@ -1026,8 +1031,8 @@ export async function POST(request: NextRequest) {
               enrolled_at: now,
               monthly_price: Number(ord.grand_total ?? ord.amount),
               current_period_start: now,
-              current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-              next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              current_period_end: periodEndFromDays(periodDays),
+              next_billing_at: periodEndFromDays(periodDays),
             }, { onConflict: 'subject_id,student_id' });
 
           if (enrollErr) {
@@ -1356,6 +1361,7 @@ async function activateOrder(
 
   if (rpcErr || rpcFailedSoftHelper) {
     // Fallback: direct enrollment + payments + financial_ledger
+    const periodDays = await resolveOrderPeriodDaysForSubject(supabaseServer, o);
     // (matches Strategy 0 fallback — creates ALL financial records)
     const now = new Date().toISOString();
     const fallbackPaymentId = perOrderPaymentId; // keep the real Paymob transaction id on receipts
@@ -1371,8 +1377,8 @@ async function activateOrder(
         enrolled_at: now,
         monthly_price: Number(o.amount),
         current_period_start: now,
-        current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        next_billing_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        current_period_end: periodEndFromDays(periodDays),
+        next_billing_at: periodEndFromDays(periodDays),
       }, { onConflict: 'subject_id,student_id' });
 
     // 2. Mark order as paid + activate student account

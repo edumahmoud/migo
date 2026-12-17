@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 
 /**
  * POST /api/student/activation/link-teacher
@@ -27,6 +28,18 @@ const BodySchema = z.object({
 export async function POST(request: NextRequest) {
   const auth = await requireEligibleStudent(request);
   if (!auth.success) return authErrorResponse(auth);
+
+  // Teacher codes are short and sequential, so this endpoint is the one place where
+  // guessing is cheap. Cap the attempts per student before the lookup runs.
+  const limit = await checkRateLimitDistributed(request, {
+    userId: auth.user.id,
+    maxRequests: 10,
+    windowMs: 10 * 60_000,
+    scope: 'activation-teacher-lookup',
+  });
+  if (!limit.allowed) {
+    return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
+  }
 
   let body: unknown;
   try {
@@ -124,7 +137,9 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     success: true,
     link: upserted,
-    teacher: { id: teacherRow.id, name: teacherRow.name, email: teacherRow.email },
+    // The student needs the link, not the teacher's contact details: a code lookup
+    // must not hand out an email address.
+    teacher: { id: teacherRow.id },
   });
 }
 

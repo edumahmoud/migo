@@ -13,6 +13,7 @@
  *   - Concurrent-safe key locking
  */
 
+import { runWithKeyRotation } from '../key-rotation';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import type { GenerativeModel, GenerationConfig } from '@google/generative-ai';
 import type {
@@ -375,6 +376,12 @@ export class GeminiProvider implements AiProvider {
   readonly id: ProviderId = 'gemini';
   readonly name = 'Google Gemini';
 
+  /** True when at least one Gemini key is present. */
+  isConfigured(): boolean {
+    initKeyPool();
+    return keyPool.length > 0;
+  }
+
   async chat(
     systemPrompt: string,
     userPrompt: string,
@@ -383,67 +390,48 @@ export class GeminiProvider implements AiProvider {
     const overallTimeoutMs = options?.timeoutMs ?? AI_CALL_TIMEOUT_MS;
     const useNonStream = options?.nonStream ?? false;
 
-    // Try up to all healthy keys
-    const maxAttempts = keyPool.length || 1;
-    let lastError: AiProviderError | null = null;
-    let attemptsOnCurrentKey = 0;
-
-    for (let attempt = 0; attempt < maxAttempts + 1; attempt++) {
-      let keyState: KeyState;
-      try {
-        keyState = getNextHealthyKey();
-      } catch (err) {
-        // No healthy keys available
-        if (isAiError(err)) throw err;
-        throw new AiProviderError(
-          'RATE_LIMIT',
-          'جميع مفاتيح الذكاء الاصطناعي غير متاحة حالياً. يرجى المحاولة بعد دقيقة',
-          'gemini',
-        );
-      }
-
-      try {
-        const result = useNonStream
-          ? await this.nonStreamChat(keyState, systemPrompt, userPrompt, options, overallTimeoutMs)
-          : await this.streamChat(keyState, systemPrompt, userPrompt, options, overallTimeoutMs);
-
-        markKeySuccess(keyState);
-        return result;
-      } catch (error: unknown) {
-        const classified = isAiError(error)
-          ? error as AiProviderError
-          : classifyGeminiError(error);
-
-        // Mark the key as failed
-        markKeyFailed(keyState, classified.code);
-        lastError = classified;
-
-        console.warn(
-          `[Gemini] Key #${keyState.index + 1} failed (attempt ${attempt + 1}):`,
-          classified.code,
-          '- Rotating to next key',
-        );
-
-        // For timeout, retry same key once before rotating
-        if (classified.code === 'TIMEOUT' && attemptsOnCurrentKey < 1) {
-          attemptsOnCurrentKey++;
-          attempt--; // Don't count this as a key rotation
-          await new Promise(r => setTimeout(r, 1000)); // Brief pause before retry
-          continue;
-        }
-        attemptsOnCurrentKey = 0;
-
-        // Don't rotate on non-retryable errors
-        if (classified.code === 'NOT_CONFIGURED') {
-          throw classified;
-        }
-
-        // Continue to next key
-        continue;
-      }
+    // v339: the pool must be initialized before its size is read — the old
+    // `keyPool.length || 1` was evaluated while the pool was still empty, so
+    // maxAttempts was always 1 and a third key could never be reached.
+    initKeyPool();
+    if (keyPool.length === 0) {
+      throw new AiProviderError(
+        'NOT_CONFIGURED',
+        'خدمة الذكاء الاصطناعي غير مفعلة حالياً. يرجى التواصل مع الإدارة',
+        'gemini',
+      );
     }
 
-    throw lastError || new AiProviderError('UNKNOWN', 'فشل الاتصال بالذكاء الاصطناعي بعد عدة محاولات', 'gemini');
+    // Round-robin: start where the last request left off, then wrap.
+    const startIndex = currentKeyIndex % keyPool.length;
+    const orderedKeys = [...keyPool.slice(startIndex), ...keyPool.slice(0, startIndex)];
+
+    const rotation = await runWithKeyRotation<KeyState, string>({
+      keys: orderedKeys,
+      providerId: 'gemini',
+      attempt: (keyState) =>
+        useNonStream
+          ? this.nonStreamChat(keyState, systemPrompt, userPrompt, options, overallTimeoutMs)
+          : this.streamChat(keyState, systemPrompt, userPrompt, options, overallTimeoutMs),
+      onAttempt: (keyState) => {
+        keyState.lastUsedAt = Date.now();
+        keyState.totalRequests++;
+      },
+      onFailure: (keyState, classified) => {
+        markKeyFailed(keyState, classified.code);
+        console.warn(
+          `[Gemini] Key #${keyState.index + 1} failed:`,
+          classified.code,
+          '- rotating to next key',
+        );
+      },
+      onSuccess: (keyState) => {
+        markKeySuccess(keyState);
+        currentKeyIndex = (keyState.index + 1) % keyPool.length;
+      },
+    });
+
+    return rotation.result;
   }
 
   /**
@@ -654,6 +642,9 @@ export class GeminiProvider implements AiProvider {
    */
   async ocrPdf(pdfBase64: string, prompt: string, budgetMs: number = 45000): Promise<string> {
     const deadline = Date.now() + budgetMs;
+    // v339: initialize before reading the size, or maxAttempts is always 1 and
+    // OCR never rotates past the first key.
+    initKeyPool();
     const maxAttempts = keyPool.length || 1;
     let lastError: AiProviderError | null = null;
 

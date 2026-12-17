@@ -3,6 +3,8 @@ import { webhookEventIdentity } from '@/lib/payment/webhook-event-key';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import { supabaseServer } from '@/lib/supabase-server';
+import { recordPaymentAnomaly } from '@/lib/payment/anomalies';
+import { paymobFeeFromPayload } from '@/lib/finance/gateway-fee-actuals';
 
 // Import the payment core (this also registers the Paymob adapter)
 import '@/lib/payment/providers/all';
@@ -328,6 +330,18 @@ export async function POST(request: NextRequest) {
   // refunds — even if the guards below were to change. It sits after HMAC on
   // purpose: an unauthenticated caller must not be able to burn a key.
   const eventIdentity = webhookEventIdentity(rawBody, provider ?? resolvedGatewayId ?? null);
+
+  // Paymob reports the fee and its VAT inside the transaction it just posted, so the
+  // activation can post the real number without a second call. When the callback has
+  // no fee fields this is null and the inquiry endpoint answers instead.
+  let providerFee: ReturnType<typeof paymobFeeFromPayload> = null;
+  if ((provider ?? '').toLowerCase() === 'paymob') {
+    try {
+      providerFee = paymobFeeFromPayload(JSON.parse(rawBody) as Record<string, unknown>);
+    } catch {
+      providerFee = null;
+    }
+  }
   const providerKey = (provider ?? resolvedGatewayId ?? 'unknown').toLowerCase();
   const verifiedTxn = (webhookResult.providerTransactionId ?? '').trim();
   const eventKey = verifiedTxn ? `${providerKey}:tx:${verifiedTxn}` : eventIdentity.key;
@@ -585,6 +599,24 @@ export async function POST(request: NextRequest) {
           message: `Session total ${sessionTotal} got ${webhookResult.amount}`,
           durationMs: Date.now() - startTime,
         });
+        const anomaly = await recordPaymentAnomaly({
+          kind: 'session_amount_mismatch',
+          provider: webhookResult.provider,
+          providerRef: webhookResult.orderId ?? null,
+          expected: sessionTotal,
+          received: webhookResult.amount ?? null,
+          currency: webhookResult.currency ?? null,
+          detail: 'Session total did not match the provider amount',
+        });
+        // v337: never answer 200 as though the mismatch were recorded when it was not.
+        // 503 makes the provider retry the same callback, and the dedupe index keeps
+        // the retry from creating a second row.
+        if (!anomaly.recorded) {
+          return NextResponse.json(
+            { ok: false, error: 'anomaly_not_recorded', detail: anomaly.error },
+            { status: 503 },
+          );
+        }
         return NextResponse.json({ ok: true, ignored: 'session_amount_mismatch' });
       }
 
@@ -601,6 +633,24 @@ export async function POST(request: NextRequest) {
           message: `Session currencies ${Array.from(sessionCurrencies).join(',')} got ${webhookResult.currency}`,
           durationMs: Date.now() - startTime,
         });
+        const anomaly = await recordPaymentAnomaly({
+          kind: 'session_currency_mismatch',
+          provider: webhookResult.provider,
+          providerRef: webhookResult.orderId ?? null,
+          expected: Array.from(sessionCurrencies).join(','),
+          received: webhookResult.currency ?? null,
+          currency: webhookResult.currency ?? null,
+          detail: 'Session currencies did not match the provider currency',
+        });
+        // v337: never answer 200 as though the mismatch were recorded when it was not.
+        // 503 makes the provider retry the same callback, and the dedupe index keeps
+        // the retry from creating a second row.
+        if (!anomaly.recorded) {
+          return NextResponse.json(
+            { ok: false, error: 'anomaly_not_recorded', detail: anomaly.error },
+            { status: 503 },
+          );
+        }
         return NextResponse.json({ ok: true, ignored: 'session_currency_mismatch' });
       }
 
@@ -745,6 +795,7 @@ export async function POST(request: NextRequest) {
           const feeParams = await activationFeeParams({
             gatewayId: sessOrder.gateway_id ?? resolvedGatewayId ?? null,
             transactionId: perOrderPaymentId,
+            providerFee,
             currency: sessOrder.currency,
             orderId: sessOrder.id,
             siblings: orderMinorUnits(sessOrders.map((s) => ({ id: s.id, amount: Number(s.grand_total ?? s.amount) }))) ?? [],
@@ -914,6 +965,7 @@ export async function POST(request: NextRequest) {
         const feeParams = await activationFeeParams({
           gatewayId: sessOrder.gateway_id ?? resolvedGatewayId ?? null,
           transactionId: perOrderPaymentId,
+          providerFee,
           currency: sessOrder.currency,
           orderId: sessOrder.id,
           siblings: orderMinorUnits(sessOrders.map((s) => ({ id: s.id, amount: Number(s.grand_total ?? s.amount) }))) ?? [],
@@ -990,6 +1042,25 @@ export async function POST(request: NextRequest) {
       message: `Expected grand_total=${expectedAmount} (base=${o.base_amount ?? 'n/a'} fees=${o.fees_total ?? 'n/a'}) got ${webhookResult.amount}`,
       durationMs: Date.now() - startTime,
     });
+    const anomaly = await recordPaymentAnomaly({
+          kind: 'amount_mismatch',
+      provider: webhookResult.provider,
+      orderId: o.id,
+      providerRef: webhookResult.orderId ?? null,
+      expected: expectedAmount,
+      received: webhookResult.amount ?? null,
+      currency: webhookResult.currency ?? null,
+      detail: `base=${o.base_amount ?? 'n/a'} fees=${o.fees_total ?? 'n/a'}`,
+    });
+    // v337: never answer 200 as though the mismatch were recorded when it was not.
+    // 503 makes the provider retry the same callback, and the dedupe index keeps
+    // the retry from creating a second row.
+    if (!anomaly.recorded) {
+      return NextResponse.json(
+        { ok: false, error: 'anomaly_not_recorded', detail: anomaly.error },
+        { status: 503 },
+      );
+    }
     return NextResponse.json({ ok: true, ignored: 'amount_mismatch' });
   }
 
@@ -1004,6 +1075,25 @@ export async function POST(request: NextRequest) {
       message: `Expected ${o.currency} got ${webhookResult.currency}`,
       durationMs: Date.now() - startTime,
     });
+    const anomaly = await recordPaymentAnomaly({
+          kind: 'currency_mismatch',
+      provider: webhookResult.provider,
+      orderId: o.id,
+      providerRef: webhookResult.orderId ?? null,
+      expected: o.currency,
+      received: webhookResult.currency ?? null,
+      currency: webhookResult.currency ?? null,
+      detail: 'Order currency did not match the provider currency',
+    });
+    // v337: never answer 200 as though the mismatch were recorded when it was not.
+    // 503 makes the provider retry the same callback, and the dedupe index keeps
+    // the retry from creating a second row.
+    if (!anomaly.recorded) {
+      return NextResponse.json(
+        { ok: false, error: 'anomaly_not_recorded', detail: anomaly.error },
+        { status: 503 },
+      );
+    }
     return NextResponse.json({ ok: true, ignored: 'currency_mismatch' });
   }
 
@@ -1088,6 +1178,7 @@ export async function POST(request: NextRequest) {
     const feeParams = await activationFeeParams({
       gatewayId: (o as { gateway_id?: string | null }).gateway_id ?? resolvedGatewayId ?? null,
       transactionId: webhookResult.providerTransactionId ?? null,
+      providerFee,
       currency: o.currency,
       orderId: o.id,
       siblings: orderMinorUnits([{ id: o.id, amount: Number(o.grand_total ?? o.amount) }]) ?? [],

@@ -10,6 +10,14 @@
     {
       "path": "/api/cron/coins-reconcile",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/reconcile-pending-orders",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/refund-reconcile",
+      "schedule": "30 5 * * *"
     }
   ]
 }

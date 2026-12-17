@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 import { streamFromStorage } from '@/lib/stream-file';
 import { PRIVATE_BUCKETS, canAccessFile, type PrivateBucket } from '@/lib/file-access';
-import { mintPlayToken, verifyPlayToken } from '@/lib/play-token';
+import { mintPlayToken, verifyPlayToken, playTokenConfigured } from '@/lib/play-token';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -26,6 +26,12 @@ const VIDEO_BUCKETS = new Set(['user-files', 'video-files']);
 const VIDEO_EXT = /\.(mp4|m4v|webm|mov|mkv|ogv)$/i;
 
 export async function GET(request: NextRequest) {
+  if (!playTokenConfigured()) {
+    return NextResponse.json(
+      { error: 'تشغيل الفيديو غير مهيأ' },
+      { status: 503, headers: { 'Cache-Control': 'private, no-store' } }
+    );
+  }
   const sp = request.nextUrl.searchParams;
   const token = sp.get('t');
   const bucket = sp.get('bucket') ?? '';
@@ -87,7 +93,9 @@ async function authorizeAndMint(
 
   const url = request.nextUrl.clone();
   url.search = '';
-  url.searchParams.set('t', mintPlayToken(bucket, path, auth.user.id, 60));
+  const token = mintPlayToken(bucket, path, auth.user.id, 60);
+  if (!token) return null;
+  url.searchParams.set('t', token);
   url.searchParams.set('bucket', bucket);
   url.searchParams.set('path', path);
   return NextResponse.redirect(url, {

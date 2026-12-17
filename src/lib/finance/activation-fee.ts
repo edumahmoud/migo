@@ -56,6 +56,11 @@ export interface ActivationFeeInput {
   /** Every order the transaction paid, with what each was charged, in minor units. */
   siblings: readonly { id: string; paidMinor: number }[];
   credentials?: GatewayCredentialsLike;
+  /**
+   * The fee the provider already reported in the callback that triggered this
+   * activation. When present for Paymob, the inquiry call is skipped entirely.
+   */
+  providerFee?: ActualFee | null;
   /** Injectable for tests. */
   fetchFee?: (provider: string, txnId: string, creds: GatewayCredentialsLike) => Promise<ActualFee>;
   /**
@@ -144,7 +149,11 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
 
   let actual: ActualFee;
   try {
-    actual = await (input.fetchFee ?? fetchActualGatewayFee)(provider, transactionId, credentials);
+    // A Paymob callback carries the transaction object, so its fee is already in
+    // hand. Asking the inquiry endpoint again would be a second network call for
+    // a number we were just given.
+    const fromCallback = provider === 'paymob' ? input.providerFee ?? null : null;
+    actual = fromCallback ?? await (input.fetchFee ?? fetchActualGatewayFee)(provider, transactionId, credentials);
   } catch (err) {
     const unavailable = err as { detail?: { status?: number; body?: string; kind?: FeeLookupFailure['kind'] }; reason?: string; message?: string };
     const failure: FeeLookupFailure = {
@@ -176,6 +185,7 @@ export async function activationFeeParams(input: ActivationFeeInput): Promise<Ac
         reportedCurrency: actual.currency,
         grossMinor,
         currency: input.currency,
+        source: actual.source === 'paymob_trx' ? 'paymob_trx' : 'paymob_inquiry',
       })
     : kashierActivationFee({ raw: actual.raw, grossMinor, currency: input.currency });
   if (decision.kind !== 'post_actual') {

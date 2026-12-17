@@ -28,7 +28,7 @@ describe('what the paid paths hand the activation', () => {
     expect(params).toEqual({ p_actual_gateway_fee: 5.7, p_actual_fee_source: 'kashier_trx' });
   });
 
-  test('Paymob posts the commission it reports, like Kashier', async () => {
+  test('Paymob posts the commission it reports, plus the 14% VAT it did not send, labelled derived', async () => {
     const params = await activationFeeParams({
       provider: 'paymob',
       transactionId: '593809492',
@@ -37,7 +37,8 @@ describe('what the paid paths hand the activation', () => {
       siblings: [{ id: 'o1', paidMinor: 10000 }],
       fetchFee: async () => ({ fee: 5.7, vat: null, currency: 'EGP', source: 'paymob_inquiry', raw: {} }),
     });
-    expect(params).toEqual({ p_actual_gateway_fee: 5.7, p_actual_fee_source: 'paymob_inquiry' });
+    // 5.70 fee + 0.80 derived VAT (14%, rounded to the piastre)
+    expect(params).toEqual({ p_actual_gateway_fee: 6.5, p_actual_fee_source: 'paymob_inquiry_derived' });
   });
 
   test('a Paymob zero is not posted: the job waits for the queue instead', async () => {

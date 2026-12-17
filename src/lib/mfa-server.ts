@@ -24,18 +24,43 @@ export function invalidateMfaCache(userId: string) {
   factorCache.delete(userId);
 }
 
-async function hasVerifiedTotp(userId: string): Promise<boolean> {
-  const hit = factorCache.get(userId);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.has;
+type FactorState = 'enrolled' | 'none' | 'unknown';
+
+/** One read of the factor list. null means the read itself failed. */
+async function readVerifiedTotp(userId: string): Promise<boolean | null> {
   try {
     const { data, error } = await supabaseServer.auth.admin.mfa.listFactors({ userId });
-    if (error) return false; // fail open only on lookup error: never lock admins out by a read failure
-    const has = (data?.factors ?? []).some((f) => f.factor_type === 'totp' && f.status === 'verified');
-    factorCache.set(userId, { has, at: Date.now() });
-    return has;
+    if (error) return null;
+    return (data?.factors ?? []).some((f) => f.factor_type === 'totp' && f.status === 'verified');
   } catch {
-    return false;
+    return null;
   }
+}
+
+/**
+ * Whether this admin has a verified authenticator factor.
+ *
+ * 'unknown' is not the same as 'none': if the factor read fails we cannot tell
+ * whether MFA applies, and answering 'none' would let an admin who did enrol sail
+ * through on an aal1 session whenever that one read breaks. So the answer is
+ * 'unknown', the caller refuses with a retryable error, and nothing is cached.
+ */
+async function hasVerifiedTotp(userId: string): Promise<FactorState> {
+  const hit = factorCache.get(userId);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.has ? 'enrolled' : 'none';
+
+  let has = await readVerifiedTotp(userId);
+  if (has === null) has = await readVerifiedTotp(userId); // one retry before refusing
+  if (has === null) return 'unknown';
+
+  // v340: only a POSITIVE answer is cached. Caching 'none' was the dangerous
+  // direction: an admin who enrolled a factor a moment ago could still be read as
+  // "no factor" for up to the TTL and sail through on an aal1 session. A negative
+  // now costs one factor read per admin request, which is the cheap side of the
+  // trade. The cache key is the user id, and the factor list is per user, so one
+  // account's state can never be served for another.
+  if (has) factorCache.set(userId, { has, at: Date.now() });
+  return has ? 'enrolled' : 'none';
 }
 
 /** Returns an error response body when MFA is required but the session is aal1, else null. */
@@ -43,7 +68,17 @@ export async function checkAdminMfa(
   request: NextRequest,
   userId: string,
 ): Promise<{ success: false; error: string; status: number } | null> {
-  if (!(await hasVerifiedTotp(userId))) return null;
+  const factorState = await hasVerifiedTotp(userId);
+  if (factorState === 'none') return null;
+  if (factorState === 'unknown') {
+    // Admin surface only: refuse rather than let a failing read downgrade MFA, and
+    // say it is retryable so an admin reads it as an outage, not a wrong code.
+    return {
+      success: false,
+      error: 'تعذّر إكمال التحقق من المصادقة الآن. أعد المحاولة بعد لحظات.',
+      status: 503,
+    };
+  }
   let aal: string | null = null;
   const header = request.headers.get('authorization');
   if (header?.startsWith('Bearer ')) {

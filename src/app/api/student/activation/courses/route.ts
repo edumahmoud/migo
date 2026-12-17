@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { getBannedTeacherIds } from '@/lib/banned-teachers';
 import { requireEligibleStudent, authErrorResponse } from '@/lib/auth-helpers';
+import { checkRateLimitDistributed } from '@/lib/rate-limit-server';
 
 /**
  * GET /api/student/activation/courses
@@ -17,6 +18,18 @@ export async function GET(request: NextRequest) {
   if (!auth.success) return authErrorResponse(auth);
 
   const studentId = auth.user.id;
+
+  // The same lookup surface as link-teacher: cap how many code searches one student
+  // can run, so sequential codes cannot be walked at speed.
+  const limit = await checkRateLimitDistributed(request, {
+    userId: auth.user.id,
+    maxRequests: 20,
+    windowMs: 10 * 60_000,
+    scope: 'activation-course-lookup',
+  });
+  if (!limit.allowed) {
+    return NextResponse.json({ success: false, error: 'محاولات كثيرة، حاول بعد قليل' }, { status: 429 });
+  }
 
   // ── Course-code lookup ──
   // The pre-activation screen can search by course code instead of teacher code.

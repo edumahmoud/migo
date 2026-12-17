@@ -2,7 +2,9 @@
  * AI Layer — Provider Manager
  *
  * Orchestrates all AI providers with:
- *   - Fallback chain: Gemini → Cerebras → OpenRouter → Graceful failure
+ *   - Fallback chain: Gemini → Cerebras → Groq → OpenRouter → Graceful failure
+ *     (v339: only providers whose keys are present take part; Gemini itself
+ *     rotates across every configured GOOGLE_API_KEY_n inside one request)
  *   - Automatic key rotation within Gemini
  *   - Aggressive caching
  *   - Retry logic with exponential backoff
@@ -29,6 +31,7 @@ import { AiProviderError, isAiError } from './types';
 import { geminiProvider } from './providers/gemini';
 import { cerebrasProvider } from './providers/cerebras';
 import { openrouterProvider } from './providers/openrouter';
+import { groqProvider } from './providers/groq';
 import { getCache, setCache, generateCacheHash, contentHash } from './cache';
 import { PROMPT_VERSION } from './prompts';
 import {
@@ -67,8 +70,30 @@ import {
 const PROVIDER_CHAIN: AiProvider[] = [
   geminiProvider,
   cerebrasProvider,
+  groqProvider,
   openrouterProvider,
 ];
+
+/**
+ * v339: only providers that actually have their configuration are part of the
+ * chain. A provider whose key is unset cannot serve a request, and listing it
+ * made the code advertise a fallback that could never happen and counted a
+ * missing provider as a failure path.
+ */
+export function configuredChain(chain: AiProvider[] = PROVIDER_CHAIN): AiProvider[] {
+  return chain.filter((p) => (p.isConfigured ? p.isConfigured() : true));
+}
+
+/** Which providers are configured right now, and which are skipped for lack of a key. */
+export function providerChainStatus(): { active: string[]; skipped: string[] } {
+  const active: string[] = [];
+  const skipped: string[] = [];
+  for (const p of PROVIDER_CHAIN) {
+    const configured = p.isConfigured ? p.isConfigured() : true;
+    (configured ? active : skipped).push(p.id);
+  }
+  return { active, skipped };
+}
 
 // -------------------------------------------------------
 // Observability
@@ -171,7 +196,17 @@ async function chatWithFallback(
   let lastError: AiProviderError | null = null;
   let primaryError: AiProviderError | null = null; // Track primary provider error separately
 
-  for (const provider of PROVIDER_CHAIN) {
+  const chain = configuredChain();
+  if (chain.length === 0) {
+    console.error('[ProviderManager] No AI provider is configured — nothing in the chain can serve this request');
+    throw new AiProviderError(
+      'NOT_CONFIGURED',
+      'خدمة الذكاء الاصطناعي غير مفعلة حالياً. يرجى التواصل مع الإدارة',
+      'gemini',
+    );
+  }
+
+  for (const provider of chain) {
     const remainingBudget = globalDeadline - Date.now();
 
     // Skip this provider if not enough time remains for a useful attempt
@@ -1102,7 +1137,17 @@ export async function checkAllProvidersHealth(): Promise<{
 }> {
   const providers: Record<string, ProviderHealth> = {};
 
-  for (const provider of PROVIDER_CHAIN) {
+  const chain = configuredChain();
+  if (chain.length === 0) {
+    console.error('[ProviderManager] No AI provider is configured — nothing in the chain can serve this request');
+    throw new AiProviderError(
+      'NOT_CONFIGURED',
+      'خدمة الذكاء الاصطناعي غير مفعلة حالياً. يرجى التواصل مع الإدارة',
+      'gemini',
+    );
+  }
+
+  for (const provider of chain) {
     try {
       providers[provider.id] = await provider.checkHealth();
     } catch (err) {

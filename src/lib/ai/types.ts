@@ -27,7 +27,7 @@ export type AiErrorCode =
   | 'UNKNOWN';          // Unclassified error
 
 /** Provider identifiers used in error tracking and observability */
-export type ProviderId = 'gemini' | 'cerebras' | 'openrouter' | 'unknown';
+export type ProviderId = 'gemini' | 'cerebras' | 'openrouter' | 'groq' | 'unknown';
 
 /**
  * Custom error class for AI provider errors.
@@ -108,6 +108,14 @@ export interface ApiKeyEntry {
 export interface AiProvider {
   readonly id: ProviderId;
   readonly name: string;
+
+  /**
+   * True when this provider has the configuration it needs (usually an API
+   * key). The provider manager uses it to leave unconfigured providers out of
+   * the fallback chain entirely, so a missing key is never counted as a
+   * failure path.
+   */
+  isConfigured?(): boolean;
 
   /** Send a chat request (streaming or non-streaming) */
   chat(
