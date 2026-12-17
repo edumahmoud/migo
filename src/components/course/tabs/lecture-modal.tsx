@@ -295,7 +295,7 @@ export default function LectureModal({
           const res = await fetch('/api/users/batch', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ userIds: studentIds }),
+            body: JSON.stringify({ userIds: studentIds, purpose: 'contact' }),
           });
           if (res.ok) {
             const { users } = await res.json();
@@ -349,7 +349,7 @@ export default function LectureModal({
           const res = await fetch('/api/users/batch', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ userIds: absentIds }),
+            body: JSON.stringify({ userIds: absentIds, purpose: 'contact' }),
           });
           if (res.ok) {
             const { users } = await res.json();
@@ -371,7 +371,7 @@ export default function LectureModal({
         const res = await fetch('/api/users/batch', {
           method: 'POST',
           headers,
-          body: JSON.stringify({ userIds: absentIds }),
+          body: JSON.stringify({ userIds: absentIds, purpose: 'contact' }),
         });
         if (res.ok) {
           const { users } = await res.json();
@@ -429,7 +429,7 @@ export default function LectureModal({
           const res = await fetch('/api/users/batch', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ userIds: authorIds }),
+            body: JSON.stringify({ userIds: authorIds, purpose: 'contact' }),
           });
           if (res.ok) {
             const { users } = await res.json();

@@ -1947,7 +1947,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
               'Content-Type': 'application/json',
               ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
             },
-            body: JSON.stringify({ userIds: authorIds }),
+            body: JSON.stringify({ userIds: authorIds, purpose: 'contact' }),
           });
           if (res.ok) {
             const { users } = await res.json();
@@ -1987,7 +1987,7 @@ export default function LecturesTab({ profile, role, subjectId, subject, teacher
                 'Content-Type': 'application/json',
                 ...(sess?.access_token ? { 'Authorization': `Bearer ${sess.access_token}` } : {}),
               },
-              body: JSON.stringify({ userIds: [newNote.user_id] }),
+              body: JSON.stringify({ userIds: [newNote.user_id], purpose: 'contact' }),
             });
             if (res.ok) {
               const { users } = await res.json();

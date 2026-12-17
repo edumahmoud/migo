@@ -343,7 +343,7 @@ export default function TeacherDashboard({ profile, onSignOut }: TeacherDashboar
         const res = await fetch('/api/users/batch', {
           method: 'POST',
           headers: batchHeaders,
-          body: JSON.stringify({ userIds: allStudentIds }),
+          body: JSON.stringify({ userIds: allStudentIds, purpose: 'contact' }),
         });
         if (res.ok) {
           const { users } = await res.json();
