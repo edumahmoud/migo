@@ -135,6 +135,8 @@ export interface ExportGoogleFormResponse {
   success: boolean;
   data?: ExportGoogleFormResult;
   error?: string;
+  /** Stable machine code for the error, so a client can translate it. */
+  code?: string;
   authRequired?: boolean;
   authUrl?: string;
 }
@@ -157,6 +159,8 @@ export interface ListGoogleFormsResponse {
   success: boolean;
   forms?: GoogleFormListItem[];
   error?: string;
+  /** Stable machine code for the error, so a client can translate it. */
+  code?: string;
   nextPageToken?: string;
   authRequired?: boolean;
   authUrl?: string;
