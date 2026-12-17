@@ -25,7 +25,7 @@ export interface ActualFee {
   fee: number | null;
   vat: number | null;
   currency: string | null;
-  source: 'paymob_inquiry' | 'kashier_trx';
+  source: 'paymob_inquiry' | 'paymob_trx' | 'kashier_trx';
   /**
    * The provider's own order id for this payment, when it reports one: Kashier's
    * `body.order.orderId`, which is what their dashboard shows and what a person

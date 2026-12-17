@@ -12,6 +12,7 @@
 // ============================================================
 
 import { AiProviderError, isAiError } from './types';
+import type { ProviderId } from './types';
 
 export interface RotatableKey {
   index: number;
@@ -38,7 +39,7 @@ export interface KeyRotationOptions<K extends RotatableKey, R> {
   sleep?: (ms: number) => Promise<void>;
   /** How long to pause before the timeout retry (default 1000ms). */
   timeoutRetryDelayMs?: number;
-  providerId?: string;
+  providerId?: ProviderId;
 }
 
 export interface KeyRotationResult<R> {

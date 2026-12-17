@@ -44,7 +44,7 @@ export async function PATCH(request: NextRequest) {
   const result = await resolvePaymentAnomaly(id, {
     status,
     note: body.note ?? null,
-    resolvedBy: auth.userId ?? null,
+    resolvedBy: auth.user?.id ?? null,
   });
   if (!result.ok) {
     return NextResponse.json({ success: false, error: result.error }, { status: 500 });

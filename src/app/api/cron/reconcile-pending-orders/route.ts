@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
 
     const { data: pendingOrders, error: pendingErr } = await supabaseServer
       .from('orders')
-      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, provider_order_ref, created_at, plan_duration_days')
+      .select('id, student_id, subject_id, amount, base_amount, fees_total, grand_total, currency, status, gateway_id, provider_order_ref, created_at, plan_duration_days, checkout_session_id')
       .eq('status', 'pending')
       .not('provider_order_ref', 'is', null)
       .lt('created_at', twoMinutesAgo) // only orders older than 2 minutes
