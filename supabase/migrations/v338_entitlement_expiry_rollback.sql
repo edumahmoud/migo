@@ -51,5 +51,15 @@ create policy "Students can read subject files"
     )
   );
 
+drop policy if exists "Students can view videos in entitled subjects" on public.subject_videos;
+create policy "Students can view videos in enrolled subjects"
+  on public.subject_videos for select
+  using (subject_id in (select public.get_student_subject_ids(auth.uid())));
+
+drop policy if exists "Students can view files in entitled subjects" on public.subject_files;
+create policy "Students can view files in enrolled subjects"
+  on public.subject_files for select
+  using (subject_id in (select public.get_student_subject_ids(auth.uid())));
+
 drop function if exists public.get_student_subject_ids_entitled(uuid);
 commit;

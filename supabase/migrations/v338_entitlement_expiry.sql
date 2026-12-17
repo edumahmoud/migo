@@ -116,4 +116,18 @@ create policy "Students can read subject files"
     )
   );
 
+-- ── tables: subject_videos / subject_files ──────────────────────
+-- Found live after the first apply: the video and file *table* reads still used
+-- the display function, so an expired student could still list the row (and its
+-- URL) even though the storage object was gone. Repointed to the entitled set.
+drop policy if exists "Students can view videos in enrolled subjects" on public.subject_videos;
+create policy "Students can view videos in entitled subjects"
+  on public.subject_videos for select
+  using (subject_id in (select public.get_student_subject_ids_entitled(auth.uid())));
+
+drop policy if exists "Students can view files in enrolled subjects" on public.subject_files;
+create policy "Students can view files in entitled subjects"
+  on public.subject_files for select
+  using (subject_id in (select public.get_student_subject_ids_entitled(auth.uid())));
+
 commit;
