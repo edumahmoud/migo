@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     const userId = authResult.user.id;
     const body = await request.json();
-    const { title, questions, summaryId, subject_id, show_results, show_review, allow_retake, pass_threshold, lesson_id, unit_id, is_gate, difficulty_mode, content_scope, gate_mode, hide_key_on_retake, enforce_duration, strict_completion, allow_edit_with_attempts } = body;
+    const { title, questions, summaryId, subject_id, show_results, show_review, allow_retake, pass_threshold, lesson_id, unit_id, is_gate, difficulty_mode, content_scope, gate_mode, hide_key_on_retake, enforce_duration, strict_completion, allow_edit_with_attempts, shuffle_questions } = body;
 
     if (!title || !questions || !Array.isArray(questions)) {
       return NextResponse.json(
@@ -104,9 +104,9 @@ export async function POST(request: NextRequest) {
     const scope = parseContentScope(content_scope);
     if (scope) insertData.content_scope = scope;
 
-    // NOTE: shuffle_questions is a client-side-only feature.
-    // It is NOT stored in the DB (no such column exists).
-    // The quiz-view.tsx handles shuffling locally based on the toggle state.
+    // The shuffle setting belongs to the quiz: it decides the order the student
+    // sees, so it is stored rather than kept in the editor's React state.
+    if (shuffle_questions !== undefined) insertData.shuffle_questions = shuffle_questions !== false;
 
     const { data: quiz, error } = await supabaseServer
       .from('quizzes')
@@ -305,8 +305,7 @@ export async function PUT(request: NextRequest) {
       if (updates && typeof updates === 'object' && (updates as Record<string, unknown>).pass_threshold === null) {
         delete (updates as Record<string, unknown>).pass_threshold;
       }
-      const allowedFields = ['allow_retake', 'show_results', 'show_review', 'duration', 'is_finished', 'title', 'pass_threshold', 'lesson_id', 'unit_id', 'is_gate', 'difficulty_mode', 'content_scope', 'questions_per_page', 'require_bio', 'require_face', 'gate_mode', 'hide_key_on_retake', 'enforce_duration', 'strict_completion', 'allow_edit_with_attempts'];
-      // NOTE: shuffle_questions is NOT in the DB schema — it's a client-side-only feature
+      const allowedFields = ['allow_retake', 'show_results', 'show_review', 'duration', 'is_finished', 'title', 'pass_threshold', 'lesson_id', 'unit_id', 'is_gate', 'difficulty_mode', 'content_scope', 'questions_per_page', 'require_bio', 'require_face', 'gate_mode', 'hide_key_on_retake', 'enforce_duration', 'strict_completion', 'allow_edit_with_attempts', 'shuffle_questions'];
       const updateData: Record<string, unknown> = {};
       for (const field of allowedFields) {
         if (field in updates) {
@@ -541,7 +540,7 @@ export async function PUT(request: NextRequest) {
       // v136: preserve difficulty strategy metadata
       difficulty_mode: preservedSettings.difficulty_mode ?? null,
       content_scope: preservedSettings.content_scope ?? null,
-      // NOTE: shuffle_questions is NOT a DB column — it's client-side only
+      shuffle_questions: preservedSettings.shuffle_questions ?? true,
     };
 
     if (preservedSettings.duration !== undefined && preservedSettings.duration !== null) {

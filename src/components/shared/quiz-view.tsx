@@ -706,6 +706,10 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
       return;
     }
 
+    // The teacher's setting decides whether the order is shuffled; when it is off
+    // the quiz keeps its stored order and nothing is reordered.
+    if (quiz.shuffle_questions === false) return;
+
     // No saved progress — generate new shuffle
     const indices = Array.from({ length: quiz.questions.length }, (_, i) => i);
     for (let i = indices.length - 1; i > 0; i--) {
@@ -1238,7 +1242,12 @@ export default function QuizView({ quizId, onBack, profile, reviewMode }: QuizVi
         const res = await fetch('/api/quizzes/submit', {
           method: 'POST',
           headers: await getCachedAuthHeaders(),
-          body: JSON.stringify({ quizId, answers: finalAnswers.map((a) => ({ questionIndex: a.questionIndex, answer: a.answer })), ...(bioSecret ? { bioSecret } : {}), ...(facePassRef.current ? { facePass: facePassRef.current } : {}), ...(bioStartSecretRef.current ? { bioStartSecret: bioStartSecretRef.current } : {}) }),
+          // Answers travel with the question's stable id: the order on screen is
+          // per attempt, and grading must never depend on it.
+          body: JSON.stringify({ quizId, answers: finalAnswers.map((a) => {
+            const q = quiz?.questions?.[a.questionIndex] as (QuizQuestion & { id?: string }) | undefined;
+            return q?.id ? { questionId: q.id, answer: a.answer } : { questionIndex: a.questionIndex, answer: a.answer };
+          }), ...(bioSecret ? { bioSecret } : {}), ...(facePassRef.current ? { facePass: facePassRef.current } : {}), ...(bioStartSecretRef.current ? { bioStartSecret: bioStartSecretRef.current } : {}) }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {

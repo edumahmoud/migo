@@ -2852,7 +2852,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           // v136: difficulty strategy metadata
           difficulty_mode: quizDifficulty,
           content_scope: quizContentScope,
-          // NOTE: shuffle_questions is client-side only, not stored in DB
+          shuffle_questions: quizShuffleQuestions,
         }),
       });
 
@@ -2870,7 +2870,7 @@ export default function StudentDashboard({ profile, onSignOut }: StudentDashboar
           summary_id: quizConfigSummaryId,
           show_results: quizShowResults,
           allow_retake: quizAllowRetake,
-          // NOTE: shuffle_questions is client-side only, not stored in DB
+          shuffle_questions: quizShuffleQuestions,
         });
         if (!error) {
           toast.success(t('common.success'));
