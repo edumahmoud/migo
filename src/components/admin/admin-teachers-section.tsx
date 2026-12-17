@@ -1085,7 +1085,7 @@ export default function AdminTeachersSection() {
                                 // the ledger as a zero. The rate itself still comes from the
                                 // global setting exactly as before.
                                 <span
-                                  className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-200"
+                                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-900/20 dark:text-amber-200"
                                   title={t('adminTeachers.commissionUnsetTitle')}
                                 >
                                   <AlertTriangle className="h-3 w-3" />
