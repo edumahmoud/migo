@@ -5,8 +5,9 @@ import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 // Allowed MIME types for summary content images
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8MB
-// Reuse the public 'lesson-images' bucket (known to exist with public URLs)
-// so the same image works both in summaries and in lessons assigned from them.
+// Reuse the 'lesson-images' bucket so the same image works both in summaries and
+// in lessons assigned from them. The bucket is private: reads go through
+// /api/files/serve, which authenticates the caller before streaming bytes.
 const BUCKET_NAME = 'lesson-images';
 
 export const runtime = 'nodejs';
