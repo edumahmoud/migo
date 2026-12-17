@@ -5,20 +5,15 @@ import { supabaseServer } from '@/lib/supabase-server';
 /**
  * POST /api/auth/check-first-user
  *
- * RADICAL FIX: Determines if the authenticated user should be superadmin.
+ * v340: this endpoint reports a role. It never grants one.
  *
- * Logic:
- * 1. If NO superadmin exists in the DB → this user IS the first user → promote them
- * 2. If a superadmin already exists → this is NOT the first user → return their current role
+ * It used to promote the caller to superadmin whenever no superadmin row existed,
+ * which made a login a way to mint a platform owner. Promotion now happens only
+ * through POST /api/admin/bootstrap-superadmin, which needs a server secret and
+ * refuses once any superadmin exists.
  *
- * This ignores the `system_initialized` table because it can have stale data
- * from previous failed setup attempts. The ONLY reliable indicator is whether
- * a superadmin row exists in the `users` table.
- *
- * Promotion mechanism:
- * - PRIMARY: Set app_metadata.role = 'superadmin' via admin API (always works, bypasses DB constraints)
- * - SECONDARY: Try to UPDATE the DB profile to 'superadmin' (works if CHECK constraint has been fixed)
- * - FALLBACK: If DB UPDATE fails (CHECK constraint), override the returned profile role from app_metadata
+ * The endpoint stays because the client calls it after sign-in to learn its role.
+ * It returns the role stored on the profile and nothing else.
  */
 export async function POST(request: NextRequest) {
   {
@@ -81,7 +76,8 @@ export async function POST(request: NextRequest) {
 
     // ─── If profile exists and is already superadmin → done ───
     if (currentProfile?.role === 'superadmin') {
-      await syncAppMetadata(userId, 'superadmin');
+      // v340: no app_metadata write from a login path either. The DB role is the
+      // authority; the bootstrap endpoint keeps the metadata mirror in step.
       return NextResponse.json({
         success: true,
         promoted: false,
@@ -163,121 +159,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ─── This user should be superadmin ───
-    // Either: no superadmin exists (this is the first user)
-    // Or: app_metadata already says superadmin (previous partial promotion)
-    console.log(`[check-first-user] Promoting user ${userId} to superadmin (superadminExists=${superadminExists}, appRoleIsSuperadmin=${appRoleIsSuperadmin})`);
-
-    // Step 1: Set app_metadata.role = 'superadmin' (ALWAYS works, bypasses DB constraints)
-    await syncAppMetadata(userId, 'superadmin');
-
-    // Step 2: Try to update the DB profile to 'superadmin'
-    let finalProfile: Record<string, unknown> | null = null;
-    let dbRoleIsSuperadmin = false;
-
-    if (currentProfile) {
-      // Profile exists — try to UPDATE it to 'superadmin'
-      const promoted = await tryPromoteToSuperadmin(userId);
-      if (promoted) {
-        dbRoleIsSuperadmin = true;
-        finalProfile = promoted;
-      } else {
-        // Can't update DB — override role from app_metadata
-        finalProfile = { ...currentProfile, role: 'superadmin' };
-        console.warn(`[check-first-user] DB profile stuck at '${currentProfile.role}' — overriding from app_metadata`);
-      }
-    } else {
-      // Profile doesn't exist yet — try to CREATE it as 'superadmin'
-      const userName = authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'مستخدم';
-
-      const { data: newProfile, error: insertError } = await supabaseServer
-        .from('users')
-        .insert({
-          id: userId,
-          email: authUser.email || '',
-          name: userName,
-          role: 'superadmin',
-        })
-        .select()
-        .single();
-
-      if (!insertError && newProfile) {
-        dbRoleIsSuperadmin = true;
-        finalProfile = newProfile;
-        console.log('[check-first-user] Created first user profile as superadmin:', userId);
-      } else {
-        // superadmin INSERT failed — try 'admin' as fallback
-        console.warn('[check-first-user] Cannot insert as superadmin, trying admin:', insertError?.message);
-
-        const { data: adminProfile, error: adminInsertError } = await supabaseServer
-          .from('users')
-          .insert({
-            id: userId,
-            email: authUser.email || '',
-            name: userName,
-            role: 'admin',
-          })
-          .select()
-          .single();
-
-        if (adminInsertError) {
-          // Might be duplicate key (trigger already created it)
-          const err = adminInsertError as { code?: string; message?: string };
-          if (err.code === '23505' || (err.message || '').includes('duplicate key')) {
-            // Profile was created by the trigger — fetch it
-            const { data: retryProfile } = await supabaseServer
-              .from('users')
-              .select('*')
-              .eq('id', userId)
-              .single();
-
-            if (retryProfile) {
-              // Try to promote the existing profile
-              const promoted = await tryPromoteToSuperadmin(userId);
-              if (promoted) {
-                dbRoleIsSuperadmin = true;
-                finalProfile = promoted;
-              } else {
-                finalProfile = { ...retryProfile, role: 'superadmin' };
-                console.warn(`[check-first-user] DB profile stuck at '${retryProfile.role}' — overriding from app_metadata`);
-              }
-            }
-          } else {
-            console.error('[check-first-user] Error creating profile:', adminInsertError);
-          }
-        } else if (adminProfile) {
-          // Created as 'admin' — try to promote
-          const promoted = await tryPromoteToSuperadmin(userId);
-          if (promoted) {
-            dbRoleIsSuperadmin = true;
-            finalProfile = promoted;
-          } else {
-            finalProfile = { ...adminProfile, role: 'superadmin' };
-            console.warn('[check-first-user] DB profile is admin — overriding from app_metadata to superadmin');
-          }
-        }
-      }
-    }
-
-    // If we couldn't get/create a DB profile, construct a minimal one from app_metadata
-    if (!finalProfile) {
-      const userName = authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'مستخدم';
-      finalProfile = {
-        id: userId,
-        email: authUser.email || '',
-        name: userName,
-        role: 'superadmin', // From app_metadata
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-    }
-
+    // ─── v340: a login never grants a role ───
+    // Everything above can only conclude "no superadmin exists". It no longer
+    // promotes anyone: promotion is an explicit, secret-gated call to
+    // /api/admin/bootstrap-superadmin, so a login path can never mint a platform
+    // owner. The client still gets its current role and keeps working.
+    console.warn('[check-first-user] REFUSED promotion — logins never grant roles; use /api/admin/bootstrap-superadmin', {
+      caller: userId,
+      superadminExists,
+    });
     return NextResponse.json({
       success: true,
-      promoted: true,
-      role: 'superadmin',
-      user: finalProfile,
-      dbRoleIsSuperadmin,
+      promoted: false,
+      role: currentProfile?.role || null,
+      user: currentProfile || null,
     });
   } catch (error) {
     console.error('[check-first-user] Error:', error);
@@ -293,43 +188,12 @@ export async function POST(request: NextRequest) {
  * Returns the updated profile if successful, null if it fails
  * (e.g., CHECK constraint doesn't include 'superadmin').
  */
-async function tryPromoteToSuperadmin(userId: string): Promise<Record<string, unknown> | null> {
-  const { data, error } = await supabaseServer
-    .from('users')
-    .update({ role: 'superadmin', updated_at: new Date().toISOString() })
-    .eq('id', userId)
-    .select()
-    .single();
-
-  if (!error && data) {
-    return data;
-  }
-
-  const err = error as { code?: string; message?: string };
-  if (err.code === '23514' || (err.message || '').includes('check constraint') || (err.message || '').includes('violates')) {
-    console.warn('[check-first-user] CHECK constraint blocks superadmin — DB migration needed. App_metadata is already set as fallback.');
-  } else if (error) {
-    console.warn('[check-first-user] Failed to promote in DB:', error.message);
-  }
-
-  return null;
-}
 
 /**
  * Sync the user's role to Supabase auth app_metadata.
  * This ALWAYS works because it goes through the Auth admin API,
  * which bypasses DB-level CHECK constraints.
  */
-async function syncAppMetadata(userId: string, role: string): Promise<void> {
-  try {
-    await supabaseServer.auth.admin.updateUserById(userId, {
-      app_metadata: { role },
-    });
-    console.log(`[check-first-user] Synced app_metadata.role=${role} for user ${userId}`);
-  } catch (err) {
-    console.warn('[check-first-user] Failed to sync app_metadata (non-critical):', err);
-  }
-}
 
 import { apiNotFound } from '@/lib/api-not-found';
 export { apiNotFound as GET, apiNotFound as PUT, apiNotFound as PATCH, apiNotFound as DELETE, apiNotFound as HEAD, apiNotFound as OPTIONS };
