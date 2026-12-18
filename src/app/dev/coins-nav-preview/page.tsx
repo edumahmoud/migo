@@ -29,12 +29,14 @@ export default async function CoinsNavPreviewPage({
   const orders = [
     {
       id: 'o1', coins: 1000, price_egp: 100, currency: 'EGP', provider: 'sandbox',
-      provider_order_ref: 'coin_demo', status: 'pending', created_at: '2026-12-15T12:00:00Z',
+      provider_order_ref: 'coin_demo', provider_txn_id: null, status: 'pending', created_at: '2026-12-15T12:00:00Z', paid_at: null,
+      gateway_fee: null, gateway_fee_vat: null, gateway_fee_source: null,
       user: { name: 'طالب اختبار', email: 'qa.student@example.com', role: 'student' },
     },
     {
       id: 'o2', coins: 100, price_egp: 10, currency: 'EGP', provider: 'sandbox',
-      provider_order_ref: 'coin_demo2', status: 'credited', created_at: '2026-12-15T11:00:00Z',
+      provider_order_ref: 'coin_demo2', provider_txn_id: null, status: 'credited', created_at: '2026-12-15T11:00:00Z', paid_at: null,
+      gateway_fee: null, gateway_fee_vat: null, gateway_fee_source: null,
       user: { name: 'معلم اختبار', email: 'qa.teacher@example.com', role: 'teacher' },
     },
   ];
