@@ -31,6 +31,8 @@ export type CoinFeeFailure =
 export interface CoinFeeOutcome {
   recorded: boolean;
   reason?: CoinFeeFailure;
+  /** What the provider actually answered, so a missing fee can be diagnosed without a guess. */
+  detail?: string;
   /** The provider's own figure, in EGP, when it answered. */
   fee?: number;
   vat?: number;
@@ -65,10 +67,21 @@ export async function recordCoinOrderFee(input: CoinFeeInput): Promise<CoinFeeOu
   let actual;
   try {
     actual = await fetchActualGatewayFee(input.provider, input.providerTxnId, gateway.credentials);
-  } catch {
+  } catch (error) {
     // Provider down, key without Transactions: Read, path changed — all the same to us here: no
-    // number, so nothing is written and the next reconcile tries again.
-    return { recorded: false, reason: 'provider_error' };
+    // number, so nothing is written and the next reconcile tries again. The provider's own answer
+    // travels back with the failure, because "provider_error" alone diagnoses nothing.
+    const unavailable = error as { message?: string; detail?: { status?: number; body?: string; kind?: string } };
+    const status = unavailable?.detail?.status;
+    const body = unavailable?.detail?.body;
+    const detail = [status ? `HTTP ${status}` : null, body ?? null, unavailable?.detail?.kind ?? null]
+      .filter(Boolean)
+      .join(' ');
+    return {
+      recorded: false,
+      reason: 'provider_error',
+      detail: (detail || unavailable?.message || 'provider call failed').slice(0, 200),
+    };
   }
 
   const fee = Number(actual.fee);
