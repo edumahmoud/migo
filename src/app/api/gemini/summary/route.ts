@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generateSummary, refineTranscribedText, isAiError, type AiProviderError } from '@/lib/ai';
+import {
+  generateSummaryOutcome,
+  refineTranscribedText,
+  isAiError,
+  aiBudgetFor,
+  refineDeadlineFor,
+  partialNotice,
+  type AiProviderError,
+} from '@/lib/ai';
 import { cleanGeneratedDocument } from '@/lib/ai/output-guard';
 import { refineInChunks } from '@/lib/ai/chunked-refine';
 
@@ -118,7 +126,26 @@ export async function POST(request: NextRequest) {
     const authTime = Date.now() - requestStartTime;
     console.log('[Summary API] Generating summary for user:', userId, 'content length:', sanitizedContent.length, 'auth took:', authTime + 'ms');
 
-    const rawSummary = await generateSummary(sanitizedContent, studentName);
+    // What is actually left of this request, not a flat 53s that ignored the time
+    // already spent on auth, the gate and the coin hold.
+    const summaryBudget = aiBudgetFor(Date.now() - requestStartTime);
+    if (summaryBudget === 0) {
+      try { await releaseHold(coinsHold); } catch { /* best effort */ }
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'الطلب أخد وقت أطول من المتاح قبل ما نبدأ التلخيص. جرّب تاني — ولو النص طويل قسّمه لأجزاء أصغر.',
+          retryable: true,
+        },
+        { status: 503, headers: rateLimitHeaders }
+      );
+    }
+
+    const summaryOutcome = await generateSummaryOutcome(sanitizedContent, studentName, summaryBudget);
+    const rawSummary = summaryOutcome.text;
+    if (summaryOutcome.truncated) {
+      console.warn('[Summary API] summary is partial: the model was cut short with no time left to continue');
+    }
 
     // Nothing reaches the database unchecked: no chat preamble, no answer key, and no
     // number or name the source does not contain (see output-guard.ts).
@@ -208,6 +235,7 @@ export async function POST(request: NextRequest) {
           extractedText: rawContent,
           saved: dbSaveSucceeded,
           summaryId: savedSummaryId,
+          ...(summaryOutcome.truncated ? partialNotice() : {}),
         },
       },
       { headers: rateLimitHeaders }
@@ -381,7 +409,8 @@ export async function PUT(request: NextRequest) {
       const chunked = await refineInChunks({
         content: originalContent,
         maxChars: REFINE_CHUNK_CHARS,
-        deadlineMs: requestStartTime + 50000,
+        // The deadline is what is left of the function, not a fixed 50s from the start.
+        deadlineMs: refineDeadlineFor(requestStartTime),
         // Three parts at a time: the pool has three keys, and sequentially the 60s
         // function limit runs out before the end of a book this size.
         concurrency: 3,

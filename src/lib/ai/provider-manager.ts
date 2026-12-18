@@ -431,17 +431,24 @@ const MAX_CONTINUATION_ATTEMPTS = 3;
  *   5. If the text is STILL truncated after all attempts (or there is no
  *      budget left to continue it), throw instead of returning it.
  */
+export interface AiTextOutcome {
+  /** The text the model produced. */
+  text: string;
+  /** True when the model was cut short and no time was left to continue it. */
+  truncated: boolean;
+}
+
 async function enforceCompleteText(
   firstText: string,
   totalBudgetMs: number,
   startedAt: number,
   operation: string,
-): Promise<string> {
+): Promise<AiTextOutcome> {
   let text = firstText;
 
   for (let attempt = 1; attempt <= MAX_CONTINUATION_ATTEMPTS; attempt++) {
     if (!isTruncatedText(text)) {
-      return text;
+      return { text, truncated: false };
     }
 
     const remaining = totalBudgetMs - (Date.now() - startedAt) - CONTINUATION_SAFETY_MS;
@@ -481,7 +488,7 @@ async function enforceCompleteText(
         // Model answered [COMPLETE] (or nothing usable) — heuristic false
         // positive. Accept the text rather than erroring on good content.
         console.log(`[${operation}] Continuation signaled [COMPLETE] — accepting text as-is`);
-        return clean;
+        return { text: clean, truncated: false };
       }
       text = merged;
     } catch (err) {
@@ -493,12 +500,10 @@ async function enforceCompleteText(
     }
   }
 
-  // Still truncated — refuse to hand back incomplete output.
-  throw new AiProviderError(
-    'UNKNOWN',
-    'تعذر توليد المحتوى كاملاً خلال الوقت المتاح. يرجى المحاولة مرة أخرى — المحتوى الأطول قد يحتاج محاولة ثانية',
-    'unknown',
-  );
+  // Still truncated: hand back what the model produced and SAY it is partial.
+  // Throwing here threw away usable text; the caller now decides how to present it.
+  console.warn(`[${operation}] Output still truncated after continuation attempts — returning partial text (${text.length} chars)`);
+  return { text: stripTruncationMarkers(text), truncated: true };
 }
 
 // -------------------------------------------------------
@@ -514,12 +519,25 @@ async function enforceCompleteText(
  * retry message.
  */
 export async function generateSummary(content: string, studentName?: string): Promise<string> {
+  return (await generateSummaryOutcome(content, studentName)).text;
+}
+
+/**
+ * The same summary call, with the truth about whether the text is complete.
+ *
+ * `budgetMs` is what is actually left of the request (see src/lib/ai/budget.ts);
+ * the 53s default stays for callers that have no clock of their own.
+ */
+export async function generateSummaryOutcome(
+  content: string,
+  studentName?: string,
+  budgetMs?: number,
+): Promise<AiTextOutcome> {
   const truncatedContent = truncateContent(content);
   const name = extractFirstName(studentName);
 
-  // 53s total budget for the entire fallback chain — must fit within Vercel's 60s maxDuration
-  // (3s auth + 53s AI + 4s buffer for DB save = 60s)
-  const TOTAL_BUDGET_MS = 53000;
+  // Never more than the ceiling allows, whatever the caller passes.
+  const TOTAL_BUDGET_MS = Math.min(Math.max(budgetMs ?? 53000, 5000), 53000);
   const startedAt = Date.now();
 
   const firstText = await chatWithFallback(
@@ -540,10 +558,18 @@ export async function generateSummary(content: string, studentName?: string): Pr
  * v135j: output is completion-enforced like summaries.
  */
 export async function refineTranscribedText(content: string, studentName?: string): Promise<string> {
+  return (await refineTranscribedTextOutcome(content, studentName)).text;
+}
+
+export async function refineTranscribedTextOutcome(
+  content: string,
+  studentName?: string,
+  budgetMs?: number,
+): Promise<AiTextOutcome> {
   const truncatedContent = truncateContent(content);
   const name = extractFirstName(studentName);
 
-  const TOTAL_BUDGET_MS = 53000;
+  const TOTAL_BUDGET_MS = Math.min(Math.max(budgetMs ?? 53000, 5000), 53000);
   const startedAt = Date.now();
 
   const firstText = await chatWithFallback(
@@ -567,6 +593,16 @@ export async function translateContent(
   targetLanguage: string,
   studentName?: string,
 ): Promise<string> {
+  return (await translateContentOutcome(content, targetLanguage, studentName)).text;
+}
+
+/** The same translation call, with the truth about whether the text is complete. */
+export async function translateContentOutcome(
+  content: string,
+  targetLanguage: string,
+  studentName?: string,
+  budgetMs?: number,
+): Promise<AiTextOutcome> {
   const truncatedContent = truncateContent(content);
   const name = extractFirstName(studentName);
   // Map language codes to display names used inside the prompt
@@ -582,7 +618,7 @@ export async function translateContent(
   };
   const langName = LANG_NAMES[targetLanguage] || targetLanguage;
 
-  const TOTAL_BUDGET_MS = 53000;
+  const TOTAL_BUDGET_MS = Math.min(Math.max(budgetMs ?? 53000, 5000), 53000);
   const startedAt = Date.now();
 
   const firstText = await chatWithFallback(

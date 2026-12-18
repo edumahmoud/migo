@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withCoins } from '@/lib/coins/gate';
-import { translateContent, isAiError } from '@/lib/ai';
+import { translateContentOutcome, aiBudgetFor, partialNotice, isAiError } from '@/lib/ai';
 
 // IMPORTANT: On Vercel Hobby plan, maxDuration is capped at 60s.
 export const maxDuration = 60;
@@ -124,12 +124,30 @@ export async function PUT(request: NextRequest) {
     // Translate the current summary content (preserves Markdown)
     console.log('[Translate API] Translating summary:', summaryId, '→', target_language, 'length:', currentContent.length);
     // Coins: held before the call, settled only if the translation came back.
+    // What is actually left of the function, not a flat 53s that ignored the time
+    // already spent on auth, the gate and the version archive.
+    const translateBudget = aiBudgetFor(Date.now() - requestStartTime);
+    if (translateBudget === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'الطلب أخد وقت أطول من المتاح قبل ما نبدأ الترجمة. جرّب تاني — ولو النص طويل قسّمه لأجزاء أصغر.',
+          retryable: true,
+        },
+        { status: 503, headers: rateLimitHeaders }
+      );
+    }
+
     const translated = await withCoins(
       { userId: authResult.user.id, action: 'translate', ref: summaryId, chars: currentContent.length, note: 'ترجمة' },
-      () => translateContent(currentContent, target_language, translateStudentName),
+      () => translateContentOutcome(currentContent, target_language, translateStudentName, translateBudget),
     );
     if (translated.block) return translated.block;
-    const translatedText = translated.value as string;
+    const translateOutcome = translated.value as { text: string; truncated: boolean };
+    const translatedText = translateOutcome.text;
+    if (translateOutcome.truncated) {
+      console.warn('[Translate API] translation is partial: the model was cut short with no time left to continue');
+    }
 
     const aiTime = Date.now() - requestStartTime;
     console.log('[Translate API] Translation completed, length:', translatedText.length, 'total time:', aiTime + 'ms');
@@ -153,7 +171,7 @@ export async function PUT(request: NextRequest) {
         }
         return NextResponse.json({
           success: true,
-          data: { ...existing, summary_content: translatedText },
+          data: { ...existing, summary_content: translatedText, ...(translateOutcome.truncated ? partialNotice() : {}) },
           saved: dbUpdateSucceeded,
         }, { headers: rateLimitHeaders });
       }
@@ -176,7 +194,7 @@ export async function PUT(request: NextRequest) {
         console.error('[Translate API] Update error:', updateError.message);
         return NextResponse.json({
           success: true,
-          data: { ...existing, summary_content: translatedText },
+          data: { ...existing, summary_content: translatedText, ...(translateOutcome.truncated ? partialNotice() : {}) },
           saved: false,
         }, { headers: rateLimitHeaders });
       }
@@ -192,7 +210,7 @@ export async function PUT(request: NextRequest) {
       }
       return NextResponse.json({
         success: true,
-        data: { ...existing, summary_content: translatedText },
+        data: { ...existing, summary_content: translatedText, ...(translateOutcome.truncated ? partialNotice() : {}) },
         saved: false,
       }, { headers: rateLimitHeaders });
     }

@@ -5,7 +5,7 @@ import { authenticateRequest, authErrorResponse } from '@/lib/auth-helpers';
 export const maxDuration = 60;
 export const runtime = 'nodejs';
 import { supabaseServer } from '@/lib/supabase-server';
-import { generateSummary, isAiError } from '@/lib/ai';
+import { generateSummaryOutcome, aiBudgetFor, partialNotice, isAiError } from '@/lib/ai';
 import { checkRateLimit, getRateLimitHeaders, sanitizeString, safeErrorResponse } from '@/lib/api-security';
 
 /**
@@ -125,6 +125,7 @@ export async function GET(request: NextRequest) {
  * Body: { summaryId: string }
  */
 export async function PUT(request: NextRequest) {
+  const requestStartTime = Date.now();
   try {
     const authResult = await authenticateRequest(request);
     if (!authResult.success) return authErrorResponse(authResult);
@@ -212,7 +213,16 @@ export async function PUT(request: NextRequest) {
     } catch {
       // Name lookup failed — will use default
     }
-    const newSummary = await generateSummary(originalContent, regenStudentName);
+    // Budget from what is left of this request (the function is capped at 60s).
+    const regenBudget = aiBudgetFor(Date.now() - requestStartTime);
+    if (regenBudget === 0) {
+      return NextResponse.json(
+        { success: false, error: 'الطلب أخد وقت أطول من المتاح قبل ما نبدأ إعادة التلخيص. جرّب تاني.', retryable: true },
+        { status: 503 }
+      );
+    }
+    const regenOutcome = await generateSummaryOutcome(originalContent, regenStudentName, regenBudget);
+    const newSummary = regenOutcome.text;
 
     // Update the summary in the database
     const { data: updated, error: updateError } = await supabaseServer
@@ -233,6 +243,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: updated,
+      ...(regenOutcome.truncated ? partialNotice() : {}),
     }, { headers: rateLimitHeaders });
   } catch (error: unknown) {
     console.error('[Summaries API] PUT error:', error);

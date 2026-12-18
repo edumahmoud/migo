@@ -84,7 +84,9 @@ import type { Summary, Quiz, Score, UserAnswer, QuizQuestion } from '@/lib/types
 async function fetchWithRetry(
   url: string,
   options: RequestInit & { timeoutMs?: number } = {},
-  maxRetries: number = 3,
+  // One retry at most: every attempt re-runs the model from scratch, so three
+  // attempts meant minutes of waiting for a user who could have been told sooner.
+  maxRetries: number = 1,
 ): Promise<Response> {
   const { timeoutMs = 300000, ...fetchOptions } = options; // 5-minute default
   const controller = new AbortController();
@@ -127,6 +129,17 @@ async function fetchWithRetry(
 // response was lost (Vercel 60s timeout, network drop, etc.)
 // Returns the updated summary if content changed, null otherwise.
 // -------------------------------------------------------
+/**
+ * A partial result is still useful, but the user has to be told: the server says
+ * so with `partial: true` and an Arabic sentence. Silence here is how a cut-off
+ * summary reads as a finished one.
+ */
+function announcePartial(payload: { partial?: boolean; warning?: string } | null | undefined) {
+  if (payload && payload.partial && payload.warning) {
+    toast.warning(payload.warning, { duration: 8000 });
+  }
+}
+
 async function recoverSummaryFromDB(
   summaryId: string,
   previousContent: string,
@@ -1170,7 +1183,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         headers: await getCachedAuthHeaders(),
         body: JSON.stringify({ summaryId }),
         timeoutMs: 300000,
-      }, 3);
+      }, 1);
       const data = await res.json();
       if (res.ok && data.success) {
         summaryProgress.completeProgress(t('summary.completed'));
@@ -1277,7 +1290,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
           ...(quizDifficulty === 'mixed' ? { mixCounts: quizMixCounts } : {}),
         }),
         timeoutMs: 300000,
-      }, 3);
+      }, 1);
       const quizData = await quizRes.json();
       if (quizRes.ok && quizData.success) notifyCoinsChanged();
 
@@ -1367,7 +1380,7 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         headers: await getCachedAuthHeaders(),
         body: JSON.stringify({ quizId: relatedQuiz.id }),
         timeoutMs: 300000,
-      }, 3);
+      }, 1);
       const data = await res.json();
       if (res.ok && data.success) {
         setRelatedQuiz(data.data as Quiz);
@@ -1409,9 +1422,10 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         headers: await getCachedAuthHeaders(),
         body: JSON.stringify({ summaryId }),
         timeoutMs: 300000,
-      }, 3);
+      }, 1);
       const data = await res.json();
       if (res.ok && data.success) {
+        announcePartial(data);
         notifyCoinsChanged();
         refineProgress.completeProgress(t('summary.completed'));
         setSummary(data.data as Summary);
@@ -1472,9 +1486,10 @@ export default function SummaryView({ summaryId, onBack, onViewQuiz, teacherMode
         headers: await getCachedAuthHeaders(),
         body: JSON.stringify({ summaryId, target_language: targetLang }),
         timeoutMs: 300000,
-      }, 3);
+      }, 1);
       const data = await res.json();
       if (res.ok && data.success) {
+        announcePartial(data);
         notifyCoinsChanged();
         translateProgress.completeProgress(t('summary.completed'));
         setSummary(data.data as Summary);
