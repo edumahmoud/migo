@@ -37,6 +37,8 @@ interface CoinOrderRow {
   gateway_id: string | null;
   price_egp: number;
   currency: string;
+  /** The gateway's own transaction id, once a verified path has stamped it. */
+  provider_txn_id?: string | null;
 }
 
 const READ_BACK_ATTEMPTS = 3;
@@ -78,7 +80,7 @@ export async function loadCoinOrder(orderId: string): Promise<CoinOrderRow | nul
   if (!orderId) return null;
   const { data } = await supabaseServer
     .from('coin_orders')
-    .select('id, user_id, status, provider, provider_order_ref, provider_payment_ref, gateway_id, price_egp, currency')
+    .select('id, user_id, status, provider, provider_order_ref, provider_payment_ref, gateway_id, price_egp, currency, provider_txn_id')
     .eq('id', orderId)
     .maybeSingle();
   return (data as CoinOrderRow | null) ?? null;

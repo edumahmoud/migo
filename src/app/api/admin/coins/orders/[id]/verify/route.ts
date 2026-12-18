@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
 import { loadCoinOrder, settleCoinOrder } from '@/lib/coins/settle';
+import { recordCoinOrderFee } from '@/lib/coins/fees';
 
 /**
  * POST /api/admin/coins/orders/[id]/verify — re-ask the gateway about one coin order.
@@ -25,8 +26,26 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
 
   const settlement = await settleCoinOrder(order, { allowCancelled: true });
   switch (settlement.outcome) {
-    case 'credited':
-      return NextResponse.json({ success: true, credited: settlement.credited, balance: settlement.balance, order: { id: order.id, user_id: order.user_id } });
+    case 'credited': {
+      // An order that is already credited still gets its fee read here: the gateway's own figure
+      // is what the coin revenue is netted by, and a provider that was down when the credit landed
+      // must not leave the top-up looking fee-free until the next daily reconcile. The reason is
+      // returned, not swallowed, so a support person can see why a fee is still missing.
+      const fee = await recordCoinOrderFee({
+        orderId: order.id,
+        provider: order.provider,
+        gatewayId: order.gateway_id,
+        providerTxnId: order.provider_txn_id ?? null,
+        priceEgp: Number(order.price_egp),
+      });
+      return NextResponse.json({
+        success: true,
+        credited: settlement.credited,
+        balance: settlement.balance,
+        fee,
+        order: { id: order.id, user_id: order.user_id },
+      });
+    }
     case 'pending':
       return NextResponse.json({ success: false, status: settlement.status }, { status: 200 });
     case 'cancelled':
