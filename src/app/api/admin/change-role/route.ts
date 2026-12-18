@@ -231,17 +231,20 @@ export async function POST(request: NextRequest) {
         // Non-fatal — role change already succeeded
       }
 
-      // 9b. Pause all subjects OWNED by this teacher (teacher_id = userId)
-      //     Do NOT touch subject_teachers entries (co_teacher relationships)
-      //     — those subjects belong to OTHER teachers and should not be affected.
+      // 9b. The subjects this teacher owns stop taking new subscriptions — but they stay
+      //     open. Pausing them used to show «موقوف» to students who had already paid, which
+      //     took a course away from people whose money was taken for it. A promotion is not
+      //     a reason to close a course on its students.
+      //     Do NOT touch subject_teachers entries (co_teacher relationships) — those
+      //     subjects belong to OTHER teachers and are not affected.
       const { error: subjectUpdateError } = await supabaseServer
         .from('subjects')
-        .update({ is_paused: true, updated_at: new Date().toISOString() })
+        .update({ subscription_open: false, updated_at: new Date().toISOString() })
         .eq('teacher_id', userId)
-        .eq('is_paused', false);
+        .eq('subscription_open', true);
 
       if (subjectUpdateError) {
-        console.error('[change-role] Failed to pause subjects for former teacher:', subjectUpdateError.message);
+        console.error('[change-role] Failed to close subscriptions for former teacher:', subjectUpdateError.message);
         // Non-fatal — role change already succeeded
       }
     }
