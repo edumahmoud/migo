@@ -54,12 +54,18 @@ export async function spend(input: SpendInput): Promise<SpendResult> {
 export interface CreditInput {
   coinOrderId: string;
   providerTxnId?: string | null;
+  /**
+   * Only a provider-verified settlement passes this. It is the one way a cancelled order can still
+   * be credited, so a top-up a human rejected by mistake does not keep the buyer's money forever.
+   */
+  allowCancelled?: boolean;
 }
 
 export async function creditFromPayment(input: CreditInput): Promise<{ credited: boolean; balance: number }> {
   const { data, error } = await supabaseServer.rpc('coin_credit_from_payment', {
     p_coin_order_id: input.coinOrderId,
     p_provider_txn_id: input.providerTxnId ?? null,
+    p_allow_cancelled: input.allowCancelled === true,
   });
   if (error) throw new Error(`coin_credit_from_payment failed: ${error.message}`);
   const res = (data ?? {}) as { ok?: boolean; credited?: boolean; balance?: number; error?: string };

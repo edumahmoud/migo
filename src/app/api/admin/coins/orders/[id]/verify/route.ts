@@ -9,6 +9,11 @@ import { loadCoinOrder, settleCoinOrder } from '@/lib/coins/settle';
  * directly (never a reference typed by an admin), the amount and currency are checked against the
  * snapshot, and the credit is exact-once. It is the same settlement the buyer's own confirmation
  * uses — this only lets an admin run it for someone else, which the buyer-scoped endpoint cannot.
+ *
+ * It is also the recovery for a cancelled-but-paid top-up. `allowCancelled` lets a cancelled order
+ * be settled, and only here: the credit still requires the gateway itself to report a paid
+ * transaction whose amount and currency match the order, so this cannot mint coins from nothing.
+ * The order's ledger row is keyed on the order, so running it twice credits once.
  */
 export async function POST(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request);
@@ -18,12 +23,15 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const order = await loadCoinOrder(id);
   if (!order) return NextResponse.json({ success: false, error: 'الطلب غير موجود' }, { status: 404 });
 
-  const settlement = await settleCoinOrder(order);
+  const settlement = await settleCoinOrder(order, { allowCancelled: true });
   switch (settlement.outcome) {
     case 'credited':
       return NextResponse.json({ success: true, credited: settlement.credited, balance: settlement.balance, order: { id: order.id, user_id: order.user_id } });
     case 'pending':
       return NextResponse.json({ success: false, status: settlement.status }, { status: 200 });
+    case 'cancelled':
+      // Unreachable with allowCancelled; kept so the switch stays exhaustive if the option changes.
+      return NextResponse.json({ success: false, error: 'الطلب ملغي', status: 'cancelled' }, { status: 409 });
     case 'mismatch':
       return NextResponse.json({ success: false, error: 'المبلغ أو العملة لا يطابقان الطلب' }, { status: 409 });
     case 'failed':

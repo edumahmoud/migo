@@ -33,6 +33,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, credited: settlement.credited, balance: settlement.balance });
     case 'pending':
       return NextResponse.json({ success: false, status: settlement.status }, { status: 200 });
+    case 'cancelled':
+      // A cancelled top-up is not settled from the buyer's side; support re-asks the gateway and
+      // delivers it if the payment exists (see the admin verify route).
+      return NextResponse.json(
+        { success: false, error: 'هذا الطلب ملغي. لو تم خصم المبلغ تواصل مع الدعم لتسليم الكوينز.', code: 'ORDER_CANCELLED' },
+        { status: 409 },
+      );
     case 'mismatch':
       return NextResponse.json({ success: false, error: 'المبلغ أو العملة لا يطابقان الطلب' }, { status: 409 });
     case 'failed':

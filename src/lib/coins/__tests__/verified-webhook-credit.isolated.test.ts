@@ -12,7 +12,7 @@ import * as __realProvider from '@/lib/coins/provider';
 
 const state = {
   order: null as Record<string, unknown> | null,
-  creditCalls: [] as Array<{ coinOrderId: string; providerTxnId?: string }>,
+  creditCalls: [] as Array<{ coinOrderId: string; providerTxnId?: string; allowCancelled?: boolean }>,
   creditResult: { credited: true, balance: 1018 },
   stamped: null as Record<string, unknown> | null,
   readBackCalls: 0,
@@ -94,7 +94,8 @@ describe('creditCoinOrderFromVerifiedWebhook', () => {
     });
 
     expect(result).toEqual({ outcome: 'credited', credited: true, balance: 1018 });
-    expect(state.creditCalls).toEqual([{ coinOrderId: 'order-1', providerTxnId: 'TX-5565791891' }]);
+    // allowCancelled stays false for a live order: only a cancelled one is settled that way.
+    expect(state.creditCalls).toEqual([{ coinOrderId: 'order-1', providerTxnId: 'TX-5565791891', allowCancelled: false }]);
     // The read-back is the fallback, not the first authority: it must not even be asked.
     expect(state.readBackCalls).toBe(0);
     // The provider's number is stamped on the order so the reconcile can settle the same txn.

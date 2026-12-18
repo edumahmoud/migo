@@ -1,6 +1,7 @@
 import { supabaseServer } from '@/lib/supabase-server';
 import { creditFromPayment, getBalance } from '@/lib/coins/service';
 import { verifyCoinOrderByReference, verifyCoinPayment } from '@/lib/coins/provider';
+import { recordCoinOrderFeeQuietly } from '@/lib/coins/fees';
 
 /**
  * Settle one coin top-up from the provider's own read-back.
@@ -19,6 +20,8 @@ import { verifyCoinOrderByReference, verifyCoinPayment } from '@/lib/coins/provi
 export type CoinSettlement =
   | { outcome: 'credited'; balance: number; credited: boolean }
   | { outcome: 'pending'; status: string }
+  /** A cancelled order: only a provider-verified settlement may credit it (see `allowCancelled`). */
+  | { outcome: 'cancelled' }
   | { outcome: 'not_coin_order' }
   | { outcome: 'unavailable' }
   | { outcome: 'mismatch' }
@@ -38,6 +41,33 @@ interface CoinOrderRow {
 
 const READ_BACK_ATTEMPTS = 3;
 const READ_BACK_DELAY_MS = 2000;
+
+/**
+ * Credit, then keep the fee the gateway actually charged on the order.
+ *
+ * The fee lookup runs after the credit on purpose: the money has already moved, so a gateway that
+ * will not answer about its own fee must not turn a delivered top-up into an error. It is retried by
+ * the reconcile job, and `coin_orders.gateway_fee_source` stays NULL until a real number arrives.
+ */
+async function creditAndRecordFee(
+  order: CoinOrderRow,
+  transactionId: string,
+  allowCancelled: boolean,
+): Promise<{ credited: boolean; balance: number }> {
+  const result = await creditFromPayment({
+    coinOrderId: order.id,
+    providerTxnId: transactionId,
+    allowCancelled,
+  });
+  await recordCoinOrderFeeQuietly({
+    orderId: order.id,
+    provider: order.provider,
+    gatewayId: order.gateway_id,
+    providerTxnId: transactionId,
+    priceEgp: Number(order.price_egp),
+  });
+  return result;
+}
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,7 +135,9 @@ export async function creditCoinOrderFromVerifiedWebhook(input: {
   }
 
   try {
-    const result = await creditFromPayment({ coinOrderId: order.id, providerTxnId: input.transactionId as string });
+    // A verified callback is proof of payment, so it may also settle an order a human cancelled:
+    // the buyer paid, and the coins are the only thing they can still receive.
+    const result = await creditAndRecordFee(order, input.transactionId as string, order.status === 'cancelled');
     return { outcome: 'credited', credited: result.credited, balance: result.balance };
   } catch {
     // The RPC refused (already credited elsewhere, or a snapshot problem) — fall back to the
@@ -114,12 +146,20 @@ export async function creditCoinOrderFromVerifiedWebhook(input: {
   }
 }
 
-export async function settleCoinOrder(order: CoinOrderRow): Promise<CoinSettlement> {
+export async function settleCoinOrder(
+  order: CoinOrderRow,
+  options: { allowCancelled?: boolean } = {},
+): Promise<CoinSettlement> {
   if (order.status === 'credited') {
     return { outcome: 'credited', credited: false, balance: await getBalance(order.user_id) };
   }
+  // A cancelled order is only settleable from a provider-verified path (the admin support action and
+  // the reconcile job). The buyer's own page and the generic paths leave it alone: a cancellation
+  // that a human made on purpose must not be undone behind their back.
+  if (order.status === 'cancelled' && options.allowCancelled !== true) return { outcome: 'cancelled' };
   if (order.provider === 'sandbox' || order.provider === 'manual') return { outcome: 'unavailable' };
   if (!order.provider_order_ref) return { outcome: 'unavailable' };
+  const allowCancelled = order.status === 'cancelled' && options.allowCancelled === true;
 
   let lastStatus = 'pending';
   for (let attempt = 1; attempt <= READ_BACK_ATTEMPTS; attempt += 1) {
@@ -143,7 +183,7 @@ export async function settleCoinOrder(order: CoinOrderRow): Promise<CoinSettleme
           return { outcome: 'mismatch' };
         }
         try {
-          const result = await creditFromPayment({ coinOrderId: order.id, providerTxnId: answer.transactionId });
+          const result = await creditAndRecordFee(order, answer.transactionId, allowCancelled);
           return { outcome: 'credited', credited: result.credited, balance: result.balance };
         } catch (error) {
           return { outcome: 'failed', error: error instanceof Error ? error.message : 'credit_failed' };
@@ -179,7 +219,7 @@ export async function settleCoinOrder(order: CoinOrderRow): Promise<CoinSettleme
         return { outcome: 'mismatch' };
       }
       try {
-        const result = await creditFromPayment({ coinOrderId: order.id, providerTxnId: byReference.transactionId });
+        const result = await creditAndRecordFee(order, byReference.transactionId, allowCancelled);
         return { outcome: 'credited', credited: result.credited, balance: result.balance };
       } catch (error) {
         return { outcome: 'failed', error: error instanceof Error ? error.message : 'credit_failed' };

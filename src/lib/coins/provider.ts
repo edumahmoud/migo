@@ -3,6 +3,7 @@ import { decrypt } from '@/lib/payment/crypto';
 import { GatewayRegistry } from '@/lib/payment/registry';
 import { supabaseServer } from '@/lib/supabase-server';
 import type { CoinGateway } from '@/lib/coins/gateway';
+import type { GatewayConfiguration, GatewayCredentials } from '@/lib/payment/types';
 
 /**
  * The provider bridge for Coins.
@@ -62,6 +63,48 @@ export async function createCoinCheckout(
 }
 
 /**
+ * The decrypted credentials of the gateway a coin order was pinned to.
+ *
+ * The order carries `gateway_id`, so a retry after a default-gateway switch still asks the gateway
+ * that actually took the payment. Every provider call in the rail goes through this one lookup, so
+ * the fee lookup and the payment read-back can never read a different row.
+ */
+export interface CoinGatewayAccess {
+  id: string;
+  provider: string;
+  credentials: GatewayCredentials;
+  configuration?: GatewayConfiguration;
+}
+
+export async function loadCoinGatewayCredentials(input: {
+  provider: string;
+  gatewayId?: string | null;
+}): Promise<CoinGatewayAccess | null> {
+  let query = supabaseServer
+    .from('payment_gateways')
+    .select('id, provider, environment, credentials_encrypted, configuration_encrypted');
+
+  query = input.gatewayId
+    ? query.eq('id', input.gatewayId)
+    : query.eq('provider', input.provider).eq('environment', 'sandbox');
+
+  const { data } = await query.maybeSingle();
+  const row = data as {
+    id: string; provider: string; credentials_encrypted: string | null; configuration_encrypted: string | null;
+  } | null;
+  if (!row?.credentials_encrypted) return null;
+
+  return {
+    id: row.id,
+    provider: row.provider ?? input.provider,
+    credentials: decrypt(row.credentials_encrypted) as GatewayCredentials,
+    configuration: row.configuration_encrypted
+      ? (decrypt(row.configuration_encrypted) as GatewayConfiguration)
+      : undefined,
+  };
+}
+
+/**
  * Ask the provider what really happened to a coin payment (used by the reconciliation cron).
  *
  * The order carries the gateway and provider it was created with, so a retry after a default-gateway
@@ -73,25 +116,14 @@ export async function verifyCoinPayment(input: {
   providerOrderReference?: string | null;
   gatewayId?: string | null;
 }): Promise<{ status: string; transactionId?: string; amount?: number; currency?: string } | null> {
-  let query = supabaseServer
-    .from('payment_gateways')
-    .select('id, provider, environment, credentials_encrypted, configuration_encrypted');
-
-  query = input.gatewayId
-    ? query.eq('id', input.gatewayId)
-    : query.eq('provider', input.provider).eq('environment', 'sandbox');
-
-  const { data } = await query.maybeSingle();
-  const gateway = data as { credentials_encrypted: string | null; configuration_encrypted: string | null } | null;
-  if (!gateway?.credentials_encrypted) return null;
+  const gateway = await loadCoinGatewayCredentials({ provider: input.provider, gatewayId: input.gatewayId });
+  if (!gateway) return null;
 
   const adapter = GatewayRegistry.get(input.provider as never);
   if (!adapter || !adapter.capabilities.supportsVerify) return null;
 
-  const credentials = decrypt(gateway.credentials_encrypted);
-  const configuration = gateway.configuration_encrypted
-    ? decrypt(gateway.configuration_encrypted)
-    : undefined;
+  const credentials = gateway.credentials;
+  const configuration = gateway.configuration;
 
   const result = await adapter.verifyPayment(
     { paymentReference: input.paymentReference, providerOrderReference: input.providerOrderReference ?? undefined },
@@ -115,40 +147,51 @@ export async function verifyCoinPayment(input: {
  * merchant order id we sent (already stored as provider_order_ref) and needs no session id, so it
  * still settles a paid order when the session endpoint is useless.
  */
-export async function verifyCoinOrderByReference(input: {
+export type CoinPaymentLookup =
+  | { kind: 'paid'; transactionId: string; amount?: number; currency?: string }
+  | { kind: 'not_paid' }
+  /** The gateway was not asked, or could not answer — never evidence that nothing was paid. */
+  | { kind: 'unknown'; reason: 'no_gateway' | 'no_listing' | 'provider_error' };
+
+/**
+ * Ask the gateway about an order by the merchant reference we sent.
+ *
+ * The three answers are kept apart on purpose. A caller that is about to cancel an order must be
+ * able to tell "the gateway says nothing was paid" from "the gateway did not answer": treating the
+ * second as the first is how a paid order gets cancelled.
+ */
+export async function lookupCoinOrderPayment(input: {
   provider: string;
   providerOrderReference: string;
   gatewayId?: string | null;
-}): Promise<{ paid: boolean; transactionId?: string; amount?: number; currency?: string } | null> {
-  let query = supabaseServer
-    .from('payment_gateways')
-    .select('id, provider, environment, credentials_encrypted, configuration_encrypted');
-
-  query = input.gatewayId
-    ? query.eq('id', input.gatewayId)
-    : query.eq('provider', input.provider).eq('environment', 'sandbox');
-
-  const { data } = await query.maybeSingle();
-  const gateway = data as { credentials_encrypted: string | null; configuration_encrypted: string | null } | null;
-  if (!gateway?.credentials_encrypted) return null;
+}): Promise<CoinPaymentLookup> {
+  const gateway = await loadCoinGatewayCredentials({ provider: input.provider, gatewayId: input.gatewayId });
+  if (!gateway) return { kind: 'unknown', reason: 'no_gateway' };
 
   const adapter = GatewayRegistry.get(input.provider as never);
-  if (!adapter || typeof adapter.listTransactions !== 'function') return null;
-
-  const credentials = decrypt(gateway.credentials_encrypted);
-  const configuration = gateway.configuration_encrypted ? decrypt(gateway.configuration_encrypted) : undefined;
+  if (!adapter || typeof adapter.listTransactions !== 'function') return { kind: 'unknown', reason: 'no_listing' };
 
   try {
-    const transactions = await adapter.listTransactions(input.providerOrderReference, credentials, configuration);
+    const transactions = await adapter.listTransactions(input.providerOrderReference, gateway.credentials, gateway.configuration);
     const paidTx = (transactions || []).find((tx) => tx.success === true);
-    if (!paidTx) return null;
+    if (!paidTx) return { kind: 'not_paid' };
     return {
-      paid: true,
+      kind: 'paid',
       transactionId: paidTx.id,
       amount: typeof paidTx.amountCents === 'number' ? paidTx.amountCents / 100 : undefined,
       currency: paidTx.currency,
     };
   } catch {
-    return null;
+    return { kind: 'unknown', reason: 'provider_error' };
   }
+}
+
+export async function verifyCoinOrderByReference(input: {
+  provider: string;
+  providerOrderReference: string;
+  gatewayId?: string | null;
+}): Promise<{ paid: boolean; transactionId?: string; amount?: number; currency?: string } | null> {
+  const found = await lookupCoinOrderPayment(input);
+  if (found.kind !== 'paid') return null;
+  return { paid: true, transactionId: found.transactionId, amount: found.amount, currency: found.currency };
 }
