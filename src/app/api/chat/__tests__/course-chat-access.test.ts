@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
  */
 
 const ROUTE = readFileSync('src/app/api/chat/route.ts', 'utf8');
+const ACCESS = readFileSync('src/lib/chat/access.ts', 'utf8');
 const NAV = readFileSync('src/lib/notification-navigation.ts', 'utf8');
 const SECTION = readFileSync('src/components/shared/chat-section.tsx', 'utf8');
 const STORE = readFileSync('src/stores/app-store.ts', 'utf8');
@@ -27,18 +28,20 @@ describe('course chat access', () => {
   });
 
   test('a non-teaching role does not sit in a course chat', () => {
-    expect(ROUTE).toContain("// Any other role administers the platform; it does not sit in a course chat.");
-    expect(ROUTE).toContain("return 'course_closed'");
+    expect(ACCESS).toContain("// Any other role administers the platform; it does not sit in a course chat.");
+    expect(ACCESS).toContain("return 'course_closed'");
   });
 
   test('the list drops course chats that cannot be opened', () => {
     expect(ROUTE).toContain('filterCourseChats(authResult.user.id, sorted)');
+    expect(ACCESS).toContain('export async function filterCourseChats');
   });
 });
 
 describe('chat notifications', () => {
   test('only people who can open the course chat are notified', () => {
     expect(ROUTE).toContain('courseChatRecipients(convInfo.subject_id as string, otherParticipantIds)');
+    expect(ACCESS).toContain('export async function courseChatRecipients');
   });
 
   test('the link names the conversation', () => {
