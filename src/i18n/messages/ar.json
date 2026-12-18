@@ -2111,7 +2111,11 @@
     "typingDual": "{name1} و{name2} يكتبان...",
     "typingMultiple": "{name} وآخرون يكتبون...",
     "typingNow": "{names} يكتب الآن...",
-    "typingSingle": "{name} يكتب..."
+    "typingSingle": "{name} يكتب...",
+    "attach": "إرفاق صورة أو فيديو",
+    "attachHint": "صورة حتى 5 ميجابايت، أو فيديو حتى دقيقة واحدة (50 ميجابايت)",
+    "uploading": "جارٍ الرفع…",
+    "uploadFailed": "فشل رفع الملف"
   },
   "files": {
     "myFiles": "ملفاتي",

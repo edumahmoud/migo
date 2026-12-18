@@ -4,6 +4,7 @@ import { getAllUserSettings, setArchived, setHidden } from './conversation-store
 import { authenticateRequest, requireAdmin, authErrorResponse, verifyOwnership } from '@/lib/auth-helpers';
 import { insertNotificationsAndPush } from '@/lib/notifications-service';
 import { conversationAccess, accessError, filterCourseChats, courseChatRecipients } from '@/lib/chat/access';
+import { CHAT_MEDIA_BUCKET } from '@/lib/chat/media-limits';
 
 /**
  * Chat API Route
@@ -480,9 +481,27 @@ export async function GET(request: NextRequest) {
             senderMap.set((s as Record<string, unknown>).id as string, s as Record<string, unknown>);
           }
         }
+        // The bucket is private: readers get a short-lived signed URL for each attachment,
+        // signed in one call rather than one per message.
+        const attachmentPaths = [...new Set(
+          (messages || [])
+            .map((msg: Record<string, unknown>) => msg.attachment_path as string | null)
+            .filter((p): p is string => Boolean(p)),
+        )];
+        const signedUrls = new Map<string, string>();
+        if (attachmentPaths.length) {
+          const { data: signed } = await supabaseServer.storage
+            .from(CHAT_MEDIA_BUCKET)
+            .createSignedUrls(attachmentPaths, 60 * 60);
+          for (const item of signed ?? []) {
+            if (item.signedUrl && item.path) signedUrls.set(item.path, item.signedUrl);
+          }
+        }
+
         const enrichedMessages = (messages || []).map((msg: Record<string, unknown>) => ({
           ...msg,
           sender: senderMap.get(msg.sender_id as string) || null,
+          attachment_url: msg.attachment_path ? signedUrls.get(msg.attachment_path as string) ?? null : null,
         }));
 
         return NextResponse.json({ messages: enrichedMessages.reverse() });

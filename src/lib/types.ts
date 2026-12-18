@@ -855,6 +855,14 @@ export interface ChatMessage {
   sender_id: string;
   content: string;
   created_at: string;
+  /** One image or one one-minute video carried by the message (v345). */
+  attachment_path?: string | null;
+  attachment_type?: 'image' | 'video' | null;
+  attachment_mime?: string | null;
+  attachment_name?: string | null;
+  attachment_size?: number | null;
+  attachment_duration_seconds?: number | null;
+  attachment_url?: string | null;
   is_deleted?: boolean;
   is_edited?: boolean;
   edited_at?: string | null;

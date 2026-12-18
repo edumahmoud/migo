@@ -2,6 +2,7 @@
 
 import { subscribePoll } from '@/lib/shared-poller';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import type { ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSharedSocket, useSocketEvent, joinTypingPresence, leaveTypingPresence, broadcastTypingState, getTypingUsers, onTypingBroadcast, type TypingPresenceState } from '@/lib/socket';
 import {
@@ -27,6 +28,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  ImageIcon,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { RealtimeChannel } from '@supabase/supabase-js';
@@ -159,6 +161,8 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [participants, setParticipants] = useState<{ user_id: string; users: UserProfile }[]>([]);
   const [typingUsers, setTypingUsers] = useState<Map<string, string>>(new Map());
@@ -1077,6 +1081,65 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
   // =====================================================
   // Send message
   // =====================================================
+  // One image or one one-minute video. The server checks the type, the size and the
+  // video's length; this only picks the file and shows what happened.
+  const handleMediaSelected = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !activeConvId || uploading) return;
+
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('conversationId', activeConvId);
+      form.append('file', file);
+      const uploadRes = await fetch('/api/chat/upload', { method: 'POST', body: form });
+      const uploadJson = await uploadRes.json();
+      if (!uploadJson.success) {
+        toast.error(uploadJson.error || t('chat.uploadFailed'));
+        return;
+      }
+
+      const sendRes = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send-message',
+          conversationId: activeConvId,
+          senderId: profile.id,
+          content: '',
+          attachment: uploadJson.attachment,
+        }),
+      });
+      const sendJson = await sendRes.json();
+      if (sendJson.message?.id) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: sendJson.message.id as string,
+            sender_id: profile.id,
+            content: '',
+            created_at: (sendJson.message.created_at as string) ?? new Date().toISOString(),
+            attachment_path: uploadJson.attachment.path,
+            attachment_type: uploadJson.attachment.type,
+            attachment_mime: uploadJson.attachment.mime,
+            attachment_name: uploadJson.attachment.name,
+            attachment_size: uploadJson.attachment.size,
+            attachment_duration_seconds: uploadJson.attachment.duration_seconds,
+            attachment_url: uploadJson.attachment.type === 'image' ? URL.createObjectURL(file) : null,
+            sender: { id: profile.id, name: profile.name, email: profile.email, avatar_url: profile.avatar_url },
+          },
+        ]);
+      } else {
+        toast.error(sendJson.error || t('chat.uploadFailed'));
+      }
+    } catch {
+      toast.error(t('chat.uploadFailed'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSend = async () => {
     const content = newMessage.trim();
     if (!content || !activeConvId || sending) return;
@@ -1723,7 +1786,27 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
                     {t('chat.messageDeleted')}
                   </span>
                 ) : (
-                  msg.content
+                  <>
+                    {msg.attachment_url && msg.attachment_type === 'image' ? (
+                      <a href={msg.attachment_url} target="_blank" rel="noreferrer" className="block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={msg.attachment_url}
+                          alt={msg.attachment_name ?? t('chat.attach')}
+                          className="mb-1 max-h-64 w-auto max-w-full rounded-lg"
+                        />
+                      </a>
+                    ) : null}
+                    {msg.attachment_url && msg.attachment_type === 'video' ? (
+                      <video
+                        src={msg.attachment_url}
+                        controls
+                        playsInline
+                        className="mb-1 max-h-64 w-auto max-w-full rounded-lg"
+                      />
+                    ) : null}
+                    {msg.content}
+                  </>
                 )}
               </div>
 
@@ -2407,6 +2490,23 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
               {/* ─── Message input (pinned at bottom) ─── */}
               <div className="shrink-0 p-3 border-t bg-card sm:relative sticky bottom-0 z-10">
                 <div className="flex items-end gap-2">
+                  <input
+                    ref={mediaInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
+                    className="hidden"
+                    onChange={handleMediaSelected}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => mediaInputRef.current?.click()}
+                    disabled={uploading || sending}
+                    title={t('chat.attachHint')}
+                    aria-label={t('chat.attach')}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-muted/30 text-muted-foreground hover:text-sky-700 disabled:opacity-40 transition-colors"
+                  >
+                    {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+                  </button>
                   <input
                     type="text"
                     value={newMessage}

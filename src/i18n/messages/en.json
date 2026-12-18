@@ -2111,7 +2111,11 @@
     "typingDual": "{name1} and {name2} are typing...",
     "typingMultiple": "{name} and others are typing...",
     "typingNow": "{names} is typing...",
-    "typingSingle": "{name} is typing..."
+    "typingSingle": "{name} is typing...",
+    "attach": "Attach an image or video",
+    "attachHint": "An image up to 5 MB, or a video up to one minute (50 MB)",
+    "uploading": "Uploading…",
+    "uploadFailed": "Upload failed"
   },
   "files": {
     "myFiles": "My Files",
