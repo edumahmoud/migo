@@ -134,7 +134,11 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
   // The same request may carry an explicit acknowledgement, and every accepted override is
   // recorded with the numbers that triggered it.
   const ack = (body as { [PLATFORM_LOSS_ACK]?: unknown })[PLATFORM_LOSS_ACK] === true;
-  if (roundedValue !== null) {
+  // Zero is a decision, not a mistake: the platform can choose to take nothing on a teacher's
+  // sales. It used to be refused as a loss-making setting, so the admin could not save the number
+  // he meant. It is still recorded, so the choice is visible in the audit trail.
+  const isExplicitZero = roundedValue === 0;
+  if (roundedValue !== null && !isExplicitZero) {
     const [teacherShare, catalog] = await Promise.all([
       supabaseServer.from('users').select('gateway_fee_teacher_share').eq('id', teacherId).maybeSingle(),
       supabaseServer.from('fee_catalog').select('teacher_share_percent, gateway_fee_percent')
@@ -171,6 +175,21 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
         metadata: { assessment },
       });
     }
+  }
+
+  if (isExplicitZero && oldValue !== 0) {
+    await recordAuditEvent({
+      request,
+      category: 'finance',
+      action: 'commission.set_to_zero',
+      severity: 'info',
+      actor: { id: auth.user.id, email: auth.user.email ?? null, role: auth.role ?? null },
+      target: { type: 'user', id: teacherId, label: (teacher as { name: string | null }).name },
+      before: { commission_rate: oldValue },
+      after: { commission_rate: 0 },
+      changedFields: ['commission_rate'],
+      reason: 'صفر عمولة: اختيار صريح من الإدارة، مش إعداد ناقص',
+    });
   }
 
   // 2. Defense-in-depth: if the new value equals the old value, no-op
