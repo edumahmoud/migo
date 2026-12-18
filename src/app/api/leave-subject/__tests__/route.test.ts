@@ -16,20 +16,35 @@ mock.module('@/lib/supabase-server', () => {
     q.delete = () => { mode = 'delete'; return q; };
     q.insert = async (row: Record<string, unknown>) => { state.audits.push(row); return { error: null }; };
     q.eq = () => q;
-    q.single = async () => ({ data: table === 'users' ? { id: 's1', role: 'student' } : state.enrollment, error: null });
-    q.maybeSingle = async () => ({ data: state.enrollment, error: null });
+    // Only the two tables this route reads have rows. Everything else must answer
+    // empty: the old fake answered every table with the enrolment, so the ban
+    // lookup (`banned_users`) read a row and the route refused with 403.
+    const answer = () =>
+      table === 'users'
+        ? { id: 's1', role: 'student' }
+        : table === 'subject_students'
+          ? state.enrollment
+          : null;
+    q.single = async () => ({ data: answer(), error: null });
+    q.maybeSingle = async () => ({ data: answer(), error: null });
     q.then = (resolve: (v: unknown) => unknown) => {
       if (mode === 'delete') {
         state.deleted = true;
         return Promise.resolve({ error: null }).then(resolve);
       }
-      return Promise.resolve({ data: state.enrollment, error: null }).then(resolve);
+      return Promise.resolve({ data: answer(), error: null }).then(resolve);
     };
     return q;
   };
   return withGetSupabaseServerClient({
     supabaseServer: {
-      auth: { getUser: async () => ({ data: { user: { id: 's1', email: 's@x' } }, error: null }) },
+      auth: {
+        getUser: async () => ({ data: { user: { id: 's1', email: 's@x' } }, error: null }),
+        // The shared auth helper asks for the caller's authenticator factors before it
+        // lets a request through. Without this the read throws, the helper cannot tell
+        // whether MFA applies, and it refuses with a retryable error.
+        admin: { mfa: { listFactors: async () => ({ data: { factors: [] }, error: null }) } },
+      },
       from(table: string) {
         state.tables.push(table);
         return make(table);
