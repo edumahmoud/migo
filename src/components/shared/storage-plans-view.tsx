@@ -182,7 +182,30 @@ export default function StoragePlansView() {
 
   return (
     <div className="space-y-3" dir={direction}>
-      {/* ─── Storage Status Card ─── */}
+      {/* A normal account needs a line, not a card: the space is fine, so the only
+          thing worth showing is the number and a way to add more. The full card
+          comes back the moment the space is running out. */}
+      {!is_full && !isWarning ? (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/30 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <HardDrive className="h-4 w-4 shrink-0 text-sky-600 dark:text-foreground/70" />
+            <span className="truncate text-[12px] text-muted-foreground">
+              {t('storagePlans.storageSpace')} · {t('storagePlans.usedOf', { used: formatSize(used_mb, t), total: formatSize(total_quota, t) })}
+            </span>
+          </div>
+          {hasPlans && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 shrink-0 gap-1 border-sky-300 text-[11px] text-sky-700 hover:bg-sky-50 dark:border-border dark:text-foreground dark:hover:bg-sky-900/20"
+              onClick={() => setShowPlansModal(true)}
+            >
+              <Zap className="h-3 w-3" />
+              {t('storagePlans.increaseStorage')}
+            </Button>
+          )}
+        </div>
+      ) : (
       <Card className={`border-2 ${is_full ? 'border-rose-300' : isWarning ? 'border-amber-300' : 'border-border/60'}`}>
         <CardContent className="p-4 space-y-3">
           {/* Header row — now with the "{t('storagePlans.increaseStorage')}" button */}
@@ -291,6 +314,7 @@ export default function StoragePlansView() {
           )}
         </CardContent>
       </Card>
+      )}
 
       {/* ─── Storage Plans Modal ─── */}
       <Dialog open={showPlansModal} onOpenChange={setShowPlansModal}>
