@@ -50,6 +50,11 @@ const L = {
     full_access: 'كل الصلاحيات (افتراضي)',
     full_access_hint: 'هذا المشرف بلا صفوف صلاحيات، فيملك كل شيء كما كان قبل هذه الشاشة. أول حفظ يقصره على ما تختاره.',
     code: 'كود الدخول',
+    code_hint: 'كود الحساب الذي يسجّل به الدخول. يبقى كما هو بعد تغيير الدور، فمن كان طالبًا يحتفظ بكوده.',
+    select_all: 'اختيار الكل',
+    clear_all: 'إلغاء الكل',
+    group_all: 'الكل',
+    group_none: 'لا شيء',
   },
   en: {
     title: 'Supervisor permissions',
@@ -69,6 +74,11 @@ const L = {
     full_access: 'All capabilities (default)',
     full_access_hint: 'This admin has no capability rows, so they hold everything, as before this screen. The first save narrows them to what you tick.',
     code: 'Login code',
+    code_hint: 'The account code used to sign in. It stays the same after a role change, so an account that was a student keeps its code.',
+    select_all: 'Select all',
+    clear_all: 'Clear all',
+    group_all: 'All',
+    group_none: 'None',
   },
 } as const;
 
@@ -177,7 +187,9 @@ export default function AdminSupervisorPermissionsSection() {
                           <span className="block font-medium">{r.name ?? r.email ?? r.id}</span>
                           <span className="block text-[10px] text-muted-foreground">{r.email}</span>
                           {r.student_code ? (
-                            <span className="block text-[10px] text-muted-foreground">{l.code}: {r.student_code}</span>
+                            <span className="block text-[10px] text-muted-foreground" title={l.code_hint}>
+                              {l.code}: <span className="font-mono">{r.student_code}</span>
+                            </span>
                           ) : null}
                         </td>
                         <td className="p-2">
@@ -220,14 +232,63 @@ export default function AdminSupervisorPermissionsSection() {
                     {l.full_access_hint}
                   </p>
                 ) : null}
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[11px]"
+                    onClick={() => setDraft(new Set(CAPABILITIES.map((c) => c.key)))}
+                  >
+                    {l.select_all}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[11px]"
+                    onClick={() => setDraft(new Set())}
+                  >
+                    {l.clear_all}
+                  </Button>
+                </div>
                 {GROUPS.map((group) => {
                   const items = CAPABILITIES.filter((c) => c.group === group);
                   if (items.length === 0) return null;
                   return (
                     <div key={group}>
-                      <p className="mb-1 text-[11px] font-semibold text-muted-foreground">
-                        {GROUP_LABELS[group][locale === 'ar' ? 'ar' : 'en']}
-                      </p>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-muted-foreground">
+                          {GROUP_LABELS[group][locale === 'ar' ? 'ar' : 'en']}
+                        </p>
+                        <span className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            className="text-[10px] font-medium text-sky-700 hover:underline dark:text-foreground/80"
+                            onClick={() =>
+                              setDraft((prev) => {
+                                const next = new Set(prev);
+                                for (const cap of items) next.add(cap.key);
+                                return next;
+                              })
+                            }
+                          >
+                            {l.group_all}
+                          </button>
+                          <span className="text-[10px] text-muted-foreground">·</span>
+                          <button
+                            type="button"
+                            className="text-[10px] font-medium text-muted-foreground hover:underline"
+                            onClick={() =>
+                              setDraft((prev) => {
+                                const next = new Set(prev);
+                                for (const cap of items) next.delete(cap.key);
+                                return next;
+                              })
+                            }
+                          >
+                            {l.group_none}
+                          </button>
+                        </span>
+                      </div>
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                         {items.map((cap) => (
                           <label key={cap.key} className="flex items-start gap-2 text-xs">
