@@ -7753,6 +7753,8 @@
     "s_coinFees": "(−) Coin gateway fees",
     "s_coinNet": "(=) Net coin revenue",
     "s_totalProfit": "(=) Total net profit (courses + coins)",
+    "s_coinFeesUnread": "fees the gateway has not reported",
+    "s_coinFeesNote": "the coin net and the total profit are that much above the real figure until the gateway reports these fees. The figure is marked ≈.",
     "c_coins": "Net coin revenue",
     "c_coins_s": "Coin top-ups after the gateway's real fee.",
     "c_coins_orders": "top-ups",

@@ -82,7 +82,10 @@ describe('recordCoinOrderFee', () => {
   test('a gateway that will not answer writes nothing — no guessed fee', async () => {
     state.feeThrows = true;
     const result = await recordCoinOrderFee(base);
-    expect(result).toEqual({ recorded: false, reason: 'provider_error' });
+    expect(result.recorded).toBe(false);
+    expect(result.reason).toBe('provider_error');
+    // The provider's own answer travels with the refusal: "provider_error" alone diagnoses nothing.
+    expect(result.detail).toContain('401');
     expect(state.updates.length).toBe(0);
   });
 

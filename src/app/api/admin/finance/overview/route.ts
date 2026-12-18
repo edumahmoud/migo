@@ -8,6 +8,7 @@ import {
   marginPoints, pctChange, previousPeriod, resolvePeriod, summarize, toCents, trendPoints,
 } from '@/lib/finance/statement';
 import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo } from '@/lib/finance/ledger-summary';
+import { summarizeCoinRevenue, type CoinOrderRowLike } from '@/lib/finance/coins-revenue';
 
 /**
  * GET /api/admin/finance/overview?period=today|7d|month|last_month|year|all|custom&from=&to=&group=day|month|year
@@ -129,24 +130,8 @@ export async function GET(request: NextRequest) {
       const d = cairoDay(r.created_at);
       return d >= f && d <= t;
     });
-    const coinTotals = (rows: CoinOrderRow[]) => {
-      let grossC = 0, feeC = 0, count = 0, missingFees = 0, stranded = 0;
-      for (const r of rows) {
-        const paidEvidence = !!r.provider_txn_id || !!r.paid_at;
-        if (r.status === 'cancelled' && paidEvidence) stranded += 1;
-        if (r.status !== 'credited') continue;
-        count += 1;
-        grossC += toCents(r.price_egp);
-        if (r.gateway_fee_source === null || r.gateway_fee_source === undefined) {
-          missingFees += 1;
-          continue;
-        }
-        feeC += toCents(r.gateway_fee) + toCents(r.gateway_fee_vat);
-      }
-      return { grossC, feeC, netC: grossC - feeC, count, missingFees, stranded };
-    };
-    const C = coinTotals(coinsIn(from, to));
-    const CP = coinTotals(coinsIn(prev.from, prev.to));
+    const C = summarizeCoinRevenue(coinsIn(from, to) as CoinOrderRowLike[]);
+    const CP = summarizeCoinRevenue(coinsIn(prev.from, prev.to) as CoinOrderRowLike[]);
 
     // ── trend (per day / month / year) ──
     // Same rules as the statement cards: a refunded order carries its refund and its gateway fee (which
@@ -303,6 +288,8 @@ export async function GET(request: NextRequest) {
         coinRevenue: m(C.grossC),
         coinFees: m(C.feeC),
         coinNet: m(C.netC),
+        /** Delivered top-ups whose fee the gateway has not answered for: the fee line is a floor. */
+        coinFeesUnread: C.missingFees,
         totalNetProfit: m(T.netProfitC + C.netC),
       },
       coins: {
@@ -311,6 +298,7 @@ export async function GET(request: NextRequest) {
         net: m(C.netC),
         count: C.count,
         missingFees: C.missingFees,
+        feesUnread: C.feesUnread,
         /** Paid at the gateway but not delivered — the number that must never be above zero. */
         stranded: C.stranded,
       },

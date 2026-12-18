@@ -37,9 +37,11 @@ interface Overview {
     refundFees: number; expenses: number; netProfit: number; marginPct: number | null; check: { difference: number; ok: boolean }; noGatewayData: { orders: number; gross: number };
     /** The coins rail, stated next to the course book and added to the total at the end. */
     coinRevenue: number; coinFees: number; coinNet: number; totalNetProfit: number;
+    /** Delivered top-ups whose fee the gateway has not answered for: the coin fee line is a floor. */
+    coinFeesUnread: number;
   };
   /** Coin top-ups in the period: what was delivered, the fee the gateway took, and what is stuck. */
-  coins: { gross: number; fees: number; net: number; count: number; missingFees: number; stranded: number };
+  coins: { gross: number; fees: number; net: number; count: number; missingFees: number; stranded: number; feesUnread: boolean };
   cards: {
     courseRevenue: number; grossCollected: number; teachersShare: number; platformShare: number; gatewayFees: number;
     registeredStudents: number; subscriptions: number; coursesSold: number; uniqueStudents: number;
@@ -567,7 +569,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
     if (loading && !data) return <div className="text-sm text-muted-foreground py-10 text-center">{t('financeDash.loading')}</div>;
     if (error || !data) return (<div className="py-10 text-center space-y-3"><p className="text-sm text-destructive">{t('financeDash.error')}</p><Button variant="outline" onClick={() => void load()}>{t('financeDash.retry')}</Button></div>);
     const d = data; const s = d.statement; const c = d.cards; const x = d.extras;
-    const stmtRows: Array<{ label: string; value: number; strong?: boolean; negative?: boolean }> = [
+    // A coin fee the gateway has not reported yet is not zero: it is unknown. The rows below say so
+    // and the coin net carries an "≈" so nobody reads a ceiling as a settled figure.
+    const coinsUnread = s.coinFeesUnread > 0;
+    const approx = (value: number) => (coinsUnread ? `≈ ${money(value)}` : money(value));
+    const stmtRows: Array<{ label: string; value: number; strong?: boolean; negative?: boolean; hint?: string }> = [
       { label: t('financeDash.s_gross'), value: s.grossCollected, strong: true },
       { label: t('financeDash.s_fees'), value: s.gatewayFees, negative: true },
       { label: t('financeDash.s_refunds'), value: s.refunds, negative: true },
@@ -579,7 +585,14 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       { label: t('financeDash.s_profit'), value: s.netProfit, strong: true },
       // The coins rail: its own money, its own gateway fee, added to the profit at the end.
       { label: t('financeDash.s_coinGross'), value: s.coinRevenue },
-      { label: t('financeDash.s_coinFees'), value: s.coinFees, negative: true },
+      {
+        label: t('financeDash.s_coinFees'),
+        value: s.coinFees,
+        negative: true,
+        hint: coinsUnread
+          ? `${num(s.coinFeesUnread)} ${t('financeDash.s_coinFeesUnread')}`
+          : undefined,
+      },
       { label: t('financeDash.s_coinNet'), value: s.coinNet, strong: true },
       { label: t('financeDash.s_totalProfit'), value: s.totalNetProfit, strong: true },
     ];
@@ -667,14 +680,27 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <div className="divide-y rounded-xl border overflow-hidden">
               {stmtRows.map((r) => (
                 <div key={r.label} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${r.strong ? 'bg-sky-50 dark:bg-sky-950/40 font-bold' : ''}`}>
-                  <span className="min-w-0 flex-1 break-words text-sm">{r.label}</span>
+                  <span className="min-w-0 flex-1 break-words text-sm">
+                    {r.label}
+                    {r.hint ? <span className="block text-[11px] font-normal text-amber-600 dark:text-amber-400">{r.hint}</span> : null}
+                  </span>
                   <span className="text-end shrink-0 max-w-[60%]">
-                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-300' : ''}`} dir="ltr">{r.negative && r.value > 0 ? '−' : ''}{money(r.value)}</span>
+                    <span className={`block tabular-nums break-words ${r.negative ? 'text-rose-600 dark:text-rose-300' : ''}`} dir="ltr">
+                      {r.negative && r.value > 0 ? '−' : ''}
+                      {!r.negative && coinsUnread && (r.label === t('financeDash.s_coinNet') || r.label === t('financeDash.s_totalProfit'))
+                        ? approx(r.value)
+                        : money(r.value)}
+                    </span>
                     <span className="block text-xs font-normal text-muted-foreground" dir="ltr">{s.grossCollected > 0 ? `${((r.value / s.grossCollected) * 100).toLocaleString(loc, { maximumFractionDigits: 1 })}%` : ''}</span>
                   </span>
                 </div>
               ))}
             </div>
+            {coinsUnread ? (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                {`${num(s.coinFeesUnread)} ${t('financeDash.s_coinFeesUnread')} — ${t('financeDash.s_coinFeesNote')}`}
+              </p>
+            ) : null}
             <div className="space-y-2">
               <div className="text-sm font-semibold">{t('financeDash.allocTitle')}</div>
               <p className="text-xs text-muted-foreground break-words">{t('financeDash.allocSub')}</p>
@@ -750,7 +776,7 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
               color="bg-sky-900 text-white"
               icon={<Coins className="h-4 w-4" strokeWidth={2.2} />}
               title={t('financeDash.c_coins')}
-              value={money(d.coins.net)}
+              value={d.coins.feesUnread ? `≈ ${money(d.coins.net)}` : money(d.coins.net)}
               avg={`${num(d.coins.count)} ${t('financeDash.c_coins_orders')} · ${t('financeDash.c_coins_gross')} ${money(d.coins.gross)}`}
               subtitle={
                 d.coins.stranded > 0
