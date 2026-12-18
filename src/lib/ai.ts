@@ -13,8 +13,14 @@ export {
   AiProviderError,
   isAiError,
   generateSummary,
+  generateSummaryOutcome,
   refineTranscribedText,
+  refineTranscribedTextOutcome,
   translateContent,
+  translateContentOutcome,
+  aiBudgetFor,
+  refineDeadlineFor,
+  partialNotice,
   generateQuiz,
   evaluateCompletionAnswer,
   explainWrongAnswer,
@@ -25,3 +31,4 @@ export {
 } from './ai/index';
 
 export type { AiErrorCode, QuizQuestion } from './ai/types';
+export type { AiTextOutcome } from './ai/provider-manager';
