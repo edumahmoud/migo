@@ -39,8 +39,9 @@ describe('the screen', () => {
     expect(SCREEN).toContain("group_none: 'لا شيء'");
   });
 
-  test('the login code is explained instead of looking like a student code', () => {
+  test('the login code is the current role code, not a leftover student one', () => {
     expect(SCREEN).toContain('code_hint');
-    expect(SCREEN).toContain('يبقى كما هو بعد تغيير الدور');
+    expect(SCREEN).toContain('A- للمشرف');
+    expect(SCREEN).toContain('r.admin_code ?? r.student_code');
   });
 });
