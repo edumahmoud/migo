@@ -17,6 +17,19 @@ import { LEDGER_COLS, classifyLedgerRows, loadOrderFeeInfo, loadRefundInfo } fro
  */
 const PERIODS: PeriodKey[] = ['today', '7d', 'month', 'last_month', 'year', 'all', 'custom'];
 
+/** A coin top-up row as the finance statement needs it. */
+interface CoinOrderRow {
+  id: string;
+  price_egp: number | string;
+  gateway_fee: number | string | null;
+  gateway_fee_vat: number | string | null;
+  gateway_fee_source: string | null;
+  status: string;
+  provider_txn_id: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
 async function pageAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; from < 200_000; from += 1000) {
@@ -39,13 +52,20 @@ export async function GET(request: NextRequest) {
   const today = cairoToday();
 
   try {
-    const [ledger, expensesRaw, gateways, refundsAll, payoutsAll] = await Promise.all([
+    const [ledger, expensesRaw, gateways, refundsAll, payoutsAll, coinOrders] = await Promise.all([
       pageAll<LedgerInput>((a, b) => supabaseServer.from('financial_ledger').select(LEDGER_COLS).order('created_at', { ascending: true }).range(a, b)),
       pageAll<ExpenseInput & { amount: number | string }>((a, b) => supabaseServer.from('platform_expenses').select('id, title, category, amount, expense_date, recurrence, recurrence_end').range(a, b)),
       supabaseServer.from('payment_gateways').select('id, provider, display_name'),
       // Completed refunds and completed payouts: what the teacher balance has to net out.
       pageAll<{ teacher_part: number | string | null }>((a, b) => supabaseServer.from('refunds').select('teacher_part').eq('status', 'completed').range(a, b)),
       pageAll<{ amount: number | string | null; created_at: string }>((a, b) => supabaseServer.from('teacher_payouts').select('amount, created_at').eq('status', 'completed').range(a, b)),
+      // Coins: a money rail of its own (no course order, no ledger row), so it is read here rather
+      // than through financial_ledger — but it is revenue, and leaving it out overstated profit.
+      pageAll<CoinOrderRow>((a, b) => supabaseServer
+        .from('coin_orders')
+        .select('id, price_egp, gateway_fee, gateway_fee_vat, gateway_fee_source, status, provider_txn_id, paid_at, created_at')
+        .order('created_at', { ascending: true })
+        .range(a, b)),
     ]);
 
     const earliestLedger = ledger.length ? cairoDay(ledger[0].created_at) : today;
@@ -99,6 +119,34 @@ export async function GET(request: NextRequest) {
 
     const T = summarize(cur, sum(curOcc));
     const P = summarize(prv, sum(prevOcc));
+
+    // ── coins: the second revenue rail, on the same period and the same day boundaries ──
+    // Revenue counts what was delivered (`credited`): that is when the buyer's money turned into
+    // coins we owe them nothing for. The fee is what the gateway itself reported on the transaction
+    // (coin_orders.gateway_fee + gateway_fee_vat); an order whose fee has not been read yet is
+    // counted in `missingFees` instead of being assumed fee-free.
+    const coinsIn = (f: string, t: string) => coinOrders.filter((r) => {
+      const d = cairoDay(r.created_at);
+      return d >= f && d <= t;
+    });
+    const coinTotals = (rows: CoinOrderRow[]) => {
+      let grossC = 0, feeC = 0, count = 0, missingFees = 0, stranded = 0;
+      for (const r of rows) {
+        const paidEvidence = !!r.provider_txn_id || !!r.paid_at;
+        if (r.status === 'cancelled' && paidEvidence) stranded += 1;
+        if (r.status !== 'credited') continue;
+        count += 1;
+        grossC += toCents(r.price_egp);
+        if (r.gateway_fee_source === null || r.gateway_fee_source === undefined) {
+          missingFees += 1;
+          continue;
+        }
+        feeC += toCents(r.gateway_fee) + toCents(r.gateway_fee_vat);
+      }
+      return { grossC, feeC, netC: grossC - feeC, count, missingFees, stranded };
+    };
+    const C = coinTotals(coinsIn(from, to));
+    const CP = coinTotals(coinsIn(prev.from, prev.to));
 
     // ── trend (per day / month / year) ──
     // Same rules as the statement cards: a refunded order carries its refund and its gateway fee (which
@@ -249,6 +297,22 @@ export async function GET(request: NextRequest) {
         marginPct: T.marginPct,
         check: { difference: m(T.checkDiffC), ok: T.checkOk },
         noGatewayData: { orders: T.noGatewayDataCount, gross: m(T.noGatewayDataGrossC) },
+        // Coins are not in financial_ledger (that table is keyed to a course order, subject and
+        // teacher), so the two rails are stated separately and then added: the course profit line
+        // above stays exactly what the course book says, and the total is what the platform made.
+        coinRevenue: m(C.grossC),
+        coinFees: m(C.feeC),
+        coinNet: m(C.netC),
+        totalNetProfit: m(T.netProfitC + C.netC),
+      },
+      coins: {
+        gross: m(C.grossC),
+        fees: m(C.feeC),
+        net: m(C.netC),
+        count: C.count,
+        missingFees: C.missingFees,
+        /** Paid at the gateway but not delivered — the number that must never be above zero. */
+        stranded: C.stranded,
       },
       cards: {
         courseRevenue: m(T.courseRevenueC), grossCollected: m(T.grossC), teachersShare: m(T.teachersC), platformShare: m(T.platformGrossC), gatewayFees: m(T.feesC),
@@ -275,6 +339,7 @@ export async function GET(request: NextRequest) {
         revenue: { current: m(T.courseRevenueC), previous: m(P.courseRevenueC), changePct: pctChange(T.courseRevenueC, P.courseRevenueC) },
         platformShare: { current: m(T.platformGrossC), previous: m(P.platformGrossC), changePct: pctChange(T.platformGrossC, P.platformGrossC) },
         netProfit: { current: m(T.netProfitC), previous: m(P.netProfitC), changePct: pctChange(T.netProfitC, P.netProfitC) },
+        coins: { current: m(C.grossC), previous: m(CP.grossC), changePct: pctChange(C.grossC, CP.grossC) },
         subscriptions: { current: n, previous: P.paidCount, changePct: pctChange(n, P.paidCount) },
       },
       trend,

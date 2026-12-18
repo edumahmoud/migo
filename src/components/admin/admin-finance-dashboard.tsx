@@ -35,7 +35,11 @@ interface Overview {
   statement: {
     grossCollected: number; gatewayFees: number; refunds: number; netReceived: number; teachersShare: number; platformGrossIncome: number;
     refundFees: number; expenses: number; netProfit: number; marginPct: number | null; check: { difference: number; ok: boolean }; noGatewayData: { orders: number; gross: number };
+    /** The coins rail, stated next to the course book and added to the total at the end. */
+    coinRevenue: number; coinFees: number; coinNet: number; totalNetProfit: number;
   };
+  /** Coin top-ups in the period: what was delivered, the fee the gateway took, and what is stuck. */
+  coins: { gross: number; fees: number; net: number; count: number; missingFees: number; stranded: number };
   cards: {
     courseRevenue: number; grossCollected: number; teachersShare: number; platformShare: number; gatewayFees: number;
     registeredStudents: number; subscriptions: number; coursesSold: number; uniqueStudents: number;
@@ -50,7 +54,7 @@ interface Overview {
     topCourses: Array<{ name: string; count: number; revenue: number; teacherShare: number; platformShare: number }>;
     payouts: { owedToTeachers: number; settledAllTime: number; settledInPeriod: number };
   };
-  comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions', { current: number; previous: number; changePct: number | null }>;
+  comparison: Record<'revenue' | 'platformShare' | 'netProfit' | 'subscriptions' | 'coins', { current: number; previous: number; changePct: number | null }>;
   trend: Array<{ key: string; gross: number; teachers: number; platform: number; fees: number; refunds: number; refundFees: number; expenses: number; netProfit: number; platformGross?: number }>;
   /** Counts per bucket, on the same keys as `trend`. */
   countTrend?: Array<{ key: string; subscriptions: number; coursesSold: number; students: number }>;
@@ -573,6 +577,11 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
       { label: t('financeDash.s_refundFees'), value: s.refundFees, negative: true },
       { label: t('financeDash.s_expenses'), value: s.expenses, negative: true },
       { label: t('financeDash.s_profit'), value: s.netProfit, strong: true },
+      // The coins rail: its own money, its own gateway fee, added to the profit at the end.
+      { label: t('financeDash.s_coinGross'), value: s.coinRevenue },
+      { label: t('financeDash.s_coinFees'), value: s.coinFees, negative: true },
+      { label: t('financeDash.s_coinNet'), value: s.coinNet, strong: true },
+      { label: t('financeDash.s_totalProfit'), value: s.totalNetProfit, strong: true },
     ];
     const cmp: Array<[keyof Overview['comparison'], string, boolean]> = [
       ['revenue', t('financeDash.cmp_revenue'), true], ['platformShare', t('financeDash.cmp_platform'), true], ['netProfit', t('financeDash.cmp_profit'), true], ['subscriptions', t('financeDash.cmp_subs'), false],
@@ -737,6 +746,20 @@ export default function AdminFinanceDashboard({ profile }: { profile: UserProfil
             <StatCard color="bg-teal-700 text-white" icon={<GraduationCap className="h-4 w-4" strokeWidth={2.2} />} sparkline={<Sparkline values={cardSeries.courses} />} title={t('financeDash.c_courses')} value={num(c.coursesSold)} avg={`${t('financeDash.avg')}: ${money(c.avg.revenuePerCourse)} ${t('financeDash.avgPerCourse')}`} subtitle={t('financeDash.c_courses_s')} />
             <StatCard color="bg-sky-700 text-white" icon={<Users className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_unique')} value={num(c.uniqueStudents)} avg={`${t('financeDash.avg')}: ${money(c.avg.spendPerStudent)} ${t('financeDash.avgPerStudent')}`} subtitle={t('financeDash.c_unique_s')} />
             <StatCard color="bg-teal-600 text-white" icon={<Gift className="h-4 w-4" strokeWidth={2.2} />} title={t('financeDash.c_free')} value={num(c.freeSubscriptions)} subtitle={t('financeDash.c_free_s')} />
+            <StatCard
+              color="bg-sky-900 text-white"
+              icon={<Coins className="h-4 w-4" strokeWidth={2.2} />}
+              title={t('financeDash.c_coins')}
+              value={money(d.coins.net)}
+              avg={`${num(d.coins.count)} ${t('financeDash.c_coins_orders')} · ${t('financeDash.c_coins_gross')} ${money(d.coins.gross)}`}
+              subtitle={
+                d.coins.stranded > 0
+                  ? `${t('financeDash.c_coins_s')} — ${num(d.coins.stranded)} ${t('financeDash.c_coins_stranded')}`
+                  : d.coins.missingFees > 0
+                    ? `${t('financeDash.c_coins_s')} — ${num(d.coins.missingFees)} ${t('financeDash.c_coins_noFee')}`
+                    : t('financeDash.c_coins_s')
+              }
+            />
           </div>
         </Section>
 
