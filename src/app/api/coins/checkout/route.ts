@@ -6,6 +6,9 @@ import { createCoinCheckout } from '@/lib/coins/provider';
 import { resolveCoinGateway, COIN_GATEWAY_MESSAGES } from '@/lib/coins/gateway';
 import { getUserRole } from '@/lib/auth-helpers';
 
+/** Roles that administer the platform; they never buy coins. */
+const ADMIN_ROLES = ['admin', 'superadmin', 'registration_agent'];
+
 /**
  * POST /api/coins/checkout — start a Coins top-up.
  *
@@ -45,6 +48,17 @@ export async function POST(request: NextRequest) {
   }
 
   const role = (await getUserRole(auth.user.id)) ?? 'student';
+
+  // Coins are bought by students (and teachers, who have their own packages). An
+  // administrative account does not spend: it reads the balance and stops here. The
+  // refusal comes before any order row, so nothing half-started is left behind.
+  if (ADMIN_ROLES.includes(role)) {
+    return NextResponse.json(
+      { success: false, code: 'COINS_STUDENT_ONLY', error: 'شراء الكوينز متاح لحسابات الطلاب والمعلمين فقط.' },
+      { status: 403 },
+    );
+  }
+
   const providerOrderRef = `coin_${randomUUID()}`;
 
   // The mock page exists for local fixtures only; it is never the answer to a real deployment.

@@ -24,6 +24,14 @@ export async function GET(request: NextRequest) {
   }
 
   const role = (await getUserRole(auth.user.id)) ?? 'student';
+
+  // An administrative account reads its balance and nothing else: no packages, because
+  // checkout refuses it (see /api/coins/checkout). Students and teachers keep theirs.
+  if (['admin', 'superadmin', 'registration_agent'].includes(role)) {
+    const balance = await getBalance(auth.user.id);
+    return NextResponse.json({ success: true, enabled: true, balance, packages: [], purchasable: false });
+  }
+
   const audience = role === 'teacher' ? 'teacher' : role === 'student' ? 'student' : 'both';
 
   const [balance, packages] = await Promise.all([getBalance(auth.user.id), listPackages(audience)]);
