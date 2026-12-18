@@ -16,8 +16,26 @@ interface AdminPackage {
 }
 interface CoinOrder {
   id: string; coins: number; price_egp: number; currency: string; provider: string;
-  provider_order_ref: string | null; status: string; created_at: string;
+  provider_order_ref: string | null; provider_txn_id: string | null; status: string;
+  created_at: string; paid_at: string | null;
+  gateway_fee: number | string | null; gateway_fee_vat: number | string | null; gateway_fee_source: string | null;
   user: { name: string | null; email: string | null; role: string } | null;
+}
+
+/**
+ * A top-up with money behind it: the gateway stamped its transaction id, or the order carries a
+ * paid timestamp. It cannot be cancelled — only delivered or refunded — so the reject button is
+ * disabled rather than left to fail on the server.
+ */
+const hasPaymentEvidence = (order: CoinOrder) => !!order.provider_txn_id || !!order.paid_at;
+
+/** The fee the gateway reported, or null while it has not answered. */
+function orderFee(order: CoinOrder): { fee: number; vat: number; total: number } | null {
+  if (order.gateway_fee_source === null || order.gateway_fee === null) return null;
+  const fee = Number(order.gateway_fee);
+  const vat = Number(order.gateway_fee_vat ?? 0);
+  if (!Number.isFinite(fee) || !Number.isFinite(vat)) return null;
+  return { fee, vat, total: Math.round((fee + vat) * 100) / 100 };
 }
 
 const STATUS_AR: Record<string, string> = {
@@ -136,6 +154,32 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
   }
 
   const canConfirm = (order: CoinOrder) => order.status === 'awaiting_confirmation' || order.status === 'paid';
+  /** Provider-backed orders that were never credited can be re-asked, cancelled ones included. */
+  const canVerify = (order: CoinOrder) =>
+    order.provider !== 'sandbox' && order.provider !== 'manual'
+    && order.status !== 'credited' && !!order.provider_order_ref;
+
+  /**
+   * Ask the gateway about one order and settle it if it says paid. This is the only way a
+   * cancelled-but-paid top-up can still reach its buyer: the amount, the currency and the
+   * transaction id all come from the gateway, and the credit is exactly-once.
+   */
+  async function verifyWithGateway(order: CoinOrder) {
+    setBusy(order.id);
+    try {
+      const res = await fetch(`/api/admin/coins/orders/${order.id}/verify`, {
+        method: 'POST',
+        headers: { ...(await getCachedAuthHeaders()) },
+      });
+      const json = (await res.json()) as { success?: boolean; credited?: boolean; balance?: number; error?: string; status?: string };
+      if (!res.ok || !json.success) {
+        toast.error(json.error ?? `البوابة لم تؤكد الدفع بعد (${json.status ?? 'غير محسوم'})`);
+        return;
+      }
+      toast.success(json.credited === false ? 'الطلب مُسلَّم بالفعل' : `تم تسليم الكوينز. الرصيد الآن ${json.balance ?? 0}`);
+      await load();
+    } finally { setBusy(null); }
+  }
 
   async function review(order: CoinOrder, action: 'confirm' | 'reject') {
     setBusy(order.id);
@@ -229,8 +273,22 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
           {orders.map((order) => (
             <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span className="text-slate-700">{order.user?.name ?? '—'} <span className="text-xs text-slate-400">{order.user?.email ?? ''}</span></span>
-              <span className="text-slate-500">{order.coins.toLocaleString('ar-EG')} كوين · {Number(order.price_egp).toLocaleString('ar-EG')} {order.currency === 'EGP' ? 'ج.م' : order.currency}</span>
-              <span className="text-xs text-slate-500">{STATUS_AR[order.status] ?? order.status}</span>
+              <span className="text-slate-500">
+                {order.coins.toLocaleString('ar-EG')} كوين · {Number(order.price_egp).toLocaleString('ar-EG')} {order.currency === 'EGP' ? 'ج.م' : order.currency}
+                {(() => {
+                  const f = orderFee(order);
+                  if (!f) return order.status === 'credited' ? <span className="text-[11px] text-amber-600"> · الرسوم لم تُقرأ بعد</span> : null;
+                  return (
+                    <span className="text-[11px] text-slate-400" title={`رسوم ${f.fee.toLocaleString('ar-EG')} + ض.ق.م ${f.vat.toLocaleString('ar-EG')}`}>
+                      {' '}· رسوم {f.total.toLocaleString('ar-EG')} ج.م · صافي {(Number(order.price_egp) - f.total).toLocaleString('ar-EG')} ج.م
+                    </span>
+                  );
+                })()}
+              </span>
+              <span className="text-xs text-slate-500">
+                {STATUS_AR[order.status] ?? order.status}
+                {order.provider_txn_id ? <span className="ms-1 text-[11px] text-slate-400" dir="ltr">{order.provider_txn_id}</span> : null}
+              </span>
               <span className="flex items-center gap-2">
                 {canConfirm(order) ? (
                   <>
@@ -251,7 +309,24 @@ export default function AdminCoinsSection({ preview }: { preview?: { packages: A
                 ) : (
                   <span className="text-xs text-slate-400">{order.status === 'credited' ? 'مكتمل' : 'بانتظار الدفع'}</span>
                 )}
-                <button onClick={() => review(order, 'reject')} disabled={busy === order.id || order.status === 'credited'} className="rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-600 disabled:opacity-50">رفض</button>
+                {canVerify(order) ? (
+                  <button
+                    onClick={() => verifyWithGateway(order)}
+                    disabled={busy === order.id}
+                    title="اسأل البوابة عن هذا الطلب وسلّم الكوينز لو مدفوع"
+                    className="rounded-lg border border-sky-300 px-2 py-1 text-xs text-sky-700 disabled:opacity-50"
+                  >
+                    تحقق من البوابة
+                  </button>
+                ) : null}
+                <button
+                  onClick={() => review(order, 'reject')}
+                  disabled={busy === order.id || order.status === 'credited' || hasPaymentEvidence(order)}
+                  title={hasPaymentEvidence(order) ? 'عليه دفع مسجّل: سلّمه أو ردّه، ولا يمكن إلغاؤه' : undefined}
+                  className="rounded-lg border border-rose-300 px-2 py-1 text-xs text-rose-600 disabled:opacity-50"
+                >
+                  رفض
+                </button>
               </span>
             </li>
           ))}
