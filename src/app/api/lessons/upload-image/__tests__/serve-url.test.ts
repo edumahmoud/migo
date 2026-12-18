@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { NextRequest } from 'next/server';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * Both lesson/summary image uploads must hand back a URL on /api/files/serve,
@@ -15,6 +16,7 @@ let authOk = true;
 let uploadError: string | null = null;
 
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () =>
     authOk
       ? { success: true, user: { id: 'user-1' } }

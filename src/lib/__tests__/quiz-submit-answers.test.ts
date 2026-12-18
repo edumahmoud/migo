@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { questionIdAt } from '@/lib/quiz-question-id';
 import type { QuizQuestion } from '@/lib/types';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * /api/quizzes/submit, driven through the real handler with a stubbed database.
@@ -60,6 +61,7 @@ mock.module('@/lib/supabase-server', () => ({
   supabaseServer: { from: (table: string) => builder(table) },
 }));
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: 'student-1' }, role: 'student' }),
   authErrorResponse: () => new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 }),
   getUserRole: async () => 'student',

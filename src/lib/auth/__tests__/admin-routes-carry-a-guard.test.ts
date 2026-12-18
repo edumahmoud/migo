@@ -28,6 +28,10 @@ const EXEMPT: Record<string, string> = {
   'ban-user/route.ts POST': 'checks the requester role inline before acting',
   'apply-rls-fix/route.ts POST': 'checks the requester role inline before acting',
   'fix-rls/route.ts POST': 'checks the requester role inline before acting',
+  // One-off promotion of an existing user, guarded by a server-held secret of at least 32
+  // characters compared in constant time, and refused the moment a superadmin exists
+  // (src/lib/auth/bootstrap-superadmin.ts, covered by its own tests).
+  'bootstrap-superadmin/route.ts POST': 'needs the server secret and refuses once a superadmin exists',
 };
 
 function routeFiles(dir: string): string[] {

@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * The batch lookup reads with the service role, so row-level security does not apply
@@ -58,6 +59,7 @@ mock.module('@/lib/supabase-server', () => ({
 }));
 
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: caller.id } }),
   authErrorResponse: () => Response.json({ success: false }, { status: 401 }),
   getUserRole: async () => caller.role,

@@ -38,6 +38,7 @@ mock.module('@/lib/supabase-server', () => ({
 
 const okAuth = async () => ({ success: true, user: { id: 'teacher-1' } });
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   requireTeacher: okAuth,
   authenticateRequest: okAuth,
   requireAdmin: okAuth,
@@ -55,6 +56,7 @@ mock.module('@/lib/auth-helpers', () => ({
 }));
 
 import { PATCH } from '@/app/api/teacher/subjects/[subjectId]/subscription-plans/[planId]/route';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 const ctx = { params: Promise.resolve({ subjectId: 'subject-1', planId: 'plan-1' }) };
 

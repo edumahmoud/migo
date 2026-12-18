@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * Assigning a video from file management must put it in the course's videos tab.
@@ -45,6 +46,7 @@ mock.module('@/lib/supabase-server', () => ({
 }));
 
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: 'teacher-1' } }),
   authErrorResponse: () => new Response('no', { status: 401 }),
   verifyOwnership: () => null,

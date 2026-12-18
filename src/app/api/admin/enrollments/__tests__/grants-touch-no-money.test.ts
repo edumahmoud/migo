@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, mock } from 'bun:test';
 import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * A grant is access, not money. These tests run the three write paths that
@@ -80,6 +81,7 @@ function makeClient() {
 
 mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient({ supabaseServer: makeClient() }));
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   // A partial mock is process-wide in bun: anything the module exports that another
   // route under test imports has to be here too, or that route fails to load.
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),

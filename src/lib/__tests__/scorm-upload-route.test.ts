@@ -2,8 +2,10 @@ import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import { NextRequest } from 'next/server';
 import JSZip from 'jszip';
 import { existsSync } from 'node:fs';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 let role = 'teacher'; let owns = true; let calls = 0; let storeInput: any; let removed: string[] = [];
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   // Partial mocks are process-wide in bun: every export another route under test
   // imports has to be present here too.
   authenticateRequest: async () => ({ success: true, user: { id: 'teacher-id' } }),

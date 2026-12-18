@@ -1,9 +1,11 @@
 import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock } from 'bun:test';
 import ExcelJS from 'exceljs';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 // ---- mocks ---------------------------------------------------------------
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' } }),
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),

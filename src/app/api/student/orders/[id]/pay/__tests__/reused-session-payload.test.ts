@@ -37,6 +37,7 @@ describe('every press starts a fresh session', () => {
 
 describe('the form says when it is ready, not a stopwatch', () => {
   const SHEET = readFileSync('src/components/student/in-app-checkout-sheet.tsx', 'utf8');
+const WATCHER = readFileSync('src/lib/payment/frame-readiness.ts', 'utf8');
 
   test('a drawn field or iframe moves the sheet to ready', () => {
     expect(SHEET).toContain('MutationObserver');
@@ -51,8 +52,12 @@ describe('the form says when it is ready, not a stopwatch', () => {
   });
 
   test('a form that never appears is reported, with a manual way out', () => {
+    // The ceiling still exists and is still handed to the watcher; the reason now
+    // comes from src/lib/payment/frame-readiness.ts, which owns the decision.
     expect(SHEET).toContain('FORM_RENDER_CEILING_MS');
-    expect(SHEET).toContain("setFailure('form_not_rendered')");
+    expect(SHEET).toContain('ceilingMs: FORM_RENDER_CEILING_MS');
+    expect(SHEET).toContain('setFailure(reason)');
+    expect(WATCHER).toContain("'form_not_rendered'");
     // The hosted page is offered by its own button, never taken automatically.
     expect(SHEET).not.toContain('hostedFallbackUsed');
   });

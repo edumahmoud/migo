@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import * as __realProvider from '@/lib/coins/provider';
 
 /**
  * A verified webhook must credit even when the provider's read-back lags.
@@ -49,6 +50,7 @@ mock.module('@/lib/coins/service', () => ({
 }));
 
 mock.module('@/lib/coins/provider', () => ({
+  ...__realProvider,
   verifyCoinPayment: async () => {
     state.readBackCalls += 1;
     return state.readBackAnswer;

@@ -1,5 +1,6 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
 import type { OtpSendResult } from '@/lib/messaging/otp/provider';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 const state = {
   channel: 'authevo', bot: false, botChecks: 0, authenticated: true, rateAllowed: true,
@@ -7,6 +8,7 @@ const state = {
   outcome: { ok: true, messageId: 'fixture-message', channel: 'whatsapp', expiresIn: 600, cooldownSeconds: 30 } as OtpSendResult,
 };
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => state.authenticated ? { success: true, user: { id: 'fixture-user' } } : { success: false },
   authErrorResponse: () => new Response(null, { status: 401 }),
   requireAdmin: async () => ({ success: true, user: { id: 'test-user' }, role: 'superadmin' }),

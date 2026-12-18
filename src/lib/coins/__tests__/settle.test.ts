@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import * as __realProvider from '@/lib/coins/provider';
 
 /**
  * settleCoinOrder — the one rule set every coin confirmation goes through.
@@ -15,10 +16,14 @@ const state = {
 };
 
 mock.module('@/lib/coins/provider', () => ({
+  ...__realProvider,
   verifyCoinPayment: async () => {
     state.calls += 1;
     return state.answers.length > 0 ? state.answers.shift() ?? null : null;
   },
+  // The fallback read-back the pending path uses: a provider that never answers
+  // leaves the order pending, and this stub keeps that path off the network.
+  verifyCoinOrderByReference: async () => null,
 }));
 
 mock.module('@/lib/coins/service', () => ({

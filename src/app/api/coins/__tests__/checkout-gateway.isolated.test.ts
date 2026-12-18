@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { NextRequest } from 'next/server';
+import * as __realProvider from '@/lib/coins/provider';
 
 /**
  * The Coins checkout route with the gateway layer stubbed.
@@ -58,6 +59,7 @@ mock.module('@/lib/coins/gateway', () => ({
 }));
 
 mock.module('@/lib/coins/provider', () => ({
+  ...__realProvider,
   createCoinCheckout: async (input: Record<string, unknown>) => {
     state.lastInput = input;
     return state.session;

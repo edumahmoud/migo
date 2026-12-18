@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
+import * as __realCrypto from '@/lib/payment/crypto';
 
 /**
  * Gateway selection for the Coins rail.
@@ -48,6 +49,7 @@ mock.module('@/lib/supabase-server', () => ({
 }));
 
 mock.module('@/lib/payment/crypto', () => ({
+  ...__realCrypto,
   decrypt: (value: string) => JSON.stringify({ decryptedFrom: value }),
 }));
 

@@ -79,6 +79,7 @@ mock.module('@/lib/supabase-server', () => ({
 // here too, or that route fails to load with "Export named … not found".
 const okAuth = async () => ({ success: true, user: { id: 'student-1' } });
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: okAuth,
   requireAdmin: okAuth,
   requireSuperAdmin: okAuth,
@@ -103,6 +104,7 @@ mock.module('@/lib/rate-limit-server', () => ({
 mock.module('@/lib/banned-teachers', () => ({ getBannedTeacherIds: async () => new Set<string>() }));
 
 import { POST } from '@/app/api/student/orders/route';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 function makeRequest(body: unknown) {
   return { json: async () => body } as never;

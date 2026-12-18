@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { readFileSync } from 'fs';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 /**
  * views_count must mean distinct signed-in viewers, not opens.
@@ -33,7 +34,8 @@ mock.module('@/lib/supabase-server', () => ({
     },
   },
 }));
-mock.module('@/lib/auth-helpers', () => ({ getUserRole: async () => 'student' }));
+mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers, getUserRole: async () => 'student' }));
 mock.module('@/lib/platform-announcements-cache', () => ({
   getCache: () => null,
   setCache: () => {},

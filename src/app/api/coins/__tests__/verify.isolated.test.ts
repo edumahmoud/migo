@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { NextRequest } from 'next/server';
+import * as __realProvider from '@/lib/coins/provider';
 
 /**
  * POST /api/coins/verify with the provider and the wallet stubbed.
@@ -50,6 +51,7 @@ mock.module('@/lib/auth-helpers', () => ({
 }));
 
 mock.module('@/lib/coins/provider', () => ({
+  ...__realProvider,
   verifyCoinPayment: async () => {
     state.verifyCalls += 1;
     return state.verify;

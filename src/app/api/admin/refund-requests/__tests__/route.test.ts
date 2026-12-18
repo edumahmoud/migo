@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 
 // ---- mocks ---------------------------------------------------------------
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1', role: 'admin' }, role: 'admin' }),
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),
   authErrorResponse: (a: { status: number }) => new Response('x', { status: a.status }),
@@ -66,6 +67,7 @@ mock.module('@/lib/supabase-server', () => {
 });
 
 import { GET } from '../route';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 describe('GET /api/admin/refund-requests', () => {
   it('lists pending requests and approved ones whose refund has not gone through', async () => {

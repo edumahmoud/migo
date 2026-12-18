@@ -5,6 +5,7 @@
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import { NextRequest } from 'next/server';
 import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 const state: { payoutAmount: number | null; linkAmount: number | null } = { payoutAmount: null, linkAmount: null };
 
@@ -39,6 +40,7 @@ function chain(table: string) {
 
 mock.module('@/lib/supabase-server', () => withGetSupabaseServerClient({ supabaseServer: { from: (t: string) => chain(t), rpc: async () => ({ data: 0, error: null }) } }));
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
   // the settle route now asks for the payouts.execute capability
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin' }),

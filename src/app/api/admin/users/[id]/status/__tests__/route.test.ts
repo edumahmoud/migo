@@ -1,10 +1,12 @@
 import { withGetSupabaseServerClient } from '@/lib/__tests__/supabase-server-mock';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 type Row = Record<string, unknown> | null;
 const db: { users: Record<string, Row>; ban: Row; updates: Array<Record<string, unknown>> } = { users: {}, ban: null, updates: [] };
 
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireAdmin: async () => ({ success: true, user: { id: 'admin-1' } }),
   requireCapability: async () => ({ success: true, user: { id: 'admin-1' }, role: 'superadmin', capabilities: [] }),

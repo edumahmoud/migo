@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 import { NextRequest } from 'next/server';
+import * as __realAuthHelpers from '@/lib/auth-helpers';
 
 const state: { row: Record<string, unknown> | null; consumed: boolean; sessions: unknown[] } = {
   row: null, consumed: true, sessions: [],
@@ -7,6 +8,7 @@ const state: { row: Record<string, unknown> | null; consumed: boolean; sessions:
 
 mock.module('@/lib/rate-limit-server', () => ({ checkRateLimitDistributed: async () => ({ allowed: true, retryAfterMs: 0 }) }));
 mock.module('@/lib/auth-helpers', () => ({
+  ...__realAuthHelpers,
   authenticateRequest: async () => ({ success: true, user: { id: 'u1' } }),
   authErrorResponse: () => new Response('no', { status: 401 }),
 }));
