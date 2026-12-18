@@ -70,6 +70,10 @@ interface AppState {
   pendingReportId: string | null;
   setPendingReportId: (id: string | null) => void;
 
+  // Conversation to open when the chat section mounts (set by a chat notification tap)
+  pendingConversationId: string | null;
+  setPendingConversationId: (id: string | null) => void;
+
   // Tab to open inside the teacher's Financial Management section (set by payout notification taps)
   pendingFinancialTab: 'revenue' | 'methods' | 'history' | null;
   setPendingFinancialTab: (tab: 'revenue' | 'methods' | 'history' | null) => void;
@@ -105,6 +109,7 @@ const initialState = {
   chatUnreadCount: 0,
   reportsUnreadCount: 0,
   pendingReportId: null as string | null,
+  pendingConversationId: null as string | null,
   pendingFinancialTab: null as 'revenue' | 'methods' | 'history' | null,
   language: 'ar' as Locale,
   justCompletedQuizIds: new Set<string>(),
@@ -159,6 +164,7 @@ export const useAppStore = create<AppState>()(
       setChatUnreadCount: (count) => set({ chatUnreadCount: count }),
       setReportsUnreadCount: (count) => set({ reportsUnreadCount: count }),
       setPendingReportId: (id) => set({ pendingReportId: id }),
+      setPendingConversationId: (id) => set({ pendingConversationId: id }),
       setPendingFinancialTab: (tab) => set({ pendingFinancialTab: tab }),
       setLanguage: (locale) => set({ language: locale }),
       addJustCompletedQuiz: (id) => set((state) => {

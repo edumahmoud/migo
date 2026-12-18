@@ -1044,6 +1044,21 @@ export default function ChatSection({ profile, role }: ChatSectionProps) {
   }, [profile.id, fetchConversations]);
 
   // =====================================================
+  // A chat notification opens its conversation
+  // =====================================================
+  // The tap stores the conversation id in the app store. Once the list is in, open
+  // that conversation instead of leaving the pane empty, then clear the request.
+  useEffect(() => {
+    if (loading) return;
+    const pendingConvId = useAppStore.getState().pendingConversationId;
+    if (!pendingConvId) return;
+    useAppStore.getState().setPendingConversationId(null);
+    if (conversationsRef.current.some((c) => c.id === pendingConvId)) {
+      void openConversation(pendingConvId);
+    }
+  }, [loading, openConversation]);
+
+  // =====================================================
   // Auto-scroll to bottom
   // =====================================================
   useEffect(() => {

@@ -19,6 +19,142 @@ import { insertNotificationsAndPush } from '@/lib/notifications-service';
 // This makes message delivery work even when the sender's
 // browser socket is disconnected (e.g., in Realtime mode).
 
+
+// =====================================================
+// Who may read or write a conversation
+// =====================================================
+// An individual chat belongs to its two people. A course chat belongs to the course:
+// the students enrolled in it now and the teachers teaching it now. A teacher promoted
+// to supervisor is neither, so the course chat closes for them even though their old
+// participant row is still in the table. Returns null when access is allowed, otherwise
+// the reason to refuse.
+
+type ConversationAccess = 'not_found' | 'not_participant' | 'course_closed' | null;
+
+async function conversationAccess(userId: string, conversationId: string): Promise<ConversationAccess> {
+  const { data: conv } = await supabaseServer
+    .from('conversations')
+    .select('id, type, subject_id')
+    .eq('id', conversationId)
+    .maybeSingle();
+  if (!conv) return 'not_found';
+
+  const { data: mine } = await supabaseServer
+    .from('conversation_participants')
+    .select('user_id')
+    .eq('conversation_id', conversationId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (!mine) return 'not_participant';
+
+  const subjectId = (conv as { subject_id: string | null }).subject_id;
+  if (!subjectId) return null;
+
+  const { data: me } = await supabaseServer
+    .from('users')
+    .select('role')
+    .eq('id', userId)
+    .maybeSingle();
+  const role = (me as { role: string } | null)?.role ?? 'student';
+
+  if (role === 'student') {
+    const { data: enrolled } = await supabaseServer
+      .from('subject_students')
+      .select('student_id')
+      .eq('subject_id', subjectId)
+      .eq('student_id', userId)
+      .or('status.eq.approved,status.is.null')
+      .maybeSingle();
+    return enrolled ? null : 'course_closed';
+  }
+
+  if (role === 'teacher') {
+    const { data: teaches } = await supabaseServer
+      .from('subject_teachers')
+      .select('subject_id')
+      .eq('subject_id', subjectId)
+      .eq('teacher_id', userId)
+      .maybeSingle();
+    return teaches ? null : 'course_closed';
+  }
+
+  // Any other role administers the platform; it does not sit in a course chat.
+  return 'course_closed';
+}
+
+const ACCESS_ERRORS: Record<Exclude<ConversationAccess, null>, { error: string; code: string; status: number }> = {
+  not_found: { error: 'المحادثة غير موجودة', code: 'CONVERSATION_NOT_FOUND', status: 404 },
+  not_participant: { error: 'ليس لديك صلاحية على هذه المحادثة', code: 'NOT_A_PARTICIPANT', status: 403 },
+  course_closed: { error: 'محادثة المقرر متاحة لمن يدرّس المقرر أو المسجلين فيه فقط', code: 'COURSE_CHAT_CLOSED', status: 403 },
+};
+
+function accessError(reason: Exclude<ConversationAccess, null>) {
+  const e = ACCESS_ERRORS[reason];
+  return NextResponse.json({ error: e.error, code: e.code }, { status: e.status });
+}
+
+
+/** Drops course conversations the person can no longer open, in one role query. */
+async function filterCourseChats<T extends { subjectId?: string | null }>(userId: string, conversations: T[]): Promise<T[]> {
+  const courseConvs = conversations.filter((c) => c && c.subjectId);
+  if (courseConvs.length === 0) return conversations;
+
+  const { data: me } = await supabaseServer.from('users').select('role').eq('id', userId).maybeSingle();
+  const role = (me as { role: string } | null)?.role ?? 'student';
+  const subjectIds = [...new Set(courseConvs.map((c) => c.subjectId as string))];
+
+  let allowed = new Set<string>();
+  if (role === 'student') {
+    const { data } = await supabaseServer
+      .from('subject_students')
+      .select('subject_id')
+      .eq('student_id', userId)
+      .in('subject_id', subjectIds)
+      .or('status.eq.approved,status.is.null');
+    allowed = new Set(((data ?? []) as Array<{ subject_id: string }>).map((r) => r.subject_id));
+  } else if (role === 'teacher') {
+    const { data } = await supabaseServer
+      .from('subject_teachers')
+      .select('subject_id')
+      .eq('teacher_id', userId)
+      .in('subject_id', subjectIds);
+    allowed = new Set(((data ?? []) as Array<{ subject_id: string }>).map((r) => r.subject_id));
+  }
+
+  return conversations.filter((c) => !c.subjectId || allowed.has(c.subjectId));
+}
+
+
+/** Of these people, who may still open the course chat? A notification goes only to them. */
+async function courseChatRecipients(subjectId: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const { data: rows } = await supabaseServer.from('users').select('id, role').in('id', ids);
+  const roleOf = new Map(((rows ?? []) as Array<{ id: string; role: string }>).map((r) => [r.id, r.role]));
+  const students = ids.filter((id) => roleOf.get(id) === 'student');
+  const teachers = ids.filter((id) => roleOf.get(id) === 'teacher');
+  const allowed = new Set<string>();
+
+  if (students.length) {
+    const { data } = await supabaseServer
+      .from('subject_students')
+      .select('student_id')
+      .eq('subject_id', subjectId)
+      .in('student_id', students)
+      .or('status.eq.approved,status.is.null');
+    for (const r of (data ?? []) as Array<{ student_id: string }>) allowed.add(r.student_id);
+  }
+  if (teachers.length) {
+    const { data } = await supabaseServer
+      .from('subject_teachers')
+      .select('teacher_id')
+      .eq('subject_id', subjectId)
+      .in('teacher_id', teachers);
+    for (const r of (data ?? []) as Array<{ teacher_id: string }>) allowed.add(r.teacher_id);
+  }
+
+  return ids.filter((id) => allowed.has(id));
+}
+
 const SOCKET_SERVER_URL = process.env.NEXT_PUBLIC_CHAT_SERVICE_URL || 'http://localhost:3003';
 // EMIT_SECRET must be set via environment variable. No default fallback.
 // If not set, the Socket.IO server will reject the request.
@@ -438,7 +574,10 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        return NextResponse.json({ conversations: sorted, archivedConversations });
+        // The list shows only the course chats the person may open right now: a supervisor
+        // whose course still has their old participant row does not get it back in the list.
+        const visible = await filterCourseChats(authResult.user.id, sorted);
+        return NextResponse.json({ conversations: visible, archivedConversations });
       }
 
       case 'messages': {
@@ -446,6 +585,9 @@ export async function GET(request: NextRequest) {
         const limit = parseInt(searchParams.get('limit') || '50');
 
         if (!conversationId) return NextResponse.json({ error: API_ERRORS.CONVERSATION_ID_REQUIRED, code: 'CONVERSATION_ID_REQUIRED' }, { status: 400 });
+
+        const denied = await conversationAccess(authResult.user.id, conversationId);
+        if (denied) return accessError(denied);
 
         // Fetch messages
         const { data: messages, error } = await supabaseServer
@@ -840,6 +982,10 @@ export async function POST(request: NextRequest) {
           return authErrorResponse(senderOwnershipError);
         }
 
+        // A course chat takes messages only from the people the course still has.
+        const denied = await conversationAccess(authUserId, conversationId);
+        if (denied) return accessError(denied);
+
         // ── Activate pending conversation if this is the first message ──
         // When a DM is created, the recipient is added as a HIDDEN participant
         // (is_hidden=true) so they don't see an empty conversation in their list.
@@ -847,7 +993,7 @@ export async function POST(request: NextRequest) {
         // pending title so they can see the conversation and receive Realtime events.
         const { data: convInfo } = await supabaseServer
           .from('conversations')
-          .select('id, type, title')
+          .select('id, type, title, subject_id')
           .eq('id', conversationId)
           .maybeSingle();
 
@@ -970,7 +1116,12 @@ export async function POST(request: NextRequest) {
           // No message content in the notification: only who/which group it is from and how many are unread.
           const isGroup = convInfo?.type === 'group' && !!convInfo?.title && !(convInfo.title as string).startsWith('pending:');
           const fromName = String(isGroup ? convInfo!.title : senderName).slice(0, 80);
-          const chatLink = `chat:${conversationId}`;
+          // The link names the conversation and the message, so a tap lands on the message
+          // rather than on an empty pane.
+          const chatLink = `chat:${conversationId}:${(message as Record<string, unknown>)?.id as string ?? ''}`;
+          const notifyIds = convInfo?.subject_id
+            ? await courseChatRecipients(convInfo.subject_id as string, otherParticipantIds)
+            : otherParticipantIds;
           (async () => {
             const { data: unreadRows } = await supabaseServer
               .from('notifications')
@@ -978,10 +1129,10 @@ export async function POST(request: NextRequest) {
               .eq('type', 'chat')
               .eq('link', chatLink)
               .eq('read', false)
-              .in('user_id', otherParticipantIds);
+              .in('user_id', notifyIds);
             const unread = new Map<string, number>();
             for (const r of (unreadRows ?? []) as { user_id: string }[]) unread.set(r.user_id, (unread.get(r.user_id) ?? 0) + 1);
-            for (const uid of otherParticipantIds) {
+            for (const uid of notifyIds) {
               const n = (unread.get(uid) ?? 0) + 1;
               const text = n === 1 ? `لديك رسالة من ${fromName}` : `لديك ${n} رسائل من ${fromName}`;
               await insertNotificationsAndPush([uid], 'chat', 'رسالة جديدة', text, chatLink);

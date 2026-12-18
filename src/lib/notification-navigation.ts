@@ -187,6 +187,10 @@ export function navigateNotification(
   // Must be checked BEFORE courseLinkPrefix logic because 'chat' is also
   // a valid CourseTab, but chat:CONVERSATION_ID means "open the main chat section"
   if (notif.link?.startsWith('chat:')) {
+    // chat:CONVERSATION_ID[:MESSAGE_ID] — remember which conversation so the chat
+    // section opens it instead of landing on an empty pane.
+    const convId = notif.link.split(':')[1];
+    if (convId) useAppStore.getState().setPendingConversationId(convId);
     if (userRole === 'student') {
       setStudentSection('chat');
       setCurrentPage('student-dashboard');
