@@ -72,6 +72,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { useTranslations } from '@/i18n/use-translations';
+import { keepHighest, progressPercent } from '@/lib/ai/progress';
 import MascotLoader, { type MascotKind } from '@/components/shared/mascot-loader';
 import type { Summary, Quiz, Score, UserAnswer, QuizQuestion } from '@/lib/types';
 
@@ -244,6 +245,9 @@ function useAiProgress(isActive: boolean, phases: { threshold: number; label: st
   const [progress, setProgress] = useState<AiProgressState>({ percent: 0, phase: phases[0]?.label || '' });
   const startTimeRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
+  // The highest reading shown during this run: a re-render or a second request
+  // must never pull the bar back down.
+  const highWaterRef = useRef<number>(0);
 
   useEffect(() => {
     if (!isActive) {
@@ -253,19 +257,15 @@ function useAiProgress(isActive: boolean, phases: { threshold: number; label: st
     }
 
     startTimeRef.current = Date.now();
+    highWaterRef.current = 0;
 
     const tick = () => {
       const elapsed = Date.now() - startTimeRef.current;
-      // Use an adaptive ratio that extends the estimated duration as time passes,
-      // so the progress bar never gets stuck at a ceiling like 92%.
-      // The first 70% of the bar fills in ~estimatedDurationMs,
-      // then it slows down progressively but still creeps toward 98%.
-      const dynamicEstimate = estimatedDurationMs + Math.max(0, elapsed - estimatedDurationMs) * 3;
-      const rawRatio = Math.min(elapsed / dynamicEstimate, 0.98);
-      const eased = rawRatio < 0.7
-        ? rawRatio * 1.0
-        : 0.7 + (rawRatio - 0.7) * 0.9;
-      const percent = Math.min(Math.round(eased * 100), 98);
+      // A curve that only rises. The old one divided by an estimate that grew
+      // with elapsed time, so it fell once the estimate was passed (95% at 60s,
+      // 60% at 90s) — the bar walked backwards near the end.
+      const percent = keepHighest(highWaterRef.current, progressPercent(elapsed, estimatedDurationMs));
+      highWaterRef.current = percent;
 
       let currentPhase = phases[0]?.label || '';
       for (let i = phases.length - 1; i >= 0; i--) {
