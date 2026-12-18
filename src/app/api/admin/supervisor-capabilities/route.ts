@@ -23,11 +23,11 @@ import {
 const listAdmins = async () => {
   const { data, error } = await supabaseServer
     .from('users')
-    .select('id, name, email, role, account_status, student_code')
+    .select('id, name, email, role, account_status, student_code, admin_code')
     .eq('role', 'admin')
     .order('name', { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as Array<{ id: string; name: string | null; email: string | null; role: string; account_status: string | null; student_code: string | null }>;
+  return (data ?? []) as Array<{ id: string; name: string | null; email: string | null; role: string; account_status: string | null; student_code: string | null; admin_code: string | null }>;
 };
 
 const grantsFor = async (userIds: string[]) => {

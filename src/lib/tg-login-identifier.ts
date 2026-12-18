@@ -47,7 +47,7 @@ export async function resolveTgLoginUser(rawIdentifier: unknown): Promise<TgLogi
   const { data } = await supabaseServer
     .from('users')
     .select(cols)
-    .or(`student_code.eq.${code},teacher_code.eq.${code},registration_code.eq.${code}`)
+    .or(`student_code.eq.${code},teacher_code.eq.${code},registration_code.eq.${code},admin_code.eq.${code}`)
     .limit(2);
   return data && data.length === 1 ? (data[0] as TgLoginUser) : null;
 }
