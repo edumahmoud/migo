@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
 import { requireCapability, requireAdmin, authErrorResponse } from '@/lib/auth-helpers';
+import { verifyToken } from '../../destruct/verify/route';
 import { recordAuditEvent, resolveAuditActor } from '@/lib/audit/record';
 
 /**
@@ -24,9 +25,21 @@ const allowedTables = async (): Promise<string[]> => {
   return ((data as string[] | null) ?? []).slice();
 };
 
+
+/** The destruct password unlocks this section; without its token nothing here answers. */
+function lockedOut(request: NextRequest, userId: string) {
+  const token = request.headers.get('x-destruct-token');
+  if (!token || !verifyToken(token, userId)) {
+    return NextResponse.json({ success: false, error: 'صلاحية الحذف منتهية أو غير صالحة' }, { status: 403 });
+  }
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requireCapability(request, 'data.purge');
   if (!auth.success) return authErrorResponse(auth);
+  const locked = lockedOut(request, auth.user.id);
+  if (locked) return locked;
 
   const allowed = await allowedTables();
   if (allowed.length === 0) {
@@ -54,6 +67,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await requireCapability(request, 'data.purge');
   if (!auth.success) return authErrorResponse(auth);
+  const locked = lockedOut(request, auth.user.id);
+  if (locked) return locked;
 
   let body: unknown;
   try { body = await request.json(); } catch {

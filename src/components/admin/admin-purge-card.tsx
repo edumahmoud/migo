@@ -70,7 +70,7 @@ const L = {
   },
 } as const;
 
-export default function AdminPurgeCard() {
+export default function AdminPurgeCard({ token }: { token: string }) {
   const { locale } = useTranslations();
   const l = L[locale === 'ar' ? 'ar' : 'en'];
 
@@ -81,7 +81,7 @@ export default function AdminPurgeCard() {
   const [confirmation, setConfirmation] = useState('');
   const [backupId, setBackupId] = useState<string | null>(null);
 
-  const headers = useCallback(async () => getCachedAuthHeaders(), []);
+  const headers = useCallback(async () => ({ ...await getCachedAuthHeaders(), 'x-destruct-token': token }), [token]);
 
   useEffect(() => {
     (async () => {
@@ -93,7 +93,7 @@ export default function AdminPurgeCard() {
         /* the card simply stays empty */
       }
     })();
-  }, [headers]);
+  }, [headers, token]);
 
   const toggle = (t: string) => {
     setDry(null);
