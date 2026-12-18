@@ -92,16 +92,29 @@ export async function POST(request: NextRequest) {
     case 'force_update': {
       // Each device is told to update from the version it runs now; it clears itself when the version changes.
       const { data: rows } = await supabaseServer.from('app_devices').select('device_id, app_version, fcm_token').in('device_id', ids);
-      let pushed = 0;
+      // One update per distinct version, not one per device: 500 devices on three
+      // builds used to mean 500 round trips.
+      const byVersion = new Map<string, string[]>();
       for (const r of rows ?? []) {
         if (!r.app_version) continue;
-        await supabaseServer.from('app_devices').update({ update_from_version: r.app_version }).eq('device_id', r.device_id);
-        // Also a real system notification, so the person knows even with the app closed. Tapping it opens the app, which shows the update dialog.
-        if (r.fcm_token) {
-          const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'يوجد تحديث جديد. افتح التطبيق وحدّثه الآن.', type: 'admin_update' });
-          if (res === 'ok') pushed++;
-          else if (res === 'invalid') await supabaseServer.from('app_devices').update({ fcm_token: null }).eq('device_id', r.device_id);
-        }
+        const list = byVersion.get(r.app_version) ?? [];
+        list.push(r.device_id);
+        byVersion.set(r.app_version, list);
+      }
+      for (const [version, deviceIds] of byVersion) {
+        await supabaseServer.from('app_devices').update({ update_from_version: version }).in('device_id', deviceIds);
+      }
+      let pushed = 0;
+      const staleTokens: string[] = [];
+      for (const r of rows ?? []) {
+        // A real system notification, so the person knows even with the app closed. Tapping it opens the app, which shows the update dialog.
+        if (!r.fcm_token) continue;
+        const res = await pushFcmToToken(r.fcm_token, { title: 'AttenDo', body: 'يوجد تحديث جديد. افتح التطبيق وحدّثه الآن.', type: 'admin_update' });
+        if (res === 'ok') pushed++;
+        else if (res === 'invalid') staleTokens.push(r.fcm_token);
+      }
+      if (staleTokens.length) {
+        await supabaseServer.from('app_devices').update({ fcm_token: null }).in('fcm_token', staleTokens);
       }
       return NextResponse.json({ success: true, count: ids.length, pushed });
     }
